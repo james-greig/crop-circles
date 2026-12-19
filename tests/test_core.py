@@ -125,3 +125,19 @@ class VigayParse(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IccraTest(unittest.TestCase):
+    def test_report_title(self):
+        import iccra_parse as ip
+        t = ip.from_report_title("https://iccra.org/bystate/California/ICCRA - CA - Laguna Canyon, "
+                                 "Laguna Beach, Orange County (March 9, 1996).html")
+        self.assertEqual(t, {"state": "CA", "place": "Laguna Canyon, Laguna Beach",
+                             "county": "Orange County", "date_text": "March 9, 1996"})
+
+    def test_entry_takes_its_own_report(self):
+        import iccra_parse as ip
+        stray = "https://iccra.org/bystate/California/ICCRA - CA - Mt Palomar (Summer 1955).htm"
+        own = "https://iccra.org/bystate/Oregon/ICCRA - OR - Hubbard, Marion County (May 18, 1964).htm"
+        self.assertEqual(ip.pick_report([stray, own], "1964"), own)
+        self.assertEqual(ip.pick_report([stray], "1964"), "")

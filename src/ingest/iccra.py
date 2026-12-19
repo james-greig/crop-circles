@@ -48,11 +48,13 @@ def get(url):
 
 
 def is_year_page(u):
-    return re.search(r"/byyear/ICCRA_[^/]+\.html?$", u) is not None
+    return re.search(r"/byyear/ICCRA_\d{4}\.html?$", u) is not None
 
 
 def is_report(u):
-    return "/bystate/" in u and u.lower().endswith((".htm", ".html"))
+    u = u.split("#")[0]
+    one_off = re.search(r"/byyear/ICCRA_\d{4}_[^/]+\.html?$", u)   # e.g. ICCRA_1847_Schoolcraft.html
+    return bool(one_off) or ("/bystate/" in u and u.lower().endswith((".htm", ".html")))
 
 
 def crawl():

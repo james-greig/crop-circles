@@ -61,13 +61,17 @@ def split_location(loc):
 
 def report_name(url):
     """Readable file name of a report URL, also used as its ID."""
+    url, _, frag = url.partition("#")
     name = urllib.parse.unquote(Path(url).stem, encoding="latin-1")
+    name = name + (f" #{frag}" if frag else "")
     return re.sub(r"\s+", " ", name.replace("\xa0", " ")).strip()
 
 
 def from_report_title(url):
     """'.../ICCRA - CA - Laguna Canyon, ..., Orange County (March 9, 1996).html'."""
     name = report_name(url)
+    name = re.sub(r"\s*#\w+$", "", name)
+    name = re.sub(r"\)\s*\d+$", ")", name)            # "(May 26, 1998)2" -> second page
     m = re.match(r"ICCRA\s*-\s*([A-Za-z ]+?)\s*-\s*(.*?)\s*\(([^)]*)\)\s*$", name)
     if not m:
         return None
@@ -77,6 +81,39 @@ def from_report_title(url):
     return {"state": st, "place": place, "county": county, "date_text": m.group(3).strip()}
 
 
+def from_heading(body):
+    """'Reported Crop Circles for the State of Ohio - Middletown, Butler County (1941)'."""
+    if not body:
+        return None
+    t = text(re.sub(r"(?is)<(script|style).*?</\1>", "", iccra.decode(body)))
+    m = re.search(r"for the State\s+of\s+([A-Za-z ]+?)\s*-\s*(.*?)\s*\(([^)]*\d{4}[^)]*)\)", t)
+    if not m:                       # "Reported Crop Circles from 1883 - Oskaloosa, Mahaska County, Iowa A family..."
+        names = "|".join(sorted(STATES.values(), key=len, reverse=True))
+        m2 = re.search(rf"Reported Crop Circles from (\d{{4}})\s*-\s*(.*?,\s*({names}))\b", t)
+        if m2:
+            loc = m2.group(2)[: -len(m2.group(3))].rstrip(", ")
+            place, county = split_location(loc)
+            return {"state": STATE_NAMES[m2.group(3).lower()], "place": place, "county": county,
+                    "date_text": m2.group(1)}
+        m2 = re.search(r"Reported Crop Circles from (\d{4})\s*-\s*(.{0,60}?USA)", t)
+        if m2:                      # 1847: "General area of the Midwestern USA"
+            return {"state": "", "place": m2.group(2), "county": "", "date_text": m2.group(1)}
+        return None
+    place, county = split_location(m.group(2))
+    return {"state": STATE_NAMES.get(m.group(1).strip().lower(), m.group(1).strip()),
+            "place": place, "county": county, "date_text": m.group(3).strip()}
+
+
+def pick_report(hrefs, year):
+    """The entry's own report: a segment can also hold a stray link from higher up
+    the page, so take the last link whose file name carries the entry's year (or no
+    year at all, as in ICCRA_Dellroy_1965-style names that don't parse)."""
+    for u in reversed(hrefs):
+        if year in report_name(u):
+            return u
+    return ""
+
+
 def parse_year_page(body, page_url):
     """List entries: (date_text, location text, state, report URL or '')."""
     s = iccra.decode(body)
@@ -84,16 +121,22 @@ def parse_year_page(body, page_url):
     out = []
     for seg in re.split(r"(?i)<br\s*/?>|</p>|</li>|</tr>", s):
         t = text(seg)
-        m = re.match(r"^((?:[A-Z][a-z]+\.?\s*)?(?:\d{1,2}(?:-\d{1,2})?,?\s*)?\d{4}|[A-Z][a-z]+(?:\s*-\s*[A-Z][a-z]+)?,?\s+\d{4})\s*-\s*(.+)$", t)
-        if not m:
-            continue
-        loc = m.group(2).strip()
+        m = re.match(r"^((?:[A-Z][a-z]+\.?,?\s*)?(?:\d{1,2}(?:-\d{1,2})?,?\s*)?\d{4}"
+                     r"|[A-Z][a-z]+(?:\s*-\s*[A-Z][a-z]+)?,?\s+\d{4})\s*-\s*(.+)$", t)
+        if m:
+            date_text, loc = m.group(1).strip(), m.group(2).strip()
+        else:                       # 1968 style: "Place, County, ST (Date)"
+            m = re.match(r"^(.+?,\s*[A-Z]{2})\.?\s*\(([^)]*\d{4}[^)]*)\)\s*$", t)
+            if not m:
+                continue
+            date_text, loc = m.group(2).strip(), m.group(1).strip()
         st_m = re.search(r",\s*([A-Za-z]{2})\.?$", loc)
         state = st_m.group(1).upper() if st_m else ""
         if st_m:
             loc = loc[:st_m.start()]
         hrefs = [u for u in iccra.links(seg.encode("utf-8"), page_url) if iccra.is_report(u)]
-        out.append((m.group(1).strip(), loc, state, hrefs[0] if hrefs else ""))
+        year = re.findall(r"\d{4}", date_text)[-1]
+        out.append((date_text, loc, state, pick_report(hrefs, year)))
     return out
 
 
@@ -132,9 +175,11 @@ def run():
                 if t:
                     rec.update({k: v or rec[k] for k, v in t.items()})
             rid = report_name(rep) if rep else f"{date_text}-{state}-{slug(loc)}"
+            if rid in records and (records[rid]["date_text"], records[rid]["place"]) != (date_text, place):
+                rid = f"{rid} [{date_text}, {slug(loc)}]"     # a second formation on one report page
             records.setdefault(rid, rec)
     for rep in direct:             # one-report years link straight to the report
-        t = from_report_title(rep)
+        t = from_report_title(rep) or from_heading(body(rep))
         if t:
             records.setdefault(report_name(rep), {**t, "crop": "", "report_url": rep,
                                                 "year_page": iccra.INDEX})
