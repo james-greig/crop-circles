@@ -72,8 +72,9 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
    so it can run before geocoding. The solstice, equinox and moon-phase parts of T-M3a are
    built ([src/analysis/datetest.py](../src/analysis/datetest.py), with
    offline astronomy in [astro.py](../src/analysis/astro.py)) and checked on
-   synthetic data only: no real dates have been tested. Eclipses wait for
-   the NASA catalogue.
+   synthetic data only before registration. The eclipse part is in
+   [eclipses.py](../src/analysis/eclipses.py), with every eclipse NASA lists
+   1901–2100 in [data/reference/eclipses.csv](../data/reference/eclipses.csv).
 
 ## 2. Image-level analyses (photos)
 
