@@ -19,7 +19,7 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
 | Stage | Needs | Can start | Status |
 |---|---|---|---|
 | 1. Record-level | the index only | now | `src/analysis/sky.py` written |
-| 2. Image-level | photos in the cache, image libraries | photo URLs collected (`photos` table); fetching and models next | URLs done |
+| 2. Image-level | photos in the cache, image libraries | photo URLs collected (`photos` table); fetching under way (`src/ingest/photo_fetch.py`); models next | URLs done, fetch running |
 | 3. Geometry-level | vector geometry | now, on test designs; on real ones as they are traced | `src/geometry/`, `src/analysis/` written |
 | 4. Dataset-level | 1–3 for many formations | after the index is complete | planned |
 

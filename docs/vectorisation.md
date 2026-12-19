@@ -13,6 +13,10 @@ Two kinds of vectors, for two jobs.
 ## 1. Geometric vectors
 
 ### Pipeline
+0. **Fetch the photos**: `src/ingest/photo_fetch.py` copies every photo in
+   the index into the private cache, one slow worker per site, with the
+   Wayback Machine's copy where the live one is gone. The manifest records
+   each photo's pixel size, for picking the best ones.
 1. **Pick the best photos**: near-vertical aerial or drone shots, and ground
    survey diagrams where they exist.
 2. **Correct perspective**: estimate the homography that turns the photo into

@@ -35,7 +35,8 @@ formation the evidence cannot explain stays **unexplained**.
   and record which archives list it.
 - Collect records by scraping each archive's pages: check robots.txt first
   and fetch slowly. We do not contact archive owners.
-- Store links to photos, not copies. Photos are never committed.
+- Store links to photos in the index. Copies are fetched into the private
+  cache for tracing (`src/ingest/photo_fetch.py`) and are never committed.
 
 ### 2. Record observations and claims
 - **Observations**: date found, location, crop, size, number of elements,
@@ -117,4 +118,6 @@ Python 3.9+, standard library only.
 ```bash
 python3 -m unittest discover tests
 python3 src/db/build.py
+python3 src/ingest/photo_fetch.py fetch    # photos into the cache; slow, resumable
+python3 src/ingest/photo_fetch.py status
 ```
