@@ -271,7 +271,13 @@ def run():
     for rec in merged.values():
         rec.pop("_full", None)
         id_year = re.match(r"[a-z]+(\d{4})", rec["vigay_id"]).group(1)
-        rec["year"] = rec.get("year") or id_year
+        year = rec.get("year") or ""
+        if year and not re.fullmatch(r"\d{4}", year):
+            # a few 2007 list rows have no year cell, so the country lands there
+            if not rec.get("country"):
+                rec["country"] = year
+            year = ""
+        rec["year"] = year or id_year
         rec["id_year"] = id_year
         rec["id_country_code"] = re.match(r"[a-z]+", rec["vigay_id"]).group(0)
         rec["has_description"] = "yes" if rec.get("description") else "no"

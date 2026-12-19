@@ -48,7 +48,8 @@ def parse_page(body):
             by = re.match(r"\s*Photo by (.*?),?\s*(<a |$)", cap_html, re.S)
             page["photos"].append({
                 "photo_url": unescape(url.group(1)) if url else "",
-                "photographer": text(by.group(1)).rstrip(",") if by else "",
+                # a credit given as an email address keeps only its name part
+                "photographer": re.sub(r"@[\w.-]+\.\w+", "", text(by.group(1)).rstrip(",")) if by else "",
                 "archive": text(link.group(2)) if link else "",
                 "archive_page": unescape(link.group(1)) if link else "",
             })

@@ -16,7 +16,7 @@ CSV_PATH = REPO / "data" / "sources" / SOURCE / "records.csv"
 ID_PREFIX = {"uk": "GB", "us": "US", "au": "AU", "as": "AT", "ca": "CA", "ge": "DE", "de": "DK",
              "fr": "FR", "nl": "NL", "it": "IT", "cz": "CZ", "jp": "JP", "nz": "NZ", "ch": "CH",
              "be": "BE", "pl": "PL", "es": "ES", "hu": "HU", "se": "SE", "no": "NO", "dk": "DK",
-             "ru": "RU", "br": "BR", "ie": "IE", "il": "IL", "sk": "SK", "si": "SI", "hr": "HR"}
+             "ru": "RU", "br": "BR", "po": "PL", "sw": "CH", "ie": "IE", "il": "IL", "sk": "SK", "si": "SI", "hr": "HR"}
 
 
 def load(conn, registry, log=print):

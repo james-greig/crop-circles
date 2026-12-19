@@ -21,7 +21,7 @@ Suggested order for Phase 1, largest and best-structured first.
 | # | Source | Why | Est. records |
 |---|---|---|---|
 | 1 | Crop Decoder | Aggregates five archives, has GPS, sitemap | 2,982 (collected) |
-| 2 | Vigay's ICCDB, from the Internet Archive | Worldwide 1954–2008, grid refs, crop, dates; no other copy exists | 1,696 IDs (collecting) |
+| 2 | Vigay's ICCDB, from the Internet Archive | Worldwide 1954–2008, grid refs, crop, dates; no other copy exists | 1,623 (recovered) |
 | 3 | Crop Circle Archives / Connector year pages | UK 1978–2013 and international 1990–2012 | thousands |
 | 4 | cropcirclesonline.com | Worldwide 1983–2013; GPS only for 2012–13 | 1,320 (collected) |
 | 5 | ICCRA | USA 1847–~2005 | 556 of its stated 559 (collected) |
@@ -100,9 +100,11 @@ involvement](#cases-with-official-involvement).
 - **No other copy** found (web, GitHub, the Connector).
 - **Risk**: one timestamp returned "excluded from the Wayback Machine";
   access could change, so recover soon.
-- **Recovery plan**: ~1,650–1,800 requests at one per 3–4 s with backoff,
-  about 1.5–2 hours, cached so nothing is fetched twice. Take facts only;
-  link to Wayback copies of diagrams rather than republishing them.
+- **Recovered (2026-12-19)**: 1,623 formations, 1954–2008, from 1,251 full
+  record pages and 3,126 list rows (2,097 fetches; 2 refused). 247 of them
+  appear only on list pages. 29 IDs seen in the index could not be
+  recovered, mostly UK 2003–04. 436 have an OS grid reference. Facts only
+  in `data/sources/vigay_iccdb/records.csv`; see its README.
 
 ## Physical-evidence research
 
@@ -241,6 +243,27 @@ scientific stake.
   (Kosmopoisk); Krasnodar about 40% of Russian cases (Interfax, 2015).
 - Switzerland: about 80 known formations in total; none reported in 2025.
 - UK: Vigay ICCDB gives 40–100 a year 1990–2008.
+
+## The first merged index (2026-12-19)
+
+Built by `python3 src/db/build.py` from four sources. Exports are in
+`data/index/`.
+
+| Source | Records | Notes |
+|---|---|---|
+| Vigay's ICCDB | 1,623 | loaded first, so its values win |
+| Crop Decoder | 2,982 | 557 joined to Vigay through Lucy Pringle codes; 44,529 photo links (two thirds credited) and 4,327 report links |
+| cropcirclesonline | 1,320 | GPS for 2012–13 only |
+| ICCRA | 556 | USA; most are new to the index |
+| **Index** | **5,069 formations** | 855 merged by the de-duplication pass, 219 pairs left apart as ambiguous (`matches.csv`) |
+
+- 1,211 formations are in two or more sources; 1,280 have coordinates.
+- GB 3,131, US 639, DE 228, IT 210, NL 143, CA 121; 73 have no country.
+- **Crop Decoder oddities**: a few of its entries are text fragments rather
+  than formations (e.g. "Several people", "The crew of the American plane").
+  They are kept as the source gives them and need review, not deletion.
+- **Review next**: the ambiguous pairs, and the merges made on place names
+  alone.
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.
