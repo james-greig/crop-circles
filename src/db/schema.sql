@@ -1,0 +1,117 @@
+-- Crop formation index. See docs/data-model.md.
+-- No field anywhere records origin ("man-made", "genuine"): origin exists only
+-- in hypothesis_scores, filled in Phase 4.
+
+PRAGMA foreign_keys = ON;
+
+-- Archives and other sources, with their stance recorded as data.
+CREATE TABLE sources (
+    source        TEXT PRIMARY KEY,          -- e.g. vigay_iccdb, crop_decoder
+    name          TEXT NOT NULL,
+    url           TEXT,
+    owner         TEXT,
+    stance        TEXT,                      -- in the owner's own words where possible
+    terms         TEXT,                      -- copyright / reuse terms as stated
+    robots        TEXT,                      -- robots.txt summary at collection time
+    notes         TEXT
+);
+
+CREATE TABLE formations (
+    id                  TEXT PRIMARY KEY,    -- CC-<year>-<ISO country>-<nnnn>
+    name                TEXT,
+    date_found          TEXT,                -- ISO date, truncated to its precision
+    date_found_precision TEXT CHECK (date_found_precision IN ('day','month','season','year','unknown')),
+    date_appeared       TEXT,                -- when it is said to have formed, if reported
+    date_appeared_precision TEXT CHECK (date_appeared_precision IN ('day','month','season','year','unknown')),
+    country             TEXT,                -- ISO 3166-1 alpha-2 (historical codes allowed, e.g. YU)
+    region              TEXT,
+    place               TEXT,
+    lat                 REAL,
+    lon                 REAL,
+    location_precision_m REAL,
+    location_method     TEXT,                -- gps, os_grid_ref, map_estimate, place_name
+    crop                TEXT CHECK (crop IN ('wheat','barley','oilseed_rape','maize','grass','oats','rye','other','unknown')),
+    crop_raw            TEXT,                -- as the source wrote it
+    diameter_m          REAL,
+    area_m2             REAL,
+    element_count       INTEGER,
+    symmetry_order      INTEGER,
+    has_encoded_content TEXT CHECK (has_encoded_content IN ('yes','no','unknown')) DEFAULT 'unknown',
+    status              TEXT CHECK (status IN ('draft','reviewed')) DEFAULT 'draft'
+);
+
+-- Each archive's record of a formation, as fetched.
+CREATE TABLE source_records (
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    source        TEXT NOT NULL REFERENCES sources(source),
+    source_ref    TEXT NOT NULL,             -- the archive's own ID
+    url           TEXT,                      -- where the record was read (e.g. Wayback capture)
+    fetched_at    TEXT,
+    raw           TEXT,                      -- JSON: the source's fields (facts; no images)
+    PRIMARY KEY (source, source_ref)
+);
+
+CREATE TABLE observations (
+    obs_id        INTEGER PRIMARY KEY,
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    kind          TEXT NOT NULL,             -- construction_mark, footprints, stem_bending, node_changes,
+                                             -- soil_sample, magnetic, witness_light, witness_sound, time_window, other
+    detail        TEXT,
+    reported_by   TEXT,
+    reported_at   TEXT,
+    source_url    TEXT,
+    confirmed_by  TEXT,
+    method        TEXT
+);
+
+CREATE TABLE claims (
+    claim_id      INTEGER PRIMARY KEY,
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    claim         TEXT NOT NULL,             -- made_by_named_team, commissioned, hoax, non_human, natural, government, other
+    claimant      TEXT,
+    claimant_stake TEXT CHECK (claimant_stake IN ('maker','researcher','believer_group','debunker','press',
+                                                  'government','landowner','other','unknown')),
+    claimed_at    TEXT,
+    evidence_offered TEXT,                   -- plans, footage, photos_before, none
+    evidence_dated_before_formation TEXT CHECK (evidence_dated_before_formation IN ('yes','no','unknown')),
+    source_url    TEXT
+);
+
+CREATE TABLE encoded_content (
+    content_id    INTEGER PRIMARY KEY,
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    kind          TEXT CHECK (kind IN ('binary','ascii','digits','star_map','diagram','other')),
+    raw           TEXT,
+    decoded       TEXT,
+    decoded_by    TEXT,
+    knowledge_date TEXT
+);
+
+CREATE TABLE context (
+    formation_id  TEXT PRIMARY KEY REFERENCES formations(id),
+    darkness_hours REAL,
+    weather       TEXT,
+    distance_to_road_m REAL,
+    distance_to_site_m REAL,
+    nearest_military_or_research_site TEXT,
+    distance_m    REAL,
+    media_events  TEXT
+);
+
+CREATE TABLE geometry (
+    formation_id  TEXT PRIMARY KEY REFERENCES formations(id),
+    json_path     TEXT,
+    svg_path      TEXT,
+    method        TEXT,
+    reviewed      TEXT CHECK (reviewed IN ('yes','no')) DEFAULT 'no'
+);
+
+CREATE TABLE hypothesis_scores (
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    hypothesis    TEXT NOT NULL CHECK (hypothesis IN ('A','B','C','D','E')),
+    score         REAL,
+    supporting    TEXT,                      -- JSON list of items with reasons
+    weakening     TEXT,
+    scored_at     TEXT,
+    PRIMARY KEY (formation_id, hypothesis)
+);

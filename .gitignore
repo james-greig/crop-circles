@@ -11,3 +11,6 @@ images/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+
+# Built database (rebuilt from sources by src/db/build.py; CSV exports are committed)
+data/index/*.sqlite

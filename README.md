@@ -71,17 +71,33 @@ formation the evidence cannot explain stays **unexplained**.
 - A report of what each hypothesis's tests found, the decoded content, and
   the full dataset and code, so anyone can check or rerun it.
 
-## Layout (planned)
+## Layout
 
 ```
 data/
-  index/        merged formation index (CSV + SQLite)
-  claims/       claims layer
-  geometry/     vectorised geometry (JSON + SVG), one file per formation
-  sources/      raw source records as fetched, with fetch date (not images)
+  index/        merged index: one CSV per table, id_map.csv (stable IDs);
+                index.sqlite is rebuilt, not committed
+  sources/      sources.csv (archives and their stance) and one folder per
+                source with its facts-only records and a README
+  geometry/     vectorised geometry (JSON + SVG), one file per formation (planned)
 docs/
-notebooks/      analysis
-src/            ingestion, vectorisation and analysis code (Python)
+notebooks/      analysis (planned)
+src/
+  db/           schema.sql, build.py, stable IDs, normalising dates/countries/crops
+  geo/          coordinate conversion (British National Grid to WGS84)
+  ingest/       one collector and one loader per source; wayback.py for archived sites
+tests/
 ```
 
-Photos are never committed. See [docs/sources.md](docs/sources.md) for why.
+Raw pages, free text and photos stay in a cache outside the repo
+(`~/research/crop-circles-cache`, or `$CC_CACHE`). Photos are never committed.
+See [docs/sources.md](docs/sources.md) for why.
+
+## Running
+
+Python 3.9+, standard library only.
+
+```bash
+python3 -m unittest discover tests
+python3 src/db/build.py
+```
