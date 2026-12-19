@@ -1,6 +1,6 @@
 # Hosting
 
-The public site will be **madebymartians.com**. Visitors only read: they
+The public site is **mowedbymartians.com**. Visitors only read: they
 browse formations, view geometry and download the dataset. Only our pipeline
 writes data.
 
@@ -53,11 +53,20 @@ What does not go online:
 5. Deploy the site and tag the commit with the publish date, so each
    version of the site matches a commit.
 
-## Domain
+## Domain and account
 
-On 2026-12-19, madebymartians.com was on Afternic's name servers, which
-usually means it is parked for sale. Buy it if we do not own it yet, then
-move its name servers to Cloudflare.
+mowedbymartians.com was registered through Cloudflare Registrar on
+2026-12-19 and renews automatically. It sits in its own Cloudflare account,
+"Mowed by Martians" (mbm for short), apart from any other work.
+
+The site is a Worker deployed from `site/` with `npx wrangler deploy`,
+serving both the bare domain and www. For now it shows a holding page.
+Wrangler's login must include the Mowed by Martians account.
+
+A private R2 bucket, `crop-circles-private`, is planned in the same account
+to back up the files that never go in git. R2 is not switched on in that
+account yet. This bucket is separate from the public R2 storage described
+above.
 
 ## Later
 
