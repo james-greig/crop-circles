@@ -1,0 +1,708 @@
+formation_id,source,source_ref,table,kind,cue,negated,sentence_no,status
+CC-1909-US-0001,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Green%20Lake,%20Kandiyohi%20County%20(May-Jun1909).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1919-US-0001,iccra,https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Unknown%20(Nov%201919).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1920-US-0001,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Mt%20Pleasant,%20Henry%20County%20(June%203%201920).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1920-US-0001,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Mt%20Pleasant,%20Henry%20County%20(June%203%201920).htm",observations,witness_light,Spotted UFO,no,9,unreviewed
+CC-1932-US-0001,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Manchester,%20Washtenaw%20County%20(1932).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1932-US-0001,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Manchester,%20Washtenaw%20County%20(1932).htm",observations,witness_light,light) reportedly seen,no,2,unreviewed
+CC-1935-US-0001,iccra,https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Unknown%20(1935).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1941-US-0001,iccra,https://iccra.org/bystate/Ohio/ICCRA_Middletown_1941.html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1945-US-0001,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Sacajawea-Pasco,%20Cowlitz%20County%20(1945).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,witness_light,saw was a series of red lights,no,10,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",claims,made_by_named_team,made by,no,15,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,radiation,radiation,no,15,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,radiation,radioactivity,yes,25,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",claims,hoax,hoax,yes,29,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,witness_light,seen the lights,no,32,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,magnetic,magnetic,no,35,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,magnetic,magnetic,no,36,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,magnetic,magnetic,no,37,unreviewed
+CC-1952-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20West%20Palm%20Beach,%20Palm%20Beach%20County%20(August%2019,%201952).htm",observations,witness_light,saw &quot;a series of red lights,no,9,unreviewed
+CC-1952-US-0002,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Pittsburg,%20Crawford%20County%20(August%2025,%201952).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1952-US-0002,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Pittsburg,%20Crawford%20County%20(August%2025,%201952).htm",observations,witness_sound,buzzing,no,1,unreviewed
+CC-1952-US-0003,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Lamonte,%20Pettis%20County%20(1952).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1952-US-0004,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Lumberton,%20Robeson%20County%20(August%2027,%201952).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1952-US-0004,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Lumberton,%20Robeson%20County%20(August%2027,%201952).htm",observations,witness_light,light was reported to be seen,no,2,unreviewed
+CC-1953-US-0001,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Asheboro,%20Randolph%20County%20(August%2018,%201953).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1955-US-0001,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Elkins-Elking,%A0Washington%20County(1955).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1955-US-0002,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Mt%20Palomar%20Observatory,%20Cleveland%20National%20Forest,%20San%20Diego%20County%20(Summer%201955).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1956-US-0001,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Bethel,%20Fairfield%20County%20(Fall%201956).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1957-US-0003,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Dante,%20Knox%20County%20(Nov%206,%201957).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1959-US-0001,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Turner,%20Androscoggin%20County%20(1959).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1959-US-0001,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Turner,%20Androscoggin%20County%20(1959).htm",observations,witness_sound,humming,no,1,unreviewed
+CC-1964-US-0001,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Hubbard,%20Marion%20County%20(May%2018,%201964).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1964-US-0001,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Hubbard,%20Marion%20County%20(May%2018,%201964).htm",observations,witness_light,light had been reported to have been seen,no,3,unreviewed
+CC-1964-US-0002,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Conklin,%20Broome%20County%20(June%2016,%201964).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1964-US-0005,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Glassboro,%20Gloucester%20County%20(Sept,%204%201964).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1964-US-0005,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Glassboro,%20Gloucester%20County%20(Sept,%204%201964).htm",observations,witness_light,"glowing, red ball was seen",no,1,unreviewed
+CC-1964-US-0005,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Glassboro,%20Gloucester%20County%20(Sept,%204%201964).htm",observations,construction_mark,center hole,no,7,unreviewed
+CC-1964-US-0008,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Moses%20Lake,%20Grant%20County%20(August%2021,%201964).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1964-US-0008,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Moses%20Lake,%20Grant%20County%20(August%2021,%201964).htm",observations,animal_behaviour,dog outside barking,no,3,unreviewed
+CC-1965-AU-0002,vigay_iccdb,au1965ab#notes,claims,hoax,hoaxers,no,1,unreviewed
+CC-1965-US-0001,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Lynden,%20Whatcom%20County%20(January%2013,%201965).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1965-US-0002,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Fort%20Myers-Everglades,%20Lee%20County%20(March%2014,%201965).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1965-US-0002,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Fort%20Myers-Everglades,%20Lee%20County%20(March%2014,%201965).htm",observations,animal_behaviour,dogs all barking,no,2,unreviewed
+CC-1965-US-0002,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Fort%20Myers-Everglades,%20Lee%20County%20(March%2014,%201965).htm",observations,witness_light,saw a bright BOL (ball-of-light,no,3,unreviewed
+CC-1965-US-0002,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Fort%20Myers-Everglades,%20Lee%20County%20(March%2014,%201965).htm",observations,witness_sound,humming,no,3,unreviewed
+CC-1965-US-0004,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Palermo,%20Waldo%20County%20(November%2010,%201965).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1965-US-0004,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Palermo,%20Waldo%20County%20(November%2010,%201965).htm",observations,witness_light,saw the balls-of-light,no,2,unreviewed
+CC-1965-US-0006,iccra,"https://iccra.org/bystate/North%20Dakota/ICCRA%20-%20ND%20-%20Minot,%20Ward%20County%20(October%2013,%201965).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1965-US-0009,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Waynesboro,%20Augusta%20County%20(December%2021,%201965).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1965-US-0009,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Waynesboro,%20Augusta%20County%20(December%2021,%201965).htm",observations,radiation,radiation,no,4,unreviewed
+CC-1965-US-0010,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Custer,%20Whatcom%20County%20(January%2012,%201965).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1965-US-0010,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Custer,%20Whatcom%20County%20(January%2012,%201965).htm",observations,radiation,radiation,no,5,unreviewed
+CC-1965-US-0012,iccra,https://iccra.org/bystate/Ohio/ICCRA_Dellroy_1965.html,claims,made_by_named_team,made by,no,6,unreviewed
+CC-1966-US-0001,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Middlebury,%20Elkhart%20County%20(June%2022,%201966).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1966-US-0002,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Dearborn,%20Wayne%20County%20(April%201,%201966).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1966-US-0003,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Springfield,%20Greene%20County%20(Aguast%201,%201966).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1966-US-0005,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Monroe,%20Benton%20County,%20OR%20(December%2025,%201966).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1966-US-0006,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Gallipolis,%20Gallia%20County%20(November%201966).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1966-US-0007,iccra,"https://iccra.org/bystate/Wyoming/ICCRA%20-%20WY%20-%20Parkman,%20Sheridan%20County%20(November%2015,%201966).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1966-US-0007,iccra,"https://iccra.org/bystate/Wyoming/ICCRA%20-%20WY%20-%20Parkman,%20Sheridan%20County%20(November%2015,%201966).htm",observations,witness_light,saw some strange lights,no,1,unreviewed
+CC-1967-FR-0001,vigay_iccdb,fr1967aa#description,observations,witness_light,saw a big orange/red UFO,no,2,unreviewed
+CC-1967-US-0001,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Kings%20Ranch,%20Alamosa,%20Alamosa%20County%20(September%209,%201967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0001,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Kings%20Ranch,%20Alamosa,%20Alamosa%20County%20(September%209,%201967).htm",observations,radiation,radiation,no,4,unreviewed
+CC-1967-US-0001,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Kings%20Ranch,%20Alamosa,%20Alamosa%20County%20(September%209,%201967).htm",observations,radiation,radiation,no,5,unreviewed
+CC-1967-US-0002,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Bethel,%20Fairfield%20County%20(June%2025,%201967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0003,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Coventry,%20Tolland%20County%20(May%207,%201967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0004,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Danbury,%20Fairfield%20County%20(July%202,%201967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0004,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Danbury,%20Fairfield%20County%20(July%202,%201967).htm",claims,made_by_named_team,made by,no,1,unreviewed
+CC-1967-US-0005,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Palermo,%20Waldo%20County%20(1967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0006,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Ashland,%20Saunders%20County%20(December%203,%201967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0007,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Ithaca,%20Thomkins%20County%20(October%2020,%201967).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1967-US-0007,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Ithaca,%20Thomkins%20County%20(October%2020,%201967).htm",observations,witness_light,seen the light,no,2,unreviewed
+CC-1967-US-0008,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Harrisburg-Manor%20Hill,%20Huntington%20County%20(June%2015,%201967).htm",observations,radiation,radioactivity,no,5,unreviewed
+CC-1968-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Williston,%20Levy%20County%20(1968).htm",observations,witness_sound,humming,no,2,unreviewed
+CC-1968-US-0002,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Gallupville,%20Schoharie%20County%20(August%205,%201968).htm",observations,witness_sound,buzzing,no,1,unreviewed
+CC-1968-US-0003,iccra,https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Meigs%20County%20(1968).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1968-US-0004,iccra,https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Rush%20County%20(1968).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1968-US-0006,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Fort%20Worth,%20Tarrant%20County%20(May%201968).htm",observations,radiation,radiation,no,4,unreviewed
+CC-1968-US-0006,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Fort%20Worth,%20Tarrant%20County%20(May%201968).htm",observations,soil_sample,soil samples,no,4,unreviewed
+CC-1969-US-0001,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Van%20Horne-Garrison,%20Benton%20County%20(July%2012,%201969).htm",observations,witness_sound,roaring,no,1,unreviewed
+CC-1969-US-0001,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Van%20Horne-Garrison,%20Benton%20County%20(July%2012,%201969).htm",observations,radiation,radiation,no,5,unreviewed
+CC-1969-US-0002,iccra,"https://iccra.org/bystate/Alabama/ICCRA%20-%20AL%20-%20Wildwood%20(October%2028,%201969).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1969-US-0003,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Denison,%20Crawford%20County%20(July%203,%201969).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1969-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Elkader,%20Clayton%20County%20(August%207,%201969).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1969-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Elkader,%20Clayton%20County%20(August%207,%201969).htm",observations,witness_sound,strange noise,no,1,unreviewed
+CC-1969-US-0006,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Sedalia,%20Pettis%20County%20(1969).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1970-US-0001,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Reading,%20Lyon%20County%20(1970).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1970-US-0002,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Port%20Monmouth,%20Monmouth%20County%20(July%204,%201970).htm",observations,witness_light,glow hovering,no,2,unreviewed
+CC-1971-US-0002,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Delphos,%20Ottawa%20County%20(November%202,%201971).htm",observations,soil_sample,soil samples,no,6,unreviewed
+CC-1971-US-0003,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Stewart,%20McLeod%20County%20(June%2025,%201971).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1971-US-0003,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Stewart,%20McLeod%20County%20(June%2025,%201971).htm",observations,witness_light,light followed by a gust of wind was seen,no,1,unreviewed
+CC-1972-US-0002,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Pueblo,%20Pueblo%20County%20(October%209,%201972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0003,iccra,https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20%5BUnknown%5D%20(1972).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Boone,%20Boone%20County%20(July%201972).htm",observations,witness_light,lights was seen hovering,no,12,unreviewed
+CC-1972-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Boone,%20Boone%20County%20(July%201972).htm",observations,soil_sample,lab analysis,no,8,unreviewed
+CC-1972-US-0005,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Goldfield,%20Wright%20County%20(July%208,%201972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0006,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Laurens,%20Pocahontas%20County%20(July%206,%201972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0007,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Story%20City,%20Story%20County%20(July%201972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0007,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Story%20City,%20Story%20County%20(July%201972).htm",observations,witness_light,light was seen,no,5,unreviewed
+CC-1972-US-0008,iccra,https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20%5BWestern%5D%20(1972).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0008,iccra,https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20%5BWestern%5D%20(1972).htm,claims,natural,whirlwind,no,3,unreviewed
+CC-1972-US-0009,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Dighton,%20Lane%20County%20(July%201972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0009,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Dighton,%20Lane%20County%20(July%201972).htm",observations,witness_light,saw the strange lights,no,3,unreviewed
+CC-1972-US-0011,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Houston,%20Texas%20County%20(September%2014,%201972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1972-US-0012,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Union,%20Franklin%20County%20(1972).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0001,iccra,"https://iccra.org/bystate/Alabama/ICCRA%20-%20AL%20-%20Dawes,%20Mobile%20County%20(October%2018,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0002,iccra,"https://iccra.org/bystate/Alabama/ICCRA%20-%20AL%20-%20Lexington,%20Lauderdale%20County%20(February%2017,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0003,iccra,"https://iccra.org/bystate/Alabama/ICCRA%20-%20AL%20-%20Tanner%20Williams,%20Mobile%20County%20(October%2016,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0004,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Lemon%20Grove,%20San%20Diego%20County%20(November%2016,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0006,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Ackworth,%20Warren%20County%20(June%2027,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0007,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Clarion,%20Wright%20County%20(July%208,%201973).htm",observations,radiation,Geiger,no,8,unreviewed
+CC-1973-US-0008,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Mount%20Pleasant,%20Henry%20County%20(October,%201973).htm",claims,non_human,extraterrestrial,no,2,unreviewed
+CC-1973-US-0008,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Mount%20Pleasant,%20Henry%20County%20(October,%201973).htm",claims,non_human,alien,no,3,unreviewed
+CC-1973-US-0010,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Dighton,%20Lane%20County%20(July%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0011,iccra,https://iccra.org/bystate/North%20Dakota/ICCRA%20-%20ND%20-%20Dunn%20County%20(1973).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0013,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Freeport,%20Long%20Island%20(Big%20Crow%20Island),%20Nassau%20County%20(November%207,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0014,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Columbus,%20Franklin%20County%20(October%2016,%201973).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1973-US-0014,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Columbus,%20Franklin%20County%20(October%2016,%201973).htm",observations,radiation,radiation,no,3,unreviewed
+CC-1974-US-0003,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20%5Bunknown%5D,%20Meeker%20County%20(December%2027,%201974).htm",observations,construction_mark,footprints,yes,5,unreviewed
+CC-1974-US-0004,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20High%20Point,%20Guilford%20County%20(March%2023,%201974).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1975-US-0001,iccra,https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20%5BUnknown%5D%20(somewhere%20north%20of%20Los%20Angeles)%20(1975).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1975-US-0003,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Burnt%20Prairie,%20White%20County%20(October%201,%201975).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1975-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20%5Bunknown%5D,%20Lyon%20County%20(1975).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1975-US-0006,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Greensboro,%20Guilford%20County%20(June%2016,%201975).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1975-US-0008,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Annadale,%20Staten%20Island,%20Richmond%20County%20(February%2014,%201975).htm",observations,animal_behaviour,dog notices his dog become extremely agitated,no,1,unreviewed
+CC-1975-US-0009,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Mariemont,%20Hamilton%20County%20(January%204,%201975).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1975-US-0009,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Mariemont,%20Hamilton%20County%20(January%204,%201975).htm",observations,witness_sound,humming,no,2,unreviewed
+CC-1975-US-0011,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Copperas%20Cove,%20Coryell%20County%20(February%2020,%201975).htm",observations,witness_light,light) hovering,no,5,unreviewed
+CC-1975-US-0012,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Whiteface,%20Cochran%20County%20(March%2010,%201975).htm",observations,radiation,radioactivity,no,4,unreviewed
+CC-1975-US-0012,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Whiteface,%20Cochran%20County%20(March%2010,%201975).htm",observations,radiation,radioactivity,no,5,unreviewed
+CC-1975-US-0013,iccra,"https://iccra.org/bystate/Wyoming/ICCRA%20-%20WY%20-%20Newcastle,%20Weston%20County%20(October%208,%201975).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1976-GB-0002,vigay_iccdb,uk1976ab#description,claims,hoax,hoaxes,no,1,unreviewed
+CC-1976-GB-0002,vigay_iccdb,uk1976ab#description,claims,made_by_named_team,admitted,no,1,unreviewed
+CC-1976-US-0001,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Lake%20Port,%20Lake%20County%20(1976).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1976-US-0002,iccra,"https://iccra.org/bystate/Louisiana/ICCRA%20-%20LA%20-%20Minden,%20Webster%20Parish%20(June%2017,%201976).htm",observations,radiation,radiation,yes,7,unreviewed
+CC-1976-US-0003,iccra,https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20Cascade%20County%20(1976).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1977-FR-0001,vigay_iccdb,fr1977aa#description,claims,natural,wind damage,no,2,unreviewed
+CC-1977-US-0001,iccra,"https://iccra.org/bystate/Alaska/ICCRA%20-%20AK%20-%20Eagle-Southeast%20Fairbanks%20Borough%20(County)%20(Summer,%201977).htm",observations,witness_light,"glowing, translucent spheres hovering",no,2,unreviewed
+CC-1977-US-0002,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20%5Bunknown%5D,%20Lyon%20County%20(1977).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1977-US-0002,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20%5Bunknown%5D,%20Lyon%20County%20(1977).htm",observations,construction_mark,tracks leading,yes,1,unreviewed
+CC-1977-US-0003,iccra,"https://iccra.org/bystate/New%20Hampshire/ICCRA%20-%20NH%20-%20Wakefield,%20Carroll%20County%20(January%2012,%201977).htm",observations,radiation,radiation,no,4,unreviewed
+CC-1977-US-0003,iccra,"https://iccra.org/bystate/New%20Hampshire/ICCRA%20-%20NH%20-%20Wakefield,%20Carroll%20County%20(January%2012,%201977).htm",observations,radiation,radiation,no,8,unreviewed
+CC-1977-US-0004,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Lancaster,%20Fairfield%20County%20(1977).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1977-US-0004,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Lancaster,%20Fairfield%20County%20(1977).htm",claims,made_by_named_team,made by,no,1,unreviewed
+CC-1977-US-0005,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Harrah,%20Yakima%20County%20(January%2019,%201977).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1978-US-0001,iccra,"https://iccra.org/bystate/Hawaii/ICCRA%20-%20HI%20-%20Ulupalakua%20Ranch,%20Ulupalakua,%20Maui%20County,%20Maui%20Island%20(1978).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1978-US-0002,iccra,"https://iccra.org/bystate/Idaho/ICCRA%20-%20ID%20-%20Mud%20Lake,%20Jefferson%20County%20(August,%201978).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1978-US-0003,iccra,https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20%5BUnknown%5D%20(1978).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1978-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Rock%20Rapids,%20Lyon%20County%20(June%201978).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1978-US-0005,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Jenkins,%20Barry%20County%20(October%208,%201978).htm",observations,soil_sample,plant samples,no,13,unreviewed
+CC-1978-US-0005,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Jenkins,%20Barry%20County%20(October%208,%201978).htm",observations,radiation,radioactivity,no,14,unreviewed
+CC-1979-US-0001,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Albany%20Township-Lake%20City-Rochester,%20Wabasha%20County%20(September,%201979).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1979-US-0001,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Albany%20Township-Lake%20City-Rochester,%20Wabasha%20County%20(September,%201979).htm",claims,hoax,hoax,no,5,unreviewed
+CC-1979-US-0001,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Albany%20Township-Lake%20City-Rochester,%20Wabasha%20County%20(September,%201979).htm",observations,witness_light,UFO was spotted,no,5,unreviewed
+CC-1979-US-0002,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Waltham,%20Mower%20County%20(September,%201979).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1979-US-0003,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Little%20Pisgah%20Mountain,%20Hendersonville,%20Henderson%20County%20(April,%201979).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1979-US-0004,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Oak%20Harbor,%20Ottawa%20County%20(1979).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1980-US-0002,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Centralia,%20Lewis%20County%20(April%201980).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1980-US-0003,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Woodman,%20Grant%20County%20(July,%201980).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1981-US-0001,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20%5BUnknown%5D,%20(March%201981).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1981-US-0002,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Blanchardville,%20Lafayette%20County%20(September%205,%201981).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1983-US-0001,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Copley%20Woods,%20(July%2031,%201983).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1984-US-0001,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Foster's%20Tree%20Farm%20%5Bcity%20unknown%5D,%20(September,%201984).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1985-GB-0003,vigay_iccdb,uk1985ac#odd_effects,observations,witness_light,UFO like a funfair wheel was seen,no,2,unreviewed
+CC-1985-US-0002,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20%5BUnknown,%20maybe%20near%20Red%20Indian%20burial%20mounds%5D,%20(1985).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1985-US-0003,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Mocksville,%20Rowan%20County%20(November,%201985).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1985-US-0004,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Dahlgren,%20King%20George%20County%20(May%201985).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1985-US-0005,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Dundee,%20Monroe%20County%20(May,%201985).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1986-GB-0004,vigay_iccdb,uk1986ad#notes,observations,soil_sample,soil sample,no,2,unreviewed
+CC-1986-GB-0006,vigay_iccdb,uk1986af#description,observations,magnetic,magnetic,no,2,unreviewed
+CC-1986-US-0001,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20%5BUnknown,%20maybe%20near%20Red%20Indian%20burial%20mounds%5D,%20(1986).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1986-US-0002,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Helena,%20Guernsey%20County%20(1986).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1986-US-0003,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Dahlgren,%20King%20George%20County%20(1986).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1987-GB-0003,vigay_iccdb,uk1987ad#description,observations,witness_sound,crackling,no,7,unreviewed
+CC-1987-GB-0004,vigay_iccdb,uk1987ae#description,observations,witness_sound,crackling,no,4,unreviewed
+CC-1987-US-0001,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Middletown,%20Henry%20County%20(May%2027,%201987).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1987-US-0002,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20%5BUnknown,%20maybe%20near%20Red%20Indian%20burial%20mounds%5D,%20(1987).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1987-US-0003,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20Volborg,%20Custer%20County%20(1987).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1987-US-0004,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Dahlgren,%20King%20George%20County%20(1987).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1987-US-0005,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Mukwonago,%20Waukesha%20County%20(February,%201987).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1988-US-0003,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20%5BUnknown,%20maybe%20near%20Red%20Indian%20burial%20mounds%5D,%20(1988).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1988-US-0005,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Dahlgren,%20King%20George%20County%20(1988).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0001,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Gulf%20Breeze-South%20Shoreline%20Park,%20Santa%20Rosa%20County%20(November%2015,%201989).htm",claims,made_by_named_team,made by,no,4,unreviewed
+CC-1989-US-0002,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Anderson-%20Middletown,%20Allen%20County%20(May%2031,%201989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0003,iccra,https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20%5Bunknown%5D%20Iowa%20(1989).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0004,iccra,https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20%5BUnknown%5D%20(1989).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0005,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20Washington%20County,%20(June%201989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0006,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20%5BUnknown,%20maybe%20near%20Red%20Indian%20burial%20mounds%5D,%20(1989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0007,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Owosso,%20Shiawassee%20County%20(September,%201989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0008,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Farmingdale,%20Nassau%20County%20(September%2030,%201989).htm",observations,magnetic,magnetized,no,3,unreviewed
+CC-1989-US-0009,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Millersburg,%20Holmes%20County%20(November%2010,%201989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0009,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Millersburg,%20Holmes%20County%20(November%2010,%201989).htm",observations,animal_behaviour,dogs reportedly agitated,yes,1,unreviewed
+CC-1989-US-0010,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Ebensburg,%20Cambria%20County%20(September%202,%201989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0011,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Denrock-Dalhart,%20Dallam%20County%20(1989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1989-US-0012,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Dahlgren,%20King%20George%20County%20(October%201989).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0003,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Naples,%20Collier%20County%20(1990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0005,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Moline,%20Rock%20Island%20County%20(November%2016,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0006,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Shelbyville,%20Shelby%20County%20(August%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0007,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Xenia,%20Clay%20County%20(October%209,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0008,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Warsaw,%20Kosciusko%20County%20(June%2027,%201990).htm",claims,made_by_named_team,claimed responsibility,no,1,unreviewed
+CC-1990-US-0009,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Blue%20Grass,%20Scott%20County%20(October%2016,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0010,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Oskaloosa,%20Jefferson%20County%20(September%2021,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0011,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Topeka,%20Shawnee%20County%20(September%2021,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0012,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20%5BUnknown,%20maybe%20near%20Red%20Indian%20burial%20mounds%5D,%20(1990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0013,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Bates%20City,%20Lafayette%20County%20(June%2021,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0014,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Belgrade,%20Washington%20County%20(1990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0015,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Craig,%20Holt%20County%20(October,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0017,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Osceola,%20St.%20Clair%20County%20(June%2021,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0018,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Asheboro,%20Randolph%20County%20(October%2011,%201990).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Charlotte,%20Mecklenburg%20County%20(September,%201990).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0020,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Vale,%20Lincoln%20County%20(September,%201990).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0021,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Barada,%20Richardson%20County%20(October%2015,%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1990-US-0021,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Barada,%20Richardson%20County%20(October%2015,%201990).htm",observations,witness_light,seen four BOL's (balls of light,no,1,unreviewed
+CC-1990-US-0023,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Chicora,%20Butler%20County%20(August%2025,%201990).htm",observations,construction_mark,tracks leading,yes,1,unreviewed
+CC-1990-US-0024,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Finleyville,%20Washington%20County%20(May%2017,%201990).htm",observations,construction_mark,tracks leading,yes,2,unreviewed
+CC-1990-US-0025,iccra,"https://iccra.org/bystate/South%20Dakota/ICCRA%20-%20SD%20-%20Eagle%20Butte,%20Dewey%20County%20(July%201990).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-GB-0017,vigay_iccdb,uk1991aq#description,observations,time_window,Not there day before,yes,6,unreviewed
+CC-1991-GB-0039,vigay_iccdb,uk1991bm#description,claims,hoax,hoax,no,2,unreviewed
+CC-1991-GB-0040,vigay_iccdb,uk1991bn#description,claims,hoax,Hoaxed,no,2,unreviewed
+CC-1991-GB-0040,vigay_iccdb,uk1991bn#description,claims,hoax,Hoax,no,5,unreviewed
+CC-1991-GB-0050,vigay_iccdb,uk1991bx#description,claims,hoax,hoax,no,2,unreviewed
+CC-1991-US-0001,iccra,"https://iccra.org/bystate/Georgia/ICCRA%20-%20GA%20-%20Atlanta,%20Fulton%20County%20(August%2017,%201991).html",claims,hoax,hoax,no,1,unreviewed
+CC-1991-US-0001,iccra,"https://iccra.org/bystate/Georgia/ICCRA%20-%20GA%20-%20Atlanta,%20Fulton%20County%20(August%2017,%201991).html",claims,hoax,hoax,no,3,unreviewed
+CC-1991-US-0001,iccra,"https://iccra.org/bystate/Georgia/ICCRA%20-%20GA%20-%20Atlanta,%20Fulton%20County%20(August%2017,%201991).html",claims,hoax,hoax,no,6,unreviewed
+CC-1991-US-0002,iccra,"https://iccra.org/bystate/Georgia/ICCRA%20-%20GA%20-%20Jonesboro,%20Clayton%20County%20(1991).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0003,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Lemont-Argonne,%20DuPage%20County%20(Fall%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0003,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Lemont-Argonne,%20DuPage%20County%20(Fall%201991).htm",observations,radiation,radiation,no,2,unreviewed
+CC-1991-US-0003,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Lemont-Argonne,%20DuPage%20County%20(Fall%201991).htm",observations,soil_sample,Soil samples,no,2,unreviewed
+CC-1991-US-0004,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Troy,%20Madison%20County%20(June%2016,%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0005,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Blue%20Grass,%20Scott%20County%20(August%2022,%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0005,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Blue%20Grass,%20Scott%20County%20(August%2022,%201991).htm",observations,witness_light,saw several red balls of light,no,1,unreviewed
+CC-1991-US-0008,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20Unknown%20(January%201,%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0009,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Charlotte,%20Mecklenburg%20County%20(August%208,%201991).html",claims,natural,wind damage,no,6,unreviewed
+CC-1991-US-0009,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Charlotte,%20Mecklenburg%20County%20(August%208,%201991).html",claims,hoax,hoax,no,8,unreviewed
+CC-1991-US-0012,iccra,"https://iccra.org/bystate/Oklahoma/ICCRA%20-%20OK%20-%20Lawton,%20Dandridge%20County-Fargo,%20Ellis%20County%20(June%2020,%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0013,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Millersburg,%20Holmes%20County%20(February%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0015,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Dandridge,%20Jefferson%20County%20(May%2022,%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1991-US-0015,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Dandridge,%20Jefferson%20County%20(May%2022,%201991).htm",observations,radiation,radiation,no,2,unreviewed
+CC-1991-US-0016,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Knoxville,%20Knox%20County%20(April%2017,%201991).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-GB-0009,vigay_iccdb,uk1992ai#description,claims,hoax,Hoaxers,no,3,unreviewed
+CC-1992-GB-0017,vigay_iccdb,uk1992aq#description,observations,witness_light,UFO sighting and over 12 Lynx helicopters hovering,no,2,unreviewed
+CC-1992-GB-0028,vigay_iccdb,uk1992bb#description,observations,stem_bending,Stems bent,no,4,unreviewed
+CC-1992-GB-0039,vigay_iccdb,uk1992bm#description,claims,hoax,Hoax,no,2,unreviewed
+CC-1992-US-0003,iccra,"https://iccra.org/bystate/Georgia/ICCRA%20-%20GA%20-%20Jonesboro,%20Clayton%20County%20(April%2026,%201992).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0004,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Troy,%20Madison%20County%20(June%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0005,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Troy-Effingham,%20Madison%20County%20(June%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0006,iccra,"https://iccra.org/bystate/Massachusetts/ICCRA%20-%20MA%20-%20Scituate,%20Plymouth%20County%20(June%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0007,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Fergus%20Falls,%20Otter%20Tail%20County%20(July%205,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0008,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Pittsville,%20Johnson%20County%20(September%2027,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0008,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Pittsville,%20Johnson%20County%20(September%2027,%201992).htm",observations,animal_behaviour,dogs barked,no,2,unreviewed
+CC-1992-US-0009,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Raeford,%20Hoke%20County%20(June%2027,%201992).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0010,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Omaha,%20Douglas%20County%20(July%2011,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0011,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Omaha,%20Douglas%20County%20(May%2029,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0012,iccra,https://iccra.org/bystate/New%20Hampshire/ICCRA%20-%20NH%20-%20Unknown%20(April%201992).htm,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0016,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Dundee,%20Tuscarawas%20County%20(March%2020,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0017,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Limerick%20Township,%20Montgomery%20County%20(May%2026,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0017,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Limerick%20Township,%20Montgomery%20County%20(May%2026,%201992).htm",observations,construction_mark,tracks leading,yes,2,unreviewed
+CC-1992-US-0017,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Limerick%20Township,%20Montgomery%20County%20(May%2026,%201992).htm",observations,radiation,Geiger,no,3,unreviewed
+CC-1992-US-0018,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Linfield,%20Montgomery%20County%20(May%2024,%201992).htm",observations,construction_mark,tracks leading,yes,1,unreviewed
+CC-1992-US-0019,iccra,"https://iccra.org/bystate/South%20Dakota/ICCRA%20-%20SD%20-%20Clark,%20Clark%20County%20(September%208,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0020,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20East%20Knox%20County%20(June%2012,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1992-US-0021,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Jefferson%20County%20(May%2012,%201992).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-GB-0001,vigay_iccdb,uk1993aa#description,claims,hoax,Hoaxed,no,1,unreviewed
+CC-1993-GB-0014,vigay_iccdb,uk1993an#description,claims,hoax,man-made,no,6,unreviewed
+CC-1993-GB-0018,vigay_iccdb,uk1993ar#notes,observations,witness_sound,strange sound,no,1,unreviewed
+CC-1993-GB-0018,vigay_iccdb,uk1993ar#odd_effects,observations,equipment_failure,electrics failure,no,1,unreviewed
+CC-1993-GB-0026,vigay_iccdb,uk1993az#description,observations,magnetic,compass,no,1,unreviewed
+CC-1993-GB-0041,vigay_iccdb,uk1993bo#description,claims,hoax,hoax,no,1,unreviewed
+CC-1993-GB-0042,vigay_iccdb,uk1993bp#description,claims,hoax,hoax,no,1,unreviewed
+CC-1993-GB-0047,vigay_iccdb,uk1993bu#description,claims,hoax,hoax,no,4,unreviewed
+CC-1993-GB-0052,vigay_iccdb,uk1993db#notes,claims,hoax,hoaxed,no,1,unreviewed
+CC-1993-GB-0052,vigay_iccdb,uk1993db#notes,observations,radiation,radiation,no,1,unreviewed
+CC-1993-GB-0052,vigay_iccdb,uk1993db#odd_effects,observations,radiation,ceverts,no,1,unreviewed
+CC-1993-GB-0055,vigay_iccdb,uk1993de#notes,claims,hoax,hoaxer,no,1,unreviewed
+CC-1993-US-0001,iccra,"https://iccra.org/bystate/Alabama/ICCRA%20-%20AL%20-%20Fyffe,%20De%20Kalb%20County%20(August%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0002,iccra,https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Unknown%20Location%20(June%201993).html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0003,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Ankeny,%20Polk%20County%20(September%2022,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Drakesville,%20Davis%20County%20(October%207,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0005,iccra,"https://iccra.org/bystate/Massachusetts/ICCRA%20-%20MA%20-%20Amherst,%20Hampshire%20County%20(August%2020,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0006,iccra,"https://iccra.org/bystate/Massachusetts/ICCRA%20-%20MA%20-%20Becket,%20Berkshire%20County%20(1993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0007,iccra,"https://iccra.org/bystate/Massachusetts/ICCRA%20-%20MA%20-%20Boston,%20Suffolk%20County%20(February%201,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0009,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Masardis,%20Aroostook%20County%20(August%2020,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0010,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Napoleon,%20Jackson%20County%20(June%2019,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0011,iccra,https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Unknown%20County%20(August%201993).html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0013,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Vickerman%20Hill,%20ColumbiaMohawk%20Valley,%20Herkimer%20County%20(June%2021,%201993).html",observations,node_changes,"node bending as compared to the controls, expulsion",no,11,unreviewed
+CC-1993-US-0013,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Vickerman%20Hill,%20ColumbiaMohawk%20Valley,%20Herkimer%20County%20(June%2021,%201993).html",claims,hoax,hoax,yes,12,unreviewed
+CC-1993-US-0013,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Vickerman%20Hill,%20ColumbiaMohawk%20Valley,%20Herkimer%20County%20(June%2021,%201993).html",observations,node_changes,Expulsion cavities and lateral node,no,7,unreviewed
+CC-1993-US-0014,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Cranberry%20Creek,%20Tannersville,%20Monroe%20County%20(January%2028,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0015,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Unknown%20County%20(August%2019,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0016,iccra,"https://iccra.org/bystate/Vermont/ICCRA%20-%20VT%20-%20Bridport,%20Addison%20County(June%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1993-US-0018,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Kenosha,%20Kenosha%20County%20(May%202,%201993).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-GB-0011,vigay_iccdb,uk1994ak#notes,observations,stem_bending,stems bent,no,2,unreviewed
+CC-1994-GB-0016,vigay_iccdb,uk1994ap#notes,observations,animal_behaviour,dog barked,no,3,unreviewed
+CC-1994-GB-0016,vigay_iccdb,uk1994ap#odd_effects,observations,witness_light,saw small lights,no,1,unreviewed
+CC-1994-GB-0022,vigay_iccdb,uk1994av#description,claims,made_by_named_team,made by,no,4,unreviewed
+CC-1994-GB-0042,vigay_iccdb,uk1994bp#description,observations,node_changes,nodes etc Elongated,no,3,unreviewed
+CC-1994-GB-0049,vigay_iccdb,uk1994cj#description,observations,construction_mark,footprints,no,2,unreviewed
+CC-1994-US-0001,vigay_iccdb,us1994ac#odd_effects,observations,witness_light,Light seen,no,1,unreviewed
+CC-1994-US-0004,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20La%20Veta,%20Huerfanol%20County%20(October%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0005,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Mulberry,%20Polk%20County%20(June%2030,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0006,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Greensburg-Napoleon,%20Decatur%20County%20(August%201994).html",observations,magnetic,compass,yes,5,unreviewed
+CC-1994-US-0006,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Greensburg-Napoleon,%20Decatur%20County%20(August%201994).html",observations,radiation,Geiger,yes,5,unreviewed
+CC-1994-US-0007,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Noblesville,%20Hamilton%20County%20(June%207,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0008,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Troy,%20Spencer%20County%20(July%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0009,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Garnett,%20Anderson%20County%20(June%2021,%201994).html",observations,node_changes,expulsion cavities and elongated nodes,no,3,unreviewed
+CC-1994-US-0010,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Unknown%20County%20(April%201994).html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0012,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Milaca,%20Mille%20Lacs%20County%20(October%201,%201994).html",observations,construction_mark,footprints,yes,4,unreviewed
+CC-1994-US-0012,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Milaca,%20Mille%20Lacs%20County%20(October%201,%201994).html",observations,witness_light,saw a large blue-white globe of light,no,6,unreviewed
+CC-1994-US-0012,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Milaca,%20Mille%20Lacs%20County%20(October%201,%201994).html",observations,soil_sample,Plant samples,no,7,unreviewed
+CC-1994-US-0014,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Gastonia,%20Gaston%20County%20(April%2030,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0019,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Hug%20Point%20State%20Recreation%20Site,%20Cannon%20Beach,%20Clatsop%20County%20(September%2013,%201994).html",observations,construction_mark,footprints,yes,3,unreviewed
+CC-1994-US-0021,iccra,"https://iccra.org/bystate/South%20Carolina/ICCRA%20-%20SC%20-%20Bethune,%20Kershaw%20County%20(June%208,%201994).html",observations,magnetic,compass,no,3,unreviewed
+CC-1994-US-0022,iccra,"https://iccra.org/bystate/South%20Carolina/ICCRA%20-%20SC%20-%20Bethune,%20Kershaw%20County%20(May%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0024,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Georgetown,%20Williamson%20County%20(July%2030,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0025,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Waxahachie,%20Ellis%20County%20(March%205,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0027,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Adna%20(2),%20Lewis%20County%20(October%2016,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1994-US-0029,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Milwaukee,%20Milwaukee%20County%20(August%2014,%201994).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-GB-0017,vigay_iccdb,uk1995aq#notes,observations,construction_mark,footprint,no,1,unreviewed
+CC-1995-GB-0017,vigay_iccdb,uk1995aq#notes,claims,hoax,hoax,no,3,unreviewed
+CC-1995-GB-0080,vigay_iccdb,uk1995de#description,claims,hoax,hoaxed,yes,2,unreviewed
+CC-1995-US-0002,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Santa%20Rosa,%20Sonoma%20County%20(April%201995).html",claims,hoax,man-made,yes,3,unreviewed
+CC-1995-US-0003,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Hamden,%20New%20Haven%20County%20(July%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0004,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Arlington,%20Fayette%20County%20(August%2015,%201995).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-1995-US-0005,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Alva%20(Oklahoma),%20Woods%20County%20(1995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0007,iccra,"https://iccra.org/bystate/Massachusetts/ICCRA%20-%20MA%20-%20Great%20Barrington,%20Berkshire%20County%20(August%201,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0009,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Cherry%20Hill-Elkton,%20Cecil%20County%20(May%2017,%201995).html",observations,soil_sample,BLT,no,1,unreviewed
+CC-1995-US-0010,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Chesapeake%20City,%20Cecil%20County%20(May%2017,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0011,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Churchville,%20Harford%20County%20(May%2017,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0012,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Adrian%20Township,%20Lenawee%20County%20(July%201995).html",claims,hoax,hoax,no,2,unreviewed
+CC-1995-US-0015,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Blair,%20Washington%20County%20(June,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0016,iccra,https://iccra.org/bystate/New%20Mexico/ICCRA%20-%20NM%20-%20Unknown%20County%20(1995).html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0017,iccra,https://iccra.org/bystate/Oklahoma/ICCRA%20-%20OK%20-%20Unknown%20County%20(June%201995).html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0018,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Germantown%20Rd,%20Portland,%20Multomah%20County%20(July%2027,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0019,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Lebanon,%20Linn%20County%20(April%2030,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0020,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Worthington,%20Franklin%20County%20(April%201995).htm",claims,hoax,hoax,no,7,unreviewed
+CC-1995-US-0021,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Bedford%20County%20(May,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0022,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Big%20Knoll-Marysvale,%20Piute%20County%20(1995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0023,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Fort%20Duchesne,%20Unitah%20County%20(1995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1995-US-0024,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Provo,%20Utah%20County%20(May%2022,%201995).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-AT-0001,vigay_iccdb,as1996aa#notes,claims,hoax,Hoaxers,no,2,unreviewed
+CC-1996-GB-0001,vigay_iccdb,uk1996aa#description,observations,construction_mark,Post holes,no,2,unreviewed
+CC-1996-GB-0001,vigay_iccdb,uk1996aa#description,claims,hoax,hoax,no,2,unreviewed
+CC-1996-GB-0047,vigay_iccdb,uk1996bu#description,claims,non_human,Alien,no,1,unreviewed
+CC-1996-US-0001,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Laguna%20Canyon,%20Laguna%20Beach,%20Orange%20County%20(March%209,%201996).html",observations,stem_bending,stem bending,no,8,unreviewed
+CC-1996-US-0001,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Laguna%20Canyon,%20Laguna%20Beach,%20Orange%20County%20(March%209,%201996).html",claims,hoax,hoaxed,no,9,unreviewed
+CC-1996-US-0008,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Logan,%20Cache%20County%20(August%2023,%201996).html",observations,node_changes,"node length expansions, expulsion cavities",no,6,unreviewed
+CC-1996-US-0010,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20(Northeastern%20Modoc),%20Modoc%20County%20(June%2025,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0013,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Simi%20Valley,%20Ventura%20County%20(June%207,%201996).html",claims,hoax,hoax,no,3,unreviewed
+CC-1996-US-0014,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Vermont,%20Los%20Angeles%20County%20(June%204,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0015,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Antonito,%20San%20Luis%20Valley-Crestone,%20Conejos%20County%20(September%2023,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0016,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Delta,%20Delta%20County%20(August%2012,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0016,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Delta,%20Delta%20County%20(August%2012,%201996).html",observations,magnetic,magnetic,no,3,unreviewed
+CC-1996-US-0017,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Hartman,%20Prowers%20County%20(June%204,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0018,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Stony%20Creek-Branford,%20New%20Haven%20County%20(July%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",observations,magnetic,magnetic,no,10,unreviewed
+CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",observations,radiation,radioactivity,no,10,unreviewed
+CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",claims,hoax,man-made,no,12,unreviewed
+CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",claims,hoax,man-made,no,15,unreviewed
+CC-1996-US-0020,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,radiation,radiation,no,3,unreviewed
+CC-1996-US-0020,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,magnetic,magnetic,no,9,unreviewed
+CC-1996-US-0020,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,soil_sample,soil samples,no,9,unreviewed
+CC-1996-US-0022,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Kewanna,%20Fulton%20County%20(August%207,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0025,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Altoona,%20Polk%20County%20(June%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0026,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Nevada,%20Story%20County%20(October%208,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0027,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Calvert,%20Calvert%20County%20(1996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0028,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Chesapeake%20City,%20Cecil%20County%20(1996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0029,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Churchville,%20Harford%20County%20(1996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0030,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Street,%20Harford%20County%20(June%202,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0031,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Unknown%20County%20(June%204,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0032,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Pease,%20Mille%20Lacs%20County%20(September%205,%201996).html",observations,magnetic,magnetic,no,4,unreviewed
+CC-1996-US-0032,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Pease,%20Mille%20Lacs%20County%20(September%205,%201996).html",observations,soil_sample,plant samples,no,4,unreviewed
+CC-1996-US-0033,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Butte,%20Boyd%20County%20(July%2021,%201996).html",claims,hoax,pranksters,yes,4,unreviewed
+CC-1996-US-0033,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Butte,%20Boyd%20County%20(July%2021,%201996).html",observations,magnetic,magnetic,no,5,unreviewed
+CC-1996-US-0034,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Burlington%20County%20(August,%201996).html",claims,made_by_named_team,claimed responsibility,yes,2,unreviewed
+CC-1996-US-0035,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Lakeview,%20Lake%20County%20(October%204,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1996-US-0037,iccra,"https://iccra.org/bystate/South%20Dakota/ICCRA%20-%20SD%20-%20Fort%20Randall,%20Gregory%20County%20(June%2030,%201996).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-AU-0001,vigay_iccdb,au1997aa#notes,claims,hoax,hoax,no,1,unreviewed
+CC-1997-GB-0064,vigay_iccdb,uk1997cl#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-1997-GB-0085,vigay_iccdb,uk1997dg#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-1997-GB-0086,vigay_iccdb,uk1997dh#description,claims,hoax,hoax,no,1,unreviewed
+CC-1997-US-0004,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Hermitt%20(January%201,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0005,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Mount%20Madonna-Watsonville,%20Santa%20Cruz%20County%20(March%2018,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0006,iccra,"https://iccra.org/bystate/Delaware/ICCRA%20-%20DE%20-%20Newark,%20New%20Castle%20County%20(May%2029,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0007,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Collinsville-Granite%20City,%20Madison%20County%20(June%2028,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0008,iccra,https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Whitley%20County%20(July%201997).html,observations,node_changes,Blown nodes and severe node,no,3,unreviewed
+CC-1997-US-0009,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Drakesville,%20Davis%20County%20(late%20June%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0009,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Drakesville,%20Davis%20County%20(late%20June%201997).html",observations,magnetic,magnetic,no,2,unreviewed
+CC-1997-US-0009,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Drakesville,%20Davis%20County%20(late%20June%201997).html",observations,radiation,radioactivity,no,3,unreviewed
+CC-1997-US-0010,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Nevada,%20Story%20County%20(September%2030,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0010,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Nevada,%20Story%20County%20(September%2030,%201997).html",observations,magnetic,magnetic,no,4,unreviewed
+CC-1997-US-0011,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Logan%20(July%2029,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0012,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Cape%20Elizabeth-Portland,%20Cumberland%20County%20(February%205,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0012,iccra,"https://iccra.org/bystate/Maine/ICCRA%20-%20ME%20-%20Cape%20Elizabeth-Portland,%20Cumberland%20County%20(February%205,%201997).html",observations,construction_mark,footprints,yes,1,unreviewed
+CC-1997-US-0013,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Island%20Lake%20State%20Recreational%20Area,%20Livingston%20County%20(February%207,%201997).html",observations,magnetic,magnetic,no,6,unreviewed
+CC-1997-US-0015,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Waverly,%20Lancaster%20County%20(July%206,%201997).html",claims,hoax,pranksters,yes,4,unreviewed
+CC-1997-US-0015,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Waverly,%20Lancaster%20County%20(July%206,%201997).html",observations,magnetic,magnetic,no,5,unreviewed
+CC-1997-US-0017,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Lawrence%20Township,%20Mercer%20County%20(July%203,%201997).html",observations,magnetic,Compass,no,2,unreviewed
+CC-1997-US-0019,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Marion,%20Wayne%20County%20(August%2011,%201997).html",observations,witness_sound,humming,no,2,unreviewed
+CC-1997-US-0019,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Marion,%20Wayne%20County%20(August%2011,%201997).html",observations,magnetic,magnetic,no,3,unreviewed
+CC-1997-US-0019,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Marion,%20Wayne%20County%20(August%2011,%201997).html",observations,soil_sample,BLT,no,3,unreviewed
+CC-1997-US-0021,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Payne,%20Paulding%20County%20(June%2027,%201997).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0021,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Payne,%20Paulding%20County%20(June%2027,%201997).htm",claims,hoax,hoax,no,1,unreviewed
+CC-1997-US-0022,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Lehi,%20Utah%20County%20(May%2023,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1997-US-0022,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Lehi,%20Utah%20County%20(May%2023,%201997).html",observations,soil_sample,plant samples,no,3,unreviewed
+CC-1997-US-0024,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Smithfield,%20Cache%20County%20(July%206,%201997).html",observations,witness_sound,buzzing,no,1,unreviewed
+CC-1997-US-0025,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Unknown%20County%20(May%2029,%201997).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1998-GB-0046,vigay_iccdb,uk1998bt#description,observations,construction_mark,footprints,no,1,unreviewed
+CC-1998-GB-0046,vigay_iccdb,uk1998bt#description,claims,natural,wind damage,no,1,unreviewed
+CC-1998-GB-0049,vigay_iccdb,uk1998bw#description,claims,hoax,hoax,no,1,unreviewed
+CC-1998-GB-0054,vigay_iccdb,uk1998cb#description,claims,commissioned,commissioned,no,2,unreviewed
+CC-1998-GB-0067,vigay_iccdb,uk1998co#description,claims,commissioned,commissioned,no,2,unreviewed
+CC-1998-GB-0068,vigay_iccdb,uk1998cp#notes,claims,commissioned,commissioned,no,1,unreviewed
+CC-1998-GB-0069,vigay_iccdb,uk1998cq#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-1998-GB-0069,vigay_iccdb,uk1998cq#description,claims,hoax,Hoax,no,1,unreviewed
+CC-1998-GB-0070,vigay_iccdb,uk1998cr#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-1998-GB-0070,vigay_iccdb,uk1998cr#description,claims,hoax,Hoax,no,1,unreviewed
+CC-1998-GB-0089,vigay_iccdb,uk1998dk#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-1998-GB-0089,vigay_iccdb,uk1998dk#description,claims,hoax,Hoax,no,1,unreviewed
+CC-1998-GB-0089,vigay_iccdb,uk1998dk#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-1998-US-0008,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Klamath%20Falls,%20Klamath%20County%20(October%2011,%201998).html",observations,construction_mark,tracks leading,yes,4,unreviewed
+CC-1998-US-0009,iccra,"https://iccra.org/bystate/Florida/ICCRA%20-%20FL%20-%20Tampa,%20Hillsborough%20County%20(July%2029,%201998).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1998-US-0010,iccra,"https://iccra.org/bystate/Idaho/ICCRA%20-%20ID%20-%20Nampa,%20Canyon%20County%20(July%2020,%201998).html",observations,magnetic,magnetic,no,3,unreviewed
+CC-1998-US-0012,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Huntingburg,%20Dubois%20County%20(March%2028,%201998).html",claims,hoax,faked,no,2,unreviewed
+CC-1998-US-0012,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Huntingburg,%20Dubois%20County%20(March%2028,%201998).html",claims,hoax,Faked,yes,6,unreviewed
+CC-1998-US-0014,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20Butte,%20Silver%20Bow%20County%20(July%2025,%201998).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1998-US-0015,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20Kalispell-Whitefish,%20Flathead%20County%20(August%2025,%201998).html",observations,magnetic,compass,no,1,unreviewed
+CC-1998-US-0018,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Washington%20Township,%20Mercer%20County%20(July%2010,%201998).html",claims,hoax,hoax,no,2,unreviewed
+CC-1998-US-0022,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Broughton-Latty%20Township,%20Paulding%20County%20(June%2027,%201998).html",claims,hoax,hoax,no,8,unreviewed
+CC-1998-US-0030,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Eltopia-Pasco,%20Franklin%20County%20(June%2019,%201998).html",observations,magnetic,magnetic,no,4,unreviewed
+CC-1998-US-0030,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Eltopia-Pasco,%20Franklin%20County%20(June%2019,%201998).html",observations,soil_sample,soil samples,no,4,unreviewed
+CC-1998-US-0031,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Port%20Washington,%20Ozaukee%20County%20(July%2010,%201998).html",observations,construction_mark,tracks leading,yes,1,unreviewed
+CC-1998-US-0032,iccra,https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Unknown%20(1998).html,observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1999-GB-0003,vigay_iccdb,uk1999ac#description,claims,hoax,hoax,no,2,unreviewed
+CC-1999-GB-0009,vigay_iccdb,uk1999ai#description,claims,hoax,hoax,no,2,unreviewed
+CC-1999-GB-0062,vigay_iccdb,uk1999de#description,claims,hoax,hoax,no,1,unreviewed
+CC-1999-GB-0071,vigay_iccdb,uk1999dv#description,claims,commissioned,commissioned,no,2,unreviewed
+CC-1999-GB-0071,vigay_iccdb,uk1999dv#description,claims,hoax,hoax,no,2,unreviewed
+CC-1999-GB-0071,vigay_iccdb,uk1999dv#notes,claims,hoax,hoaxers,no,1,unreviewed
+CC-1999-GB-0077,vigay_iccdb,uk1999fi#description,claims,non_human,alien,no,1,unreviewed
+CC-1999-US-0002,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Brentwood,%20Williamson%20County%20(June%2018,%201999).html",observations,witness_sound,crackling,no,3,unreviewed
+CC-1999-US-0002,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Brentwood,%20Williamson%20County%20(June%2018,%201999).html",observations,witness_light,UFO hovering,no,4,unreviewed
+CC-1999-US-0006,iccra,"https://iccra.org/bystate/Idaho/ICCRA%20-%20ID%20-%20Rexburg,%20Madison%20County%20(July%201,%201999).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1999-US-0007,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Annapolis,%20Anne%20Arundel%20County,%20(May%2030,%201999).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1999-US-0007,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Annapolis,%20Anne%20Arundel%20County,%20(May%2030,%201999).html",observations,construction_mark,Footprint,no,1,unreviewed
+CC-1999-US-0009,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Reed%20Springs,%20Clay%20County%20(July%207,%201999).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1999-US-0009,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Reed%20Springs,%20Clay%20County%20(July%207,%201999).html",observations,witness_light,ball of light was observed,no,2,unreviewed
+CC-1999-US-0009,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Reed%20Springs,%20Clay%20County%20(July%207,%201999).html",observations,magnetic,magnetic,no,4,unreviewed
+CC-1999-US-0012,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Hubbard,%20Clackamas%20County%20(1999).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-1999-US-0014,iccra,"https://iccra.org/bystate/South%20Dakota/ICCRA%20-%20SD%20-%20Menno,%20Hutchinson%20County%20(September%209,%201999).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-CZ-0002,vigay_iccdb,cz2000ab#notes,claims,made_by_named_team,made by,no,4,unreviewed
+CC-2000-CZ-0002,vigay_iccdb,cz2000ab#notes,observations,radiation,radioactivity,no,6,unreviewed
+CC-2000-ES-0001,vigay_iccdb,sp2000aa#description,claims,hoax,hoaxes,no,2,unreviewed
+CC-2000-GB-0010,vigay_iccdb,uk2000aj#notes,observations,construction_mark,footprints,no,1,unreviewed
+CC-2000-GB-0029,vigay_iccdb,uk2000bc#notes,claims,made_by_named_team,made by,no,1,unreviewed
+CC-2000-GB-0041,vigay_iccdb,uk2000bo#description,claims,natural,wind damage,no,1,unreviewed
+CC-2000-GB-0042,vigay_iccdb,uk2000bp#description,claims,hoax,hoax,no,1,unreviewed
+CC-2000-GB-0049,vigay_iccdb,uk2000bw#odd_effects,observations,magnetic,electro-magnetic,no,1,unreviewed
+CC-2000-GB-0067,vigay_iccdb,uk2000co#description,observations,magnetic,magnetic,no,2,unreviewed
+CC-2000-GB-0077,vigay_iccdb,uk2000cy#description,claims,commissioned,commissioned,no,2,unreviewed
+CC-2000-GB-0077,vigay_iccdb,uk2000cy#description,claims,hoax,hoax,no,2,unreviewed
+CC-2000-GB-0096,vigay_iccdb,uk2000dr#description,observations,magnetic,magnetic,no,2,unreviewed
+CC-2000-GB-0102,vigay_iccdb,uk2000dx#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-2000-GB-0125,vigay_iccdb,uk2000eu#description,claims,hoax,hoax,no,1,unreviewed
+CC-2000-GB-0128,vigay_iccdb,uk2000ex#description,claims,non_human,alien,no,1,unreviewed
+CC-2000-MY-0001,vigay_iccdb,ma2000aa#notes,observations,witness_light,"saw the shining object at 3 a.m."" ""'The lights",no,3,unreviewed
+CC-2000-RU-0001,vigay_iccdb,ru2000aa#notes,observations,radiation,radiation,yes,2,unreviewed
+CC-2000-RU-0001,vigay_iccdb,ru2000aa#notes,observations,witness_light,seen a UFO,no,3,unreviewed
+CC-2000-US-0001,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Milan,%20Gibson%20County%20(April%2024,%202000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0001,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Milan,%20Gibson%20County%20(April%2024,%202000).html",observations,witness_sound,humming,no,3,unreviewed
+CC-2000-US-0019,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Madera,%20Madera%20County%20(March%2023,%202000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0020,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Boulder,%20Boulder%20County%20(October%204,%202000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0020,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20Boulder,%20Boulder%20County%20(October%204,%202000).html",observations,magnetic,magnetic,no,3,unreviewed
+CC-2000-US-0022,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Iowa%20City,%20Johnson%20County%20(2000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0024,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20Kalispell-Whitefish,%20Flathead%20County%20(August%2014,%202000).html",observations,magnetic,compass,no,1,unreviewed
+CC-2000-US-0032,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Delmont,%20Westmoreland%20County%20(May%2023,%202000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0033,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Linesville,%20Crawford%20County%20(July%2027,%202000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0033,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Linesville,%20Crawford%20County%20(July%2027,%202000).html",observations,animal_behaviour,animals were agitated,no,5,unreviewed
+CC-2000-US-0033,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Linesville,%20Crawford%20County%20(July%2027,%202000).html",observations,witness_sound,buzzing,no,6,unreviewed
+CC-2000-US-0034,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20St.%20Joseph,%20St.%20Joseph%20County%20(July%2023,%202000).htm",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2000-US-0036,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Manti,%20Sanpete%20County%20(August%204,%202000).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-CA-0006,vigay_iccdb,ca2001af#description,observations,time_window,Not there the previous,yes,2,unreviewed
+CC-2001-GB-0046,vigay_iccdb,uk2001bt#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-2001-GB-0057,vigay_iccdb,uk2001ce#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-2001-GB-0057,vigay_iccdb,uk2001ce#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-2001-GB-0066,vigay_iccdb,uk2001cn#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-2001-GB-0067,vigay_iccdb,uk2001co#description,claims,made_by_named_team,made by,no,2,unreviewed
+CC-2001-GB-0079,vigay_iccdb,uk2001da#description,claims,hoax,hoax,no,1,unreviewed
+CC-2001-GB-0084,vigay_iccdb,uk2001df#description,observations,construction_mark,footprints,yes,2,unreviewed
+CC-2001-GB-0084,vigay_iccdb,uk2001df#notes,claims,hoax,hoax,no,3,unreviewed
+CC-2001-GB-0084,vigay_iccdb,uk2001df#notes,claims,hoax,hoaxing,no,5,unreviewed
+CC-2001-GB-0093,vigay_iccdb,uk2001do#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-2001-GB-0093,vigay_iccdb,uk2001do#description,claims,hoax,hoax,no,1,unreviewed
+CC-2001-PL-0001,vigay_iccdb,po2001aa#description,observations,magnetic,magnetic,yes,2,unreviewed
+CC-2001-PL-0001,vigay_iccdb,po2001aa#description,observations,radiation,radioactive,yes,2,unreviewed
+CC-2001-PL-0001,vigay_iccdb,po2001aa#notes,claims,made_by_named_team,made by,no,2,unreviewed
+CC-2001-RU-0001,vigay_iccdb,ru2001aa#notes,claims,non_human,alien,no,1,unreviewed
+CC-2001-RU-0001,vigay_iccdb,ru2001aa#notes,observations,soil_sample,soil samples,no,3,unreviewed
+CC-2001-US-0001,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Churchville,%20Harford%20County%20(February%202001).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-US-0001,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Churchville,%20Harford%20County%20(February%202001).html",observations,construction_mark,Footprint,no,1,unreviewed
+CC-2001-US-0004,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Weedsport,%20Cayuga%20County%20(July%2019,%202001).html",observations,soil_sample,BLT,no,4,unreviewed
+CC-2001-US-0004,vigay_iccdb,us2001ad#notes,observations,animal_behaviour,dogs became agitated,no,5,unreviewed
+CC-2001-US-0005,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Santa%20Maria,%20Santa%20Barbara%20County%20(April%2016,%202001).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-US-0006,iccra,"https://iccra.org/bystate/Connecticut/ICCRA%20-%20CT%20-%20Ridgefield,%20Fairfield%20County%20(April%203,%202001).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-US-0007,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Iowa%20City,%20Johnson%20County%20(July%202001).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-US-0009,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Greenbelt,%20Prince%20Georges%20County%20(February%2022-25,%202001).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-US-0009,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Greenbelt,%20Prince%20Georges%20County%20(February%2022-25,%202001).html",observations,magnetic,compass,no,17,unreviewed
+CC-2001-US-0009,iccra,"https://iccra.org/bystate/Maryland/ICCRA%20-%20MD%20-%20Greenbelt,%20Prince%20Georges%20County%20(February%2022-25,%202001).html",observations,construction_mark,footprints,yes,18,unreviewed
+CC-2001-US-0010,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Fremont,%20Sullivan%20County%20(September%202001).html",claims,hoax,hoaxed,no,1,unreviewed
+CC-2001-US-0011,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Unknown,%20Steuben%20County%20(September%202001).html",claims,hoax,hoaxed,no,1,unreviewed
+CC-2001-US-0014,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Indiana,%20Indiana%20County%20(May%2022,%202001).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2001-US-0016,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Bridle%20Creek,%20Galax,%20Grayson%20County%20(June%2028,%202001).html",claims,hoax,hoax,no,2,unreviewed
+CC-2002-CA-0005,vigay_iccdb,ca2002ae#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-2002-CA-0009,vigay_iccdb,ca2002ai#notes,observations,witness_sound,crackling,no,10,unreviewed
+CC-2002-CH-0003,vigay_iccdb,sw2002ac#notes,claims,hoax,fake,no,3,unreviewed
+CC-2002-CZ-0001,vigay_iccdb,cz2002ae#description,observations,radiation,radioactivity,no,4,unreviewed
+CC-2002-GB-0020,vigay_iccdb,uk2002at#notes,claims,made_by_named_team,made by,no,2,unreviewed
+CC-2002-GB-0028,vigay_iccdb,uk2002bb#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-2002-GB-0028,vigay_iccdb,uk2002bb#description,claims,hoax,hoax,no,1,unreviewed
+CC-2002-GB-0035,vigay_iccdb,uk2002bi#description,claims,hoax,hoax,no,2,unreviewed
+CC-2002-GB-0044,vigay_iccdb,uk2002br#description,observations,magnetic,magnetic,no,1,unreviewed
+CC-2002-GB-0062,vigay_iccdb,uk2002cj#description,claims,commissioned,advert,no,2,unreviewed
+CC-2002-GB-0077,vigay_iccdb,uk2002da#description,observations,magnetic,magnetic,no,1,unreviewed
+CC-2002-GB-0085,vigay_iccdb,uk2002dk#description,claims,hoax,hoaxed,no,3,unreviewed
+CC-2002-GB-0086,vigay_iccdb,uk2002dl#description,claims,non_human,alien,no,1,unreviewed
+CC-2002-GB-0086,vigay_iccdb,uk2002dl#description,claims,hoax,fake,no,2,unreviewed
+CC-2002-GB-0088,vigay_iccdb,uk2002do#notes,claims,commissioned,Commissioned,no,4,unreviewed
+CC-2002-GB-0088,vigay_iccdb,uk2002do#notes,claims,made_by_named_team,made by,no,4,unreviewed
+CC-2002-IT-0001,vigay_iccdb,it2002aa#description,claims,made_by_named_team,made by,no,1,unreviewed
+CC-2002-IT-0001,vigay_iccdb,it2002aa#description,claims,made_by_named_team,made by,yes,2,unreviewed
+CC-2002-PL-0002,vigay_iccdb,po2002ab#notes,observations,witness_light,saw white and blue lights,no,1,unreviewed
+CC-2002-SK-0001,vigay_iccdb,sk2002aa#description,claims,hoax,faked,yes,1,unreviewed
+CC-2002-SK-0001,vigay_iccdb,sk2002aa#notes,observations,radiation,radiation,yes,3,unreviewed
+CC-2002-SK-0001,vigay_iccdb,sk2002aa#notes,claims,non_human,extraterrestrial,no,4,unreviewed
+CC-2002-SK-0001,vigay_iccdb,sk2002aa#notes,observations,witness_light,"UFO Club of Trnava says, ""We saw",no,6,unreviewed
+CC-2002-US-0004,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Colts%20Neck,%20Monmouth%20County%20(August%2016,%202002).html",observations,magnetic,magnetic,no,5,unreviewed
+CC-2002-US-0008,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Fresno,%20Fresno%20County%20(August%2011,%202002.html",claims,hoax,hoax,no,3,unreviewed
+CC-2002-US-0013,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Montour,%20Tama%20County%20(August%209,%202002).html",observations,construction_mark,tracks leading,yes,2,unreviewed
+CC-2002-US-0019,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20North%20Long%20Lake,%20Crow%20Wing%20County%20(February,%202002).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2002-US-0020,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20USDA%20Fort%20Keogh,%20Miles%20City,%20Custer%20County%20(August%202002).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2002-US-0021,iccra,"https://iccra.org/bystate/Nebraska/ICCRA%20-%20NE%20-%20Lincoln,%20Lancaster%20County%20(October%203,%202002).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2002-US-0023,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Amherst,%20Erie%20County%20(July%2031,%202002).html",claims,hoax,hoax,no,1,unreviewed
+CC-2002-US-0024,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Unknown,%20Steuben%20County%20(August%209,%202002).html",claims,hoax,hoax,no,1,unreviewed
+CC-2002-US-0024,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Unknown,%20Steuben%20County%20(August%209,%202002).html",claims,hoax,hoax,no,2,unreviewed
+CC-2002-US-0024,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Unknown,%20Steuben%20County%20(August%209,%202002).html",claims,hoax,hoax,yes,4,unreviewed
+CC-2002-US-0025,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20Forest%20Grove,%20Washington%20County%20(July%204,%202002).html",claims,hoax,hoax,no,4,unreviewed
+CC-2002-US-0026,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Careytown,%20Highland%20County%20(June%2024,%202002).html",claims,made_by_named_team,Made by,no,2,unreviewed
+CC-2002-US-0026,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Careytown,%20Highland%20County%20(June%2024,%202002).html",claims,hoax,hoaxed,yes,4,unreviewed
+CC-2002-US-0028,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Indiana,%20Indiana%20County%20(April%2016,%202002).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0001,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Knobel,%20Clay%20County%20(June%208,%202003).html",claims,hoax,hoaxed,no,5,unreviewed
+CC-2003-US-0002,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20%5BUnknown%5D,%20(May%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0003,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Fairfield,%20Solano%20County%20(July%2011,%202003).html",claims,hoax,hoaxing,no,1,unreviewed
+CC-2003-US-0004,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Rockville%20(1),%20Solano%20County%20(June%2028,%202003).html",claims,made_by_named_team,made by,yes,2,unreviewed
+CC-2003-US-0004,iccra,"https://iccra.org/bystate/California/ICCRA%20-%20CA%20-%20Rockville%20(1),%20Solano%20County%20(June%2028,%202003).html",claims,hoax,hoaxing,no,6,unreviewed
+CC-2003-US-0008,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20University%20of%20Illinois-Urbana-Champaign,%20Champaign%20County%20(October%203,%202003).html",claims,hoax,hoax,no,3,unreviewed
+CC-2003-US-0009,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20St_Ansgar,%20Mitchell%20County%20(October%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0010,iccra,"https://iccra.org/bystate/Kansas/ICCRA%20-%20KS%20-%20Haysville-Viola-Conway%20Springs,%20Sedgewick-Sumner%20Counties%20(May%2023,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0013,iccra,"https://iccra.org/bystate/Massachusetts/ICCRA%20-%20MA%20-%20Northfield,%20Franklin%20County%20(May%2019,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0015,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Dexter,%20Washtenaw%20County%20(July%203,%202003).html",observations,magnetic,magnetic,no,3,unreviewed
+CC-2003-US-0015,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Dexter,%20Washtenaw%20County%20(July%203,%202003).html",observations,node_changes,Blown nodes,no,4,unreviewed
+CC-2003-US-0016,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Howell%20Township,%20Livingston%20County%20(July%2024,%202003).html",observations,node_changes,blown nodes,no,4,unreviewed
+CC-2003-US-0016,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Howell%20Township,%20Livingston%20County%20(July%2024,%202003).html",observations,construction_mark,tracks leading,yes,5,unreviewed
+CC-2003-US-0016,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Howell%20Township,%20Livingston%20County%20(July%2024,%202003).html",claims,hoax,hoaxed,no,9,unreviewed
+CC-2003-US-0017,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Mason%20Township,%20Livingston%20County%20(November%202003).html",claims,hoax,hoaxed,no,1,unreviewed
+CC-2003-US-0017,iccra,"https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20Mason%20Township,%20Livingston%20County%20(November%202003).html",claims,hoax,hoaxing,no,2,unreviewed
+CC-2003-US-0021,iccra,"https://iccra.org/bystate/Montana/ICCRA%20-%20MT%20-%20USDA%20Fort%20Keogh,%20Miles%20City,%20Custer%20County%20(October%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0023,iccra,"https://iccra.org/bystate/New%20Jersey/ICCRA%20-%20NJ%20-%20Upper-Lower%20Mount%20Bethel%20Township,%20Northampton%20County%20(May%2026,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0024,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Saratoga%20Springs,%20Saratoga%20County%20(June%2012,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0024,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Saratoga%20Springs,%20Saratoga%20County%20(June%2012,%202003).html",observations,witness_sound,humming,no,1,unreviewed
+CC-2003-US-0025,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Bourneville,%20Ross%20County%20(September%206,%202003).htm",claims,hoax,hoax,no,1,unreviewed
+CC-2003-US-0026,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Locust%20Grove,%20Adams%20County%20(August%2024,%202003).htm",observations,magnetic,Magnetic,no,5,unreviewed
+CC-2003-US-0026,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Locust%20Grove,%20Adams%20County%20(August%2024,%202003).htm",observations,radiation,Radioactivity,no,5,unreviewed
+CC-2003-US-0031,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Lone%20Star,%20Morris%20County%20(May%2024,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0032,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Prince%20George%20County%20(June%2012,%202003).html",observations,magnetic,Magnetic,no,11,unreviewed
+CC-2003-US-0032,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Prince%20George%20County%20(June%2012,%202003).html",observations,witness_light,lights stopped over the field,no,4,unreviewed
+CC-2003-US-0033,iccra,"https://iccra.org/bystate/Virginia/ICCRA%20-%20VA%20-%20Virginia%20Tech%20University,%20Blacksburg,%20Montgomery%20County%20(May%2027,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0034,iccra,"https://iccra.org/bystate/Washington/ICCRA%20-%20WA%20-%20Snohomish%20County%20(Fall,%202003).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2003-US-0035,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Clyman,%20Dodge%20County%20(August%208,%202003).html",observations,node_changes,Blown nodes,no,7,unreviewed
+CC-2003-US-0037,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Mayville,%20Dodge%20County%20(August%209,%202003).html",claims,hoax,hoaxed,no,1,unreviewed
+CC-2003-US-0039,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Mayville-Kekoskee,%20Dodge%20County%20(July%204,%202003).html",claims,made_by_named_team,made by,yes,5,unreviewed
+CC-2003-US-0039,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Mayville-Kekoskee,%20Dodge%20County%20(July%204,%202003).html",observations,node_changes,Blown nodes,no,6,unreviewed
+CC-2003-US-0040,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Theresa,%20Dodge%20County%20(July%2011,%202003).html",claims,hoax,hoaxed,no,1,unreviewed
+CC-2004-GB-0003,vigay_iccdb,uk2004ah#description,claims,natural,wind damage,no,3,unreviewed
+CC-2004-GB-0009,vigay_iccdb,uk2004as#description,claims,commissioned,commissioned,no,2,unreviewed
+CC-2004-GB-0009,vigay_iccdb,uk2004as#description,claims,hoax,man-made,no,2,unreviewed
+CC-2004-GB-0009,vigay_iccdb,uk2004as#description,claims,made_by_named_team,made by,no,2,unreviewed
+CC-2004-GB-0017,vigay_iccdb,uk2004br#description,claims,hoax,Man-made,no,2,unreviewed
+CC-2004-US-0002,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Spanish%20Fork,%20Utah%20County%20(June%2027,%202004).html",observations,equipment_failure,equipment failure,no,5,unreviewed
+CC-2004-US-0002,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Spanish%20Fork,%20Utah%20County%20(June%2027,%202004).html",claims,hoax,hoaxed,no,7,unreviewed
+CC-2004-US-0002,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Spanish%20Fork,%20Utah%20County%20(June%2027,%202004).html",observations,soil_sample,BLT,no,8,unreviewed
+CC-2004-US-0002,iccra,"https://iccra.org/bystate/Utah/ICCRA%20-%20UT%20-%20Spanish%20Fork,%20Utah%20County%20(June%2027,%202004).html",observations,soil_sample,BLT,no,9,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,construction_mark,footprints,yes,2,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,magnetic,compass,yes,3,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,soil_sample,plant samples,no,4,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,magnetic,magnetic,no,6,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,soil_sample,soil samples,no,6,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,soil_sample,BLT,no,7,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,equipment_failure,phone failed,no,8,unreviewed
+CC-2004-US-0002,vigay_iccdb,us2004ae#notes,observations,soil_sample,BLT,no,9,unreviewed
+CC-2004-US-0003,iccra,"https://iccra.org/bystate/South%20Carolina/ICCRA%20-%20SC%20-%20Branchville,%20Orangeburg%20County%20(June%2011,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2004-US-0003,iccra,"https://iccra.org/bystate/South%20Carolina/ICCRA%20-%20SC%20-%20Branchville,%20Orangeburg%20County%20(June%2011,%202004).html",observations,soil_sample,BLT,no,2,unreviewed
+CC-2004-US-0003,iccra,"https://iccra.org/bystate/South%20Carolina/ICCRA%20-%20SC%20-%20Branchville,%20Orangeburg%20County%20(June%2011,%202004).html",observations,soil_sample,BLT,no,3,unreviewed
+CC-2004-US-0004,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Sedalia,%20Pettis%20County%20(June%2015,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2004-US-0010,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Eagle%20Grove,%20Humboldt%20County%20(July%203,%202004).html",observations,animal_behaviour,dogs woke up and barked,no,3,unreviewed
+CC-2004-US-0014,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Hillsboro,%20Highland%20County%20(July%205,%202004).htm",observations,magnetic,Magnetic,no,2,unreviewed
+CC-2004-US-0014,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Hillsboro,%20Highland%20County%20(July%205,%202004).htm",observations,radiation,Radioactivity,no,2,unreviewed
+CC-2004-US-0018,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Peach%20Orchard,%20Clay%20County%20(May%2026,%202004).html",observations,soil_sample,BLT,no,12,unreviewed
+CC-2004-US-0018,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Peach%20Orchard,%20Clay%20County%20(May%2026,%202004).html",observations,soil_sample,BLT,no,13,unreviewed
+CC-2004-US-0018,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Peach%20Orchard,%20Clay%20County%20(May%2026,%202004).html",observations,construction_mark,footprints,yes,4,unreviewed
+CC-2004-US-0018,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Peach%20Orchard,%20Clay%20County%20(May%2026,%202004).html",observations,node_changes,expulsion cavities and only minimal apical node,yes,6,unreviewed
+CC-2004-US-0018,iccra,"https://iccra.org/bystate/Arkansas/ICCRA%20-%20AR%20-%20Peach%20Orchard,%20Clay%20County%20(May%2026,%202004).html",observations,magnetic,magnetic,yes,7,unreviewed
+CC-2004-US-0021,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Rockford,%20Winnebago%20County%20(July%2010,%202004).html",observations,soil_sample,BLT,no,3,unreviewed
+CC-2004-US-0025,iccra,"https://iccra.org/bystate/Kentucky/ICCRA%20-%20KY%20-%20Versailles,%20Woodford%20County%20(June%2027,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2004-US-0026,iccra,"https://iccra.org/bystate/Louisiana/ICCRA%20-%20LA%20-%20%20Grand%20Coteau,%20Saint%20Landry%20County%20(October%2014,%202004).html",claims,non_human,alien,no,1,unreviewed
+CC-2004-US-0028,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Cottage%20Grove,%20Washington%20County%20(July%2024,%202004).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-2004-US-0029,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Lake%20Elmo,%20Washington%20County%20(October%2018,%202004).html",observations,soil_sample,BLT,no,2,unreviewed
+CC-2004-US-0029,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Lake%20Elmo,%20Washington%20County%20(October%2018,%202004).html",observations,soil_sample,BLT,no,4,unreviewed
+CC-2004-US-0030,iccra,"https://iccra.org/bystate/Minnesota/ICCRA%20-%20MN%20-%20Litchfield,%20Meeker%20County%20(July%204,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2004-US-0031,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Eureka%20Springs-Branson-Ozark,%20Carroll%20County%20(August%2016,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2004-US-0031,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Eureka%20Springs-Branson-Ozark,%20Carroll%20County%20(August%2016,%202004).html",observations,soil_sample,BLT,no,2,unreviewed
+CC-2004-US-0031,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20Eureka%20Springs-Branson-Ozark,%20Carroll%20County%20(August%2016,%202004).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-2004-US-0033,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Dudley,%20Wayne%20County%20(May%2026,%202004).html",claims,natural,wind damage,no,4,unreviewed
+CC-2004-US-0033,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Dudley,%20Wayne%20County%20(May%2026,%202004).html",claims,hoax,man-made,no,5,unreviewed
+CC-2004-US-0034,iccra,"https://iccra.org/bystate/New%20Hampshire/ICCRA%20-%20NH%20-%20Surrey,%20Cheshire%20County%20(December%2017,%202004).html",observations,animal_behaviour,animals sometimes avoid,no,7,unreviewed
+CC-2004-US-0035,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Cuba,%20Clinton%20County%20(June%2015,%202004).htm",claims,hoax,hoaxing,no,2,unreviewed
+CC-2004-US-0037,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Miamisburg,%20Montgomery%20County%20(August%2024,%202004).htm",observations,node_changes,node elongation,no,5,unreviewed
+CC-2004-US-0037,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Miamisburg,%20Montgomery%20County%20(August%2024,%202004).htm",observations,witness_light,lights were reported being seen,no,6,unreviewed
+CC-2004-US-0039,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20West%20Union,%20Adams%20County%20(August%2016,%202004).htm",claims,hoax,Hoaxed,no,1,unreviewed
+CC-2004-US-0039,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20West%20Union,%20Adams%20County%20(August%2016,%202004).htm",claims,hoax,Man-made,no,2,unreviewed
+CC-2004-US-0040,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Circleville%20Farm-Rockey%20Farm,%20Penn%20State%20University,%20State%20College,%20Centre%20County%20(September%2027,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2004-US-0041,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20New%20Park,%20York%20County%20(June,%202004).html",claims,hoax,hoax,no,2,unreviewed
+CC-2004-US-0041,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20New%20Park,%20York%20County%20(June,%202004).html",claims,hoax,hoax,no,4,unreviewed
+CC-2004-US-0044,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Spring%20Hill,%20Maury%20County%20(August%2022,%202004).html",claims,hoax,hoax,no,3,unreviewed
+CC-2004-US-0044,iccra,"https://iccra.org/bystate/Tennessee/ICCRA%20-%20TN%20-%20Spring%20Hill,%20Maury%20County%20(August%2022,%202004).html",claims,hoax,hoax,no,4,unreviewed
+CC-2004-US-0045,iccra,"https://iccra.org/bystate/Texas/ICCRA%20-%20TX%20-%20Clint,%20El%20Paso%20County%20(September%2027,%202004).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",claims,hoax,hoaxed,no,11,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",claims,hoax,hoaxer,no,12,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,construction_mark,footprints,no,16,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",claims,hoax,hoaxing,no,16,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,node_changes,node elongation,no,18,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,node_changes,nodes (no node elongation,yes,19,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,node_changes,node elongation,no,20,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,node_changes,node elongation,no,21,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,magnetic,magnetic,no,22,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,radiation,radioactivity,yes,22,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",observations,magnetic,magnetic,no,24,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",claims,hoax,hoaxed,no,9,unreviewed
+CC-2005-US-0004,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Trevor,%20Kenosha%20County%20(June%2021,%202005).html",claims,made_by_named_team,made by,yes,9,unreviewed
+CC-2005-US-0008,iccra,"https://iccra.org/bystate/North%20Dakota/ICCRA%20-%20ND%20-%20Northwood,%20Grand%20Forks%20County%20(August%2019,%202005).html",observations,node_changes,elongated nodes,no,4,unreviewed
+CC-2005-US-0008,iccra,"https://iccra.org/bystate/North%20Dakota/ICCRA%20-%20ND%20-%20Northwood,%20Grand%20Forks%20County%20(August%2019,%202005).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-2005-US-0012,iccra,"https://iccra.org/bystate/Arizona/ICCRA%20-%20AZ%20-%20Tolleson,%20Maricopa%20County%20(May%2018,%202005).html",observations,soil_sample,plant samples,no,3,unreviewed
+CC-2005-US-0012,iccra,"https://iccra.org/bystate/Arizona/ICCRA%20-%20AZ%20-%20Tolleson,%20Maricopa%20County%20(May%2018,%202005).html",observations,node_changes,elongated nodes,no,6,unreviewed
+CC-2005-US-0013,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20%5BNorthern%5D%20(August%2018,%202005).html",claims,hoax,man-made,no,2,unreviewed
+CC-2005-US-0013,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20%5BNorthern%5D%20(August%2018,%202005).html",observations,soil_sample,BLT,no,3,unreviewed
+CC-2005-US-0013,iccra,"https://iccra.org/bystate/Colorado/ICCRA%20-%20CO%20-%20%5BNorthern%5D%20(August%2018,%202005).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-2005-US-0014,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Coles%20County%20(August%2021,%202005).html",observations,magnetic,compass,no,2,unreviewed
+CC-2005-US-0014,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Coles%20County%20(August%2021,%202005).html",observations,node_changes,node elongation,no,3,unreviewed
+CC-2005-US-0014,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Coles%20County%20(August%2021,%202005).html",observations,witness_light,light shining towards the ground were spotted,no,4,unreviewed
+CC-2005-US-0016,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Noble%20County%20(January%2031,%202005).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,radiation,Geiger,no,12,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,node_changes,node elongation,no,13,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,soil_sample,BLT,no,14,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,soil_sample,BLT,no,15,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,soil_sample,BLT,no,3,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,magnetic,compass,yes,7,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,node_changes,"node elongation, no expulsion cavities",yes,7,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,radiation,Geiger,yes,7,unreviewed
+CC-2005-US-0017,iccra,https://iccra.org/bystate/Michigan/ICCRA%20-%20MI%20-%20(Southeastern)%20(October%20(late)%202005).html,observations,soil_sample,BLT,no,7,unreviewed
+CC-2005-US-0018,iccra,"https://iccra.org/bystate/Missouri/ICCRA%20-%20MO%20-%20St_Joseph,%20Buchanan%20County%20(October%2014,%202005).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",observations,radiation,radiation,no,10,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",observations,soil_sample,soil samples,no,10,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",observations,node_changes,node elongation,no,11,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",observations,radiation,radioactivity,no,11,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",observations,radiation,radiation,yes,12,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",observations,construction_mark,footprints,yes,8,unreviewed
+CC-2005-US-0019,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Burnsville,%20Yancey%20County%20(July%202,%202005).html",claims,hoax,hoaxing,yes,8,unreviewed
+CC-2005-US-0020,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Green%20Mountain,%20Yancey%20County%20(June%2011,%202005).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-2005-US-0021,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Green%20Mountain,%20Yancey%20County%20(June%2020,%202005).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2005-US-0021,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Green%20Mountain,%20Yancey%20County%20(June%2020,%202005).html",observations,soil_sample,BLT,no,5,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,construction_mark,tracks leading,no,10,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",claims,made_by_named_team,made by,yes,12,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,soil_sample,soil samples,no,13,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,radiation,Geiger,no,14,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,node_changes,node elongation,no,15,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,magnetic,compass,no,8,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,soil_sample,BLT,no,8,unreviewed
+CC-2005-US-0023,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Jupiter,%20Madison%20County%20(June%2021,%202005).html",observations,soil_sample,BLT,no,9,unreviewed
+CC-2005-US-0025,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Leicester,%20Buncombe%20County%201%20(June%2021,%202005).html",observations,radiation,Geiger,no,11,unreviewed
+CC-2005-US-0025,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Leicester,%20Buncombe%20County%201%20(June%2021,%202005).html",observations,radiation,radioactivity,no,13,unreviewed
+CC-2005-US-0025,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Leicester,%20Buncombe%20County%201%20(June%2021,%202005).html",observations,soil_sample,soil samples,no,16,unreviewed
+CC-2005-US-0025,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Leicester,%20Buncombe%20County%201%20(June%2021,%202005).html",observations,node_changes,node elongation,no,17,unreviewed
+CC-2005-US-0025,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Leicester,%20Buncombe%20County%201%20(June%2021,%202005).html",observations,witness_light,"seen the brilliant, white light",no,19,unreviewed
+CC-2005-US-0025,iccra,"https://iccra.org/bystate/North%20Carolina/ICCRA%20-%20NC%20-%20Leicester,%20Buncombe%20County%201%20(June%2021,%202005).html",claims,hoax,hoax,yes,21,unreviewed
+CC-2005-US-0030,iccra,"https://iccra.org/bystate/New%20York/ICCRA%20-%20NY%20-%20Mendon,%20Monroe%20County%20(October%2014,%202005).html",observations,radiation,radiation,no,3,unreviewed
+CC-2005-US-0031,iccra,"https://iccra.org/bystate/Oregon/ICCRA%20-%20OR%20-%20McMinnville,%20Willamette%20Valley,%20Yamhill%20County%20(May%205-8,%202005).html",observations,report_basis,eyewitness report only,no,,unreviewed
+CC-2005-US-0032,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Pattersons%20Corner,%20Greene%20County%20(July%205,%202005).htm",observations,soil_sample,BLT,no,2,unreviewed
+CC-2005-US-0032,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Pattersons%20Corner,%20Greene%20County%20(July%205,%202005).htm",observations,soil_sample,BLT,no,4,unreviewed
+CC-2005-US-0033,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Yellow%20Springs,%20Greene%20County%20(August%2012,%202005).htm",observations,node_changes,node elongation,no,7,unreviewed
+CC-2005-US-0033,iccra,"https://iccra.org/bystate/Ohio/ICCRA%20-%20Ohio%20-%20Yellow%20Springs,%20Greene%20County%20(August%2012,%202005).htm",observations,radiation,radiation,yes,8,unreviewed
+CC-2005-US-0034,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Carmichaels,%20Greene%20County%20(June%2025,%202005).html",observations,node_changes,"node elongation, and expulsion cavities",no,4,unreviewed
+CC-2005-US-0034,iccra,"https://iccra.org/bystate/Pennsylvania/ICCRA%20-%20PA%20-%20Carmichaels,%20Greene%20County%20(June%2025,%202005).html",observations,soil_sample,plant samples,no,4,unreviewed
+CC-2005-US-0037,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Mayville,%20Dodge%20County%20(July%206,%202005).html",observations,construction_mark,footprints,no,2,unreviewed
+CC-2005-US-0037,iccra,"https://iccra.org/bystate/Wisconsin/ICCRA%20-%20WI%20-%20Mayville,%20Dodge%20County%20(July%206,%202005).html",claims,hoax,hoaxed,no,4,unreviewed
+CC-2006-GB-0022,vigay_iccdb,uk2006bp#description,claims,commissioned,commissioned,no,1,unreviewed
+CC-2007-CA-0001,vigay_iccdb,ca2007ac#description,claims,commissioned,Commissioned,no,2,unreviewed
+CC-2007-GB-0026,vigay_iccdb,uk2007az#description,claims,commissioned,commissioned,no,2,unreviewed
+CC-2007-GB-0026,vigay_iccdb,uk2007az#description,claims,hoax,man-made,no,2,unreviewed
+CC-2008-GB-0031,vigay_iccdb,uk2008be#notes,claims,hoax,hoax,no,1,unreviewed
