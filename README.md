@@ -31,8 +31,9 @@ formation the evidence cannot explain stays **unexplained**.
   woodcuts, 1800s reports) to the current season.
 - Give every formation our own stable ID, keep every source's ID beside it,
   and record which archives list it.
-- Ask archive owners for their data and for permission before scraping.
-  Store links to photos, not copies, unless the owner grants permission.
+- Collect records by scraping each archive's pages: check robots.txt first
+  and fetch slowly. We do not contact archive owners.
+- Store links to photos, not copies. Photos are never committed.
 
 ### 2. Record observations and claims
 - **Observations**: date found, location, crop, size, number of elements,

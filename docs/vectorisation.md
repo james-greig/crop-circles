@@ -56,6 +56,5 @@ Two kinds of vectors, for two jobs.
   worth comparing with the geometric data.
 
 ## Photos and copyright
-Photos are used only to derive geometry, kept outside the repo, and fetched
-with the owner's permission where possible. Only our derived geometry and
-embeddings are published.
+Photos are used only to derive geometry and kept outside the repo, never
+committed. Only our derived geometry and embeddings are published.
