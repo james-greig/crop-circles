@@ -17,7 +17,8 @@ sys.path.insert(0, str(SRC))
 
 from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
-from ingest import cropcirclesonline_index, cropdecoder_index, iccra_index, vigay_index  # noqa: E402
+from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
+                    iccra_index, vigay_index)
 
 REPO = SRC.parent
 INDEX = REPO / "data" / "index"
@@ -25,7 +26,8 @@ DB_PATH = INDEX / "index.sqlite"
 SOURCES_CSV = REPO / "data" / "sources" / "sources.csv"
 
 # One per source. Earlier sources win; later ones fill gaps and join by shared IDs.
-INGESTERS = [vigay_index.load, cropdecoder_index.load, cropcirclesonline_index.load, iccra_index.load]
+INGESTERS = [vigay_index.load, cropdecoder_index.load, connector_index.load,
+             cropcirclesonline_index.load, iccra_index.load]
 
 TABLES = {  # table -> sort key for export
     "sources": "source",
