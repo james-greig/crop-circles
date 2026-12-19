@@ -222,6 +222,11 @@ if a test written in advance confirms it on them.
   append-only and hash-chained: a formation never changes side. If a later
   merge links a holdout group to an explored one, its holdout members are
   excluded rather than moved.
+- **Assigned 2026-12-20**, after the hypotheses were frozen: 4,162
+  formations to explore and 1,596 to the holdout, in 1,345 of 4,790 groups
+  (28.1%). The rule gives 29.8% on 200,000 random keys, so the shortfall is
+  chance in these IDs. The salt was not changed to get closer to 30%:
+  picking it after seeing the split would be a choice made with the data.
 - **Exploration** uses only `data/analysis/explore/`, a bundle with the
   holdout removed from every table, derived CSV and geometry file. Every idea
   tried is logged with `confirm.py log`, including failures.
