@@ -82,7 +82,53 @@ CA_PROVINCES = {"alberta", "british columbia", "manitoba", "new brunswick", "new
                 "nova scotia", "ontario", "quebec", "saskatchewan", "prince edward island"}
 
 
-def country_of(region, place, listing_kind):
+# regions a foreign entry may name instead of its country
+REGIONS = {"sicily": "IT", "sardinia": "IT", "tuscany": "IT", "noord brabant": "NL",
+           "noord-brabant": "NL", "north brabant": "NL", "zeeland": "NL", "friesland": "NL",
+           "north holland": "NL", "south holland": "NL", "southern holland": "NL",
+           "noord holland": "NL", "zuid holland": "NL", "gelderland": "NL", "drenthe": "NL",
+           "alsace": "FR", "pas-de-calais": "FR", "hauts-de-france": "FR", "normandy": "FR",
+           "brittany": "FR", "thurgau": "CH", "aargau": "CH", "bayern": "DE", "bavaria": "DE",
+           "niedersachsen": "DE", "lower saxony": "DE", "hessen": "DE", "hessia": "DE",
+           "mecklenburg": "DE", "baden": "DE", "wurttemberg": "DE", "schleswig": "DE",
+           "nordrhein": "DE", "swietokrzyska": "PL", "santa catarina": "BR", "santa catarin": "BR", "shiraz": "IR", "guernsey": "GG",
+           "jersey": "JE", "demark": "DK", "sjælland": "DK", "jutland": "DK"}
+REGIONS_UK_AMBIGUOUS = {"baden", "jersey"}        # names that also occur in English places
+
+
+def country_in_text(low, uk_page):
+    """A country (or a region that implies one) named anywhere in the text."""
+    for name in sorted(COUNTRIES, key=len, reverse=True):
+        if len(name) > 3 and re.search(rf"\b{re.escape(name)}\b", low):
+            return COUNTRIES[name]
+    if re.search(r"\busa\b", low):
+        return "US"
+    if re.search(r"\bcanda\b", low):
+        return "CA"
+    for name, cc in REGIONS.items():
+        if uk_page and name in REGIONS_UK_AMBIGUOUS:
+            continue
+        if re.search(rf"\b{re.escape(name)}\b", low):
+            return cc
+    if not uk_page:     # on UK pages, Washington or Georgia may be an English place
+        if any(re.search(rf"\b{x}\b", low) for x in CA_PROVINCES):
+            return "CA"
+        if any(re.search(rf"\b{x}\b", low) for x in US_STATES):
+            return "US"
+    return None
+
+
+def page_country(listing_url):
+    """International pages split by country: germany2009.html, usa2008.htm, Czech2009.html."""
+    stem = re.sub(r"\d+[a-z]?$", "", Path(listing_url).stem.lower())
+    stem = {"czech": "czech republic", "holland": "netherlands", "dutch": "netherlands",
+            "belguim": "belgium", "russian": "russia", "german": "germany", "polish": "poland",
+            "italian": "italy", "swiss": "switzerland", "brazilian": "brazil",
+            "canadian": "canada", "iran": "iran"}.get(stem, stem)
+    return country_code(stem)
+
+
+def country_of(region, place, listing_kind, listing_url=""):
     parts = [x.strip() for x in (region or place).split(",") if x.strip()]
     if parts and parts[-1].lower() in ("north america", "america", "n. america"):
         prev = [x.lower() for x in parts[:-1]]
@@ -97,18 +143,16 @@ def country_of(region, place, listing_kind):
         return cc, "text"
     if last.lower() in UK_PARTS:
         return "GB", "text"
-    if listing_kind == "international":   # the country named anywhere in the text
-        low = f"{place}, {region}".lower()
-        for name in sorted(COUNTRIES, key=len, reverse=True):
-            if len(name) > 2 and re.search(rf"\b{re.escape(name)}\b", low):
-                return COUNTRIES[name], "text"
-        if re.search(r"\busa\b|\bcanda\b", low):
-            return ("US" if "usa" in low else "CA"), "text"
-        if any(re.search(rf"\b{x}\b", low) for x in CA_PROVINCES):
-            return "CA", "text"
-        if any(re.search(rf"\b{x}\b", low) for x in US_STATES):
-            return "US", "text"
-    if listing_kind in ("main", "rumour", "ghost"):
+    uk_page = listing_kind in ("main", "rumour", "ghost")
+    if uk_page and last.lower() in US_STATES and last.lower() not in ("washington", "georgia"):
+        return "US", "text"
+    cc = country_in_text(f"{place}, {region}".lower(), uk_page)
+    if cc:
+        return cc, "text"
+    cc = page_country(listing_url)
+    if cc:
+        return cc, "listing_page"
+    if uk_page:
         return "GB", "uk_page"          # the UK pages name a county, not a country
     return "", ""
 
@@ -135,7 +179,7 @@ def run():
             fid = re.sub(r"^/archives", "", urllib.parse.urlsplit(f_url).path)
             fid = re.sub(r"\.html?$", "", fid).strip("/")
             place, region, date_text = split_entry(t)
-            cc, cfrom = country_of(region, place, kind)
+            cc, cfrom = country_of(region, place, kind, listing)
             row = {"connector_id": fid, "year": year_of(f_url) or year_of(listing), "place": place,
                    "region": region, "country": cc, "country_from": cfrom, "date_text": date_text,
                    "listing_kind": kind, "link_text": t[:200], "formation_url": f_url,

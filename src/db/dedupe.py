@@ -15,6 +15,7 @@ ref_b, decision = same | different) overrides the rules.
 """
 
 import csv
+import json
 import math
 import re
 from datetime import date
@@ -96,6 +97,33 @@ def places_agree(a, b):
     return (sim, f"names {sim:.2f}") if sim >= NAME_MIN else None
 
 
+ORDINAL = re.compile(r"\((\d{1,2})\)")
+SLUG_ORDINAL = re.compile(r"-(\d{1,2})-(?!and-)")
+
+
+def ordinals(conn):
+    """formation id -> the '(2)'-style numbers its sources give it.
+
+    Two formations at one place on one day are numbered (1), (2) by most
+    archives; differing numbers mean different formations. 'Milk Hill (1 and 2)'
+    style names give no number."""
+    out = {}
+    for fid, ref, raw in conn.execute("SELECT formation_id, source_ref, raw FROM source_records"):
+        nums = set()
+        try:
+            d = json.loads(raw or "{}")
+        except ValueError:
+            d = {}
+        for k in ("place", "name", "link_text", "title", "location"):
+            v = d.get(k)
+            if isinstance(v, str) and " and " not in v:
+                nums |= {int(x) for x in ORDINAL.findall(v)}
+        if not re.search(r"\d-and-\d", ref or ""):
+            nums |= {int(x) for x in SLUG_ORDINAL.findall(ref or "")}
+        out.setdefault(fid, set()).update(nums)
+    return out
+
+
 def load_overrides(path):
     out = {}
     if Path(path).exists():
@@ -116,6 +144,7 @@ def run(conn, registry, index_dir, log=print):
         v["sources"] = {s for s, _ in v["refs"]}
         recs[fid] = v
     overrides = load_overrides(Path(index_dir) / "match_overrides.csv")
+    nums = ordinals(conn)
 
     # candidates: bucket by country and month to keep comparisons small
     buckets = {}
@@ -138,11 +167,17 @@ def run(conn, registry, index_dir, log=print):
                 forced = overrides.get(key)
                 if forced == "different":
                     continue
+                na, nb = nums.get(a, set()), nums.get(b, set())
+                if forced != "same" and na and nb and not na & nb:
+                    continue                    # Huish (1) is not Huish (2)
                 ds = dates_agree(A, B)
                 ps = places_agree(A, B)
                 if forced == "same" or (ds is not None and ps is not None):
-                    score = 2.0 if forced == "same" else ds + ps[0]
+                    bonus = 0.25 if na & nb else 0.0
+                    score = 2.0 if forced == "same" else ds + ps[0] + bonus
                     reason = "override" if forced == "same" else f"dates {A['date_found']}/{B['date_found']}, {ps[1]}"
+                    if bonus:
+                        reason += f", both numbered ({min(na & nb)})"
                     pairs.append((score, a, b, reason))
 
     pairs.sort(key=lambda p: -p[0])

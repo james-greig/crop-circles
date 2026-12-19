@@ -1,5 +1,6 @@
 """Run: python3 -m unittest discover tests"""
 
+import json
 import sqlite3
 import sys
 import tempfile
@@ -74,6 +75,20 @@ class Dedupe(unittest.TestCase):
         add(self.conn, self.reg, "c", "y", date_found="1995-06-19", place="Alton Barnes")
         dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
         self.assertEqual(self.count(), 2)
+
+    def test_numbered_formations_pair_by_number(self):
+        def add_raw(source, ref, place):
+            fid = add(self.conn, self.reg, source, ref, date_found="2001-08-14", place=place)
+            self.conn.execute("UPDATE source_records SET raw=? WHERE source=? AND source_ref=?",
+                              (json.dumps({"place": place}), source, ref))
+            return fid
+        one = add_raw("a", "2001/Huish/Huish2001a", "Huish (1)")
+        two = add_raw("a", "2001/Huish2/Huish2001b", "Huish (2)")
+        b = add_raw("b", "2001-08-14-huish-2-wiltshire", "Huish")
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)                     # b joined (2), not left ambiguous
+        self.assertEqual(self.reg.resolve(b), two)
+        self.assertNotEqual(self.reg.resolve(one), two)
 
     def test_year_only_dates_never_match(self):
         add(self.conn, self.reg, "a", "1", date_found="1990", date_found_precision="year", place="Tully")
