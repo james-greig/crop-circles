@@ -22,7 +22,7 @@ Suggested order for Phase 1, largest and best-structured first.
 |---|---|---|---|
 | 1 | Crop Decoder | Aggregates five archives, has GPS, sitemap | 2,982 (collected) |
 | 2 | Vigay's ICCDB, from the Internet Archive | Worldwide 1954–2008, grid refs, crop, dates; no other copy exists | 1,623 (recovered) |
-| 3 | Crop Circle Archives / Connector year pages | UK 1978–2013 and international 1990–2012 | thousands |
+| 3 | Crop Circle Archives / Connector year pages | UK 1978–2026 and international 1990–2026 | 2,502 (collected) |
 | 4 | cropcirclesonline.com | Worldwide 1983–2013; GPS only for 2012–13 | 1,320 (collected) |
 | 5 | ICCRA | USA 1847–~2005 | 556 of its stated 559 (collected) |
 | 6 | KPUFO Agrosymboly | Czech 1970–2018, stable case codes, measured sizes | ~hundreds |
@@ -244,26 +244,30 @@ scientific stake.
 - Switzerland: about 80 known formations in total; none reported in 2025.
 - UK: Vigay ICCDB gives 40–100 a year 1990–2008.
 
-## The first merged index (2026-12-19)
+## The merged index (2026-12-19)
 
-Built by `python3 src/db/build.py` from four sources. Exports are in
+Built by `python3 src/db/build.py` from five sources. Exports are in
 `data/index/`.
 
 | Source | Records | Notes |
 |---|---|---|
 | Vigay's ICCDB | 1,623 | loaded first, so its values win |
-| Crop Decoder | 2,982 | 557 joined to Vigay through Lucy Pringle codes; 44,529 photo links (two thirds credited) and 4,327 report links |
+| Crop Decoder | 2,982 | joined to Vigay through Lucy Pringle codes; 44,529 photo links (two thirds credited) and 4,327 report links |
+| Crop Circle Connector | 2,502 | listing pages only: 2,165 UK, 306 international, 31 rumours; 1980s–2026 |
 | cropcirclesonline | 1,320 | GPS for 2012–13 only |
 | ICCRA | 556 | USA; most are new to the index |
-| **Index** | **5,069 formations** | 855 merged by the de-duplication pass, 219 pairs left apart as ambiguous (`matches.csv`) |
+| **Index** | **5,765 formations** | 1,806 merged by the de-duplication pass, 482 pairs left apart as ambiguous (`matches.csv`) |
 
-- 1,211 formations are in two or more sources; 1,280 have coordinates.
-- GB 3,131, US 639, DE 228, IT 210, NL 143, CA 121; 73 have no country.
+- 2,240 formations are in two or more sources; 1,280 have coordinates.
+- GB 3,741, US 654, DE 232, IT 214, NL 167, CA 137, CZ 74; 62 have no country.
+- Connector UK pages name a county, so those records' country is GB
+  "inferred from a UK page" (`country_from = uk_page`).
 - **Crop Decoder oddities**: a few of its entries are text fragments rather
   than formations (e.g. "Several people", "The crew of the American plane").
   They are kept as the source gives them and need review, not deletion.
-- **Review next**: the ambiguous pairs, and the merges made on place names
-  alone.
+- **Review next**: the ambiguous pairs (mostly several unnumbered formations
+  at one place on one day, or one source listing a formation twice), and
+  the merges made on place names alone.
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.
