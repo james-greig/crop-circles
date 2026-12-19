@@ -17,8 +17,15 @@ Two kinds of vectors, for two jobs.
    the index into the private cache, one slow worker per site, with the
    Wayback Machine's copy where the live one is gone. The manifest records
    each photo's pixel size, for picking the best ones.
-1. **Pick the best photos**: near-vertical aerial or drone shots, and ground
-   survey diagrams where they exist.
+1. **Pick the best photos**: near-vertical aerial or drone shots.
+   `src/geometry/pick.py rank` scores every fetched photo from its filename
+   and credit (overhead, drone, ground shot, thumbnail), a few pixel
+   statistics (a horizon in the top rows, a drawing's few colours) and its
+   size, and collapses copies of one picture at different sizes. A person
+   confirms each pick on a local review page (`pick.py review`).
+   Drawings and ground survey diagrams are kept beside the photo as a
+   reference, not traced: they are reconstructions, and tracing them would
+   make layouts look more accurate than they are.
 2. **Correct perspective**: estimate the homography that turns the photo into
    a top-down view, using the formation's circles (which appear as ellipses)
    and the field's parallel tramlines.
