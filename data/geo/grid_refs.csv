@@ -1,0 +1,30 @@
+formation_id,source,source_ref,raw,ref,how,lat,lon,precision_m,gazetteer_km
+CC-1982-GB-0005,connector,1982/headbourne82,SU 475 333,SU 475 333,formation_page,51.097492,-1.322326,100,1.42
+CC-1984-GB-0008,connector,1984/Corhampton84,SU 590 204,SU 590 204,formation_page,50.980439,-1.160213,100,4.69
+CC-1987-GB-0026,connector,1987/Kimpton87,SU 285 467,SU 285 467,formation_page,51.219239,-1.592592,100,0.75
+CC-1991-GB-0034,vigay_iccdb,uk1991bh,126622,SU 126 622,square_inferred,51.359181,-1.819708,100,1.59
+CC-1991-GB-0037,vigay_iccdb,uk1991bk,196 237,TQ 196 237,square_inferred,51.00071,-0.296192,100,2.06
+CC-1991-GB-0043,vigay_iccdb,uk1991bq,032658,SU 032 658,square_inferred,51.391681,-1.954679,100,1.05
+CC-1991-GB-0047,vigay_iccdb,uk1991bu,523273,SU 523 273,square_inferred,51.043127,-1.254651,100,1.93
+CC-1991-GB-0048,vigay_iccdb,uk1991bv,079699,SU 079 699,square_inferred,51.428501,-1.887039,100,1.57
+CC-1992-GB-0001,vigay_iccdb,uk1992aa,462382,SU 462 382,square_inferred,51.141656,-1.340263,100,1.35
+CC-1992-GB-0077,connector,1992/Countesthorpe1992a,SP 597 959,SP 597 959,formation_page,52.558116,-1.120096,100,1.26
+CC-1993-GB-0014,vigay_iccdb,uk1993an,167056,TQ 167 056,square_inferred,50.838611,-0.34329,100,0.62
+CC-1993-GB-0025,vigay_iccdb,uk1993ay,168064,TQ 168 064,square_inferred,50.845782,-0.341616,100,1.33
+CC-1993-GB-0026,vigay_iccdb,uk1993az,205064,TQ 205 064,square_inferred,50.845024,-0.289085,100,3.11
+CC-1993-GB-0034,vigay_iccdb,uk1993bh,145070,TQ 145 070,square_inferred,50.851635,-0.374083,100,3.2
+CC-1993-GB-0035,vigay_iccdb,uk1993bi,166063,TQ 166 063,square_inferred,50.844924,-0.344487,100,1.29
+CC-1993-GB-0091,connector,1993/chorley93,SK 48940 15631,SK 48940 15631,formation_page,52.73611,-1.276613,1,0.16
+CC-1995-GB-0023,vigay_iccdb,uk1995aw,167047,TQ 167 047,square_inferred,50.830522,-0.343576,100,0.55
+CC-1995-GB-0210,connector,1995/shore95,TQ 150 090,TQ 150 090,formation_page,50.869513,-0.366355,100,
+CC-1996-GB-0003,vigay_iccdb,uk1996ac,590505,SU 590 505,square_inferred,51.25107,-1.155294,100,1.47
+CC-1996-GB-0004,vigay_iccdb,uk1996ad,590505,SU 590 505,square_inferred,51.25107,-1.155294,100,1.47
+CC-1997-GB-0076,connector,1997/earlswood97,SP 092 751,SP 092 751,formation_page,52.374316,-1.865552,100,2.73
+CC-1997-GB-0180,connector,1997/cosford97,SP 49948 79587,SP 49948 79587,formation_page,52.412016,-1.267106,1,0.47
+CC-1997-GB-0196,connector,1997/fosbury97,SU 325 562,SU 325 562,formation_page,51.304445,-1.534459,100,
+CC-1998-GB-0158,connector,1998/Countesthorpe98,SP 611 954,SP 611 954,formation_page,52.553467,-1.09954,100,2.56
+CC-1998-GB-0225,connector,1998/milk98,SU 095 629,SU 095 629,formation_page,51.365536,-1.864212,100,1.62
+CC-1999-GB-0047,vigay_iccdb,uk1999bu,669639,ST 669 639,square_inferred,51.373637,-2.4762,100,1.59
+CC-2004-GB-0038,crop_decoder,2004-06-15-ringmer-sussex,TQ 433 116,TQ 433 116,formation_page,50.88656,0.036599,100,1.51
+CC-2004-GB-0043,crop_decoder,2004-06-30-tegdown-hill-sussex,TQ 319 100,TQ 319 100,formation_page,50.874894,-0.125952,100,
+CC-2019-GB-0003,crop_decoder,2019-05-26-spiers-lane-hampshire,SU 59103 39478,SU 59103 39478,formation_page,51.151522,-1.156348,1,

@@ -178,8 +178,8 @@ ancient sites or to the earth's grid encode numbers, shapes or directions.
 - Patterns that hold only in one coordinate system, or only after choosing
   which formations to include.
 
-**Needs** coordinates, so geocoding comes first: only about 1 in 10
-records has them today.
+**Needs** coordinates to 100 m: archive grid references and GPS, about 425
+formations today. Place-name geocoding is far too coarse for these tests.
 
 ### M3. The dates carry information
 

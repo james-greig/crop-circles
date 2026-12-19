@@ -29,7 +29,7 @@ CREATE TABLE formations (
     lat                 REAL,
     lon                 REAL,
     location_precision_m REAL,
-    location_method     TEXT,                -- gps, os_grid_ref, map_estimate, place_name
+    location_method     TEXT,                -- gps, os_grid_ref, source_latlon, map_estimate, place_name, os_grid_ref_page, os_grid_ref_inferred, gazetteer (src/geo)
     crop                TEXT CHECK (crop IN ('wheat','barley','oilseed_rape','maize','grass','oats','rye','other','unknown')),
     crop_raw            TEXT,                -- as the source wrote it
     diameter_m          REAL,

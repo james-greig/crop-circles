@@ -1,0 +1,104 @@
+# Geocoding
+
+Coordinates for formations whose archives give only a place name, matched
+offline against two gazetteers by `src/geo/geocode.py`.
+
+| File | What it holds |
+|---|---|
+| `geocodes.csv` | One row per formation: the place-name match, or why there is none |
+| `calibration.csv` | How far matches fall from the coordinates archives give, by kind of match |
+| `grid_refs.csv` | Grid references the source parsers missed (`src/geo/gridfix.py`) |
+| `disagreements.csv` | Formations whose archive coordinates are over 100 km from a match their own county confirms: either is wrong, to check by hand |
+| `gazetteer_versions.csv` | Which gazetteer files the last run read |
+
+`src/db/build.py` fills `formations.lat`/`lon` only where no archive gives
+coordinates. Archive coordinates always win; then recovered grid
+references (`location_method` `os_grid_ref_page`, or `os_grid_ref_inferred`
+where the 100 km square letters were missing and were chosen to fit the
+place name); then place-name matches (`gazetteer`), if the record's place
+and region text is unchanged since geocoding.
+
+## Coverage (2026-12-19)
+
+Of 5,758 formations, 4,036 have coordinates (1,280 from archives before
+this work):
+
+| Precision | Formations | Usable for |
+|---|---|---|
+| 100 m or better | 425 | every location test, including alignments (T-M2) |
+| 500 m or better | 1,248 | roads, footpaths, military sites (T-A3, T-A5, T-B3) |
+| 5 km or better | 3,488 | weather (T-C1), regional clustering |
+| 25 km or better | 3,976 | country and region counts only |
+
+The 500 m tier includes Crop Decoder's coordinates, which the archive gives
+without a precision: against Vigay's 100 m grid references for the 58
+formations both list, they are a median 89 m and at the 90th percentile
+353 m out, so they are recorded at 400 m (`src/ingest/cropdecoder_index.py`).
+cropcirclesonline's coordinates (60) have no precision and no way to
+measure it, so tests that need a precision leave them out.
+
+Place names cannot reach 500 m: a village match is good to about 3 km.
+
+## Status
+
+| Status | Meaning |
+|---|---|
+| `resolved` | One place fits (places within 2 km count as one). `checked = yes` when the record's county, state or a nearby named place confirmed it |
+| `ambiguous` | Several places fit and nothing in the record tells them apart; no coordinates given |
+| `conflict` | The name was found, but not in the county or near the place the record names |
+| `area_only` | Only a county, state or region could be matched: too coarse to use |
+| `not_found` | No name in the record is in the gazetteers |
+| `no_text`, `unknown_country` | Nothing to match |
+
+## Precision
+
+A gazetteer gives a village's centre, and a formation is in a field near
+it. So precision is measured, not assumed. Every formation that also has
+archive coordinates (grid reference or GPS, to 1 km or better) is geocoded
+from its name alone, and each kind of match (village, hamlet, town, hill,
+and so on; `+near` where the record says "nr") gets the 90th percentile of
+those errors as its `precision_m`, at least 500 m. Kinds with fewer than 20
+such formations use cautious defaults in `geocode.py`.
+
+The calibration set is mostly English formations from about 1990 on, the
+ones with grid references and GPS. Precision elsewhere may be worse.
+
+Gazetteer coordinates are never used to group formations for the holdout
+split (`src/analysis/split.py`), because they are kilometres out and change
+when the geocoder is rerun.
+
+## Not matched
+
+`area_only` (728) is mostly UK sites the gazetteers do not name (Barbury
+Castle, Liddington Castle, farms, white horses). `ambiguous` (588) and
+`conflict` (438) need a closer look by hand, or a better gazetteer for
+historic sites; see `geocodes.csv` for each record.
+
+## Rerunning
+
+The gazetteers live in the cache, never in the repo:
+
+```
+$CC_CACHE/gazetteer/os_open_names/opname_csv_gb.zip     OS Open Names, CSV, Great Britain
+$CC_CACHE/gazetteer/geonames/<CC>.zip                    GeoNames, one per country
+$CC_CACHE/gazetteer/geonames/admin1CodesASCII.txt
+$CC_CACHE/gazetteer/geonames/admin2Codes.txt
+```
+
+```bash
+python3 -I src/geo/geocode.py    # place names (about 2 minutes)
+python3 -I src/geo/gridfix.py    # missed grid refs; needs geocodes.csv
+python3 src/db/build.py
+```
+
+Running all three again changes nothing.
+
+## Licences and attribution
+
+- **OS Open Names**: Contains OS data © Crown copyright and database right
+  2026. Open Government Licence v3.0.
+  <https://www.ordnancesurvey.co.uk/products/os-open-names>
+- **GeoNames**: geonames.org, Creative Commons Attribution 4.0.
+  <https://download.geonames.org/export/dump/>
+
+Only the coordinates, names and IDs of matched places are stored here.

@@ -88,6 +88,7 @@ data/
                 index.sqlite is rebuilt, not committed
   sources/      sources.csv (archives and their stance) and one folder per
                 source with its facts-only records and a README
+  geo/          geocodes.csv (place names matched to coordinates) and their measured precision
   geometry/     vectorised geometry (JSON + SVG), one file per formation (planned)
   analysis/     derived feature tables; split.csv and the idea, test and holdout ledgers;
                 explore/ is the exploration bundle (rebuilt, not committed)
@@ -96,7 +97,7 @@ notebooks/      analysis (planned)
 src/
   db/           schema.sql, build.py, stable IDs, normalising dates/countries/crops
   analysis/     sky on the night, symmetry, construction, ratio tests, feature rows
-  geo/          coordinate conversion (British National Grid to WGS84)
+  geo/          British National Grid to WGS84; offline geocoding against OS Open Names and GeoNames
   geometry/     the geometry format, SVG rendering, area and boundary length
   ingest/       one collector and one loader per source; wayback.py for archived sites
   storage/      backup of the local cache to a private R2 bucket
