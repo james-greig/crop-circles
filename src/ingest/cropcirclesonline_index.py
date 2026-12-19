@@ -8,6 +8,7 @@ import csv
 import json
 from pathlib import Path
 
+from db.merge import upsert_formation
 from db.normalise import country_code, crop
 
 SOURCE = "cropcirclesonline"
@@ -29,14 +30,12 @@ def load(conn, registry, log=print):
         prec = {10: "day", 7: "month", 4: "year"}.get(len(date), "unknown")
         has_gps = bool(r["lat"])
         fid = registry.assign(SOURCE, r["cco_id"], date[:4], cc)
-        conn.execute(
-            """INSERT INTO formations (id, name, date_found, date_found_precision, country, place,
-                   lat, lon, location_method, crop, crop_raw)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-            (fid, r["place"] or None, date or None, prec, cc or "XX", r["place"] or None,
-             float(r["lat"]) if has_gps else None, float(r["lon"]) if has_gps else None,
-             "source_latlon" if has_gps else ("place_name" if r["place"] else None),
-             crop(r["crop"].rstrip("?")), r["crop"] or None))
+        upsert_formation(conn, fid, {
+            "name": r["place"] or None, "date_found": date or None, "date_found_precision": prec,
+            "country": cc or "XX", "place": r["place"] or None,
+            "lat": float(r["lat"]) if has_gps else None, "lon": float(r["lon"]) if has_gps else None,
+            "location_method": "source_latlon" if has_gps else ("place_name" if r["place"] else None),
+            "crop": crop(r["crop"].rstrip("?")), "crop_raw": r["crop"] or None})
         conn.execute(
             """INSERT INTO source_records (formation_id, source, source_ref, url, fetched_at, raw)
                VALUES (?,?,?,?,?,?)""",

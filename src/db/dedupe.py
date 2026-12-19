@@ -1,0 +1,192 @@
+"""Find formations that different sources list separately, and merge them.
+
+Two formations from different sources are the same if all of these hold:
+  - same country (or one unknown);
+  - dates agree: within DAY_TOLERANCE days when both are day-precise, the
+    same month when either is month-precise; year-only dates never match;
+  - places agree: within DISTANCE_M when both have coordinates, otherwise
+    place names share most of their words.
+
+Each formation is merged with at most one partner per pass (its best
+match); a candidate with two equally good partners is left alone and
+listed as ambiguous. Every decision is written to data/index/matches.csv
+for review. data/index/match_overrides.csv (source_a, ref_a, source_b,
+ref_b, decision = same | different) overrides the rules.
+"""
+
+import csv
+import math
+import re
+from datetime import date
+from pathlib import Path
+
+from db.merge import fill, formation_values
+
+DAY_TOLERANCE = 3
+DISTANCE_M = 1500
+NAME_MIN = 0.5
+STOP = {"nr", "near", "the", "at", "of", "on", "in", "and", "crop", "circle", "circles",
+        "formation", "field", "farm", "uk", "england", "wiltshire", "hampshire", "county",
+        "a", "de", "da", "di", "bei", "u", "st", "saint",
+        # generic landscape words: shared by different sites, so they prove nothing
+        "hill", "hills", "down", "downs", "castle", "wood", "woods", "lane", "road", "white",
+        "horse", "barrow", "long", "common", "ridge", "way", "valley", "east", "west", "north",
+        "south", "upper", "lower", "great", "little", "new", "old", "church", "cross", "green",
+        "park", "house", "bridge", "top", "end", "camp", "fort", "manor", "lodge", "village",
+        "monument", "barn", "copse", "estate",
+        # counties and countries, which names often carry
+        "kent", "sussex", "surrey", "dorset", "somerset", "devon", "cornwall", "berkshire",
+        "oxfordshire", "gloucestershire", "buckinghamshire", "hertfordshire", "bedfordshire",
+        "cambridgeshire", "norfolk", "suffolk", "essex", "yorkshire", "lincolnshire",
+        "warwickshire", "worcestershire", "herefordshire", "shropshire", "staffordshire",
+        "derbyshire", "nottinghamshire", "leicestershire", "northamptonshire", "cheshire",
+        "lancashire", "cumbria", "durham", "northumberland", "isle", "wight", "scotland",
+        "wales", "ireland", "germany", "netherlands", "holland", "italy", "france", "usa",
+        "canada", "switzerland", "belgium", "poland", "czech", "republic"}
+
+
+def tokens(*names):
+    words = set()
+    for n in names:
+        words |= set(re.findall(r"[a-z]{2,}", (n or "").lower().replace("st.", "saint ")))
+    return words - STOP
+
+
+def name_similarity(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / min(len(a), len(b))
+
+
+def distance_m(lat1, lon1, lat2, lon2):
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+
+
+def to_date(s):
+    try:
+        return date.fromisoformat(s)
+    except (TypeError, ValueError):
+        return None
+
+
+def dates_agree(a, b):
+    """Return a score 0..1 for date agreement, or None if they do not agree."""
+    pa, pb = a["date_found_precision"], b["date_found_precision"]
+    da, db = a["date_found"] or "", b["date_found"] or ""
+    if "year" in (pa, pb) or "unknown" in (pa, pb) or not da or not db:
+        return None
+    if pa == "day" and pb == "day":
+        x, y = to_date(da), to_date(db)
+        if not x or not y:
+            return None
+        gap = abs((x - y).days)
+        return 1 - gap / (DAY_TOLERANCE + 1) if gap <= DAY_TOLERANCE else None
+    return 0.5 if da[:7] == db[:7] else None
+
+
+def places_agree(a, b):
+    """Return (score, reason) or None."""
+    if a["lat"] is not None and b["lat"] is not None:
+        d = distance_m(a["lat"], a["lon"], b["lat"], b["lon"])
+        return (1 - d / DISTANCE_M, f"{d:.0f} m apart") if d <= DISTANCE_M else None
+    sim = name_similarity(tokens(a["place"], a["name"]), tokens(b["place"], b["name"]))
+    return (sim, f"names {sim:.2f}") if sim >= NAME_MIN else None
+
+
+def load_overrides(path):
+    out = {}
+    if Path(path).exists():
+        for r in csv.DictReader(open(path, newline="")):
+            k = frozenset([(r["source_a"], r["ref_a"]), (r["source_b"], r["ref_b"])])
+            out[k] = r["decision"].strip().lower()
+    return out
+
+
+def run(conn, registry, index_dir, log=print):
+    rows = conn.execute("""
+        SELECT f.id, group_concat(sr.source || '|' || sr.source_ref, ';')
+        FROM formations f JOIN source_records sr ON sr.formation_id = f.id GROUP BY f.id""").fetchall()
+    recs = {}
+    for fid, refs in rows:
+        v = formation_values(conn, fid)
+        v["refs"] = [tuple(x.split("|", 1)) for x in refs.split(";")]
+        v["sources"] = {s for s, _ in v["refs"]}
+        recs[fid] = v
+    overrides = load_overrides(Path(index_dir) / "match_overrides.csv")
+
+    # candidates: bucket by country and month to keep comparisons small
+    buckets = {}
+    for fid, v in recs.items():
+        if v["date_found"] and len(v["date_found"]) >= 7:
+            buckets.setdefault(v["date_found"][:7], []).append(fid)
+    pairs = []
+    for month, ids in buckets.items():
+        y, m = int(month[:4]), int(month[5:7])
+        nxt = f"{y + (m == 12):04d}-{m % 12 + 1:02d}"
+        others = ids + buckets.get(nxt, [])
+        for i, a in enumerate(ids):
+            for b in others[i + 1:]:
+                A, B = recs[a], recs[b]
+                if A["sources"] & B["sources"]:
+                    continue                    # never merge two records of one source
+                if "XX" not in (A["country"], B["country"]) and A["country"] != B["country"]:
+                    continue
+                key = frozenset([A["refs"][0], B["refs"][0]])
+                forced = overrides.get(key)
+                if forced == "different":
+                    continue
+                ds = dates_agree(A, B)
+                ps = places_agree(A, B)
+                if forced == "same" or (ds is not None and ps is not None):
+                    score = 2.0 if forced == "same" else ds + ps[0]
+                    reason = "override" if forced == "same" else f"dates {A['date_found']}/{B['date_found']}, {ps[1]}"
+                    pairs.append((score, a, b, reason))
+
+    pairs.sort(key=lambda p: -p[0])
+    best = {}
+    for score, a, b, _ in pairs:
+        for x in (a, b):
+            best.setdefault(x, []).append(score)
+    merged_into = {}
+    decisions = []
+    for score, a, b, reason in pairs:
+        a, b = merged_into.get(a, a), merged_into.get(b, b)
+        if a == b:
+            continue
+        ambiguous = any(len([s for s in best[x] if abs(s - score) < 1e-9]) > 1 for x in (a, b))
+        A, B = recs.get(a), recs.get(b)
+        if A is None or B is None or A["sources"] & B["sources"]:
+            continue
+        decision = "ambiguous" if ambiguous and reason != "override" else "merged"
+        decisions.append({"formation_a": a, "formation_b": b, "score": f"{score:.2f}",
+                          "reason": reason, "decision": decision,
+                          "refs_a": ";".join(f"{s}:{r}" for s, r in A["refs"]),
+                          "refs_b": ";".join(f"{s}:{r}" for s, r in B["refs"])})
+        if decision != "merged":
+            continue
+        keep, drop = sorted([a, b])     # keep the lower ID: stable across rebuilds
+        fill(conn, keep, {k: v for k, v in recs[drop].items()
+                          if k not in ("refs", "sources")})
+        conn.execute("UPDATE source_records SET formation_id = ? WHERE formation_id = ?", (keep, drop))
+        conn.execute("DELETE FROM formations WHERE id = ?", (drop,))
+        registry.merge(drop, keep)
+        recs[keep]["refs"] += recs[drop]["refs"]
+        recs[keep]["sources"] |= recs[drop]["sources"]
+        del recs[drop]
+        merged_into[drop] = keep
+        for k, v in list(merged_into.items()):
+            if v == drop:
+                merged_into[k] = keep
+
+    with (Path(index_dir) / "matches.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["formation_a", "formation_b", "score", "reason",
+                                          "decision", "refs_a", "refs_b"])
+        w.writeheader()
+        w.writerows(sorted(decisions, key=lambda d: (d["formation_a"], d["formation_b"])))
+    n_merged = sum(1 for d in decisions if d["decision"] == "merged")
+    n_amb = sum(1 for d in decisions if d["decision"] == "ambiguous")
+    log(f"dedupe: {n_merged} merged, {n_amb} ambiguous (left apart; see data/index/matches.csv)")
+    return n_merged

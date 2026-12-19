@@ -12,15 +12,12 @@ import json
 import re
 from pathlib import Path
 
+from db.merge import upsert_formation
 from db.normalise import country_code, crop
 
 SOURCE = "crop_decoder"
 REPO = Path(__file__).resolve().parents[2]
 CSV_PATH = REPO / "data" / "sources" / SOURCE / "records.csv"
-
-FILL = ["name", "date_found", "date_found_precision", "country", "region", "place",
-        "lat", "lon", "location_precision_m", "location_method", "crop", "crop_raw",
-        "diameter_m"]
 
 
 def size_m(raw):
@@ -61,26 +58,20 @@ def load(conn, registry, log=print):
         }
 
         same = registry.get("vigay_iccdb", r["vigay_id"]) if r["vigay_id"] else None
-        if same and conn.execute("SELECT 1 FROM formations WHERE id=?", (same,)).fetchone():
-            fid = registry.assign(SOURCE, r["cd_id"], r["year"], cc, same_as=same)
-            sets = ", ".join(
-                f"{k} = CASE WHEN {k} IS NULL OR {k} IN ('unknown','XX') THEN ? ELSE {k} END"
-                for k in FILL)
-            conn.execute(f"UPDATE formations SET {sets} WHERE id = ?",
-                         [values[k] for k in FILL] + [fid])
-            joined += 1
+        if same and conn.execute("SELECT 1 FROM formations WHERE id=?", (registry.resolve(same),)).fetchone():
+            fid = registry.assign(SOURCE, r["cd_id"], r["year"], cc, same_as=registry.resolve(same))
         else:
             fid = registry.assign(SOURCE, r["cd_id"], r["year"], cc)
-            cols = ["id"] + FILL
-            conn.execute(f"INSERT INTO formations ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
-                         [fid] + [values[k] for k in FILL])
+        if upsert_formation(conn, fid, values) == "new":
             new += 1
+        else:
+            joined += 1
         conn.execute(
             """INSERT INTO source_records (formation_id, source, source_ref, url, fetched_at, raw)
                VALUES (?,?,?,?,?,?)""",
             (fid, SOURCE, r["cd_id"], r["page_url"], r["page_fetched"] or None,
              json.dumps(r, ensure_ascii=False, sort_keys=True)))
-    log(f"{SOURCE}: {new} new formations, {joined} joined to Vigay records")
+    log(f"{SOURCE}: {new} new formations, {joined} joined to existing ones (Vigay IDs)")
     if unknown:
         log(f"{SOURCE}: unmapped countries {unknown}")
     return new + joined

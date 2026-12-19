@@ -12,6 +12,7 @@ from datetime import date
 from pathlib import Path
 
 FIELDS = ["source", "source_ref", "formation_id", "assigned_on"]
+RETIRED = "_retired"   # rows (RETIRED, old_id, new_id) redirect a merged-away ID
 
 
 class IdRegistry:
@@ -28,10 +29,12 @@ class IdRegistry:
     def _add(self, row):
         self.rows.append(row)
         self.map[(row["source"], row["source_ref"])] = row["formation_id"]
-        m = re.fullmatch(r"CC-(\w{4})-(\w{2})-(\d{4})", row["formation_id"])
-        if m:
-            key = (m.group(1), m.group(2))
-            self.max_seq[key] = max(self.max_seq.get(key, 0), int(m.group(3)))
+        # a retired ID's number stays used, so it is never handed out again
+        for fid in (row["formation_id"], row["source_ref"] if row["source"] == RETIRED else ""):
+            m = re.fullmatch(r"CC-(\w{4})-(\w{2})-(\d{4})", fid)
+            if m:
+                key = (m.group(1), m.group(2))
+                self.max_seq[key] = max(self.max_seq.get(key, 0), int(m.group(3)))
 
     def get(self, source, source_ref):
         return self.map.get((source, source_ref))
@@ -43,7 +46,7 @@ class IdRegistry:
         """
         existing = self.get(source, source_ref)
         if existing:
-            return existing
+            return self.resolve(existing)
         if same_as:
             fid = same_as
         else:
@@ -53,6 +56,23 @@ class IdRegistry:
             fid = f"CC-{y}-{c}-{seq:04d}"
         self._add({"source": source, "source_ref": source_ref,
                    "formation_id": fid, "assigned_on": date.today().isoformat()})
+        return fid
+
+    def merge(self, old_id, new_id):
+        """Point every record of old_id at new_id and retire old_id."""
+        for row in self.rows:
+            if row["formation_id"] == old_id:
+                row["formation_id"] = new_id
+                self.map[(row["source"], row["source_ref"])] = new_id
+        self._add({"source": RETIRED, "source_ref": old_id, "formation_id": new_id,
+                   "assigned_on": date.today().isoformat()})
+
+    def resolve(self, fid):
+        """Follow retired IDs to the current one."""
+        seen = set()
+        while (RETIRED, fid) in self.map and fid not in seen:
+            seen.add(fid)
+            fid = self.map[(RETIRED, fid)]
         return fid
 
     def save(self):

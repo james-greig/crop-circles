@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 
+from db.merge import upsert_formation
 from db.normalise import country_code, crop, partial_date
 from geo import osgrid
 
@@ -12,7 +13,7 @@ REPO = Path(__file__).resolve().parents[2]
 CSV_PATH = REPO / "data" / "sources" / SOURCE / "records.csv"
 
 # Vigay's ID prefixes, used only when the record names no country we know.
-ID_PREFIX = {"uk": "GB", "us": "US", "au": "AU", "as": "AT", "ca": "CA", "ge": "DE", "de": "DE",
+ID_PREFIX = {"uk": "GB", "us": "US", "au": "AU", "as": "AT", "ca": "CA", "ge": "DE", "de": "DK",
              "fr": "FR", "nl": "NL", "it": "IT", "cz": "CZ", "jp": "JP", "nz": "NZ", "ch": "CH",
              "be": "BE", "pl": "PL", "es": "ES", "hu": "HU", "se": "SE", "no": "NO", "dk": "DK",
              "ru": "RU", "br": "BR", "ie": "IE", "il": "IL", "sk": "SK", "si": "SI", "hr": "HR"}
@@ -43,14 +44,12 @@ def load(conn, registry, log=print):
                 method = "os_grid_ref"
 
         fid = registry.assign(SOURCE, r["vigay_id"], r["year"], cc)
-        conn.execute(
-            """INSERT INTO formations (id, name, date_found, date_found_precision,
-                   date_appeared, date_appeared_precision, country, region, place,
-                   lat, lon, location_precision_m, location_method, crop, crop_raw)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (fid, r["place"] or None, found, found_p, appeared, appeared_p,
-             cc or "XX", r["county"] or None, r["place"] or None,
-             lat, lon, precision, method, crop(r["crop"]), r["crop"] or None))
+        upsert_formation(conn, fid, {
+            "name": r["place"] or None, "date_found": found, "date_found_precision": found_p,
+            "date_appeared": appeared, "date_appeared_precision": appeared_p,
+            "country": cc or "XX", "region": r["county"] or None, "place": r["place"] or None,
+            "lat": lat, "lon": lon, "location_precision_m": precision, "location_method": method,
+            "crop": crop(r["crop"]), "crop_raw": r["crop"] or None})
         conn.execute(
             """INSERT INTO source_records (formation_id, source, source_ref, url, fetched_at, raw)
                VALUES (?,?,?,?,?,?)""",

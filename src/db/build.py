@@ -15,6 +15,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC))
 
+from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
 from ingest import cropcirclesonline_index, cropdecoder_index, vigay_index  # noqa: E402
 
@@ -55,6 +56,7 @@ def build(db_path=DB_PATH, export=True):
     registry = IdRegistry(INDEX / "id_map.csv")
     for load in INGESTERS:
         load(conn, registry)
+    dedupe.run(conn, registry, INDEX)
     conn.commit()
     registry.save()
 
