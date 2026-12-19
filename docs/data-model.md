@@ -47,7 +47,7 @@ One row per formation.
 | `date_found`, `date_found_precision` | ISO date cut to its precision (day, month, season, year, unknown) |
 | `date_appeared`, `date_appeared_precision` | when a source says it formed, if different from when it was found; needed for the darkness test |
 | `country`, `region`, `place` | ISO country code |
-| `lat`, `lon`, `location_precision_m`, `location_method` | WGS84; precision in metres; method: gps, os_grid_ref, map_estimate, place_name |
+| `lat`, `lon`, `location_precision_m`, `location_method` | WGS84; precision in metres; method: gps, os_grid_ref, source_latlon, map_estimate, place_name (no coordinates), os_grid_ref_page or os_grid_ref_inferred (grid references the parsers missed), or gazetteer (matched from the place name); see [data/geo/README.md](../data/geo/README.md) |
 | `crop`, `crop_raw` | wheat, barley, oilseed_rape, maize, oats, rye, grass, other, unknown; `crop_raw` keeps the source's word ("corn" stays `other`, since it means maize in North America but any cereal in Britain) |
 | `diameter_m`, `area_m2` | overall size |
 | `element_count` | circles, rings, paths and other separate elements |

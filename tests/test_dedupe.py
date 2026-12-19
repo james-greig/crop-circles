@@ -82,6 +82,15 @@ class Dedupe(unittest.TestCase):
         n = dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
         self.assertEqual((n, self.count()), (2, 1))
 
+    def test_coordinates_bring_their_method(self):
+        fid = add(self.conn, self.reg, "a", "1", date_found="2001-07-10", place="Silbury Hill",
+                  location_method="place_name")
+        upsert_formation(self.conn, fid, {"lat": 51.41, "lon": -1.85, "location_precision_m": 100,
+                                          "location_method": "os_grid_ref"})
+        v = formation_values(self.conn, fid)
+        self.assertEqual((v["lat"], v["location_method"], v["location_precision_m"]),
+                         (51.41, "os_grid_ref", 100))
+
     def test_keeps_apart_far_or_late(self):
         add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
         add(self.conn, self.reg, "b", "x", date_found="2001-07-10", lat=51.50, lon=-1.85)   # 10 km

@@ -1,0 +1,9 @@
+formation_id,place,region,source_lat,source_lon,gazetteer_lat,gazetteer_lon,matched,distance_km
+CC-1995-GB-0069,East Chinnock,Somerset,50.009969,-2.72077,50.915701,-2.719453,east chinnock,100.7
+CC-1995-GB-0075,Maple Cross,Hertfordshire,50.794359,0.720833,51.624413,-0.50915,maple cross,125.9
+CC-1996-GB-0001,Opposite Silbury Hill,Wiltshire,52.223602,0.074598,51.415755,-1.857405,silbury hill,160.3
+CC-2003-GB-0051,Ulley,Yorkshire,51.13898,-1.85809,53.382733,-1.301086,ulley,252.4
+CC-2010-GB-0013,Hawton,Nottinghamshire,53.80065,-4.06494,53.05172,-0.82557,hawton,230.2
+CC-2010-GB-0022,Danebury Hill,Hampshire,53.80065,-4.06494,51.137305,-1.539729,danebury hill,342.0
+CC-2012-IT-0004,Bracciano,Bertinoro. (FC),37.0625,-95.67707,44.13313,12.15958,bracciano,8435.6
+CC-2013-IT-0001,Palazzo,"San Gervasio, Italy",40.939304,15.974997,43.53631,12.92131,palazzo,382.8

@@ -17,6 +17,7 @@ sys.path.insert(0, str(SRC))
 
 from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
+from geo import apply as geocodes  # noqa: E402
 from ingest import photos  # noqa: E402
 from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
                     iccra_index, vigay_index)
@@ -61,6 +62,7 @@ def build(db_path=DB_PATH, export=True):
     for load in INGESTERS:
         load(conn, registry)
     dedupe.run(conn, registry, INDEX)
+    geocodes.load(conn)
     photos.load(conn)
     conn.commit()
     registry.save()

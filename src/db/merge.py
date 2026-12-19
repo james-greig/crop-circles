@@ -28,9 +28,13 @@ def upsert_formation(conn, fid, values):
 def fill(conn, fid, values):
     # lat and lon (and their method/precision) move together, never mixed
     have_ll = conn.execute("SELECT lat IS NOT NULL FROM formations WHERE id = ?", (fid,)).fetchone()[0]
-    if have_ll:
-        values = {k: v for k, v in values.items()
-                  if k not in ("lat", "lon", "location_precision_m", "location_method")}
+    loc = ("lat", "lon", "location_precision_m", "location_method")
+    if not have_ll and values.get("lat") is not None:
+        # the first coordinates replace any method recorded without them ("place_name")
+        conn.execute("UPDATE formations SET lat = ?, lon = ?, location_precision_m = ?, "
+                     "location_method = ? WHERE id = ?", [values.get(k) for k in loc] + [fid])
+    if have_ll or values.get("lat") is not None:
+        values = {k: v for k, v in values.items() if k not in loc}
     if not values:
         return
     # A date and its precision move together. A later source may sharpen a

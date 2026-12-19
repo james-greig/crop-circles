@@ -10,7 +10,9 @@ Groups keep related formations on one side, so the holdout never holds a
 near-copy of something explored:
   - pairs that de-duplication listed as possible matches (matches.csv);
   - formations in the same year within MERGE_M of each other, or, without
-    coordinates, with the same country, year and place name.
+    coordinates from an archive, with the same country, year and place name.
+    Coordinates from the gazetteer (src/geo/geocode.py) are kilometres out
+    and change when the geocoder is rerun, so they are not used here.
 The group key is the group's smallest formation ID.
 
 data/analysis/split.csv is append-only and hash-chained (ledger.py). Once a
@@ -85,7 +87,10 @@ def _place_key(country, year, place):
 
 def groups(conn, matches_path):
     """{formation_id: group key}."""
-    rows = conn.execute("SELECT id, substr(date_found, 1, 4), country, place, lat, lon FROM formations").fetchall()
+    rows = conn.execute("SELECT id, substr(date_found, 1, 4), country, place, "
+                        "CASE WHEN location_method = 'gazetteer' THEN NULL ELSE lat END, "
+                        "CASE WHEN location_method = 'gazetteer' THEN NULL ELSE lon END "
+                        "FROM formations").fetchall()
     parent = {r[0]: r[0] for r in rows}
 
     def find(x):

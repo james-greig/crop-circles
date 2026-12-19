@@ -57,10 +57,13 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
    how their stance relates to what they include. Spectacular formations are
    over-recorded and simple ones under-recorded; every later rate is read
    with this in mind.
-6. **Geocoding.** Only about 1 in 10 records has coordinates today. Place
-   names geocoded against an offline gazetteer (GeoNames, OS Open Names),
-   with the precision stored, would make the location tests possible for
-   most formations.
+6. **Geocoding** (done, [data/geo/README.md](../data/geo/README.md)). Place
+   names matched offline against OS Open Names and GeoNames, with a
+   precision measured against archive coordinates, plus grid references the
+   parsers missed: 4,036 of 5,758 formations now have coordinates. Only
+   1,248 are good to 500 m (425 to 100 m), so the road, site and alignment
+   tests run on those; place names give a few kilometres, enough for weather
+   and regional patterns.
 7. **Dates and the sky** (M3). Formations per day against solstices,
    equinoxes, eclipses, planetary alignments and moon phase, and intervals
    between formations of the same family and area. Baseline: random dates

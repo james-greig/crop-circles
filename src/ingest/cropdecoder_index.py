@@ -16,6 +16,10 @@ from db.merge import upsert_formation
 from db.normalise import country_code, crop, iso_date
 
 SOURCE = "crop_decoder"
+# Measured, not stated by the archive: for the 58 formations Vigay also lists with a 100 m
+# grid reference, Crop Decoder's coordinates are a median 89 m and at the 90th percentile
+# 353 m from it (2026-12-19). Many are converted from the same grid references.
+GPS_PRECISION_M = 400
 REPO = Path(__file__).resolve().parents[2]
 CSV_PATH = REPO / "data" / "sources" / SOURCE / "records.csv"
 
@@ -52,7 +56,7 @@ def load(conn, registry, log=print):
             "country": cc or "XX", "region": r["county"] or None, "place": r["place"] or None,
             "lat": float(r["lat"]) if r["lat"] else None,
             "lon": float(r["lon"]) if r["lon"] else None,
-            "location_precision_m": None,
+            "location_precision_m": GPS_PRECISION_M if r["lat"] else None,
             "location_method": "source_latlon" if r["lat"] else ("place_name" if r["place"] else None),
             "crop": crop(r["crop"]), "crop_raw": r["crop"] or None,
             "diameter_m": size_m(r["size_raw"]),
