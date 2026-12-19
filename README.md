@@ -86,11 +86,13 @@ src/
   db/           schema.sql, build.py, stable IDs, normalising dates/countries/crops
   geo/          coordinate conversion (British National Grid to WGS84)
   ingest/       one collector and one loader per source; wayback.py for archived sites
+  storage/      backup of the local cache to a private R2 bucket
 tests/
 ```
 
 Raw pages, free text and photos stay in a cache outside the repo
-(`~/research/crop-circles-cache`, or `$CC_CACHE`). Photos are never committed.
+(`~/research/crop-circles-cache`, or `$CC_CACHE`), backed up to a private
+R2 bucket. Photos are never committed or served.
 See [docs/sources.md](docs/sources.md) for why.
 
 ## Running

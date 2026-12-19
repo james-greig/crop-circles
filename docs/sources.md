@@ -267,6 +267,11 @@ scientific stake.
 - Every record keeps its source, source ID, URL and fetch date.
 - Never commit photos. Store each photo's URL and owner. Keep any local copy
   used for vectorisation outside the repo.
+- The local cache (raw pages and photos) is backed up to the **private** R2
+  bucket `crop-circles-private` on the project's Cloudflare account (mbm),
+  with `python3 src/storage/r2_backup.py sync`. It is a backup only: never
+  give it a public r2.dev URL or a custom domain, and never link to it from
+  the site. The script refuses to sync if public access is on.
 - Take facts (dates, places, crop, sizes, grid refs). Do not copy long
   descriptions or diagrams; drop personal data such as visitor comments.
 - Our own measurements and traced geometry are our work and are published.
