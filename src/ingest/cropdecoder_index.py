@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 from db.merge import upsert_formation
-from db.normalise import country_code, crop
+from db.normalise import country_code, crop, iso_date
 
 SOURCE = "crop_decoder"
 REPO = Path(__file__).resolve().parents[2]
@@ -40,8 +40,9 @@ def load(conn, registry, log=print):
         cc = country_code(r["country"])
         if r["country"] and cc is None:
             unknown[r["country"]] = unknown.get(r["country"], 0) + 1
-        if r["date"]:
-            found, prec = r["date"], "day"
+        found, prec = iso_date(r["date"])
+        if prec in ("day", "month"):
+            pass
         elif r["month"]:
             found, prec = f"{r['year']}-{int(r['month']):02d}", "month"
         else:

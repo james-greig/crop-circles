@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from db.merge import upsert_formation
-from db.normalise import country_code, crop
+from db.normalise import country_code, crop, iso_date
 
 SOURCE = "cropcirclesonline"
 REPO = Path(__file__).resolve().parents[2]
@@ -26,12 +26,11 @@ def load(conn, registry, log=print):
         cc = country_code(r["country"])
         if cc is None:
             unknown[r["country"]] = unknown.get(r["country"], 0) + 1
-        date = r["date"]
-        prec = {10: "day", 7: "month", 4: "year"}.get(len(date), "unknown")
+        date, prec = iso_date(r["date"])     # e.g. '2004-00-06' (month 00) becomes year precision
         has_gps = bool(r["lat"])
-        fid = registry.assign(SOURCE, r["cco_id"], date[:4], cc)
+        fid = registry.assign(SOURCE, r["cco_id"], r["date"][:4], cc)
         upsert_formation(conn, fid, {
-            "name": r["place"] or None, "date_found": date or None, "date_found_precision": prec,
+            "name": r["place"] or None, "date_found": date, "date_found_precision": prec,
             "country": cc or "XX", "place": r["place"] or None,
             "lat": float(r["lat"]) if has_gps else None, "lon": float(r["lon"]) if has_gps else None,
             "location_method": "source_latlon" if has_gps else ("place_name" if r["place"] else None),

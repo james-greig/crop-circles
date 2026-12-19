@@ -1,6 +1,7 @@
 """Normalising source values: partial dates, countries, crops."""
 
 import re
+from datetime import date
 
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -8,6 +9,27 @@ MONTH_NAMES = {k: (full, "sept") if k == "sep" else (full,) for k, full in zip(M
     "january", "february", "march", "april", "may", "june", "july", "august",
     "september", "october", "november", "december"])}
 SEASONS = {"spring": 4, "summer": 7, "autumn": 10, "fall": 10, "winter": 1}
+
+
+def iso_date(text):
+    """An ISO date the source gave as text -> (value, precision), dropping parts that are not real.
+
+    '2004-07-06' -> ('2004-07-06', 'day'); '2004-00-06' -> ('2004', 'year');
+    '2004-06-31' -> ('2004-06', 'month'); '' or 'n/a' -> (None, 'unknown').
+    """
+    m = re.fullmatch(r"(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?", (text or "").strip())
+    if not m:
+        return None, "unknown"
+    y, mo, d = m.groups()
+    if not mo or not 1 <= int(mo) <= 12:
+        return y, "year"
+    if not d:
+        return f"{y}-{mo}", "month"
+    try:
+        date(int(y), int(mo), int(d))
+    except ValueError:
+        return f"{y}-{mo}", "month"
+    return f"{y}-{mo}-{d}", "day"
 
 
 def partial_date(text, year):

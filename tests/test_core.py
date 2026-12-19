@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from db.ids import IdRegistry  # noqa: E402
-from db.normalise import country_code, crop, partial_date  # noqa: E402
+from db.normalise import country_code, crop, iso_date, partial_date  # noqa: E402
 from geo import osgrid  # noqa: E402
 from ingest.vigay_parse import norm_id, parse_full, parse_rows  # noqa: E402
 
@@ -51,6 +51,15 @@ class Normalise(unittest.TestCase):
         self.assertEqual(partial_date("", 1980), ("1980", "year"))
         self.assertEqual(partial_date("marks seen", 1980), ("1980", "year"))
         self.assertEqual(partial_date("11th May", ""), (None, "unknown"))
+
+    def test_iso_dates(self):
+        self.assertEqual(iso_date("2004-07-06"), ("2004-07-06", "day"))
+        self.assertEqual(iso_date("2004-00-06"), ("2004", "year"))      # cropcirclesonline photo 429
+        self.assertEqual(iso_date("2004-06-31"), ("2004-06", "month"))
+        self.assertEqual(iso_date("2004-13"), ("2004", "year"))
+        self.assertEqual(iso_date("2004"), ("2004", "year"))
+        self.assertEqual(iso_date(""), (None, "unknown"))
+        self.assertEqual(iso_date("6 July 2004"), (None, "unknown"))
 
     def test_country_and_crop(self):
         self.assertEqual(country_code("UK"), "GB")
