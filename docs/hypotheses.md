@@ -228,18 +228,183 @@ sequence across a season or across years.
 series, and a similarity graph across formations
 ([analysis.md](analysis.md#4-dataset-level-analyses)).
 
+## Test settings
+
+**Status: draft, not frozen.** The hypotheses are frozen when this section
+and [Scoring](#scoring) are reviewed, the change log says "Frozen", and the
+commit is tagged. Each primary test is then registered as a script with
+`confirm.py register` before it is run on the holdout.
+
+### Rules for every test
+
+- **Explore, then confirm.** Every test is first developed on the
+  exploration split (70%). A primary test counts only from its single run on
+  the sealed holdout (30%), through `confirm.py run`.
+- **Primary and exploratory.** Only the tests marked *primary* below can
+  confirm or reject a hypothesis. Everything else, including every variant
+  of a primary test (other tolerances, other target sets), is exploratory: it
+  is reported but cannot score. An exploratory finding can become primary
+  only by being registered as a new test and run on the holdout.
+- **Many tests.** Benjamini–Hochberg at q = 0.05 across every holdout
+  result, as `confirm.py report` does. All tests are one-sided in the
+  direction the hypothesis predicts, unless marked two-sided.
+- **Size matters as well as p.** Each test states the smallest effect that
+  counts. A result with a small p and a smaller effect is reported as "real
+  but too small to matter" and scores neutral.
+- **Enough data.** A test runs only with at least 30 independent groups (the
+  split's groups: possible duplicates and nearby same-year formations count
+  as one) in both the exploration split and the holdout. Otherwise it is
+  "not run", and that is reported.
+- **Resample groups, not formations.** Baselines and intervals resample whole
+  groups, so near-duplicates are not counted twice.
+- **Generous to the hypothesis under test.** Where a setting must be chosen,
+  take the one that makes the hypothesis under test harder to reject. For
+  example, the darkness used against human makers is the longest night
+  definition, and the crews the largest documented crews.
+- **Archive check.** A confirmed result must point the same way in every
+  archive that holds at least 30 of the formations tested. If it does not,
+  it is reported as "depends on the archive" and scores at half weight.
+- **Data quality.** Each test names the date precision, location precision
+  and geometry error it needs; records that fall short are left out, and the
+  number left out is reported.
+- **Random draws** use the seed in `confirm.py` (20261219), with 10,000
+  draws for every baseline unless stated.
+
+### Who or what made it (A–E)
+
+| ID | Question | Sample | Measure | Baseline | Counts as a result | Primary |
+|---|---|---|---|---|---|---|
+| T-A1 | Was there enough darkness to make it? | Formations with vector geometry, a day-precise date, and a source saying the field was empty the day before | Work needed (person-minutes, from a model fitted on filmed or timed builds by known teams: per m² flattened and per metre of edge), with the largest documented crew, against hours from sunset to sunrise | The model's own 95% interval | A formation is an **outlier** if the lower 95% bound of its build time exceeds the night. Any outlier that survives a check of its sources is scored. | Yes, per formation |
+| T-A2 | Are formations found more often at weekends? | Day-precise date found | Share found Saturday or Sunday | Weekend share of other reports from the same archives and season | — | **No**: exploratory only. The holdout was seen for this test on 2026-12-19 (see the seal log in [analysis.md](analysis.md#sealed-holdout)) |
+| T-A3 | Are formations nearer roads than chance? | Location to 500 m or better | Median distance to the nearest public road | Random points on arable land in the same regions (same number per region and decade) | Real median at most 80% of the random median | Yes |
+| T-A4 | Does complexity rise over time? | Vector geometry, UK, 1985 onwards | Spearman correlation of description length with year | Years shuffled across formations | ρ ≥ 0.2 | Yes |
+| T-A5 | Do formations avoid remote and watched places? | Location to 500 m or better | Share more than 1 km from any road or footpath | Same random points as T-A3 | Real share at most 50% of the random share | Yes |
+| T-B1 | Do debunking stories bunch around events? | Claims of kind `hoax` or `made_by_named_team` with a date, and a fixed list of events: the 20 formations with the most press, and official UFO statements | Stories within 14 days after an event | The event list shifted by a random number of days within each year | At least 1.5 times the baseline count | Yes |
+| T-B2 | Do maker claims come after the press, with no earlier evidence? | Maker claims with a date | Share made after first press coverage with `evidence_dated_before_formation = no` | None: descriptive | Reported, not tested; each claim is scored on its own (see Scoring) | No |
+| T-B3 | Are formations nearer military and research sites than chance? | Location to 500 m or better | Median distance to the nearest site on a fixed list | Same random points as T-A3 | Real median at most 80% of the random median | Yes |
+| T-C1 | Do formations follow the weather? | Day-precise date and location to 5 km | Convective energy (CAPE) and wind on the night, from ERA5 reanalysis | Nights from the same place and the same weeks of other years | Mean CAPE in the top third of the baseline nights | Yes |
+| T-C2 | Do simple formations look the same everywhere and in every period? | Vector geometry | Share of simple designs by decade and country. Simple: only circles and rings around one centre, at most four circular edges (`params_symmetric` ≤ 6 in `construction.py`; a lone circle is 3) | Chi-square across decades and countries | Proportions differ (p < q) → **against C**; no difference with ±10 points precision → for C | Yes, two-sided |
+| T-D1 | Does any content hold knowledge nobody had? | Encoded content and diagrams, decoded with the fixed decoders of T-M1b | `knowledge_date` after the formation's date, found by someone who has not seen the formation's date | — | Each such item is scored on its own | Yes, per item |
+| T-D2 | Do physical anomalies hold up? | Observations of physical traces | Reproduced by an investigator with no stake, and absent in known man-made formations tested the same way | — | Each such item is scored on its own | Yes, per item |
+
+E is scored from the others: it is supported when confirmed results split
+the formations into subsets that fit different hypotheses (by period,
+country or size), and no single hypothesis fits all of them.
+
+### Does it carry a message (M1–M4)
+
+Every M test must beat two baselines: **chance** (below for each test) and
+**copying**. The copying baseline is the same measure on formations made
+by known teams (a maker claim with plans or footage dated before the
+formation). If fewer than 30 such formations have the data a test needs,
+the copying baseline is "not available", and a result can only score at
+half weight.
+
+| ID | Question | Sample | Measure | Chance baseline | Counts as a result | Primary |
+|---|---|---|---|---|---|---|
+| T-M1a | Do radius ratios hit the diatonic ratios (Hawkins)? | Vector geometry with at least 3 resolvable radius ratios | Hits minus expected hits, summed over designs: radius ratios, octave-reduced diatonic set, tolerance 1% (0.01 in log space), as `ratios.py` | Random radii per design, as `ratios.py`, summed | At least 1.5 times the expected hits, and above the copying baseline | Yes |
+| T-M1b | Do ratios hit mathematical constants? | As T-M1a | As T-M1a, with φ, π, √2, √3, √5, e | As T-M1a | As T-M1a | Yes |
+| T-M1c | Do grids and rings of segments decode to something? | Formations with a regular grid or ring of segments (at least 8 cells) | Fixed decoders, in this order: binary numbers (both bit orders), 7- and 8-bit ASCII, BCD, base 3–10 digits. "Meaningful" is: ASCII with at least 3 English words of 3+ letters; or a number on a fixed list (first 20 primes, the atomic numbers 1–10, physical constants to 3 figures, the date of the formation) | The same decoders on random bit strings with the same length and share of ones | Per formation: decoded content meaningful, at a rate random strings reach less than 1 time in 1,000 | Yes, per formation |
+| T-M1d | Do designs show Euclid-style theorems (Hawkins' four)? | Vector geometry | Presence of each construction: the tangent and concentric arrangements Hawkins described | Random designs with the same number of circles and the same symmetry | At least 2 times the random rate | Yes |
+| T-M1e | Do diagrams match the sky? | Designs marked as diagrams **before** any ephemeris is checked | Best-fitting date for the shown planet or star positions, within a fixed error | Fits of the same design to 10,000 random dates in a 200-year range | Best-fit date within 1 year of the formation, at a rate random dates reach less than 1 time in 100 | Yes, per formation |
+| T-M2a | Are there more alignments than chance? | Location to 100 m or better, same country | Number of 3-point alignments within a 50 m-wide strip, up to 30 km long: (i) among formations, (ii) formations with scheduled ancient monuments | Random points on arable land, same number per region and decade, and the same distance-to-road distribution as the real points | At least 1.25 times the random count | Yes (two tests) |
+| T-M2b | Do distances and bearings carry ratios or directions? | Pairs and triples in the same season within 20 km, location to 100 m | Distance ratios against the T-M1b constants (1%), and bearings within 1° of north, east, or solstice sunrise or sunset | Same random points as T-M2a | At least 1.5 times the random count | Yes |
+| T-M2c | Do coordinates carry meaning? | — | — | — | Exploratory only: latitude, longitude and their units are human conventions, so any pattern is first found in exploration, then registered as its own test | No |
+| T-M3a | Are formations found on astronomical dates? | Day-precise date appeared (or found, if appeared is unknown), Northern Hemisphere | Share within 1 day of a solstice or equinox; within 1 day of an eclipse; within 1 day of full moon; within 1 day of new moon | Random dates drawn from the same country's seasonal pattern (smoothed over 15 days) and weekday pattern | At least 1.5 times the baseline share; moon phase two-sided (makers may prefer or avoid moonlight) | Yes (four tests) |
+| T-M3b | Are there regular intervals? | — | — | — | Exploratory only | No |
+| T-M4a | Do formations form series beyond copying? | Formations with an image embedding or vector geometry | Pairs within 14 days and 100 km whose similarity is in the top 5% of all pairs | Designs shuffled among formations of the same year and country | At least 1.5 times the shuffled count, and above the copying baseline | Yes |
+| T-M4b | Do ideas cross borders before photos could? | Design families (similarity graph communities) first seen in one country and later in another | Share of later first appearances dated before photos of the original were first published | None: each early crossing is checked | Each confirmed early crossing is scored on its own | Yes, per item |
+| T-M4c | Do formations fit together into something larger? | — | — | — | Exploratory only: the search is too wide to fix in advance. A specific combination found in exploration is registered as its own test | No |
+
+### Data the tests need from outside
+
+| Data | Used by | Source |
+|---|---|---|
+| Roads and footpaths | T-A3, T-A5, T-M2a | OS Open Roads and OS Open Rights of Way (UK); OpenStreetMap elsewhere |
+| Arable land | every random-points baseline | UKCEH Land Cover Map (UK); CORINE (Europe); USDA Cropland Data Layer (USA) |
+| Military and research sites | T-B3 | A fixed list, made before the test, from public sources |
+| Ancient monuments | T-M2a | Historic England scheduled monuments; national lists elsewhere |
+| Weather | T-C1 | ERA5 reanalysis (1940 onwards) |
+| Eclipses | T-M3a | NASA eclipse catalogue |
+| Work model | T-A1 | Filmed or timed builds by known teams, with crew size |
+
 ## Scoring
 
-For each formation and each hypothesis (A–E and M1–M4), every recorded
-observation, claim and test result is marked as supporting, weakening or
-neutral, with the reason. A formation's score against a hypothesis is the
-balance of those marks, weighted by how independent and well-documented
-each item is. The exact weights are set in Phase 0 and recorded here before
-scoring starts.
+**Status: draft, not frozen.**
 
-M2–M4 are mainly tested across many formations at once. A formation scores
-on them through the results that include it: one that belongs to a
-confirmed alignment or series gets a supporting item.
+Each formation gets a score for every hypothesis, A–E and M1–M4. A score is
+built from **items**: one recorded observation, claim or test result about
+that formation.
+
+### Each item
+
+Each item is marked, for each hypothesis, as supporting (+1), weakening (−1)
+or neutral (0), with the reason. An item that every hypothesis predicts
+equally is neutral for all of them.
+
+Its weight is **strength × reliability**:
+
+| Strength | When | Value |
+|---|---|---|
+| Strong | The item is what one hypothesis predicts and another rules out (a build time longer than the night; content dated before its knowledge existed; a maker's plan dated before the formation) | 3 |
+| Moderate | The item is much more likely under one hypothesis than another (construction marks; a confirmed dataset result that includes this formation) | 2 |
+| Weak | The item leans one way (a witness account of lights; a formation near a road) | 1 |
+
+| Reliability | When | Value |
+|---|---|---|
+| Checked | Confirmed independently by someone with no stake, or evidence anyone can check (dated plans, footage, a public dataset) | 1.0 |
+| Documented | One named investigator, with the method stated | 0.6 |
+| Reported | One named source, no method | 0.3 |
+| Unsourced | Anonymous, or no source can be found | 0.1 |
+
+Adjustments:
+- **Stake.** If the source has a stake in the direction of the item (a
+  maker claiming credit, a group that believes in non-human makers reporting
+  an anomaly, a debunker reporting a hoax), reliability is halved, unless
+  the evidence is "Checked".
+- **One fact, once.** The same fact reported by several sources counts once,
+  at the reliability of its best source.
+- **No source dominates.** One source's items add at most 3 to any
+  formation's score for any hypothesis.
+- **Dataset results.** A confirmed primary test (holdout, after
+  Benjamini–Hochberg) gives each formation it includes a moderate item (2),
+  or a strong one (3) when the formation is an outlier or a per-formation
+  result. A result that depends on the archive scores at half weight.
+  Exploratory results never score.
+
+### From items to a verdict
+
+A formation's score for a hypothesis is the sum of its items' signed
+weights.
+
+**Who or what made it.** A formation **fits** a hypothesis among A–D only
+if all of these hold:
+- its score is at least 3;
+- it leads every other hypothesis among A–D by at least 2;
+- no single item weakens it with weight 2 or more.
+
+Otherwise it is **unexplained**. A formation with no items at all is
+**unexplained (no evidence)**, reported apart from unexplained ones with
+conflicting evidence.
+
+**Does it carry a message.** Each of M1–M4 is reported on its own, as:
+- **evidence of a message**: score at least 3 and no weakening item of
+  weight 2 or more;
+- **evidence against**: score −3 or lower;
+- **not settled** otherwise.
+
+Nothing is assigned by default. At the end, E is assessed from the pattern
+of verdicts across subsets.
+
+### Why these numbers
+
+The thresholds (3 to fit, a lead of 2) mean one strong, checked item can
+settle a formation if nothing contradicts it. Several weak items, or a
+reported item with a stake, cannot. The 3-point cap per source stops one
+prolific archive or investigator from deciding a formation on their own.
+These are judgement calls. They are fixed here so they cannot be tuned to
+the results, and the final report shows how verdicts change if each one is
+halved or doubled.
 
 ## Change log
 
@@ -247,3 +412,4 @@ confirmed alignment or series gets a supporting item.
 |---|---|---|
 | 2026-12-19 | First version | |
 | 2026-12-19 | Added the message question, M1–M4, scored apart from A–E; scoring covers both | Whether formations carry a message was only tested as evidence about the maker (under D). It is a separate question, and the hypotheses leaned towards who made them. Added before any analysis was frozen or run. |
+| 2026-12-19 | Draft test settings (T-A1 to T-M4c) and scoring weights added; not yet frozen | Needed before freezing; written before any primary test was run |
