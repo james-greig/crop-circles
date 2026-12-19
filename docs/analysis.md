@@ -253,6 +253,26 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 |---|---|---|
 | 2026-12-19 | While testing confirm.py on a scratch copy of the index (cropcirclesonline only, 1,320 formations), an example weekend test was run on the real holdout: 38% of holdout formations found on Sat/Sun against 29% by chance | The weekend-found test cannot be confirmed on this holdout; treat it as exploratory |
 
+## Holdout results
+
+Every registered test's single holdout run, from
+`data/analysis/holdout_results.csv` (`confirm.py report` gives the
+Benjamini–Hochberg decisions across all of them).
+
+| Test | Run | Exploration (70%) | Holdout (30%) | Decision |
+|---|---|---|---|---|
+| H0001 T-M3a solstice or equinox | 2026-12-20 | 136 vs 100.5 expected, 1.35×, p 0.0003 | 44 vs 37.4, 1.18×, p 0.16 | Not confirmed |
+| H0002 T-M3a full moon (two-sided) | 2026-12-20 | 266 vs 298.0, 0.89×, p 0.051 | 117 vs 119.1, 0.98×, p 0.89 | Not confirmed |
+| H0003 T-M3a new moon (two-sided) | 2026-12-20 | 318 vs 297.6, 1.07×, p 0.22 | 120 vs 118.9, 1.01×, p 0.94 | Not confirmed |
+
+**What H0001 shows.** The exploration excess did not repeat strongly
+enough on the holdout. The holdout is smaller (1,169 groups), so a real
+1.3× excess would have been confirmed only about half the time: "not
+confirmed" is not "disproven". Either way, both estimates sit below the
+frozen 1.5× threshold, so under the frozen rules the result could not
+have counted towards M3, and it scores neutral. Formations found on
+moon phases look like chance in both splits.
+
 ## Geometry file format
 
 ```json
