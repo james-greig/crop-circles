@@ -9,9 +9,16 @@ Two formations from different sources are the same if all of these hold:
 
 Each formation is merged with at most one partner per pass (its best
 match); a candidate with two equally good partners is left alone and
-listed as ambiguous. Every decision is written to data/index/matches.csv
-for review. data/index/match_overrides.csv (source_a, ref_a, source_b,
-ref_b, decision = same | different) overrides the rules.
+listed as ambiguous. Passes repeat until nothing more merges (a merged
+formation can match something neither half matched alone), so a fresh
+build and a rebuild reach the same index.
+
+Every decision is written to data/index/matches.csv for review. A rebuild
+loads earlier merges straight into one formation through id_map.csv, so it
+never sees them again: their rows are carried over from the previous
+matches.csv as long as their records are still one formation.
+data/index/match_overrides.csv (source_a, ref_a, source_b, ref_b,
+decision = same | different) overrides the rules.
 """
 
 import csv
@@ -133,7 +140,56 @@ def load_overrides(path):
     return out
 
 
+MAX_PASSES = 10
+FIELDS = ["formation_a", "formation_b", "score", "reason", "decision", "refs_a", "refs_b"]
+
+
+def _refs(text):
+    return [tuple(x.split(":", 1)) for x in (text or "").split(";") if ":" in x]
+
+
+def earlier_merges(path, registry):
+    """Merged rows of a previous matches.csv whose records are all still one formation."""
+    if not Path(path).exists():
+        return []
+    out = []
+    with Path(path).open(newline="") as f:
+        for r in csv.DictReader(f):
+            if r["decision"] != "merged":
+                continue
+            ids = {registry.resolve(registry.get(s, ref) or "") for s, ref in
+                   _refs(r["refs_a"]) + _refs(r["refs_b"])}
+            if len(ids) == 1 and "" not in ids:
+                out.append(r)
+    return out
+
+
 def run(conn, registry, index_dir, log=print):
+    """Merge passes until none merges; write every decision to matches.csv. Returns merges made."""
+    path = Path(index_dir) / "matches.csv"
+    history = earlier_merges(path, registry)
+    merged, last = [], []
+    for _ in range(MAX_PASSES):
+        last = _pass(conn, registry, index_dir)
+        new = [d for d in last if d["decision"] == "merged"]
+        merged += new
+        if not new:
+            break
+    seen = {frozenset([d["refs_a"], d["refs_b"]]) for d in merged}
+    kept = [d for d in history if frozenset([d["refs_a"], d["refs_b"]]) not in seen]
+    rows = kept + merged + [d for d in last if d["decision"] == "ambiguous"]
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows(sorted(rows, key=lambda d: (d["formation_a"], d["formation_b"], d["refs_a"])))
+    n_amb = sum(1 for d in last if d["decision"] == "ambiguous")
+    log(f"dedupe: {len(merged)} merged now, {len(kept)} earlier merges kept, "
+        f"{n_amb} ambiguous (left apart; see data/index/matches.csv)")
+    return len(merged)
+
+
+def _pass(conn, registry, index_dir):
+    """One pass: find candidate pairs, merge each formation's best, return the decisions."""
     rows = conn.execute("""
         SELECT f.id, group_concat(sr.source || '|' || sr.source_ref, ';')
         FROM formations f JOIN source_records sr ON sr.formation_id = f.id GROUP BY f.id""").fetchall()
@@ -216,12 +272,4 @@ def run(conn, registry, index_dir, log=print):
             if v == drop:
                 merged_into[k] = keep
 
-    with (Path(index_dir) / "matches.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["formation_a", "formation_b", "score", "reason",
-                                          "decision", "refs_a", "refs_b"])
-        w.writeheader()
-        w.writerows(sorted(decisions, key=lambda d: (d["formation_a"], d["formation_b"])))
-    n_merged = sum(1 for d in decisions if d["decision"] == "merged")
-    n_amb = sum(1 for d in decisions if d["decision"] == "ambiguous")
-    log(f"dedupe: {n_merged} merged, {n_amb} ambiguous (left apart; see data/index/matches.csv)")
-    return n_merged
+    return decisions

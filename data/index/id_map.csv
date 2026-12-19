@@ -1092,6 +1092,8 @@ vigay_iccdb,uk1994ab,CC-1994-GB-0002,2026-12-19
 _retired,CC-1994-GB-0060,CC-1994-GB-0003,2026-12-19
 crop_decoder,1994-04-25-the-sanctuary-wiltshire,CC-1994-GB-0003,2026-12-19
 vigay_iccdb,uk1994ac,CC-1994-GB-0003,2026-12-19
+_retired,CC-1994-GB-0165,CC-1994-GB-0004,2026-12-19
+connector,1994/sanccre94,CC-1994-GB-0004,2026-12-19
 vigay_iccdb,uk1994ad,CC-1994-GB-0004,2026-12-19
 _retired,CC-1994-GB-0061,CC-1994-GB-0005,2026-12-19
 _retired,CC-1994-GB-0136,CC-1994-GB-0005,2026-12-19
@@ -1311,7 +1313,6 @@ connector,1994/oliver94,CC-1994-GB-0158,2026-12-19
 connector,1994/ox94,CC-1994-GB-0160,2026-12-19
 connector,1994/ridge94,CC-1994-GB-0163,2026-12-19
 connector,1994/saltona94,CC-1994-GB-0164,2026-12-19
-connector,1994/sanccre94,CC-1994-GB-0165,2026-12-19
 connector,1994/sanctuaryC94,CC-1994-GB-0167,2026-12-19
 connector,1994/shard94,CC-1994-GB-0168,2026-12-19
 connector,1994/sus94a,CC-1994-GB-0171,2026-12-19
@@ -2127,6 +2128,8 @@ vigay_iccdb,uk1997ak,CC-1997-GB-0011,2026-12-19
 _retired,CC-1997-GB-0186,CC-1997-GB-0012,2026-12-19
 connector,1997/droxford97,CC-1997-GB-0012,2026-12-19
 vigay_iccdb,uk1997al,CC-1997-GB-0012,2026-12-19
+_retired,CC-1997-GB-0239,CC-1997-GB-0013,2026-12-19
+connector,1997/upham97,CC-1997-GB-0013,2026-12-19
 vigay_iccdb,uk1997am,CC-1997-GB-0013,2026-12-19
 _retired,CC-1997-GB-0103,CC-1997-GB-0014,2026-12-19
 crop_decoder,1997-06-15-droxford-hampshire,CC-1997-GB-0014,2026-12-19
@@ -2434,7 +2437,6 @@ _retired,CC-1997-XX-0005,CC-1997-GB-0235,2026-12-19
 connector,1997/tootbalden97,CC-1997-GB-0235,2026-12-19
 crop_decoder,1997-08-06-toot-balden-oxforedshire,CC-1997-GB-0235,2026-12-19
 connector,1997/tree97,CC-1997-GB-0236,2026-12-19
-connector,1997/upham97,CC-1997-GB-0239,2026-12-19
 connector,1997/walkern97,CC-1997-GB-0240,2026-12-19
 connector,1997/waltham97,CC-1997-GB-0241,2026-12-19
 connector,1997/warnford97,CC-1997-GB-0243,2026-12-19
@@ -4165,6 +4167,10 @@ cropcirclesonline,crop-circle-photo-200,CC-2000-GB-0098,2026-12-19
 vigay_iccdb,uk2000dt,CC-2000-GB-0098,2026-12-19
 vigay_iccdb,uk2000du,CC-2000-GB-0099,2026-12-19
 vigay_iccdb,uk2000dv,CC-2000-GB-0100,2026-12-19
+_retired,CC-2000-GB-0187,CC-2000-GB-0101,2026-12-19
+_retired,CC-2000-GB-0272,CC-2000-GB-0101,2026-12-19
+connector,2000/broadbury2/broadburybanks2000b,CC-2000-GB-0101,2026-12-19
+crop_decoder,2000-08-05-broadbury-banks-2-wiltshire,CC-2000-GB-0101,2026-12-19
 vigay_iccdb,uk2000dw,CC-2000-GB-0101,2026-12-19
 _retired,CC-2000-GB-0189,CC-2000-GB-0102,2026-12-19
 _retired,CC-2000-GB-0298,CC-2000-GB-0102,2026-12-19
@@ -4328,9 +4334,6 @@ crop_decoder,2000-08-03-giants-grave-oare-wiltshire,CC-2000-GB-0185,2026-12-19
 _retired,CC-2000-GB-0271,CC-2000-GB-0186,2026-12-19
 connector,2000/broadbury1/broadburybanks2000a,CC-2000-GB-0186,2026-12-19
 crop_decoder,2000-08-05-broadbury-banks-1-wiltshire,CC-2000-GB-0186,2026-12-19
-_retired,CC-2000-GB-0272,CC-2000-GB-0187,2026-12-19
-connector,2000/broadbury2/broadburybanks2000b,CC-2000-GB-0187,2026-12-19
-crop_decoder,2000-08-05-broadbury-banks-2-wiltshire,CC-2000-GB-0187,2026-12-19
 _retired,CC-2000-GB-0279,CC-2000-GB-0191,2026-12-19
 connector,2000/crooks/crooks2000a,CC-2000-GB-0191,2026-12-19
 crop_decoder,2000-08-07-crooks-plantation-wiltshire,CC-2000-GB-0191,2026-12-19
@@ -6964,7 +6967,11 @@ _retired,CC-2006-GB-0073,CC-2006-GB-0005,2026-12-19
 crop_decoder,2006-07-02-nr-rollright-stones-oxfordshire,CC-2006-GB-0005,2026-12-19
 cropcirclesonline,crop-circle-photo-766,CC-2006-GB-0005,2026-12-19
 vigay_iccdb,uk2006ao,CC-2006-GB-0005,2026-12-19
+_retired,CC-2006-GB-0037,CC-2006-GB-0006,2026-12-19
 _retired,CC-2006-GB-0074,CC-2006-GB-0006,2026-12-19
+_retired,CC-2006-GB-0113,CC-2006-GB-0006,2026-12-19
+connector,2006/aston/aston2006a,CC-2006-GB-0006,2026-12-19
+crop_decoder,2006-07-04-aston-hertfordshire,CC-2006-GB-0006,2026-12-19
 cropcirclesonline,crop-circle-photo-767,CC-2006-GB-0006,2026-12-19
 vigay_iccdb,uk2006ap,CC-2006-GB-0006,2026-12-19
 _retired,CC-2006-GB-0079,CC-2006-GB-0007,2026-12-19
@@ -7077,9 +7084,6 @@ crop_decoder,2006-06-30-windmill-hill-wiltshire,CC-2006-GB-0035,2026-12-19
 _retired,CC-2006-GB-0138,CC-2006-GB-0036,2026-12-19
 connector,2006/rollrightstones/rollright2006a,CC-2006-GB-0036,2026-12-19
 crop_decoder,2006-07-02-rollright-stone-circle-oxfordshire,CC-2006-GB-0036,2026-12-19
-_retired,CC-2006-GB-0113,CC-2006-GB-0037,2026-12-19
-connector,2006/aston/aston2006a,CC-2006-GB-0037,2026-12-19
-crop_decoder,2006-07-04-aston-hertfordshire,CC-2006-GB-0037,2026-12-19
 crop_decoder,2006-07-04-crop-circle-at-wouldham-kent,CC-2006-GB-0038,2026-12-19
 crop_decoder,2006-07-04-wouldham-kent,CC-2006-GB-0039,2026-12-19
 _retired,CC-2006-GB-0080,CC-2006-GB-0040,2026-12-19
@@ -8013,7 +8017,11 @@ crop_decoder,2008-08-07-crop-circle-opposite-the-beehive-inn-sedgeletch-rd-tyne-
 cropcirclesonline,crop-circle-photo-1165,CC-2008-GB-0072,2026-12-19
 vigay_iccdb,uk2008ct,CC-2008-GB-0072,2026-12-19
 vigay_iccdb,uk2008cu,CC-2008-GB-0073,2026-12-19
+_retired,CC-2008-GB-0111,CC-2008-GB-0074,2026-12-19
 _retired,CC-2008-GB-0186,CC-2008-GB-0074,2026-12-19
+_retired,CC-2008-GB-0209,CC-2008-GB-0074,2026-12-19
+connector,2008/avburystoneavenue2/aveburystoneavenue2008b,CC-2008-GB-0074,2026-12-19
+crop_decoder,2008-09-14-avenue-stone-avenue-2-wiltshire,CC-2008-GB-0074,2026-12-19
 cropcirclesonline,crop-circle-photo-1156,CC-2008-GB-0074,2026-12-19
 vigay_iccdb,uk2008cv,CC-2008-GB-0074,2026-12-19
 _retired,CC-2008-GB-0112,CC-2008-GB-0075,2026-12-19
@@ -8022,9 +8030,11 @@ connector,2008/summers/summers2008,CC-2008-GB-0075,2026-12-19
 crop_decoder,2008-09-18-summers-lane-wiltshire,CC-2008-GB-0075,2026-12-19
 vigay_iccdb,uk2008cw,CC-2008-GB-0075,2026-12-19
 _retired,CC-2008-GB-0113,CC-2008-GB-0076,2026-12-19
+_retired,CC-2008-GB-0188,CC-2008-GB-0076,2026-12-19
 _retired,CC-2008-GB-0231,CC-2008-GB-0076,2026-12-19
 connector,2008/goodwood/goodwood2008a,CC-2008-GB-0076,2026-12-19
 crop_decoder,2008-09-19-goodwood-motor-circuit-sussex,CC-2008-GB-0076,2026-12-19
+cropcirclesonline,crop-circle-photo-1158,CC-2008-GB-0076,2026-12-19
 vigay_iccdb,uk2008cx,CC-2008-GB-0076,2026-12-19
 vigay_iccdb,uk2008cy,CC-2008-GB-0077,2026-12-19
 _retired,CC-2008-GB-0190,CC-2008-GB-0078,2026-12-19
@@ -8087,9 +8097,6 @@ _retired,CC-2008-GB-0228,CC-2008-GB-0109,2026-12-19
 connector,2008/eastfield4/eastfield2008d,CC-2008-GB-0109,2026-12-19
 crop_decoder,2008-08-25-eastfield-4-wiltshire,CC-2008-GB-0109,2026-12-19
 crop_decoder,2008-09-07-allington-wiltshire,CC-2008-GB-0110,2026-12-19
-_retired,CC-2008-GB-0209,CC-2008-GB-0111,2026-12-19
-connector,2008/avburystoneavenue2/aveburystoneavenue2008b,CC-2008-GB-0111,2026-12-19
-crop_decoder,2008-09-14-avenue-stone-avenue-2-wiltshire,CC-2008-GB-0111,2026-12-19
 crop_decoder,2008-09-21-knoll-down-wiltshire,CC-2008-GB-0114,2026-12-19
 crop_decoder,2008-below-milk-hill-wiltshire,CC-2008-GB-0116,2026-12-19
 cropcirclesonline,crop-circle-photo-1024,CC-2008-GB-0120,2026-12-19
@@ -8125,7 +8132,6 @@ cropcirclesonline,crop-circle-photo-1142,CC-2008-GB-0182,2026-12-19
 cropcirclesonline,crop-circle-photo-1146,CC-2008-GB-0183,2026-12-19
 cropcirclesonline,crop-circle-photo-1152,CC-2008-GB-0185,2026-12-19
 cropcirclesonline,crop-circle-photo-1157,CC-2008-GB-0187,2026-12-19
-cropcirclesonline,crop-circle-photo-1158,CC-2008-GB-0188,2026-12-19
 cropcirclesonline,crop-circle-photo-1159,CC-2008-GB-0189,2026-12-19
 cropcirclesonline,crop-circle-photo-1161,CC-2008-GB-0191,2026-12-19
 cropcirclesonline,crop-circle-photo-1166,CC-2008-GB-0193,2026-12-19
@@ -10191,8 +10197,9 @@ cropcirclesonline,2013-08-01-Roundway-Hill-crop-circles,CC-2013-XX-0009,2026-12-
 _retired,CC-2014-AT-0004,CC-2014-AT-0001,2026-12-19
 connector,2014/hofer2/hofer2014b,CC-2014-AT-0001,2026-12-19
 crop_decoder,2014-07-25-hofer-roundabout-2-austria,CC-2014-AT-0001,2026-12-19
+_retired,CC-2014-AT-0003,CC-2014-AT-0002,2026-12-19
+connector,2014/Hofer/Hofer2014a,CC-2014-AT-0002,2026-12-19
 crop_decoder,2014-hofer-roundabout-austria,CC-2014-AT-0002,2026-12-19
-connector,2014/Hofer/Hofer2014a,CC-2014-AT-0003,2026-12-19
 _retired,CC-2014-AU-0004,CC-2014-AU-0001,2026-12-19
 connector,2014/huntervalley/huntervalley2014a,CC-2014-AU-0001,2026-12-19
 crop_decoder,2014-06-08-crop-pattern-at-hunter-valley-australia,CC-2014-AU-0001,2026-12-19
