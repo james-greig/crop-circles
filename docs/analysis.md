@@ -266,9 +266,10 @@ Benjamini–Hochberg decisions across all of them).
 | H0003 T-M3a new moon (two-sided) | 2026-12-20 | 318 vs 297.6, 1.07×, p 0.22 | 120 vs 118.9, 1.01×, p 0.94 | Not confirmed |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
-enough on the holdout. The holdout is smaller (1,169 groups), so a real
-1.3× excess would have been confirmed only about half the time: "not
-confirmed" is not "disproven". Either way, both estimates sit below the
+enough on the holdout. The holdout is smaller (1,169 groups): with the
+correction for three tests it needed p ≤ 0.017 (52 hits), which a real
+1.3× excess reaches only about a third of the time. "Not confirmed" is
+not "disproven". Either way, both estimates sit below the
 frozen 1.5× threshold, so under the frozen rules the result could not
 have counted towards M3, and it scores neutral. Formations found on
 moon phases look like chance in both splits.
