@@ -13,7 +13,7 @@ formation the evidence cannot explain stays **unexplained**.
 
 | File | What it holds |
 |---|---|
-| [docs/hypotheses.md](docs/hypotheses.md) | The competing hypotheses, what each predicts, and what would count against it. Fixed before analysis starts. |
+| [docs/hypotheses.md](docs/hypotheses.md) | The competing hypotheses on two separate questions, who or what made each formation (A–E) and whether the formations carry a message (M1–M4): what each predicts, and what would count against it. Fixed before analysis starts. |
 | [docs/data-model.md](docs/data-model.md) | The three data layers (observations, claims, geometry), their fields and IDs |
 | [docs/sources.md](docs/sources.md) | Survey of existing databases and archives, their coverage, formats and reuse terms |
 | [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
@@ -60,13 +60,18 @@ formation the evidence cannot explain stays **unexplained**.
 3. **Logistics**: work needed for each formation against the darkness
    available on the night it appeared.
 4. **Where and when**: clustering by roads, sites, makers' home areas,
-   military and research sites, weather, and media events.
-5. **Physical evidence audit**: which anomaly claims were reproduced by
+   military and research sites, weather, and media events; and whether
+   places (alignments, distances, bearings) or dates (solstices, eclipses,
+   intervals) carry a message.
+5. **Series and combinations**: whether formations build on each other or
+   fit together into something larger, beyond what designers copying each
+   other would produce.
+6. **Physical evidence audit**: which anomaly claims were reproduced by
    someone without a stake in the result.
-6. **Claim timing**: whether maker claims and debunking stories come before
+7. **Claim timing**: whether maker claims and debunking stories come before
    or after a formation's press attention, and whether they cluster around
    events.
-7. **Scoring**: each formation scored against every hypothesis; then which
+8. **Scoring**: each formation scored against every hypothesis; then which
    hypothesis best fits each subset.
 
 ### 5. Publish
