@@ -38,7 +38,8 @@ formation the evidence cannot explain stays **unexplained**.
   and record which archives list it.
 - Collect records by scraping each archive's pages: check robots.txt first
   and fetch slowly. We do not contact archive owners.
-- Store links to photos, not copies. Photos are never committed.
+- Store links to photos in the index. Copies are fetched into the private
+  cache for tracing (`src/ingest/photo_fetch.py`) and are never committed.
 
 ### 2. Record observations and claims
 - **Observations**: date found, location, crop, size, number of elements,
@@ -92,7 +93,8 @@ data/
   sources/      sources.csv (archives and their stance) and one folder per
                 source with its facts-only records and a README
   geo/          geocodes.csv (place names matched to coordinates) and their measured precision
-  geometry/     vectorised geometry (JSON + SVG), one file per formation (planned)
+  geometry/     photo_candidates.csv and photo_picks.csv (which photo to trace);
+                vectorised geometry (JSON + SVG), one file per formation (planned)
   analysis/     derived feature tables; split.csv and the idea, test and holdout ledgers;
                 explore/ is the exploration bundle (rebuilt, not committed)
 docs/
@@ -101,7 +103,7 @@ src/
   db/           schema.sql, build.py, stable IDs, normalising dates/countries/crops
   analysis/     sky on the night, symmetry, construction, ratio tests, feature rows
   geo/          British National Grid to WGS84; offline geocoding against OS Open Names and GeoNames
-  geometry/     the geometry format, SVG rendering, area and boundary length
+  geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo picker
   ingest/       one collector and one loader per source; wayback.py for archived sites
   storage/      backup of the local cache to a private R2 bucket
 site/           the public site: a Worker (wrangler.jsonc) serving public/; a holding page for now
@@ -120,4 +122,8 @@ Python 3.9+, standard library only.
 ```bash
 python3 -m unittest discover tests
 python3 src/db/build.py
+python3 src/ingest/photo_fetch.py fetch    # photos into the cache; slow, resumable
+python3 src/ingest/photo_fetch.py status
+python3 src/geometry/pick.py rank          # rank fetched photos for tracing
+python3 src/geometry/pick.py review        # confirm picks at http://127.0.0.1:8765
 ```

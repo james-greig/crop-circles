@@ -91,11 +91,13 @@ Facts reported about a formation, one per row.
 | Field | Notes |
 |---|---|
 | `formation_id` | |
-| `kind` | e.g. construction_mark, footprints, stem_bending, node_changes, soil_sample, magnetic, witness_light, witness_sound, time_window |
-| `detail` | what was observed |
+| `kind` | construction_mark, stem_bending, node_changes, soil_sample, magnetic, radiation, witness_light, witness_sound, animal_behaviour, equipment_failure, time_window, report_basis (a report with no field investigation), other |
+| `negated` | 1 when it was looked for and not found ("no footprints"): an absence is evidence too |
+| `detail` | what was observed, in our words |
 | `reported_by`, `reported_at`, `source_url` | |
 | `confirmed_by` | other investigators who confirmed it independently, if any |
 | `method` | how it was measured, so its reliability can be judged |
+| `reviewed_by` | who confirmed the row from the review queue ([data/review](../data/review/README.md)) |
 
 ### `claims`
 Statements about origin.
@@ -103,13 +105,15 @@ Statements about origin.
 | Field | Notes |
 |---|---|
 | `formation_id` | |
-| `claim` | e.g. made_by_named_team, commissioned, hoax, non_human, natural, government |
+| `claim` | made_by_named_team, commissioned, hoax, non_human, natural, government, not_human_made, not_natural, other |
 | `claimant` | who said it |
 | `claimant_stake` | maker, researcher, believer group, debunker, press, government, landowner, other |
 | `claimed_at` | when the claim was first made; vital for the timing tests |
 | `evidence_offered` | plans, footage, photos from before the formation, none |
 | `evidence_dated_before_formation` | yes, no, unknown |
 | `source_url` | |
+| `detail` | short note in our words |
+| `reviewed_by` | as for observations |
 
 ### `encoded_content`
 | Field | Notes |

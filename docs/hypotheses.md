@@ -236,8 +236,7 @@ entry in the [change log](#change-log) that says why; the text as frozen
 stays in the tagged commit. An independently dated copy is registered on
 OSF: [osf.io/bgkd8](https://osf.io/bgkd8/). Each primary test is
 registered as a script with `confirm.py register` before it is run on the
-holdout, and a
-registered script must apply the settings here as written.
+holdout, and a registered script must apply the settings here as written.
 
 ### Rules for every test
 
@@ -423,3 +422,4 @@ halved or doubled.
 | 2026-12-19 | Draft test settings (T-A1 to T-M4c) and scoring weights added; not yet frozen | Needed before freezing; written before any primary test was run |
 | 2026-12-20 | **Frozen.** Four open choices settled as drafted: a message result without a copying baseline scores at half weight; effect thresholds stay at 1.25× (alignments) and 1.5× (others) with a 1% ratio tolerance; a formation fits a maker hypothesis at a score of 3 with a lead of 2. Added: T-A1 is not run with fewer than 10 timed builds, and a setting the data cannot support makes its test "not run" rather than being changed. Holdout assigned the same day, after this entry. | Reviewed by James Greig before any primary test was registered or run. No real dates or locations had been tested against a hypothesis; the only holdout look is the weekend test in the seal log, already exploratory. |
 | 2026-12-20 | Registered on OSF: [osf.io/bgkd8](https://osf.io/bgkd8/). No change to the text. | A copy from outside the repo, with OSF's date, so anyone can check the hypotheses, the holdout and tests H0001–H0003 were fixed before any holdout run. Deposit: the frozen docs from tag `prereg-2026-12-20`, plus `split.csv`, `registry.csv` and the test scripts at commit `b087818`, with their SHA-256 and git blob IDs. No holdout test had been run. |
+| 2026-12-20 | Clarified T-M3a's eclipse part: "an eclipse" means every solar and lunar eclipse NASA's catalogues list (Five Millennium Canon; solar total, annular, hybrid and partial; lunar total, partial and penumbral), dated by the UTC day of greatest eclipse. One-sided, like the solstice test. | The frozen text did not say which eclipses. Settled by James Greig on the literal reading, after the catalogue was downloaded but before any eclipse date was compared with a formation. Every lunar eclipse falls on a full moon and every solar one on a new moon, so this part overlaps H0002 and H0003. |
