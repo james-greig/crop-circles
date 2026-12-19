@@ -34,7 +34,7 @@ def totals():
     if det.exists():
         out["cropcirclesonline"] = (len(det.read_text().split()) + 20, "cropcirclesonline.com")
     if (CACHE_ROOT / "connector" / "manifest.jsonl").exists():
-        out["connector"] = (430, "Crop Circle Connector (listing pages; total is a guess)")
+        out["connector"] = (1800, "Crop Circle Connector (total is a guess, 1,500-2,000)")
     rep = CACHE_ROOT / "iccra" / "reports.txt"
     if rep.exists():
         out["iccra"] = (len(rep.read_text().splitlines()) + 45, "ICCRA (USA)")
