@@ -95,6 +95,7 @@ src/
   geometry/     the geometry format, SVG rendering, area and boundary length
   ingest/       one collector and one loader per source; wayback.py for archived sites
   storage/      backup of the local cache to a private R2 bucket
+site/           the public site: a Worker (wrangler.jsonc) serving public/; a holding page for now
 tests/
 ```
 
