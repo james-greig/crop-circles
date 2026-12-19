@@ -53,6 +53,10 @@ COUNTRIES = {
     "yugoslavia": "YU", "south africa": "ZA", "mexico": "MX", "argentina": "AR",
     "chile": "CL", "india": "IN", "china": "CN", "ukraine": "UA", "estonia": "EE",
     "greece": "GR", "turkey": "TR", "indonesia": "ID", "afghanistan": "AF", "iceland": "IS",
+    "swiss": "CH", "czech": "CZ", "the czech republic": "CZ", "slovak republic": "SK",
+    "u.s.a.": "US", "u.k.": "GB", "deutschland": "DE", "nederland": "NL",
+    "netherland": "NL", "korea, s": "KR", "n. zealand": "NZ", "cyprus": "CY",
+    "bosnia – h": "BA", "bosnia - h": "BA", "bosnia and herzegovina": "BA",
     "luxembourg": "LU", "serbia": "RS", "bosnia": "BA", "macedonia": "MK", "belarus": "BY",
 }
 
