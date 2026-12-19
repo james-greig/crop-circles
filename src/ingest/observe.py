@@ -151,9 +151,25 @@ def vigay(ids):
     return rows
 
 
+DECISIONS = REPO / "data" / "review" / "decisions.csv"
+
+
+def apply_decisions(rows, path=DECISIONS):
+    """Set each candidate's status from its review decision; new candidates stay unreviewed."""
+    if not Path(path).exists():
+        return rows
+    with open(path, newline="") as f:
+        done = {(d["formation_id"], d["source"], d["source_ref"], str(d["sentence_no"]), d["cue_kind"]): d["decision"]
+                for d in csv.DictReader(f) if d["item"] == "1"}
+    for r in rows:
+        r["status"] = done.get((r["formation_id"], r["source"], r["source_ref"], str(r["sentence_no"]), r["kind"]),
+                               "unreviewed")
+    return rows
+
+
 def main():
     ids = _source_ids()
-    rows = iccra(ids) + vigay(ids)
+    rows = apply_decisions(iccra(ids) + vigay(ids))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="") as f:
         w = csv.DictWriter(f, FIELDS)
@@ -163,7 +179,10 @@ def main():
     counts = {}
     for r in rows:
         counts[(r["table"], r["kind"])] = counts.get((r["table"], r["kind"]), 0) + 1
-    print(f"candidates: {len(rows)} -> {OUT.relative_to(REPO)}")
+    status = {}
+    for r in rows:
+        status[r["status"]] = status.get(r["status"], 0) + 1
+    print(f"candidates: {len(rows)} -> {OUT.relative_to(REPO)} {status}")
     for k in sorted(counts):
         print(f"  {k[0]}.{k[1]}: {counts[k]}")
 

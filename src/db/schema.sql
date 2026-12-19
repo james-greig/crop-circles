@@ -66,27 +66,33 @@ CREATE TABLE photos (
 CREATE TABLE observations (
     obs_id        INTEGER PRIMARY KEY,
     formation_id  TEXT NOT NULL REFERENCES formations(id),
-    kind          TEXT NOT NULL,             -- construction_mark, footprints, stem_bending, node_changes,
-                                             -- soil_sample, magnetic, witness_light, witness_sound, time_window, other
+    kind          TEXT NOT NULL,             -- construction_mark, stem_bending, node_changes, soil_sample,
+                                             -- magnetic, radiation, witness_light, witness_sound, animal_behaviour,
+                                             -- equipment_failure, time_window, report_basis, other
+    negated       INTEGER NOT NULL DEFAULT 0, -- 1: looked for and not found ("no footprints")
     detail        TEXT,
     reported_by   TEXT,
     reported_at   TEXT,
     source_url    TEXT,
     confirmed_by  TEXT,
-    method        TEXT
+    method        TEXT,
+    reviewed_by   TEXT                       -- who confirmed the row from the review queue (data/review)
 );
 
 CREATE TABLE claims (
     claim_id      INTEGER PRIMARY KEY,
     formation_id  TEXT NOT NULL REFERENCES formations(id),
-    claim         TEXT NOT NULL,             -- made_by_named_team, commissioned, hoax, non_human, natural, government, other
+    claim         TEXT NOT NULL,             -- made_by_named_team, commissioned, hoax, non_human, natural, government,
+                                             -- not_human_made, not_natural, other
     claimant      TEXT,
     claimant_stake TEXT CHECK (claimant_stake IN ('maker','researcher','believer_group','debunker','press',
                                                   'government','landowner','other','unknown')),
     claimed_at    TEXT,
     evidence_offered TEXT,                   -- plans, footage, photos_before, none
     evidence_dated_before_formation TEXT CHECK (evidence_dated_before_formation IN ('yes','no','unknown')),
-    source_url    TEXT
+    source_url    TEXT,
+    detail        TEXT,                      -- short note in our words
+    reviewed_by   TEXT
 );
 
 CREATE TABLE encoded_content (
