@@ -230,10 +230,12 @@ series, and a similarity graph across formations
 
 ## Test settings
 
-**Status: draft, not frozen.** The hypotheses are frozen when this section
-and [Scoring](#scoring) are reviewed, the change log says "Frozen", and the
-commit is tagged. Each primary test is then registered as a script with
-`confirm.py register` before it is run on the holdout.
+**Status: frozen 2026-12-20** (git tag `prereg-2026-12-20`). This section,
+[Scoring](#scoring) and the hypotheses above change only through a dated
+entry in the [change log](#change-log) that says why; the text as frozen
+stays in the tagged commit. Each primary test is registered as a script
+with `confirm.py register` before it is run on the holdout, and a
+registered script must apply the settings here as written.
 
 ### Rules for every test
 
@@ -269,12 +271,16 @@ commit is tagged. Each primary test is then registered as a script with
   number left out is reported.
 - **Random draws** use the seed in `confirm.py` (20261219), with 10,000
   draws for every baseline unless stated.
+- **Settings were chosen before any data was seen for them.** Where the
+  data turns out unable to support a setting (too few cases, a source
+  missing), the test is "not run" and reported as such; the setting is not
+  changed to make it runnable.
 
 ### Who or what made it (A–E)
 
 | ID | Question | Sample | Measure | Baseline | Counts as a result | Primary |
 |---|---|---|---|---|---|---|
-| T-A1 | Was there enough darkness to make it? | Formations with vector geometry, a day-precise date, and a source saying the field was empty the day before | Work needed (person-minutes, from a model fitted on filmed or timed builds by known teams: per m² flattened and per metre of edge), with the largest documented crew, against hours from sunset to sunrise | The model's own 95% interval | A formation is an **outlier** if the lower 95% bound of its build time exceeds the night. Any outlier that survives a check of its sources is scored. | Yes, per formation |
+| T-A1 | Was there enough darkness to make it? | Formations with vector geometry, a day-precise date, and a source saying the field was empty the day before | Work needed (person-minutes, from a model fitted on filmed or timed builds by known teams: per m² flattened and per metre of edge), with the largest documented crew, against hours from sunset to sunrise | The model's own 95% interval | A formation is an **outlier** if the lower 95% bound of its build time exceeds the night. Any outlier that survives a check of its sources is scored. With fewer than 10 filmed or timed builds to fit the model, the test is **not run** (claimed rates are not used in their place). | Yes, per formation |
 | T-A2 | Are formations found more often at weekends? | Day-precise date found | Share found Saturday or Sunday | Weekend share of other reports from the same archives and season | — | **No**: exploratory only. The holdout was seen for this test on 2026-12-19 (see the seal log in [analysis.md](analysis.md#sealed-holdout)) |
 | T-A3 | Are formations nearer roads than chance? | Location to 500 m or better | Median distance to the nearest public road | Random points on arable land in the same regions (same number per region and decade) | Real median at most 80% of the random median | Yes |
 | T-A4 | Does complexity rise over time? | Vector geometry, UK, 1985 onwards | Spearman correlation of description length with year | Years shuffled across formations | ρ ≥ 0.2 | Yes |
@@ -330,7 +336,7 @@ half weight.
 
 ## Scoring
 
-**Status: draft, not frozen.**
+**Status: frozen 2026-12-20**, with [Test settings](#test-settings).
 
 Each formation gets a score for every hypothesis, A–E and M1–M4. A score is
 built from **items**: one recorded observation, claim or test result about
@@ -413,3 +419,4 @@ halved or doubled.
 | 2026-12-19 | First version | |
 | 2026-12-19 | Added the message question, M1–M4, scored apart from A–E; scoring covers both | Whether formations carry a message was only tested as evidence about the maker (under D). It is a separate question, and the hypotheses leaned towards who made them. Added before any analysis was frozen or run. |
 | 2026-12-19 | Draft test settings (T-A1 to T-M4c) and scoring weights added; not yet frozen | Needed before freezing; written before any primary test was run |
+| 2026-12-20 | **Frozen.** Four open choices settled as drafted: a message result without a copying baseline scores at half weight; effect thresholds stay at 1.25× (alignments) and 1.5× (others) with a 1% ratio tolerance; a formation fits a maker hypothesis at a score of 3 with a lead of 2. Added: T-A1 is not run with fewer than 10 timed builds, and a setting the data cannot support makes its test "not run" rather than being changed. Holdout assigned the same day, after this entry. | Reviewed by James Greig before any primary test was registered or run. No real dates or locations had been tested against a hypothesis; the only holdout look is the weekend test in the seal log, already exploratory. |
