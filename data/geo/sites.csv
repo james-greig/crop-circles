@@ -1,0 +1,2190 @@
+osm,category,research_site,landuse,military,name,lat,lon,n_points
+node/31995754,military,,,barracks,Bovington Camp,50.7018,-2.2406,1
+node/60109764,military,,,airfield,RAF Wratting Common (disused),52.1306,0.3885,1
+node/224545090,military,,military,bunker,,51.0985,1.1582,1
+node/249260809,military,,,barracks,RAF Henlow,52.0080,-0.3015,1
+node/272774981,military,,,barracks,TA Centre,51.5217,-3.5706,1
+node/282536826,military,,military,,Colony Bog,51.3241,-0.6762,1
+node/282536827,military,,military,,Strawberry Bottom,51.3286,-0.6895,1
+node/286366194,military,,,barracks,,51.0789,-4.0536,1
+node/314928997,military,,,barracks,Cawdor Barracks,51.8754,-5.1279,1
+node/360418757,military,,,barracks,Blandford Camp,50.8706,-2.1204,1
+node/360649215,military,,,barracks,"D Company, 3rd Battalion, TA",50.8325,-1.0657,1
+node/360649596,military,,,barracks,Peronne Road Territorial Army Centre,50.8337,-1.0672,1
+node/388283297,military,,military,office,,51.4549,0.1573,1
+node/532323358,military,,military,,Grenade Range,50.6800,-3.3479,1
+node/683392236,military,,military,barracks,Army Reserve Centre,51.3093,-0.1257,1
+node/694352712,military,,,barracks,Elizabeth Barracks,51.3025,-0.6803,1
+node/694352713,military,,military,barracks,Alexander Barracks,51.3033,-0.6676,1
+node/800683943,military,,military,,Army Reserve Centre,54.6505,-1.6746,1
+node/810792407,military,,military,,"1196 Squadron (Bredbury, Romiley, Marple) Training Corps",53.4135,-2.0808,1
+node/1212543803,military,,military,base,Joint Service Mountain Training Wing,56.6765,-5.1307,1
+node/1306591402,military,,military,range,Yesnaby WWII RN Close Range AA Training Establishment Engine House,59.0243,-3.3525,1
+node/1313559511,military,,military,training_area,Royal Regiment of Fusiliers - Stretford Army Cadets,53.4559,-2.2788,1
+node/1393685927,military,,,barracks,Territorial Army Centre,51.3782,-0.1098,1
+node/1844251409,military,,military,obstacle_course,Bottom Field Assault Course,50.6640,-3.4410,1
+node/2812943085,military,,,airfield,Bassingbourn Air Force Base (historical),52.0954,-0.0506,1
+node/2873569866,military,,military,checkpoint,,53.9955,-1.5981,1
+node/3118730511,military,,military,training_area,Copehill Down Urban Training Facility,51.2076,-1.9782,1
+node/3502013103,military,,military,checkpoint,,53.5837,-3.0461,1
+node/3658895131,military,,,barracks,Gale Barracks,51.2593,-0.7575,1
+node/3658895145,military,,military,barracks,St Omer Barracks,51.2614,-0.7443,1
+node/3658895149,military,,,barracks,Travers Barracks,51.2594,-0.7538,1
+node/3715362896,military,,,barracks,,55.9128,-2.7258,1
+node/3755047376,military,,,base,Devon Army Cadet Force Headquarters,50.7135,-3.5051,1
+node/4101918005,military,,military,range,Target Plate,50.7027,-3.9935,1
+node/4226596407,military,,,airfield,Bulford Field,51.2060,-1.7450,1
+node/4260079399,military,,military,,pill box,51.9840,0.7609,1
+node/4347374059,military,,,training_area,Martech Training,54.9964,-1.4303,1
+node/4359224309,military,,military,barracks,Ordnance Barracks,51.2552,-0.7421,1
+node/4690174179,military,,military,bunker,,51.3939,-1.2413,1
+node/4690179808,military,,military,bunker,,51.3925,-1.2477,1
+node/4690179810,military,,military,bunker,,51.3936,-1.2751,1
+node/4844715446,military,,,barracks,Former Easdale Drill Hall,56.2919,-5.6544,1
+node/4866819759,military,,military,training_area,ITS - Inter Training Services Ltd,50.9137,-0.9958,1
+node/4907928142,military,,military,checkpoint,,50.8678,-2.1254,1
+node/5000801667,military,,,barracks,Bristol Army Cadet Force Weekend Training Centre,51.5711,-2.6504,1
+node/5029333555,military,,military,bunker,,50.9006,-0.5897,1
+node/5171042598,military,,military,bunker,Warning and Monitoring,53.4705,-1.6215,1
+node/5238875576,military,,military,danger_area,Landslide - closed to public,55.7687,-4.1383,1
+node/5353998647,military,,military,bunker,,52.3399,0.5082,1
+node/5696723543,military,,military,checkpoint,,51.5584,-0.4099,1
+node/5775277627,military,,military,checkpoint,,54.3591,-1.7171,1
+node/5775726153,military,,military,bunker,Pillbox,51.2182,-0.5291,1
+node/5775726154,military,,military,bunker,Pillbox,51.2196,-0.5268,1
+node/5775726155,military,,military,bunker,Pillbox,51.2194,-0.5308,1
+node/5775726156,military,,military,bunker,Pillbox,51.2199,-0.5375,1
+node/5775726158,military,,military,bunker,Pillbox,51.2171,-0.5463,1
+node/5775726159,military,,military,bunker,Pillbox,51.2176,-0.5499,1
+node/5775726160,military,,military,bunker,Pillbox,51.2171,-0.5545,1
+node/5775726161,military,,military,bunker,Pillbox,51.2173,-0.5523,1
+node/5775726162,military,,military,bunker,Pillbox,51.2163,-0.5588,1
+node/5775726163,military,,military,bunker,Pillbox,51.2168,-0.5608,1
+node/5775726164,military,,military,bunker,Pillbox,51.2184,-0.5649,1
+node/5793943697,military,,military,bunker,,51.4125,-1.4957,1
+node/6166385486,military,,military,bunker,,51.1786,-0.0976,1
+node/6323483806,military,,military,training_area,Greater Manchester Army Cadet Force - Stretford Detachment,53.4571,-2.2621,1
+node/6323483857,military,,military,office,207 Field Hospital,53.4571,-2.2630,1
+node/6457753338,military,,military,checkpoint,,53.9953,-1.5902,1
+node/6537909010,military,,military,office,208 (North Leeds) Air Training Corps,53.8259,-1.5011,1
+node/6543153972,military,,military,office,,51.4779,-3.1787,1
+node/6555665239,military,,military,bunker,,50.8786,-1.7688,1
+node/6563198680,military,,military,barracks,Londesborough Barracks,53.7463,-0.3554,1
+node/6685826217,military,,military,range,Abandoned Indoor Military Range,51.8820,-1.1427,1
+node/6689799243,military,,,barracks,Amphill Cadet Centre,52.0316,-0.4986,1
+node/7248452439,military,,military,bunker,,50.6653,-2.6393,1
+node/7734487514,military,,military,training_area,Royal Navy School of Flight Deck Operations,50.0876,-5.2494,1
+node/7746511504,military,,military,obstacle_course,,54.1340,-1.4099,1
+node/8024450612,military,,military,obstacle_course,,52.4692,1.0443,1
+node/8032820992,military,,military,obstacle_course,,51.6833,0.2643,1
+node/8032820994,military,,military,obstacle_course,Mutts Nutts,51.6844,0.2625,1
+node/8032821003,military,,military,obstacle_course,Aquaphobia,51.6871,0.2681,1
+node/8032821077,military,,military,obstacle_course,,51.6874,0.2677,1
+node/8047499053,military,,military,obstacle_course,Monkey Bar Trenches,51.6845,0.2601,1
+node/8047499056,military,,military,obstacle_course,Monkey Bars - Muddy Net Crawl,51.6849,0.2593,1
+node/8047499058,military,,military,obstacle_course,Nuclear Races - Monkey Bars,51.6846,0.2601,1
+node/8252694293,military,,military,range,,51.2657,0.5300,1
+node/8541052734,military,,military,range,WW2 Arms Range,50.6391,-4.6326,1
+node/8541130835,military,,military,barracks,WW2 RAF Quarters,50.6370,-4.6431,1
+node/8541364139,military,,military,barracks,WW2 RAF Portreath WAAF's Camp,50.2608,-5.2518,1
+node/8549765204,military,,military,range,Laighlyoch Firing Range,55.7596,-4.1351,1
+node/8715397810,military,,,naval_base,WW2 Naval Base for Free French Forces for Sending Agents into France,50.1776,-5.0533,1
+node/8947324250,military,,military,danger_area,Beware - Steep Drop,51.6261,-4.0054,1
+node/9035868522,military,,military,barracks,Stockport Army Reserve Centre,53.4035,-2.1618,1
+node/9084207903,military,,military,airfield,Site of WW1 Seaplane base,58.9225,-3.1225,1
+node/9154863634,military,,military,danger_area,,51.4195,-2.7149,1
+node/9469180477,military,,military,training_area,,51.5201,-0.2398,1
+node/10031316198,military,,military,checkpoint,,51.5584,-0.4100,1
+node/10573327213,military,,military,base,Wardroom Site,51.0153,-2.6452,1
+node/10573327214,military,,military,base,Little Yeovilton Site,51.0189,-2.6385,1
+node/10573327215,military,,military,base,Stockwich Cross Site,51.0157,-2.6357,1
+node/10573327216,military,,military,base,Technical Site,51.0118,-2.6446,1
+node/10573327217,military,,military,base,Domestic Site,51.0118,-2.6509,1
+node/10693490229,military,,military,base,Fire Dump,51.0024,-2.6405,1
+node/11112915531,military,,,barracks,Cambridge Detachment Royal Marines Reserve,52.1854,0.1594,1
+node/11212140219,military,,military,base,Fort George Barracks,57.5835,-4.0719,1
+node/11221285517,military,,military,base,Rona Noise Range,57.5789,-5.9634,1
+node/11338182211,military,,military,base,RAF West Beckham,52.9045,1.1821,1
+node/11356478426,military,,military,base,RAF West Beckham C site,52.9050,1.1706,1
+node/11517522595,military,,military,base,Submarine Refit Complex,50.3898,-4.1894,1
+node/12150449710,military,,military,base,Glasgow and Strathclyde University Officers’ Training Corps,55.8725,-4.2926,1
+node/12422811473,military,,military,base,MOD Hebrides (Mulloch Sgar Site),57.8069,-8.5805,1
+node/12422811474,military,,military,base,MOD Hebridies (Mulloch Mor Radar Station),57.8192,-8.5841,1
+node/12635403934,military,,military,range,Bloodhound Missile Launch Site (Dissused),52.9670,-0.5631,1
+node/12635403935,military,,military,range,Bloodhound Missile Launch Site (Dissused),52.9662,-0.5631,1
+node/12635403936,military,,military,range,Bloodhound Missile Launch Site (Dissused),52.9655,-0.5662,1
+node/12635403937,military,,military,range,Bloodhound Missile Launch Site (Dissused),52.9647,-0.5662,1
+node/12635587410,military,,military,range,Bloodhound Missile Launch Site (Dissused),53.1376,-0.1984,1
+node/12635607301,military,,military,range,Bloodhound Missile Launch Site (Dissused),52.3605,-0.1031,1
+node/12635607302,military,,military,range,Bloodhound Missile Launch Site (Dissused),52.3621,-0.1028,1
+node/13196741139,military,,military,training_area,"B (North Irish Horse) Sqn, Scottish and North Irish Yeomanry",54.6225,-5.9355,1
+node/13984366270,military,,military,,Hagthorn Bog,51.3345,-0.6727,1
+node/14250041613,military,,military,training_area,Ballykinler Training Camp,54.2567,-5.8056,1
+node/14396517946,military,,military,base,Ruins of 228th US army hospital,50.9437,-2.4811,1
+relation/900941,military,,military,danger_area,"Ash, Stoney Castle and Henley Park Ranges",51.2766,-0.6933,240
+relation/1252381,military,,,danger_area,,51.0409,-1.2772,21
+relation/1841221,military,,military,,Marlborough Lines,51.2073,-1.5238,87
+relation/1911283,military,,,airfield,RAF Weston on the Green,51.8785,-1.2206,146
+relation/2465148,military,,military,,Nore Army Fort,51.4599,0.4548,34
+relation/2472821,military,,military,,Inns of Court and City and Essex Yeomanry,51.5175,-0.1136,8
+relation/2614193,military,,military,range,Tidworth Ranges,51.2406,-1.7159,864
+relation/2677819,military,,military,range,Altcar Training Camp,53.5307,-3.0689,132
+relation/2699904,military,,military,barracks,,51.0381,-3.1590,14
+relation/2840259,military,,military,base,Marne Barracks,54.3696,-1.6205,75
+relation/3513882,military,,military,base,Marchwood Military Port,50.8902,-1.4356,153
+relation/3970635,military,,military,base,HMS Excellent,50.8160,-1.0976,237
+relation/4025445,military,,military,base,Dale Barracks,53.2253,-2.8981,77
+relation/4072496,military,,military,base,HM Naval Base Portsmouth,50.8036,-1.1010,645
+relation/4072784,military,,military,,HMS Nelson,50.8009,-1.0969,215
+relation/4146694,military,,military,base,HMS Collingwood,50.8367,-1.1938,87
+relation/4171810,military,,military,danger_area,Bramley Training Area,51.3171,-1.0559,197
+relation/4497925,military,,,barracks,,55.9105,-3.2459,39
+relation/5987978,military,,military,gun_emplacement,"Anti-Tank Emplacement, ""H1"" Range",50.7055,-3.9935,10
+relation/5997866,military,,military,,Army Officer Selection Board,51.2522,-2.1902,42
+relation/6054564,military,,military,barracks,Okehampton Army Training Camp,50.7199,-4.0011,105
+relation/6446321,military,,military,gun_emplacement,"Anti-Tank Emplacement, ""H1"" Range",50.7055,-3.9938,10
+relation/6844981,military,,military,range,Jersey Camp Training Area,50.7151,-1.3755,121
+relation/7297308,military,,military,danger_area,Imber Range,51.2302,-2.0568,363
+relation/7800143,military,,military,danger_area,Stanford Training Area,52.5260,0.7439,586
+relation/7833512,military,,military,,RAF Barford St John,52.0046,-1.3587,54
+relation/8366326,military,,military,office,85 Squadron ATC (Enfield and Southgate),51.6310,-0.0943,10
+relation/9043052,military,,military,office,MoD Abbey Wood,51.5041,-2.5584,135
+relation/9570158,military,,military,training_area,Pontrilas Army Training Area,51.9660,-2.8754,126
+relation/9669078,military,,military,base,Defence Munitions Beith,55.7257,-4.6267,103
+relation/10391976,military,,military,danger_area,(Former) RAF Bowes Moor,54.5269,-2.0327,79
+relation/10400533,military,,military,danger_area,,54.5529,-2.0357,146
+relation/10558350,military,,military,barracks,C Company Detachment 6 Rifles,50.7530,-1.9317,10
+relation/10867354,military,,military,,Finnart Oil Terminal,56.1138,-4.8340,70
+relation/11241306,military,,military,,Aldershot Military Town,51.2635,-0.7473,502
+relation/11249217,military,,military,airfield,RAF Shawbury,52.7937,-2.6630,218
+relation/11513493,military,,military,base,HMS Sultan,50.8030,-1.1612,173
+relation/11834882,military,,military,,Nesscliffe Training Area,52.7567,-2.9449,660
+relation/12712025,military,,military,,,57.6376,-3.5577,42
+relation/12914098,military,,military,training_area,Lulworth Camp,50.6325,-2.2297,61
+relation/13095157,military,,military,danger_area,Radnor Range,52.2548,-3.1807,94
+relation/13398036,military,,military,barracks,Royal Artillery Barracks,51.4840,0.0564,143
+relation/13422185,military,,military,base,Royal Air Force Cosford,52.6486,-2.2959,104
+relation/13627955,military,,military,,Defence High Frequency Communications Service Crimond,57.6128,-1.8853,165
+relation/13778061,military,,military,airfield,RAF Benson,51.6164,-1.0935,118
+relation/14018464,military,,military,airfield,Royal Naval Air Station Culdrose,50.0837,-5.2533,293
+relation/14304218,military,,military,depot,Oil and Fuel Depot Loch Ewe,57.8284,-5.5733,41
+relation/14601814,military,,military,danger_area,Lulworth Ranges Sea Danger Area,50.6115,-2.2072,149
+relation/14601815,military,,military,range,Lulworth Ranges,50.6307,-2.1937,376
+relation/14655365,military,,military,base,RAF St Mawgan,50.4381,-5.0189,188
+relation/14753642,military,,military,airfield,Royal Naval Air Station Yeovilton,51.0095,-2.6422,213
+relation/15533993,military,,military,base,MOD Loch Goil,56.1548,-4.9081,71
+relation/15586814,military,,military,base,RAF Digby,53.0984,-0.4396,89
+relation/15717136,military,,military,range,MOD Hebrides (Range Head),57.3648,-7.3848,1558
+relation/15741356,military,,military,,,55.8484,-3.2048,15
+relation/16244161,military,,military,barracks,Beachley Barracks,51.6174,-2.6516,316
+relation/16383917,military,,military,depot,Oil Fuel Depot Loch Striven,55.8966,-5.0463,52
+relation/16448948,military,,military,base,Alanbrooke Barracks,54.2064,-1.3842,230
+relation/16540507,military,,military,office,Regimental Headquarters of The Black Watch,56.4034,-3.4370,12
+relation/16826746,military,,military,base,Dalton Barracks,51.6894,-1.3071,58
+relation/17048126,military,,military,base,Cambrai Lines,54.3717,-1.7493,41
+relation/17048128,military,,military,base,Megiddo Lines,54.3741,-1.7532,30
+relation/17177561,military,,military,barracks,Shorncliffe Camp,51.0781,1.1337,77
+relation/17301331,military,,military,base,Zeta Berth,51.0425,-4.1852,32
+relation/17326014,military,,military,depot,Graven Hill Depot,51.8788,-1.1459,76
+relation/17400818,military,,military,,Covesea Radio Station,57.7140,-3.3863,18
+relation/17425124,military,,military,,Ballykinler Camp,54.2531,-5.8007,143
+relation/17425125,military,,military,danger_area,Ballykinler Military Firing Range,54.2403,-5.8184,32
+relation/17463341,military,,military,base,Oil Fuel Depot Garelochhead,56.0721,-4.8218,76
+relation/17483203,military,,military,barracks,Puckridge Barracks,51.2673,-0.7842,18
+relation/17487576,military,,,barracks,,52.3715,0.4653,30
+relation/17897651,military,,military,danger_area,Unstable Mine - French Park Mine,54.7355,-5.8398,29
+relation/17897652,military,,military,danger_area,Unstable Mine - Mount Maiden Mine,54.7373,-5.8402,12
+relation/18130785,military,,,barracks,,54.7201,-6.2304,31
+relation/18143236,military,,military,training_area,Barry Buddon Training Area,56.4823,-2.7616,205
+relation/18185097,military,,military,danger_area,Cinque Ports Training Area,51.1083,1.1162,1386
+relation/18209131,military,,military,,Palace Barracks,54.6285,-5.8455,67
+relation/18214895,military,,military,,Imjin Barracks,51.8931,-2.1990,57
+relation/18419158,military,,military,,Longmoor Camp,51.0710,-0.8678,43
+relation/18420945,military,,military,,RAF Halton,51.7821,-0.7354,661
+relation/18475495,military,,military,,Knook Camp,51.1824,-2.0893,92
+relation/18489623,military,,military,,MOD Aberporth Observation Post 8,52.2443,-4.2517,10
+relation/18630706,military,,military,base,RAF Fairford Former Munitions Store,51.6802,-1.7636,42
+relation/19609639,military,,military,,Baker Barracks : Thorney Island,50.8177,-0.9258,159
+relation/19918226,military,,military,range,British Underwater Test and Evaluation Centre,57.4867,-5.9684,1411
+relation/20037621,military,,military,,Bassingbourn Barracks,52.0938,-0.0519,66
+relation/20152816,military,,military,,Army Reserve Centre,50.9141,-1.4403,35
+relation/20240262,military,,military,barracks;depot,MOD Donnington,52.7268,-2.4510,119
+relation/20817045,military,,military,danger_area,Friday Woods Training Area,51.8494,0.8986,182
+relation/21382211,research,GCHQ Cheltenham,,,Government Communications Headquarters,51.8984,-2.1231,173
+way/4196448,military,,military,,,52.6513,0.6930,15
+way/4236034,military,,military,barracks,Army Reserve,52.1848,0.1588,12
+way/4256958,military,,military,,Horse Guards Parade,51.5046,-0.1286,215
+way/4277451,military,,military,yes,Army Reserve,52.1970,0.1595,33
+way/4392696,military,,military,barracks,Holly Hedge House,51.4700,-0.0049,25
+way/17565337,military,,military,,Kinnegar Logistics Base,54.6376,-5.8476,24
+way/19046331,research,Fort Halstead,construction,,Fort Halstead,51.3124,0.1457,47
+way/20909615,military,,military,airfield,Royal Marines Base Chivenor,51.0906,-4.1472,84
+way/21890655,military,,military,airfield,RAF Odiham,51.2354,-0.9469,157
+way/23287981,military,,military,danger_area,Chilcomb Range,51.0409,-1.2772,21
+way/23319535,military,,,barracks,The Brigadier Philip Toosey Barracks,53.3768,-2.9447,11
+way/23388106,military,,military,,MOD Feltham,51.4415,-0.4086,45
+way/23433037,military,,military,airfield,RAF Cranwell,53.0332,-0.4942,146
+way/23582795,military,,,barracks,,52.4125,0.2787,25
+way/23701170,military,,military,training_area,Halton Training Camp,54.0731,-2.7799,69
+way/23866961,military,,military,,,51.1623,-0.7323,7
+way/24050856,military,,military,,,50.8011,-1.1588,47
+way/24369874,military,,military,range,Woolmer Ranges,51.0885,-0.8557,125
+way/24544467,military,,military,barracks,Territorial Army Centre,51.3833,-0.2152,10
+way/24597205,military,,military,,Monckton Playing Fields,50.7795,-1.1370,31
+way/24597207,military,,military,,Dive Test Facility (Disused),50.7790,-1.1428,40
+way/24597449,military,,military,,Browndown Battery,50.7873,-1.1748,18
+way/24672673,military,,military,base,Army Reserve Centre,51.6575,-0.2028,26
+way/24920710,military,,military,,Horsea Island (Defence Diving School),50.8360,-1.1002,66
+way/25024215,military,,military,barracks,Widnes TA Centre,53.3745,-2.7245,8
+way/25030890,military;research,RAF Menwith Hill,military,base,RAF Menwith Hill,54.0099,-1.6907,28
+way/25895349,military,,military,,124 Petroleum Squadron,51.5995,0.2975,10
+way/26165183,military,,military,danger_area,Otmoor Range Danger Area,51.8171,-1.1673,44
+way/26178244,military,,military,,Naval Regional Headquarters - Northern England & Isle of Man,53.3874,-2.9813,10
+way/26367208,military,,military,,Blenheim Camp,52.2481,0.6927,21
+way/26419786,military,,,barracks,Territorial Army Centre,51.4442,-0.1143,5
+way/26602137,military,,military,base,Dreghorn Barracks,55.9020,-3.2378,44
+way/26626922,military,,military,base,Redford Barracks,55.9100,-3.2437,62
+way/26710125,military,,military,barracks,Regent's Park Barracks,51.5328,-0.1447,48
+way/26741004,military,,military,barracks,Wellington Barracks,51.4998,-0.1373,27
+way/27162331,military,,military,range,,55.8633,-3.2371,15
+way/27162357,military,,military,range,,55.8638,-3.2400,10
+way/27655876,military,,military,barracks,Wyvern Barracks,50.7116,-3.5108,33
+way/28121567,military;research,Porton Down,military,base,Dstl Porton Down,51.1345,-1.7022,42
+way/28123972,military,,military,,Allington Farm,51.1438,-1.6858,15
+way/28130736,military,,military,airfield,Army Aviation Centre Middle Wallop,51.1454,-1.5661,197
+way/28544363,military,,military,barracks,Vauxhall Barracks,51.6123,-1.2545,44
+way/28630676,military,,grass,range,,51.8633,0.9187,147
+way/28687202,military,,military,range,Rifle Range No 4,51.2608,-0.7085,9
+way/28687203,military,,military,range,Rifle Range No 3,51.2632,-0.7136,6
+way/28687204,military,,military,range,Rifle Range No 2,51.2657,-0.7128,9
+way/28687205,military,,military,range,Rifle Range No 1,51.2680,-0.7134,6
+way/28687206,military,,military,range,Henley Park ET (CG) Ranges,51.2747,-0.6677,8
+way/28687220,military,,military,range,Stoney Castle No 1 Range,51.2917,-0.6725,13
+way/28687270,military,,military,range,No 1 Range,51.3071,-0.6829,6
+way/28687272,military,,military,range,No 2 Range,51.3074,-0.6792,6
+way/28687273,military,,military,range,No 3 Range,51.3081,-0.6754,8
+way/28687274,military,,military,range,No 4 Range,51.3100,-0.6720,15
+way/28687276,military,,military,range,Nelson Range,51.3104,-0.6690,5
+way/28943367,military,,,barracks,,52.0621,1.1349,16
+way/29016112,military,,military,barracks,Brock Barracks Army Reserve Centre,51.4578,-1.0038,30
+way/29154391,military,,military,danger_area,Hythe Ranges,51.0584,1.0515,87
+way/29325177,military,,military,barracks,Maindy Barracks,51.4983,-3.1863,39
+way/29382072,military,,military,depot,Gosport Oil Fuel Depot,50.8012,-1.1293,72
+way/29702471,military,,military,,Army Reserve Centre,52.9502,-1.1844,30
+way/30403819,military,,military,,Arncott Depot,51.8515,-1.1183,53
+way/30442952,military,,military,,"137 Detachment, SW London Army Cadet Force",51.4561,-0.2139,10
+way/30636927,military,,military,range,Tipner Ranges,50.8256,-1.0964,47
+way/30656117,military,,military,office,Ministry of Defence,51.5041,-0.1248,54
+way/30715693,military,,military,barracks,Chetwynd Barracks,52.9123,-1.2527,115
+way/30829643,military,,military,base,DE&S Ashchurch,52.0014,-2.0966,70
+way/30886741,military,,military,,,51.2782,-0.6901,165
+way/31066722,military,,military,,The Royal School of Military Engineering,51.3929,0.5342,147
+way/31183032,military,,military,airfield,RAF Cosford,52.6415,-2.3059,149
+way/31764389,military,,military,base,Fulwood Barracks,53.7803,-2.6848,26
+way/31977827,military,,military,,Irton Moor,54.2675,-0.4442,64
+way/31978175,military,,military,base,Hildebrand Barracks,53.9974,-1.5930,15
+way/31978176,military,,military,base,Army Foundation College Harrogate (Uniacke Barracks),53.9932,-1.5996,12
+way/31978319,military,,military,barracks,Imphal Barracks,53.9438,-1.0692,43
+way/32118403,military,,military,,HMS Temeraire,50.7947,-1.1012,45
+way/32139547,military,,military,barracks,Army Reserve Centre,50.8374,-1.0672,7
+way/32224945,military,,military,,Portsdown Technology Park (QinetiQ),50.8573,-1.0944,34
+way/32227393,military,,military,barracks,Crown Gate Army Reserve Centre,53.3263,-2.6944,20
+way/32353914,military,,military,,Ministry of Defence (MoD) Intelligence Corps & Defence Intelligence Training Group (DITG),52.0407,-0.3629,86
+way/32637731,military,,military,base,Keogh Barracks,51.2798,-0.7145,58
+way/32637766,military,,military,range,Automatic Target Range,51.2722,-0.7114,12
+way/32802281,military,,military,danger_area,Middlewick Ranges,51.8679,0.9157,16
+way/32806149,military,,military,base,Colchester Garrison,51.8729,0.8907,111
+way/32977646,military,,military,range,Straight Point Ranges,50.6097,-3.3606,56
+way/33169346,military,,military,,Cawdor Barracks,51.8849,-5.1243,96
+way/33779071,military,,military,,Army Reserve Centre,52.4584,-1.8602,12
+way/33849616,military,,military,barracks,Hyde Park Barracks,51.5020,-0.1656,18
+way/34499804,military,,military,base,MOD BUTEC (Applecross),57.4724,-5.8714,8
+way/34652962,military,,military,range,Fort George Training Area,57.5859,-4.0466,60
+way/35466177,military,,military,,The Colchester Garrison Officer's Club,51.8854,0.9019,20
+way/35475607,military,,military,training_area,Castlelaw Ranges,55.8637,-3.2376,47
+way/35679600,military,,military,training_area,Territorial Army Centre,51.8800,0.9021,30
+way/36776063,military,,military,barracks,Army Training Centre Pirbright,51.3042,-0.6727,40
+way/36822809,military,,military,danger_area,Kingsbury Rifle Range,52.5607,-1.6693,16
+way/37907430,military,,military,danger_area,Castlemartin Ranges,51.6240,-4.9880,233
+way/38388598,military,,military,base,Vulcan Naval Reactor Test Establishment,58.5763,-3.7590,16
+way/38526889,military,,military,danger_area,Richard Montgomery Exclusion Zone,51.4667,0.7843,5
+way/38690906,military,,military,,Army Reserve Centre,53.0077,-1.1942,16
+way/38706094,military,,military,,Territorial Army,54.5159,-1.5437,17
+way/38929320,military,,military,base,Army Reserve Centre,56.0047,-3.7270,9
+way/39432668,military,,military,danger_area,Eskmeals Firing Range,54.3274,-3.4256,30
+way/39432740,military,,military,danger_area,Warcop Training Area,54.6106,-2.3231,82
+way/39965732,military,,military,base,RAF Boulmer (Operations Site),55.4065,-1.6248,31
+way/40401413,military,,military,,Bickleigh Camp,50.4422,-4.0825,30
+way/40446540,research,QinetiQ Malvern (formerly RSRE),commercial,,Malvern Technology Centre,52.1017,-2.3166,29
+way/40523407,military,,military,ammunition,Defence Munitions Plymouth,50.4128,-4.1943,67
+way/40525039,military,,military,base,HM Naval Base Devonport,50.3690,-4.1833,53
+way/40585212,military,,,barracks,Raglan Barracks,51.5956,-3.0069,43
+way/40736427,military,,military,,Thornbury Barracks,53.8044,-1.6940,11
+way/40812506,military,,,barracks,Exmouth Block,50.3916,-4.1839,21
+way/40812515,military,,,barracks,Cunningham & Fraser Block,50.3917,-4.1830,5
+way/41191785,military,,military,danger_area,Trevol Rifle Ranges,50.3691,-4.2150,14
+way/41191850,military,,military,base,Thanckes Oil Fuel Depot,50.3827,-4.2045,37
+way/41586101,military,,military,,204 (Tyneside Scottish) Battery 101st (Northumbrian) Regiment Royal Artillery,55.0099,-1.6655,7
+way/41814148,military,,military,,RAF Henlow,52.0065,-0.2979,38
+way/41814153,military,,military,airfield,RAF Henlow,52.0154,-0.3047,47
+way/42053079,military,,military,,"327 (Kilmarnock) Squadron, Air Training Corps",55.6022,-4.5071,11
+way/42105077,military,,military,,MOD Range,50.6810,-3.3472,12
+way/42473282,military,,military,base,Kinloss Barracks,57.6496,-3.5596,164
+way/42773099,military,,military,,,52.9619,-1.2117,7
+way/42972779,military,,,airfield,,57.6584,-3.5334,5
+way/44885466,military,,military,ammunition,Defence Munitions Longtown,54.9933,-3.0083,161
+way/44886352,military,,military,,RAF Welford,51.4701,-1.3992,113
+way/45336975,military,,military,,Workington Army Reserve Centre,54.6364,-3.5563,9
+way/46567840,military,,military,danger_area,Salisbury Plain Training Area,51.2308,-1.8913,451
+way/46567873,military,,military,danger_area,,51.2139,-1.7153,17
+way/46836045,military,,military,,Tonerspuddle Heath Danger Area,50.7242,-2.2333,40
+way/47302048,military,,military,training_area,Cambridgeshire Army Cadet Training Centre,52.2725,0.1783,13
+way/48067368,military,,military,,Army Reserve Centre,52.9304,-1.2084,10
+way/48226030,military,,military,base,Carver Barracks,51.9891,0.2851,58
+way/48758277,military,,military,,Mereworth Military Training Area,51.2727,0.3471,17
+way/50013046,military,,military,barracks,Combermere Barracks,51.4729,-0.6181,69
+way/50226056,military,,military,,Southwick Park,50.8754,-1.1028,65
+way/50239502,military,,military,barracks,Lille Barracks,51.2729,-0.7435,42
+way/50319020,military,,military,airfield,Leuchars Station,56.3751,-2.8626,162
+way/50319510,military,,military,,,56.3782,-2.8804,31
+way/50319511,military,,military,,,56.3784,-2.8858,51
+way/50416986,military,,military,,T.A. Centre,51.5510,0.7133,11
+way/51532909,military,,military,base,MOD Portland Bill,50.5163,-2.4585,27
+way/51827565,military,,military,barracks,Bovington Camp,50.7006,-2.2397,94
+way/52037644,military,,,barracks,97 Officers' Mess,50.7189,-4.0043,13
+way/52041753,military,,military,range,DCCT 131,50.7206,-4.0042,5
+way/52160356,military,,,barracks,Army Reserve Centre,52.5405,-1.8869,6
+way/55029178,military,,military,base,Glencorse Barracks,55.8438,-3.2039,32
+way/55130147,military,,military,,MOD Aberporth Observation Post 22,52.8237,-4.6379,22
+way/55152767,military,,military,range,Tank Training Area,50.7074,-2.2337,66
+way/55164370,military,,military,,Cadet Centre,55.8369,-3.2171,7
+way/55465434,military,,military,barracks,Invicta Park Barracks,51.2883,0.5223,49
+way/56205116,military,,military,base,159 Regiment Royal Logistic Corps,52.3969,-1.5505,5
+way/57941598,military,,military,,MOD Kineton,52.1498,-1.4703,208
+way/57943508,military,,military,barracks,Marlborough Barracks,52.1623,-1.4430,43
+way/58073213,military,,military,range,Pistol Ranges,51.2741,-0.7128,7
+way/58073214,military,,military,range,Sub Machine Gun Range,51.2749,-0.7137,5
+way/58145317,military,,military,range,Johnson Moving Target Range,51.3112,-0.6662,10
+way/58711110,military,,military,base,4th Battalion The Mercian Regiment Fusiliers (TA),52.4570,-1.7901,12
+way/58718726,military,,military,base,Army Reserve Centre,57.6414,-3.3118,19
+way/58887672,military,,,airfield,,57.6392,-3.5654,5
+way/59039705,military,,military,airfield,Predannack Airfield,50.0026,-5.2348,236
+way/59132723,military,,military,base,MOD West Freugh,54.8539,-4.9443,14
+way/59463031,military,,military,,Honourable Artillery Company,51.5225,-0.0882,46
+way/59806492,military,,military,academy,The Defence Academy of the United Kingdom,51.6065,-1.6383,142
+way/60003701,military,,military,base,Remote Radar Head Benbecula,57.6173,-7.4461,17
+way/60231357,military,,military,barracks,RAF Benson,51.6133,-1.0834,43
+way/61379992,military,,military,,,55.9594,-3.2782,5
+way/61587495,military,,military,barracks,RNSP Mess,50.6991,-2.2495,19
+way/61587504,military,,military,barracks,Stanley Barracks,50.6958,-2.2480,31
+way/61590783,military,,military,barracks,,50.7045,-2.2461,21
+way/62032220,military,,military,,"D (London Irish Rifles) Company, London Regiment",51.4759,-0.1011,21
+way/63995101,military,,military,,TA Centre,54.5710,-1.1905,9
+way/65369074,military,,military,airfield,,50.0847,-5.2523,239
+way/68505800,military,,military,,Walsall Army Reserve Centre,52.5800,-1.9725,23
+way/69111663,military,,military,base,Swinton Barracks,51.2414,-1.6381,68
+way/69354181,military,,military,danger_area,Woodbury Common,50.6813,-3.3477,11
+way/69716911,military,,military,base,Victoria Barracks,57.0489,-3.0465,9
+way/70463602,military,,military,,Army Reserve Centre,52.4517,-1.8738,15
+way/70760610,military,,military,,Army Reserve Centre,51.4608,-2.6091,11
+way/71080679,military,,military,barracks,Army Cadets,56.0032,-4.7265,5
+way/73995018,military,,military,airfield,RAF Topcliffe,54.2065,-1.3831,76
+way/74864686,military,,military,barracks,,54.5861,-1.3088,12
+way/74937648,military,,military,base,159 Regiment Royal Logistic Corps,52.3965,-1.5505,19
+way/75719430,military,,military,,Cadet Training Centre Frimley Park,51.3177,-0.7446,53
+way/76789884,military,,military,base,Queen's Barracks (Army Reserve Centre),56.4087,-3.4482,14
+way/77239605,military,,military,,Wretham Camp,52.4745,0.8249,21
+way/77349109,military,,military,barracks,Services Cotswold Centre,51.4178,-2.1901,17
+way/77630058,military,,military,,HMS Forward,52.4777,-1.8663,25
+way/77649364,military,,military,barracks,Hammersley Barracks,51.2701,-0.7544,47
+way/77738108,military,,military,barracks,Normandy Barracks,51.2697,-0.7463,44
+way/77777939,military,,military,,,51.0209,-4.5143,13
+way/78060931,military,,,barracks,Sutherland,57.7123,-3.3139,11
+way/78060933,military,,,barracks,Badenoch,57.7128,-3.3134,10
+way/78060934,military,,,barracks,Banff,57.7125,-3.3133,10
+way/78060935,military,,,barracks,Nairn,57.7122,-3.3132,8
+way/78060940,military,,,barracks,Cromarty,57.7123,-3.3145,10
+way/78060941,military,,,barracks,Ross,57.7126,-3.3144,11
+way/78061176,military,,,barracks,Graham,57.7111,-3.3146,9
+way/78061178,military,,,barracks,Murray,57.7112,-3.3140,9
+way/78061179,military,,,barracks,Stewart,57.7112,-3.3134,10
+way/78061485,military,,,barracks,MacLaren,57.7117,-3.3105,7
+way/79137091,military;research,GCHQ Bude,military,,GCHQ Bude,50.8846,-4.5511,38
+way/79632952,military,,military,bunker,Pillbox,51.2201,-0.5337,6
+way/79823997,military,,military,barracks,Malta Barracks,51.2646,-0.7666,13
+way/85063010,military,,military,,Derby Army Cadet Force Kingsway Detachment and 575 Field Squadron (V) Derby Troop Royal Engineers,52.9271,-1.5064,14
+way/85711415,military,,military,danger_area,,52.4477,0.8272,48
+way/87552702,military,,military,barracks,Wakefield Army Reserve Centre,53.6808,-1.5016,18
+way/87605874,military,,military,airfield,Keevil Airfield,51.3149,-2.1123,35
+way/87947939,military,,military,,Leek and Upper Hulme Training Area,53.1621,-1.9586,84
+way/88392058,military,,military,,Rowcroft Barracks,51.1534,0.8569,23
+way/89505238,military,,military,,,55.3811,-1.6603,6
+way/89901642,military,,military,base,RAF Boulmer (Main Site),55.4222,-1.6020,38
+way/90630155,military,,military,range,,51.0651,1.0699,5
+way/90630169,military,,military,range,,51.0611,1.0548,5
+way/90630175,military,,military,range,,51.0514,1.0388,5
+way/90630179,military,,military,range,,51.0623,1.0605,5
+way/90630183,military,,military,range,,51.0653,1.0739,5
+way/90630188,military,,military,range,,51.0571,1.0483,5
+way/90630194,military,,military,range,,51.0547,1.0429,12
+way/90630196,military,,military,range,,51.0624,1.0626,5
+way/90630208,military,,military,range,,51.0530,1.0397,5
+way/90630211,military,,military,range,,51.0521,1.0392,5
+way/90630224,military,,military,range,,51.0601,1.0526,5
+way/90630225,military,,military,range,,51.0617,1.0586,8
+way/90630226,military,,military,range,,51.0633,1.0656,5
+way/90630234,military,,military,range,,51.0583,1.0527,5
+way/90638188,military,,military,barracks,Saint Martin's Plain Army Training Centre,51.0879,1.1215,25
+way/91004939,military,,military,range,,50.9305,0.8617,5
+way/91004940,military,,military,range,,50.9316,0.8642,5
+way/91004941,military,,military,range,,50.9319,0.8680,6
+way/91004942,military,,military,range,,50.9303,0.8565,5
+way/91083808,military,,military,,LSST,51.8548,-1.1119,9
+way/91264670,military,,military,base,Royal Naval Armament Depot Coulport,56.0524,-4.8697,86
+way/91930153,military,,military,,Lydd Training Camp,50.9444,0.8973,51
+way/91931988,military,,,range,,50.9328,0.8853,5
+way/91932828,military,,military,,Lydd Ranges,50.9296,0.8411,10
+way/92023816,military,,military,,Ex RSME Chattenden and Lodge Hill Camp,51.4335,0.5322,52
+way/92501941,military,,military,,MOD Stafford Site 6,52.8335,-2.0696,15
+way/92501972,military,,military,base,MOD Stafford Site 4,52.8330,-2.1083,37
+way/92501988,military,,military,,MOD Stafford Site 2,52.8378,-2.0863,20
+way/92674700,military,,military,base,MOD Stafford (Beacon Barracks),52.8240,-2.0961,142
+way/92908212,military,,military,,"Barnham Camp, RAF Honington",52.3861,0.7250,99
+way/93475257,military,,military,airfield,RAF Leeming,54.2965,-1.5302,79
+way/94336086,military,,military,,Norfolk & Suffolk Army Cadet Force Training Centre,52.4231,0.7517,19
+way/94337593,military,,military,ammunition,Defence Munitions Crombie,56.0412,-3.5290,112
+way/94411827,military,,military,base,Cadet Centre,53.2548,-4.3081,8
+way/95466954,military,,military,,Army Reserve Centre,52.1243,-0.4821,8
+way/96428263,military,,military,,Army Reserve Centre,54.6126,-1.5834,11
+way/96817012,military,,military,,Alexandra Barracks,54.0571,-2.7920,26
+way/97085932,military,,military,base,Royal Marine Barracks Stonehouse,50.3645,-4.1591,94
+way/97303669,military,,military,barracks,Battlesbury Barracks,51.2028,-2.1581,46
+way/97303671,military,,military,barracks,Warminster Land Warfare Centre,51.2162,-2.1568,103
+way/97448168,military,,military,,,54.5638,-1.2693,9
+way/97724822,military,,military,,Territorial Army Centre,53.3589,-1.4258,29
+way/97859149,military,,military,,Tŷ Llewellyn,51.4789,-3.1676,26
+way/98820342,military,,military,,Flowerdown Barracks,51.0884,-1.3405,29
+way/99093390,military,,military,,Upper Upnor Depot,51.4019,0.5230,41
+way/99269883,military,,military,,Lower Upnor Ordnance Depot,51.4097,0.5283,15
+way/99707966,military,,military,airfield,RAF Brize Norton,51.7511,-1.5808,170
+way/99990459,military,,military,airfield,RAF Weston on the Green,51.8773,-1.2196,26
+way/99998723,military,,military,range,Otmoor Range,51.8110,-1.1683,23
+way/100279615,military,,military,depot,Piddington Depot: Area 'A',51.8545,-1.0839,40
+way/100306698,military,,military,,Worthy Down Camp,51.1118,-1.3207,32
+way/101101050,military,,military,,Territorial Army,51.0656,-1.3197,12
+way/101396852,military,,military,,Swynnerton Training Camp,52.8949,-2.2262,115
+way/102826331,military,,military,airfield,RAF Lakenheath,52.4046,0.5598,229
+way/102859793,military,,military,,TA Centre,54.6197,-1.5747,23
+way/103214450,military;research,RAF Croughton,military,,RAF Croughton,51.9920,-1.1824,98
+way/103970700,military,,military,range,,52.4019,0.7076,5
+way/103970701,military,,military,range,,52.4039,0.7124,5
+way/104129336,military,,military,base,Northwood Headquarters,51.6192,-0.4107,93
+way/106531514,military,,,range,,51.4423,0.4148,5
+way/106531523,military,,,range,Milton Rifle Range,51.4412,0.4142,5
+way/107014748,military,,military,training_area,Army Reserve Centre,51.5255,-0.1244,6
+way/107382014,military,,military,barracks,Robertson Barracks,52.7258,0.9715,46
+way/108312282,military,,military,base,Defence Medical Services Whittington,52.6595,-1.7751,102
+way/108456543,military,,military,,,52.4279,-4.0806,9
+way/109013045,military,,military,barracks,Dering Lines,51.9432,-3.3647,67
+way/112619768,military,,,danger_area,River Esk,54.3364,-3.4312,8
+way/113236001,military,,military,,RAF Feltwell,52.4806,0.5167,94
+way/114146060,military,,military,,Hoxa Battery,58.8166,-3.0325,5
+way/114146062,military,,military,,Hoxa Battery,58.8164,-3.0325,10
+way/114146063,military,,military,,"The Balfour Coast Battery, Hoxa Head",58.8210,-3.0352,33
+way/114146066,military,,military,,Hoxa Battery,58.8166,-3.0330,17
+way/114654801,military,,military,,Sennybridge Camp,51.9491,-3.5723,60
+way/114945145,military,,military,,Territorial Army,51.1333,1.3009,12
+way/115927355,military,,military,base,Army Medical Services Training Centre,54.0196,-1.0333,24
+way/116324913,military,,military,airfield,RAF Marham,52.6502,0.5562,165
+way/116456209,military,,military,training_area,Okehampton Range,50.6733,-3.9792,112
+way/116742529,military,,military,,,50.9254,-1.5050,5
+way/117006025,military,,military,barracks,Army Reserve Centre,51.6426,-3.0243,46
+way/117563553,military,,military,,5th Regiment Royal Artillery,54.3687,-1.6265,6
+way/117934864,military,,military,base,RM Instow (Arromanches Camp),51.0589,-4.1760,31
+way/117995022,military,,military,,Government Pipeline and Storage System (GPSS) Inverness,57.4933,-4.2247,37
+way/118583754,military,,military,,4th Batallion the Yorkshire Regiment,53.9456,-1.0715,18
+way/120055462,military,,military,,Defence Munitions Glen Douglas,56.1540,-4.7669,103
+way/120322248,military,,military,,Army Reserve Centre,51.0145,-3.1234,32
+way/120995668,military,,military,,Derbyshire Army Cadet Force,52.9253,-1.4732,10
+way/121206744,military;research,MoD Boscombe Down,military,airfield,MoD Boscombe Down,51.1561,-1.7502,249
+way/121615216,military,,military,,Dalton V.C Centre,51.8001,-4.9640,10
+way/121751630,military,,military,base,RAF Honington,52.3420,0.7725,107
+way/122689295,military,,military,airfield,Upavon Airfield,51.2875,-1.7835,27
+way/123274189,military,,military,,Denison Barracks,51.4540,-1.2847,24
+way/124186873,military,,military,,Gamecock Barracks Bramcote,52.4927,-1.4005,36
+way/124483722,military,,military,,Stirling Lines,52.0838,-2.7960,83
+way/124543142,military,,military,base,Remote Radar Head Trimingham,52.8932,1.4008,23
+way/125600312,military,,military,base,Commander and Staff Trainer (North),54.3743,-1.7184,13
+way/126055587,military,,military,,NATO SGT F4,51.1096,-0.8988,11
+way/126055588,military,,military,,TCS Oakhanger,51.1164,-0.9062,26
+way/126847062,military,,military,,RAF Molesworth,52.3850,-0.4168,130
+way/128445781,military,,military,training_area,Merrivale Range,50.6005,-4.0011,51
+way/128445782,military,,military,training_area,Willsworthy Range,50.6371,-4.0620,18
+way/128496467,military,,military,,Babcock – Training Uplift Fleet Depot,54.3753,-1.7054,21
+way/128496470,military,,military,,Site of Former Marden Barracks,54.3741,-1.7082,24
+way/128496471,military,,military,base,Somme Barracks,54.3650,-1.6985,17
+way/128506862,military,,military,base,Piave Lines,54.3726,-1.7249,53
+way/128506863,military,,military,,,54.3726,-1.7177,15
+way/128734890,military,,military,,Air Training Corps 110 (City Of York) Squadron,53.9693,-1.0898,9
+way/129781914,military,,military,base,Army Reserve Centre,57.4710,-4.2255,6
+way/130864473,military,,military,base,Meadowforth Barracks,56.1165,-3.9270,21
+way/130983407,military,,military,base,Beach Head Lines,54.3780,-1.7223,15
+way/130983409,military,,military,base,Gaza Barracks,54.3821,-1.7212,31
+way/131174663,military,,,barracks,Guard Room,51.4831,-0.6075,12
+way/131349377,military,,military,office,Army Reserve Centre,54.9658,-1.5789,6
+way/131360160,military,,military,,Bailey Barracks,53.3256,-1.4795,10
+way/131944720,military,,military,,,51.3969,-2.9384,37
+way/133411549,military,,military,range,Yoxter range,51.2851,-2.6991,5
+way/133411550,military,,military,danger_area,,51.2839,-2.6988,13
+way/133615370,military,,military,,,51.9920,-0.7380,7
+way/135203285,military,,military,airfield,RAF Wittering,52.6107,-0.4740,166
+way/142322433,military,,,barracks,St George's Army Reserve Centre,54.9803,-1.6050,6
+way/142322435,military,,,barracks,,54.9797,-1.6046,15
+way/142670333,military,,,training_area,Braunton Burrows,51.0965,-4.2085,163
+way/142744940,military,,military,,SGS Oakhanger,51.1145,-0.8929,20
+way/143452355,military,,military,,,51.5602,-1.7964,12
+way/143871533,military,,military,base,RAF Boulmer,55.4250,-1.6005,23
+way/144952322,military,,military,,"G Company, 7th Battalion, The Rifles",51.5374,0.0168,25
+way/145343130,military,,military,barracks,Bulford Barracks,51.1900,-1.7294,105
+way/145343131,military,,military,training_area,Driffield Training Area,53.9954,-0.4816,57
+way/145343132,military,,military,base,Driffield Camp (Cadet Training Centre),53.9937,-0.4666,18
+way/145343624,military,,military,,Cape Wrath Firing Range,58.6099,-4.9601,560
+way/145775668,military,,military,danger_area,Whittington Range Complex,52.6635,-1.7608,30
+way/146118113,military,,military,base,RM Condor,56.5823,-2.6268,40
+way/146253390,military,,military,range,Tregantle Ranges,50.3566,-4.2746,43
+way/146491117,military,,military,,Norton Manor Camp,51.0380,-3.1568,94
+way/147080747,military,,military,,Military Reserve Centre,53.5688,-2.4220,9
+way/147245848,military,,military,barracks,Barracks Visitor Centre,51.3393,-3.1084,9
+way/147427187,military,,military,base,RAF Marham Outer Explosives Storage Area,52.6544,0.5862,21
+way/147599655,military,,military,,McMullen Barracks,50.8933,-1.4419,43
+way/147601235,military,,military,,Royal Marines Poole,50.7130,-2.0209,28
+way/147603550,military,,military,,Bodney Camp,52.5552,0.7308,23
+way/147604451,military,,military,,Rogiet Moor Ranges,51.5765,-2.7709,33
+way/148675227,military,,military,barracks,Westdown Camp,51.2297,-1.9422,49
+way/148681748,military,,military,,Sennybridge Training Village,52.0346,-3.6114,21
+way/149063376,military,,military,,Chickerell Camp,50.6138,-2.5011,19
+way/149063401,military,,military,,Wyke Regis Training Area HQ,50.5949,-2.4939,24
+way/149063411,military,,military,,,50.5982,-2.4881,24
+way/150829996,military,,military,airfield,RAF Coningsby,53.0944,-0.1674,255
+way/152809464,military,,military,,Penhale Army Training Camp,50.3831,-5.1480,30
+way/152811631,military,,military,,Langport Rifle Range,51.0562,-2.8218,19
+way/153776844,military,,military,range,Moody's Down Range,51.1470,-1.3812,22
+way/154242858,military,,,barracks,,51.7740,-0.7232,10
+way/154242859,military,,,barracks,,51.7752,-0.7228,11
+way/154242860,military,,,barracks,,51.7740,-0.7219,10
+way/154242861,military,,,barracks,,51.7745,-0.7214,22
+way/154242862,military,,,barracks,,51.7749,-0.7227,9
+way/154242864,military,,,barracks,,51.7742,-0.7237,10
+way/154242865,military,,,barracks,,51.7738,-0.7228,10
+way/154242867,military,,,barracks,,51.7736,-0.7222,10
+way/154242868,military,,,barracks,,51.7743,-0.7217,22
+way/154243015,military,,,barracks,,51.7738,-0.7274,10
+way/154243605,military,,,barracks,,51.7779,-0.7184,13
+way/154243606,military,,,barracks,,51.7778,-0.7221,15
+way/154243609,military,,,barracks,,51.7777,-0.7230,15
+way/154243610,military,,,barracks,,51.7775,-0.7230,14
+way/154243611,military,,,barracks,,51.7776,-0.7220,15
+way/154243612,military,,,barracks,,51.7778,-0.7194,13
+way/154243616,military,,,barracks,,51.7783,-0.7195,17
+way/154243618,military,,,barracks,,51.7780,-0.7221,19
+way/154243619,military,,,barracks,,51.7780,-0.7231,19
+way/154243633,military,,,barracks,,51.7787,-0.7215,9
+way/154243634,military,,,barracks,,51.7789,-0.7195,9
+way/154243636,military,,,barracks,,51.7786,-0.7225,9
+way/154245819,military,,,barracks,,51.7721,-0.7227,9
+way/154245820,military,,,barracks,,51.7727,-0.7231,9
+way/154245821,military,,,barracks,,51.7731,-0.7275,10
+way/154245822,military,,,barracks,,51.7726,-0.7271,9
+way/154245823,military,,,barracks,,51.7721,-0.7239,9
+way/154245824,military,,,barracks,,51.7728,-0.7235,9
+way/154245825,military,,,barracks,,51.7727,-0.7228,9
+way/154245826,military,,,barracks,,51.7721,-0.7236,9
+way/154245827,military,,,barracks,,51.7721,-0.7231,9
+way/154245828,military,,,barracks,,51.7727,-0.7239,10
+way/155926962,military,,military,,Oundle School Shooting Range,52.4890,-0.4323,7
+way/156086314,military,,military,base,Weeton Barracks,53.8220,-2.9357,29
+way/156251696,military,,military,,,55.0048,-7.2969,18
+way/156620380,military,,military,,Westfield House Army Reserve Centre,52.4181,-1.5161,13
+way/156923357,military,,military,,Stanford Training Area (STANTA) – Grimes Grave,52.4794,0.6634,29
+way/156925235,military,,military,,West Tofts Camp,52.4952,0.7031,21
+way/156979105,military,,military,,,55.0246,-2.6032,22
+way/157262444,military,,military,danger_area,MoD Shoeburyness,51.5283,0.8565,728
+way/157828071,military,,military,airfield,North Airfield - RAF Cranwell,53.0411,-0.4943,43
+way/158532528,military,,military,,Army Reserve Centre,55.0816,-1.5687,17
+way/158582552,military,,military,barracks,Army Reserve Center (Oldbury Detachment ACF),52.4830,-2.0141,40
+way/158599098,military,,military,airfield,RAF Mildenhall,52.3643,0.4808,321
+way/158698281,military,,military,barracks,Buckley Barracks,51.5282,-2.1291,41
+way/158785905,military,,military,,Frith Hill,51.3147,-0.7150,46
+way/158798003,military,,military,,,51.3419,-0.6964,20
+way/158800601,military,,military,,,51.2897,-0.6992,89
+way/159079521,military,,military,,Minley Training Area,51.3091,-0.8189,102
+way/159114081,military,,military,barracks,Gibraltar Barracks,51.3172,-0.8127,23
+way/159114876,military,,military,,,51.2962,-0.8111,40
+way/159506933,military,,military,academy,Royal Military Academy Sandhurst,51.3423,-0.7558,128
+way/159759994,military,,military,danger_area,Royal Military Academy Sandhurst Training Ground,51.3616,-0.7595,79
+way/159922393,military,,military,,Keighley Drill Hall,53.8689,-1.9070,10
+way/160247189,military,,military,,RAF Woodhall Spa,53.1357,-0.1970,51
+way/160343445,military,,military,,,55.2673,-2.5910,10
+way/160448172,military,,military,barracks,Mons Barracks,51.2656,-0.7470,59
+way/163732109,military,,military,base,HM Naval Base Clyde,56.0649,-4.8176,54
+way/163754253,military,,military,training_area,Drill Shed,50.6640,-3.4383,9
+way/164186999,military,,military,sea_cadets,Avonmouth Sea Cadets,51.4838,-2.6834,8
+way/164461275,military,,military,office,"B (Queen's Regiment) Company, The London Regiment",51.6070,-0.2742,7
+way/164816999,military,,military,base,HMS Caledonia,56.0317,-3.4484,47
+way/165300587,military,,,barracks,Church Place Detachment,51.5601,-1.7963,13
+way/165885014,military,,military,barracks,Leros Barracks,51.2874,1.0955,8
+way/165892459,military,,,barracks,,51.5581,-0.4145,13
+way/165892463,military,,,barracks,,51.5566,-0.4204,9
+way/165892464,military,,,barracks,,51.5584,-0.4151,10
+way/165897348,military,,,barracks,,51.5588,-0.4135,9
+way/165897349,military,,,barracks,,51.5588,-0.4144,9
+way/165897356,military,,,barracks,,51.5583,-0.4137,11
+way/165897371,military,,,barracks,,51.5566,-0.4074,7
+way/165897373,military,,,barracks,,51.5569,-0.4077,5
+way/166019547,military,,military,,Royal Naval Firefighting & Damage Control School,50.3695,-4.2271,28
+way/166030803,military,,military,base,HMS Raleigh,50.3707,-4.2193,93
+way/166030804,military,,military,base,HMS Dolphin,50.3719,-4.2168,14
+way/166031433,military,,military,,HMS Raleigh Parade Ground,50.3716,-4.2225,57
+way/166053611,military,,military,,H.M.S. Raleigh - Jupiter Point,50.3903,-4.2295,40
+way/166053619,military,,military,,HMS Brecon,50.3919,-4.2300,14
+way/166072505,military,,military,,,51.5472,-0.4690,10
+way/166072535,military,,military,station,RAF Blenheim Crescent,51.5694,-0.4334,39
+way/166164837,military,,military,airfield,RAF Northolt,51.5557,-0.4166,137
+way/167349905,military,,military,airfield,RAF Woodvale,53.5818,-3.0573,46
+way/167906883,military,,military,base,Chelmsford Army Reserve Centre,51.7476,0.5086,21
+way/169270302,military,,military,,Thetford Rifle Range,52.4077,0.6941,160
+way/169572138,military,,military,barracks,Churchill/Harewood Barracks,53.8042,-1.5337,25
+way/169691823,military,,military,depot,Oil and Fuel Depot Loch Ewe,57.8266,-5.5805,24
+way/169898927,military,,military,,,52.4860,0.5096,15
+way/170423473,military,,military,,Territorial Army,54.5965,-5.6797,9
+way/171946716,military,,military,,Blandford Camp,50.8736,-2.1169,144
+way/172079771,military,,military,,The Royal Monmouthshire Royal Engineers (Militia),51.8161,-2.7202,8
+way/173199201,military,,military,barracks,Victoria Barracks,51.4790,-0.6080,45
+way/173925485,military,,military,,Former RAF Longley Lane Operations Bunker,53.8225,-2.7009,15
+way/173929008,military,,military,,Former RAF Longley Lane Filter Block Bunker,53.8203,-2.6855,9
+way/173992151,military,,military,,Assault Course,53.7816,-2.6839,15
+way/175407677,military,,military,barracks,Carlton Barracks,53.8057,-1.5434,29
+way/176566710,military,,military,range,Rifle Range,53.0811,-0.7012,17
+way/176566717,military,,military,range,Rifle Range,53.0814,-0.6931,5
+way/176566722,military,,military,range,Rifle Range,53.0798,-0.6972,18
+way/176568101,military,,military,range,,53.0819,-0.6892,24
+way/176572843,military,,military,,Fire Training Ground,53.0214,-0.4812,5
+way/177176848,military,,military,,Eastriggs Explosive Storage Depot (Disused),54.9752,-3.1629,85
+way/177339865,military,,military,,,50.3646,-4.1376,60
+way/177632753,military,,military,range,,58.6035,-4.7727,39
+way/178228703,military,,military,range,Halshanger Rifle Range (Dis),50.5511,-3.7654,5
+way/178279337,military,,military,,Kendrew Barracks,52.7331,-0.6513,132
+way/178289560,military,,military,,St George's Barracks,52.6334,-0.6070,69
+way/178539932,military,,military,,Beckingham Range,53.0837,-0.6908,40
+way/178725509,military,,military,danger_area,Bisley and Pirbright Ranges,51.3248,-0.6724,147
+way/180612361,military,,military,,,51.5606,-1.7966,11
+way/182448403,military,,military,base,RRH Neatishead,52.7148,1.4711,30
+way/183316537,military,,military,office,Territorial Army Centre,51.4629,-0.1697,20
+way/183435327,military,,military,range,Range,51.3492,-0.7703,9
+way/183435341,military,,military,range,Range,51.3479,-0.7676,5
+way/183450416,military,,,barracks,MacKenzie,57.7117,-3.3120,13
+way/183450418,military,,,barracks,MacGregor,57.7117,-3.3116,10
+way/183450423,military,,,barracks,Brodie,57.7106,-3.3147,12
+way/183450424,military,,,barracks,Fraser,57.7111,-3.3152,12
+way/183450426,military,,,barracks,MacLeod,57.7117,-3.3125,11
+way/183450428,military,,,barracks,Duncan,57.7108,-3.3153,12
+way/183450431,military,,,barracks,Campbell,57.7105,-3.3151,9
+way/183458159,military,,,barracks,MacDonald,57.7122,-3.3095,11
+way/183458161,military,,,barracks,MacEwan,57.7117,-3.3100,10
+way/183458163,military,,,barracks,MacDuff,57.7120,-3.3106,10
+way/183458164,military,,,barracks,MacIntosh,57.7119,-3.3095,12
+way/183458165,military,,,barracks,MacDougal,57.7117,-3.3095,9
+way/183458167,military,,,barracks,MacPherson,57.7122,-3.3105,11
+way/183458175,military,,,barracks,MacWilliam,57.7123,-3.3100,17
+way/183461053,military,,,barracks,McKay,57.7112,-3.3094,18
+way/183461054,military,,,barracks,MacLennan,57.7113,-3.3100,14
+way/183474497,military,,,barracks,McQueen,57.7109,-3.3094,14
+way/183635586,military,,military,,Prince William of Gloucester Barracks - Military Training Area,52.9021,-0.5967,49
+way/183635601,military,,military,,Prince William of Gloucester Barracks,52.9010,-0.6087,44
+way/183641074,military,,military,,Rifle Range,52.9041,-0.6065,9
+way/183642608,military,,military,airfield,RAF Barkston Heath,52.9630,-0.5594,90
+way/184647255,military,,military,depot,Oil and Fuel Depot Loch Ewe,57.8310,-5.5632,17
+way/185722238,military,,military,,RAF Odiham,51.2420,-0.9483,63
+way/186666798,military,,military,barracks,,53.4793,-2.2881,14
+way/187089618,military,,military,barracks,Middleton Barracks,53.7464,-0.3950,5
+way/187507130,military,,military,base,Army Reserve Centre,55.9083,-3.1687,37
+way/187831804,military,,military,office,393 (Finchley) Squadron ATC,51.6032,-0.1735,9
+way/187921708,military,,military,,Romford TA Centre,51.5751,0.1622,8
+way/188465513,military,,military,base,Vimy Barracks,54.3633,-1.7190,71
+way/188465616,military,,military,base,Helles Barracks,54.3664,-1.7132,56
+way/188914574,military;research,GCHQ Scarborough,military,,GCHQ Scarborough,54.2669,-0.4472,42
+way/189336972,military,,military,,Thiepval Barracks,54.5230,-6.0498,50
+way/192141603,military,,military,base,Britannia Royal Naval College,50.3562,-3.5827,123
+way/194650616,military,,military,,Armed Forces Reserve,53.2094,-3.0173,15
+way/194713464,military,,military,base,Garelochhead Training Camp,56.0731,-4.8208,30
+way/195005051,military,,military,,Small Craft Training Area,50.3927,-4.2223,5
+way/195406697,military,,military,,HMS Flying Fox,51.4340,-2.6167,18
+way/195449917,military,,military,,Caerwent Training Area,51.6184,-2.7599,107
+way/196383900,military;research,Portsdown West,military,,DSTL Portsdown West,50.8597,-1.1247,20
+way/198765388,military,,military,base,Army Reserve Centre,51.4873,-0.1026,22
+way/198775120,military,,military,,158 (Royal Anglian) Transport Regiment (Volunteers),52.7633,-1.1988,9
+way/200904002,military,,military,barracks,,51.0400,-3.1571,74
+way/202702954,military,,military,,Institute of Naval Medicine,50.7802,-1.1413,40
+way/202900567,military,,military,barracks,Army Reserve Centre - C Company 6th Batallion The Rifles,50.7160,-2.4444,17
+way/204722327,military,,military,,Galtness Battery Engine House (20th century),59.0627,-2.9118,5
+way/204722336,military,,military,,Castle Battery Number 1 Engine Room (C20),59.0634,-2.9098,5
+way/204722341,military,,military,,Galtness Battery,59.0623,-2.9164,9
+way/204722342,military,,military,,,59.0623,-2.9165,10
+way/205059608,military,,military,,Torpedo Depot,58.8311,-3.1997,5
+way/205075661,military,,military,,Graemsay Battery Fire Control (ruins),58.9403,-3.3104,5
+way/205075676,military,,military,,Dispersed beam searchlight emplacement (ruins),58.9396,-3.3115,7
+way/205075678,military,,military,,Dispersed beam searchlight emplacement (ruins),58.9392,-3.3124,7
+way/205280444,military,,,barracks,Wenlock Barracks,53.7442,-0.3756,9
+way/209079908,military,,military,,Territorial Army Centre Lassen House,56.4613,-3.0647,5
+way/209367758,military,,military,base,Goojerat Barracks,51.8802,0.8903,22
+way/215146537,military,,military,,,50.6097,-2.5030,21
+way/215233001,military,,military,,Scraesdon Fort (Antony training area),50.3719,-4.2614,32
+way/215255798,military,,military,,Commando Training Centre Royal Marines (CTCRM),50.6644,-3.4376,39
+way/215501910,military,,military,,Fuel Bunker Portal,50.8556,-1.1154,10
+way/215501911,military,,military,,Fuel Bunker Portal,50.8557,-1.1142,5
+way/215501927,military,,military,,Fuel Bunker Portal,50.8611,-1.1161,7
+way/217355624,military,,military,,Rifle Range Water Butts (Dis),50.5508,-3.7674,5
+way/217355625,military,,military,range,300 yard range,50.5484,-3.7647,5
+way/217355626,military,,military,,Shelter Block,50.5482,-3.7665,5
+way/217355633,military,,military,range,100 yard range,50.5500,-3.7651,5
+way/217355634,military,,military,range,400 yard range,50.5476,-3.7644,5
+way/217355636,military,,military,range,200 yard range,50.5492,-3.7649,5
+way/218499150,military,,military,airfield,Kenley Airfield,51.3052,-0.0948,74
+way/219355109,military,,military,airfield,RAF Waddington,53.1670,-0.5232,166
+way/220858318,military,,military,,Gyrus - horse training circle,52.3734,-1.4962,22
+way/221736645,military,,military,,Army Reserve Centre,55.0165,-1.4271,13
+way/223514460,military,,military,training_area,Blighmont Barracks,50.9140,-1.4400,12
+way/226321215,military,,military,,Army Reserve Centre,51.3806,-0.0955,8
+way/228245909,military,,military,training_area,Black Dog Range,57.2268,-2.0620,22
+way/228256879,military,,military,base,Remote Radar Head Brizlee Wood,55.4182,-1.7685,18
+way/228513229,military,,military,base,New Pearson Hall (Army Reserve Centre),55.8619,-4.2779,6
+way/228904574,military,,military,training_area,Longmoor Ranges,51.0652,-0.8664,37
+way/229544153,military,,,barracks,,51.0120,-2.6526,11
+way/229544157,military,,,barracks,,51.0122,-2.6515,10
+way/229544164,military,,,barracks,,51.0121,-2.6519,20
+way/229930270,military,,military,range,Dechmont Training Area,55.8023,-4.1457,9
+way/229930275,military,,military,barracks,Glasgow and Lanarkshire Battalion Army Cadet Force,55.8065,-4.1407,16
+way/229996919,military,,military,base,Royal Naval Air Station Yeovilton,51.0168,-2.6403,95
+way/230863766,military,,military,,,51.3886,-1.3412,7
+way/230976815,military,,military,barracks,Merrion Camp,51.6320,-4.9799,17
+way/231974588,military,,military,,St Georges Barracks,51.8435,-1.1057,89
+way/233053494,military,,military,range,Mill Pool Range,50.5015,-4.6340,22
+way/233600239,military,,military,,RAF Air Cadets 2481 (Sherwood),52.9739,-1.1542,12
+way/233857737,military,,military,base,,50.0791,-5.2579,54
+way/237544699,military,,military,,Nottinghamshire Army Cadets : Worksop Detachment,53.3003,-1.1246,14
+way/237661007,military,,military,,Qinetiq Funtington (RADAR Establishment),50.8685,-0.8795,24
+way/239050892,military,,military,,Capel Curig Training Camp,53.0998,-3.8673,28
+way/239059821,military,,military,,Defence Munitions Gosport,50.8271,-1.1569,241
+way/239140940,military,,military,,Fuel Bunker Valve Compound,50.8585,-1.1164,7
+way/239595529,military,,military,,Army Reserve Centre,51.2186,-0.7853,13
+way/240523278,military,,military,base,HMS Calliope,54.9684,-1.6021,59
+way/241614717,military,,military,,Network Control Station Forest Moor,54.0071,-1.7226,56
+way/241923643,military,,military,,Territorial Army Centre,51.3376,-0.7556,5
+way/242405962,military,,military,,West Moors MoD Fuel Depot,50.8371,-1.8802,48
+way/242527064,military,,military,range,Chilcomb Range,51.0491,-1.2845,14
+way/249343476,military,,military,,,50.7840,0.0280,5
+way/252278280,military,,military,barracks,,51.2068,-2.1567,20
+way/252278483,military,,military,barracks,DSG Warminster,51.2057,-2.1642,39
+way/252278484,military,,military,barracks,,51.2055,-2.1575,9
+way/254860913,military,,military,,Shared site (Army/RAF)cadet site,51.3982,-1.3287,5
+way/255392414,military,,military,,A Detachment 202 (M) Field Hospital,53.0383,-2.1910,17
+way/255393349,military,,military,,AFCO Stoke-on-Trent,53.0206,-2.2301,26
+way/255603160,military,,military,,D Company 4th Battalion The Mercian Regiment,53.0241,-2.1595,39
+way/255603419,military,,military,,125 (Staffordshire) Field Squadron 75 Engineer Regiment,53.0004,-2.1212,24
+way/257478943,military,,military,depot,Oil Fuel Depot Campbeltown,55.4135,-5.5662,46
+way/258405788,military,,military,,Rollestone Camp,51.2034,-1.8653,51
+way/258504655,military,,military,,Fargo Ammunition Compound,51.1993,-1.8477,21
+way/258574467,military,,military,training_area,Copehill Down Training Area,51.1998,-1.9655,350
+way/258885281,military,,military,base,HM Naval Base Devonport,50.3907,-4.1852,555
+way/260475999,military,,military,,MOD Corsham,51.4227,-2.2127,80
+way/261281610,military,,military,base,Army Reserve Centre,56.1866,-3.1916,8
+way/262117730,military,,military,,Tennal Grange,52.4572,-1.9730,7
+way/266437348,military,,military,airfield,RAF Mona,53.2581,-4.3749,92
+way/270249169,military,,military,,,53.2590,-4.5259,26
+way/270249170,military,,military,,,53.2643,-4.5277,60
+way/280085074,military,,military,training_area,"2433 Squadron, Air Cadets. RTR Company, Army Cadets",51.3859,1.3862,11
+way/281345721,military,,military,base,Regimental HQ Mercian Regiment,52.6620,-1.7742,13
+way/282117401,military,,military,yes,Falkland House,51.7508,-1.2666,5
+way/283811961,military,,military,obstacle_course,,53.9920,-1.6009,7
+way/286652405,military,,,airfield,Police Helipad,53.2916,-3.4878,11
+way/289560206,military,,military,,WWII Bombing Range Marker,55.7655,-5.3317,10
+way/294246628,military,,military,base,Cameron Barracks,57.4810,-4.2040,30
+way/296104925,military,,military,,The Royal Welsh Officer Training Corps,53.1399,-4.2675,13
+way/297537823,military,,military,base,MOD BUTEC (Kyle of Lochalsh),57.2800,-5.7088,63
+way/298128845,military,,,airfield,,53.0417,-3.2436,8
+way/298912358,military,,military,shooting_range,,55.1719,-6.9304,5
+way/301684646,military,,military,,Army Reserve Centre,53.7978,-3.0469,12
+way/302817591,military,,military,,HMS Cambria (former site),51.3979,-3.2406,25
+way/303883145,military,,military,,Army Reserve Centre,51.5034,-3.2242,21
+way/304780669,military,,military,,Army Reserve Centre,52.4205,-1.9029,14
+way/305690646,military,,military,obstacle_course,,50.7904,-1.1787,5
+way/305706161,military,,military,training_area,Browndown,50.7882,-1.1772,133
+way/306857739,military,,military,barracks,Larkhill Camp,51.2016,-1.8157,167
+way/306857754,military,,military,barracks,Royal Aircraft Establishment,51.2153,-1.8555,32
+way/306868679,military;research,Porton Down,military,,Porton Down and Winterbourne Gunner Military Lands,51.1248,-1.6875,236
+way/306876882,military,,military,range,,51.2004,-1.7148,5
+way/306876883,military,,military,range,,51.2030,-1.7120,5
+way/306876884,military,,military,shooting_range,,51.2041,-1.7074,5
+way/307145173,military;research,AWE Aldermaston,military,,Atomic Weapons Establishment,51.3663,-1.1468,141
+way/307146859,military,,military,,,51.3619,-1.1384,11
+way/307647086,military,,military,,,51.2704,-0.7679,51
+way/307647087,military,,military,,Aldershot Training Area,51.2599,-0.7977,205
+way/308434203,military,,military,,Campbeltown Oil Fuel Depot,55.4159,-5.5712,19
+way/310437592,military,,military,,,51.9972,1.4155,24
+way/311969664,military,,military,,,53.4736,-2.9759,12
+way/312040275,military,,military,,WW2 Coastal Battery,58.8361,-2.9024,24
+way/312998753,military,,military,base,Queen Elizabeth Barracks,54.0266,-1.0362,61
+way/313075526,military,,military,,Territorial Army Centre,53.4737,-2.9759,9
+way/313907326,military,,military,,Chelmsford Sea Cadets,51.7307,0.4788,17
+way/316673595,military,,,range,Beverley Clay Target Centre,53.8782,-0.4794,60
+way/317166594,military,,,barracks,C Squadron the Royal Yeomanry,51.3782,-0.1104,9
+way/318052197,military,,military,,,53.3381,-3.4070,21
+way/318533570,military,,military,,,53.1730,-0.5043,5
+way/319342670,military,,military,,Millom Dtachment Army Cadet Force Drill Hall,54.2112,-3.2759,11
+way/320118417,military,,military,,,52.8500,-1.7234,64
+way/320543711,military,,military,,Army Reserve Centre,52.6075,-2.1065,15
+way/320839094,military,,military,danger_area,Sealand Rifle Range,53.2463,-3.0440,45
+way/321491980,military,,military,base,Boston Army Reserve Centre,52.9783,-0.0199,5
+way/322098185,military,,military,,Firing Range,52.0431,-0.3838,5
+way/322098191,military,,military,,,52.0430,-0.3837,5
+way/322245471,military,,military,,Ballymenach Anti Aircraft Battery,55.4432,-5.5551,9
+way/322891530,military,,,barracks,,55.9091,-3.2494,13
+way/322891531,military,,,barracks,,55.9097,-3.2496,13
+way/322891533,military,,,barracks,Alma House,55.9143,-3.2412,11
+way/322891534,military,,,barracks,Balaclava House,55.9106,-3.2483,11
+way/322891535,military,,,barracks,,55.9117,-3.2431,12
+way/322891536,military,,,barracks,,55.9118,-3.2419,13
+way/322891537,military,,,barracks,,55.9117,-3.2398,13
+way/322891538,military,,,barracks,,55.9119,-3.2407,13
+way/322891539,military,,,barracks,,55.9100,-3.2491,13
+way/322891540,military,,,barracks,,55.9111,-3.2438,13
+way/322891541,military,,,barracks,,55.9097,-3.2488,15
+way/322891542,military,,,barracks,,55.9099,-3.2474,17
+way/322891543,military,,,barracks,,55.9120,-3.2455,18
+way/322891544,military,,,barracks,,55.9121,-3.2425,21
+way/322891545,military,,,barracks,,55.9118,-3.2443,21
+way/322891546,military,,,barracks,,55.9140,-3.2404,23
+way/322891547,military,,,barracks,,55.9118,-3.2464,25
+way/322891549,military,,,barracks,,55.9100,-3.2497,5
+way/322891550,military,,,barracks,,55.9145,-3.2403,5
+way/322891551,military,,,barracks,,55.9095,-3.2479,5
+way/322891553,military,,,barracks,,55.9095,-3.2485,5
+way/322891554,military,,,barracks,,55.9116,-3.2405,5
+way/322891555,military,,,barracks,,55.9115,-3.2404,5
+way/322891556,military,,,barracks,,55.9122,-3.2391,5
+way/322891557,military,,,barracks,,55.9129,-3.2396,5
+way/322891558,military,,,barracks,,55.9127,-3.2395,5
+way/322891559,military,,,barracks,,55.9127,-3.2391,5
+way/322891560,military,,,barracks,,55.9092,-3.2477,5
+way/322891561,military,,,barracks,,55.9097,-3.2483,5
+way/322891562,military,,,barracks,,55.9112,-3.2413,5
+way/322891563,military,,,barracks,,55.9102,-3.2494,5
+way/322891564,military,,,barracks,,55.9094,-3.2484,5
+way/322891565,military,,,barracks,,55.9130,-3.2394,5
+way/322891567,military,,,barracks,,55.9122,-3.2451,5
+way/322891568,military,,,barracks,,55.9088,-3.2472,5
+way/322891572,military,,,barracks,,55.9111,-3.2408,7
+way/322891574,military,,,barracks,,55.9112,-3.2475,8
+way/322891575,military,,,barracks,Guard House,55.9134,-3.2434,8
+way/322891577,military,,,barracks,,55.9112,-3.2421,8
+way/322891578,military,,,barracks,,55.9119,-3.2421,9
+way/322891579,military,,,barracks,,55.9109,-3.2448,9
+way/322891580,military,,,barracks,,55.9123,-3.2398,9
+way/322891581,military,,,barracks,,55.9113,-3.2427,9
+way/322891582,military,,,barracks,,55.9125,-3.2401,9
+way/322891583,military,,,barracks,,55.9107,-3.2445,9
+way/322891584,military,,,barracks,,55.9101,-3.2496,9
+way/322891585,military,,,barracks,,55.9124,-3.2441,9
+way/322891586,military,,,barracks,,55.9086,-3.2482,9
+way/322891587,military,,,barracks,,55.9128,-3.2407,9
+way/322891588,military,,,barracks,,55.9126,-3.2402,9
+way/322891589,military,,,barracks,,55.9115,-3.2414,9
+way/322891590,military,,,barracks,,55.9113,-3.2454,9
+way/322891592,military,,,barracks,,55.9117,-3.2417,9
+way/322891593,military,,,barracks,,55.9130,-3.2410,9
+way/322891594,military,,,barracks,,55.9126,-3.2436,9
+way/322891595,military,,,barracks,,55.9127,-3.2405,9
+way/323330929,military,,,barracks,,50.6140,-2.5001,5
+way/323330930,military,,,barracks,,50.6138,-2.5000,5
+way/323330931,military,,,barracks,,50.6137,-2.5004,5
+way/323330933,military,,,barracks,,50.6140,-2.5006,7
+way/323536681,military,,residential,barracks,RAF Digby Other Ranks Family Quarters,53.0946,-0.4353,37
+way/323537419,military,,residential,barracks,RAF Digby Other Ranks Family Quarters,53.0948,-0.4395,35
+way/323856332,military,,military,,,51.0618,-2.8298,22
+way/325383597,military,,military,base,Balmacara House,57.2868,-5.6503,35
+way/327824769,military,,military,,Kinmel Park Camp,53.2637,-3.5128,58
+way/328221670,military,,military,danger_area,Police Firearms Range,51.1457,-0.1744,20
+way/330856311,military,,military,,RAF Spadeadam,55.0378,-2.5721,95
+way/331906013,military,,military,,Norfolk Army Cadet Force - Harleston Branch,52.4071,1.3033,7
+way/331973162,military,,military,,,52.5943,-0.5122,10
+way/332621995,military,,military,barracks,City of London & North East Sector Army Cadet Force Headquarters,51.5811,-0.0000,17
+way/332811670,military,,military,,Defence High Frequency Communications Service Penhale Sands,50.3873,-5.1513,34
+way/336581625,military,,military,range,Barton Road Range,52.1943,0.0580,55
+way/336696259,military,,military,,,51.3042,-1.0442,44
+way/337202090,military,,military,,Houton Head Battery Engine House (WW2),58.9153,-3.2018,5
+way/338295146,military,,military,range,Police Firearms Range,53.7116,-1.5355,13
+way/339716328,military,,military,,,55.1769,-6.9409,151
+way/340071953,military,,military,,,51.4439,-0.1967,16
+way/340073492,military,,military,academy,Warcop Training Centre,54.5373,-2.3912,20
+way/340730952,military,,military,,Flax Bourton Petroleum Supply Depot,51.4267,-2.7118,58
+way/341316716,military,,military,barracks,Air Training Corps 378 (Mannock) squadron,52.2998,-0.6994,5
+way/343031534,military,,military,training_area,Hucknall Training Centre,53.0359,-1.2049,28
+way/350957803,military,,military,range,Kirkcudbright Electro-magnetic Launch Facility,54.8003,-3.9601,24
+way/350961110,military,,military,,,54.7983,-3.9678,26
+way/350976805,military,,military,,,54.8015,-3.9934,17
+way/350976810,military,,military,training_area,,54.8004,-3.9863,5
+way/351519879,military,,military,,,54.7872,-4.0367,8
+way/352393619,military,,military,base,Army Reserve Centre,51.5895,-4.0004,16
+way/352408705,military,,military,,Sherwood Rangers Yeomanry (ARC),52.9680,-1.0877,8
+way/353725349,military,,military,,East Anglia Reserve Forces & Cadets Association,51.7408,0.4920,9
+way/354806510,military,,military,shooting_range,,55.1729,-6.9419,8
+way/354806521,military,,military,shooting_range,,55.1721,-6.9354,5
+way/354806526,military,,military,shooting_range,,55.1759,-6.9428,16
+way/357376076,military,,,airfield,,52.2431,-2.8811,30
+way/358717140,military,,military,barracks,Somme Barracks,53.3805,-1.4834,23
+way/359374767,military,,military,,212 Field Hospital HQ Sheffield,53.3724,-1.5138,22
+way/360317481,military,,military,airfield,Wattisham Flying Station,52.1242,0.9571,276
+way/360338732,military,,military,base,356 Squadron - Air Cadets,51.9474,1.3250,7
+way/360799524,military,,military,base,Army Reserve Centre,55.9452,-3.9741,9
+way/361489099,military,,military,,,53.3812,-2.9065,21
+way/361560561,military,,military,base,Babcock Hawthorn Site,51.4248,-2.2193,11
+way/363298396,military,,military,,Fort Clarence Army Reserve Centre,51.3810,0.4973,13
+way/363604958,military,,military,base,MOD Hebrides (West Camp),57.4733,-7.3742,43
+way/363949357,military,,military,barracks,,51.3809,0.4968,17
+way/366747013,military,,military,,,52.1945,1.3245,6
+way/367105666,military,,military,airfield,RAF y Fali - Maes Awyr Môn,53.2484,-4.5324,117
+way/367136394,military,,military,,Cadet Training Centre Dumshoreland,55.9181,-3.4581,6
+way/369071697,military,,military,range,,54.0729,-2.7775,8
+way/369863208,military,,military,range,6J,54.3390,-1.8738,13
+way/369863211,military,,military,range,6A,54.3565,-1.8415,6
+way/369863213,military,,military,range,6M,54.3472,-1.8800,5
+way/369863218,military,,military,range,6K,54.3427,-1.8747,5
+way/369863600,military,,military,range,6F,54.3294,-1.8602,7
+way/369863604,military,,military,range,6H,54.3305,-1.8730,5
+way/369863606,military,,military,range,6G,54.3312,-1.8641,7
+way/369863607,military,,military,range,6C,54.3546,-1.8302,5
+way/369863609,military,,military,range,6D,54.3554,-1.8379,7
+way/369863611,military,,military,range,6B,54.3559,-1.8314,5
+way/370972940,military,,military,,Glenrothes Woodside Army Cadets,56.1916,-3.1489,5
+way/372875202,military,,military,,,52.8186,-2.1007,15
+way/375972452,military,,military,range,Old Rifle Range (disused),51.5412,-0.4673,11
+way/376747466,military,,military,training_area,Pearson Professional Centre / DVSA,52.7575,0.3959,5
+way/377127504,military,,military,,,54.7763,-4.9397,9
+way/378715998,military,,military,barracks,Fontenay Barracks,53.5722,-1.4725,13
+way/378890437,military,,military,range,Firing Range,53.2274,-2.9038,7
+way/381815289,military,,military,,"1195 (Irvine) Squadron, Air Training Corps",55.6161,-4.6662,7
+way/384287346,military,,military,base,HMNB Devonport,50.3747,-4.1813,94
+way/387153933,military,,military,,Hanworth Royal Naval Association Club,51.4354,-0.3938,6
+way/392924730,military,,,barracks,,52.6601,0.5463,31
+way/392924739,military,,,barracks,,52.6601,0.5470,35
+way/392925969,military,,,barracks,,52.6603,0.5451,13
+way/392925971,military,,,barracks,,52.6602,0.5457,23
+way/393239243,military,,military,base,Army Reserve Centre,55.9215,-3.2513,18
+way/393262705,military;research,AWE Burghfield,military,,"Atomic Weapons Establishment, Burghfield",51.4075,-1.0229,70
+way/393378391,military,,,barracks,TA Centre,51.4396,-0.1554,5
+way/393509928,military,,military,,"Atomic Weapons Establishment, Blacknest",51.3639,-1.1880,43
+way/395045415,military,,military,,,51.3754,-1.1297,40
+way/396408370,military,,military,training_area,Wyton Training Area,52.3589,-0.1292,21
+way/396588472,military,,military,barracks,Baker Barracks,50.8202,-0.9261,95
+way/396750042,military,,military,,Army Reserve Centre,54.6224,-5.9352,20
+way/397360753,military,,military,base,HMS King Alfred (RN Reserves),50.8139,-1.0989,7
+way/398115626,military,,military,range,Rifle Range,53.5981,-1.9027,15
+way/398395962,military,,military,observation_post,"Conducting Officer's Observation Post, ""H1"" Range",50.7056,-3.9936,6
+way/398532275,military,,military,obstacle_course,Assault Course,50.7211,-4.0042,12
+way/398685238,military,,military,barracks,D Company 3rd Battalion The Royal Welsh,53.2878,-3.7156,13
+way/398793028,military,,military,yes,,54.8733,-6.2259,10
+way/398813604,military,,military,,,55.1691,-6.9471,9
+way/398813605,military,,military,,,55.1656,-6.9470,30
+way/398891417,military,,military,range,,50.6340,-4.0824,21
+way/398891423,military,,military,range,Willsworthy Rifle Ranges,50.6317,-4.0807,22
+way/398891436,military,,military,range,,50.6295,-4.0809,32
+way/400810278,military,,military,training_area,111 (Sunderland) Squadron Air Training Corps,54.8844,-1.4399,5
+way/403114474,military,,military,barracks,,53.7172,-1.8583,12
+way/403114561,military,,military,airfield,Ternhill Airfield,52.8726,-2.5311,39
+way/403114563,military,,military,barracks,Clive Barracks,52.8782,-2.5384,68
+way/403951291,military,,military,,318 (Sale) Squadron Air Training Corps,53.4096,-2.3343,6
+way/404213821,military,,military,,Territorial Army Centre,54.5445,-5.9275,21
+way/406053261,military,,military,,Support Unit Fort Blockhouse,50.7886,-1.1173,225
+way/407745374,military,,military,gun_emplacement,"""F"" Range Emplacement (100m)",50.7105,-4.0081,11
+way/407745377,military,,military,gun_emplacement,"""F"" Range Emplacement (200m)",50.7112,-4.0088,11
+way/408469740,military,,military,base,Army Reserve Centre,56.5680,-2.5789,6
+way/409562640,military,,military,range,,55.9300,-3.2490,5
+way/409829510,military,,military,range,J1 Grouping & Zeroing,52.0509,-3.6220,5
+way/409829512,military,,military,range,J2 (ETR),52.0494,-3.6203,9
+way/409829513,military,,military,range,J3 (CGR),52.0465,-3.6221,8
+way/409829515,military,,military,range,J4 (MMTT),52.0448,-3.6194,5
+way/410865995,military,,military,airfield,RAF Little Rissington,51.8652,-1.6895,70
+way/411369878,military,,military,,Ingram Cadet Centre,51.6925,-0.1843,9
+way/411659766,military,,military,airfield,,51.0345,-3.1593,40
+way/413076648,military,,military,,RM Poole,50.7192,-2.0231,84
+way/414848962,military,,,barracks,,55.8439,-3.2048,11
+way/414848963,military,,,barracks,,55.8452,-3.2008,11
+way/414848964,military,,,barracks,,55.8435,-3.2053,15
+way/414848965,military,,,barracks,Physical and Recreational Training Centre,55.8449,-3.1996,15
+way/414848967,military,,,barracks,,55.8446,-3.2037,21
+way/414848968,military,,,barracks,,55.8457,-3.2026,21
+way/414848969,military,,,barracks,,55.8448,-3.2043,21
+way/414848970,military,,,barracks,,55.8454,-3.2038,21
+way/414848971,military,,,barracks,,55.8459,-3.2032,21
+way/414848972,military,,,barracks,,55.8453,-3.2022,25
+way/414848973,military,,,barracks,,55.8448,-3.2008,5
+way/414848979,military,,,barracks,,55.8442,-3.2041,5
+way/414848980,military,,,barracks,,55.8445,-3.2011,5
+way/414848982,military,,,barracks,,55.8443,-3.2033,5
+way/414848983,military,,,barracks,,55.8440,-3.2031,5
+way/414848984,military,,,barracks,,55.8453,-3.2027,7
+way/414848985,military,,,barracks,,55.8432,-3.2040,8
+way/414848986,military,,,barracks,,55.8445,-3.2047,8
+way/414848987,military,,,barracks,,55.8436,-3.2035,8
+way/414848989,military,,,barracks,,55.8456,-3.2015,9
+way/414848990,military,,,barracks,,55.8443,-3.2026,9
+way/414848991,military,,,barracks,,55.8439,-3.2024,10
+way/422719583,military,,military,,,51.1838,-1.7611,8
+way/422868338,military,,military,,Bulford Camp,51.1915,-1.7316,93
+way/423119240,military,,military,,pillarbox,53.4947,-2.8105,5
+way/423229086,military,,military,range,,51.2109,-1.7013,15
+way/423229087,military,,military,shooting_range,,51.2065,-1.7071,5
+way/423229088,military,,military,shooting_range,,51.2041,-1.7052,5
+way/423494663,military,,military,shooting_range,,51.2152,-1.6960,6
+way/425926666,military,,military,base,Universities of Glasgow and Strathclyde Air Squadron,55.8700,-4.2790,8
+way/426094210,military,,military,,MoD Lyneham,51.5000,-1.9694,32
+way/427584947,military,,military,,,50.7167,-1.3784,5
+way/427584948,military,,military,,,50.7175,-1.3790,5
+way/427584949,military,,military,,,50.7158,-1.3778,5
+way/427585177,military,,military,,,50.7185,-1.3799,5
+way/428083176,military,,military,base,RAF Wyton,52.3495,-0.1169,123
+way/429387773,military,,military,,Manoeuvring area,50.7073,-2.2361,6
+way/433248833,military,,military,base,Army Reserve Centre,55.1316,-1.5306,8
+way/435270075,military,,military,range,Site of old Miniature Rifle Range.,51.8808,0.8996,5
+way/437447135,military,,military,base,Brigadier Philip Toosey Barracks,53.3769,-2.9445,33
+way/437765566,military,,,barracks,Army Reserve,54.9606,-1.5273,9
+way/439400468,military,,military,barracks,,51.2614,-0.7468,14
+way/439402148,military,,military,barracks,,51.2613,-0.7458,9
+way/439402149,military,,military,barracks,,51.2614,-0.7452,5
+way/439402150,military,,military,barracks,,51.2612,-0.7448,5
+way/439402151,military,,military,barracks,,51.2616,-0.7448,5
+way/439402153,military,,military,barracks,,51.2613,-0.7438,9
+way/439402154,military,,military,barracks,,51.2612,-0.7443,5
+way/439402155,military,,military,barracks,,51.2618,-0.7439,5
+way/439402156,military,,military,barracks,,51.2621,-0.7440,5
+way/439402157,military,,military,barracks,,51.2622,-0.7445,5
+way/439402158,military,,military,barracks,,51.2619,-0.7448,5
+way/439402159,military,,military,barracks,,51.2621,-0.7453,19
+way/439402160,military,,military,barracks,,51.2621,-0.7461,5
+way/439402161,military,,military,barracks,,51.2619,-0.7456,5
+way/439402162,military,,military,barracks,,51.2618,-0.7462,5
+way/439411393,military,,military,barracks,,51.2619,-0.7434,5
+way/439411394,military,,military,barracks,,51.2616,-0.7432,5
+way/439411397,military,,military,barracks,,51.2613,-0.7432,5
+way/439411398,military,,military,barracks,,51.2613,-0.7427,5
+way/439411400,military,,military,barracks,,51.2611,-0.7424,5
+way/439411402,military,,military,barracks,,51.2608,-0.7424,5
+way/439411404,military,,military,barracks,,51.2607,-0.7420,5
+way/439411406,military,,military,barracks,,51.2607,-0.7428,5
+way/439411408,military,,military,barracks,,51.2609,-0.7433,5
+way/439411410,military,,military,barracks,,51.2605,-0.7435,5
+way/439419019,military,,military,barracks,,51.2603,-0.7439,5
+way/439419020,military,,military,barracks,,51.2606,-0.7444,5
+way/439419021,military,,military,barracks,,51.2607,-0.7447,5
+way/439419022,military,,military,barracks,Lucknow,51.2602,-0.7448,5
+way/439419023,military,,military,barracks,Taku Forts,51.2600,-0.7444,5
+way/439419024,military,,military,barracks,,51.2605,-0.7456,8
+way/439419029,military,,military,barracks,St Omer,51.2605,-0.7467,19
+way/440456523,military,,military,,Army Reserve Centre,52.5597,-0.2495,15
+way/440492203,military,,military,,Parade Ground,51.2653,-0.7474,5
+way/441022004,military,,military,base,Army Reserve Centre,56.0659,-3.4588,13
+way/441833519,military,,military,base,Army Reserve Centre,56.1120,-3.1590,12
+way/443198961,military,,military,,Army Reserve Centre Suvla Barracks,52.0509,-2.7057,29
+way/449272036,military,,military,,Crowborough Training Camp,51.0466,0.1328,30
+way/449324066,military,,military,,,51.3140,-0.8068,16
+way/450104406,military,,military,range,MOD Aberporth,52.1406,-4.5644,352
+way/450499547,military,,military,,,52.1286,-4.5678,19
+way/450500799,military,,military,,MOD Aberporth Observation Point 18,52.1256,-4.5744,15
+way/451639069,military,,military,airfield,RAF Syerston,53.0241,-0.9083,192
+way/452095474,military,,,barracks,,51.0124,-2.6481,15
+way/452095475,military,,,barracks,,51.0129,-2.6481,30
+way/452095476,military,,,barracks,,51.0129,-2.6486,73
+way/452095503,military,,,barracks,,51.0123,-2.6504,9
+way/452095504,military,,,barracks,,51.0122,-2.6508,9
+way/452103003,military,,military,,Army Reserve Centre,51.4705,-0.6111,22
+way/452496075,military,,military,training_area,,53.8032,-1.4944,5
+way/453076516,military,,military,,Hawarden Air Cadets,53.1784,-2.9935,18
+way/453140536,military,,military,,,51.6533,-4.7315,10
+way/453561103,military,,military,danger_area,Feldom Range,54.4385,-1.8454,225
+way/457980226,military,,military,,"444 (Shoreditch) Squadron, Air Training Corps",51.5314,-0.0824,5
+way/459202590,military,,military,,Army Reserve Centre,51.6158,-3.9506,16
+way/460246495,military,,military,base,Army Reserve Centre,55.8770,-4.2777,16
+way/461703080,military,,military,training_area,Firestation Yard,55.9900,-2.6620,7
+way/462094753,military,,military,,,51.8490,-3.1164,20
+way/463401533,military,,military,,,50.7183,-1.3797,5
+way/463452695,military,,military,,Upper Chorlton Road Army Reserve Centre,53.4511,-2.2699,18
+way/464121549,military,,military,range,,51.0347,-3.1548,15
+way/464121550,military,,military,range,,51.0346,-3.1553,13
+way/464173816,military,,military,,Newtownards Army Reserve,54.6002,-5.7053,11
+way/464824015,military,,military,base,Army Reserve Centre,55.9480,-4.5602,9
+way/467732243,military,,military,,Defence Animal Centre,52.7701,-0.9089,116
+way/467981201,military,,military,airfield,RAF Fairford,51.6856,-1.7852,394
+way/467981214,military,,military,base,RAF Fairford Domestic Site,51.6990,-1.7731,44
+way/468564712,military,,military,,Jubilee Centre,51.6127,-1.6378,8
+way/469009480,military,,military,,RAF Wittering Sewage Works,52.6158,-0.4403,12
+way/469485571,military,,military,obstacle_course,Freckleton Obstacle course,53.7534,-2.8664,5
+way/469497579,military,,,airfield,Mayridge Farm,51.4279,-1.1091,11
+way/470186190,military,,military,,Duke of Gloucester Barracks,51.6891,-1.9251,97
+way/471303201,military,,military,,Corsham Computer Centre,51.4279,-2.2064,11
+way/471479450,military,,military,,Army Reserve Centre,54.4252,-6.4579,11
+way/473093347,military,,military,,MOD Boddington,51.9223,-2.1656,24
+way/474353714,military,,military,,RRH Portreath,50.2682,-5.2637,168
+way/477785383,military,,military,,Dingwall Detachment,57.5935,-4.4163,5
+way/477785385,military,,military,,Cadet Training Centre,57.5940,-4.4162,11
+way/477958605,military,,military,,Cannock Army Reserve Centre,52.6795,-2.0272,25
+way/478673406,military,,military,bunker,,51.0945,0.2689,7
+way/479248945,military,,military,,Cadet Centre,50.9964,-0.0924,12
+way/479248946,military,,,range,,50.9965,-0.0923,7
+way/479248948,military,,,barracks,Drill Hall,50.9964,-0.0922,15
+way/479377898,military,,military,range,,51.0502,0.1315,5
+way/479716868,military,,military,barracks,Quebec Barracks,50.8380,-0.1528,31
+way/480455054,military,,military,,,50.8033,-1.1209,38
+way/480524045,military,,military,,,50.8349,-1.1509,48
+way/482693151,military,,military,office,Army Reserve Centre,54.7001,-1.2270,19
+way/484609154,military,,military,,Breakwater Beacon,50.3336,-4.1374,20
+way/487419587,military,,military,range,Shooting range,52.4487,-0.4439,5
+way/487495553,military,,military,barracks,Depot Gardens,54.3487,-6.6469,7
+way/490496964,military,,military,,Stourport Platoon - Hereford & Worcester Army Cadet Force,52.3403,-2.2769,15
+way/490502324,military,,military,office,Stourport Platoon - Hereford & Worcester Army Cadet Force,52.3402,-2.2768,5
+way/490502325,military,,military,office,,52.3402,-2.2766,5
+way/490558377,military,,military,bunker,,51.2022,-0.7563,6
+way/492127377,military,,military,,,52.7611,-1.9368,13
+way/495636424,military,,military,bunker,,60.4708,-1.2997,5
+way/495636426,military,,military,bunker,,60.4705,-1.3004,5
+way/495636429,military,,military,bunker,,60.4702,-1.2992,5
+way/495637285,military,,military,bunker,Searchlight bunker,60.4703,-1.3014,5
+way/495648547,military,,military,bunker,Searchlight bunker,60.4710,-1.2980,5
+way/496085098,military,,military,barracks,Parsons Barracks,52.7353,-2.4418,20
+way/496902952,military,,military,bunker,,50.9299,0.7716,6
+way/498836194,military,,military,,№ 2 (Gosport) Detachment ACF,50.7977,-1.1277,15
+way/498843612,military,,,barracks,848,52.3960,0.5371,18
+way/499524016,military,,military,checkpoint,,50.8680,-2.1250,7
+way/499554569,military,,military,,Upper Harbour Ammunition Facility,50.8118,-1.1181,25
+way/506210006,military,,military,base,Burton Army Reserve Centre,52.8142,-1.6279,33
+way/506467502,military,,military,bunker,Pillbox,58.4425,-3.0775,5
+way/506577677,military,,military,office,,53.5769,-2.4272,6
+way/507646427,military,,military,training_area,Clydebank Sea Cadets,55.9023,-4.4083,5
+way/508036903,military,,military,,Colchester Military Corrective Training Centre,51.8572,0.8926,41
+way/509889567,military,,military,obstacle_course,,51.0494,0.1334,7
+way/509889568,military,,,range,,51.0475,0.1340,6
+way/510025458,military,,military,,MoD Lyneham,51.5045,-1.9883,316
+way/511077026,military,,military,base,Colchester Garrison,51.8670,0.8970,39
+way/512046185,military,,military,airfield,Royal Naval Air Station Merryfield,50.9663,-2.9397,33
+way/512690898,military,,military,office,Air Training Corps - 96 (Dewsbury) Squadron,53.6913,-1.6372,9
+way/513045154,military,,military,,,53.3178,-3.4956,5
+way/513071027,military,,military,checkpoint,Garelochhead Training Camp Guard Room,56.0730,-4.8176,7
+way/514292568,military,,military,,,51.6071,-0.2740,9
+way/514445914,military,,military,danger_area,Braidbar Quarries,55.8036,-4.2854,67
+way/514539666,military,,military,obstacle_course,,51.4293,-2.8605,29
+way/515847489,military,,military,,Parade Squade,50.9963,-0.0924,12
+way/517029243,military,,military,,,50.8749,-2.1053,63
+way/520975794,military,,military,bunker,,51.0313,-1.6410,8
+way/523983944,military,,military,,,52.6150,-1.1269,34
+way/529267278,military,,military,,The Butts,52.7610,-1.9993,13
+way/533259340,military,,military,training_area,Hornsey TA Center,51.5875,-0.1232,23
+way/534307531,military,,military,,ACF Centre,51.7400,0.4595,7
+way/535366632,military,,military,,,52.6458,-1.1177,29
+way/541507979,military,,military,,Latrine Block,50.5483,-3.7659,5
+way/545631692,military,,military,,Army Reserve Centre,54.9916,-1.5650,14
+way/551033843,military,,military,,Moss Street Army Reserve Centre,53.7543,-2.4657,13
+way/552407361,military,,military,,Penally Rifle Range,51.6568,-4.7209,29
+way/554012467,military,,military,airfield,RAF Halton (Halton Airfield),51.7882,-0.7390,167
+way/554944852,military,,,base,Air Cadets,51.5414,-0.2318,5
+way/555189139,military,,military,,RAF Mildenhall Waste Water Treatment Plant,52.3766,0.4739,12
+way/555999875,military,,military,,Territorial Army Centre,51.5118,-0.2275,15
+way/556367034,military,,military,,The Paddock,51.5429,0.2006,19
+way/560387821,military,,military,range,,51.7754,-0.7359,5
+way/560387823,military,,military,range,,51.7751,-0.7358,5
+way/560387825,military,,military,obstacle_course,High Ropes,51.7774,-0.7354,7
+way/580938830,military,,military,,Army Reserve Centre,53.6508,-2.6369,8
+way/584754877,military,,military,base,Yeomanry House (Army Reserve Centre),56.3231,-3.0084,7
+way/584982545,military,,military,,Park Farm,51.1273,1.1206,5
+way/587731755,military,,military,,Lydden Bunkers,51.1682,1.2235,7
+way/587744947,military,,military,,,55.2697,-2.1826,21
+way/589491186,military,,military,,,51.9814,-3.6571,13
+way/589491189,military,,military,,,51.9841,-3.6590,20
+way/595932675,military,,military,bunker,,54.0193,-0.2169,8
+way/598394683,military,,military,,RV-12,51.1524,1.2289,5
+way/599406945,military,,military,,173 (Orpington) Air Training Corps,51.3845,0.1125,9
+way/604637283,military,,military,,Army Reserve Centre,54.3478,-7.6520,13
+way/607941281,military,,military,barracks,Wathgill Camp,54.3599,-1.8294,10
+way/607941282,military,,military,danger_area,Wathgill Camp Training Area,54.3561,-1.8359,31
+way/608054953,military,,military,,"Mortar Platoon, G Company, 7th Battalion, The Rifles",51.5259,-0.0337,19
+way/608301571,military,,,barracks,1C,54.3596,-1.8307,9
+way/608301574,military,,,barracks,1A,54.3601,-1.8313,7
+way/608301576,military,,,barracks,1F,54.3601,-1.8305,9
+way/608301586,military,,,barracks,1E,54.3605,-1.8307,6
+way/608301588,military,,,barracks,1G,54.3601,-1.8299,7
+way/608301590,military,,,barracks,1B,54.3597,-1.8313,6
+way/608301593,military,,,barracks,1D,54.3593,-1.8306,5
+way/608301601,military,,,barracks,2B,54.3607,-1.8297,5
+way/608301604,military,,,barracks,2A,54.3611,-1.8297,5
+way/608301634,military,,military,office,,54.3597,-1.8291,7
+way/609759420,military,,military,training_area,Whinny Hill Urban Training Center,54.3583,-1.7178,24
+way/609759421,military,,military,danger_area,Barden Moor,54.3682,-1.7667,132
+way/610505501,military,,military,barracks,Hencotes Army Reserve Centre,54.9695,-2.1090,7
+way/612232893,military,,military,bunker,,50.6616,-1.5754,7
+way/612421228,military,,military,,,53.3351,-3.4071,6
+way/619203262,military,,military,barracks,Haldane Barracks,53.4793,-2.2879,26
+way/619261755,military,,military,range,,55.0226,-1.8756,5
+way/619273559,military,,military,obstacle_course,,55.0213,-1.8745,9
+way/619273561,military,,military,office,,55.0220,-1.8716,9
+way/619273563,military,,,barracks,,55.0180,-1.8730,13
+way/619273564,military,,,barracks,,55.0180,-1.8739,13
+way/619274489,military,,,barracks,,55.0175,-1.8729,13
+way/619274490,military,,,barracks,,55.0175,-1.8739,13
+way/619281147,military,,,barracks,,55.0181,-1.8707,13
+way/619281148,military,,,barracks,,55.0176,-1.8706,13
+way/619521136,military,,military,,Acomb Detachment Army Cadet Force,53.9486,-1.1280,6
+way/619557655,military,,military,barracks,Otterburn Camp,55.2571,-2.1729,35
+way/619562936,military,,military,office,,55.2602,-2.1763,5
+way/619562948,military,,military,office,,55.2529,-2.1712,5
+way/619562959,military,,military,office,,55.2598,-2.1655,5
+way/619562961,military,,,barracks,,55.2596,-2.1655,5
+way/619571129,military,,military,office,,55.2717,-2.1735,7
+way/619705363,military,,military,office,,55.0194,-1.8705,7
+way/619705364,military,,military,office,,55.0195,-1.8708,7
+way/619705365,military,,military,office,,55.0194,-1.8706,5
+way/620410826,military,,military,training,,53.4447,-2.1970,5
+way/621451088,military,,military,barracks,St George's Barracks,52.6354,-0.6293,12
+way/621960509,military,,military,range,Yesnaby WWII RN Close Range AA Training Establishment,59.0251,-3.3588,7
+way/626295090,military,,military,,Royal Marines Reserve,51.4579,-2.6255,8
+way/629289337,military,,military,,,58.9145,-3.2036,5
+way/629289340,military,,military,,,58.9139,-3.2028,5
+way/629289350,military,,military,,,58.9138,-3.2028,9
+way/629289362,military,,military,,Houton Head Battery (WW2),58.9141,-3.2032,7
+way/629289371,military,,military,,,58.9144,-3.2033,5
+way/629499872,military,,military,,Territorial Army Centre,51.4849,-0.3811,11
+way/630358917,military;research,RAF Fylingdales,military,base,RAF Fylingdales,54.3595,-0.6701,21
+way/630378241,military,,military,,,54.3664,-0.6664,165
+way/631913706,military,,military,bunker,Curry Mallet Emplacement,50.9890,-2.9753,6
+way/632644148,military,,military,base,Army Reserve Centre,55.7626,-4.1639,21
+way/633922212,military,,military,,,51.5218,-0.0835,22
+way/638877238,military,,military,,,58.8999,-2.8788,5
+way/638877240,military,,military,,,58.8997,-2.8787,5
+way/638877241,military,,military,,,58.8997,-2.8789,31
+way/638877242,military,,military,,,58.8996,-2.8793,31
+way/638877243,military,,military,,,58.8996,-2.8798,31
+way/638877244,military,,military,,,58.8997,-2.8798,5
+way/638877245,military,,military,,,58.8997,-2.8796,5
+way/638877246,military,,military,,,58.8997,-2.8799,5
+way/638877247,military,,military,,,58.8996,-2.8824,5
+way/638877248,military,,military,,,58.8996,-2.8821,5
+way/638877249,military,,military,,,58.8995,-2.8815,5
+way/638877250,military,,military,,,58.8995,-2.8817,5
+way/638877251,military,,military,,,58.8997,-2.8817,5
+way/638877252,military,,military,,,58.9003,-2.8829,5
+way/644965142,military,,,barracks,Québec Barracks,50.8378,-0.1537,28
+way/645574669,military,,military,,Royal Yeomanry,51.4681,-0.2097,17
+way/647509490,military,,military,,Horfield Army Reserve Recruiting Centre,51.4928,-2.5860,32
+way/654804780,military,,military,,2467 (Nailsea) Squadron Air Cadets,51.4391,-2.7602,14
+way/657354260,military,,military,base,Army Reserve Centre,56.0649,-3.4600,14
+way/658768988,military,,military,bunker,Type FW3/28A Pillbox,51.0382,-0.1423,5
+way/664657388,military,,military,range,MOD Pendine,51.7457,-4.4931,103
+way/666288707,military,,military,base,Gordon Barracks,57.1809,-2.0879,66
+way/668556867,military,,military,base,Tidworth Camp,51.2346,-1.6758,222
+way/670402288,military,,military,base,Carmyle Army Reserve Centre,55.8264,-4.1675,20
+way/673990198,military,,military,bunker,,51.1426,-0.9931,5
+way/675221371,military,,military,,,53.4572,-2.2617,25
+way/675856592,military,,military,,The Royal Mercian and Lancastrian Yeomanry,52.5080,-2.0851,28
+way/676249289,military,,military,barracks,Towerhurst Detacment,53.8260,-1.5008,11
+way/676697859,military,,military,cadets,Army Reserve Centre,53.5535,-2.6556,9
+way/677767267,military,,military,range,,55.2600,-2.1707,5
+way/677767273,military,,,barracks,,55.2587,-2.1654,5
+way/677767274,military,,,barracks,,55.2585,-2.1656,5
+way/677767276,military,,,barracks,,55.2587,-2.1659,5
+way/678021085,military,,military,training_area,Bristol ACF Lawrence Weston Detatchment,51.4994,-2.6611,9
+way/678933142,military,,military,,,53.4560,-2.2788,7
+way/679618951,military,,military,base,Army Reserves Centre,51.7064,-1.9676,17
+way/682119957,military,,military,barracks,Drill Hall,52.2934,-0.5958,11
+way/683784616,military,,military,training_area,Cadet Training Cente,52.7539,-2.0032,13
+way/683784811,military,,military,range,Rifle Range,52.7538,-2.0035,5
+way/684089357,military,,,barracks,,51.8242,-2.5084,9
+way/686353808,military,,military,,Galtres Bivuac Camp,54.0405,-1.0114,8
+way/688603419,military,,military,,,53.9959,-1.5898,5
+way/688603420,military,,military,,,53.9959,-1.5893,5
+way/688603421,military,,military,,,53.9956,-1.5905,5
+way/688604860,military,,military,office,,53.9981,-1.5963,11
+way/689453111,military,,military,,,51.3089,-0.1252,8
+way/694105607,military,,military,,Air Training Corps,53.7765,-3.0449,7
+way/694152158,military,,military,bunker,,54.7016,-5.8737,5
+way/695109297,military,,military,,Caterham Sea Cadets & Royal Marines Cadets,51.2943,-0.1059,5
+way/695109298,military,,military,,Surrey ACF Caterham Division,51.2940,-0.1055,6
+way/695684210,military,,military,danger_area,Pilmuir Quarry,55.7590,-4.3591,37
+way/696152918,military,,military,bunker,Pillbox,50.7074,-1.9100,5
+way/697782906,military,,military,range,Rifle Ranges,51.0904,-0.8713,11
+way/698916733,military,,military,,,53.7463,-0.3551,15
+way/699083180,military,,military,barracks,,51.0869,1.1095,5
+way/699083181,military,,military,barracks,,51.0861,1.1098,7
+way/699083182,military,,military,barracks,,51.0866,1.1099,5
+way/699095299,military,,military,,Dibgate Camp,51.0853,1.1078,16
+way/699100301,military,,military,barracks,Retained (Taylor Wimpey),51.0771,1.1302,5
+way/699225132,military,,military,airfield,Former RAF Station Melton Mowbray,52.7365,-0.8963,20
+way/699225728,military,,military,danger_area,Hythe Ranges Safety Zone,51.0531,1.0575,21
+way/701323873,military,,military,,Orpington Army Reserve Centre,51.3846,0.1123,10
+way/701668031,military,,military,obstacle_course,,54.3582,-1.8313,7
+way/702914210,military,,military,,,51.5320,0.7990,74
+way/702914215,military,,military,,,51.5308,0.7948,18
+way/702927487,military,,military,range,,51.5411,0.8187,7
+way/704512250,military,,military,,Deverell Barracks,54.1429,-1.5475,30
+way/704512251,military,,military,,Laver Banks Training Area,54.1380,-1.5530,24
+way/704512252,military,,military,,Claro Barracks,54.1459,-1.5556,21
+way/710355127,military,,military,range,Tank Range,55.3089,-2.2770,24
+way/711634255,military,,military,barracks,Army Reserve Centre,53.7712,-2.6890,16
+way/715026474,military,,military,,Bracknell Air Training Corps,51.4100,-0.7415,11
+way/718183385,military,,military,range,,57.6553,-3.5794,5
+way/719501071,military,,military,barracks,Service Families Accommodation (RM Norton Manor),51.0297,-3.1407,58
+way/719501301,military,,military,,Armoury,51.0343,-3.1562,7
+way/719501461,military,,military,range,,51.0345,-3.1552,5
+way/719501462,military,,military,range,,51.0346,-3.1547,5
+way/719501497,military,,military,barracks,,51.0383,-3.1579,37
+way/719501498,military,,military,barracks,,51.0389,-3.1573,37
+way/719501499,military,,military,barracks,,51.0396,-3.1561,57
+way/719938420,military,,military,barracks,Stanford Cadets,51.5162,0.4340,5
+way/721827158,military,,military,,Firing Range,55.2568,-2.1411,5
+way/721827196,military,,military,,Firing Range,55.2540,-2.1447,10
+way/722781751,military,,military,range,Firing Range,55.3080,-2.2699,5
+way/722781794,military,,military,range,,55.3336,-2.2230,34
+way/723002295,military,,military,,Moody's Down Range,51.1608,-1.3851,48
+way/727226829,military,,military,barracks,The Barracks,51.9442,-3.3831,67
+way/732612340,military,,military,barracks,,51.4439,-0.1140,22
+way/734816135,military,,military,barracks,Hampshire and Isle of Wight Army Cadet Force,51.0747,-0.8743,23
+way/740657285,military,,military,stores,,51.0832,1.1288,14
+way/741191127,military,,military,,,51.0753,-0.8743,13
+way/747941949,military,,military,shooting_range,,51.2119,-1.6987,8
+way/750514579,military,,military,training_area,Sunderland South Detachment,54.9064,-1.3946,5
+way/751175007,military,,military,barracks,Northampton Army Reserve Centre,52.2440,-0.8899,27
+way/754061395,military,,military,range,Rifle Ranges,51.0949,-0.8649,9
+way/757848101,military,,military,range,Corpusty Ranges,52.8203,1.1278,22
+way/759216730,military,,military,range,,53.6434,-2.3579,18
+way/759216731,military,,military,obstacle_course,,53.6389,-2.3551,9
+way/759927894,military,,military,training_area,Holcombe Moor Training Camp,53.6392,-2.3591,15
+way/762790168,military,,military,,2520 (Tonbridge) Air Cadets,51.1891,0.2826,11
+way/762790169,military,,military,,Tonbridge Army Cadet Force,51.1891,0.2820,7
+way/762828687,military,,military,,2513 Squadron Air Cadets,51.0114,0.9733,5
+way/762831553,military,,military,,2427 (Biggin Hill) Squadron RAF Air Cadets,51.3276,0.0236,16
+way/762832660,military,,military,barracks,Territorial Army Centre,51.2975,0.4595,7
+way/763466805,military,,military,,Eastmere Urban Village,52.5393,0.7884,11
+way/765238897,military,,military,,MoD Abbey Wood (North),51.5096,-2.5530,19
+way/766099480,military,,military,barracks,,51.0775,1.1380,13
+way/766099481,military,,military,barracks,,51.0780,1.1388,21
+way/766099482,military,,military,barracks,,51.0771,1.1383,21
+way/766099483,military,,military,barracks,,51.0768,1.1380,13
+way/766099484,military,,military,barracks,,51.0767,1.1372,9
+way/766099485,military,,military,barracks,,51.0767,1.1387,9
+way/766099486,military,,military,barracks,,51.0772,1.1373,11
+way/766099487,military,,military,barracks,,51.0768,1.1368,11
+way/766099488,military,,military,barracks,,51.0784,1.1394,9
+way/766099489,military,,military,barracks,,51.0786,1.1397,21
+way/766099490,military,,military,barracks,,51.0786,1.1405,5
+way/766099491,military,,military,barracks,,51.0786,1.1412,7
+way/766099492,military,,military,barracks,,51.0759,1.1315,9
+way/766648648,military,,military,range,,55.2723,-2.4255,6
+way/771170246,military,,military,,,59.0135,-2.9288,5
+way/771170250,military,,military,,,59.0136,-2.9289,5
+way/771408876,military,,military,,Army Reserve Centre,54.6043,-5.8709,11
+way/773753273,military,,military,,,50.3756,-4.2220,22
+way/775349859,military,,military,range,,51.0129,-0.0795,5
+way/779264374,military,,military,,,53.4028,-0.7812,5
+way/781608339,military,,military,training_area,Army Reserve Corps,54.9334,-1.3728,7
+way/782370357,military,,military,,Beckingham Training Camp,53.0765,-0.6819,10
+way/784768974,military,,military,range,,51.9469,-3.3958,5
+way/791404670,military,,military,,,52.7282,0.9634,85
+way/791858654,military,,military,,,51.1181,-0.1851,10
+way/796303213,military,,military,,FOB William,51.3564,-0.7535,5
+way/796667178,military,,military,range,,54.0214,-1.0240,107
+way/799120993,military,,military,,Army Reserve Centre,54.2963,-0.4342,8
+way/801941218,military,,military,range,Strensall Training Area,54.0303,-1.0091,150
+way/801941219,military,,military,range,,54.0219,-1.0100,15
+way/806815890,military,,military,,,52.8888,-1.4821,10
+way/807761301,military,,military,range,Grenade Range,54.0224,-1.0070,38
+way/808593173,military,,,barracks,,53.0767,-0.6821,6
+way/808593175,military,,,barracks,,53.0772,-0.6828,6
+way/808593176,military,,,barracks,,53.0771,-0.6828,6
+way/808593177,military,,,barracks,,53.0770,-0.6828,6
+way/808593178,military,,,barracks,,53.0769,-0.6827,6
+way/808593179,military,,,barracks,,53.0768,-0.6822,6
+way/808593180,military,,,barracks,,53.0769,-0.6823,6
+way/808593181,military,,,barracks,,53.0770,-0.6824,7
+way/808593182,military,,,barracks,,53.0771,-0.6825,6
+way/808593186,military,,,barracks,,53.0768,-0.6817,6
+way/808593187,military,,,barracks,,53.0769,-0.6813,6
+way/808593188,military,,,barracks,,53.0770,-0.6817,6
+way/808593189,military,,,barracks,,53.0770,-0.6815,6
+way/808593190,military,,,barracks,,53.0770,-0.6818,6
+way/808593191,military,,,barracks,,53.0771,-0.6816,6
+way/808593192,military,,,barracks,,53.0772,-0.6816,6
+way/808593193,military,,,barracks,,53.0771,-0.6819,6
+way/808593194,military,,,barracks,,53.0772,-0.6819,6
+way/808593195,military,,,barracks,,53.0773,-0.6817,6
+way/808593196,military,,,barracks,,53.0774,-0.6818,6
+way/808593197,military,,,barracks,,53.0775,-0.6818,6
+way/808593198,military,,,barracks,,53.0773,-0.6820,6
+way/808593199,military,,,barracks,,53.0774,-0.6820,6
+way/808593201,military,,,barracks,,53.0775,-0.6825,6
+way/808593202,military,,,barracks,,53.0776,-0.6825,5
+way/808593203,military,,,barracks,,53.0776,-0.6826,6
+way/808593204,military,,,barracks,,53.0776,-0.6828,6
+way/808593205,military,,,barracks,,53.0776,-0.6830,6
+way/808593206,military,,,barracks,,53.0776,-0.6831,6
+way/808593207,military,,,barracks,,53.0775,-0.6827,6
+way/808593208,military,,,barracks,,53.0775,-0.6829,6
+way/808593209,military,,,barracks,,53.0775,-0.6830,6
+way/808593210,military,,,barracks,,53.0775,-0.6832,8
+way/809844003,military,,military,,,52.3876,0.5384,35
+way/814211005,military,,military,airfield,Infantry Battle School Helicopter Base,51.9426,-3.3604,28
+way/814734209,military,,military,,,51.2610,-0.7482,223
+way/814752179,military,,military,,,51.2557,-0.7424,57
+way/816634159,military,,military,training_area,Barossa Training Area,51.3560,-0.7396,99
+way/822356046,military,,,training_area,,51.9736,-2.8666,35
+way/828762474,military,,,barracks,Army Reserve Centre,51.9064,-0.4559,6
+way/828762475,military,,military,,,51.9065,-0.4559,25
+way/836843738,military,,military,base,,52.3745,0.4700,23
+way/836942090,military,,military,obstacle_course,,50.8305,-4.5467,20
+way/837650670,military,,military,,Port War Signal Station (ruins),58.8162,-3.0866,9
+way/837650671,military,,military,,Transmitter/Receiver station (ruins),58.8164,-3.0862,9
+way/837650673,military,,military,,Engine room (ruins),58.8165,-3.0858,5
+way/837650674,military,,military,,Fuel store (ruins),58.8164,-3.0859,5
+way/837650675,military,,military,,Water tower (ruins),58.8168,-3.0857,5
+way/837650676,military,,military,,Water tower (ruins),58.8177,-3.0824,5
+way/837650678,military,,military,,Buchanan Battery (ruins),58.8241,-3.0841,23
+way/837650679,military,,military,,Engine room (ruins),58.8235,-3.0852,5
+way/837650680,military,,military,,Emergency observation post (ruins),58.8239,-3.0843,9
+way/837650681,military,,military,,Dispersed beam search light  (ruins),58.8249,-3.0839,5
+way/837650682,military,,military,,Dispersed beam search light (ruins),58.8253,-3.0840,5
+way/837650683,military,,military,,Dispersed beam search light (ruins),58.8255,-3.0838,5
+way/837650684,military,,military,,Engine room (ruins),58.8249,-3.0847,5
+way/837650685,military,,military,,Search light (ruins),58.8232,-3.0839,7
+way/837650686,military,,military,,Engine room (ruins),58.8147,-3.1271,5
+way/837650687,military,,military,,Gate battery (ruins),58.8139,-3.1256,19
+way/837650688,military,,military,,Gate battery (ruins),58.8134,-3.1270,24
+way/837650689,military,,military,,Neb battery (ruins),58.8135,-3.1265,19
+way/837650690,military,,military,,Engine room (ruins),58.8143,-3.1257,5
+way/837650691,military,,military,,Searchlight (ruins),58.8133,-3.1279,7
+way/837650692,military,,military,,Searchlight  (ruins),58.8133,-3.1274,7
+way/837650693,military,,military,,Searchlight (ruins),58.8142,-3.1241,7
+way/837650694,military,,military,,Innan Neb battery (ruins),58.8138,-3.1288,48
+way/837876316,military,,military,,,50.8036,-1.1621,126
+way/840186795,military,,military,,(Coastal Battery WW1 + WW2),58.9526,-3.3075,17
+way/840186805,military,,military,,Graemsay Battery (ruins),58.9403,-3.3106,11
+way/841784733,military,,military,range,25m Range,51.4171,-2.2174,16
+way/842808622,military,,military,barracks,Army Centre,51.3806,-0.0951,21
+way/843503562,military,,,barracks,RM Barracks Wandsworth,51.4439,-0.1973,17
+way/843883650,military,,military,obstacle_course,Uniformed Services Assault Course,53.5769,-0.6704,5
+way/845684314,military,,military,danger_area,,53.4814,0.1601,4
+way/845684315,military,,military,danger_area,,53.4830,0.1511,5
+way/845684316,military,,military,danger_area,,53.4810,0.1437,4
+way/845684317,military,,military,danger_area,,53.4609,0.1818,5
+way/845684318,military,,military,danger_area,,53.4651,0.1772,5
+way/845684319,military,,military,danger_area,,53.4657,0.1764,5
+way/845684320,military,,military,danger_area,,53.4664,0.1766,5
+way/845684321,military,,military,danger_area,,53.4661,0.1759,5
+way/845684322,military,,military,danger_area,,53.4666,0.1754,5
+way/845684323,military,,military,danger_area,,53.4672,0.1756,5
+way/845684324,military,,military,danger_area,,53.4670,0.1749,5
+way/845684325,military,,military,danger_area,,53.4677,0.1741,5
+way/845684326,military,,military,danger_area,,53.4761,0.1636,25
+way/845684327,military,,military,danger_area,,53.4781,0.1550,10
+way/845684328,military,,military,danger_area,,53.4823,0.1379,5
+way/846783787,military,,military,barracks,2478 (Abergavenny) Squadron,51.8221,-3.0237,5
+way/852743213,military,,military,danger_area,Kingsbury Rifle Range,52.5723,-1.6618,24
+way/854931805,military,,military,barracks,Wallis Barracks,53.2322,-1.4374,30
+way/854992639,military,,military,barracks,Army Reserve Centre,51.3547,-0.2477,11
+way/862131046,military,,military,obstacle_course,,51.6871,0.2681,8
+way/863755496,military,,military,range,,52.6637,-1.7594,12
+way/863755497,military,,military,range,,52.6618,-1.7611,9
+way/863755498,military,,military,range,A Range,52.5613,-1.6702,15
+way/863755499,military,,military,range,B Range,52.5613,-1.6674,8
+way/863807882,military,,military,obstacle_course,Monkey Bar - Mud Net Crawl,51.6850,0.2591,5
+way/863842568,military,,military,,,52.9062,-2.1567,26
+way/865773107,military,,military,,,51.2777,-0.8119,28
+way/866115529,military,,,barracks,,53.1759,-0.5312,20
+way/866115530,military,,,barracks,,53.1757,-0.5307,13
+way/866115531,military,,,barracks,,53.1762,-0.5299,13
+way/866115532,military,,,barracks,,53.1764,-0.5306,20
+way/866115533,military,,,barracks,,53.1766,-0.5297,26
+way/866115560,military,,,barracks,,53.1763,-0.5320,16
+way/866115570,military,,,barracks,,53.1767,-0.5316,13
+way/866115585,military,,,barracks,,53.1752,-0.5303,11
+way/866115589,military,,,barracks,,53.1753,-0.5294,13
+way/866115929,military,,,barracks,,53.1765,-0.5331,15
+way/866962251,military,,military,,Nesscliffe Camp,52.7594,-2.9273,77
+way/868111164,military,,military,base,Remote Radar Head Saxa Vord,60.8275,-0.8417,36
+way/871449414,military,,military,,Army Cadets,50.4349,-5.0142,6
+way/881710417,military,,military,range,,50.9308,0.8720,5
+way/881723822,military,,military,range,,50.9388,0.8944,6
+way/882071402,military,,military,range,,50.9380,0.8980,8
+way/884301004,military,,military,,Bickleigh Barracks,50.4403,-4.0827,16
+way/887445930,military,,military,,,53.6857,-1.3259,14
+way/887660056,military,,military,,Northfield Battery and Observation Post (WW2),58.8728,-2.8953,7
+way/887660057,military,,military,,Site of Warebanks POW Camp 34 (WW2),58.8684,-2.9133,6
+way/887677184,military,,military,,,58.8550,-2.9433,20
+way/887677185,military,,military,,,58.8549,-2.9429,20
+way/887677186,military,,military,,,58.8546,-2.9427,20
+way/887677187,military,,military,,,58.8544,-2.9430,20
+way/887677188,military,,military,,,58.8544,-2.9437,20
+way/887678554,military,,military,,Air Training Corps,53.7400,-2.5090,6
+way/887831534,military,,military,,,58.8276,-3.0075,20
+way/887831535,military,,military,,,58.8274,-3.0079,20
+way/887831536,military,,military,,,58.8277,-3.0075,20
+way/887831537,military,,military,,,58.8278,-3.0074,20
+way/888517454,military,,military,,,53.3792,-3.0990,12
+way/890830771,military,,military,range,,55.6411,-4.3670,22
+way/892007590,military,,military,,MOD Sealand,53.2245,-2.9932,36
+way/893015333,military,,military,range,Air Defence Range Manorbier,51.6375,-4.7818,312
+way/895827207,military,,military,,,58.8999,-2.8795,5
+way/895827208,military,,military,,,58.8998,-2.8804,5
+way/896193347,military,,military,,Abbotscroft Army Reserve Centre,54.6673,-5.9101,20
+way/896194488,military,,military,range,Pantridge Army Reserve Centre,54.5772,-5.9253,15
+way/896200580,military,,military,base,Army Reserve Centre,54.6445,-5.6745,9
+way/897593921,military,,military,barracks,Hightown Barracks,53.0373,-2.9839,43
+way/900398862,military,,military,,GPSS,52.7386,-0.6202,7
+way/900509995,military,,military,,,53.5385,-2.0793,7
+way/900921735,military,,military,,Broadstairs Detachment,51.3604,1.3964,10
+way/901191638,military,,military,,Army Reserve Centre,53.4205,-2.8452,7
+way/905061034,military,,military,training_area,Army Reserve Centre,50.4137,-4.1208,7
+way/906672316,military,,military,,Territorial Army Centre,51.4304,-0.0142,17
+way/909344803,military,,military,,Edward Brooks Barracks,51.6906,-1.3041,14
+way/912830373,military,,military,,,51.3859,1.3860,7
+way/913291049,military;research,Porton Down,military,magazine,Porton Down Magazine Storage Facility,51.1261,-1.6938,24
+way/914360109,military,,military,,,59.0137,-2.9287,8
+way/914360110,military,,military,,,59.0135,-2.9286,8
+way/914360111,military,,military,,,59.0138,-2.9288,5
+way/914363855,military,,military,,Wellington Battery (WW2 - ruins),59.0142,-2.9295,12
+way/915939504,military,,military,danger_area,,55.6114,-4.2803,18
+way/918454136,military,,military,,,58.8954,-2.9326,5
+way/918454137,military,,military,,,58.8953,-2.9320,5
+way/918454138,military,,military,,,58.8953,-2.9318,5
+way/918454139,military,,military,,,58.8952,-2.9319,5
+way/918454140,military,,military,,,58.8952,-2.9320,5
+way/918454141,military,,military,,,58.8951,-2.9322,5
+way/918455767,military,,military,,,58.8920,-2.9307,5
+way/919263659,military,,military,base,Army Reserve Centre,55.4778,-4.6115,5
+way/919765510,military,,military,,WW2 RAF Portreath Domestic Site,50.2595,-5.2574,17
+way/920915125,military,,military,,Caldale Airship Station (WW1);Caldale Vehicle And Balloon Maintenance Depot (WW2)(disused,58.9730,-3.0191,19
+way/920938332,military,,military,,,50.7983,-3.1894,11
+way/920980570,military,,military,,,58.9599,-3.0229,12
+way/920980571,military,,military,,,58.9600,-3.0234,9
+way/920980572,military,,military,,,58.9600,-3.0239,9
+way/920980573,military,,military,,,58.9596,-3.0228,10
+way/921448673,military,,military,range,Tain Air Weapons Range,57.8315,-3.9481,337
+way/922500473,military,,military,,Coastal Battery (Second World War),59.0635,-2.9067,17
+way/922500474,military,,military,,Coastal Battery (Second World War),59.0635,-2.9072,13
+way/922500475,military,,military,,Caslte Battery searchlight emplacements,59.0653,-2.9075,7
+way/922503231,military,,military,,Caslte Battery searchlight emplacements,59.0644,-2.9097,9
+way/922886276,military,,military,range,25-yard Small Arms Range,50.0016,-5.2401,10
+way/923128202,military,,military,,,58.9463,-3.0974,5
+way/923128203,military,,military,,,58.9463,-3.0972,5
+way/923128204,military,,military,,,58.9463,-3.0971,5
+way/924860418,military,,military,,,51.3076,-0.6672,273
+way/930934810,military,,military,training_area,Parade Ground,51.0899,-1.3398,6
+way/935054939,military,,military,,Wartime Pill Box (Ruin),52.9320,1.2186,7
+way/935751677,military,,military,obstacle_course,Obstacle Course,57.7161,-3.3474,8
+way/936757709,military,,military,obstacle_course,,57.6426,-3.5698,17
+way/937754872,military,,military,,,58.7877,-2.9789,5
+way/938549015,military,,military,,Part of a former REME base (WW2),58.8258,-2.9996,7
+way/941000899,military,,military,,WW2 Heavy Anti-aircraft Gun Battery (site of),50.1478,-5.0082,8
+way/942522309,military,,military,,Former South Burray Blockyard,58.8423,-2.8955,11
+way/944738696,military,,military,,TA Centre,52.7673,-0.8947,5
+way/944880223,military,,military,danger_area,RAF Holbeach Air Weapons Range,52.8753,0.1551,31
+way/946802132,military,,military,barracks,Metheringham Army Cadet Force,53.1383,-0.4051,5
+way/948656199,military,,military,,,58.9262,-2.9338,5
+way/948656200,military,,military,,,58.9263,-2.9337,5
+way/948656201,military,,military,,,58.9261,-2.9337,5
+way/948656202,military,,military,,,58.9262,-2.9336,5
+way/948656203,military,,military,,,58.9262,-2.9322,5
+way/948656204,military,,military,,,58.9262,-2.9321,5
+way/948656205,military,,military,,,58.9261,-2.9322,5
+way/948656206,military,,military,,,58.9261,-2.9323,5
+way/948656207,military,,military,,,58.9255,-2.9330,5
+way/948656208,military,,military,,,58.9256,-2.9329,5
+way/948659568,military,,military,,,58.9302,-2.9263,5
+way/948659569,military,,military,,,58.9302,-2.9262,5
+way/948659570,military,,military,,,58.9302,-2.9262,5
+way/948659571,military,,military,,,58.9302,-2.9262,5
+way/948659572,military,,military,,,58.9304,-2.9260,5
+way/948659573,military,,military,,,58.9304,-2.9259,5
+way/948659574,military,,military,,,58.9304,-2.9260,5
+way/948659575,military,,military,,,58.9304,-2.9259,5
+way/949009220,military,,military,,,50.8587,-1.1168,6
+way/951694223,military,,military,,,51.4710,-0.1709,5
+way/957137153,military,,military,base,MOD Hebrides (Range Control),57.3411,-7.3551,25
+way/958112575,military,,military,,Tunbridge Wells TA Centre,51.1487,0.2608,10
+way/958272229,military,,military,obstacle_course,,50.8211,-1.1519,18
+way/958473807,military,,military,obstacle_course,,54.3692,-1.6131,18
+way/959172550,military,,military,base,Ypres Lines,54.3787,-1.7257,10
+way/960812286,military,,military,,,51.4143,-0.8256,7
+way/961376827,military,,military,barracks,TA Centre - Linkfield House,51.2416,-0.1782,16
+way/963218852,military,,military,defended_locality,WW2 Category A Defended Locality Porthcurno Cable Station,50.0470,-5.6550,20
+way/963227811,military,,,barracks,Chyandour Barracks,50.1251,-5.5296,6
+way/964939968,military,,military,,Royal School of Military Engineering,51.4165,0.5091,20
+way/965211091,military,,,barracks,WW2 RAF Regiment Barracks for RAF Drytree (remains of),50.0465,-5.1725,5
+way/965623533,military,,military,,TA Centre,53.9458,-1.0686,21
+way/969248523,military,,military,barracks,WW2 HMS Vulture II Accommodation Block (remains of),50.6308,-4.7567,39
+way/969261762,military,,military,,RAF Cleave gun emplacement,50.8828,-4.5604,22
+way/969274454,military,,military,base,Army Reserve Centre,57.1650,-7.3640,9
+way/976414902,military,,military,training_area,Stockport Army Reserve Centre,53.4036,-2.1619,16
+way/979193607,military,,military,training_area,Westmere Farm,52.5356,0.7809,27
+way/979856491,military,,military,range,,50.7897,-1.1773,7
+way/980102452,military,,military,range,,51.2926,0.5211,6
+way/982256730,military,,military,,RAF 1381 Squadron Air Cadets (West Drayton & Yiewsley),51.5080,-0.4585,7
+way/982310277,military,,military,range,Orkney Clay Pigeon Shooting Club,58.9433,-3.1474,6
+way/983825303,military,,military,,,53.5058,-1.1511,11
+way/987207808,military,,military,,"Part of the old seaplane base, kite balloon base and wireless telegraphy station (WW1)",58.9171,-3.1814,16
+way/987855011,military,,military,,HMS Cambria,51.4638,-3.1540,39
+way/988866460,military,,military,,WW2 Heavy Anti-aircraft Gun Battery (site of),50.3539,-4.2585,8
+way/990484956,military,,military,obstacle_course,,53.8159,-2.9379,5
+way/990484957,military,,military,range,,53.8157,-2.9366,9
+way/990829579,military,,military,danger_area,,51.4195,-2.7148,5
+way/991870898,military,,military,radar,Crosslaw Rotor Radar Station,55.9075,-2.2063,20
+way/993287300,military,,military,,No.17 (Coldstream Guards) Coy London Guards,51.4936,-0.2207,15
+way/993419211,military,,military,base,Army Air Corps Headquarters,51.1561,-1.5681,33
+way/993732139,military,,military,,Rifle Range (disused),53.1015,-4.1245,5
+way/993732140,military,,military,,Rifle Range (disused),53.1008,-4.1255,5
+way/994945737,military,,military,barracks,,51.2974,0.4593,14
+way/995212196,military,,military,base,Inskip Cadet Centre,53.8264,-2.8283,11
+way/995218146,military,,military,,Sea Cadets Shirley,52.4135,-1.8323,7
+way/998417501,military,,military,base,HMS President,51.5053,-0.0709,15
+way/998423951,military,,military,base,Army Reserve Centre,55.9638,-3.1860,19
+way/998483056,military,,military,base,Hepburn House (Army Reserve Centre),55.9631,-3.1921,34
+way/998484361,military,,military,base,Army Reserve Centre,55.9807,-3.2236,19
+way/1002139376,military,,military,range,G (ET IBSR),52.0568,-3.6100,5
+way/1003303663,military,,military,barracks,Peninsula Barracks,53.3987,-2.5817,34
+way/1011540296,military,,military,range,,56.4821,-2.7901,8
+way/1011540297,military,,military,range,,56.4811,-2.7948,5
+way/1011540299,military,,military,range,,56.4787,-2.7292,5
+way/1011540301,military,,military,range,,56.4843,-2.7247,5
+way/1011540302,military,,military,range,,56.4873,-2.7310,9
+way/1011540303,military,,military,range,,56.4767,-2.7545,5
+way/1011540304,military,,military,range,,56.4731,-2.7551,5
+way/1011540307,military,,military,obstacle_course,,56.4860,-2.7800,17
+way/1021309787,military,,military,range,,51.6433,-0.7361,5
+way/1021993761,military,,military,,Massereene Barracks,54.7200,-6.2314,37
+way/1027083768,military,,military,training_area,Household Cavalry Training Area,51.5202,-0.2401,10
+way/1029016211,military,,military,,,50.3187,-4.1079,12
+way/1029290483,military,,military,,,50.7286,-1.8357,11
+way/1030116073,military,,military,,,50.9910,-4.4615,15
+way/1031144314,military,,military,,Surrey ACF Cadet Training Centre,51.1914,-0.6066,17
+way/1032064010,military,,,barracks,Wolfe Armoury,53.8511,-0.4276,8
+way/1033330185,military,,military,training_area,Yardley Chase Training Area,52.1930,-0.7842,13
+way/1033330187,military,,military,range,,52.1927,-0.7836,13
+way/1041753327,military,,military,barracks,Carter Barracks,50.7728,0.2961,22
+way/1044042887,military,,,barracks,Tyldesley KRM Detachment Army Cadets,53.5148,-2.4747,5
+way/1052209781,military,,military,,Army Cadet Force,51.4394,0.3607,7
+way/1052309748,military,,,barracks,,52.3724,0.4674,7
+way/1052309749,military,,,barracks,,52.3718,0.4666,16
+way/1057018716,military,,military,,Yorkshire Regiment 4th Battalion C Company,53.6422,-1.7792,10
+way/1057506970,military,,,barracks,,52.3705,0.4644,10
+way/1057506971,military,,,barracks,,52.3710,0.4655,23
+way/1058872168,military,,military,base,Trenchard Lines,51.2943,-1.7762,65
+way/1059680813,military,,military,,Air Cadets 276 Chelmsford,51.7328,0.4589,9
+way/1060564407,military,,,barracks,,52.8270,-2.1031,9
+way/1060564408,military,,,barracks,,52.8273,-2.1021,9
+way/1060564409,military,,,barracks,,52.8269,-2.1024,9
+way/1060564410,military,,,barracks,,52.8274,-2.1037,9
+way/1060564411,military,,,barracks,,52.8277,-2.1045,9
+way/1060564412,military,,,barracks,,52.8281,-2.1037,9
+way/1060564413,military,,,barracks,,52.8289,-2.1042,13
+way/1060564414,military,,,barracks,,52.8287,-2.1035,13
+way/1060564415,military,,,barracks,,52.8286,-2.1028,13
+way/1060564416,military,,,barracks,,52.8284,-2.1021,15
+way/1060564417,military,,,barracks,,52.8283,-2.1014,16
+way/1060564418,military,,,barracks,,52.8275,-2.1012,14
+way/1060564423,military,,,barracks,,52.8298,-2.1043,15
+way/1060564424,military,,,barracks,,52.8297,-2.1038,15
+way/1060564425,military,,,barracks,,52.8295,-2.1033,15
+way/1063618131,military,,military,,Langdon House Army Reserve Centre,53.4508,-2.2189,12
+way/1063681276,military,,military,training_area,Sennybridge Training Area,52.0585,-3.5495,790
+way/1064254109,military,,military,,Warminster Cadet Centre,51.2044,-2.1732,5
+way/1065156246,military,,,barracks,Devon Army Cadet Force,50.9031,-3.4947,18
+way/1067648525,military,,military,,,50.3649,-4.1358,28
+way/1067672197,military,,military,,,50.3667,-4.1370,9
+way/1067672199,military,,military,,,50.3662,-4.1368,9
+way/1070714249,military,,military,danger_area,Stanford Training Area,52.5721,0.7520,23
+way/1070715042,military,,military,danger_area,Stanford Training Area,52.5607,0.7670,38
+way/1070715374,military,,military,danger_area,Stanford Training Area,52.5563,0.7589,29
+way/1070716837,military,,military,danger_area,Stanford Training Area,52.5535,0.7667,28
+way/1073039164,military,,military,,Manchester and Salford UOTC Barracks,53.4685,-2.2411,28
+way/1073506535,military,,military,,Army Reserve Centre,52.0552,-1.3408,11
+way/1076359215,military,,military,,,53.8432,-3.0343,5
+way/1077114807,military,,military,base,Remote Radar Head Staxton Wold,54.1861,-0.4348,11
+way/1080646114,military,,military,,RAF Tactical Medical Wing,51.7683,-1.5722,13
+way/1080653022,military,,military,,Knowe of Crustan - Chain Home Low Radar Station (WW2),59.1422,-3.2701,5
+way/1080653029,military,,military,,Former military site (WW2),59.1411,-3.2702,7
+way/1081572385,military,,military,,Northern Ammunition Jetty (Glen Mallan Jetty),56.1306,-4.8181,102
+way/1081886107,military,,military,base,HMS Gannet,55.5150,-4.5851,42
+way/1082533101,military,,military,base,Remote Radar Head Buchan,57.4583,-1.8119,27
+way/1082712101,military,,military,base,DSDA Ludgershall,51.2544,-1.6322,51
+way/1082720835,military,,military,base,Defence High Frequency Communications Service Kinloss,57.6585,-3.5584,9
+way/1082765744,military,,military,,,57.6955,-3.3578,24
+way/1082765746,military,,military,,,57.6963,-3.3525,9
+way/1083337554,military,,military,base,Strone Training Camp,56.0736,-4.7881,14
+way/1083337556,military,,,barracks,,56.0737,-4.7879,7
+way/1086814415,military,,military,base,HMS Vivid,50.3706,-4.1800,121
+way/1089310807,military,,military,,RAF Waddington Domestic Site,53.1701,-0.5331,82
+way/1110098898,military,,military,,Omagh 72 squadron Air Training Corps,54.6040,-7.3083,36
+way/1112728167,military,,military,base,,53.0971,-0.1822,7
+way/1116383648,military,,military,obstacle_course,Assault Course,52.8338,-2.1057,12
+way/1116870266,military,,military,base,"Sussex Army Cadet Force, A Company, Platoon 3",50.8503,0.5341,8
+way/1118962486,military,,,barracks,Inverness,57.7107,-3.3105,21
+way/1118962487,military,,,barracks,Dalcross,57.7107,-3.3110,21
+way/1118962488,military,,,barracks,Milltown,57.7113,-3.3116,19
+way/1118962489,military,,,barracks,Peterhead,57.7113,-3.3124,19
+way/1118962491,military,,,barracks,Dyce,57.7109,-3.3118,19
+way/1118963987,military,,,barracks,Brackla House,57.7130,-3.3083,19
+way/1118980828,military,,,barracks,Dallachy,57.7092,-3.3113,19
+way/1119038059,military,,military,airfield,RAF Lossiemouth,57.7059,-3.3306,265
+way/1123187595,military,,military,,Hurn Proving Ground,50.8226,-1.8173,66
+way/1123187596,military,,military,,Barnsfield Heath Proving Ground,50.8001,-1.8280,79
+way/1123939996,military,,military,training_area,Cornwell VC Cadet Centre,51.5258,0.0587,16
+way/1124463546,military,,military,base,RAF 1913 (Knotty Ash) Cadets,53.4157,-2.8921,5
+way/1125284899,military,,military,base,MOD Loch Fyne,56.1969,-5.0699,7
+way/1134082561,military,,,barracks,,51.0151,-2.6452,12
+way/1134082562,military,,,barracks,,51.0163,-2.6446,5
+way/1134171994,military,,military,,1374 Squadron Air Cadets,51.6470,-0.1836,7
+way/1135931631,military,,military,base,,57.7027,-3.3270,11
+way/1136675740,military,,military,base,Defence Animal Service Kennels,52.7766,-0.9108,8
+way/1138845982,military,,military,range,Llansilin Rifle Range,52.8566,-3.1477,48
+way/1141399993,military,,military,range,Greyspot Hill Grenade Range,51.3402,-0.6686,5
+way/1144964939,military,,military,,,53.5572,-0.0929,7
+way/1146795850,military,,,barracks,,51.0128,-2.6510,13
+way/1146795851,military,,,barracks,,51.0129,-2.6501,10
+way/1146795852,military,,,barracks,,51.0131,-2.6497,6
+way/1146795853,military,,,barracks,,51.0130,-2.6504,14
+way/1147026733,military,,military,range,RIfle Range,52.4524,-1.8280,5
+way/1147031864,military,,military,base,,52.6246,-1.9966,16
+way/1147195058,military,,military,base,MOD St Athan,51.4072,-3.4482,108
+way/1148652665,military,,military,,,52.6992,-2.5112,17
+way/1148817663,military,,military,base,,52.6510,-1.9282,12
+way/1149312911,military,,military,base,,52.6127,-2.0039,22
+way/1151575552,military,,military,,Sobraon Barracks,53.2457,-0.5482,19
+way/1152421618,military,,military,range,Rifle Range,52.7118,-1.9987,8
+way/1152423465,military,,military,base,"Army Cadet Force, Hednesford Detachment",52.7118,-1.9986,16
+way/1153374055,military,,military,,RAF Digby Officers Family Quarters,53.0982,-0.4309,15
+way/1154398058,military,,military,base,Army Reserve Centre,52.7173,-2.4475,24
+way/1155822987,military,,military,,38 (Irish) Brigade Aldergrove Flying Station,54.6510,-6.2130,164
+way/1155989512,military,,military,range,,51.9451,-3.3613,9
+way/1155989513,military,,military,range,,51.9452,-3.3608,9
+way/1156186920,military,,military,range,DCCT,52.8933,-2.2199,6
+way/1156840335,military,,military,range,,52.8935,-2.2196,5
+way/1156840952,military,,military,range,Rifle Range,52.7610,-2.9271,5
+way/1157089110,military,,military,range,DCCT,52.7593,-2.9261,7
+way/1157106291,military,,military,obstacle_course,,52.7604,-2.9272,15
+way/1157512847,military,,military,obstacle_course,,53.5335,-3.0621,13
+way/1157657658,military,,military,obstacle_course,Climbing Tower,52.7596,-2.9286,6
+way/1157669344,military,,military,range,,52.8253,-2.0983,8
+way/1157725663,military,,military,base,Army Reserve Centre,56.4743,-2.9467,23
+way/1158057550,military,,military,,,52.6423,-1.7139,16
+way/1158802419,military,,military,range,A Range,53.5270,-3.0647,5
+way/1158802420,military,,military,range,B Range,53.5283,-3.0674,5
+way/1158802421,military,,military,range,CGR Range,53.5287,-3.0699,5
+way/1158802422,military,,military,range,C Range,53.5304,-3.0698,6
+way/1158802423,military,,military,range,ETR Range,53.5313,-3.0719,7
+way/1158802425,military,,military,range,MMTTR Range,53.5303,-3.0754,5
+way/1158802426,military,,military,range,I Range,53.5327,-3.0751,6
+way/1158802427,military,,military,range,Skeet Range,53.5312,-3.0754,9
+way/1158802428,military,,military,range,K Range,53.5331,-3.0759,5
+way/1158802429,military,,military,range,M Range,53.5327,-3.0780,5
+way/1158802430,military,,military,range,Clay Pigeon Range,53.5345,-3.0714,22
+way/1158813720,military,,military,range,D range,53.5311,-3.0731,6
+way/1158822031,military,,,barracks,Camp Area,53.5336,-3.0636,34
+way/1158872672,military,,military,range,Indoor Range,53.5316,-3.0670,5
+way/1160900681,military,,military,base,HM Coastguard Newcastle,54.1981,-5.8878,9
+way/1162576604,military,,military,,,52.4743,-2.0645,11
+way/1164725818,military,,military,,Army Cadets,54.7180,-6.2107,10
+way/1166084477,military,,military,,Nottinghamshire Army Cadets,53.3271,-0.9481,6
+way/1168355640,military,,military,base,,51.5194,0.5876,5
+way/1171575087,military,,,barracks,,54.5768,-5.9258,5
+way/1172429293,military,,military,base,Army Reserve Centre,53.4653,-2.1890,16
+way/1172439138,military,,military,,Army Reserve Centre,51.0787,-4.0534,19
+way/1174464132,military,,military,base,"Army Cadet Force, Stoke Detachment",53.0079,-2.2033,9
+way/1174464478,military,,military,base,"Army Cadet Force, Aldridge Detachment",52.6019,-1.9224,7
+way/1176028770,military,,military,,4th Battalion - The Duke of Lancaster’s Regiment,53.4446,-2.9306,10
+way/1176869160,military,,military,,Wasswick Coastal Battery,59.0779,-3.0093,5
+way/1176869161,military,,military,,Wasswick Coastal Battery,59.0778,-3.0088,5
+way/1176869162,military,,military,,Wasswick Coastal Battery,59.0775,-3.0084,5
+way/1176869163,military,,military,,Wasswick Coastal Battery,59.0775,-3.0142,9
+way/1176869164,military,,military,,Wasswick Coastal Battery,59.0773,-3.0138,9
+way/1176869165,military,,military,,Wasswick Coastal Battery,59.0774,-3.0140,9
+way/1177280128,military,,military,,Smoogro HAA Battery,58.9381,-3.0943,11
+way/1178045747,military,,military,range,6Na,54.3353,-1.8693,5
+way/1178045748,military,,military,range,6Nb,54.3360,-1.8664,5
+way/1178046424,military,,military,range,3A,54.4422,-1.7960,6
+way/1178047257,military,,military,range,5C,54.4313,-1.8524,5
+way/1178048191,military,,military,range,1A,54.4609,-1.8442,5
+way/1183767677,military,,military,obstacle_course,Obstacle Course,53.1004,-0.1739,5
+way/1186078127,military,,military,danger_area,Unstable Land - Tennant Mine,54.7315,-5.7790,7
+way/1189245455,military,,military,barracks,Wavell Barracks,51.2688,-0.7482,41
+way/1189245457,military,,military,barracks,Clayton Barracks,51.2577,-0.7438,14
+way/1189486492,military,,,barracks,,53.0983,-0.1715,11
+way/1189486493,military,,,barracks,,53.0983,-0.1708,12
+way/1189486494,military,,,barracks,,53.0980,-0.1710,17
+way/1193297846,military,,military,range,,54.5734,-2.4083,22
+way/1193500374,military,,military,range,2A,54.4584,-1.8271,5
+way/1195879769,military,,military,base,Defence Chemical Biological Radiological and Nuclear Centre,51.1128,-1.7366,71
+way/1196364154,military,,military,range,,54.5695,-2.4058,5
+way/1200712446,military,,military,,,50.3658,-4.1721,6
+way/1201180284,military,,military,,RRH Portreath,50.2708,-5.2725,11
+way/1204444894,military,,military,,,52.5683,-2.0864,11
+way/1204556987,military,,military,base,,52.5840,-2.0518,8
+way/1206261430,military,,military,base,Barrow Army Reserve Centre,54.1190,-3.2277,13
+way/1206789583,military,,military,base,Central HIVE Hub (Lichfield),52.6617,-1.7747,21
+way/1206789584,military,,military,base,Post Box Community Centre,52.6614,-1.7749,8
+way/1210247344,military,,military,training_area,RM Condor Training Area,56.5799,-2.6135,78
+way/1210284673,military,,military,,Former MOD Forthside,56.1172,-3.9244,29
+way/1210809624,military,,military,base,MOD Hebrides (Congreve House),57.4725,-7.3757,20
+way/1210824675,military,,military,airfield,Kirknewton Airfield,55.8762,-3.4023,49
+way/1210838911,military,,military,base,MOD Barrons Point,55.9904,-4.8527,7
+way/1210842198,military,,military,base,MOD Rosneath,55.9893,-4.7683,9
+way/1210862350,military,,military,base,Clyde Off Site Centre,56.0130,-4.7676,30
+way/1211671721,military,,military,training_area,Aultbea Training Camp,57.8578,-5.6337,28
+way/1212090829,military,,military,base,Albemarle Barracks,55.0223,-1.8719,83
+way/1212236467,military,,military,base,Fox Barracks (Army Reserve Centre),53.2255,-2.8950,18
+way/1212249760,military,,military,base,Newman House (Army Reserve Centre),56.4751,-2.9351,10
+way/1212312001,military,,military,base,Army Reserve Centre,58.2109,-6.3840,13
+way/1212339526,military,,military,base,Army Reserve Centre,58.9876,-2.9519,16
+way/1212347981,military,,military,base,Army Reserve Centre,60.1553,-1.1452,10
+way/1212357779,military,,military,base,Lowland House (Army Reserve Centre),55.8844,-4.2853,16
+way/1212363676,military,,military,base,Walcheren Barracks (Army Reserve Centre),55.8844,-4.2867,27
+way/1212366401,military,,military,base,Army Reserve Centre,55.8549,-4.2999,10
+way/1212368141,military,,military,base,Army Reserve Centre,55.8785,-4.3240,7
+way/1212380747,military,,military,base,Anzio Lines (Army Reserve Centre),55.8426,-4.3972,19
+way/1212381698,military,,military,base,Army Reserve Centre,55.7950,-3.9963,15
+way/1212571302,military,,military,base,Army Reserve Centre,55.6139,-2.8051,10
+way/1212572607,military,,military,base,Army Reserve Centre,55.8814,-3.5140,14
+way/1212573211,military,,military,base,Army Reserve Centre,55.9046,-3.6366,14
+way/1212575842,military,,military,base,Army Reserve Centre,55.0798,-3.6031,13
+way/1212582016,military,,military,base,Yeomanry House (Army Reserve Centre),55.4505,-4.6243,29
+way/1212584788,military,,military,base,Army Reserve Centre,55.6066,-4.6325,15
+way/1212616975,military,,military,,Anthorn Radio Station,54.9106,-3.2774,82
+way/1212849066,military,,military,,MOD Inskip,53.8256,-2.8328,92
+way/1213708547,military,,military,base,Alma Lines,54.3704,-1.7442,34
+way/1213720771,military,,military,base,Bourlon Barracks,54.3811,-1.7463,31
+way/1213726099,military,,military,base,Dishforth Airfield,54.1409,-1.4144,94
+way/1213907700,military,,military,base,Münster Barracks,54.3762,-1.7457,54
+way/1216351691,military,,military,,Army Cadet Force,55.8696,-2.0977,6
+way/1217363191,military,,military,,,50.6886,-2.1104,5
+way/1217623148,military,,military,base,RM Tamar,50.3931,-4.1894,117
+way/1218304742,military,,military,training_area,,54.2511,-5.8197,38
+way/1222835158,military,,,barracks,Fox Lines,51.2637,-0.7551,36
+way/1224550117,military,,military,base,,52.9049,1.1706,12
+way/1225182470,military,,military,range,,51.6938,-1.3059,5
+way/1234450080,military,,military,danger_area,Drayton Army Camp,51.1850,-1.3816,43
+way/1235170882,military,,military,,,51.4350,0.7526,5
+way/1236141204,military,,,barracks,Grenville Block,50.3913,-4.1844,21
+way/1236141205,military,,,barracks,Raleigh Block,50.3910,-4.1848,26
+way/1236254620,military,,military,,,51.2929,0.9794,8
+way/1236254640,military,,military,abandoned,,51.2959,0.9719,6
+way/1236350698,military,,military,,,50.7369,-1.9832,5
+way/1236433289,military,,,barracks,Ladysmith Block,50.3900,-4.1846,55
+way/1236660334,military,,,barracks,Hawkins Block,50.3904,-4.1827,55
+way/1236660335,military,,,barracks,Boscawen Block,50.3907,-4.1823,53
+way/1238156583,military,,military,,,53.5463,-2.1136,7
+way/1241901980,military,,military,danger_area,,55.1832,-6.9288,38
+way/1242530761,military,,military,,8 Rifles,52.7111,-2.7746,21
+way/1247561867,military,,military,,Cwrt-y-Gollen,51.8463,-3.1122,74
+way/1249867392,military,,military,,Army Reserve Centre,53.3984,-2.8694,12
+way/1254629436,military,,military,base,Defence Medical Rehabilitation Centre Stanford Hall,52.8109,-1.1714,114
+way/1255114315,military,,military,,Sheppey Sea Cadets,51.4384,0.7848,8
+way/1256911585,military,,military,base,Ballingry Army Cadets,56.1675,-3.3225,9
+way/1260599847,military,,military,training_area,1439 (Skelmersdale) Squadron RAF Air Cadets,53.5427,-2.7681,7
+way/1262724240,military,,,barracks,US Navy Accommodation Block,57.7117,-3.3152,9
+way/1266282671,military,,military,base,MOD Piers Cellars,50.3252,-4.1921,29
+way/1267206128,military,,military,,Clynder Communications Site,56.0120,-4.8239,6
+way/1268332162,military,,military,base,,51.1255,-4.1952,5
+way/1268332163,military,,military,base,,51.1253,-4.2000,5
+way/1272864305,military,,,barracks,BLDG 210,52.3734,0.4703,21
+way/1274626162,military,,,barracks,,52.3734,0.4745,20
+way/1274626163,military,,,barracks,,52.3735,0.4736,21
+way/1274641480,military,,,barracks,,52.3726,0.4741,15
+way/1274707376,military,,,barracks,,52.3713,0.4722,13
+way/1275589545,military,,military,base,Army Reserve Centre,51.8553,-4.3191,11
+way/1275589548,military,,military,base,Air Training Corps,51.8550,-4.3187,9
+way/1276028828,military,,military,,,52.6236,1.2937,13
+way/1278205399,military,,military,,,53.2878,-3.7163,20
+way/1282041708,military,,military,base,RAF Alconbury,52.3650,-0.2188,95
+way/1282200362,military,,military,base,RAF High Wycombe (Site 3),51.6752,-0.7878,76
+way/1282217272,military,,military,,,51.5041,-0.1248,74
+way/1282914141,military,,military,,"602 Squadron, RAuxAF",55.8174,-4.2501,20
+way/1284955621,military,,military,,Pembrey Sands Air Weapons Range,51.7235,-4.3459,180
+way/1288041744,military,,military,danger_area,Penhale Military Range,50.3729,-5.1421,71
+way/1288780358,military,,,barracks,,50.6142,-2.5003,5
+way/1288780359,military,,,barracks,,50.6136,-2.5015,7
+way/1288780360,military,,,barracks,,50.6134,-2.5013,7
+way/1288780361,military,,,barracks,,50.6137,-2.5016,7
+way/1288780362,military,,,barracks,,50.6139,-2.5017,7
+way/1288780363,military,,,barracks,,50.6137,-2.5011,7
+way/1288780364,military,,,barracks,,50.6138,-2.5005,7
+way/1288780365,military,,,barracks,,50.6133,-2.5033,5
+way/1288780366,military,,,barracks,,50.6133,-2.5030,5
+way/1288780367,military,,,barracks,,50.6133,-2.5028,5
+way/1288780368,military,,,barracks,,50.6132,-2.5033,5
+way/1288780369,military,,,barracks,,50.6132,-2.5030,5
+way/1288780370,military,,,barracks,,50.6132,-2.5028,5
+way/1288780371,military,,,barracks,,50.6132,-2.5026,5
+way/1288780372,military,,,barracks,,50.6131,-2.5033,5
+way/1288780373,military,,,barracks,,50.6131,-2.5030,5
+way/1288780374,military,,,barracks,,50.6131,-2.5028,5
+way/1288780375,military,,,barracks,,50.6131,-2.5026,5
+way/1288780378,military,,,barracks,,50.6135,-2.5033,5
+way/1288780379,military,,,barracks,,50.6135,-2.5031,5
+way/1288780380,military,,,barracks,,50.6135,-2.5029,5
+way/1288780381,military,,,barracks,,50.6136,-2.5027,5
+way/1288780382,military,,,barracks,,50.6135,-2.5027,5
+way/1288780384,military,,,barracks,,50.6137,-2.5023,5
+way/1288780385,military,,,barracks,,50.6138,-2.5020,5
+way/1288780386,military,,,barracks,,50.6135,-2.5018,5
+way/1288780387,military,,,barracks,,50.6133,-2.5020,5
+way/1288780388,military,,,barracks,,50.6140,-2.5024,5
+way/1292923494,military,,military,,,54.9801,-1.6048,18
+way/1296458922,military,,military,,,51.5981,-0.2388,41
+way/1297732598,military,,military,,Whitfield Detachment Bristol Army Cadet Force;1860 Squadron Air Cadets,51.4685,-2.5342,7
+way/1301355527,military,,military,training_area,Air Training Corps - 1148 Penarth Squadron,51.4398,-3.1803,13
+way/1301367593,military,,,barracks,,53.0963,-0.1650,10
+way/1301681299,military,,military,,Bailey,52.0560,-3.1549,33
+way/1302896172,military,,military,base,Rhu Point Monitoring Station,56.0158,-4.7866,7
+way/1302921368,military,,military,,,51.7261,-1.7141,8
+way/1302923118,military,,military,,,51.7548,-1.5563,12
+way/1302924211,military,,military,,,51.7445,-1.6138,29
+way/1302924936,military,,military,,,51.7766,-1.4392,12
+way/1303854532,military,,,barracks,941,52.3951,0.5421,6
+way/1303854533,military,,,barracks,920,52.3952,0.5417,19
+way/1303855246,military,,,barracks,982,52.3948,0.5485,13
+way/1303855249,military,,,barracks,981,52.3953,0.5503,15
+way/1303980095,military,,military,,DMS Whittington Playing Fields,52.6614,-1.7784,57
+way/1304015237,military,,,barracks,955,52.3950,0.5454,6
+way/1304015238,military,,,barracks,956,52.3950,0.5459,12
+way/1304530050,military,,military,barracks,Army Cadet Force Training Centre,56.1997,-4.7369,6
+way/1304803368,military,,military,danger_area,Disused Mine - Duncrue Salt Works,54.7319,-5.8383,15
+way/1305216736,military,,military,barracks,Thornhill Barracks,51.2571,-0.7472,49
+way/1305829371,military,,military,,168 Squadron Air Training Corps,53.7699,-1.5485,6
+way/1308669507,military,,,barracks,Mackenzie House,52.6601,-1.7742,19
+way/1308669508,military,,,barracks,Cavell House,52.6596,-1.7733,21
+way/1308669509,military,,,barracks,Cruickshank House,52.6598,-1.7726,18
+way/1308669510,military,,,barracks,Seacole House,52.6602,-1.7728,22
+way/1308669511,military,,,barracks,Deeble House,52.6606,-1.7737,20
+way/1309924557,military,,,barracks,Mitchiner House,52.6587,-1.7702,27
+way/1309924558,military,,,barracks,Howard House,52.6591,-1.7708,8
+way/1312130114,military,,military,,,54.5448,-3.5900,5
+way/1312637632,military,,military,,,51.1574,-1.5635,6
+way/1312643508,military,,military,base,HMS Dalriada,55.8548,-4.3186,16
+way/1312677561,military,,military,,,58.5640,-3.2844,7
+way/1313680846,military,,military,base,1350 Sqn ATC,50.8575,-1.2457,5
+way/1314900059,military,,military,obstacle_course,,52.1960,0.1594,7
+way/1317468156,military,,military,,,54.8846,-2.9027,10
+way/1320362063,military,,military,range,,56.4715,-2.7512,5
+way/1320420681,military,,military,barracks,Army Reserve Center,52.5235,-2.0051,36
+way/1320510516,military,,military,range,,56.4775,-2.7321,17
+way/1321865760,military,,military,,Army Cadets,50.9477,-2.5195,11
+way/1322009506,military,,military,,,54.7126,-3.4912,7
+way/1324230486,military,,military,range,,56.4835,-2.7297,5
+way/1324233811,military,,military,base,Harman Lines,51.2173,-2.1448,21
+way/1325523231,military,,military,base,MOD Skipness,55.7785,-5.3167,22
+way/1326057864,military,,military,,Army Cadets,50.9412,-2.5222,13
+way/1327573826,military,,military,base,MDP Wethersfield,51.9708,0.5050,169
+way/1327648448,military,,military,danger_area,Military Danger Area,53.2494,-3.0531,56
+way/1327932364,military,,military,base,RAF Police Dog Section,51.7565,-1.5613,12
+way/1328373440,military,,military,base,Quick Reaction Alert (QRA) South,53.0919,-0.1592,36
+way/1328423409,military,,military,base,RAF High Wycombe (Site 2),51.6736,-0.7959,32
+way/1328449832,military,,military,base,RAF Honnington,52.3339,0.7777,11
+way/1328449833,military,,military,base,RAF Honnington,52.3316,0.7860,20
+way/1328449941,military,,military,base,RAF Honnington,52.3319,0.7921,12
+way/1330469424,military,,military,range,RAF Regiment DCCT,54.2940,-1.5268,5
+way/1334581394,military,,military,danger_area,Jersey Camp Rifle Range,50.7222,-1.3826,186
+way/1338604827,military,,military,,,52.6808,0.9451,14
+way/1342732978,military,,military,,,55.5117,-4.5772,6
+way/1342737621,military,,military,range,Milton Farm Range,54.7988,-4.0063,137
+way/1344619282,military,,military,,John Howard Barracks,52.0718,-0.7419,7
+way/1347252795,military,,,barracks,,53.5845,-3.0470,5
+way/1347252796,military,,,barracks,,53.5842,-3.0463,13
+way/1347356350,military,,military,obstacle_course,,51.7824,-0.7320,5
+way/1347781676,military,,military,,MOD Aberporth Observation Post 27,52.0042,-4.8947,6
+way/1347783882,military,,military,,MOD Aberporth Observation Post 28,52.1368,-4.6187,12
+way/1347784889,military,,military,,MOD Aberporth Observation Post 1,52.1378,-4.5067,12
+way/1347789704,military,,military,,MOD Aberporth Observation Post 2,52.1499,-4.4875,5
+way/1347791081,military,,military,,MOD Aberporth Observation Post 13,52.1244,-4.5968,6
+way/1347791666,military,,military,,MOD Aberporth Observation Point 3,52.1662,-4.4645,7
+way/1348065046,military,,military,base,MOD Grove Point,50.5488,-2.4195,17
+way/1348529406,military,,,barracks,,51.6186,-0.4129,63
+way/1348548934,military,,,barracks,,51.6205,-0.4119,23
+way/1348548959,military,,,barracks,,51.6204,-0.4112,13
+way/1348568175,military,,,barracks,,51.6212,-0.4101,9
+way/1348568176,military,,,barracks,,51.6211,-0.4100,7
+way/1348568177,military,,,barracks,,51.6210,-0.4098,8
+way/1348568178,military,,,barracks,,51.6210,-0.4095,9
+way/1348568179,military,,,barracks,,51.6211,-0.4092,18
+way/1348568180,military,,,barracks,,51.6212,-0.4089,12
+way/1348568181,military,,,barracks,,51.6213,-0.4087,12
+way/1348568182,military,,,barracks,,51.6215,-0.4087,20
+way/1348568183,military,,,barracks,,51.6215,-0.4091,20
+way/1348568184,military,,,barracks,,51.6215,-0.4095,17
+way/1348568185,military,,,barracks,,51.6213,-0.4099,15
+way/1350054344,military,,military,,RAF Fairford Sewage Treatment Works,51.6975,-1.7665,11
+way/1353353130,military,,military,,T.S. Nautilus Sea Cadets,51.5815,0.4723,13
+way/1356416646,military,,military,,London Garrison Headquarters (Horse Guards),51.5048,-0.1270,59
+way/1356418714,military,,military,,Royal Scots Dragoon Guards Headquarters,55.9483,-3.2012,43
+way/1356419176,military,,military,,"874 (Sherborne) Sqn, Air Training Corps (ATC)",50.9529,-2.5210,13
+way/1356725502,military,,military,,,51.5400,-0.4596,9
+way/1356726339,military,,military,range,,53.2483,-4.5247,5
+way/1359312135,military,,military,base,,51.5217,-3.5699,25
+way/1362594563,military,,military,,Royal College of Defence Studies,51.4992,-0.1514,32
+way/1364468078,military,,military,,(Former) Bloodhound Missile launch site,52.1329,0.9717,56
+way/1364468079,military,,military,,(Former) Bloodhound missile Launch Site,52.1320,0.9733,60
+way/1364865256,military,,military,,,52.4253,-0.6323,8
+way/1364951060,military,,military,base,1409 Consett Squadron,54.8537,-1.8378,9
+way/1366176110,military,,military,,Failsworth Army Reserve Centre,53.5060,-2.1718,18
+way/1368088098,military,,military,range,DCCT,51.4978,-1.9818,19
+way/1368089937,military,,military,range,,51.5093,-1.9780,5
+way/1369386361,military,,military,range,Urban training area,51.6207,-2.6548,10
+way/1369386655,military,,military,range,,51.6150,-2.6552,9
+way/1370268828,military,,military,base,Army Reserve Center,50.9439,-2.6243,9
+way/1371236672,military,,military,,DHFCS St Eval,50.4792,-5.0027,90
+way/1373062337,military,,military,training_area,,49.9921,-5.2348,16
+way/1373126210,military,,military,,603 (City of Edinburgh) Squadron Royal Auxiliary Air Force,55.9556,-3.2210,18
+way/1374499340,military,,military,airfield,Hereford,52.0810,-2.8003,10
+way/1378019111,military,,military,base,,51.4169,0.5169,16
+way/1378019112,military,,military,base,,51.4181,0.5139,9
+way/1378084663,military,,military,base,,51.4253,0.5065,7
+way/1378369296,military,,military,range,,52.3374,0.7701,15
+way/1380046048,military,,,barracks,917,52.3943,0.5415,95
+way/1380046050,military,,,barracks,946,52.3958,0.5437,22
+way/1380648114,military,,military,,RAF Aerial Erector School,53.3250,-0.1143,17
+way/1385989572,military,,military,,Loanhead Squadron Air Cadets,55.8758,-3.1520,5
+way/1387659503,military,,military,,Joint Cadet Centre,51.8087,-0.0331,11
+way/1388609314,military,,military,obstacle_course,,54.9679,-1.6039,5
+way/1389559469,military,,military,base,"Whale Head Radar Station, Military Camp",59.2832,-2.4291,17
+way/1392356394,military,,military,,,51.5056,-0.1293,30
+way/1396538836,military,,military,,21 Troop Chesser,55.9299,-3.2490,6
+way/1408153899,military,,military,base,"Cadet Training Center, Stainton Camp",54.5563,-1.8859,13
+way/1408153901,military,,military,obstacle_course,,54.5562,-1.8844,5
+way/1408657629,military,,,barracks,RAF 2062 Carrickfergus Squadron Air Training Corps,54.7218,-5.8007,5
+way/1412995442,military,,,barracks,2056 (Knutsford) Squadron RAFAC,53.2944,-2.3774,6
+way/1418181228,military,,military,,Royal Air Force Air Cadets 888 (Oldbury) Squadron ATC,52.4913,-2.0009,18
+way/1424618851,military,,military,,241,51.9490,-3.5714,6
+way/1424618855,military,,military,,240 HLS,51.9493,-3.5703,5
+way/1424618856,military,,military,,HLS,51.9493,-3.5708,5
+way/1424618857,military,,military,,HLS,51.9491,-3.5707,5
+way/1424618858,military,,military,,HLS,51.9494,-3.5704,5
+way/1424629315,military,,military,,221,51.9491,-3.5759,5
+way/1424630355,military,,military,,Assault Course,51.9493,-3.5733,7
+way/1424640230,military,,military,,,51.9522,-3.5690,10
+way/1424681810,military,,military,airfield,HLS 1,52.0679,-3.5940,5
+way/1424882157,military,,military,airfield,HLS 2,52.0698,-3.5824,6
+way/1425893138,military,,military,,,54.3359,-1.4344,8
+way/1429105853,military,,military,,The Cadet Centre,53.7173,-1.8583,6
+way/1431594384,military,,military,,,53.7459,-2.9029,7
+way/1434913723,military,,military,base,Army Reserve Centre,54.7797,-1.5644,56
+way/1435774352,military,,military,,Girdwood Army Barracks,54.6102,-5.9442,11
+way/1436285741,military,,military,base,,54.9815,-1.6323,10
+way/1436448583,military,,military,,,51.1100,-1.7411,11
+way/1446690580,military,,military,,Magilligan Training Centre,55.1768,-6.9458,22
+way/1450285872,military,,military,,Sea Cadets,50.9769,0.9666,6
+way/1450339684,military,,military,,Lydd Ranges,50.9349,0.8861,171
+way/1452025778,military,,military,,,55.4269,-2.7837,7
+way/1452632580,military,,military,training_area,,56.2097,-3.9285,17
+way/1453925775,military,,military,,,56.0329,-3.4440,16
+way/1459542100,military,,,barracks,,54.5385,-2.3907,5
+way/1459542101,military,,,barracks,,54.5384,-2.3907,5
+way/1459542102,military,,,barracks,,54.5383,-2.3907,5
+way/1459542103,military,,,barracks,,54.5382,-2.3906,5
+way/1459542104,military,,,barracks,,54.5384,-2.3902,5
+way/1459542105,military,,,barracks,,54.5382,-2.3902,5
+way/1459542106,military,,,barracks,,54.5381,-2.3906,5
+way/1459542109,military,,,barracks,,54.5385,-2.3912,5
+way/1459542110,military,,,barracks,,54.5385,-2.3914,5
+way/1459542111,military,,,barracks,,54.5385,-2.3916,5
+way/1459542115,military,,,barracks,,54.5381,-2.3911,5
+way/1459542116,military,,,barracks,,54.5380,-2.3913,5
+way/1459542117,military,,,barracks,,54.5380,-2.3915,5
+way/1459542118,military,,,barracks,,54.5380,-2.3916,5
+way/1459542121,military,,,barracks,,54.5373,-2.3904,5
+way/1459542122,military,,,barracks,,54.5373,-2.3901,5
+way/1459542123,military,,,barracks,,54.5374,-2.3900,5
+way/1459542124,military,,,barracks,,54.5372,-2.3902,5
+way/1459542125,military,,,barracks,,54.5372,-2.3904,5
+way/1459551261,military,,,barracks,,54.5377,-2.3910,9
+way/1459551282,military,,,barracks,,54.5374,-2.3895,5
+way/1459551283,military,,,barracks,,54.5374,-2.3894,5
+way/1459551284,military,,,barracks,,54.5375,-2.3892,5
+way/1459568234,military,,,barracks,,55.2589,-2.1654,5
+way/1459568235,military,,,barracks,,55.2591,-2.1654,5
+way/1459568236,military,,,barracks,,55.2594,-2.1654,5
+way/1460361439,military,,,barracks,1000,52.3950,0.5504,25
+way/1460361440,military,,,barracks,1001,52.3943,0.5493,20
+way/1465339234,military,,military,base,Defense Reutilization and Marketing Office,52.3938,-0.4172,11
+way/1465339235,military,,military,base,Defense Reutilization and Marketing Office,52.3921,-0.4130,14
+way/1466274116,military,,,barracks,943,52.3959,0.5426,17
+way/1466286251,military,,,barracks,919,52.3950,0.5426,55
+way/1467806705,military,,,barracks,980,52.3954,0.5495,15
+way/1467823696,military,,,barracks,983,52.3950,0.5498,15
+way/1467823697,military,,,barracks,985,52.3946,0.5493,15
+way/1472518477,military,,military,,,51.5970,-3.7788,9
+way/1473272767,military,,military,,,55.9500,-3.0485,8
+way/1476281051,military,,,barracks,868,52.3962,0.5382,21
+way/1476281052,military,,,barracks,852,52.3966,0.5372,18
+way/1476281053,military,,,barracks,864,52.3969,0.5377,19
+way/1480345527,military,,military,,Sussex Army Cadets,50.7909,0.0551,8
+way/1484310513,military,,military,,,52.4212,0.5818,18
+way/1488020920,military,,military,,"Burray Ness, anti-aircraft battery (WW1) Sceduled monument",58.8522,-2.8610,5
+way/1488812879,military,,military,,RAF Henlow Wastewater Treatment Works,52.0160,-0.2895,14
+way/1493514655,military,,military,,,51.8633,0.9187,147
+way/1493514794,military,,military,,,51.8679,0.9157,16
+way/1493539669,military,,military,,RAF High Wycombe,51.6811,-0.8027,38
+way/1495971118,military,,military,training_area,,52.1885,-0.7735,48
+way/1500208246,research,Farnborough (formerly RAE),,,Farnborough Airport,51.2781,-0.7723,173
+way/1508785526,military,,military,obstacle_course,,51.4080,-0.4214,7
+way/1510347212,military,,military,training_area,,50.5718,-2.4197,33
+way/1511656047,military,,military,base,Army Reserve Centre,51.4941,-0.1372,10
+way/1526338781,military,,military,danger_area,Friday Woods Training Area,51.8520,0.8778,84
+way/1527289363,military,,military,range,Small Arms Range,50.7223,-2.0235,5
+way/1528475352,military,,military,,,57.3608,-7.3946,9
+way/1528480182,military,,military,,,57.3534,-7.3751,15
+way/1530101966,military,,military,,1143 (8th Edinburgh) ATC,55.9500,-3.1222,5
+way/1531108167,military,,military,,MOD Corsham Visitors' Car Park,51.4202,-2.2170,33
+way/1531108168,military,,military,training_area,Corsham Mines Training Area,51.4200,-2.2197,36
+way/1531108169,military,,military,,Rudloe Manor - No.2 Site,51.4218,-2.2226,43
+way/1531140646,military,,military,,Explosives Department,57.3580,-7.3875,11
+way/1531140647,military,,military,,Maintenance Facility,57.3603,-7.3873,20
+way/1531140939,military,,military,,19 Gilmerton Troop ACF,55.9063,-3.1325,5
+way/1531156849,military,,military,,Carousel,57.3577,-7.3947,30
+way/1531159534,military,,military,,Launch Area 3,57.3457,-7.3978,25
+way/1531160527,military,,military,,,57.3610,-7.4032,12
+way/1531164121,military,,military,,ESH 44,57.3685,-7.3913,11
+way/1531164122,military,,military,,APB 78,57.3657,-7.3910,10
+way/1531164126,military,,military,,400m Range,57.3727,-7.4116,10
+way/1531237557,military,,military,,LASO Bunker,57.3708,-7.4073,9
+way/1531237575,military,,military,,Launch Area 1,57.3703,-7.4108,21
+way/1531246071,military,,military,range,,50.3574,-3.5881,5
+way/1531483952,military,,military,base,MOD Colerne,51.4443,-2.2777,15
+way/1533338297,military,,military,base,Azimghur Barracks,51.4500,-2.2776,71
+way/1533338298,military,,military,airfield,Colerne Airfield,51.4463,-2.2821,92
+way/1537210664,military,,military,base,"Army Reserve Center (D Coy 6 Rifles, 131 Cdo Sqn RE)",50.3661,-4.1497,15
+way/1540302210,military,,military,base,Napier House (106 Regt RA),51.4341,0.0215,15
+way/1540303416,military,,military,base,Headquaters 1st Batallion London Guards,51.4629,-0.1696,15
+way/1540305543,military,,military,base,"Headquaters 7th Battalion, The Rifles",51.4985,-0.1940,19
+way/1546391952,military,,military,,RAF Air Cadets,53.4871,-2.0987,5
+way/1547363413,military,,military,base,Sennybridge training area Farm 5,52.0434,-3.6662,14
+way/1547363817,military,,military,base,Sennybridge training area Farm 4,52.0004,-3.6813,7
+way/1549386379,military,,military,base,Army Reserve Centre,52.6538,1.2804,16
+way/1549403993,military,,military,range,,51.1325,-1.7919,5
+way/1549503139,military,,military,,,52.1382,-4.5063,5
+way/1549988824,military,,military,,,57.4121,-1.8416,9
+way/1551281663,military,,military,,Tonfanau army camp (Abandoned),52.6144,-4.1262,8
+way/1552640164,military,,military,base,Royal Regiment of Fusiliers Headquarters,51.5083,-0.0753,23
+way/1554601746,military,,military,range,25m Range,51.2044,-2.1535,11
+way/1563065213,military,,military,,Devon Army Cadet Force,50.7138,-3.5053,28
+way/1564449802,military,,military,range,,55.1895,-6.9508,5
+way/1564499002,military,,military,base,Army Reserve Centre,52.4100,-4.0800,20
+way/1565845879,military,,military,,,51.4053,0.5218,5
+way/1568972290,military,,military,range,Ponteland Ranges,55.0666,-1.7269,29
+way/1577578296,military,,military,base,Dyfed and Glamorgan Army Cadet Force,51.7257,-4.2564,12
+way/1580789514,military,,military,,,54.5749,-5.9464,13
+way/1584152510,military,,,barracks,,53.0761,-0.6840,5
+way/1584152513,military,,,barracks,,53.0766,-0.6834,5
+way/1584483122,military,,military,range,COTEC,51.2618,-1.9730,14
+way/1584483127,military,,military,range,Flare test track,51.2620,-1.9690,5
