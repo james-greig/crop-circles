@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from geo import footpaths, osm_pbf  # noqa: E402
+from geo import footpaths, osm_pbf, sites  # noqa: E402
 
 
 # A minimal protobuf / PBF writer, just enough to build test files.
@@ -50,7 +50,8 @@ def blob(btype, payload, compress=True):
     return struct.pack(">I", len(head)) + head + body
 
 
-STRINGS = ["", "highway", "footway", "access", "private", "designation", "public_footpath", "residential"]
+STRINGS = ["", "highway", "footway", "access", "private", "designation", "public_footpath", "residential",
+           "military", "base", "landuse", "type", "multipolygon", "outer", "name", "AWE Aldermaston", "historic", "yes"]
 S = {s: i for i, s in enumerate(STRINGS)}
 NODES = [(1, 51.4, -1.8), (2, 51.401, -1.801), (3, 51.402, -1.802), (4, 51.403, -1.803), (5, 51.404, -1.804)]
 
@@ -127,6 +128,65 @@ class Footpaths(unittest.TestCase):
         self.assertEqual(rows[1][4], "51.4020000,-1.8020000;51.4030000,-1.8030000")
         self.assertEqual(stats["ways_written"], 2)
         self.assertEqual(stats["nodes_needed"], 4)
+
+
+def build_sites(path):
+    """Nodes 1-5 with tags on 3 (military=base) and 4 (historic military=base), a relation over way 13."""
+    table = field(1, b"".join(field(1, s.encode()) for s in STRINGS))
+    kv = [0, 0, S["military"], S["base"], 0, S["military"], S["base"], S["historic"], S["yes"], 0, 0]
+    dense = (field(1, packed([n[0] for n in NODES], True, True))
+             + field(8, packed([round(n[1] * 1e7) for n in NODES], True, True))
+             + field(9, packed([round(n[2] * 1e7) for n in NODES], True, True)) + field(10, packed(kv)))
+    ways_block = table + field(2, way(13, {"highway": "residential"}, [4, 5, 1, 4])
+                               + way(14, {"name": "AWE Aldermaston"}, [1, 2, 3, 1]))
+    rel = (field(1, 20) + field(2, packed([S["landuse"], S["type"]])) + field(3, packed([S["military"], S["multipolygon"]]))
+           + field(8, packed([S["outer"]])) + field(9, packed([13], True, True)) + field(10, packed([1])))
+    path.write_bytes(blob("OSMHeader", field(4, b"DenseNodes")) + blob("OSMData", table + field(2, field(2, dense)))
+                     + blob("OSMData", ways_block) + blob("OSMData", table + field(2, field(4, rel))))
+
+
+class Sites(unittest.TestCase):
+    def test_rules(self):
+        self.assertTrue(sites.is_military({"landuse": "military"}))
+        self.assertTrue(sites.is_military({"military": "range"}))
+        self.assertFalse(sites.is_military({"military": "bunker"}))
+        self.assertFalse(sites.is_military({"landuse": "military", "disused:military": "airfield"}))
+        self.assertEqual(sites.research_match({"name": "AWE Aldermaston", "landuse": "industrial"}), ["AWE Aldermaston"])
+        self.assertEqual(sites.research_match({"name": "Porton Down Road", "highway": "unclassified"}), [])
+        self.assertEqual(sites.research_match({"name": "GCHQ Bude"}), ["GCHQ Bude"])
+
+    def test_reader_relations_and_tagged_nodes(self):
+        with tempfile.TemporaryDirectory() as d:
+            pbf = Path(d) / "s.osm.pbf"
+            build_sites(pbf)
+            rels = list(osm_pbf.relations(pbf))
+            nodes = list(osm_pbf.tagged_nodes(pbf, keep=lambda tags: "military" in tags))
+            feats = {f["osm"]: f for f in sites.extract(pbf, Path(d) / "c.json.gz")}
+        self.assertEqual(rels, [(20, {"landuse": "military", "type": "multipolygon"}, [("way", 13, "outer")])])
+        self.assertEqual([(n[0], n[2]) for n in nodes], [(3, 514020000), (4, 514030000)])
+        self.assertEqual(sorted(feats), ["node/3", "relation/20", "way/14"])
+        self.assertEqual(len(feats["relation/20"]["lines"][0]), 4)
+        self.assertEqual(feats["relation/20"]["members_missing"], 0)
+
+    def test_build_is_repeatable_and_needs_pinned_features(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            build_sites(d / "s.osm.pbf")
+            sites.extract(d / "s.osm.pbf", d / "c.json.gz")
+            pinned = sites.RESEARCH_IDS
+            try:
+                sites.RESEARCH_IDS = {"AWE Aldermaston": ["way/14"]}
+                chosen, h1 = sites.build(d / "c.json.gz", d / "s1.json.gz", d / "s1.csv")
+                _, h2 = sites.build(d / "c.json.gz", d / "s2.json.gz", d / "s2.csv")
+                self.assertEqual(h1, h2)
+                self.assertEqual((d / "s1.json.gz").read_bytes(), (d / "s2.json.gz").read_bytes())
+                self.assertEqual([(s["osm"], s["category"]) for s in chosen],
+                                 [("node/3", "military"), ("relation/20", "military"), ("way/14", "research")])
+                sites.RESEARCH_IDS = {"AWE Aldermaston": ["way/99"]}
+                with self.assertRaises(SystemExit):
+                    sites.build(d / "c.json.gz", d / "s3.json.gz", d / "s3.csv")
+            finally:
+                sites.RESEARCH_IDS = pinned
 
 
 if __name__ == "__main__":

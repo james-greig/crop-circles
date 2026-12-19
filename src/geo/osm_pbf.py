@@ -161,11 +161,12 @@ def _block(data):
     return strings, groups, gran, lat_off, lon_off
 
 
-def ways(path, keep=None):
+def ways(path, keep=None, also=frozenset()):
     """Yield (way id, tags dict, node refs list) for every way.
 
     keep(tags) -> bool, if given, is checked before refs are decoded, so
-    unwanted ways cost only their tags.
+    unwanted ways cost only their tags; ways whose id is in also are kept
+    whatever their tags.
     """
     for btype, data in blobs(path):
         if btype != "OSMData":
@@ -186,7 +187,7 @@ def ways(path, keep=None):
                     elif num == 8:
                         refs = v
                 tags = {strings[k]: strings[x] for k, x in zip(keys, vals)}
-                if keep is not None and not keep(tags):
+                if keep is not None and not keep(tags) and wid not in also:
                     continue
                 yield wid, tags, list(accumulate(packed_svarints(refs))) if refs is not None else []
 
@@ -227,3 +228,94 @@ def dense_nodes(path):
                     plain[2].append((lon_off + gran * lon) // 100)
             if plain[0]:
                 yield plain
+
+
+MEMBER_TYPES = ("node", "way", "relation")
+
+
+def relations(path, keep=None):
+    """Yield (relation id, tags dict, members [(type, id, role)]) for every relation.
+
+    keep(tags) -> bool, if given, is checked before members are decoded.
+    """
+    for btype, data in blobs(path):
+        if btype != "OSMData":
+            continue
+        strings, groups, *_ = _block(data)
+        for g in groups:
+            for gnum, _, rbuf in fields(g):
+                if gnum != 4:
+                    continue
+                rid, keys, vals, roles, memids, types = 0, (), (), (), (), ()
+                for num, _, v in fields(rbuf):
+                    if num == 1:
+                        rid = v
+                    elif num == 2:
+                        keys = packed_uvarints(v)
+                    elif num == 3:
+                        vals = packed_uvarints(v)
+                    elif num == 8:
+                        roles = packed_uvarints(v)
+                    elif num == 9:
+                        memids = list(accumulate(packed_svarints(v)))
+                    elif num == 10:
+                        types = packed_uvarints(v)
+                tags = {strings[k]: strings[x] for k, x in zip(keys, vals)}
+                if keep is not None and not keep(tags):
+                    continue
+                yield rid, tags, [(MEMBER_TYPES[t], m, strings[r]) for t, m, r in zip(types, memids, roles)]
+
+
+def tagged_nodes(path, keep):
+    """Yield (node id, tags dict, lat, lon) for nodes whose tags pass keep(tags); lat/lon in 1e-7 degrees."""
+    for btype, data in blobs(path):
+        if btype != "OSMData":
+            continue
+        strings, groups, gran, lat_off, lon_off = _block(data)
+        for g in groups:
+            for gnum, _, v in fields(g):
+                if gnum == 2:
+                    ids = lats = lons = kv = None
+                    for num, _, x in fields(v):
+                        if num == 1:
+                            ids = x
+                        elif num == 8:
+                            lats = x
+                        elif num == 9:
+                            lons = x
+                        elif num == 10:
+                            kv = packed_uvarints(x)
+                    if not kv or not any(kv):
+                        continue
+                    hits, tags, k = [], {}, 0
+                    pairs = iter(kv)
+                    for key in pairs:
+                        if key == 0:
+                            if tags and keep(tags):
+                                hits.append((k, tags))
+                            tags, k = {}, k + 1
+                        else:
+                            tags[strings[key]] = strings[next(pairs)]
+                    if not hits:
+                        continue
+                    ids = list(accumulate(packed_svarints(ids)))
+                    lats, lons = _e7(lats, gran, lat_off), _e7(lons, gran, lon_off)
+                    for k, tags in hits:
+                        yield ids[k], tags, lats[k], lons[k]
+                elif gnum == 1:
+                    nid = lat = lon = 0
+                    keys = vals = ()
+                    for num, _, x in fields(v):
+                        if num == 1:
+                            nid = zigzag(x)
+                        elif num == 2:
+                            keys = packed_uvarints(x)
+                        elif num == 3:
+                            vals = packed_uvarints(x)
+                        elif num == 8:
+                            lat = zigzag(x)
+                        elif num == 9:
+                            lon = zigzag(x)
+                    tags = {strings[a]: strings[b] for a, b in zip(keys, vals)}
+                    if tags and keep(tags):
+                        yield nid, tags, (lat_off + gran * lat) // 100, (lon_off + gran * lon) // 100

@@ -118,6 +118,31 @@ python3 -I src/geo/footpaths.py   # about 7 minutes, 3 GB of memory
 Geofabrik's and the other OSM hosts' robots.txt disallow automated
 downloads of extracts, so the file was downloaded by hand.
 
+## Military and research sites (for T-B3)
+
+`sites.csv` is T-B3's fixed site list: one row per OpenStreetMap feature,
+with its category, tags, name and mean position. The geometry stays in the
+cache (`context/osm/sites-2026-12-01.json.gz`); the list is fixed by the
+sha256 of that file's uncompressed contents, recorded in the change log of
+[docs/hypotheses.md](../../docs/hypotheses.md) (2026-12-20):
+`e719340fd3e7e73553e709de3c7fdc436306dbe6336ec82b3fdbb3c5ef59335b`.
+
+| Category | Features | What |
+|---|---|---|
+| military | 2,173 | `landuse` = military, or `military` = airfield, barracks, base, danger_area, naval_base, range or training_area; not disused, abandoned or historic |
+| military;research | 12 | Military land that is also one of the 14 named research sites |
+| research | 4 | Fort Halstead, GCHQ Cheltenham, QinetiQ Malvern, Farnborough Airport (former RAE) |
+
+The research sites' features are pinned in `src/geo/sites.py`
+(`RESEARCH_IDS`), chosen from the name matches by identity: the
+establishment's own outline, not the villages, shops or works that share
+its name. A site's distance is to its outline, or 0 inside it.
+
+```bash
+python3 -I src/geo/sites.py extract   # three passes over the extract, about 9 minutes
+python3 -I src/geo/sites.py build     # the list; prints the checksum
+```
+
 ## Licences and attribution
 
 - **OS Open Names**: Contains OS data © Crown copyright and database right
