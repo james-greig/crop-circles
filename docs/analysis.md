@@ -119,7 +119,7 @@ also returns the chance baseline.
      number of radii over the same range (Monte Carlo), not zero. With many
      ratios and many constants, some hits are certain.
    - Which measure (radius or area), which set and which tolerance count as
-     the test are fixed in [hypotheses.md](hypotheses.md) before results are
+     the test are fixed in [hypotheses.md](hypotheses.md#test-settings) (T-M1a, T-M1b) before results are
      seen. The other variants are reported as exploratory.
 4. **Work needed** (`raster.py`). Flattened area and length of
    flattened-standing boundary. A work model (person-minutes per m² and per
