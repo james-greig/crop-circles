@@ -1,0 +1,43 @@
+{
+  "source": "united-kingdom-261201.osm.pbf",
+  "osm_data_as_of": "2026-12-01T20:58:13Z",
+  "output": "context/osm/footpaths-2026-12-01.tsv.gz",
+  "stats": {
+    "ways_written": 3203206,
+    "ways_matched": 3203206,
+    "nodes_needed": 21646712,
+    "seconds_pass1": 172,
+    "seconds_pass2": 205,
+    "seconds_total": 423
+  },
+  "by_highway": {
+    "(none; byway_open_to_all_traffic)": 29,
+    "(none; public_bridleway)": 191,
+    "(none; public_footpath)": 1776,
+    "(none; restricted_byway)": 28,
+    "bridleway": 59697,
+    "construction": 58,
+    "corridor": 1,
+    "cycleway": 193650,
+    "escape": 1,
+    "footway": 1826855,
+    "living_street": 55,
+    "no": 3056,
+    "path": 444218,
+    "pedestrian": 34903,
+    "primary": 39,
+    "primary_link": 1,
+    "proposed": 1,
+    "raceway": 2,
+    "residential": 10011,
+    "road": 2,
+    "secondary": 51,
+    "service": 47580,
+    "steps": 107364,
+    "tertiary": 254,
+    "track": 465521,
+    "trunk": 6,
+    "trunk_link": 11,
+    "unclassified": 7845
+  }
+}

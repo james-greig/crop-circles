@@ -93,6 +93,31 @@ python3 src/db/build.py
 
 Running all three again changes nothing.
 
+## Roads and footpaths (for T-A3, T-A5, T-M2a)
+
+Both stay in the cache (`$CC_CACHE/context/`), not the repo; each folder
+has a `manifest.jsonl` with source, licence and checksums.
+
+| Layer | Source | In the cache |
+|---|---|---|
+| Roads | OS Open Roads, GB, October 2026 release (shapefile) | `context/os_open_roads/raw/oproad_essh_gb.zip` |
+| Footpaths | OpenStreetMap, Geofabrik extract `united-kingdom-261201.osm.pbf` (data as of 2026-12-01 20:58 UTC) | the extract, and `context/osm/footpaths-2026-12-01.tsv.gz` |
+
+`src/geo/footpaths.py` keeps the ways the frozen definition counts as
+footpaths (change log, 2026-12-20) and writes one row per way with its
+coordinates. The 2026-12-01 run kept 3,203,206 ways, with no node missing;
+counts by `highway` tag are in `footpaths_summary.json`. About 71,000 of
+them carry a road `highway` tag (residential, service, unclassified...)
+or none, and count only because they have a public right-of-way
+`designation`, as the definition says.
+
+```bash
+python3 -I src/geo/footpaths.py   # about 7 minutes, 3 GB of memory
+```
+
+Geofabrik's and the other OSM hosts' robots.txt disallow automated
+downloads of extracts, so the file was downloaded by hand.
+
 ## Licences and attribution
 
 - **OS Open Names**: Contains OS data © Crown copyright and database right
@@ -101,4 +126,10 @@ Running all three again changes nothing.
 - **GeoNames**: geonames.org, Creative Commons Attribution 4.0.
   <https://download.geonames.org/export/dump/>
 
-Only the coordinates, names and IDs of matched places are stored here.
+- **OS Open Roads**: Contains OS data © Crown copyright and database right
+  2026. Open Government Licence v3.0.
+- **OpenStreetMap**: © OpenStreetMap contributors, Open Database License
+  1.0. <https://www.openstreetmap.org/copyright>
+
+Only the coordinates, names and IDs of matched places are stored here;
+road and footpath data stays in the cache.
