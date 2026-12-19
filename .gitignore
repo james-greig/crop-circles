@@ -17,3 +17,7 @@ data/index/*.sqlite
 
 # Exploration bundle (rebuilt by src/analysis/split.py; split.csv and the ledgers are committed)
 data/analysis/explore/
+
+# Wrangler (site/)
+.wrangler/
+node_modules/
