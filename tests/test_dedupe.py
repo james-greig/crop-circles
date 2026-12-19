@@ -56,6 +56,32 @@ class Dedupe(unittest.TestCase):
         self.assertEqual(kept["date_found"], "2001-07-10")       # a's value kept
         self.assertEqual(self.reg.assign("b", "x", 2001, "GB"), a)
 
+    def test_rebuild_keeps_earlier_merges(self):
+        def build():
+            conn = new_db()
+            reg = IdRegistry(self.dir / "id_map.csv")
+            add(conn, reg, "a", "1", date_found="2001-07-10", lat=51.4150, lon=-1.8580)
+            add(conn, reg, "b", "x", date_found="2001-07-11", lat=51.4160, lon=-1.8590)
+            dedupe.run(conn, reg, self.dir, log=lambda *_: None)
+            reg.save()
+            return conn
+        build()
+        first = (self.dir / "matches.csv").read_text()
+        self.assertIn(",merged,", first)
+        conn = build()          # records now load straight into one formation
+        self.assertEqual(conn.execute("SELECT count(*) FROM formations").fetchone()[0], 1)
+        self.assertEqual((self.dir / "matches.csv").read_text(), first)
+
+    def test_chained_matches_end_in_one(self):
+        # c matches only the merged a+b: a gives the date, b the place
+        add(self.conn, self.reg, "a", "1", date_found="2001-07-10", place="Silbury Hill")
+        add(self.conn, self.reg, "b", "x", date_found="2001-07-10", place="Silbury Hill",
+            lat=51.4150, lon=-1.8580)
+        add(self.conn, self.reg, "c", "y", date_found="2001-07-11", lat=51.4155, lon=-1.8585,
+            place="Beckhampton")
+        n = dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual((n, self.count()), (2, 1))
+
     def test_keeps_apart_far_or_late(self):
         add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
         add(self.conn, self.reg, "b", "x", date_found="2001-07-10", lat=51.50, lon=-1.85)   # 10 km
