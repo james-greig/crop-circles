@@ -1,0 +1,86 @@
+# Crop circles: a worldwide open study
+
+The aim is to build the most complete, best-sourced record of crop formations
+worldwide, and to analyse it without deciding in advance what makes them.
+
+The project starts from no assumed origin. Each formation is first recorded
+only by what can be observed. Claims about who or what made it are recorded
+separately, as data with a source and a date. Origin is scored last, against
+several competing hypotheses, and only where the evidence supports one. A
+formation the evidence cannot explain stays **unexplained**.
+
+## Documents
+
+| File | What it holds |
+|---|---|
+| [docs/hypotheses.md](docs/hypotheses.md) | The competing hypotheses, what each predicts, and what would count against it. Fixed before analysis starts. |
+| [docs/data-model.md](docs/data-model.md) | The three data layers (observations, claims, geometry), their fields and IDs |
+| [docs/sources.md](docs/sources.md) | Survey of existing databases and archives, their coverage, formats and reuse terms |
+| [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
+
+## Phases
+
+### 0. Set up and pre-register
+- Fix the hypotheses, their predictions and the scoring rules
+  ([docs/hypotheses.md](docs/hypotheses.md)) before looking at results.
+  Any later change is logged with its date and reason.
+
+### 1. Build the index
+- Merge the existing archives ([docs/sources.md](docs/sources.md)) into one
+  index of formations, worldwide, from the earliest reports (1600s
+  woodcuts, 1800s reports) to the current season.
+- Give every formation our own stable ID, keep every source's ID beside it,
+  and record which archives list it.
+- Ask archive owners for their data and for permission before scraping.
+  Store links to photos, not copies, unless the owner grants permission.
+
+### 2. Record observations and claims
+- **Observations**: date found, location, crop, size, number of elements,
+  symmetry, physical evidence, encoded content (raw, not decoded). Each with
+  who reported it and whether anyone else confirmed it.
+- **Claims**: every statement about who or what made it (makers,
+  researchers, debunkers, press, officials), each with its date, source and
+  the source's stake.
+
+### 3. Vectorise the geometry
+- Convert each well-photographed formation into exact geometry: circles,
+  arcs and lines with real-world centres and radii
+  ([docs/vectorisation.md](docs/vectorisation.md)).
+- Also compute image embeddings for similarity search and clustering.
+
+### 4. Analyse
+1. **Information content**: decode binary, ASCII, number sequences and
+   diagrams. Test whether any decoded content holds knowledge that was not
+   available when and where the formation appeared.
+2. **Geometry**: symmetry, ratios, fractals, Euclidean theorems, and how
+   complexity changes over time and place.
+3. **Logistics**: work needed for each formation against the darkness
+   available on the night it appeared.
+4. **Where and when**: clustering by roads, sites, makers' home areas,
+   military and research sites, weather, and media events.
+5. **Physical evidence audit**: which anomaly claims were reproduced by
+   someone without a stake in the result.
+6. **Claim timing**: whether maker claims and debunking stories come before
+   or after a formation's press attention, and whether they cluster around
+   events.
+7. **Scoring**: each formation scored against every hypothesis; then which
+   hypothesis best fits each subset.
+
+### 5. Publish
+- A report of what each hypothesis's tests found, the decoded content, and
+  the full dataset and code, so anyone can check or rerun it.
+
+## Layout (planned)
+
+```
+data/
+  index/        merged formation index (CSV + SQLite)
+  claims/       claims layer
+  geometry/     vectorised geometry (JSON + SVG), one file per formation
+  sources/      raw source records as fetched, with fetch date (not images)
+docs/
+notebooks/      analysis
+src/            ingestion, vectorisation and analysis code (Python)
+```
+
+Photos are never committed. See [docs/sources.md](docs/sources.md) for why.

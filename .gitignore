@@ -1,0 +1,13 @@
+# Photos are never committed: see docs/sources.md
+images/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.tif
+*.tiff
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
