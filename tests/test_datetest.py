@@ -66,6 +66,11 @@ class Baseline(unittest.TestCase):
         dist = datetest.poisson_binomial([0.5, 0.5])
         self.assertEqual([round(x, 6) for x in dist], [0.25, 0.5, 0.25])
 
+    def test_one_per_group(self):
+        rows = [("B", date(2000, 6, 21), "GB"), ("A", date(2000, 6, 22), "GB"), ("C", date(2000, 7, 1), "GB")]
+        kept = datetest.one_per_group(rows, {"A": "A", "B": "A", "C": "C"})
+        self.assertEqual([r[0] for r in kept], ["A", "C"])
+
     def test_moon_two_sided(self):
         r = datetest.test(seasonal_rows(400, 3), "full_moon", two_sided=True)
         self.assertTrue(0 <= r["p"] <= 1)

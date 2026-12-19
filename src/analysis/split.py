@@ -212,6 +212,15 @@ def build_bundle(layout, split, out_dir):
             w.writerows(cur)
     conn.close()
 
+    # which formations count as one: tests resample and count groups, not formations
+    conn = sqlite3.connect(layout.db)
+    group_of = groups(conn, layout.matches)
+    conn.close()
+    with (out_dir / "groups.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["formation_id", "group_key"])
+        w.writerows((i, group_of[i]) for i in ids)
+
     keep = set(ids)
     if layout.analysis.exists():
         for p in sorted(layout.analysis.glob("*.csv")):
