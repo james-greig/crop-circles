@@ -13,6 +13,8 @@ Stored as SQLite, with every table also exported to CSV for diffing and review.
 The schema is [src/db/schema.sql](../src/db/schema.sql). The database is
 rebuilt from the source files by `python3 src/db/build.py`; only the CSV
 exports in `data/index/` are committed.
+This is the master copy. The public site serves a copy rebuilt from it; see
+[hosting.md](hosting.md).
 
 ## IDs
 

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mowed by Martians</title>
+<meta name="description" content="A worldwide open record of crop formations, and of who, or what, made them. Coming soon.">
+<meta name="theme-color" content="#e8dfc8">
+<meta property="og:title" content="Mowed by Martians">
+<meta property="og:description" content="A worldwide open record of crop formations, and of who, or what, made them. Coming soon.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4eedd'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%231d2b4f' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%231d2b4f'/%3E%3Ccircle cx='16' cy='3.5' r='2.5' fill='%23c2412d'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --loop: 18s;
+    --desk: #e8dfc8;
+    --paper: #f4eedd;
+    --ink: #1d2b4f;
+    --red: #c2412d;
+    --muted: #5c6782;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--desk);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px 48px;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 980px;
+    background: var(--paper);
+    box-shadow: 0 1px 0 rgba(29, 43, 79, .08), 0 18px 40px rgba(60, 48, 20, .16);
+  }
+  .sheet svg { display: block; width: 100%; height: auto; }
+  header { width: 100%; max-width: 980px; margin-top: 28px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  h1 {
+    margin: 0;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.5; max-width: 34em; }
+  .status {
+    font-family: var(--mono);
+    font-size: .8rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid currentColor;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+
+  svg text { font-family: var(--mono); fill: var(--ink); }
+
+  /* ---------- one shared loop drives every moving part ---------- */
+  .a { animation-duration: var(--loop); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .lin { animation-timing-function: linear; }
+
+  /* craft and its shadow; both drawn around (0,0) */
+  #ufo, #ufo-shadow { transform-box: view-box; transform-origin: 0 0; }
+  #ufo { transform: translate(330px, 250px) scale(1); animation-name: fly; }
+  #ufo-shadow { transform: translate(342px, 260px) scale(1); animation-name: fly-shadow; }
+  @keyframes fly {
+    0%, 4%    { transform: translate(900px, -140px) scale(1.8); }
+    24%       { transform: translate(330px, 250px) scale(1); }
+    62%       { transform: translate(330px, 250px) scale(1); }
+    66%       { transform: translate(330px, 250px) scale(1.25); }
+    76%, 100% { transform: translate(-160px, -160px) scale(2); }
+  }
+  @keyframes fly-shadow {
+    0%, 4%    { transform: translate(990px, -60px) scale(1.3); }
+    24%       { transform: translate(342px, 260px) scale(1); }
+    62%       { transform: translate(342px, 260px) scale(1); }
+    66%       { transform: translate(360px, 274px) scale(1.06); }
+    76%, 100% { transform: translate(-40px, -60px) scale(1.25); }
+  }
+  .rim { transform-box: view-box; transform-origin: 0 0; animation: spin 2.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ground scan as the craft settles */
+  #scan { transform-box: fill-box; transform-origin: center; opacity: 0; animation-name: scan; }
+  @keyframes scan {
+    0%, 24% { transform: scale(.1); opacity: 0; }
+    25%     { opacity: 1; }
+    29%     { transform: scale(1); opacity: 0; }
+    100%    { transform: scale(1); opacity: 0; }
+  }
+
+  /* the plotter arm sweeping each ring */
+  .arm { transform-box: view-box; transform-origin: 330px 250px; opacity: 0; }
+  #arm-main  { animation-name: arm-main, arm-main-vis; }
+  #arm-outer { animation-name: arm-outer, arm-outer-vis; }
+  @keyframes arm-main      { 0%, 28% { transform: rotate(0deg); } 38%, 100% { transform: rotate(360deg); } }
+  @keyframes arm-main-vis  { 0%, 27.5% { opacity: 0; } 28%, 38% { opacity: 1; } 38.5%, 100% { opacity: 0; } }
+  @keyframes arm-outer     { 0%, 47% { transform: rotate(0deg); } 57%, 100% { transform: rotate(360deg); } }
+  @keyframes arm-outer-vis { 0%, 46.5% { opacity: 0; } 47%, 57% { opacity: 1; } 57.5%, 100% { opacity: 0; } }
+
+  /* the formation: rings drawn with a dash (pathLength="1"), discs flattened outward */
+  .draw { stroke-dasharray: 1.02 1.02; stroke-dashoffset: 0; }
+  #ring-main  { animation-name: draw-main; }
+  #ring-outer { animation-name: draw-outer; }
+  .spoke      { animation-name: draw-spoke; }
+  @keyframes draw-main  { 0%, 28% { stroke-dashoffset: 1.02; } 38%, 100% { stroke-dashoffset: 0; } }
+  @keyframes draw-outer { 0%, 47% { stroke-dashoffset: 1.02; } 57%, 100% { stroke-dashoffset: 0; } }
+  @keyframes draw-spoke { 0%, 43% { stroke-dashoffset: 1.02; } 47%, 100% { stroke-dashoffset: 0; } }
+
+  .pop { transform-box: fill-box; transform-origin: center; transform: scale(1); }
+  #core { animation-name: pop-core; }
+  #sat-1 { animation-name: pop-s1; }
+  #sat-2 { animation-name: pop-s2; }
+  #sat-3 { animation-name: pop-s3; }
+  @keyframes pop-core { 0%, 38% { transform: scale(0); } 43%, 100% { transform: scale(1); } }
+  @keyframes pop-s1   { 0%, 57% { transform: scale(0); } 59%, 100% { transform: scale(1); } }
+  @keyframes pop-s2   { 0%, 59% { transform: scale(0); } 61%, 100% { transform: scale(1); } }
+  @keyframes pop-s3   { 0%, 61% { transform: scale(0); } 63%, 100% { transform: scale(1); } }
+
+  /* everything the visit leaves behind clears before the next one */
+  #formation { animation-name: clear; }
+  @keyframes clear { 0%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+  /* survey notes appear once the craft has gone */
+  .note { opacity: 1; }
+  .n1 { animation-name: n1; } .n2 { animation-name: n2; } .n3 { animation-name: n3; }
+  .n4 { animation-name: n4; } .n5 { animation-name: n5; }
+  @keyframes n1 { 0%, 76% { opacity: 0; } 78%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes n2 { 0%, 79% { opacity: 0; } 81%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes n3 { 0%, 82% { opacity: 0; } 84%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes n4 { 0%, 85% { opacity: 0; } 87%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes n5 { 0%, 88% { opacity: 0; } 90%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+  /* field log entries, timed to the visit */
+  .log { opacity: 1; }
+  .l1 { animation-name: l1; } .l2 { animation-name: l2; } .l3 { animation-name: l3; }
+  .l4 { animation-name: l4; } .l5 { animation-name: l5; } .l6 { animation-name: l6; }
+  @keyframes l1 { 0%, 4%  { opacity: 0; } 5%, 93%  { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes l2 { 0%, 24% { opacity: 0; } 25%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes l3 { 0%, 28% { opacity: 0; } 29%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes l4 { 0%, 62% { opacity: 0; } 63%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes l5 { 0%, 68% { opacity: 0; } 69%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes l6 { 0%, 88% { opacity: 0; } 89%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+  #rec { animation: rec 1s steps(1) infinite; }
+  @keyframes rec { 50% { opacity: 0; } }
+
+  /* no motion: show the finished survey, without the craft */
+  @media (prefers-reduced-motion: reduce) {
+    .a, .rim, #rec { animation: none !important; }
+    #ufo, #ufo-shadow, .arm, #scan { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <svg viewBox="0 0 800 500" role="img" aria-labelledby="sheet-title">
+    <title id="sheet-title">Aerial survey sheet. A saucer crosses a wheat field, hovers, and plots a crop circle of a disc, a ring and three satellite circles, then leaves; the formation is then measured and labelled.</title>
+    <defs>
+      <pattern id="crop" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#d6cbab" stroke-width=".8"/>
+      </pattern>
+      <pattern id="tram" width="72" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+        <line x1="2" y1="0" x2="2" y2="10" stroke="#b9a983" stroke-width="1"/>
+        <line x1="7" y1="0" x2="7" y2="10" stroke="#b9a983" stroke-width="1"/>
+      </pattern>
+      <pattern id="ticks" width="50" height="50" patternUnits="userSpaceOnUse" x="5" y="0">
+        <path d="M21 25h8M25 21v8" stroke="#1d2b4f" stroke-opacity=".28" stroke-width=".8"/>
+      </pattern>
+    </defs>
+
+    <!-- sheet -->
+    <rect width="800" height="500" fill="#f4eedd"/>
+
+    <!-- field parcel -->
+    <path d="M28 36 L782 26 L784 448 L30 452 Z" fill="url(#crop)"/>
+    <path d="M28 36 L782 26 L784 448 L30 452 Z" fill="url(#tram)"/>
+    <path d="M28 36 L782 26 L784 448 L30 452 Z" fill="none" stroke="#1d2b4f" stroke-width="1.2"/>
+    <!-- hedgerow along the west and north edges -->
+    <path d="M28 36 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0 q8 -7 16 0" transform="rotate(-.76 28 36)" fill="none" stroke="#1d2b4f" stroke-width="1"/>
+    <path d="M28 36 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16 q-7 8 0 16" fill="none" stroke="#1d2b4f" stroke-width="1"/>
+    <!-- survey grid crosses -->
+    <rect x="28" y="26" width="756" height="426" fill="url(#ticks)"/>
+
+    <!-- north arrow -->
+    <g transform="translate(74 92)">
+      <circle r="22" fill="#f4eedd" stroke="#1d2b4f" stroke-width="1"/>
+      <path d="M0 -17 L6 8 L0 3 L-6 8 Z" fill="#1d2b4f"/>
+      <text y="-26" text-anchor="middle" font-size="11">N</text>
+    </g>
+
+    <!-- ground scan -->
+    <circle id="scan" class="a" cx="330" cy="250" r="150" fill="none" stroke="#c2412d" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+    <!-- the formation -->
+    <g id="formation" class="a" fill="#1d2b4f" stroke="#1d2b4f">
+      <circle id="ring-outer" class="a lin draw" cx="330" cy="250" r="135" fill="none" stroke-width="3" pathLength="1"/>
+      <circle id="ring-main" class="a lin draw" cx="330" cy="250" r="80" fill="none" stroke-width="13" pathLength="1"/>
+      <circle id="core" class="a pop" cx="330" cy="250" r="40" stroke="none"/>
+      <path class="a draw spoke" d="M330 163.5 V132" fill="none" stroke-width="6" pathLength="1"/>
+      <path class="a draw spoke" d="M405 293.3 L432.3 309" fill="none" stroke-width="6" pathLength="1"/>
+      <path class="a draw spoke" d="M255 293.3 L227.7 309" fill="none" stroke-width="6" pathLength="1"/>
+      <circle id="sat-1" class="a pop" cx="330" cy="115" r="17" stroke="none"/>
+      <circle id="sat-2" class="a pop" cx="446.9" cy="317.5" r="17" stroke="none"/>
+      <circle id="sat-3" class="a pop" cx="213.1" cy="317.5" r="17" stroke="none"/>
+
+      <!-- survey notes, drawn after the visit -->
+      <g fill="none" stroke="#c2412d" stroke-width="1">
+        <g class="a note n1">
+          <path d="M195 300 V420 M465 300 V420"/>
+          <path d="M195 410 H465"/>
+          <path d="M195 410 l8 -3 v6 Z M465 410 l-8 -3 v6 Z" fill="#c2412d"/>
+          <text x="330" y="404" text-anchor="middle" font-size="11" fill="#c2412d" stroke="none">Ø 120 m</text>
+        </g>
+        <g class="a note n2">
+          <path d="M184 196 H232 L302 236"/>
+          <circle cx="302" cy="236" r="2.5" fill="#c2412d"/>
+          <text x="44" y="200" font-size="10.5" fill="#1d2b4f" stroke="none"><tspan fill="#c2412d">A</tspan>  CENTRAL DISC</text>
+          <text x="58" y="214" font-size="9.5" fill="#5c6782" stroke="none">Ø 36 m, laid clockwise</text>
+        </g>
+        <g class="a note n3">
+          <path d="M184 250 H244"/>
+          <circle cx="250" cy="250" r="2.5" fill="#c2412d"/>
+          <text x="44" y="254" font-size="10.5" fill="#1d2b4f" stroke="none"><tspan fill="#c2412d">B</tspan>  RING</text>
+          <text x="58" y="268" font-size="9.5" fill="#5c6782" stroke="none">Ø 71 m, 6 m wide</text>
+        </g>
+        <g class="a note n4">
+          <path d="M184 340 H200 L210 326"/>
+          <circle cx="211" cy="324" r="2.5" fill="#c2412d"/>
+          <text x="44" y="344" font-size="10.5" fill="#1d2b4f" stroke="none"><tspan fill="#c2412d">C</tspan>  SATELLITES ×3</text>
+          <text x="58" y="358" font-size="9.5" fill="#5c6782" stroke="none">Ø 15 m, at 120° spacing</text>
+        </g>
+        <g class="a note n5">
+          <rect x="384" y="96" width="132" height="34" fill="#f4eedd" stroke="#c2412d"/>
+          <text x="392" y="110" font-size="9.5" fill="#c2412d" stroke="none">ORIGIN: UNEXPLAINED</text>
+          <text x="392" y="123" font-size="9" fill="#5c6782" stroke="none">pending evidence</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- plotter arms -->
+    <g id="arm-main" class="a lin arm">
+      <path d="M330 250 H410" stroke="#c2412d" stroke-width=".8" stroke-dasharray="3 3"/>
+      <circle cx="410" cy="250" r="6" fill="none" stroke="#c2412d" stroke-width="1.2"/>
+      <path d="M400 250 H420 M410 240 V260" stroke="#c2412d" stroke-width="1"/>
+    </g>
+    <g id="arm-outer" class="a lin arm">
+      <path d="M330 250 H465" stroke="#c2412d" stroke-width=".8" stroke-dasharray="3 3"/>
+      <circle cx="465" cy="250" r="6" fill="none" stroke="#c2412d" stroke-width="1.2"/>
+      <path d="M455 250 H475 M465 240 V260" stroke="#c2412d" stroke-width="1"/>
+    </g>
+
+    <!-- craft shadow, then the craft seen from above -->
+    <g id="ufo-shadow" class="a">
+      <circle r="36" fill="#1d2b4f" opacity=".14"/>
+    </g>
+    <g id="ufo" class="a">
+      <circle r="36" fill="#ebe5d2" stroke="#1d2b4f" stroke-width="1.6"/>
+      <circle r="27" fill="none" stroke="#1d2b4f" stroke-width=".8"/>
+      <g class="rim" fill="#c2412d">
+        <circle cx="31.5" cy="0" r="2.4"/><circle cx="-31.5" cy="0" r="2.4"/>
+        <circle cx="0" cy="31.5" r="2.4"/><circle cx="0" cy="-31.5" r="2.4"/>
+        <circle cx="22.3" cy="22.3" r="1.6" fill="#1d2b4f"/><circle cx="-22.3" cy="22.3" r="1.6" fill="#1d2b4f"/>
+        <circle cx="22.3" cy="-22.3" r="1.6" fill="#1d2b4f"/><circle cx="-22.3" cy="-22.3" r="1.6" fill="#1d2b4f"/>
+      </g>
+      <circle r="14" fill="#f4eedd" stroke="#1d2b4f" stroke-width="1.4"/>
+      <path d="M-9 -4 a10 10 0 0 1 8 -7" fill="none" stroke="#1d2b4f" stroke-width="1"/>
+    </g>
+
+    <!-- field log -->
+    <g transform="translate(570 40)">
+      <rect width="202" height="150" fill="#f4eedd" stroke="#1d2b4f" stroke-width="1"/>
+      <path d="M0 24 H202" stroke="#1d2b4f" stroke-width="1"/>
+      <text x="10" y="16" font-size="10.5" letter-spacing=".08em">FIELD LOG</text>
+      <circle id="rec" cx="168" cy="12.5" r="3.5" fill="#c2412d"/>
+      <text x="176" y="16" font-size="9" fill="#c2412d">REC</text>
+      <g font-size="9.5">
+        <text class="a log l1" x="10" y="44"><tspan fill="#5c6782">02:58</tspan>  Object enters frame</text>
+        <text class="a log l2" x="10" y="63"><tspan fill="#5c6782">03:01</tspan>  Hovers, approx. 40 m</text>
+        <text class="a log l3" x="10" y="82"><tspan fill="#5c6782">03:02</tspan>  Crop laying begins</text>
+        <text class="a log l4" x="10" y="101"><tspan fill="#5c6782">03:09</tspan>  Laying ends</text>
+        <text class="a log l5" x="10" y="120"><tspan fill="#5c6782">03:10</tspan>  Departs to north-west</text>
+        <text class="a log l6" x="10" y="139"><tspan fill="#5c6782">03:14</tspan>  Formation surveyed</text>
+      </g>
+    </g>
+
+    <!-- title block -->
+    <g transform="translate(570 330)">
+      <rect width="202" height="140" fill="#f4eedd" stroke="#1d2b4f" stroke-width="1.4"/>
+      <path d="M0 50 H202 M0 78 H202 M0 106 H202 M101 78 V140" stroke="#1d2b4f" stroke-width=".8"/>
+      <text x="10" y="22" font-size="13" letter-spacing=".06em">MOWED BY MARTIANS</text>
+      <text x="10" y="39" font-size="9" fill="#5c6782">Open survey of crop formations</text>
+      <text x="10" y="68" font-size="9" fill="#5c6782">STATUS</text>
+      <text x="58" y="68" font-size="10" fill="#c2412d">LANDING SOON</text>
+      <text x="10" y="91" font-size="8" fill="#5c6782">SHEET</text>
+      <text x="10" y="101" font-size="10">001</text>
+      <text x="111" y="91" font-size="8" fill="#5c6782">SCALE</text>
+      <text x="111" y="101" font-size="10">AS SHOWN</text>
+      <text x="10" y="119" font-size="8" fill="#5c6782">DRAWN</text>
+      <text x="10" y="131" font-size="10">NIGHT SHIFT</text>
+      <text x="111" y="119" font-size="8" fill="#5c6782">REF</text>
+      <text x="111" y="131" font-size="10">MBM-0001</text>
+    </g>
+
+    <!-- scale bar and position, in the margin -->
+    <g transform="translate(40 470)">
+      <rect x="0" y="0" width="56.25" height="6" fill="#1d2b4f"/>
+      <rect x="56.25" y="0" width="56.25" height="6" fill="#f4eedd" stroke="#1d2b4f" stroke-width=".8"/>
+      <rect x="112.5" y="0" width="112.5" height="6" fill="#1d2b4f"/>
+      <rect x="0" y="0" width="225" height="6" fill="none" stroke="#1d2b4f" stroke-width=".8"/>
+      <text x="0" y="20" font-size="9">0</text>
+      <text x="112.5" y="20" font-size="9" text-anchor="middle">50</text>
+      <text x="225" y="20" font-size="9" text-anchor="middle">100 m</text>
+    </g>
+    <text x="548" y="476" font-size="9" fill="#5c6782" text-anchor="end">51°25′ N  1°51′ W</text>
+
+    <!-- sheet border -->
+    <rect x="10" y="10" width="780" height="480" fill="none" stroke="#1d2b4f" stroke-width="1.4"/>
+  </svg>
+</div>
+
+<header>
+  <div>
+    <h1>Mowed by Martians</h1>
+    <p>A worldwide open record of crop formations, and of who, or what, made them.</p>
+  </div>
+  <span class="status">Landing soon</span>
+</header>
+
+</body>
+</html>

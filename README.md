@@ -18,6 +18,7 @@ formation the evidence cannot explain stays **unexplained**.
 | [docs/sources.md](docs/sources.md) | Survey of existing databases and archives, their coverage, formats and reuse terms |
 | [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
 | [docs/analysis.md](docs/analysis.md) | Every analysis we run on the index, the photos and the geometry, its chance baseline, and the geometry file format |
+| [docs/hosting.md](docs/hosting.md) | The public site at mowedbymartians.com: what is published, where it is hosted, and how it is rebuilt from the repo |
 
 ## Phases
 
@@ -71,6 +72,8 @@ formation the evidence cannot explain stays **unexplained**.
 ### 5. Publish
 - A report of what each hypothesis's tests found, the decoded content, and
   the full dataset and code, so anyone can check or rerun it.
+- The public site, mowedbymartians.com, rebuilt from this repo on each
+  publish ([docs/hosting.md](docs/hosting.md)).
 
 ## Layout
 
@@ -92,6 +95,7 @@ src/
   geometry/     the geometry format, SVG rendering, area and boundary length
   ingest/       one collector and one loader per source; wayback.py for archived sites
   storage/      backup of the local cache to a private R2 bucket
+site/           the public site: a Worker (wrangler.jsonc) serving public/; a holding page for now
 tests/
 ```
 
