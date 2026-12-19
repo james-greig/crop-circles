@@ -1,0 +1,101 @@
+"""Perspective correction tool: warping, framing, marks and records (offline, no sips needed).
+
+Run: python3 -m unittest discover tests
+"""
+
+import json
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from geometry import homography as hg  # noqa: E402
+from geometry import rectify as rf  # noqa: E402
+
+IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+
+def image(w, h):
+    """A src tuple like read_image's: a gradient so every pixel differs."""
+    rows = [bytes(v for x in range(w) for v in (x * 7 % 256, y * 11 % 256, (x + y) % 256)) for y in range(h)]
+    return w, h, 3, rows
+
+
+def circle(cx, cy, r, n=12):
+    return [[cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)] for k in range(n)]
+
+
+class Warp(unittest.TestCase):
+    def test_identity_copies_the_interior(self):
+        src = image(20, 15)
+        out = rf.warp(src, IDENTITY, 20, 15)
+        for y in range(1, 13):
+            self.assertEqual(bytes(out[y][3:57]), src[3][y][3:57])
+
+    def test_shift_moves_pixels(self):
+        src = image(20, 15)
+        shift = [[1, 0, 3], [0, 1, 2], [0, 0, 1]]      # output (x, y) shows photo (x + 3, y + 2)
+        out = rf.warp(src, shift, 10, 8)
+        self.assertEqual(bytes(out[4][3 * 5:3 * 6]), src[3][6][3 * 8:3 * 9])
+
+    def test_outside_the_photo_is_black(self):
+        out = rf.warp(image(5, 5), [[1, 0, 100], [0, 1, 0], [0, 0, 1]], 4, 4)
+        self.assertEqual(set(b for row in out for b in row), {0})
+
+    def test_bmp_written_is_a_valid_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "x.bmp"
+            rf.write_bmp(p, 5, 3, [bytes(15)] * 3)
+            data = p.read_bytes()
+            self.assertEqual(data[:2], b"BM")
+            self.assertEqual(int.from_bytes(data[2:6], "little"), len(data))
+            self.assertEqual(len(data), 54 + 3 * 16)          # rows padded to 4 bytes
+
+
+class Frame(unittest.TestCase):
+    def test_largest_circle_keeps_its_size_and_is_centred(self):
+        circles = [circle(400, 300, 100), circle(400, 300, 30)]
+        t, w, h = rf.output_frame(IDENTITY, 800, 600, circles)
+        mapped = [hg.apply(t, p) for p in circles[0]]
+        span = max(math.dist(p, q) for p in mapped for q in mapped)
+        self.assertAlmostEqual(span, 200, delta=1)
+        self.assertEqual((w, h), (round(200 * 2.5), round(200 * 2.5)))
+        cx = sum(p[0] for p in mapped) / len(mapped)
+        self.assertAlmostEqual(cx, w / 2, delta=1)
+
+    def test_frame_stops_at_the_photo_edge(self):
+        t, w, h = rf.output_frame(IDENTITY, 800, 600, [circle(100, 300, 80)])
+        self.assertAlmostEqual(hg.apply(t, (0, 300))[0], 0, delta=1)
+
+
+class Marks(unittest.TestCase):
+    def test_clean_rounds_and_rejects_points_outside(self):
+        m = rf.clean_marks({"circles": [[[10.04, 20.06]], []], "tramlines": [[[[1, 2], [3, 4]]]]}, 100, 100)
+        self.assertEqual(m, {"circles": [[[10.0, 20.1]]], "tramlines": [[[[1.0, 2.0], [3.0, 4.0]]]], "even": [False]})
+        with self.assertRaises(ValueError):
+            rf.clean_marks({"circles": [[[500, 5]]]}, 100, 100)
+        with self.assertRaises(ValueError):
+            rf.clean_marks({"circles": [[[float("nan"), 5]]]}, 100, 100)
+
+    def test_compact_json_keeps_values(self):
+        rec = {"marks": {"circles": [[[1.5, 2.0], [3.0, -4.25]]]}, "H": [[1, 0, 2e-05], [0, 1, 0], [0, 0, 1]]}
+        text = rf._compact(json.dumps(rec, indent=1))
+        self.assertEqual(json.loads(text), rec)
+        self.assertIn("[1.5, 2.0]", text)
+
+    def test_outlines_lie_on_the_marks(self):
+        pts = circle(200, 150, 50, n=16)
+        squash = [[1, 0, 0], [0, 0.6, 0], [0, 0, 1]]           # a circle seen as an ellipse
+        marked = [list(hg.apply(squash, p)) for p in pts]
+        res = hg.solve([marked], [], 400, 300)
+        rec = {"marks": {"circles": [marked]}, "result": {"H": res["H"]}}
+        line = rf.outlines(rec)[0]
+        for p in marked:
+            self.assertLess(min(math.dist(p, q) for q in line), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
