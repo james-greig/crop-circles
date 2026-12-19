@@ -16,6 +16,7 @@ formation the evidence cannot explain stays **unexplained**.
 | [docs/hypotheses.md](docs/hypotheses.md) | The competing hypotheses on two separate questions, who or what made each formation (A–E) and whether the formations carry a message (M1–M4): what each predicts, and what would count against it. Fixed before analysis starts. |
 | [docs/data-model.md](docs/data-model.md) | The three data layers (observations, claims, geometry), their fields and IDs |
 | [docs/sources.md](docs/sources.md) | Survey of existing databases and archives, their coverage, formats and reuse terms |
+| [docs/prior-work.md](docs/prior-work.md) | What earlier studies found about where, when and how formations appear (Northcote, Meaden, Hawkins, makers' build times), and which of our tests each bears on |
 | [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
 | [docs/analysis.md](docs/analysis.md) | Every analysis we run on the index, the photos and the geometry, its chance baseline, and the geometry file format |
 | [docs/hosting.md](docs/hosting.md) | The public site at mowedbymartians.com: what is published, where it is hosted, and how it is rebuilt from the repo |
