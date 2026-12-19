@@ -1,0 +1,81 @@
+"""Rebuild the index from the source files, then export every table to CSV.
+
+    python3 src/db/build.py
+
+data/index/index.sqlite is rebuilt from scratch each time (not committed).
+data/index/<table>.csv are the committed, diffable exports.
+data/index/id_map.csv keeps formation IDs stable across rebuilds.
+"""
+
+import csv
+import sqlite3
+import sys
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SRC))
+
+from db import dedupe  # noqa: E402
+from db.ids import IdRegistry  # noqa: E402
+from ingest import photos  # noqa: E402
+from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
+                    iccra_index, vigay_index)
+
+REPO = SRC.parent
+INDEX = REPO / "data" / "index"
+DB_PATH = INDEX / "index.sqlite"
+SOURCES_CSV = REPO / "data" / "sources" / "sources.csv"
+
+# One per source. Earlier sources win; later ones fill gaps and join by shared IDs.
+INGESTERS = [vigay_index.load, cropdecoder_index.load, connector_index.load,
+             cropcirclesonline_index.load, iccra_index.load]
+
+TABLES = {  # table -> sort key for export
+    "sources": "source",
+    "formations": "id",
+    "source_records": "source, source_ref",
+    "observations": "obs_id",
+    "claims": "claim_id",
+    "encoded_content": "content_id",
+    "context": "formation_id",
+    "geometry": "formation_id",
+    "photos": "formation_id, source, source_ref, photo_url",
+    "hypothesis_scores": "formation_id, hypothesis",
+}
+
+
+def build(db_path=DB_PATH, export=True):
+    INDEX.mkdir(parents=True, exist_ok=True)
+    if db_path.exists():
+        db_path.unlink()
+    conn = sqlite3.connect(db_path)
+    conn.executescript((SRC / "db" / "schema.sql").read_text())
+
+    with SOURCES_CSV.open(newline="") as f:
+        for row in csv.DictReader(f):
+            cols = ", ".join(row)
+            conn.execute(f"INSERT INTO sources ({cols}) VALUES ({', '.join('?' * len(row))})",
+                         list(row.values()))
+
+    registry = IdRegistry(INDEX / "id_map.csv")
+    for load in INGESTERS:
+        load(conn, registry)
+    dedupe.run(conn, registry, INDEX)
+    photos.load(conn)
+    conn.commit()
+    registry.save()
+
+    if export:
+        for table, order in TABLES.items():
+            cur = conn.execute(f"SELECT * FROM {table} ORDER BY {order}")
+            with (INDEX / f"{table}.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow([d[0] for d in cur.description])
+                w.writerows(cur)
+    n = conn.execute("SELECT count(*) FROM formations").fetchone()[0]
+    conn.close()
+    print(f"index: {n} formations -> {DB_PATH.relative_to(REPO)} (+ CSV exports)")
+
+
+if __name__ == "__main__":
+    build()

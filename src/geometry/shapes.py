@@ -1,0 +1,219 @@
+"""Formation geometry: the shapes a formation is made of, in metres.
+
+The file format is described in docs/analysis.md. A design is a dict with a
+list of shapes, each a dict:
+
+    circle   {cx, cy, r}                      filled disc
+    ring     {cx, cy, r_in, r_out}            annulus
+    arc      {cx, cy, r_in, r_out, a0, a1}    annular sector, degrees anticlockwise from +x
+    path     {points: [[x, y], ...], width}   straight segments of a given width
+    polygon  {points: [[x, y], ...]}          closed area
+
+plus optional "fill" ("flat" or "standing"), "err" (1-sigma metres) and "id".
+
+    python3 src/geometry/shapes.py data/geometry/<id>.json ...   # writes <id>.svg beside each
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+TYPES = {
+    "circle": ("cx", "cy", "r"),
+    "ring": ("cx", "cy", "r_in", "r_out"),
+    "arc": ("cx", "cy", "r_in", "r_out", "a0", "a1"),
+    "path": ("points", "width"),
+    "polygon": ("points",),
+}
+FILLS = ("flat", "standing")
+DEFAULT_ERR_M = 0.5
+
+
+def load(path):
+    design = json.loads(Path(path).read_text())
+    validate(design)
+    return design
+
+
+def validate(design):
+    shapes = design.get("shapes")
+    if not isinstance(shapes, list) or not shapes:
+        raise ValueError("design has no shapes")
+    for i, s in enumerate(shapes):
+        where = f"shape {i} ({s.get('id', s.get('type'))})"
+        if s.get("type") not in TYPES:
+            raise ValueError(f"{where}: unknown type {s.get('type')!r}")
+        missing = [k for k in TYPES[s["type"]] if k not in s]
+        if missing:
+            raise ValueError(f"{where}: missing {', '.join(missing)}")
+        if s.get("fill", "flat") not in FILLS:
+            raise ValueError(f"{where}: fill must be one of {FILLS}")
+        if s["type"] in ("ring", "arc") and not 0 <= s["r_in"] < s["r_out"]:
+            raise ValueError(f"{where}: need 0 <= r_in < r_out")
+        if s["type"] == "circle" and s["r"] <= 0:
+            raise ValueError(f"{where}: need r > 0")
+        if s["type"] == "path" and (len(s["points"]) < 2 or s["width"] <= 0):
+            raise ValueError(f"{where}: a path needs 2+ points and width > 0")
+        if s["type"] == "polygon" and len(s["points"]) < 3:
+            raise ValueError(f"{where}: a polygon needs 3+ points")
+
+
+def err(shape, design):
+    return shape.get("err", design.get("err_m", DEFAULT_ERR_M))
+
+
+def fill(shape):
+    return shape.get("fill", "flat")
+
+
+def sweep(shape):
+    """An arc's angular length in degrees, in (0, 360]."""
+    d = (shape["a1"] - shape["a0"]) % 360
+    return d or 360.0
+
+
+def centroid(shape):
+    """A point that any rotation or reflection of the design carries with the shape."""
+    t = shape["type"]
+    if t in ("circle", "ring"):
+        return shape["cx"], shape["cy"]
+    if t == "arc":
+        if sweep(shape) >= 360:
+            return shape["cx"], shape["cy"]
+        a = math.radians(shape["a0"] + sweep(shape) / 2)
+        r = (shape["r_in"] + shape["r_out"]) / 2
+        return shape["cx"] + r * math.cos(a), shape["cy"] + r * math.sin(a)
+    pts = shape["points"]
+    return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+
+
+def outer_radius(shape):
+    return shape.get("r", shape.get("r_out", 0.0))
+
+
+def extent(design, centre=(0.0, 0.0)):
+    """Largest distance from centre to any part of the design."""
+    cx, cy = centre
+    far = 0.0
+    for s in design["shapes"]:
+        if s["type"] in ("circle", "ring", "arc"):
+            far = max(far, math.hypot(s["cx"] - cx, s["cy"] - cy) + outer_radius(s))
+        else:
+            pad = s.get("width", 0) / 2
+            far = max(far, max(math.hypot(x - cx, y - cy) for x, y in s["points"]) + pad)
+    return far
+
+
+def transform(shape, m, origin):
+    """Apply the orthogonal 2x2 matrix m about origin to a shape (rotation or reflection)."""
+    (a, b), (c, d) = m
+    ox, oy = origin
+
+    def pt(x, y):
+        x, y = x - ox, y - oy
+        return [ox + a * x + b * y, oy + c * x + d * y]
+
+    out = dict(shape)
+    if "cx" in shape:
+        out["cx"], out["cy"] = pt(shape["cx"], shape["cy"])
+    if "points" in shape:
+        out["points"] = [pt(x, y) for x, y in shape["points"]]
+    if shape["type"] == "arc":
+        def ang(deg):
+            r = math.radians(deg)
+            u, v = math.cos(r), math.sin(r)
+            return math.degrees(math.atan2(c * u + d * v, a * u + b * v)) % 360
+
+        a0, a1 = ang(shape["a0"]), ang(shape["a0"] + sweep(shape))
+        if a * d - b * c < 0:          # a reflection reverses direction
+            a0, a1 = a1, a0
+        out["a0"], out["a1"] = a0, a0 + ((a1 - a0) % 360 or 360)
+    return out
+
+
+def rotation(theta_deg):
+    t = math.radians(theta_deg)
+    return ((math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t)))
+
+
+def reflection(axis_deg):
+    """Reflection across a line through the origin at axis_deg from +x."""
+    t = math.radians(2 * axis_deg)
+    return ((math.cos(t), math.sin(t)), (math.sin(t), -math.cos(t)))
+
+
+def sample(shape, step):
+    """Points along a path's centre line or a polygon's boundary, about step apart."""
+    pts = shape["points"]
+    if shape["type"] == "polygon":
+        pts = pts + [pts[0]]
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.ceil(math.hypot(x1 - x0, y1 - y0) / step)))
+        out += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n)]
+    if shape["type"] == "path":
+        out.append(tuple(pts[-1]))
+    return out
+
+
+# --- SVG, for viewing and review -------------------------------------------------
+
+COLOURS = {"field": "#6f8f3a", "flat": "#e8d9a0", "standing": "#6f8f3a"}
+
+
+def _arc_d(s):
+    sw = sweep(s)
+    if sw >= 360:
+        return _ring_d(s)
+    a0, a1 = math.radians(s["a0"]), math.radians(s["a0"] + sw)
+    big = 1 if sw > 180 else 0
+    cx, cy, ri, ro = s["cx"], s["cy"], s["r_in"], s["r_out"]
+
+    def p(r, a):
+        return f"{cx + r * math.cos(a):.3f},{-(cy + r * math.sin(a)):.3f}"
+
+    # y is flipped in SVG, so anticlockwise in the design is sweep-flag 0
+    return (f"M{p(ro, a0)} A{ro},{ro} 0 {big} 0 {p(ro, a1)} "
+            f"L{p(ri, a1)} A{ri},{ri} 0 {big} 1 {p(ri, a0)} Z")
+
+
+def _ring_d(s):
+    cx, cy = s["cx"], -s["cy"]
+    d = ""
+    for r in (s["r_out"], s["r_in"]):
+        if r > 0:
+            d += f"M{cx - r:.3f},{cy:.3f} a{r},{r} 0 1 0 {2 * r},0 a{r},{r} 0 1 0 {-2 * r},0 "
+    return d
+
+
+def to_svg(design, px=800):
+    far = extent(design) * 1.05 or 1.0
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" '
+           f'viewBox="{-far:.3f} {-far:.3f} {2 * far:.3f} {2 * far:.3f}">',
+           f'<rect x="{-far}" y="{-far}" width="{2 * far}" height="{2 * far}" fill="{COLOURS["field"]}"/>']
+    for s in design["shapes"]:
+        colour = COLOURS[fill(s)]
+        t = s["type"]
+        if t == "circle":
+            out.append(f'<circle cx="{s["cx"]}" cy="{-s["cy"]}" r="{s["r"]}" fill="{colour}"/>')
+        elif t == "ring":
+            out.append(f'<path d="{_ring_d(s)}" fill="{colour}" fill-rule="evenodd"/>')
+        elif t == "arc":
+            out.append(f'<path d="{_arc_d(s)}" fill="{colour}" fill-rule="evenodd"/>')
+        elif t == "polygon":
+            pts = " ".join(f"{x},{-y}" for x, y in s["points"])
+            out.append(f'<polygon points="{pts}" fill="{colour}"/>')
+        else:
+            pts = " ".join(f"{x},{-y}" for x, y in s["points"])
+            out.append(f'<polyline points="{pts}" fill="none" stroke="{colour}" '
+                       f'stroke-width="{s["width"]}" stroke-linecap="round" stroke-linejoin="round"/>')
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    for arg in sys.argv[1:]:
+        p = Path(arg)
+        p.with_suffix(".svg").write_text(to_svg(load(p)))
+        print(p.with_suffix(".svg"))

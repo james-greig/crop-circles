@@ -1,0 +1,231 @@
+# Analysis
+
+What we compute for each formation once the index is built, and how each
+result feeds the hypothesis tests ([hypotheses.md](hypotheses.md)).
+
+## Three representations of a formation
+
+| | What | Where | Used for |
+|---|---|---|---|
+| **Vector geometry** | The design redrawn as exact shapes (circles, rings, arcs, paths, polygons) in metres, each with an error | `data/geometry/<id>.json` (format below) | symmetry, ratios, construction, encoded content, work needed |
+| **Feature vector** | One fixed row of numbers per formation, derived from the record, the sky that night and the geometry | `data/analysis/*.csv` | statistics, trends, clustering, scoring |
+| **Image embedding** | A learned fingerprint of each photo or redrawn SVG | `data/analysis/embeddings/` (planned) | near-duplicates, design families, novelty |
+
+The vector geometry is the core: everything mathematical runs on it, not on
+photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
+
+## Stages, by what each needs
+
+| Stage | Needs | Can start | Status |
+|---|---|---|---|
+| 1. Record-level | the index only | now | `src/analysis/sky.py` written |
+| 2. Image-level | photos in the cache, image libraries | photo URLs collected (`photos` table); fetching and models next | URLs done |
+| 3. Geometry-level | vector geometry | now, on test designs; on real ones as they are traced | `src/geometry/`, `src/analysis/` written |
+| 4. Dataset-level | 1–3 for many formations | after the index is complete | planned |
+
+## 1. Record-level analyses (metadata only)
+
+1. **The sky that night** (`sky.py`). For every formation with a day-precise
+   date and a location: hours from sunset to sunrise, from civil dusk to
+   dawn (sun 6° below the horizon) and nautical (12°), and how much of the
+   moon was lit. This is the darkness side of the logistics test (A, D) and
+   the time-of-night side of the natural test (C).
+   The night used is the one before the date (date appeared if a source
+   gives it, else date found). This is the darkness that night only, and the
+   formation may be older; the logistics test uses it only where a source
+   says the field was empty the day before (`observations.kind = time_window`).
+2. **Day of the week found.** Human makers with day jobs predict more
+   formations found on weekend mornings. Baseline: walkers and pilots also
+   report more at weekends, so compare against the weekday pattern of
+   *other* events from the same reporters, and against crop calendars.
+3. **Season and crop.** Dates against the crop calendar (rape in April–May,
+   barley June, wheat July–August) per country, to see whether timing
+   follows crop height (any maker) or something else.
+4. **Where.** Point density and clustering (Ripley's K), distance to roads,
+   footpaths, ancient sites, military and research sites, and makers' known
+   home areas. Baseline: random points in arable land of the same region
+   (land-cover maps), not random points anywhere. Alignment claims (leys)
+   tested against the same random points, since many points always produce
+   some alignments.
+5. **Archive coverage and bias.** Which archives list which formations, and
+   how their stance relates to what they include. Spectacular formations are
+   over-recorded and simple ones under-recorded; every later rate is read
+   with this in mind.
+6. **Geocoding.** Only about 1 in 10 records has coordinates today. Place
+   names geocoded against an offline gazetteer (GeoNames, OS Open Names),
+   with the precision stored, would make the location tests possible for
+   most formations.
+
+## 2. Image-level analyses (photos)
+
+1. **Photo manifest** (done: the `photos` table, see
+   [data-model.md](data-model.md)). Still to do: the kind of each photo
+   (aerial, drone, ground, survey diagram) and its resolution, which need the
+   photos themselves. Photos are fetched slowly into the cache, never the
+   repo.
+2. **Embeddings** (an open model such as DINOv2 or CLIP), for:
+   - near-duplicates across archives, as a second signal for de-duplication;
+   - design families, by clustering;
+   - **novelty**: how far each design is from every design before it, so we
+     can see when new ideas appeared and where.
+3. **Quick raster measures** from the flattened-crop mask, before exact
+   geometry exists: rotational and mirror symmetry by correlation, and
+   fractal (box-counting) dimension of the edges.
+
+## 3. Geometry-level analyses (vector geometry)
+
+Each returns numbers for the feature vector, and where it tests a claim it
+also returns the chance baseline.
+
+1. **Symmetry** (`symmetry.py`). The symmetry group: rotations of order n
+   (Cn) and mirror lines (Dn), found by checking which rotations and
+   reflections map the shapes onto themselves within the measurement
+   error. Reported strictly (every shape) and approximately (90% of shapes),
+   since many designs are symmetric except for one feature.
+2. **Construction** (`construction.py`). The distinct centres (survey
+   points), the distinct radii, and how circles relate: concentric, touching
+   (tangent), and one circle's centre on another's edge, the usual way a
+   design is set out with tape and pegs. Also the **description length**:
+   how many numbers specify the design once its symmetry is used.
+   This is our main complexity measure.
+3. **Ratios against constants** (`ratios.py`). Ratios between radii (and
+   between areas) tested against fixed sets: the diatonic ratios claimed by
+   Gerald Hawkins, small whole-number ratios, and φ, π, √2, √3, √5, e.
+   - A ratio counts only if its measurement error is smaller than the
+     tolerance; otherwise it is reported as unresolvable.
+   - The baseline is the number of hits from random designs with the same
+     number of radii over the same range (Monte Carlo), not zero. With many
+     ratios and many constants, some hits are certain.
+   - Which measure (radius or area), which set and which tolerance count as
+     the test are fixed in [hypotheses.md](hypotheses.md) before results are
+     seen. The other variants are reported as exploratory.
+4. **Work needed** (`raster.py`). Flattened area and length of
+   flattened-standing boundary. A work model (person-minutes per m² and per
+   metre of edge, with its uncertainty) will be fitted to formations whose
+   makers filmed or timed the build, then compared with the darkness that
+   night. Formations needing more time than the night gave are the outliers
+   that matter for A and D.
+5. **Layout accuracy.** How far measured centres and radii sit from the best
+   exact construction that explains them, compared with formations made by
+   known teams from dated plans.
+6. **Fractals and recursion.** Self-similarity across scales, box-counting
+   dimension, and fits to known sets (Julia, Koch, Sierpinski).
+7. **Encoded content.** Find regular grids and rings of segments, read them
+   as bit strings, and try fixed decoders (binary numbers, 7- and 8-bit
+   ASCII, BCD, digits in other bases). Baseline: how often random bit
+   strings of the same length decode to something that looks meaningful.
+   Every decoded item gets the date its knowledge was first public.
+8. **Astronomical diagrams.** Where a design shows planets or stars, compare
+   it with ephemerides to find the dates it could show.
+
+## 4. Dataset-level analyses
+
+1. **Complexity over time and place**, with change points, set against when
+   tools became available (survey tape, consumer GPS, design software).
+2. **Families and spread**: clusters of designs, where each family first
+   appears, and whether elements spread from one country to others (lead
+   and lag).
+3. **Logistics outliers**: work needed against darkness, with uncertainty.
+4. **Claim timing** (from the claims table): maker claims and debunking
+   against the first press coverage of each formation.
+5. **Scoring**: each test above writes per-formation items (supporting,
+   weakening or neutral, with the reason) into `hypothesis_scores`.
+
+## Guards against fooling ourselves
+
+- **Pre-registration**: tests, tolerances and baselines are fixed in
+  [hypotheses.md](hypotheses.md) before results are looked at.
+- **Many tests**: across all tests, p-values are corrected for the number
+  of tests (Benjamini–Hochberg), and we report how many we ran.
+- **Measurement error**: every geometric number carries an error from the
+  photo and the scale, and a result finer than that error is not reported.
+- **Selection bias**: archives, photos and geometry favour well-known
+  English formations; rates are given per archive and per country, not only
+  pooled.
+- **Negative results** are reported in full.
+
+## Sealed holdout
+
+Any search through hundreds of ideas finds patterns that are chance. So 30%
+of formations are kept out of every exploration, and a pattern counts only
+if a test written in advance confirms it on them.
+
+- **The split** (`src/analysis/split.py`) is public and reproducible: a
+  group of formations is held out when
+  `sha256("cc-holdout-v1:<group key>") / 2^256 < 0.30`. Groups keep
+  related formations together: possible duplicates from `matches.csv`, and
+  formations in the same year within 1.5 km (or, without coordinates, with
+  the same country, year and place name). `data/analysis/split.csv` is
+  append-only and hash-chained: a formation never changes side. If a later
+  merge links a holdout group to an explored one, its holdout members are
+  excluded rather than moved.
+- **Exploration** uses only `data/analysis/explore/`, a bundle with the
+  holdout removed from every table, derived CSV and geometry file. Every idea
+  tried is logged with `confirm.py log`, including failures.
+- **Confirmation** (`src/analysis/confirm.py`): `register` freezes a test
+  script (`src/analysis/registered/<id>.py`, committed) with its idea, null
+  model and alpha, and checks it runs on the exploration bundle. `run`
+  builds the holdout in a temporary folder, runs the frozen script once, and
+  keeps only the numbers it returns; the folder is then deleted. A second run,
+  an edited script or an edited record is refused. `report` applies
+  Benjamini–Hochberg across every holdout result.
+
+**What it cannot stop**: anyone with the repo can read `data/index` and the
+cache directly. The seal is tamper-evident, not secret. For discovery runs:
+- start the session in a folder holding only the exploration bundle
+  (`python3 src/analysis/split.py --out <folder>`), not in the repo;
+- read the committed `src/analysis/registered/` scripts before running
+  them, since a script could copy the holdout out during its one run;
+- treat any holdout access outside `confirm.py run` as a broken seal, and
+  log it.
+
+**Seal log** (holdout looks outside `confirm.py run`):
+
+| Date | What was seen | Effect |
+|---|---|---|
+| 2026-12-19 | While testing confirm.py on a scratch copy of the index (cropcirclesonline only, 1,320 formations), an example weekend test was run on the real holdout: 38% of holdout formations found on Sat/Sun against 29% by chance | The weekend-found test cannot be confirmed on this holdout; treat it as exploratory |
+
+## Geometry file format
+
+```json
+{
+  "formation_id": "CC-2001-GB-0042",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.5,
+  "scale_rel_err": 0.02,
+  "source": {"photo": "<url>", "method": "hand_traced", "by": "", "reviewed": false},
+  "shapes": [
+    {"type": "circle",  "cx": 0, "cy": 0, "r": 12.0},
+    {"type": "ring",    "cx": 0, "cy": 0, "r_in": 20, "r_out": 23},
+    {"type": "arc",     "cx": 0, "cy": 0, "r_in": 30, "r_out": 33, "a0": 0, "a1": 90},
+    {"type": "path",    "points": [[0, 0], [40, 0]], "width": 2},
+    {"type": "polygon", "points": [[0, 0], [5, 0], [5, 5]], "fill": "standing"}
+  ]
+}
+```
+
+- Coordinates in metres in the design's own frame; `north_deg` is the
+  bearing of +y from true north, where known.
+- Angles in degrees anticlockwise from +x; an arc runs anticlockwise from
+  `a0` to `a1`.
+- Shapes are drawn in order: a later shape lies over an earlier one.
+  `fill` is `flat` (flattened crop, the default) or `standing` (an island
+  left standing inside a flattened area).
+- `err_m` is the default 1-sigma position error; a shape may carry its own
+  `err`. `scale_rel_err` is the 1-sigma error of the overall scale, which
+  does not affect ratios or symmetry but does affect areas.
+
+## Running
+
+```bash
+python3 src/analysis/sky.py            # -> data/analysis/sky.csv
+python3 src/analysis/features.py       # data/geometry/*.json -> data/analysis/geometry_features.csv
+python3 src/geometry/shapes.py data/geometry/<id>.json   # writes <id>.svg beside it
+python3 src/analysis/split.py          # assign the split, rebuild data/analysis/explore/
+python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
+python3 src/analysis/confirm.py register test.py --idea ... --null ...
+python3 src/analysis/confirm.py run H0001
+python3 src/analysis/confirm.py report
+python3 src/analysis/confirm.py verify
+```

@@ -10,6 +10,9 @@ No field anywhere records "man-made" or "genuine". Origin exists only as a
 hypothesis score, computed at the end.
 
 Stored as SQLite, with every table also exported to CSV for diffing and review.
+The schema is [src/db/schema.sql](../src/db/schema.sql). The database is
+rebuilt from the source files by `python3 src/db/build.py`; only the CSV
+exports in `data/index/` are committed.
 
 ## IDs
 
@@ -18,7 +21,19 @@ example `CC-2001-GB-0042`. Every archive's own ID and URL is kept in
 `source_records`, so a formation can be traced back to every archive that
 lists it.
 
+`data/index/id_map.csv` maps every (source, source ID) to our ID and is
+committed, so a rebuild never changes an ID. When two archives' records are
+matched as the same formation, both map to one ID. Unknown year is `0000`,
+unknown country `XX`; historical country codes (e.g. `YU`, `CS`) are kept as
+the source gave them.
+
 ## Tables
+
+### `sources`
+One row per archive or document collection, from `data/sources/sources.csv`:
+name, URL, owner, the owner's **stance** in their own words where possible,
+reuse terms and robots.txt status. Stance is data for weighing claims, not a
+judgement.
 
 ### `formations`
 One row per formation.
@@ -27,10 +42,11 @@ One row per formation.
 |---|---|
 | `id` | our ID |
 | `name` | common name, e.g. "Chilbolton Arecibo reply" |
-| `date_found` | date, plus `date_precision` (day, month, season, year) |
-| `country`, `region`, `place` | |
-| `lat`, `lon`, `location_precision` | precision in metres, and how it was derived (GPS, grid reference, map estimate) |
-| `crop` | wheat, barley, oilseed rape, maize, grass, other, unknown |
+| `date_found`, `date_found_precision` | ISO date cut to its precision (day, month, season, year, unknown) |
+| `date_appeared`, `date_appeared_precision` | when a source says it formed, if different from when it was found; needed for the darkness test |
+| `country`, `region`, `place` | ISO country code |
+| `lat`, `lon`, `location_precision_m`, `location_method` | WGS84; precision in metres; method: gps, os_grid_ref, map_estimate, place_name |
+| `crop`, `crop_raw` | wheat, barley, oilseed_rape, maize, oats, rye, grass, other, unknown; `crop_raw` keeps the source's word ("corn" stays `other`, since it means maize in North America but any cereal in Britain) |
 | `diameter_m`, `area_m2` | overall size |
 | `element_count` | circles, rings, paths and other separate elements |
 | `symmetry_order` | rotational symmetry, if any |
@@ -44,9 +60,28 @@ Each archive's record of a formation, as fetched.
 |---|---|
 | `formation_id` | |
 | `source` | e.g. crop_decoder, temporary_temples, iccra |
-| `source_ref` | the archive's own ID or URL |
+| `source_ref` | the archive's own ID |
+| `url` | where the record was read (for recovered archives, the Wayback capture) |
 | `fetched_at` | |
-| `raw` | the record as fetched (text and fields, no images) |
+| `raw` | the source's fields as JSON: facts only. Free text (descriptions) stays in the local cache outside the repo |
+
+### `photos`
+Every photo URL an archive gives for a formation (`src/ingest/photos.py`
+reads the cached pages; Crop Decoder lists its photos itself). Links only:
+photos are never stored in the repo.
+
+| Field | Notes |
+|---|---|
+| `formation_id`, `source`, `source_ref` | which archive record the photo came from |
+| `photo_url` | |
+| `how` | `img` shown on the page, `link` a linked full-size image, `listed` from the archive's own photo list |
+| `credit` | photographer, where the archive names one |
+| `page_url` | the archive page it was found on |
+
+Layout graphics are dropped, and so is any image file shown for 5 or more
+records. On pages that list several formations, an image is given to a
+record only when its filename names that record (Vigay's `uk1995eosm.jpg`
+is `uk1995eo`).
 
 ### `observations`
 Facts reported about a formation, one per row.

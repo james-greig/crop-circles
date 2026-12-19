@@ -17,6 +17,7 @@ formation the evidence cannot explain stays **unexplained**.
 | [docs/data-model.md](docs/data-model.md) | The three data layers (observations, claims, geometry), their fields and IDs |
 | [docs/sources.md](docs/sources.md) | Survey of existing databases and archives, their coverage, formats and reuse terms |
 | [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
+| [docs/analysis.md](docs/analysis.md) | Every analysis we run on the index, the photos and the geometry, its chance baseline, and the geometry file format |
 
 ## Phases
 
@@ -31,8 +32,9 @@ formation the evidence cannot explain stays **unexplained**.
   woodcuts, 1800s reports) to the current season.
 - Give every formation our own stable ID, keep every source's ID beside it,
   and record which archives list it.
-- Ask archive owners for their data and for permission before scraping.
-  Store links to photos, not copies, unless the owner grants permission.
+- Collect records by scraping each archive's pages: check robots.txt first
+  and fetch slowly. We do not contact archive owners.
+- Store links to photos, not copies. Photos are never committed.
 
 ### 2. Record observations and claims
 - **Observations**: date found, location, crop, size, number of elements,
@@ -70,17 +72,39 @@ formation the evidence cannot explain stays **unexplained**.
 - A report of what each hypothesis's tests found, the decoded content, and
   the full dataset and code, so anyone can check or rerun it.
 
-## Layout (planned)
+## Layout
 
 ```
 data/
-  index/        merged formation index (CSV + SQLite)
-  claims/       claims layer
-  geometry/     vectorised geometry (JSON + SVG), one file per formation
-  sources/      raw source records as fetched, with fetch date (not images)
+  index/        merged index: one CSV per table, id_map.csv (stable IDs);
+                index.sqlite is rebuilt, not committed
+  sources/      sources.csv (archives and their stance) and one folder per
+                source with its facts-only records and a README
+  geometry/     vectorised geometry (JSON + SVG), one file per formation (planned)
+  analysis/     derived feature tables; split.csv and the idea, test and holdout ledgers;
+                explore/ is the exploration bundle (rebuilt, not committed)
 docs/
-notebooks/      analysis
-src/            ingestion, vectorisation and analysis code (Python)
+notebooks/      analysis (planned)
+src/
+  db/           schema.sql, build.py, stable IDs, normalising dates/countries/crops
+  analysis/     sky on the night, symmetry, construction, ratio tests, feature rows
+  geo/          coordinate conversion (British National Grid to WGS84)
+  geometry/     the geometry format, SVG rendering, area and boundary length
+  ingest/       one collector and one loader per source; wayback.py for archived sites
+  storage/      backup of the local cache to a private R2 bucket
+tests/
 ```
 
-Photos are never committed. See [docs/sources.md](docs/sources.md) for why.
+Raw pages, free text and photos stay in a cache outside the repo
+(`~/research/crop-circles-cache`, or `$CC_CACHE`), backed up to a private
+R2 bucket. Photos are never committed or served.
+See [docs/sources.md](docs/sources.md) for why.
+
+## Running
+
+Python 3.9+, standard library only.
+
+```bash
+python3 -m unittest discover tests
+python3 src/db/build.py
+```

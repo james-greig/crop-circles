@@ -1,0 +1,118 @@
+"""Run: python3 -m unittest discover tests"""
+
+import json
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(SRC))
+
+from db import dedupe  # noqa: E402
+from db.ids import IdRegistry  # noqa: E402
+from db.merge import formation_values, upsert_formation  # noqa: E402
+
+
+def new_db():
+    conn = sqlite3.connect(":memory:")
+    conn.executescript((SRC / "db" / "schema.sql").read_text())
+    for s in ("a", "b", "c"):
+        conn.execute("INSERT INTO sources (source, name) VALUES (?, ?)", (s, s))
+    return conn
+
+
+def add(conn, reg, source, ref, **v):
+    fid = reg.assign(source, ref, v.get("date_found", "")[:4], v.get("country", "GB"))
+    upsert_formation(conn, fid, {"country": "GB", "date_found_precision": "day", **v})
+    conn.execute("INSERT INTO source_records (formation_id, source, source_ref) VALUES (?,?,?)",
+                 (fid, source, ref))
+    return fid
+
+
+class Dedupe(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.conn = new_db()
+        self.reg = IdRegistry(self.dir / "id_map.csv")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def count(self):
+        return self.conn.execute("SELECT count(*) FROM formations").fetchone()[0]
+
+    def test_merges_close_in_place_and_date(self):
+        a = add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.4150, lon=-1.8580,
+                place="Silbury Hill")
+        add(self.conn, self.reg, "b", "x", date_found="2001-07-11", lat=51.4160, lon=-1.8590,
+            crop="wheat")
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 1)
+        kept = formation_values(self.conn, a)
+        self.assertEqual(kept["crop"], "wheat")                  # gap filled from b
+        self.assertEqual(kept["date_found"], "2001-07-10")       # a's value kept
+        self.assertEqual(self.reg.assign("b", "x", 2001, "GB"), a)
+
+    def test_keeps_apart_far_or_late(self):
+        add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
+        add(self.conn, self.reg, "b", "x", date_found="2001-07-10", lat=51.50, lon=-1.85)   # 10 km
+        add(self.conn, self.reg, "c", "y", date_found="2001-07-25", lat=51.41, lon=-1.85)   # 15 days
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 3)
+
+    def test_never_merges_within_one_source(self):
+        add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
+        add(self.conn, self.reg, "a", "2", date_found="2001-07-10", lat=51.41, lon=-1.85)
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)
+
+    def test_names_when_no_coordinates(self):
+        add(self.conn, self.reg, "a", "1", date_found="1995-06-19", place="Bishops Sutton, Hampshire")
+        add(self.conn, self.reg, "b", "x", date_found="1995-06-20", place="nr Bishops Sutton")
+        add(self.conn, self.reg, "c", "y", date_found="1995-06-19", place="Alton Barnes")
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)
+
+    def test_numbered_formations_pair_by_number(self):
+        def add_raw(source, ref, place):
+            fid = add(self.conn, self.reg, source, ref, date_found="2001-08-14", place=place)
+            self.conn.execute("UPDATE source_records SET raw=? WHERE source=? AND source_ref=?",
+                              (json.dumps({"place": place}), source, ref))
+            return fid
+        one = add_raw("a", "2001/Huish/Huish2001a", "Huish (1)")
+        two = add_raw("a", "2001/Huish2/Huish2001b", "Huish (2)")
+        b = add_raw("b", "2001-08-14-huish-2-wiltshire", "Huish")
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)                     # b joined (2), not left ambiguous
+        self.assertEqual(self.reg.resolve(b), two)
+        self.assertNotEqual(self.reg.resolve(one), two)
+
+    def test_year_only_dates_never_match(self):
+        add(self.conn, self.reg, "a", "1", date_found="1990", date_found_precision="year", place="Tully")
+        add(self.conn, self.reg, "b", "x", date_found="1990", date_found_precision="year", place="Tully")
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)
+
+    def test_retired_ids_are_not_reused(self):
+        a = add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
+        b = add(self.conn, self.reg, "b", "x", date_found="2001-07-10", lat=51.41, lon=-1.85)
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.reg.save()
+        reg2 = IdRegistry(self.dir / "id_map.csv")
+        self.assertEqual(reg2.resolve(b), a)
+        self.assertNotIn(reg2.assign("a", "new", 2001, "GB"), (a, b))
+
+    def test_sharper_date_fills_in(self):
+        a = add(self.conn, self.reg, "a", "1", date_found="2001-07", date_found_precision="month",
+                place="Milk Hill")
+        upsert_formation(self.conn, a, {"date_found": "2001-07-12", "date_found_precision": "day"})
+        self.assertEqual(formation_values(self.conn, a)["date_found"], "2001-07-12")
+        upsert_formation(self.conn, a, {"date_found": "2001-08-02", "date_found_precision": "day"})
+        self.assertEqual(formation_values(self.conn, a)["date_found"], "2001-07-12")
+
+
+if __name__ == "__main__":
+    unittest.main()
