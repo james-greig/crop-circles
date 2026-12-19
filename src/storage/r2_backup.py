@@ -15,6 +15,7 @@ configured (fast), otherwise `wrangler r2 object put` one file at a time.
 
 import os
 import shutil
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -105,7 +106,46 @@ def sync(limit=None):
     print("done")
 
 
+def verify(sample=40, seed=None):
+    """Download a random sample of backed-up files and compare them byte for byte.
+
+    Also reports the bucket's object count, which Cloudflare updates with a
+    delay, so it is a rough check only."""
+    import random
+    import tempfile
+    check()
+    done = {}
+    if STATE.exists():
+        for line in STATE.read_text().splitlines():
+            rel, size, mtime = line.split("\t")
+            done[rel] = (int(size), int(mtime))
+    local = {str(p.relative_to(CACHE_ROOT)): p for p in files()}
+    missing = [r for r in local if r not in done]
+    stale = [r for r, p in local.items() if r in done and done[r][0] != p.stat().st_size]
+    print(f"cache files: {len(local)}; recorded as uploaded: {len(done)}; "
+          f"never uploaded: {len(missing)}; changed since upload: {len(stale)}")
+    info = wrangler("r2", "bucket", "info", BUCKET).stdout
+    count = re.search(r"object_count:\s*([\d,]+)", info)
+    print(f"bucket object count (lags): {count.group(1) if count else '?'}")
+    current = [r for r, p in local.items() if r in done and done[r][0] == p.stat().st_size]
+    rng = random.Random(seed)
+    bad = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for rel in rng.sample(current, min(sample, len(current))):
+            out = Path(tmp) / "obj"
+            r = wrangler("r2", "object", "get", f"{BUCKET}/cache/{rel}", "--file", str(out), "--remote")
+            same = r.returncode == 0 and out.exists() and out.read_bytes() == local[rel].read_bytes()
+            bad += not same
+            if not same:
+                print(f"MISMATCH or missing: {rel}")
+            out.unlink(missing_ok=True)
+    print(f"sample: {min(sample, len(current))} files downloaded, {bad} mismatched")
+    return bad == 0 and not missing and not stale
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "verify":
+        sys.exit(0 if verify() else 1)
     if sys.argv[1] == "sync" and "--limit" in sys.argv:
         sync(int(sys.argv[sys.argv.index("--limit") + 1]))
     else:
