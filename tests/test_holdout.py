@@ -34,6 +34,7 @@ def make_repo(tmp, n=80):
     (repo / "data" / "geometry").mkdir(parents=True)
     conn = sqlite3.connect(repo / "data" / "index" / "index.sqlite")
     conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())
+    conn.execute("INSERT INTO sources (source, name) VALUES ('test', 'Test archive')")
     add(conn, range(1, n + 1))
     conn.close()
     with (repo / "data" / "analysis" / "sky.csv").open("w", newline="") as f:
@@ -55,6 +56,8 @@ def add(conn, numbers, lat=None, lon=None):
                      "VALUES (?, '2001-07-01', 'day', 'GB', ?, ?, ?)",
                      (fid(i), f"Place {i}", 50 + i * 0.1 if lat is None else lat, -1.0 if lon is None else lon))
         conn.execute("INSERT INTO observations (formation_id, kind) VALUES (?, 'other')", (fid(i),))
+        conn.execute("INSERT INTO photos (formation_id, source, source_ref, photo_url) "
+                     "VALUES (?, 'test', ?, ?)", (fid(i), str(i), f"https://example.org/{i}.jpg"))
     conn.commit()
 
 
@@ -111,6 +114,8 @@ class Split(unittest.TestCase):
         self.assertEqual(len(ids), n)
         self.assertFalse(ids & held)
         self.assertFalse({r["formation_id"] for r in bundle.rows(out, "observations")} & held)
+        self.assertFalse({r["formation_id"] for r in bundle.rows(out, "photos")} & held)
+        self.assertEqual(len(bundle.rows(out, "photos")), n)
         self.assertFalse({r["formation_id"] for r in bundle.rows(out, "sky")} & held)
         self.assertFalse({p for p, _ in bundle.designs(out)} & held)
         conn = bundle.connect(out)

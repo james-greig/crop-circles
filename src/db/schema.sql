@@ -51,6 +51,18 @@ CREATE TABLE source_records (
     PRIMARY KEY (source, source_ref)
 );
 
+-- Photo URLs from each archive (src/ingest/photos.py). Links only: photos are never stored.
+CREATE TABLE photos (
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    source        TEXT NOT NULL REFERENCES sources(source),
+    source_ref    TEXT NOT NULL,
+    photo_url     TEXT NOT NULL,
+    how           TEXT,                      -- img (shown on the page), link (linked full size), listed (the archive's photo list)
+    credit        TEXT,                      -- photographer, where the archive names one
+    page_url      TEXT,                      -- the archive page it was found on
+    PRIMARY KEY (source, source_ref, photo_url)
+);
+
 CREATE TABLE observations (
     obs_id        INTEGER PRIMARY KEY,
     formation_id  TEXT NOT NULL REFERENCES formations(id),

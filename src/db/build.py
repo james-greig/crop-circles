@@ -17,6 +17,7 @@ sys.path.insert(0, str(SRC))
 
 from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
+from ingest import photos  # noqa: E402
 from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
                     iccra_index, vigay_index)
 
@@ -38,6 +39,7 @@ TABLES = {  # table -> sort key for export
     "encoded_content": "content_id",
     "context": "formation_id",
     "geometry": "formation_id",
+    "photos": "formation_id, source, source_ref, photo_url",
     "hypothesis_scores": "formation_id, hypothesis",
 }
 
@@ -59,6 +61,7 @@ def build(db_path=DB_PATH, export=True):
     for load in INGESTERS:
         load(conn, registry)
     dedupe.run(conn, registry, INDEX)
+    photos.load(conn)
     conn.commit()
     registry.save()
 

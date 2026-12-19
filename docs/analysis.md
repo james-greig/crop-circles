@@ -19,7 +19,7 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
 | Stage | Needs | Can start | Status |
 |---|---|---|---|
 | 1. Record-level | the index only | now | `src/analysis/sky.py` written |
-| 2. Image-level | photos in the cache, image libraries | when photo URLs are collected | planned |
+| 2. Image-level | photos in the cache, image libraries | photo URLs collected (`photos` table); fetching and models next | URLs done |
 | 3. Geometry-level | vector geometry | now, on test designs; on real ones as they are traced | `src/geometry/`, `src/analysis/` written |
 | 4. Dataset-level | 1–3 for many formations | after the index is complete | planned |
 
@@ -58,9 +58,11 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
 
 ## 2. Image-level analyses (photos)
 
-1. **Photo manifest.** For each formation, every photo URL the archives
-   link to, with its kind (aerial, drone, ground, survey diagram) and
-   resolution. Photos are fetched slowly into the cache, never the repo.
+1. **Photo manifest** (done: the `photos` table, see
+   [data-model.md](data-model.md)). Still to do: the kind of each photo
+   (aerial, drone, ground, survey diagram) and its resolution, which need the
+   photos themselves. Photos are fetched slowly into the cache, never the
+   repo.
 2. **Embeddings** (an open model such as DINOv2 or CLIP), for:
    - near-duplicates across archives, as a second signal for de-duplication;
    - design families, by clustering;

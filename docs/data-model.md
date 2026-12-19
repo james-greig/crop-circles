@@ -65,6 +65,24 @@ Each archive's record of a formation, as fetched.
 | `fetched_at` | |
 | `raw` | the source's fields as JSON: facts only. Free text (descriptions) stays in the local cache outside the repo |
 
+### `photos`
+Every photo URL an archive gives for a formation (`src/ingest/photos.py`
+reads the cached pages; Crop Decoder lists its photos itself). Links only:
+photos are never stored in the repo.
+
+| Field | Notes |
+|---|---|
+| `formation_id`, `source`, `source_ref` | which archive record the photo came from |
+| `photo_url` | |
+| `how` | `img` shown on the page, `link` a linked full-size image, `listed` from the archive's own photo list |
+| `credit` | photographer, where the archive names one |
+| `page_url` | the archive page it was found on |
+
+Layout graphics are dropped, and so is any image file shown for 5 or more
+records. On pages that list several formations, an image is given to a
+record only when its filename names that record (Vigay's `uk1995eosm.jpg`
+is `uk1995eo`).
+
 ### `observations`
 Facts reported about a formation, one per row.
 
