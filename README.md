@@ -26,6 +26,9 @@ formation the evidence cannot explain stays **unexplained**.
 - Fix the hypotheses, their predictions and the scoring rules
   ([docs/hypotheses.md](docs/hypotheses.md)) before looking at results.
   Any later change is logged with its date and reason.
+- Frozen 2026-12-20 (git tag `prereg-2026-12-20`) and registered on OSF,
+  [osf.io/bgkd8](https://osf.io/bgkd8/), before any test was run on the
+  sealed holdout.
 
 ### 1. Build the index
 - Merge the existing archives ([docs/sources.md](docs/sources.md)) into one
