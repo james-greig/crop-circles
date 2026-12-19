@@ -113,6 +113,69 @@ def osgb36_to_wgs84(lat, lon):
     return math.degrees(lat2), math.degrees(math.atan2(y2, x2))
 
 
+def wgs84_to_osgb36(lat, lon):
+    """WGS84 (lat, lon) -> OSGB36 (lat, lon), by the inverse of the Helmert transform above."""
+    lat, lon = math.radians(lat), math.radians(lon)
+    sin = math.sin(lat)
+    nu = A84 / math.sqrt(1 - E2_84 * sin * sin)
+    x = nu * math.cos(lat) * math.cos(lon)
+    y = nu * math.cos(lat) * math.sin(lon)
+    z = (1 - E2_84) * nu * sin
+    x, y, z = x - TX, y - TY, z - TZ
+    x2 = (1 - S) * x + RZ * y - RY * z
+    y2 = -RZ * x + (1 - S) * y + RX * z
+    z2 = RY * x - RX * y + (1 - S) * z
+    p = math.hypot(x2, y2)
+    lat2 = math.atan2(z2, p * (1 - E2))
+    for _ in range(10):
+        nu2 = A / math.sqrt(1 - E2 * math.sin(lat2) ** 2)
+        lat2 = math.atan2(z2 + E2 * nu2 * math.sin(lat2), p)
+    return math.degrees(lat2), math.degrees(math.atan2(y2, x2))
+
+
+def osgb36_to_en(lat, lon):
+    """OSGB36 (lat, lon) -> (easting, northing) in metres (OS transverse Mercator)."""
+    lat, lon = math.radians(lat), math.radians(lon)
+    sin, cos, tan = math.sin(lat), math.cos(lat), math.tan(lat)
+    nu = A * F0 / math.sqrt(1 - E2 * sin * sin)
+    rho = A * F0 * (1 - E2) / (1 - E2 * sin * sin) ** 1.5
+    eta2 = nu / rho - 1
+    M = _meridional_arc(lat)
+    I = M + N0
+    II = nu / 2 * sin * cos
+    III = nu / 24 * sin * cos**3 * (5 - tan**2 + 9 * eta2)
+    IIIA = nu / 720 * sin * cos**5 * (61 - 58 * tan**2 + tan**4)
+    IV = nu * cos
+    V = nu / 6 * cos**3 * (nu / rho - tan**2)
+    VI = nu / 120 * cos**5 * (5 - 18 * tan**2 + tan**4 + 14 * eta2 - 58 * tan**2 * eta2)
+    dl = lon - LON0
+    n = I + II * dl**2 + III * dl**4 + IIIA * dl**6
+    e = E0 + IV * dl + V * dl**3 + VI * dl**5
+    return e, n
+
+
+def wgs84_to_en(lat, lon):
+    """WGS84 (lat, lon) -> British National Grid (easting, northing), accurate to about 5 m."""
+    return osgb36_to_en(*wgs84_to_osgb36(lat, lon))
+
+
+def square(e, n, size=10000):
+    """The National Grid square holding (e, n): size 100000 -> "SU", 10000 -> "SU14", 1000 -> "SU1243".
+
+    None outside the grid's lettered squares.
+    """
+    e100, n100 = int(e // 100000), int(n // 100000)
+    if not (0 <= e100 <= 6 and 0 <= n100 <= 12):
+        return None
+    l1 = (19 - n100) // 5 * 5 + (e100 + 10) // 5
+    l2 = (19 - n100) * 5 % 25 + e100 % 5
+    letters = "".join(chr(ord("A") + (x + 1 if x > 7 else x)) for x in (l1, l2))
+    if size >= 100000:
+        return letters
+    digits = len(str(100000 // size)) - 1
+    return f"{letters}{int(e % 100000 // size):0{digits}d}{int(n % 100000 // size):0{digits}d}"
+
+
 def to_wgs84(ref):
     """Grid ref -> (lat, lon, precision_m) in WGS84, or None."""
     parsed = parse(ref)
