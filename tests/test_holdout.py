@@ -121,6 +121,8 @@ class Split(unittest.TestCase):
         conn = bundle.connect(out)
         self.assertEqual(conn.execute("SELECT count(*) FROM formations").fetchone()[0], n)
         self.assertEqual(bundle.manifest(out)["split"], "explore")
+        grouped = {r["formation_id"] for r in bundle.rows(out, "groups")}
+        self.assertEqual(grouped, ids)
 
 
 class Confirm(unittest.TestCase):

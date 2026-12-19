@@ -21,6 +21,11 @@ formation's chance of a hit under that baseline is computed exactly, and
 the number of hits then follows a Poisson-binomial distribution, which
 gives the p-value without simulation.
 
+Near-duplicates count once: when the bundle has groups.csv (split.py's
+groups), each group is represented by its member in the sample with the
+smallest formation ID, a choice that does not depend on dates. With fewer
+than MIN_GROUPS groups the test is not run (p = 1, not_run = 1).
+
 Countries with fewer than MIN_COUNTRY formations share one pooled
 pattern. The pattern is learned from the same sample, so a real excess on
 a single day is partly absorbed by the smoothing: the test is
@@ -38,6 +43,7 @@ from analysis import astro
 WINDOW_DAYS = 1
 SMOOTH_DAYS = 15
 MIN_COUNTRY = 30
+MIN_GROUPS = 30
 SOUTHERN = {"AU", "NZ", "AR", "BR", "ZA", "CL", "UY", "PY", "BO", "PE"}
 EVENTS = ("solstice_equinox", "full_moon", "new_moon")
 
@@ -59,6 +65,22 @@ def hit_days(year, kind, window=WINDOW_DAYS):
             for k in range(-window, window + 1):
                 days.add(d + timedelta(days=k))
     return {d for d in days if d.year == year}
+
+
+def one_per_group(rows, group_of):
+    """Keep the smallest-ID member of each group (formations missing from group_of stand alone)."""
+    best = {}
+    for row in rows:
+        g = group_of.get(row[0], row[0])
+        if g not in best or row[0] < best[g][0]:
+            best[g] = row
+    return sorted(best.values())
+
+
+def read_groups(path):
+    import csv
+    with open(path, newline="") as f:
+        return {r["formation_id"]: r["group_key"] for r in csv.DictReader(f)}
 
 
 def sample(db):
@@ -164,5 +186,10 @@ def test(rows, kind, two_sided=False):
 
 def run(bundle, kind="solstice_equinox"):
     """Entry point in the form confirm.py expects: run(bundle folder) -> dict with p."""
-    rows = sample(Path(bundle) / "index.sqlite")
+    bundle = Path(bundle)
+    rows = sample(bundle / "index.sqlite")
+    if (bundle / "groups.csv").exists():
+        rows = one_per_group(rows, read_groups(bundle / "groups.csv"))
+    if len(rows) < MIN_GROUPS:
+        return {"n": len(rows), "p": 1.0, "not_run": 1}
     return test(rows, kind, two_sided=kind in ("full_moon", "new_moon"))
