@@ -265,15 +265,20 @@ Benjamini–Hochberg decisions across all of them).
 | H0001 T-M3a solstice or equinox | 2026-12-20 | 136 vs 100.5 expected, 1.35×, p 0.0003 | 44 vs 37.4, 1.18×, p 0.16 | Not confirmed |
 | H0002 T-M3a full moon (two-sided) | 2026-12-20 | 266 vs 298.0, 0.89×, p 0.051 | 117 vs 119.1, 0.98×, p 0.89 | Not confirmed |
 | H0003 T-M3a new moon (two-sided) | 2026-12-20 | 318 vs 297.6, 1.07×, p 0.22 | 120 vs 118.9, 1.01×, p 0.94 | Not confirmed |
+| H0004 T-M3a eclipse (every eclipse NASA lists) | 2026-12-20 | 120 vs 127.2, 0.94×, p 0.76 | 48 vs 49.5, 0.97×, p 0.61 | Not confirmed |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
-correction for three tests it needed p ≤ 0.017 (52 hits), which a real
-1.3× excess reaches only about a third of the time. "Not confirmed" is
-not "disproven". Either way, both estimates sit below the
+correction across all four date tests it needs p ≤ 0.0125 (53 hits), which
+a real 1.3× excess reaches only about a quarter of the time. "Not
+confirmed" is not "disproven". Either way, both estimates sit below the
 frozen 1.5× threshold, so under the frozen rules the result could not
 have counted towards M3, and it scores neutral. Formations found on
-moon phases look like chance in both splits.
+moon phases and eclipses look like chance in both splits.
+
+**T-M3a as a whole** (all four parts run): no evidence that formations are
+found on astronomical dates more often than their season and weekday
+pattern explain.
 
 ## Geometry file format
 
