@@ -91,6 +91,7 @@ data/
                 source with its facts-only records and a README
   geo/          geocodes.csv (place names matched to coordinates) and their measured precision
   geometry/     photo_candidates.csv and photo_picks.csv (which photo to trace);
+                rectify/ (perspective correction per formation);
                 vectorised geometry (JSON + SVG), one file per formation (planned)
   analysis/     derived feature tables; split.csv and the idea, test and holdout ledgers;
                 explore/ is the exploration bundle (rebuilt, not committed)
@@ -100,7 +101,8 @@ src/
   db/           schema.sql, build.py, stable IDs, normalising dates/countries/crops
   analysis/     sky on the night, symmetry, construction, ratio tests, feature rows
   geo/          British National Grid to WGS84; offline geocoding against OS Open Names and GeoNames
-  geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo picker
+  geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo
+                picker; homography.py and rectify.py, perspective correction
   ingest/       one collector and one loader per source; wayback.py for archived sites
   storage/      backup of the local cache to a private R2 bucket
 site/           the public site: a Worker (wrangler.jsonc) serving public/; a holding page for now
@@ -123,4 +125,5 @@ python3 src/ingest/photo_fetch.py fetch    # photos into the cache; slow, resuma
 python3 src/ingest/photo_fetch.py status
 python3 src/geometry/pick.py rank          # rank fetched photos for tracing
 python3 src/geometry/pick.py review        # confirm picks at http://127.0.0.1:8765
+python3 src/geometry/rectify.py mark       # correct perspective at http://127.0.0.1:8766
 ```

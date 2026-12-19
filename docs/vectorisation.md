@@ -28,7 +28,22 @@ Two kinds of vectors, for two jobs.
    make layouts look more accurate than they are.
 2. **Correct perspective**: estimate the homography that turns the photo into
    a top-down view, using the formation's circles (which appear as ellipses)
-   and the field's parallel tramlines.
+   and the field's parallel tramlines. On a local page
+   (`src/geometry/rectify.py mark`) a person clicks points around circle
+   edges and along tramlines; `src/geometry/homography.py` finds the
+   correction that makes the circles round and the tramlines parallel
+   (pure Python, Nelder-Mead over four numbers: a stretch and the
+   perspective). Two circles, or one circle and a set of tramlines, fix the
+   full perspective; one circle alone fixes only the stretch. Each result
+   reports how round the circles came out, the marking noise in pixels, and
+   a likely error for distances across the design, found by jittering the
+   clicks by that noise and solving again. On synthetic photos the estimate
+   was at or above the true error, never below it (1.2 to 2.7 times); with
+   0.7 px of marking noise on a strong oblique view the true error was
+   about 2%. It does not count sloping ground: the person rejects those.
+   Marks, the correction and its figures are saved per formation in
+   `data/geometry/rectify/<id>.json`; the corrected image stays in the
+   private cache.
 3. **Set the scale**: from a surveyed diameter, the tramline spacing (the
    farmer's sprayer width), or the field boundary from mapping data.
 4. **Segment**: separate flattened crop from standing crop.

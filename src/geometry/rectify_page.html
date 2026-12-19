@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Correct perspective</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 14px/1.4 -apple-system, system-ui, sans-serif; margin: 0; background: #111; color: #ddd; }
+  header { padding: 10px 16px; border-bottom: 1px solid #333; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  .meta { color: #999; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: calc(100vh - 50px); }
+  #wrap { overflow: auto; background: #000; position: relative; }
+  canvas { display: block; cursor: crosshair; }
+  aside { border-left: 1px solid #333; padding: 12px 14px; overflow: auto; }
+  h2 { font-size: 14px; margin: 14px 0 6px; color: #fff; }
+  button { font: inherit; padding: 5px 10px; margin: 2px 2px 2px 0; border-radius: 4px; border: 1px solid #555;
+           background: #2a2a2a; color: #eee; cursor: pointer; }
+  button.on { background: #3b5bdb; border-color: #3b5bdb; }
+  button.go { background: #2e7d32; border-color: #2e7d32; }
+  button.no { background: #8b2c2c; border-color: #8b2c2c; }
+  kbd { background: #333; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td { padding: 2px 4px; border-bottom: 1px solid #2a2a2a; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { color: #f0a35e; } .good { color: #7bd389; } .err { color: #ff7b7b; }
+  #out { width: 100%; background: #000; margin-top: 6px; display: none; cursor: zoom-in; }
+  input[type=text] { font: inherit; width: 100%; padding: 4px; margin: 4px 0; background: #1d1d1d; color: #ddd; border: 1px solid #444; }
+  ul { padding-left: 18px; margin: 4px 0; }
+  a { color: #8ab4f8; }
+</style></head>
+<body>
+<header>
+  <h1 id="fid"></h1>
+  <span class="meta" id="left"></span>
+  <span>
+    <button id="m-circle" class="on">Circle points (<kbd>c</kbd> new circle)</button>
+    <button id="m-tram">Tramlines (<kbd>t</kbd> new set)</button>
+    <button id="undo">Undo (<kbd>z</kbd>)</button>
+    <button id="zoom-out">−</button><span id="zoom"></span><button id="zoom-in">+</button>
+    <button class="go" id="solve">Solve (<kbd>Enter</kbd>)</button>
+  </span>
+</header>
+<main>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <aside>
+    <p class="meta">Click points around the <b>edge of a circle</b>: 5 or more, spread all the way round.
+      Mark several circles, and both edges of a ring if there is one. For <b>tramlines</b>, click two points
+      far apart along each line; lines in one set must be parallel on the ground. Hold <kbd>Space</kbd>
+      and drag to move around when zoomed.</p>
+    <h2>Marks</h2><ul id="marks"></ul>
+    <h2>Correction</h2><div id="result" class="meta">Not solved yet.</div>
+    <img id="out" alt="corrected">
+    <h2>Decision</h2>
+    <input type="text" id="note" placeholder="note (why rejected, anything odd)">
+    <button class="go" id="accept">Accept (<kbd>a</kbd>)</button>
+    <button class="no" id="reject">Reject (<kbd>r</kbd>)</button>
+    <a id="skip" href="#">Skip for now</a>
+    <p class="meta" id="status"></p>
+  </aside>
+</main>
+<script>
+const S = /*STATE*/null;
+const COLOURS = ['#ff5c5c', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2', '#ff922b', '#3bc9db', '#f783ac'];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), wrap = document.getElementById('wrap');
+let marks = S.marks, outlines = S.outlines || [], mode = 'circle', pending = null, zoom = 1, space = false;
+let curC = marks.circles.length - 1, curT = marks.tramlines.length - 1;
+const img = new Image();
+
+document.getElementById('fid').textContent = S.fid;
+document.getElementById('left').textContent = `${S.left} to correct` + (S.holdout ? ' · includes holdout' : '');
+document.getElementById('note').value = S.note || '';
+document.getElementById('skip').href = '/?skip=' + encodeURIComponent(S.fid);
+if (S.status) document.getElementById('status').textContent = 'Saved as: ' + S.status;
+
+img.onload = () => {
+  zoom = Math.min(1, (wrap.clientWidth - 4) / img.naturalWidth, (wrap.clientHeight - 4) / img.naturalHeight);
+  if (zoom < 0.5) zoom = 0.5;
+  draw();
+  if (S.result) showResult(S.result, false);
+};
+img.src = '/photo/' + S.fid;
+
+function draw() {
+  cv.width = Math.round(img.naturalWidth * zoom); cv.height = Math.round(img.naturalHeight * zoom);
+  document.getElementById('zoom').textContent = ` ${Math.round(zoom * 100)}% `;
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  ctx.lineWidth = 1.5;
+  outlines.forEach(o => {
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.setLineDash([5, 4]); ctx.beginPath();
+    o.forEach(([x, y], i) => i ? ctx.lineTo(x * zoom, y * zoom) : ctx.moveTo(x * zoom, y * zoom));
+    ctx.stroke(); ctx.setLineDash([]);
+  });
+  marks.circles.forEach((c, i) => {
+    ctx.fillStyle = COLOURS[i % COLOURS.length];
+    c.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x * zoom, y * zoom, i === curC && mode === 'circle' ? 4 : 3, 0, 7); ctx.fill(); });
+  });
+  marks.tramlines.forEach((g, i) => {
+    ctx.strokeStyle = COLOURS[(i + 4) % COLOURS.length];
+    g.forEach(([[x1, y1], [x2, y2]]) => {
+      ctx.lineWidth = i === curT && mode === 'tram' ? 2.5 : 1.5;
+      ctx.beginPath(); ctx.moveTo(x1 * zoom, y1 * zoom); ctx.lineTo(x2 * zoom, y2 * zoom); ctx.stroke();
+    });
+  });
+  if (pending) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pending[0] * zoom, pending[1] * zoom, 4, 0, 7); ctx.fill(); }
+  listMarks();
+}
+
+function listMarks() {
+  const ul = document.getElementById('marks'); ul.innerHTML = '';
+  marks.circles.forEach((c, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span style="color:${COLOURS[i % COLOURS.length]}">●</span> circle ${i + 1}: ${c.length} points` +
+      (c.length < 5 ? ' <span class="warn">(needs 5)</span>' : '');
+    ul.appendChild(li);
+  });
+  marks.tramlines.forEach((g, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span style="color:${COLOURS[(i + 4) % COLOURS.length]}">━</span> tramline set ${i + 1}: ${g.length} lines` +
+      (g.length < 2 ? ' <span class="warn">(needs 2)</span>' : '');
+    ul.appendChild(li);
+  });
+  if (!ul.children.length) ul.innerHTML = '<li class="meta">none yet</li>';
+}
+
+function setMode(m) {
+  mode = m; pending = null;
+  document.getElementById('m-circle').classList.toggle('on', m === 'circle');
+  document.getElementById('m-tram').classList.toggle('on', m === 'tram');
+  draw();
+}
+function newCircle() { marks.circles.push([]); curC = marks.circles.length - 1; setMode('circle'); }
+function newTramSet() { marks.tramlines.push([]); curT = marks.tramlines.length - 1; setMode('tram'); }
+
+cv.addEventListener('click', e => {
+  if (space) return;
+  const p = [e.offsetX / zoom, e.offsetY / zoom].map(v => Math.round(v * 10) / 10);
+  if (mode === 'circle') {
+    if (curC < 0) newCircle();
+    marks.circles[curC].push(p);
+  } else {
+    if (curT < 0) newTramSet();
+    if (!pending) pending = p; else { marks.tramlines[curT].push([pending, p]); pending = null; }
+  }
+  draw();
+});
+
+function undo() {
+  if (mode === 'circle' && curC >= 0) {
+    if (marks.circles[curC].length) marks.circles[curC].pop();
+    else { marks.circles.splice(curC, 1); curC = marks.circles.length - 1; }
+  } else if (mode === 'tram') {
+    if (pending) pending = null;
+    else if (curT >= 0) {
+      if (marks.tramlines[curT].length) marks.tramlines[curT].pop();
+      else { marks.tramlines.splice(curT, 1); curT = marks.tramlines.length - 1; }
+    }
+  }
+  draw();
+}
+
+function setZoom(z) {
+  const cx = (wrap.scrollLeft + wrap.clientWidth / 2) / zoom, cy = (wrap.scrollTop + wrap.clientHeight / 2) / zoom;
+  zoom = Math.max(0.25, Math.min(6, z)); draw();
+  wrap.scrollLeft = cx * zoom - wrap.clientWidth / 2; wrap.scrollTop = cy * zoom - wrap.clientHeight / 2;
+}
+
+function fmt(list, unit) { return list.map(v => v + unit).join(', '); }
+
+function showResult(r, fresh) {
+  const err = r.distance_error_pct;
+  const cls = err == null ? '' : err <= 2 ? 'good' : err <= 5 ? 'warn' : 'err';
+  const proj = {full: 'full perspective', partial: 'partial (add a circle or tramline set)',
+                none: 'stretch only: one circle cannot fix perspective'}[r.projective];
+  document.getElementById('result').innerHTML = `<table>
+    <tr><td>Correction</td><td class="n">${proj}</td></tr>
+    <tr><td>Circles out of round, before</td><td class="n">${fmt(r.before.roundness_pct, '%')}</td></tr>
+    <tr><td>after</td><td class="n">${fmt(r.after.roundness_pct, '%')}</td></tr>
+    ${r.before.tramline_spread_deg.length ? `<tr><td>Tramlines off parallel, before</td><td class="n">${fmt(r.before.tramline_spread_deg, '°')}</td></tr>
+    <tr><td>after</td><td class="n">${fmt(r.after.tramline_spread_deg, '°')}</td></tr>` : ''}
+    <tr><td>Marking noise</td><td class="n">${r.noise_px} px</td></tr>
+    <tr><td>Likely distance error</td><td class="n ${cls}">${err == null ? '?' : err + '%'}</td></tr>
+  </table><p class="meta">The dashed outlines are the circles the correction found, drawn back on the photo:
+  they should sit on the crop edges. The distance error is cautious (tests put it at or above the true error).
+  Sloping ground is not counted: reject if the field is clearly not flat.</p>`;
+  const out = document.getElementById('out');
+  out.src = '/rectified/' + S.fid + '.jpg?' + (fresh ? Date.now() : r.solved_at);
+  out.style.display = 'block';
+}
+document.getElementById('out').onclick = e => window.open(e.target.src, '_blank');
+
+async function solve() {
+  document.getElementById('result').innerHTML = '<span class="meta">Solving and drawing the corrected image…</span>';
+  const res = await fetch('/solve', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({formation_id: S.fid, marks: {circles: marks.circles.filter(c => c.length),
+                                                      tramlines: marks.tramlines.filter(g => g.length)}})});
+  const data = await res.json();
+  if (!res.ok) { document.getElementById('result').innerHTML = `<span class="err">${data.error}</span>`; return; }
+  outlines = data.outlines; draw(); showResult(data.result, true);
+  document.getElementById('status').textContent = 'Saved as: solved';
+}
+
+async function decide(status) {
+  const res = await fetch('/decide', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({formation_id: S.fid, status, note: document.getElementById('note').value})});
+  const data = await res.json();
+  if (!res.ok) { document.getElementById('status').innerHTML = `<span class="err">${data.error}</span>`; return; }
+  location = '/';
+}
+
+document.getElementById('m-circle').onclick = () => setMode('circle');
+document.getElementById('m-tram').onclick = () => setMode('tram');
+document.getElementById('undo').onclick = undo;
+document.getElementById('zoom-in').onclick = () => setZoom(zoom * 1.5);
+document.getElementById('zoom-out').onclick = () => setZoom(zoom / 1.5);
+document.getElementById('solve').onclick = solve;
+document.getElementById('accept').onclick = () => decide('accepted');
+document.getElementById('reject').onclick = () => decide('rejected');
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { space = true; cv.style.cursor = 'grab'; e.preventDefault(); return; }
+  const k = e.key;
+  if (k === 'c') newCircle();
+  else if (k === 't') newTramSet();
+  else if (k === 'z') undo();
+  else if (k === '+' || k === '=') setZoom(zoom * 1.5);
+  else if (k === '-') setZoom(zoom / 1.5);
+  else if (k === 'Enter') { e.preventDefault(); solve(); }
+  else if (k === 'a') decide('accepted');
+  else if (k === 'r') decide('rejected');
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') { space = false; cv.style.cursor = 'crosshair'; } });
+let drag = null;
+cv.addEventListener('mousedown', e => { if (space) drag = [e.clientX, e.clientY, wrap.scrollLeft, wrap.scrollTop]; });
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  wrap.scrollLeft = drag[2] - (e.clientX - drag[0]); wrap.scrollTop = drag[3] - (e.clientY - drag[1]);
+});
+window.addEventListener('mouseup', () => { drag = null; });
+</script>
+</body></html>
