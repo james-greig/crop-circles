@@ -97,6 +97,55 @@ class Solve(unittest.TestCase):
             hg.solve([[(1, 1), (2, 2), (3, 1)]], [], 100, 100)
 
 
+# a design like most: a big ring and a smaller ring almost on the same centre, with tramlines one way
+NEAR_RINGS = [circle(0, 0, 31.6, n=60), circle(1.2, 0, 8, n=40)]
+ONE_WAY = [[((x, -60), (x, 60)) for x in (-48, -24, 0, 24, 48)]]
+
+
+class EvenSpacing(unittest.TestCase):
+    def test_near_concentric_rings_and_parallel_tramlines_leave_a_tilt_open(self):
+        # the tilt across the tramlines keeps them parallel and the rings round: noise moves it freely,
+        # and the error estimate must say so rather than report the clicks alone
+        circles, lines = photograph(CAMERA, NEAR_RINGS, ONE_WAY, noise=0.7, seed=1)
+        r = hg.solve(circles, lines, 1200, 900)
+        true = scale_errors(r, CAMERA)
+        self.assertGreater(true, 0.02)
+        self.assertGreaterEqual(hg.uncertainty(circles, lines, 1200, 900, r)["distance_error_pct"], 100 * true)
+
+    def test_even_spacing_pins_the_tilt(self):
+        for seed in (1, 2, 3):
+            circles, lines = photograph(CAMERA, NEAR_RINGS, ONE_WAY, noise=0.7, seed=seed)
+            r = hg.solve(circles, lines, 1200, 900, even=[True])
+            true = scale_errors(r, CAMERA)
+            self.assertEqual(r["constraints"], 4 + 4 + 3)
+            self.assertLess(true, 0.006)
+            self.assertLess(max(r["after"]["tramline_spacing_pct"]), 1.5)
+            self.assertGreater(max(r["before"]["tramline_spacing_pct"]), 5)
+            u = hg.uncertainty(circles, lines, 1200, 900, r, even=[True])
+            self.assertGreaterEqual(u["distance_error_pct"], 100 * true)
+            self.assertLess(u["distance_error_pct"], 4 * 100 * true)
+
+    def test_a_missing_tramline_spans_two_spacings(self):
+        gappy = [[((x, -60), (x, 60)) for x in (-48, -24, 24, 48)]]
+        circles, lines = photograph(CAMERA, NEAR_RINGS, gappy)
+        r = hg.solve(circles, lines, 1200, 900, even=[True])
+        self.assertEqual(r["spacing"][0][1], [1, 2, 1])
+        self.assertLess(scale_errors(r, CAMERA), 0.002)
+
+    def test_exact_marks_need_no_pull_towards_less_perspective(self):
+        # with the perspective fixed by the marks, the answer is exact for exact marks
+        circles, lines = photograph(CAMERA, NEAR_RINGS, ONE_WAY)
+        self.assertLess(scale_errors(hg.solve(circles, lines, 1200, 900), CAMERA), 0.002)
+
+    def test_spacing_pieces(self):
+        lines = [((x, 0), (x + 1, 10)) for x in (0, 10, 30, 40)]
+        g = hg.gaps(lines, [0, 1, 2, 3])
+        self.assertEqual(hg.multiples(lines, [0, 1, 2, 3]), [1, 2, 1])
+        self.assertAlmostEqual(hg.unevenness(lines, [0, 1, 2, 3], [1, 2, 1]), 0.0, places=12)
+        self.assertAlmostEqual(g[1] / g[0], 2.0, places=9)
+        self.assertGreater(hg.spacing_pct(lines, [0, 1, 2, 3], [1, 1, 1]), 30)
+
+
 class Pieces(unittest.TestCase):
     def test_inverse_and_apply(self):
         inv = hg.mat_inv(CAMERA)

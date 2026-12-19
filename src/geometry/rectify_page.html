@@ -33,6 +33,7 @@
   <span>
     <button id="m-circle" class="on">Circle points (<kbd>c</kbd> new circle)</button>
     <button id="m-tram">Tramlines (<kbd>t</kbd> new set)</button>
+    <button id="even">Evenly spaced (<kbd>e</kbd>)</button>
     <button id="undo">Undo (<kbd>z</kbd>)</button>
     <button id="zoom-out">−</button><span id="zoom"></span><button id="zoom-in">+</button>
     <button class="go" id="solve">Solve (<kbd>Enter</kbd>)</button>
@@ -43,7 +44,9 @@
   <aside>
     <p class="meta">Click points around the <b>edge of a circle</b>: 5 or more, spread all the way round.
       Mark several circles, and both edges of a ring if there is one. For <b>tramlines</b>, click two points
-      far apart along each line; lines in one set must be parallel on the ground. Hold <kbd>Space</kbd>
+      far apart along each line; lines in one set must be parallel on the ground. If the set is consecutive
+      tramlines, one line each through the middle of its pair of wheel tracks, press <kbd>e</kbd>: even spacing
+      fixes a tilt that rings on one centre and parallel lines leave open (a missing tramline is fine). Hold <kbd>Space</kbd>
       and drag to move around when zoomed.</p>
     <h2>Marks</h2><ul id="marks"></ul>
     <h2>Correction</h2><div id="result" class="meta">Not solved yet.</div>
@@ -61,6 +64,7 @@ const S = /*STATE*/null;
 const COLOURS = ['#ff5c5c', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2', '#ff922b', '#3bc9db', '#f783ac'];
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), wrap = document.getElementById('wrap');
 let marks = S.marks, outlines = S.outlines || [], mode = 'circle', pending = null, zoom = 1, space = false;
+marks.even = (marks.even || []).concat(marks.tramlines.map(() => false)).slice(0, marks.tramlines.length);
 let curC = marks.circles.length - 1, curT = marks.tramlines.length - 1;
 const img = new Image();
 
@@ -114,7 +118,8 @@ function listMarks() {
   marks.tramlines.forEach((g, i) => {
     const li = document.createElement('li');
     li.innerHTML = `<span style="color:${COLOURS[(i + 4) % COLOURS.length]}">━</span> tramline set ${i + 1}: ${g.length} lines` +
-      (g.length < 2 ? ' <span class="warn">(needs 2)</span>' : '');
+      (marks.even[i] ? ', evenly spaced' : '') +
+      (g.length < 2 ? ' <span class="warn">(needs 2)</span>' : marks.even[i] && g.length < 3 ? ' <span class="warn">(spacing needs 3)</span>' : '');
     ul.appendChild(li);
   });
   if (!ul.children.length) ul.innerHTML = '<li class="meta">none yet</li>';
@@ -127,7 +132,12 @@ function setMode(m) {
   draw();
 }
 function newCircle() { marks.circles.push([]); curC = marks.circles.length - 1; setMode('circle'); }
-function newTramSet() { marks.tramlines.push([]); curT = marks.tramlines.length - 1; setMode('tram'); }
+function newTramSet() { marks.tramlines.push([]); marks.even.push(false); curT = marks.tramlines.length - 1; setMode('tram'); }
+function toggleEven() {
+  if (curT < 0) return;
+  marks.even[curT] = !marks.even[curT];
+  document.getElementById('even').classList.toggle('on', marks.even[curT]); draw();
+}
 
 cv.addEventListener('click', e => {
   if (space) return;
@@ -150,7 +160,7 @@ function undo() {
     if (pending) pending = null;
     else if (curT >= 0) {
       if (marks.tramlines[curT].length) marks.tramlines[curT].pop();
-      else { marks.tramlines.splice(curT, 1); curT = marks.tramlines.length - 1; }
+      else { marks.tramlines.splice(curT, 1); marks.even.splice(curT, 1); curT = marks.tramlines.length - 1; }
     }
   }
   draw();
@@ -175,6 +185,8 @@ function showResult(r, fresh) {
     <tr><td>after</td><td class="n">${fmt(r.after.roundness_pct, '%')}</td></tr>
     ${r.before.tramline_spread_deg.length ? `<tr><td>Tramlines off parallel, before</td><td class="n">${fmt(r.before.tramline_spread_deg, '°')}</td></tr>
     <tr><td>after</td><td class="n">${fmt(r.after.tramline_spread_deg, '°')}</td></tr>` : ''}
+    ${r.before.tramline_spacing_pct ? `<tr><td>Tramline spacing uneven, before</td><td class="n">${fmt(r.before.tramline_spacing_pct, '%')}</td></tr>
+    <tr><td>after</td><td class="n">${fmt(r.after.tramline_spacing_pct, '%')}</td></tr>` : ''}
     <tr><td>Marking noise</td><td class="n">${r.noise_px} px</td></tr>
     <tr><td>Likely distance error</td><td class="n ${cls}">${err == null ? '?' : err + '%'}</td></tr>
   </table><p class="meta">The dashed outlines are the circles the correction found, drawn back on the photo:
@@ -190,7 +202,8 @@ async function solve() {
   document.getElementById('result').innerHTML = '<span class="meta">Solving and drawing the corrected image…</span>';
   const res = await fetch('/solve', {method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({formation_id: S.fid, marks: {circles: marks.circles.filter(c => c.length),
-                                                      tramlines: marks.tramlines.filter(g => g.length)}})});
+                                                      tramlines: marks.tramlines.filter(g => g.length),
+                                                      even: marks.even.filter((e, i) => marks.tramlines[i].length)}})});
   const data = await res.json();
   if (!res.ok) { document.getElementById('result').innerHTML = `<span class="err">${data.error}</span>`; return; }
   outlines = data.outlines; draw(); showResult(data.result, true);
@@ -211,6 +224,7 @@ document.getElementById('undo').onclick = undo;
 document.getElementById('zoom-in').onclick = () => setZoom(zoom * 1.5);
 document.getElementById('zoom-out').onclick = () => setZoom(zoom / 1.5);
 document.getElementById('solve').onclick = solve;
+document.getElementById('even').onclick = toggleEven;
 document.getElementById('accept').onclick = () => decide('accepted');
 document.getElementById('reject').onclick = () => decide('rejected');
 
@@ -220,6 +234,7 @@ document.addEventListener('keydown', e => {
   const k = e.key;
   if (k === 'c') newCircle();
   else if (k === 't') newTramSet();
+  else if (k === 'e') toggleEven();
   else if (k === 'z') undo();
   else if (k === '+' || k === '=') setZoom(zoom * 1.5);
   else if (k === '-') setZoom(zoom / 1.5);

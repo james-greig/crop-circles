@@ -34,7 +34,26 @@ Two kinds of vectors, for two jobs.
    correction that makes the circles round and the tramlines parallel
    (pure Python, Nelder-Mead over four numbers: a stretch and the
    perspective). Two circles, or one circle and a set of tramlines, fix the
-   full perspective; one circle alone fixes only the stretch. Each result
+   full perspective; one circle alone fixes only the stretch.
+
+   A catch, found on CC-2012-GB-0039: most designs' rings share a centre,
+   or nearly, and concentric circles barely constrain a tilt; nor do
+   parallel tramlines constrain a tilt across themselves, which keeps them
+   parallel and only squeezes their spacing from one side to the other. So
+   rings plus one set of parallel tramlines can come out round and parallel
+   and still be several percent wrong (that formation's square came out
+   10 degrees off true in one photo and bent differently in another). The
+   fix uses the field, not the design: tramlines are laid at the sprayer's
+   boom width, so a set of consecutive tramlines, marked one line each
+   through the middle of its pair of wheel tracks, is evenly spaced on the
+   ground (a missing tramline counts as a double gap). On the page that is
+   key `e`. On synthetic photos of nearly concentric rings with 0.7 px of
+   noise, even spacing cut the error from 2.5 to 9% down to 0.2 to 0.4%.
+   On the formation's two photos, corrected separately, the square's
+   corners now agree to 1 m RMS (3.3 m before) and each is within 0.7 m of
+   a true square; the square was never part of the correction. The search
+   also no longer pulls towards "less perspective" once the marks fix it:
+   that pull hid the weak direction from the error estimate. Each result
    reports how round the circles came out, the marking noise in pixels, and
    a likely error for distances across the design, found by jittering the
    clicks by that noise and solving again. On synthetic photos the estimate
@@ -46,15 +65,50 @@ Two kinds of vectors, for two jobs.
    private cache.
 3. **Set the scale**: from a surveyed diameter, the tramline spacing (the
    farmer's sprayer width), or the field boundary from mapping data.
-4. **Segment**: separate flattened crop from standing crop.
-5. **Trace edges**: extract the boundaries between flattened and standing
-   crop.
-6. **Fit shapes**: fit circles, arcs and straight lines to the edges (robust
-   fitting such as RANSAC), giving centres, radii and angles, each with an
-   error estimate.
-7. **Rebuild**: combine the fitted shapes into the full design and compare it
-   with the photo. A person reviews every result before it is marked
-   reviewed.
+   `src/geometry/trace.py` takes a given outer diameter (`--diameter`), else
+   the evenly spaced tramline set marked for the perspective correction
+   (`--tramline-spacing`, 24 m assumed if not given, the commonest sprayer
+   width, with an 8% scale error to match).
+4. to 6. **Segment, trace edges, fit shapes**: `trace.py trace <id>` works on
+   the corrected image at 8 px per metre:
+   - each marked circle is refitted to its rising and falling edges (a ring,
+     or a disc when only one edge is there); a bright disc at the centre is
+     found too.
+   - every straight bright path inside the outermost ring is found by a
+     Hough search over ridge pixels, refitted from brightness profiles
+     across it, and kept only if it shows along 10 m of its length and
+     clearly more than on lines 1 m either side. Ridge pixels no path
+     explains are searched again, so faint lines are not missed.
+   - a candidate along a marked tramline (within 4 deg and 2.5 m) is a
+     wheel track: it goes in a separate `tramlines` layer, never into the
+     design, and traced tracks are masked so that crossing one is no
+     evidence for a path.
+   - each path is one continuous cut from where it first clearly shows to
+     where it last does, bridging faint stretches (shadow, crossings,
+     leaning crop); it is split into pieces only across 10 m or more that
+     show it no more than the control lines either side (on
+     CC-2012-GB-0039, such stretches on real lines reach 8 m, the gaps
+     inside the star 17.5 m). Each piece is refitted on its own, so a piece
+     bent off its partner keeps its own direction. Each end carries on
+     outward through stretches that still show the path more than the
+     controls. A path seen along under 60% of its length is marked
+     `faint`; one lying along a wider or longer path (a shadow strip) is
+     dropped.
+   Arcs, polygons and paths outside the outermost ring are not traced yet.
+   On CC-2012-GB-0039 (the overhead photo, corrected with even tramline
+   spacing) it found the same 32 paths as the hand-checked version 5 trace,
+   one for one, with the wheel tracks in their own layer, in about a
+   minute. 44 of the 64 ends are within 1 m of version 5's; the rest are
+   1.2 to 8.1 m off, mostly where the tracer carries a line further than
+   version 5 did, on evidence (the path shows along about half of the
+   extra length, against at most a quarter on the control lines). Those
+   are for the reviewer to judge.
+7. **Rebuild and review**: the draft goes to `data/geometry/drafts/<id>.json`
+   and `trace.py overlay <id>` draws it on the corrected photo (private
+   cache): thick paths cyan, thin ones red, faint ones yellow, ends and rings green,
+   tramlines dashed orange. A person checks it and runs `trace.py accept
+   <id>` (or `reject <id> --note ...`); only an accepted trace is written
+   to `data/geometry/<id>.json`, which the exploration analyses read.
 
 ### Output, one per formation
 - `data/geometry/<id>.json`: every shape with its parameters in metres, its

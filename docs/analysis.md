@@ -290,6 +290,9 @@ moon phases look like chance in both splits.
     {"type": "arc",     "cx": 0, "cy": 0, "r_in": 30, "r_out": 33, "a0": 0, "a1": 90},
     {"type": "path",    "points": [[0, 0], [40, 0]], "width": 2},
     {"type": "polygon", "points": [[0, 0], [5, 0], [5, 5]], "fill": "standing"}
+  ],
+  "tramlines": [
+    {"type": "path", "points": [[-33.4, 23.2], [-22.5, -37.5]], "width": 0.25, "found": "traced"}
   ]
 }
 ```
@@ -304,6 +307,13 @@ moon phases look like chance in both splits.
 - `err_m` is the default 1-sigma position error; a shape may carry its own
   `err`. `scale_rel_err` is the 1-sigma error of the overall scale, which
   does not affect ratios or symmetry but does affect areas.
+- `tramlines` holds the field's wheel tracks (or, where none was traced, the
+  marked tramline itself: `found` is `marked midline`). They are not part
+  of the design, and no analysis reads them.
+- A traced path may also carry `seen` (`clear`, or `faint`: seen along under
+  60% of its length), `ends_on` (what each end meets: `ring`, `thick` or
+  `thin`, a path) and `piece` (true when it is one of several pieces of one
+  straight line). The analyses ignore these.
 
 ## Running
 

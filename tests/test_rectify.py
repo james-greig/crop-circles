@@ -74,7 +74,7 @@ class Frame(unittest.TestCase):
 class Marks(unittest.TestCase):
     def test_clean_rounds_and_rejects_points_outside(self):
         m = rf.clean_marks({"circles": [[[10.04, 20.06]], []], "tramlines": [[[[1, 2], [3, 4]]]]}, 100, 100)
-        self.assertEqual(m, {"circles": [[[10.0, 20.1]]], "tramlines": [[[[1.0, 2.0], [3.0, 4.0]]]]})
+        self.assertEqual(m, {"circles": [[[10.0, 20.1]]], "tramlines": [[[[1.0, 2.0], [3.0, 4.0]]]], "even": [False]})
         with self.assertRaises(ValueError):
             rf.clean_marks({"circles": [[[500, 5]]]}, 100, 100)
         with self.assertRaises(ValueError):

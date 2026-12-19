@@ -15,11 +15,24 @@ The map is H = A . P . N:
 The four numbers (a, b, l1, l2) are found by Nelder-Mead, minimising
   mean over circles of (RMS distance from the best-fit circle / radius)^2
   + mean over tramline sets of (1 - resultant length of doubled directions)
-  + RIDGE * (l1^2 + l2^2).
+  + mean over evenly spaced sets of (relative error of each gap)^2
+  + RIDGE * (l1^2 + l2^2), the last only when the marks leave the
+    perspective underdetermined.
 Each circle with 5 or more points gives 2 constraints; a set of k parallel
-lines gives k - 1. Two constraints fix the stretch; four or more also fix the
-perspective. With fewer, the ridge keeps the perspective part at the least
-that fits, and the result says so ("projective": none, partial or full).
+lines gives k - 1, and k - 2 more if they are evenly spaced. Two constraints
+fix the stretch; four or more also fix the perspective. With three, the ridge
+keeps the perspective part at the least that fits, and the result says so
+("projective": none, partial or full).
+
+Why even spacing matters: a design's rings are usually concentric, or nearly,
+and concentric circles barely constrain a perspective tilt; nor do parallel
+tramlines constrain a tilt across themselves, which keeps them parallel and
+only squeezes their spacing from one side to the other. Tramlines are laid at
+the sprayer's boom width, so on the ground they are evenly spaced; marking
+one line per tramline (the middle of its pair of wheel tracks) and saying the
+set is evenly spaced pins that tilt down. A gap may span two or more
+spacings where a tramline is missing or unmarked; how many is read from the
+first solution, before the spacing is used.
 
 Two caveats, both reported rather than hidden: the ground must be close to a
 plane over the marked area, and with two non-concentric circles there can be
@@ -138,6 +151,45 @@ def spread_deg(lines):
 
 # ---------------------------------------------------------------- search
 
+def offsets(lines, order=None):
+    """Distance of each line from the first, across the set's mean direction, in the given order."""
+    z = sum(cmath.exp(2j * math.atan2(q[1] - p[1], q[0] - p[0])) for p, q in lines)
+    t = cmath.phase(z) / 2
+    nx, ny = -math.sin(t), math.cos(t)
+    mids = [((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in lines]
+    order = order if order is not None else sorted(range(len(lines)), key=lambda i: nx * mids[i][0] + ny * mids[i][1])
+    o = [nx * mids[i][0] + ny * mids[i][1] for i in order]
+    return [abs(v - o[0]) for v in o], order
+
+
+def gaps(lines, order):
+    o, _ = offsets(lines, order)
+    return [b - a for a, b in zip(o, o[1:])]
+
+
+def multiples(lines, order):
+    """How many spacings each gap spans, from the gaps as they stand (the smallest is one)."""
+    g = gaps(lines, order)
+    unit = min(x for x in g if x > 0) if any(x > 0 for x in g) else 1.0
+    return [max(1, round(x / unit)) for x in g]
+
+
+def unevenness(lines, order, mult):
+    """Mean squared relative error of the gaps against an even spacing (0 when even)."""
+    g = gaps(lines, order)
+    unit = sum(g) / sum(mult)
+    if unit <= 0:
+        return BAD
+    return sum(((x - m * unit) / (m * unit)) ** 2 for x, m in zip(g, mult)) / len(g)
+
+
+def spacing_pct(lines, order, mult):
+    """Largest departure of a gap from the even spacing, in percent."""
+    g = gaps(lines, order)
+    unit = sum(g) / sum(mult)
+    return 100 * max(abs(x / (m * unit) - 1) for x, m in zip(g, mult))
+
+
 def nelder_mead(f, x0, step=0.05, tol=1e-12, max_iter=4000):
     n = len(x0)
     simplex = [list(x0)] + [[x0[j] + (step if j == i else 0) for j in range(n)] for i in range(n)]
@@ -170,11 +222,14 @@ def nelder_mead(f, x0, step=0.05, tol=1e-12, max_iter=4000):
     return simplex[i], values[i]
 
 
-def constraints(circles, tramlines):
-    return 2 * sum(len(c) >= MIN_POINTS for c in circles) + sum(max(0, len(g) - 1) for g in tramlines)
+def constraints(circles, tramlines, even=None):
+    even = even or [None] * len(tramlines)
+    return (2 * sum(len(c) >= MIN_POINTS for c in circles) + sum(max(0, len(g) - 1) for g in tramlines)
+            + sum(max(0, len(g) - 2) for g, e in zip(tramlines, even) if e))
 
 
-def objective(params, circles, tramlines, width, height):
+def objective(params, circles, tramlines, width, height, even=None, ridge=RIDGE):
+    """even: per tramline set, None or (order, multiples) for a set that is evenly spaced."""
     h = build(params, width, height)
     total, items = 0.0, 0
     for pts in circles:
@@ -189,7 +244,7 @@ def objective(params, circles, tramlines, width, height):
             return BAD
         total += e * e
         items += 1
-    for group in tramlines:
+    for i, group in enumerate(tramlines):
         if len(group) < 2:
             continue
         mapped = []
@@ -199,45 +254,94 @@ def objective(params, circles, tramlines, width, height):
             mapped.append((apply(h, p), apply(h, q)))
         total += spread(mapped)
         items += 1
-    return total / max(items, 1) + RIDGE * (params[2] ** 2 + params[3] ** 2)
+        if even and even[i] and len(group) >= 3:
+            total += unevenness(mapped, *even[i])
+            items += 1
+    return total / max(items, 1) + ridge * (params[2] ** 2 + params[3] ** 2)
 
 
-def solve(circles, tramlines, width, height):
+def _search(f, n_params, start=None):
+    if n_params == 2:
+        best, value = nelder_mead(f, start[:2] if start else [0.0, 0.0])
+        best, value = nelder_mead(f, best, step=0.01)
+        return [best[0], best[1], 0.0, 0.0], value
+    best, value = nelder_mead(f, start or [0.0, 0.0, 0.0, 0.0])
+    return nelder_mead(f, best, step=0.01)
+
+
+def solve(circles, tramlines, width, height, even=None, spacing=None):
     """Correct a photo of width x height pixels from marked circles and tramlines.
 
     circles    [[(x, y), ...], ...]  points on each circle's edge, in photo pixels
     tramlines  [[((x1, y1), (x2, y2)), ...], ...]  sets of lines that are parallel on the ground
+    even       [bool, ...]  per tramline set: True if its lines are consecutive tramlines, evenly
+               spaced on the ground (one line per tramline; gaps may skip whole spacings)
+
+    spacing    the "spacing" of an earlier result, to reuse its reading of which line is which
+               and how many spacings each gap spans (as the error estimate does)
 
     Returns a dict: H (photo pixels -> corrected units, up to a similarity),
-    params, projective (none | partial | full), and roundness and tramline
-    spread before and after.
+    params, projective (none | partial | full), spacing, and roundness,
+    tramline spread and (for evenly spaced sets) spacing error before and after.
     """
+    even = list(even or [])
+    even += [False] * (len(tramlines) - len(even))
+    kept = [(g, e) for g, e in zip(tramlines, even) if len(g) >= 2]
+    tramlines = [[(tuple(p), tuple(q)) for p, q in g] for g, _ in kept]
+    flags = [bool(e) and len(g) >= 3 for g, (_, e) in zip(tramlines, kept)]
     circles = [[tuple(p) for p in c] for c in circles if len(c) >= MIN_POINTS]
-    tramlines = [[(tuple(p), tuple(q)) for p, q in g] for g in tramlines if len(g) >= 2]
     if not circles:
         raise ValueError(f"mark at least one circle with {MIN_POINTS} or more points")
-    n = constraints(circles, tramlines)
+    n = constraints(circles, tramlines, flags)
     projective = "full" if n >= 4 else "partial" if n == 3 else "none"
-    if projective == "none":
-        f = lambda x: objective([x[0], x[1], 0.0, 0.0], circles, tramlines, width, height)  # noqa: E731
-        best, value = nelder_mead(f, [0.0, 0.0])
-        best, value = nelder_mead(f, best, step=0.01)
-        params = [best[0], best[1], 0.0, 0.0]
+    n_params = 2 if projective == "none" else 4
+    # the ridge only where the marks leave the perspective open: once they fix it, any pull towards
+    # "less perspective" biases the answer along whatever direction they constrain weakly, and hides
+    # that weakness from the error estimate
+    ridge = RIDGE if projective == "partial" else 0.0
+
+    def run(ev, start=None, rd=ridge):
+        def f(x):
+            x = list(x) + [0.0, 0.0] if len(x) == 2 else x
+            return objective(x, circles, tramlines, width, height, ev, rd)
+        return _search(f, n_params, start)
+    ev = None
+    if any(flags):
+        if spacing:
+            ev = [tuple(e) if e else None for e in spacing]
+            params, value = run(ev)
+        else:
+            # lines ordered across each set in the photo; the spacings each gap spans read off a first,
+            # steadied solution without the spacing
+            params, value = run(None, rd=RIDGE)
+            h0 = build(params, width, height)
+            ev = []
+            for g, flag in zip(tramlines, flags):
+                if not flag:
+                    ev.append(None)
+                    continue
+                _, order = offsets(g)
+                mapped = [(apply(h0, p), apply(h0, q)) for p, q in g]
+                ev.append((order, multiples(mapped, order)))
+            params, value = run(ev, params if n_params == 4 else params[:2])
     else:
-        f = lambda x: objective(x, circles, tramlines, width, height)  # noqa: E731
-        best, value = nelder_mead(f, [0.0, 0.0, 0.0, 0.0])
-        params, value = nelder_mead(f, best, step=0.01)
+        params, value = run(None)
     h = build(params, width, height)
     norm = normaliser(width, height)
 
     def report(m):
-        return {
+        out = {
             "roundness_pct": [round(100 * roundness([apply(m, p) for p in c]), 3) for c in circles],
             "tramline_spread_deg": [round(spread_deg([(apply(m, p), apply(m, q)) for p, q in g]), 3)
                                     for g in tramlines],
         }
+        if ev:
+            out["tramline_spacing_pct"] = [round(spacing_pct([(apply(m, p), apply(m, q)) for p, q in g], *e), 3)
+                                           for g, e in zip(tramlines, ev) if e]
+        return out
     return {"H": h, "params": [round(x, 8) for x in params], "objective": value, "projective": projective,
-            "constraints": n, "before": report(norm), "after": report(h)}
+            "constraints": n, "spacing": [list(e) if e else None for e in ev] if ev else None,
+            "before": report(norm), "after": report(h)}
 
 
 def marking_noise_px(circles, result):
@@ -267,7 +371,7 @@ def distortion(h_a, h_b, points, min_share=0.25):
     return max(abs(r / mean - 1) for r in ratios)
 
 
-def uncertainty(circles, tramlines, width, height, result, runs=12, seed=0):
+def uncertainty(circles, tramlines, width, height, result, runs=12, seed=0, even=None):
     """Likely error of the correction, as the largest relative error in a distance across the marked area (%).
 
     The marks are jittered by the marking noise the fit left over and the
@@ -289,7 +393,7 @@ def uncertainty(circles, tramlines, width, height, result, runs=12, seed=0):
         c = [[jit(p) for p in pts] for pts in circles]
         t = [[(jit(p), jit(q)) for p, q in g] for g in tramlines]
         try:
-            moves.append(distortion(result["H"], solve(c, t, width, height)["H"], points))
+            moves.append(distortion(result["H"], solve(c, t, width, height, even, result.get("spacing"))["H"], points))
         except (ValueError, ZeroDivisionError):
             continue
     moves.sort()

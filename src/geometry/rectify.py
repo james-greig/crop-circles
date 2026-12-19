@@ -9,7 +9,11 @@ On the page, for the photo picked for a formation (src/geometry/pick.py):
   - click points around the edge of a circle or ring (5 or more, spread all
     the way round; more circles, and both edges of a ring, are better);
   - optionally click two points along each of several tramlines that are
-    parallel on the ground (a set of 2 or more);
+    parallel on the ground (a set of 2 or more); if they are consecutive
+    tramlines, one line each through the middle of its pair of wheel
+    tracks, mark the set evenly spaced (key e): most designs' rings are
+    nearly concentric, which leaves a tilt across the tramlines that only
+    their spacing pins down;
   - solve: src/geometry/homography.py finds the correction that makes the
     circles round and the tramlines parallel, and the page shows the
     corrected image, how round the circles came out, and the likely error
@@ -212,10 +216,13 @@ def clean_marks(marks, width, height):
             raise ValueError("point outside the photo")
         return [round(x, 1), round(y, 1)]
     circles = [[pt(p) for p in c] for c in marks.get("circles", []) if c]
-    tramlines = [[[pt(a), pt(b)] for a, b in g] for g in marks.get("tramlines", []) if g]
+    sets = marks.get("tramlines", [])
+    flags = list(marks.get("even") or []) + [False] * len(sets)
+    kept = [(g, bool(e)) for g, e in zip(sets, flags) if g]
+    tramlines = [[[pt(a), pt(b)] for a, b in g] for g, _ in kept]
     if sum(map(len, circles)) + 2 * sum(map(len, tramlines)) > MAX_POINTS:
         raise ValueError("too many points")
-    return {"circles": circles, "tramlines": tramlines}
+    return {"circles": circles, "tramlines": tramlines, "even": [e for _, e in kept]}
 
 
 def solve_formation(fid, marks=None):
@@ -232,8 +239,8 @@ def solve_formation(fid, marks=None):
     if marks is None:
         marks = old.get("marks") or {}
     marks = clean_marks(marks, width, height)
-    result = hg.solve(marks["circles"], marks["tramlines"], width, height)
-    unc = hg.uncertainty(marks["circles"], marks["tramlines"], width, height, result)
+    result = hg.solve(marks["circles"], marks["tramlines"], width, height, marks["even"])
+    unc = hg.uncertainty(marks["circles"], marks["tramlines"], width, height, result, even=marks["even"])
     circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
     t, out_w, out_h = output_frame(result["H"], width, height, circles)
     h_out = hg.mat_mul(t, result["H"])
@@ -243,7 +250,7 @@ def solve_formation(fid, marks=None):
         "marks": marks,
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],
-            "projective": result["projective"], "constraints": result["constraints"],
+            "projective": result["projective"], "constraints": result["constraints"], "spacing": result["spacing"],
             "before": result["before"], "after": result["after"],
             "noise_px": unc["noise_px"], "distance_error_pct": unc["distance_error_pct"],
             "solved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -339,7 +346,7 @@ def make_handler(include_holdout):
                 url, m = picked_photo(fid)
                 rec = load(fid) or {}
                 state = {"fid": fid, "left": len(todo), "photo_url": url, "size": [m["width"], m["height"]],
-                         "marks": rec.get("marks") or {"circles": [], "tramlines": []},
+                         "marks": rec.get("marks") or {"circles": [], "tramlines": [], "even": []},
                          "result": rec.get("result"), "status": rec.get("status"), "note": rec.get("note", ""),
                          "outlines": outlines(rec) if rec.get("result") else [],
                          "holdout": include_holdout}
