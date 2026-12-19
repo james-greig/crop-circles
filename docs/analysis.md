@@ -47,6 +47,12 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
    (land-cover maps), not random points anywhere. Alignment claims (leys)
    tested against the same random points, since many points always produce
    some alignments.
+   For the message question (M2): alignments of formations with each other
+   and with ancient sites, distances and bearings between formations of the
+   same season and area against fixed ratios, groups that outline a shape,
+   and meaningful coordinates in a coordinate system chosen in advance. Each
+   is counted on the real points and on the random ones; only the excess
+   counts.
 5. **Archive coverage and bias.** Which archives list which formations, and
    how their stance relates to what they include. Spectacular formations are
    over-recorded and simple ones under-recorded; every later rate is read
@@ -55,6 +61,12 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
    names geocoded against an offline gazetteer (GeoNames, OS Open Names),
    with the precision stored, would make the location tests possible for
    most formations.
+7. **Dates and the sky** (M3). Formations per day against solstices,
+   equinoxes, eclipses, planetary alignments and moon phase, and intervals
+   between formations of the same family and area. Baseline: random dates
+   drawn from the same crop season, country and weekday pattern, so crop
+   height and weekends cannot pass for a signal. Needs only day-precise dates,
+   so it can run before geocoding.
 
 ## 2. Image-level analyses (photos)
 
@@ -71,6 +83,16 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
 3. **Quick raster measures** from the flattened-crop mask, before exact
    geometry exists: rotational and mirror symmetry by correlation, and
    fractal (box-counting) dimension of the edges.
+4. **Radial profile** from the same mask, for centred designs: the distance
+   from the centre to each flattened-standing edge, at every angle. Its
+   Fourier descriptors (the strength of each repeat around the circle) do
+   not depend on rotation, and a design with n-fold symmetry shows strong
+   n-th, 2n-th, … terms, so they give a symmetry order and a shape
+   fingerprint before any tracing. They also go in the feature row, for
+   comparing designs. The limit: they describe outlines seen from one
+   centre, so pictograms, paths and off-centre designs are left out, and
+   detail inside the outline is lost. They do not replace the vector
+   geometry.
 
 ## 3. Geometry-level analyses (vector geometry)
 
@@ -118,6 +140,8 @@ also returns the chance baseline.
 8. **Astronomical diagrams.** Where a design shows planets or stars, compare
    it with ephemerides to find the dates it could show.
 
+Items 3, 6, 7 and 8 are the tests of M1 (the designs carry information).
+
 ## 4. Dataset-level analyses
 
 1. **Complexity over time and place**, with change points, set against when
@@ -125,11 +149,31 @@ also returns the chance baseline.
 2. **Families and spread**: clusters of designs, where each family first
    appears, and whether elements spread from one country to others (lead
    and lag).
-3. **Logistics outliers**: work needed against darkness, with uncertainty.
-4. **Claim timing** (from the claims table): maker claims and debunking
+3. **Similarity graph.** Each formation a node; links weighted by how alike
+   two designs are (feature rows, radial profiles, embeddings) and how close
+   they are in time and place. Communities in the graph (Louvain or similar)
+   are design families. Chains through it, each design extending the one
+   before, are candidate series. This is the main tool for M4 (the
+   formations combine into something larger) and for spread between
+   countries. A series counts only if it is tighter than series in graphs
+   built from known teams' work, or from designs shuffled within the same
+   years.
+4. **Combinations** (M4). Designs that fit together by shape, scale or
+   content when placed side by side or overlaid, and content that only reads
+   across several formations. The search is wide, so every combination tried
+   is logged, and the baseline is the same search on shuffled designs.
+5. **Outliers.** Formations far from the rest in the feature rows
+   (isolation forest or distance to nearest neighbours), and far from every
+   design before them (novelty). **Each outlier is checked against its
+   sources before anything else**: in a scraped index most outliers are
+   errors (a wrong date, feet read as metres, two formations merged). Only
+   outliers that survive the check go forward.
+6. **Logistics outliers**: work needed against darkness, with uncertainty.
+7. **Claim timing** (from the claims table): maker claims and debunking
    against the first press coverage of each formation.
-5. **Scoring**: each test above writes per-formation items (supporting,
-   weakening or neutral, with the reason) into `hypothesis_scores`.
+8. **Scoring**: each test above writes per-formation items (supporting,
+   weakening or neutral, with the reason) into `hypothesis_scores`, for A–E
+   and for M1–M4.
 
 ## Guards against fooling ourselves
 
@@ -142,6 +186,18 @@ also returns the chance baseline.
 - **Selection bias**: archives, photos and geometry favour well-known
   English formations; rates are given per archive and per country, not only
   pooled.
+- **Two baselines for any message**: a pattern must beat chance (random
+  designs, places or dates with the same basic properties) and copying
+  (designers who see each other's work already make families, themes and
+  repeated numbers).
+- **Pictures of clusters**: PCA, t-SNE and UMAP maps are for looking only.
+  t-SNE and UMAP can show clusters that are not there and distort distances,
+  so a cluster counts only if a method working on the real distances
+  (HDBSCAN, for example) finds it, and it survives resampling.
+- **No model without a question**: no graph neural networks or other
+  trained models unless a test needs one. With no labels and about 6,000
+  formations, plain community detection and nearest neighbours do the same
+  job and can be checked.
 - **Negative results** are reported in full.
 
 ## Sealed holdout

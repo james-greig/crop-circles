@@ -120,7 +120,7 @@ CREATE TABLE geometry (
 
 CREATE TABLE hypothesis_scores (
     formation_id  TEXT NOT NULL REFERENCES formations(id),
-    hypothesis    TEXT NOT NULL CHECK (hypothesis IN ('A','B','C','D','E')),
+    hypothesis    TEXT NOT NULL CHECK (hypothesis IN ('A','B','C','D','E','M1','M2','M3','M4')),
     score         REAL,
     supporting    TEXT,                      -- JSON list of items with reasons
     weakening     TEXT,

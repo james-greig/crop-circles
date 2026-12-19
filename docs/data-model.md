@@ -138,4 +138,5 @@ pointing to them. See [vectorisation.md](vectorisation.md).
 
 ### `hypothesis_scores`
 Filled in Phase 4 only. One row per formation and hypothesis, with each
-supporting and weakening item listed.
+supporting and weakening item listed. `hypothesis` is A–E (who or what made it) or
+M1–M4 (whether it carries a message); see [hypotheses.md](hypotheses.md).
