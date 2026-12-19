@@ -33,6 +33,9 @@ def totals():
     det = CACHE_ROOT / "cropcirclesonline" / "details.txt"
     if det.exists():
         out["cropcirclesonline"] = (len(det.read_text().split()) + 20, "cropcirclesonline.com")
+    rep = CACHE_ROOT / "iccra" / "reports.txt"
+    if rep.exists():
+        out["iccra"] = (len(rep.read_text().splitlines()) + 45, "ICCRA (USA)")
     return out
 
 
