@@ -100,6 +100,31 @@ class Cache:
     def key(timestamp, original):
         return hashlib.sha1(f"{timestamp} {original}".encode()).hexdigest()
 
+    def get_live(self, url, refresh=False):
+        """Return (manifest record, body bytes) for a page on a live site.
+
+        Fetched once and cached; refresh=True fetches again (e.g. an index
+        file that changes), keeping the earlier copy in the cache.
+        """
+        k = hashlib.sha1(f"live {url}".encode()).hexdigest()
+        rec = self.manifest.get(k)
+        if rec is not None and not refresh:
+            body = (self.dir / rec["path"]).read_bytes() if rec.get("path") else b""
+            return rec, body
+        status, body = http_get(url)
+        fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        rec = {"key": k, "url": url, "status": status, "bytes": len(body),
+               "fetched_at": fetched_at, "path": None}
+        if status == 200 and body:
+            stamp = fetched_at[:10] if refresh else ""
+            path = self.raw / f"{k}{'-' + stamp if stamp else ''}.html"
+            path.write_bytes(body)
+            rec["path"] = str(path.relative_to(self.dir))
+        with self.manifest_path.open("a") as f:
+            f.write(json.dumps(rec) + "\n")
+        self.manifest[k] = rec
+        return rec, body
+
     def get(self, timestamp, original):
         """Return (manifest record, body bytes), fetching only if not cached."""
         k = self.key(timestamp, original)

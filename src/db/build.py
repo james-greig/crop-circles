@@ -16,14 +16,15 @@ SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC))
 
 from db.ids import IdRegistry  # noqa: E402
-from ingest import vigay_index  # noqa: E402
+from ingest import cropdecoder_index, vigay_index  # noqa: E402
 
 REPO = SRC.parent
 INDEX = REPO / "data" / "index"
 DB_PATH = INDEX / "index.sqlite"
 SOURCES_CSV = REPO / "data" / "sources" / "sources.csv"
 
-INGESTERS = [vigay_index.load]   # add one per source, in collection order
+# One per source. Earlier sources win; later ones fill gaps and join by shared IDs.
+INGESTERS = [vigay_index.load, cropdecoder_index.load]
 
 TABLES = {  # table -> sort key for export
     "sources": "source",
