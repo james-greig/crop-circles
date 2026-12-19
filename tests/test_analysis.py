@@ -1,0 +1,191 @@
+"""Geometry and analysis on synthetic designs with known answers.
+
+Run: python3 -m unittest discover tests
+"""
+
+import math
+import sys
+import unittest
+from datetime import date, datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from analysis import construction, ratios, sky, symmetry  # noqa: E402
+from analysis.features import compute  # noqa: E402
+from geometry import raster, shapes  # noqa: E402
+
+
+def circle(x, y, r, **kw):
+    return {"type": "circle", "cx": x, "cy": y, "r": r, **kw}
+
+
+def polar(d, deg):
+    return d * math.cos(math.radians(deg)), d * math.sin(math.radians(deg))
+
+
+def flower(petals=6):
+    """A centre circle, a ring of touching petals and an outer ring: D<petals>."""
+    s = [circle(0, 0, 5)] + [circle(*polar(10, k * 360 / petals), 5) for k in range(petals)]
+    s.append({"type": "ring", "cx": 0, "cy": 0, "r_in": 18, "r_out": 20})
+    return {"err_m": 0.1, "shapes": s}
+
+
+def pinwheel(n=7):
+    """n arcs, each with a small circle at its starting end: rotation only, no mirrors."""
+    s = []
+    for k in range(n):
+        a0 = k * 360 / n
+        s.append({"type": "arc", "cx": 0, "cy": 0, "r_in": 20, "r_out": 22, "a0": a0, "a1": a0 + 30})
+        s.append(circle(*polar(21, a0 - 6), 1.5))
+    return {"err_m": 0.1, "shapes": s}
+
+
+class Shapes(unittest.TestCase):
+    def test_validate(self):
+        shapes.validate(flower())
+        for bad in ({"shapes": []},
+                    {"shapes": [{"type": "square"}]},
+                    {"shapes": [{"type": "ring", "cx": 0, "cy": 0, "r_in": 5, "r_out": 4}]},
+                    {"shapes": [circle(0, 0, 1, fill="trampled")]}):
+            with self.assertRaises(ValueError):
+                shapes.validate(bad)
+
+    def test_reflect_arc(self):
+        arc = {"type": "arc", "cx": 0, "cy": 0, "r_in": 1, "r_out": 2, "a0": 10, "a1": 40}
+        out = shapes.transform(arc, shapes.reflection(0), (0, 0))
+        self.assertAlmostEqual(out["a0"], 320)
+        self.assertAlmostEqual(shapes.sweep(out), 30)
+
+    def test_svg(self):
+        svg = shapes.to_svg(pinwheel())
+        self.assertTrue(svg.startswith("<svg") and svg.count("<path") == 7)
+
+
+class Symmetry(unittest.TestCase):
+    def test_flower_is_d6(self):
+        r = symmetry.find(flower())
+        self.assertEqual((r["rot_order"], r["mirror_axes"], r["group"]), (6, 6, "D6"))
+
+    def test_pinwheel_is_c7(self):
+        r = symmetry.find(pinwheel())
+        self.assertEqual((r["rot_order"], r["mirror_axes"], r["group"]), (7, 0, "C7"))
+
+    def test_tail_breaks_rotation_only(self):
+        d = flower(12)
+        d["shapes"].append({"type": "path", "points": [[20, 0], [40, 0]], "width": 2})
+        r = symmetry.find(d)
+        self.assertEqual((r["rot_order"], r["group"]), (1, "D1"))
+        self.assertEqual(r["rot_order_approx"], 12)
+        self.assertAlmostEqual(r["centre"][0], 0, places=6)
+
+    def test_dense_ring_not_next_order(self):
+        # a 360/25 turn moves each of 24 petals less than the tolerance; the full group must fit
+        self.assertEqual(symmetry.find(flower(24))["group"], "D24")
+        d = {"err_m": 0.2, "shapes": [circle(*polar(16 * ring, 12 * k), 1 + ring / 2)
+                                      for ring in range(1, 6) for k in range(30)]}
+        self.assertEqual(symmetry.find(d)["rot_order"], 30)
+
+    def test_concentric_is_continuous(self):
+        d = {"shapes": [circle(0, 0, 5), {"type": "ring", "cx": 0, "cy": 0, "r_in": 10, "r_out": 12}]}
+        self.assertEqual(symmetry.find(d)["rot_order"], math.inf)
+
+    def test_off_by_more_than_tolerance(self):
+        d = flower()
+        d["shapes"][1]["r"] = 6.5
+        self.assertEqual(symmetry.find(d)["rot_order"], 1)
+
+
+class Construction(unittest.TestCase):
+    def test_flower_relations(self):
+        r = construction.relations(flower())
+        self.assertEqual(r["n_centres"], 7)
+        self.assertEqual(r["n_radii"], 3)
+        self.assertEqual(r["concentric"], 3)
+        self.assertEqual(r["tangent"], 12)       # centre-petal x6, petal-petal x6
+
+    def test_description_length(self):
+        d = flower()
+        dl = construction.description_length(d, symmetry.find(d), symmetry.Index)
+        self.assertEqual(dl["orbits"], 3)
+        self.assertEqual(dl["params_raw"], 25)
+        self.assertEqual(dl["params_symmetric"], 13)
+
+
+class Ratios(unittest.TestCase):
+    def test_diatonic_hits(self):
+        r = ratios.test([(10, 0.01), (15, 0.01), (20, 0.01)], "diatonic", trials=500)
+        self.assertEqual((r["n_resolvable"], r["hits"]), (3, 3))
+        self.assertGreaterEqual(r["expected"], 1)   # 20/10 is an octave in every random design too
+
+    def test_unresolvable(self):
+        r = ratios.test([(10, 1.0), (15, 1.0)], "diatonic", trials=50)
+        self.assertEqual((r["n_resolvable"], r["hits"]), (0, 0))
+
+    def test_phi(self):
+        r = ratios.test([(10, 0.01), (10 * ratios.PHI, 0.01)], "constants", trials=50)
+        self.assertEqual(r["hit_list"][0][2], "phi")
+
+    def test_area_measure(self):
+        r = ratios.test([(10, 0.01), (10 * math.sqrt(1.5), 0.01)], "diatonic", "area", trials=50)
+        self.assertEqual(r["hit_list"][0][2], "3/2")
+
+    def test_too_few(self):
+        self.assertIsNone(ratios.test([(10, 0.1)]))
+
+
+class Raster(unittest.TestCase):
+    def test_disc(self):
+        m = raster.measure({"shapes": [circle(0, 0, 10)]})
+        self.assertAlmostEqual(m["flattened_area_m2"], math.pi * 100, delta=1)
+        self.assertAlmostEqual(m["boundary_m"], 2 * math.pi * 10, delta=0.3)
+
+    def test_standing_island(self):
+        m = raster.measure({"shapes": [circle(0, 0, 10), circle(0, 0, 5, fill="standing")]})
+        self.assertAlmostEqual(m["flattened_area_m2"], math.pi * 75, delta=1)
+        self.assertAlmostEqual(m["boundary_m"], 2 * math.pi * 15, delta=0.5)
+
+    def test_square_and_path(self):
+        sq = raster.measure({"shapes": [{"type": "polygon", "points": [[0, 0], [10, 0], [10, 10], [0, 10]]}]})
+        self.assertAlmostEqual(sq["flattened_area_m2"], 100, delta=0.5)
+        self.assertAlmostEqual(sq["boundary_m"], 40, delta=0.8)
+        p = raster.measure({"shapes": [{"type": "path", "points": [[0, 0], [10, 0]], "width": 2}]})
+        self.assertAlmostEqual(p["flattened_area_m2"], 20 + math.pi, delta=0.3)
+
+    def test_arc_band(self):
+        m = raster.measure({"shapes": [{"type": "arc", "cx": 0, "cy": 0, "r_in": 10, "r_out": 12,
+                                        "a0": 0, "a1": 90}]})
+        self.assertAlmostEqual(m["flattened_area_m2"], math.pi * (144 - 100) / 4, delta=0.3)
+
+
+class Sky(unittest.TestCase):
+    def test_london_midsummer(self):
+        # Sunset 21 June 2001 20:21 UTC, sunrise 22 June 03:43 UTC
+        n = sky.night(date(2001, 6, 22), 51.5074, -0.1278)
+        self.assertTrue(n["sunset_utc"].startswith("2001-06-21T20:2"))
+        self.assertTrue(n["sunrise_utc"].startswith("2001-06-22T03:4"))
+        self.assertAlmostEqual(n["dark_hours_sun"], 7.37, delta=0.08)
+        self.assertLess(n["dark_hours_nautical"], n["dark_hours_civil"])
+
+    def test_equator_equinox(self):
+        self.assertAlmostEqual(sky.dark_hours(date(2001, 3, 21), 0, 0), 11.88, delta=0.1)
+
+    def test_no_nautical_dark_in_scottish_midsummer(self):
+        self.assertEqual(sky.dark_hours(date(2001, 6, 21), 58.0, -4.0, sky.NAUTICAL), 0.0)
+
+    def test_moon(self):
+        self.assertGreater(sky.moon_lit(datetime(2001, 7, 5, 15)), 0.97)    # full moon
+        self.assertLess(sky.moon_lit(datetime(2001, 7, 20, 20)), 0.03)      # new moon
+
+
+class Features(unittest.TestCase):
+    def test_row(self):
+        row = compute(flower(), trials=50)
+        self.assertEqual(row["symmetry_group"], "D6")
+        self.assertEqual(row["params_symmetric"], 13)
+        self.assertGreater(row["flattened_area_m2"], 0)
+        self.assertIn("ratio_diatonic_radius_p", row)
+
+
+if __name__ == "__main__":
+    unittest.main()

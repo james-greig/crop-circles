@@ -14,3 +14,6 @@ __pycache__/
 
 # Built database (rebuilt from sources by src/db/build.py; CSV exports are committed)
 data/index/*.sqlite
+
+# Exploration bundle (rebuilt by src/analysis/split.py; split.csv and the ledgers are committed)
+data/analysis/explore/
