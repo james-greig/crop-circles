@@ -19,6 +19,7 @@ from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
 from geo import apply as geocodes  # noqa: E402
 from ingest import photos  # noqa: E402
+from ingest import review  # noqa: E402
 from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
                     iccra_index, vigay_index)
 
@@ -64,6 +65,9 @@ def build(db_path=DB_PATH, export=True):
     dedupe.run(conn, registry, INDEX)
     geocodes.load(conn)
     photos.load(conn)
+    n_obs, n_claims, skipped = review.load(conn)
+    print(f"review: {n_obs} observations, {n_claims} claims loaded"
+          + (f" ({skipped} skipped: formation no longer in the index)" if skipped else ""))
     conn.commit()
     registry.save()
 

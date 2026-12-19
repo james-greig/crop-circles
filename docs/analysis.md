@@ -253,6 +253,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | Date | What was seen | Effect |
 |---|---|---|
 | 2026-12-19 | While testing confirm.py on a scratch copy of the index (cropcirclesonline only, 1,320 formations), an example weekend test was run on the real holdout: 38% of holdout formations found on Sat/Sun against 29% by chance | The weekend-found test cannot be confirmed on this holdout; treat it as exploratory |
+| 2026-12-20 | The review of 707 observation and claim candidates (data/review) read report text for formations on both sides of the split, one at a time, against fixed rules. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation; no test is affected. Logged because it read holdout records outside `confirm.py run` |
 
 ## Holdout results
 
