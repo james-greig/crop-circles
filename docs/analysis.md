@@ -287,6 +287,114 @@ moon phases and eclipses look like chance in both splits.
 found on astronomical dates more often than their season and weekday
 pattern explain.
 
+## T-M2a and T-M2b: exploration (not registered)
+
+**Status: waiting for James Greig's decision on the definitions below
+before anything is registered.** Nothing here has touched the holdout.
+Code: `src/analysis/alignments.py` (tests in `tests/test_alignments.py`);
+ideas I0002–I0010 in `data/analysis/ideas.csv`.
+
+**Monuments.** Historic England's scheduled monuments (National Heritage
+List for England), fetched 2026-12-20 from its Open Data Hub feature service
+(`src/geo/monuments.py`): 20,006 list entries, sha256 of the stored lines
+`e522f617db4cfbe753580e3c32eff3b4b6f12b4201c97a0c5e985f9257fb5a8a`, kept in
+the cache (`context/monuments/`), not the repo. Licence: Open Government
+Licence v3; © Historic England 2026, contains Ordnance Survey data © Crown
+copyright and database right 2026. The Historic England Data used here was
+obtained on 2026-12-20; the most up-to-date version is at
+HistoricEngland.org.uk. England only: Scotland's and Wales's lists are not
+needed (below).
+
+**Sample.** Only Great Britain has formations located to 100 m or better
+(425 in the whole index; no other country has any), and every exploration
+one is in England. If a holdout formation were in Scotland or Wales, its
+monument count would miss their lists, for its random points alike. On the exploration split: 312 formations, 222 groups after the
+split's grouping, with 2 left out as location errors (as T-A3); 21 seasons,
+1995 the largest (46 groups). Enough for every test (at least 30 groups).
+The holdout count was not looked at: the scripts return "not run" if it is
+under 30. Formations elsewhere: **not run**, as no other country has a
+formation located to 100 m. Copying baseline: **not available** (one
+formation with a known team's dated plans is located to 100 m, against 30
+needed), so any M2 result could score at half weight at most.
+
+**Proposed definitions** (what the frozen settings leave open; each chosen
+to apply to real and random points alike):
+1. Sample, region and pools as T-A3: each group once at its best-located
+   member; the 10 km square as region; the same 1,000-point arable pools.
+2. Same distance-to-road distribution: each formation's random point is
+   drawn from its square's pool, restricted to the formation's band of
+   distance to a public road (0–50, 50–100, 100–200, 200–400, 400–800, over
+   800 m); if fewer than 10 pool points fall in that band, from its 100 km
+   square's pool. On exploration this matches the medians (195 m real, 194 m
+   random; 261 m unmatched) and no square needed the fallback.
+3. Alignment: the narrowest strip holding all three points (the triangle's
+   smallest altitude) is at most 50 m wide, its longest side at most 30 km,
+   and every pair at least 100 m apart (at 100 m precision closer points
+   cannot be told apart, and any third point "aligns" with two of them).
+4. (ii) counts every triple of formations and monuments with at least one
+   of each. A monument is its list entry's own grid point. Monuments stay
+   fixed in the baseline.
+5. T-M2b: a season is the calendar year found. Bearings: pairs in the same
+   year at most 20 km apart; the pair's axis from true north at its midpoint
+   within 1° of north–south, east–west, or the axis of sunrise or sunset at
+   either solstice (sun's centre at −0.833°, flat horizon, the pair's
+   latitude and year). Ratios: triples in the same year with all sides at
+   most 20 km; each of the three side ratios against φ, π, √2, √3, √5, e
+   within 0.01 in log space. As in `ratios.py`, a bearing or ratio counts
+   only if its own error from the location precision is within the
+   tolerance (a bearing needs about 2.3 km, a ratio about 6 km at 100 m
+   precision). Statistic: bearing hits plus ratio hits.
+6. 10,000 draws with `confirm.py`'s seed; baseline the median of the draws;
+   p the share of draws at least as large (one-sided).
+
+**Results on the exploration split** (10,000 draws for the proposed tests,
+1,000 for each variant):
+
+| Test | Real | Random (median) | Ratio | p | Frozen threshold |
+|---|---|---|---|---|---|
+| T-M2a(i) among formations | 929 | 631 | 1.47× | 0.0001 | 1.25× met |
+| T-M2a(ii) with monuments | 255,599 | 219,793 | 1.16× | 0.0001 | 1.25× not met |
+| ↳ two formations + one monument | 22,997 | 16,666 | 1.38× | | |
+| ↳ one formation + two monuments | 232,602 | 203,128 | 1.15× | | |
+| T-M2b bearings + ratios | 91 | 102 | 0.89× | 0.82 | 1.5× not met |
+| ↳ bearings (304 pairs) | 21 | 20 | | | |
+| ↳ ratios (1,044) | 70 | 82 | | | |
+| Variant: no minimum separation | (i) 1,175; (ii) 271,911 | 713; 231,817 | 1.65×; 1.17× | 0.001 | |
+| Variant: pairs at least 1 km apart | (i) 630; (ii) 201,727 | 494; 178,227 | 1.28×; 1.13× | 0.001 | |
+| Variant: strip 25 m wide | (i) 475; (ii) 127,606 | 313; 109,648 | 1.52×; 1.16× | 0.001 | |
+| Variant: not matched on road distance | (i) 929; (ii) 255,599; M2b 91 | 638; 225,145; 103 | 1.46×; 1.14×; 0.88× | | |
+| Variant: T-M2b, every bearing and ratio | 138 | 121 | 1.14× | 0.13 | |
+
+**Clustering check** (exploratory, idea I0010). Real formations sit closer
+together than the matched random points: 16 pairs within 250 m against about
+4, 78 within 1 km against about 33, because the same fields and hillsides
+were used year after year. Clustered points make more alignments whether or
+not anyone aimed for them. So the real points were each moved a random
+distance up to D in a random direction, which keeps where they cluster but
+breaks any line laid out to 50 m:
+
+| D | T-M2a(i) real / moved | p | T-M2a(ii) real / moved | p |
+|---|---|---|---|---|
+| 250 m | 929 / 951, 0.98× | 0.70 | 1.00× | 0.76 |
+| 500 m | 929 / 906, 1.03× | 0.30 | 1.00× | 0.49 |
+| 1 km | 929 / 836, 1.11× | 0.025 | 1.01× | 0.31 |
+| 2 km | 929 / 782, 1.19× | 0.004 | 1.02× | 0.11 |
+
+Moved half a kilometre, the formations line up just as often. The excess
+over farmland at random in T-M2a(i) (and the smaller one in (ii)) comes from
+where formations cluster at scales of a kilometre or two, not from lines
+laid out to 50 m. Under the frozen baseline, T-M2a(i) is therefore likely to
+pass its threshold on the holdout too, for that reason. T-M2b shows nothing.
+
+**Decision needed** (not taken here):
+- whether to adopt definitions 1–6 above (as a change-log entry in
+  [hypotheses.md](hypotheses.md#change-log)) and register T-M2a(i),
+  T-M2a(ii) and T-M2b as written, knowing that T-M2a(i) is expected to pass
+  through clustering; and
+- whether to register the clustering check (D = 500 m) as a separate test,
+  labelled as chosen after seeing exploration data, so that a holdout pass of
+  T-M2a(i) can be read against it.
+
 ## Geometry file format
 
 ```json
@@ -341,6 +449,8 @@ python3 src/analysis/sky.py            # -> data/analysis/sky.csv
 python3 src/analysis/features.py       # data/geometry/*.json -> data/analysis/geometry_features.csv
 python3 src/geometry/shapes.py data/geometry/<id>.json   # writes <id>.svg beside it
 python3 src/analysis/split.py          # assign the split, rebuild data/analysis/explore/
+python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
+python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
