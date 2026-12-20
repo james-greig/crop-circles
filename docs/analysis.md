@@ -287,10 +287,12 @@ moon phases and eclipses look like chance in both splits.
 found on astronomical dates more often than their season and weekday
 pattern explain.
 
-## T-M2a and T-M2b: exploration (not registered)
+## T-M2a and T-M2b: exploration
 
-**Status: waiting for James Greig's decision on the definitions below
-before anything is registered.** Nothing here has touched the holdout.
+**Status: registered 2026-12-21 as H0007 (T-M2a(i)), H0008 (T-M2a(ii)) and
+H0009 (T-M2b)**, with definitions 1–6 below adopted in the
+[change log](hypotheses.md#change-log); not yet run on the holdout. The
+clustering check was not registered.
 Code: `src/analysis/alignments.py` (tests in `tests/test_alignments.py`);
 ideas I0002–I0010 in `data/analysis/ideas.csv`.
 
@@ -386,14 +388,9 @@ where formations cluster at scales of a kilometre or two, not from lines
 laid out to 50 m. Under the frozen baseline, T-M2a(i) is therefore likely to
 pass its threshold on the holdout too, for that reason. T-M2b shows nothing.
 
-**Decision needed** (not taken here):
-- whether to adopt definitions 1–6 above (as a change-log entry in
-  [hypotheses.md](hypotheses.md#change-log)) and register T-M2a(i),
-  T-M2a(ii) and T-M2b as written, knowing that T-M2a(i) is expected to pass
-  through clustering; and
-- whether to register the clustering check (D = 500 m) as a separate test,
-  labelled as chosen after seeing exploration data, so that a holdout pass of
-  T-M2a(i) can be read against it.
+**Decision** (James Greig, 2026-12-21): definitions 1–6 adopted and the
+three tests registered as written, knowing T-M2a(i) is expected to pass
+through clustering. The clustering check stays exploratory.
 
 ## Geometry file format
 
