@@ -7,7 +7,9 @@ list of shapes, each a dict:
     ring     {cx, cy, r_in, r_out}            annulus
     arc      {cx, cy, r_in, r_out, a0, a1}    annular sector, degrees anticlockwise from +x
     path     {points: [[x, y], ...], width}   straight segments of a given width
-    polygon  {points: [[x, y], ...]}          closed area
+    polygon  {points: [[x, y], ...]}          closed area; optional mids: [null or [x, y], ...], one
+                                              per edge, a point midway along a curved edge (a circular
+                                              arc from point i to point i + 1 through mids[i])
 
 plus optional "fill" ("flat" or "standing"), "err" (1-sigma metres) and "id".
 
@@ -55,8 +57,15 @@ def validate(design):
             raise ValueError(f"{where}: need r > 0")
         if s["type"] == "path" and (len(s["points"]) < 2 or s["width"] <= 0):
             raise ValueError(f"{where}: a path needs 2+ points and width > 0")
-        if s["type"] == "polygon" and len(s["points"]) < 3:
-            raise ValueError(f"{where}: a polygon needs 3+ points")
+        if s["type"] == "polygon" and len(s["points"]) < 3 and not (
+                len(s["points"]) == 2 and len(s.get("mids") or []) == 2 and any(m is not None for m in s["mids"])):
+            raise ValueError(f"{where}: a polygon needs 3+ points (or 2 with a curved edge: a lens or a segment)")
+        if s["type"] == "polygon" and "mids" in s:
+            mids = s["mids"]
+            if not isinstance(mids, list) or len(mids) != len(s["points"]):
+                raise ValueError(f"{where}: mids needs one entry (null or [x, y]) per edge")
+            if any(m is not None and (not isinstance(m, list) or len(m) != 2) for m in mids):
+                raise ValueError(f"{where}: each of mids is null or [x, y]")
 
 
 def err(shape, design):
@@ -88,6 +97,46 @@ def centroid(shape):
     return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
 
 
+def circle_through(p, m, q):
+    """(cx, cy, r) of the circle through three points, or None when they are (nearly) in line."""
+    ax, ay = p
+    bx, by = m
+    cx, cy = q
+    d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    span = max(math.hypot(cx - ax, cy - ay), 1e-12)
+    if abs(d) < 1e-9 * span * span:
+        return None
+    a2, b2, c2 = ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy
+    ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d
+    uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d
+    return ux, uy, math.hypot(ax - ux, ay - uy)
+
+
+def edge_points(p, m, q, step):
+    """Points from p towards q (q itself left out): straight, or along the arc through m."""
+    c = circle_through(p, m, q) if m is not None else None
+    if c is None:
+        n = max(1, int(math.ceil(math.hypot(q[0] - p[0], q[1] - p[1]) / step)))
+        return [(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(n)]
+    cx, cy, r = c
+    a0 = math.atan2(p[1] - cy, p[0] - cx)
+    am = (math.atan2(m[1] - cy, m[0] - cx) - a0) % (2 * math.pi)
+    a1 = (math.atan2(q[1] - cy, q[0] - cx) - a0) % (2 * math.pi)
+    sw = a1 if am <= a1 else a1 - 2 * math.pi          # the way round that passes m
+    n = max(2, int(math.ceil(abs(sw) * r / step)))
+    return [(cx + r * math.cos(a0 + sw * k / n), cy + r * math.sin(a0 + sw * k / n)) for k in range(n)]
+
+
+def outline(shape, step):
+    """A polygon's boundary as points about step apart, curved edges followed (the closing point left out)."""
+    pts = shape["points"]
+    mids = shape.get("mids") or [None] * len(pts)
+    out = []
+    for i, p in enumerate(pts):
+        out += edge_points(p, mids[i], pts[(i + 1) % len(pts)], step)
+    return out
+
+
 def outer_radius(shape):
     return shape.get("r", shape.get("r_out", 0.0))
 
@@ -101,7 +150,8 @@ def extent(design, centre=(0.0, 0.0)):
             far = max(far, math.hypot(s["cx"] - cx, s["cy"] - cy) + outer_radius(s))
         else:
             pad = s.get("width", 0) / 2
-            far = max(far, max(math.hypot(x - cx, y - cy) for x, y in s["points"]) + pad)
+            pts = outline(s, 0.25) if s.get("mids") else s["points"]
+            far = max(far, max(math.hypot(x - cx, y - cy) for x, y in pts) + pad)
     return far
 
 
@@ -119,6 +169,8 @@ def transform(shape, m, origin):
         out["cx"], out["cy"] = pt(shape["cx"], shape["cy"])
     if "points" in shape:
         out["points"] = [pt(x, y) for x, y in shape["points"]]
+    if shape.get("mids"):
+        out["mids"] = [None if q is None else pt(*q) for q in shape["mids"]]
     if shape["type"] == "arc":
         def ang(deg):
             r = math.radians(deg)
@@ -145,6 +197,8 @@ def reflection(axis_deg):
 
 def sample(shape, step):
     """Points along a path's centre line or a polygon's boundary, about step apart."""
+    if shape["type"] == "polygon" and shape.get("mids"):
+        return outline(shape, step)
     pts = shape["points"]
     if shape["type"] == "polygon":
         pts = pts + [pts[0]]
@@ -187,6 +241,27 @@ def _ring_d(s):
     return d
 
 
+def _polygon_d(s):
+    """SVG path of a polygon with curved edges (y flipped)."""
+    pts, mids = s["points"], s["mids"]
+    d = f"M{pts[0][0]:.3f},{-pts[0][1]:.3f} "
+    for i, p in enumerate(pts):
+        q, m = pts[(i + 1) % len(pts)], mids[i]
+        c = circle_through(p, m, q) if m is not None else None
+        if c is None:
+            d += f"L{q[0]:.3f},{-q[1]:.3f} "
+            continue
+        cx, cy, r = c
+        a0 = math.atan2(p[1] - cy, p[0] - cx)
+        am = (math.atan2(m[1] - cy, m[0] - cx) - a0) % (2 * math.pi)
+        a1 = (math.atan2(q[1] - cy, q[0] - cx) - a0) % (2 * math.pi)
+        anticlockwise = am <= a1
+        sw = a1 if anticlockwise else 2 * math.pi - a1
+        # y is flipped in SVG, so anticlockwise in the design is sweep-flag 0
+        d += f"A{r:.3f},{r:.3f} 0 {1 if sw > math.pi else 0} {0 if anticlockwise else 1} {q[0]:.3f},{-q[1]:.3f} "
+    return d + "Z"
+
+
 def to_svg(design, px=800):
     far = extent(design) * 1.05 or 1.0
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" '
@@ -201,6 +276,8 @@ def to_svg(design, px=800):
             out.append(f'<path d="{_ring_d(s)}" fill="{colour}" fill-rule="evenodd"/>')
         elif t == "arc":
             out.append(f'<path d="{_arc_d(s)}" fill="{colour}" fill-rule="evenodd"/>')
+        elif t == "polygon" and s.get("mids"):
+            out.append(f'<path d="{_polygon_d(s)}" fill="{colour}"/>')
         elif t == "polygon":
             pts = " ".join(f"{x},{-y}" for x, y in s["points"])
             out.append(f'<polygon points="{pts}" fill="{colour}"/>')

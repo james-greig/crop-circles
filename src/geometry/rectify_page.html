@@ -44,10 +44,11 @@
   <aside>
     <p class="meta">Click points around the <b>edge of a circle</b>: 5 or more, spread all the way round.
       Mark several circles, and both edges of a ring if there is one. For <b>tramlines</b>, click two points
-      far apart along each line; lines in one set must be parallel on the ground. If the set is consecutive
-      tramlines, one line each through the middle of its pair of wheel tracks, press <kbd>e</kbd>: even spacing
-      fixes a tilt that rings on one centre and parallel lines leave open (a missing tramline is fine). Hold <kbd>Space</kbd>
-      and drag to move around when zoomed.</p>
+      along each line, roughly: each is snapped to the middle of its pair of wheel tracks. If the set is the
+      field's tramlines, press <kbd>e</kbd>: even spacing fixes a tilt that rings on one centre and parallel
+      lines leave open, and the field is searched for the set's other tramlines (one marked line can be enough).
+      After solving, the lines used are drawn white (found ones dashed); a mark that could not be snapped is red.
+      Hold <kbd>Space</kbd> and drag to move around when zoomed.</p>
     <h2>Marks</h2><ul id="marks"></ul>
     <h2>Correction</h2><div id="result" class="meta">Not solved yet.</div>
     <img id="out" alt="corrected">
@@ -64,6 +65,7 @@ const S = /*STATE*/null;
 const COLOURS = ['#ff5c5c', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2', '#ff922b', '#3bc9db', '#f783ac'];
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), wrap = document.getElementById('wrap');
 let marks = S.marks, outlines = S.outlines || [], mode = 'circle', pending = null, zoom = 1, space = false;
+let snapped = (S.result && S.result.snapped) || [];
 marks.even = (marks.even || []).concat(marks.tramlines.map(() => false)).slice(0, marks.tramlines.length);
 let curC = marks.circles.length - 1, curT = marks.tramlines.length - 1;
 const img = new Image();
@@ -103,6 +105,13 @@ function draw() {
       ctx.beginPath(); ctx.moveTo(x1 * zoom, y1 * zoom); ctx.lineTo(x2 * zoom, y2 * zoom); ctx.stroke();
     });
   });
+  snapped.forEach(g => g.forEach(e => {
+    const [[x1, y1], [x2, y2]] = e.line;
+    ctx.strokeStyle = e.ok ? 'rgba(255,255,255,0.9)' : 'rgba(255,60,60,0.9)'; ctx.lineWidth = 1;
+    ctx.setLineDash(e.source === 'found' || !e.ok ? [6, 4] : []);
+    ctx.beginPath(); ctx.moveTo(x1 * zoom, y1 * zoom); ctx.lineTo(x2 * zoom, y2 * zoom); ctx.stroke();
+    ctx.setLineDash([]);
+  }));
   if (pending) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pending[0] * zoom, pending[1] * zoom, 4, 0, 7); ctx.fill(); }
   listMarks();
 }
@@ -187,6 +196,11 @@ function showResult(r, fresh) {
     <tr><td>after</td><td class="n">${fmt(r.after.tramline_spread_deg, '°')}</td></tr>` : ''}
     ${r.before.tramline_spacing_pct ? `<tr><td>Tramline spacing uneven, before</td><td class="n">${fmt(r.before.tramline_spacing_pct, '%')}</td></tr>
     <tr><td>after</td><td class="n">${fmt(r.after.tramline_spacing_pct, '%')}</td></tr>` : ''}
+    ${r.tramline_check ? `<tr><td>Tramlines</td><td class="n ${r.tramline_check.status === 'agree' ? 'good' :
+        r.tramline_check.status === 'disagree' ? 'err' : 'warn'}">${r.tramline_check.status}:
+        ${(r.tramlines || []).map(g => g.length).join(' + ') || 'none'} used
+        (${(r.snapped || []).flat().filter(e => e.source === 'found' && e.ok).length} found)</td></tr>
+      ${r.tramline_check.steps.map(st => `<tr><td colspan="2" class="meta">${st}</td></tr>`).join('')}` : ''}
     <tr><td>Marking noise</td><td class="n">${r.noise_px} px</td></tr>
     <tr><td>Likely distance error</td><td class="n ${cls}">${err == null ? '?' : err + '%'}</td></tr>
   </table><p class="meta">The dashed outlines are the circles the correction found, drawn back on the photo:
@@ -206,7 +220,7 @@ async function solve() {
                                                       even: marks.even.filter((e, i) => marks.tramlines[i].length)}})});
   const data = await res.json();
   if (!res.ok) { document.getElementById('result').innerHTML = `<span class="err">${data.error}</span>`; return; }
-  outlines = data.outlines; draw(); showResult(data.result, true);
+  outlines = data.outlines; snapped = data.result.snapped || []; draw(); showResult(data.result, true);
   document.getElementById('status').textContent = 'Saved as: solved';
 }
 

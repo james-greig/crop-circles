@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Review trace</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 14px/1.4 -apple-system, system-ui, sans-serif; margin: 0; background: #111; color: #ddd; overflow: hidden; }
+  header { padding: 8px 14px; border-bottom: 1px solid #333; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; height: 48px; }
+  h1 { font-size: 17px; margin: 0; }
+  .meta { color: #999; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: calc(100vh - 48px); }
+  #wrap { position: relative; background: #000; overflow: hidden; }
+  canvas { display: block; }
+  aside { border-left: 1px solid #333; padding: 10px 12px; overflow: auto; }
+  h2 { font-size: 13px; margin: 12px 0 4px; color: #fff; text-transform: uppercase; letter-spacing: .04em; }
+  button { font: inherit; font-size: 13px; padding: 4px 8px; margin: 2px 2px 2px 0; border-radius: 4px; border: 1px solid #555;
+           background: #2a2a2a; color: #eee; cursor: pointer; }
+  button.on { background: #3b5bdb; border-color: #3b5bdb; }
+  button.go { background: #2e7d32; border-color: #2e7d32; }
+  button.no { background: #8b2c2c; border-color: #8b2c2c; }
+  button:disabled { opacity: .4; cursor: default; }
+  kbd { background: #333; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+  #list { font-size: 12px; max-height: 32vh; overflow: auto; border: 1px solid #2a2a2a; }
+  #list div { padding: 1px 6px; cursor: pointer; white-space: nowrap; }
+  #list div:hover { background: #222; }
+  #list div.sel { background: #3b5bdb; color: #fff; }
+  .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
+  input[type=text] { font: inherit; width: 100%; padding: 4px; margin: 4px 0; background: #1d1d1d; color: #ddd; border: 1px solid #444; }
+  #msg { min-height: 1.4em; } .warn { color: #f0a35e; } .good { color: #7bd389; } .err { color: #ff7b7b; }
+  #timer { font-variant-numeric: tabular-nums; }
+  ul { padding-left: 16px; margin: 4px 0; font-size: 12px; color: #aaa; }
+  a { color: #8ab4f8; }
+</style></head>
+<body>
+<header>
+  <h1 id="fid"></h1>
+  <span class="meta" id="left"></span>
+  <span id="tools">
+    <button data-tool="select" class="on">Select <kbd>v</kbd></button>
+    <button data-tool="path">Path <kbd>l</kbd></button>
+    <button data-tool="arc">Curved path <kbd>u</kbd></button>
+    <button data-tool="circle">Circle <kbd>c</kbd></button>
+    <button data-tool="polygon">Area <kbd>p</kbd></button>
+    <button data-tool="sam" id="samtool">Click area (SAM) <kbd>g</kbd></button>
+    <button data-tool="tram">Tramline <kbd>t</kbd></button>
+  </span>
+  <span class="meta">review time <span id="timer">0:00</span></span>
+</header>
+<main>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <aside>
+    <div id="msg" class="meta"></div>
+    <h2>Selected</h2>
+    <div id="selinfo" class="meta">Nothing. Click a shape, or pick it in the list.</div>
+    <div id="selbtns">
+      <button id="b-snap">Snap to photo <kbd>s</kbd></button>
+      <button id="b-fill">Flat / standing <kbd>f</kbd></button>
+      <button id="b-ring">Circle ↔ ring <kbd>w</kbd></button>
+      <button id="b-thin">Thinner <kbd>[</kbd></button><button id="b-thick">Thicker <kbd>]</kbd></button>
+      <button id="b-tram">Design ↔ tramline <kbd>m</kbd></button>
+      <button id="b-del" class="no">Delete <kbd>⌫</kbd></button>
+    </div>
+    <h2>Shapes <span class="meta" id="count"></span></h2>
+    <div id="list"></div>
+    <h2>View</h2>
+    <button id="b-hide">Hide trace <kbd>h</kbd></button>
+    <button id="b-op">Opacity <kbd>o</kbd></button>
+    <button id="b-fit">Fit <kbd>0</kbd></button>
+    <button id="b-undo">Undo <kbd>z</kbd></button>
+    <h2>Decision</h2>
+    <input type="text" id="note" placeholder="note (why rejected, anything doubtful)">
+    <button id="b-save">Save <kbd>⌘S</kbd></button>
+    <button class="go" id="b-accept">Accept <kbd>⌘↩</kbd></button>
+    <button class="no" id="b-reject">Reject</button>
+    <a id="skip" href="#">Skip for now</a>
+    <p class="meta" id="status"></p>
+    <h2>How</h2>
+    <ul>
+      <li>Check every shape against the photo. Keep what is right, fix or delete what is not, add what is missing.</li>
+      <li><b>Select</b>: click a shape (click again to cycle through shapes under the cursor); drag a handle to
+        reshape, drag the shape to move it. On an area, drag the dot midway along an edge to curve it;
+        double-click that dot to straighten it again.</li>
+      <li><b>Path</b>: click both ends. <b>Curved path</b>: click its start, a point along it, its end.
+        <b>Circle</b>: click 3 or more points on its edge, then <kbd>Enter</kbd>.
+        <b>Area</b>: click its corners, then <kbd>Enter</kbd>. <kbd>Esc</kbd> cancels, <kbd>⌫</kbd> drops the last point.</li>
+      <li><b>Click area</b>: click inside a flattened or standing area; <kbd>⌥</kbd>-click outside it to trim
+        what spills over; <kbd>f</kbd> switches flat/standing; <kbd>Enter</kbd> keeps it.</li>
+      <li><b>Snap</b> pulls a roughly placed shape onto the nearest edges (or, for a path, onto the band of
+        flattened crop): check the result, it can be pulled onto the wrong edge.</li>
+      <li>Wheel to zoom at the cursor; drag with <kbd>Space</kbd> held (or the right button) to move.</li>
+      <li>Wheel tracks go in the tramline layer (dashed orange), never in the design.</li>
+    </ul>
+  </aside>
+</main>
+<script>
+const S = /*STATE*/null;
+const F = S.frame, K = F.work / F.s;                     // photo px per metre
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), wrap = document.getElementById('wrap');
+const img = new Image();
+let design = JSON.parse(JSON.stringify(S.design));
+design.tramlines = design.tramlines || [];
+let view = {z: 1, ox: 0, oy: 0}, tool = 'select', sel = null, pending = [], drag = null, space = false;
+let show = true, opacity = 0.35, undo = [], samFill = 'flat', samPreview = [], samBusy = false, lastHits = [];
+let active = 0, lastAct = null, edits = {}, dirty = false;
+const lastWidth = (() => { const w = design.shapes.filter(s => s.type === 'path').map(s => s.width).sort((a, b) => a - b);
+                            return w.length ? w[w.length >> 1] : 0.5; })();
+let width = lastWidth;
+
+// ------------------------------------------------------------ frames
+// metres -> corrected px; when the ring was made round (F.A: corrected px -> rounded px) that map is undone last
+const aff = (A, q) => A ? [A[0][0] * q[0] + A[0][1] * q[1] + A[0][2], A[1][0] * q[0] + A[1][1] * q[1] + A[1][2]] : q;
+const toPx = p => aff(F.Ainv, [(F.cx + p[0] * F.work + 0.5) / F.s - 0.5, (F.cy - p[1] * F.work + 0.5) / F.s - 0.5]);
+const toM = q0 => { const q = aff(F.A, q0); return [+(((q[0] + 0.5) * F.s - 0.5 - F.cx) / F.work).toFixed(3), +(-((q[1] + 0.5) * F.s - 0.5 - F.cy) / F.work).toFixed(3)]; };
+const scr = q => [q[0] * view.z + view.ox, q[1] * view.z + view.oy];
+const unscr = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - view.ox) / view.z, (e.clientY - r.top - view.oy) / view.z]; };
+const R = (a) => a * Math.PI / 180;
+const r3 = v => +v.toFixed(3);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function sweep(s) { const d = ((s.a1 - s.a0) % 360 + 360) % 360; return d || 360; }
+
+function circleThrough(p, m, q) {
+  const [ax, ay] = p, [bx, by] = m, [cx, cy] = q;
+  const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+  const span = Math.max(dist(p, q), 1e-12);
+  if (Math.abs(d) < 1e-9 * span * span) return null;
+  const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+  const ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+  return [ux, uy, Math.hypot(ax - ux, ay - uy)];
+}
+function edgePts(p, m, q, step) {
+  const c = m ? circleThrough(p, m, q) : null, out = [];
+  if (!c) { const n = Math.max(1, Math.ceil(dist(p, q) / step)); for (let k = 0; k < n; k++) out.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); return out; }
+  const [cx, cy, r] = c, T = 2 * Math.PI, a0 = Math.atan2(p[1] - cy, p[0] - cx);
+  const am = ((Math.atan2(m[1] - cy, m[0] - cx) - a0) % T + T) % T, a1 = ((Math.atan2(q[1] - cy, q[0] - cx) - a0) % T + T) % T;
+  const sw = am <= a1 ? a1 : a1 - T, n = Math.max(2, Math.ceil(Math.abs(sw) * r / step));
+  for (let k = 0; k < n; k++) out.push([cx + r * Math.cos(a0 + sw * k / n), cy + r * Math.sin(a0 + sw * k / n)]);
+  return out;
+}
+function outline(s, step) {           // polygon boundary in metres
+  const pts = s.points, mids = s.mids || pts.map(() => null); let out = [];
+  pts.forEach((p, i) => { out = out.concat(edgePts(p, mids[i], pts[(i + 1) % pts.length], step)); });
+  return out;
+}
+function fitCircle(ps) {               // algebraic fit, metres or px
+  const n = ps.length; if (n < 3) return null;
+  let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0, sz = 0;
+  for (const [x, y] of ps) { const z = x * x + y * y; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; sxz += x * z; syz += y * z; sz += z; }
+  const A = [[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, n]], b = [sxz, syz, sz];
+  const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const D = det(A); if (Math.abs(D) < 1e-12) return null;
+  const col = (i) => A.map((row, r) => row.map((v, c) => c === i ? b[r] : v));
+  const a = det(col(0)) / D, bb = det(col(1)) / D, c = det(col(2)) / D;
+  const cx = a / 2, cy = bb / 2; return [cx, cy, Math.sqrt(c + cx * cx + cy * cy)];
+}
+
+// ------------------------------------------------------------ geometry of shapes (metres)
+function isArea(s) { return s.type !== 'path'; }
+function areaOf(s) {
+  if (s.type === 'circle') return Math.PI * s.r * s.r;
+  if (s.type === 'ring') return Math.PI * (s.r_out ** 2 - s.r_in ** 2);
+  if (s.type === 'arc') return R(sweep(s)) / 2 * (s.r_out ** 2 - s.r_in ** 2);
+  if (s.type === 'path') { let L = 0; for (let i = 1; i < s.points.length; i++) L += dist(s.points[i - 1], s.points[i]); return L * s.width; }
+  const o = outline(s, 0.25); let a = 0; o.forEach((p, i) => { const q = o[(i + 1) % o.length]; a += p[0] * q[1] - q[0] * p[1]; }); return Math.abs(a) / 2;
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function inPoly(p, o) {
+  let inside = false;
+  for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+    if ((o[i][1] > p[1]) !== (o[j][1] > p[1]) && p[0] < (o[j][0] - o[i][0]) * (p[1] - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) inside = !inside;
+  }
+  return inside;
+}
+function angIn(s, a) { return ((a - s.a0) % 360 + 360) % 360 <= sweep(s) + 1e-9; }
+function hits(s, m, tol) {             // m in metres, tol in metres
+  if (s.type === 'path') { for (let i = 1; i < s.points.length; i++) if (segDist(m, s.points[i - 1], s.points[i]) <= s.width / 2 + tol) return true; return false; }
+  const d = Math.hypot(m[0] - (s.cx ?? 0), m[1] - (s.cy ?? 0));
+  if (s.type === 'circle') return d <= s.r + tol;
+  if (s.type === 'ring') return d >= s.r_in - tol && d <= s.r_out + tol;
+  if (s.type === 'arc') { const a = Math.atan2(m[1] - s.cy, m[0] - s.cx) * 180 / Math.PI; return d >= s.r_in - tol && d <= s.r_out + tol && angIn(s, a); }
+  const o = outline(s, 0.25);
+  if (inPoly(m, o)) return true;
+  for (let i = 0; i < o.length; i++) if (segDist(m, o[i], o[(i + 1) % o.length]) <= tol) return true;
+  return false;
+}
+function translate(s, dx, dy) {
+  if ('cx' in s) { s.cx = r3(s.cx + dx); s.cy = r3(s.cy + dy); }
+  if (s.points) s.points = s.points.map(p => [r3(p[0] + dx), r3(p[1] + dy)]);
+  if (s.mids) s.mids = s.mids.map(p => p ? [r3(p[0] + dx), r3(p[1] + dy)] : null);
+}
+
+// ------------------------------------------------------------ handles (photo px)
+function handles(s) {
+  const H = [];
+  if (s.type === 'path') s.points.forEach((p, i) => H.push({k: 'pt', i, at: toPx(p)}));
+  else if (s.type === 'polygon') {
+    s.points.forEach((p, i) => H.push({k: 'pt', i, at: toPx(p)}));
+    s.points.forEach((p, i) => { const q = s.points[(i + 1) % s.points.length], m = (s.mids && s.mids[i]) || [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+                                 H.push({k: 'mid', i, at: toPx(m), curved: !!(s.mids && s.mids[i])}); });
+  } else {
+    H.push({k: 'centre', at: toPx([s.cx, s.cy])});
+    if (s.type === 'circle') H.push({k: 'r', at: toPx([s.cx + s.r, s.cy])});
+    else if (s.type === 'ring') { H.push({k: 'r_out', at: toPx([s.cx + s.r_out, s.cy])}); H.push({k: 'r_in', at: toPx([s.cx - s.r_in, s.cy])}); }
+    else {
+      const am = R(s.a0 + sweep(s) / 2), rm = (s.r_in + s.r_out) / 2;
+      H.push({k: 'r_out', at: toPx([s.cx + s.r_out * Math.cos(am), s.cy + s.r_out * Math.sin(am)])});
+      if (s.r_in > 0) H.push({k: 'r_in', at: toPx([s.cx + s.r_in * Math.cos(am), s.cy + s.r_in * Math.sin(am)])});
+      H.push({k: 'a0', at: toPx([s.cx + rm * Math.cos(R(s.a0)), s.cy + rm * Math.sin(R(s.a0))])});
+      H.push({k: 'a1', at: toPx([s.cx + rm * Math.cos(R(s.a0 + sweep(s))), s.cy + rm * Math.sin(R(s.a0 + sweep(s)))])});
+    }
+  }
+  return H;
+}
+function applyHandle(s, h, m) {
+  if (h.k === 'pt') s.points[h.i] = m;
+  else if (h.k === 'mid') { s.mids = s.mids || s.points.map(() => null); s.mids[h.i] = m; }
+  else if (h.k === 'centre') { s.cx = m[0]; s.cy = m[1]; }
+  else {
+    const d = r3(Math.hypot(m[0] - s.cx, m[1] - s.cy));
+    if (h.k === 'r') s.r = Math.max(0.05, d);
+    else if (h.k === 'r_out') s.r_out = Math.max(d, (s.r_in || 0) + 0.05);
+    else if (h.k === 'r_in') s.r_in = Math.min(d, s.r_out - 0.05);
+    else {
+      const a = (Math.atan2(m[1] - s.cy, m[0] - s.cx) * 180 / Math.PI + 360) % 360;
+      if (h.k === 'a0') { const end = s.a0 + sweep(s); s.a0 = r3(a); s.a1 = r3(a + ((end - a) % 360 + 360) % 360 || 360); }
+      else { s.a1 = r3(s.a0 + ((((a - s.a0) % 360) + 360) % 360 || 360)); }
+    }
+  }
+}
+
+// ------------------------------------------------------------ drawing
+const COL = {flat: [255, 70, 255], standing: [40, 220, 255], path: [255, 220, 40], tram: [255, 140, 0]};
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function shapePath(s) {                // a canvas path in screen space
+  const P = p => scr(toPx(p)), z = K * view.z;
+  ctx.beginPath();
+  if (s.type === 'circle') { const c = P([s.cx, s.cy]); ctx.arc(c[0], c[1], s.r * z, 0, 2 * Math.PI); }
+  else if (s.type === 'ring') { const c = P([s.cx, s.cy]); ctx.arc(c[0], c[1], s.r_out * z, 0, 2 * Math.PI); ctx.moveTo(c[0] + s.r_in * z, c[1]); ctx.arc(c[0], c[1], s.r_in * z, 0, 2 * Math.PI, true); }
+  else if (s.type === 'arc') {
+    const c = P([s.cx, s.cy]), a0 = -R(s.a0), a1 = -R(s.a0 + sweep(s));
+    ctx.arc(c[0], c[1], s.r_out * z, a0, a1, true); ctx.arc(c[0], c[1], s.r_in * z, a1, a0, false); ctx.closePath();
+  } else if (s.type === 'polygon') { outline(s, 0.2).forEach((p, i) => { const q = P(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
+  else { s.points.forEach((p, i) => { const q = P(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); }
+}
+function drawShape(s, kind, hl) {
+  if (kind === 'tram') {
+    shapePath(s); ctx.setLineDash([8, 6]); ctx.strokeStyle = rgba(COL.tram, hl ? 1 : 0.9); ctx.lineWidth = hl ? 3 : 1.5; ctx.stroke(); ctx.setLineDash([]); return;
+  }
+  if (s.type === 'path') {
+    shapePath(s); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = rgba(COL.path, opacity); ctx.lineWidth = Math.max(1, s.width * K * view.z); ctx.stroke();
+    shapePath(s); ctx.lineWidth = hl ? 2.5 : 1; ctx.strokeStyle = hl ? '#fff' : rgba(COL.path, 0.95);
+    if (s.seen === 'faint') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    return;
+  }
+  const c = COL[s.fill || 'flat'] || COL.flat;
+  shapePath(s); ctx.fillStyle = rgba(c, opacity); ctx.fill('evenodd');
+  ctx.strokeStyle = hl ? '#fff' : rgba(c, 0.95); ctx.lineWidth = hl ? 2.5 : 1.2;
+  if (s.seen === 'faint') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+}
+function order() {                     // big areas underneath, then smaller, then standing, then paths
+  return design.shapes.map((s, i) => ({s, i})).sort((a, b) => (a.s.type === 'path') - (b.s.type === 'path') ||
+    ((a.s.fill || 'flat') === 'standing') - ((b.s.fill || 'flat') === 'standing') || areaOf(b.s) - areaOf(a.s));
+}
+function draw() {
+  cv.width = wrap.clientWidth; cv.height = wrap.clientHeight;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.imageSmoothingEnabled = view.z < 2;
+  ctx.drawImage(img, view.ox, view.oy, img.naturalWidth * view.z, img.naturalHeight * view.z);
+  if (show) {
+    for (const {s, i} of order()) drawShape(s, 'shape', sel && sel.layer === 'shapes' && sel.i === i);
+    design.tramlines.forEach((t, i) => drawShape(t, 'tram', sel && sel.layer === 'tramlines' && sel.i === i));
+  }
+  for (const s of samPreview) { shapePath(s); ctx.setLineDash([6, 4]); ctx.strokeStyle = s.fill === 'standing' ? '#3ff' : '#f6f'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
+  const cur = selected();
+  if (cur) for (const h of handles(cur)) {
+    const q = scr(h.at); ctx.fillStyle = h.k === 'mid' ? (h.curved ? '#ffd43b' : '#888') : '#fff'; ctx.strokeStyle = '#000';
+    ctx.beginPath(); h.k === 'mid' ? ctx.arc(q[0], q[1], 4, 0, 2 * Math.PI) : ctx.rect(q[0] - 4, q[1] - 4, 8, 8); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = '#ffd43b';
+  for (const p of pending) { const q = scr(p.px || p); ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 2 * Math.PI); ctx.fillStyle = p.neg ? '#ff6b6b' : '#ffd43b'; ctx.fill(); }
+  if (pending.length > 1 && tool !== 'sam') { ctx.beginPath(); pending.forEach((p, i) => { const q = scr(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 1; ctx.stroke(); }
+}
+
+// ------------------------------------------------------------ selection and list
+function selected() { return sel ? design[sel.layer][sel.i] : null; }
+function select(layer, i) { sel = layer === null ? null : {layer, i}; refresh(); }
+function describe(s, layer) {
+  if (layer === 'tramlines') return `tramline · ${s.found || ''}`;
+  const f = s.type === 'path' ? '' : ` · ${s.fill || 'flat'}`;
+  const size = s.type === 'path' ? `${s.width} m wide` : s.type === 'circle' ? `r ${s.r} m` : s.type === 'polygon' ? `${s.points.length} corners${s.mids && s.mids.some(m => m) ? ', curved edges' : ''}` :
+    `r ${s.r_in}–${s.r_out} m${s.type === 'arc' ? `, ${Math.round(sweep(s))}°` : ''}`;
+  return `${s.id || s.type} · ${s.type}${f} · ${size}${s.seen === 'faint' ? ' · faint' : ''}`;
+}
+function refresh() {
+  const L = document.getElementById('list'); L.innerHTML = '';
+  const add = (layer, s, i) => {
+    const d = document.createElement('div'), c = layer === 'tramlines' ? COL.tram : s.type === 'path' ? COL.path : COL[s.fill || 'flat'] || COL.flat;
+    d.innerHTML = `<span class="swatch" style="background:${rgba(c, 1)}"></span>` + describe(s, layer);
+    if (sel && sel.layer === layer && sel.i === i) d.className = 'sel';
+    d.onclick = () => { select(layer, i); draw(); }; L.appendChild(d);
+  };
+  design.shapes.forEach((s, i) => add('shapes', s, i)); design.tramlines.forEach((s, i) => add('tramlines', s, i));
+  document.getElementById('count').textContent = `${design.shapes.length} + ${design.tramlines.length} tramlines`;
+  const s = selected();
+  document.getElementById('selinfo').textContent = s ? describe(s, sel.layer) : 'Nothing. Click a shape, or pick it in the list.';
+  for (const id of ['b-snap', 'b-fill', 'b-ring', 'b-thin', 'b-thick', 'b-tram', 'b-del']) document.getElementById(id).disabled = !s;
+  if (s) {
+    document.getElementById('b-fill').disabled = s.type === 'path';
+    document.getElementById('b-ring').disabled = !['circle', 'ring'].includes(s.type);
+    document.getElementById('b-tram').disabled = s.type !== 'path';
+    document.getElementById('b-snap').disabled = sel.layer !== 'shapes';
+  }
+  document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
+}
+function msg(t, cls) { const m = document.getElementById('msg'); m.textContent = t; m.className = cls || 'meta'; }
+
+// ------------------------------------------------------------ edits
+function before() { undo.push(JSON.stringify(design)); if (undo.length > 200) undo.shift(); dirty = true; }
+function count(kind) { edits[kind] = (edits[kind] || 0) + 1; }
+function newId(prefix) { let n = 1; const ids = new Set(design.shapes.concat(design.tramlines).map(s => s.id)); while (ids.has(`${prefix}r${n}`)) n++; return `${prefix}r${n}`; }
+function addShape(s, layer = 'shapes') { before(); design[layer].push(s); count('added'); select(layer, design[layer].length - 1); draw(); }
+function del() { const s = selected(); if (!s) return; before(); design[sel.layer].splice(sel.i, 1); count('deleted'); select(null); draw(); }
+function toggleFill() {
+  const s = selected(); if (!s || s.type === 'path') return; before();
+  s.fill = (s.fill || 'flat') === 'flat' ? 'standing' : 'flat'; count('changed'); refresh(); draw();
+}
+function ringToggle() {
+  const s = selected(); if (!s) return;
+  if (s.type === 'circle') { before(); const w = Math.min(width, s.r * 0.9); Object.assign(s, {type: 'ring', r_out: s.r, r_in: r3(s.r - w)}); delete s.r; count('changed'); }
+  else if (s.type === 'ring') { before(); Object.assign(s, {type: 'circle', r: s.r_out}); delete s.r_in; delete s.r_out; count('changed'); }
+  refresh(); draw();
+}
+function thicker(f) {
+  const s = selected(); if (!s) return; before();
+  if (s.type === 'path') { s.width = r3(Math.max(0.05, s.width + 0.05 * f)); width = s.width; }
+  else if (s.type === 'ring' || (s.type === 'arc' && s.r_in > 0)) { s.r_in = r3(Math.min(s.r_out - 0.05, Math.max(0, s.r_in - 0.05 * f))); width = r3(s.r_out - s.r_in); }
+  count('changed'); refresh(); draw();
+}
+function moveLayer() {
+  const s = selected(); if (!s || s.type !== 'path') return; before();
+  const from = sel.layer, to = from === 'shapes' ? 'tramlines' : 'shapes';
+  design[from].splice(sel.i, 1);
+  const t = to === 'tramlines' ? {id: newId('tramline'), type: 'path', points: s.points.slice(0, 2), width: 0.25, found: 'marked in review'}
+                               : {id: newId('path'), type: 'path', points: s.points, width: width};
+  design[to].push(t); count('changed'); select(to, design[to].length - 1); draw();
+}
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({formation_id: S.fid}, body))});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+}
+async function snapSel() {
+  const s = selected(); if (!s || sel.layer !== 'shapes') return;
+  msg('Snapping…');
+  try {
+    const j = await post('/snap', {shape: s}); before();
+    design.shapes[sel.i] = j.shape; count('snapped'); msg('Snapped: check it sits on the right edge.', 'good'); refresh(); draw();
+  } catch (e) { msg('Snap failed: ' + e.message, 'err'); }
+}
+async function samUpdate() {
+  if (!pending.length) { samPreview = []; draw(); return; }
+  samBusy = true; msg(S.sam ? 'Outlining… (the first click loads the model: up to a minute)' : 'SAM 2 is not available here', S.sam ? 'meta' : 'err');
+  try {
+    const j = await post('/segment', {clicks: pending.map(p => [p.px[0], p.px[1], p.neg ? 0 : 1]), fill: samFill});
+    samPreview = j.shapes; msg(`Outline: ${j.shapes.length} shape${j.shapes.length === 1 ? '' : 's'}, model confidence ${j.score}. Enter keeps it; ⌥-click to trim.`, 'good');
+  } catch (e) { msg('Outline failed: ' + e.message, 'err'); }
+  samBusy = false; draw();
+}
+function finishPending() {
+  if (tool === 'circle' && pending.length >= 3) {
+    const c = fitCircle(pending.map(toM)); if (c) addShape({id: newId('circle'), type: 'circle', cx: r3(c[0]), cy: r3(c[1]), r: r3(c[2]), fill: 'flat'});
+  } else if (tool === 'polygon' && pending.length >= 3) addShape({id: newId('area'), type: 'polygon', points: pending.map(toM), fill: 'flat'});
+  else if (tool === 'sam' && samPreview.length) {
+    before(); for (const s of samPreview) { s.id = newId('area'); design.shapes.push(s); } count('segmented');
+    select('shapes', design.shapes.length - samPreview.length); samPreview = [];
+  }
+  pending = []; draw();
+}
+function clickTool(p) {                 // p in photo px
+  if (tool === 'path' || tool === 'tram') {
+    pending.push(p);
+    if (pending.length === 2) {
+      const pts = pending.map(toM); pending = [];
+      if (tool === 'path') addShape({id: newId('path'), type: 'path', points: pts, width: width});
+      else addShape({id: newId('tramline'), type: 'path', points: pts, width: 0.25, found: 'marked in review'}, 'tramlines');
+    }
+  } else if (tool === 'arc') {
+    pending.push(p);
+    if (pending.length === 3) {
+      const [a, m, b] = pending.map(toM); pending = [];
+      const c = circleThrough(a, m, b);
+      if (!c) { msg('Those three points are in a line: use Path.', 'warn'); draw(); return; }
+      const ang = q => (Math.atan2(q[1] - c[1], q[0] - c[0]) * 180 / Math.PI + 360) % 360;
+      let a0 = ang(a), a1 = ang(b), am = ang(m);
+      const sw = ((a1 - a0) % 360 + 360) % 360, sm = ((am - a0) % 360 + 360) % 360;
+      if (sm > sw) [a0, a1] = [a1, a0];
+      const sw2 = ((a1 - a0) % 360 + 360) % 360;
+      addShape({id: newId('curve'), type: 'arc', cx: r3(c[0]), cy: r3(c[1]), r_in: r3(Math.max(0, c[2] - width / 2)), r_out: r3(c[2] + width / 2), a0: r3(a0), a1: r3(a0 + sw2)});
+    }
+  } else pending.push(p);
+  draw();
+}
+
+// ------------------------------------------------------------ timing
+function act() { const t = performance.now(); if (lastAct !== null && t - lastAct < S.idle_s * 1000) active += t - lastAct; lastAct = t; }
+setInterval(() => { const sec = (S.review.seconds || 0) + active / 1000; document.getElementById('timer').textContent = `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`; }, 1000);
+async function save(status) {
+  const note = document.getElementById('note').value.trim();
+  if (status === 'rejected' && !note) { msg('Say why in the note before rejecting.', 'warn'); return; }
+  try {
+    const j = await post('/save', {design, review: {seconds: active / 1000, edits}, status, note});
+    S.review = j.review; active = 0; edits = {}; dirty = false;
+    document.getElementById('status').textContent = `Saved as: ${j.status} · ${Math.round(j.review.seconds / 60 * 10) / 10} min of review so far`;
+    msg(status === 'draft' ? 'Saved.' : status === 'accepted' ? 'Accepted: written to data/geometry.' : 'Rejected.', 'good');
+    if (status !== 'draft') setTimeout(() => { location.href = '/'; }, 700);
+  } catch (e) { msg('Not saved: ' + e.message, 'err'); }
+}
+
+// ------------------------------------------------------------ input
+function fitView() {
+  view.z = Math.min(wrap.clientWidth / img.naturalWidth, wrap.clientHeight / img.naturalHeight) * 0.98;
+  view.ox = (wrap.clientWidth - img.naturalWidth * view.z) / 2; view.oy = (wrap.clientHeight - img.naturalHeight * view.z) / 2;
+}
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); act();
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, f = Math.exp(-e.deltaY * 0.0015);
+  const z = Math.min(16, Math.max(0.1, view.z * f)); view.ox = mx - (mx - view.ox) * z / view.z; view.oy = my - (my - view.oy) * z / view.z; view.z = z; draw();
+}, {passive: false});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => {
+  act();
+  const p = unscr(e);
+  if (space || e.button === 2 || e.button === 1) { drag = {pan: true, x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy}; return; }
+  if (tool === 'sam') { if (samBusy) return; pending.push({px: p, neg: e.altKey}); samUpdate(); draw(); return; }
+  if (tool !== 'select') { clickTool(p); return; }
+  const s = selected();
+  if (s) {
+    for (const h of handles(s)) {
+      const q = scr(h.at), r = cv.getBoundingClientRect();
+      if (Math.hypot(q[0] - (e.clientX - r.left), q[1] - (e.clientY - r.top)) <= 7) {
+        if (e.detail === 2 && h.k === 'mid' && s.mids) { before(); s.mids[h.i] = null; if (!s.mids.some(m => m)) delete s.mids; count('changed'); draw(); return; }
+        drag = {handle: h, moved: false}; return;
+      }
+    }
+  }
+  const m = toM(p), tol = 4 / (K * view.z);
+  const under = [];
+  design.shapes.forEach((t, i) => { if (hits(t, m, tol)) under.push({layer: 'shapes', i, a: areaOf(t)}); });
+  design.tramlines.forEach((t, i) => { if (hits(t, m, tol)) under.push({layer: 'tramlines', i, a: 0}); });
+  under.sort((a, b) => a.a - b.a);
+  if (!under.length) { select(null); draw(); return; }
+  lastHits = under;
+  const k = sel ? under.findIndex(u => u.layer === sel.layer && u.i === sel.i) : -1;
+  // on the selected shape: drag moves it, a still click goes on to the next shape under the cursor
+  if (k < 0) select(under[0].layer, under[0].i);
+  drag = {move: true, from: m, moved: false, cycleFrom: k};
+  draw();
+});
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  if (drag.pan) { view.ox = drag.ox + e.clientX - drag.x; view.oy = drag.oy + e.clientY - drag.y; draw(); return; }
+  const s = selected(); if (!s) return;
+  const m = toM(unscr(e));
+  if (!drag.moved) { before(); drag.moved = true; }
+  if (drag.handle) applyHandle(s, drag.handle, m);
+  else if (drag.move) { translate(s, m[0] - drag.from[0], m[1] - drag.from[1]); drag.from = m; }
+  draw();
+});
+window.addEventListener('mouseup', () => {
+  if (drag && drag.moved) { count('moved'); refresh(); }
+  else if (drag && drag.move && drag.cycleFrom >= 0 && lastHits.length > 1) {
+    const u = lastHits[(drag.cycleFrom + 1) % lastHits.length]; select(u.layer, u.i); draw();
+  }
+  drag = null;
+});
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save('accepted'); return; }
+  act();
+  const k = e.key;
+  if ((e.metaKey || e.ctrlKey) && k === 's') { e.preventDefault(); save('draft'); return; }
+  if ((e.metaKey || e.ctrlKey) && k === 'Enter') { e.preventDefault(); save('accepted'); return; }
+  if (e.metaKey || e.ctrlKey) return;
+  if (k === ' ') { space = true; e.preventDefault(); return; }
+  const tools = {v: 'select', l: 'path', u: 'arc', c: 'circle', p: 'polygon', g: 'sam', t: 'tram'};
+  if (tools[k]) { setTool(tools[k]); return; }
+  if (k === 'Escape') { pending = []; samPreview = []; if (tool === 'select') select(null); draw(); return; }
+  if (k === 'Enter') { finishPending(); return; }
+  if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); if (pending.length) { pending.pop(); tool === 'sam' ? samUpdate() : draw(); } else del(); return; }
+  if (k === 'f') { if (tool === 'sam') { samFill = samFill === 'flat' ? 'standing' : 'flat'; samPreview.forEach(s => { s.fill = s.fill === 'flat' ? 'standing' : 'flat'; }); msg(`Outline as ${samFill}.`); draw(); } else toggleFill(); return; }
+  if (k === 'w') return ringToggle();
+  if (k === '[') return thicker(-1);
+  if (k === ']') return thicker(1);
+  if (k === 'm') return moveLayer();
+  if (k === 's') return snapSel();
+  if (k === 'h') { show = !show; draw(); return; }
+  if (k === 'o') { opacity = opacity >= 0.6 ? 0.1 : opacity + 0.25; draw(); return; }
+  if (k === '0') { fitView(); draw(); return; }
+  if (k === '+' || k === '=') { zoomBy(1.4); return; }
+  if (k === '-') { zoomBy(1 / 1.4); return; }
+  if (k === 'z') { if (undo.length) { design = JSON.parse(undo.pop()); sel = null; refresh(); draw(); } return; }
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') space = false; });
+function zoomBy(f) { const cx = cv.width / 2, cy = cv.height / 2, z = Math.min(16, Math.max(0.1, view.z * f)); view.ox = cx - (cx - view.ox) * z / view.z; view.oy = cy - (cy - view.oy) * z / view.z; view.z = z; draw(); }
+function setTool(t) {
+  if (t === 'sam' && !S.sam) { msg('SAM 2 is not available: run the editor with the tracing environment (README).', 'err'); return; }
+  tool = t; pending = []; samPreview = []; cv.style.cursor = t === 'select' ? 'default' : 'crosshair';
+  msg({select: '', path: 'Click both ends of the path.', arc: 'Click the start, a point along it, and the end.', circle: 'Click 3 or more points on the edge, then Enter.',
+       polygon: 'Click the corners, then Enter.', sam: `Click inside an area (${samFill}; f switches); ⌥-click outside it to trim; Enter keeps it.`, tram: 'Click two points along the middle of the pair of wheel tracks.'}[t]);
+  refresh(); draw();
+}
+document.querySelectorAll('#tools button').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+const on = (id, f) => { document.getElementById(id).onclick = () => { act(); f(); }; };
+on('b-snap', snapSel); on('b-fill', toggleFill); on('b-ring', ringToggle); on('b-thin', () => thicker(-1)); on('b-thick', () => thicker(1));
+on('b-tram', moveLayer); on('b-del', del); on('b-hide', () => { show = !show; draw(); }); on('b-op', () => { opacity = opacity >= 0.6 ? 0.1 : opacity + 0.25; draw(); });
+on('b-fit', () => { fitView(); draw(); }); on('b-undo', () => { if (undo.length) { design = JSON.parse(undo.pop()); sel = null; refresh(); draw(); } });
+on('b-save', () => save('draft')); on('b-accept', () => save('accepted')); on('b-reject', () => save('rejected'));
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('resize', draw);
+
+document.getElementById('fid').textContent = S.fid;
+document.getElementById('left').textContent = `${S.left} to review` + (S.holdout ? ' · includes holdout' : '');
+document.getElementById('note').value = S.note || '';
+document.getElementById('skip').href = '/?skip=' + encodeURIComponent(S.fid);
+if (S.status) document.getElementById('status').textContent = `Saved as: ${S.status}` + (S.review.seconds ? ` · ${Math.round(S.review.seconds / 6) / 10} min of review so far` : '');
+if (!S.sam) document.getElementById('samtool').disabled = true;
+img.onload = () => { fitView(); refresh(); draw(); };
+img.src = `/image/${S.fid}.jpg`;
+</script>
+</body></html>

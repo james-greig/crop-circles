@@ -44,8 +44,11 @@ stays in the private cache.
 |---|---|
 | `photo_url`, `photo_sha256`, `photo_size` | the photo corrected, and its size in pixels |
 | `marks.circles` | points clicked around each circle's edge, in photo pixels |
-| `marks.tramlines` | sets of lines, each two points, parallel on the ground |
-| `marks.even` | per tramline set: true if its lines are consecutive tramlines (one line each, through the middle of the wheel-track pair), evenly spaced on the ground |
+| `marks.tramlines` | sets of lines as clicked, each two points, parallel on the ground (rough clicks: they are snapped) |
+| `marks.even` | per tramline set: true if its lines are the field's tramlines, evenly spaced on the ground (a missing one counts as a double gap) |
+| `result.snapped` | per set, per line: the line snapped to the middle of its wheel-track pair (`line`, across the field), `source` (`marked`, or `found` by searching the field from a marked one), `ok` (false: not snapped, with `why`), and the snap's figures: `moved_px`, `turned_deg`, `half_width_px`, `channel` and `sign` the tracks showed in, `contrast`, `significance` (against the channel's own texture), `support` and `rms_px` per track |
+| `result.tramlines`, `result.tramline_even` | the tramline sets the correction used (photo pixels), after the agreement check, and which are evenly spaced |
+| `result.tramline_check` | `status` (`agree`, `fixed`: lines dropped or even spacing set aside, `partly used`: a set set aside, `disagree`), `steps` taken, the marking noise assumed for circles and per tramline set (px), the tolerances, how far out of round the circles were left against fitted alone, and the lines `used` |
 | `result.H` | 3 x 3 matrix: photo pixels -> pixels of the corrected image |
 | `result.out_size` | the corrected image's width and height |
 | `result.projective` | `full`, `partial` or `none` (stretch only): how much of the perspective the marks fix |
@@ -66,11 +69,14 @@ perspective correction, before a person has checked it.
 |---|---|
 | `status` | `draft`, `accepted` or `rejected` |
 | `note`, `traced_at`, `reviewed_at` | the reviewer's note and the times |
-| `work` | how to map the design back onto the corrected image: `px_per_m` (8), `scale_from_corrected`, `centre_px` (the outermost ring's centre), `h_out` (photo to corrected image) and the image's place in the private cache |
+| `review` | from the review editor: `seconds` of active review in all, `sessions` (saves), `edits` counted by kind (`added`, `deleted`, `moved`, `changed`, `snapped`, `segmented`), `saved_at` |
+| `work` | how to map the design back onto the corrected image: `px_per_m` (8), `scale_from_corrected`, `centre_px` (the outermost ring's centre), `round_affine` (when the vectoriser made the outer ring round: corrected px to rounded px, undone last; metres are in the rounded frame), `h_out` (photo to corrected image) and the image's place in the private cache; also `method` (`mask` or `lines`), and from the vectoriser `vectorise` (how far out of round, tramlines whose tracks were not found, circles kept, construction lines and circles found, shared lines and arcs, median edge rms, `disagree_pct`: how much of the disc the shapes and the flattened-crop map disagree on), `construction` (the construction lines, each by the stretch its edges cover, and circles, in metres, with `used_m` and `rms_m`) and `lines_tracer_shapes` |
 | `design` | the vector, in the format in docs/analysis.md, with the tramlines in their own layer |
 
 ## <formation id>.json
 
-An accepted trace: the `design` of its draft, with `source.reviewed` true.
+An accepted trace: the `design` of its draft, with `source.reviewed` true
+(and, when it went through the review editor, `source.edited_in` if anything
+was changed and `source.review_seconds`).
 This is what the exploration analyses read; nothing else goes here.
 

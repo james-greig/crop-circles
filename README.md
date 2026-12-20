@@ -107,7 +107,8 @@ src/
   geo/          British National Grid to WGS84; offline geocoding against OS Open Names and GeoNames
   geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo
                 picker; homography.py and rectify.py, perspective correction; trace.py,
-                the tracer
+                the tracer; vectorise.py, the vectoriser; construct.py, its construction
+                lines and circles; review.py, the review editor
   ingest/       one collector and one loader per source; wayback.py for archived sites
   storage/      backup of the local cache to a private R2 bucket
 site/           the public site: a Worker (wrangler.jsonc) serving public/; a holding page for now
@@ -132,5 +133,25 @@ python3 src/geometry/pick.py rank          # rank fetched photos for tracing
 python3 src/geometry/pick.py review        # confirm picks at http://127.0.0.1:8765
 python3 src/geometry/rectify.py mark       # correct perspective at http://127.0.0.1:8766
 python3 src/geometry/trace.py trace <id>   # trace a corrected photo into a draft vector, with an overlay
+                                           # (in the tracing environment below it uses the vectoriser)
 python3 src/geometry/trace.py accept <id>  # after checking the overlay: write data/geometry/<id>.json
 ```
+
+### Tracing environment
+
+Checking and correcting traces (`src/geometry/review.py`) needs numpy and
+OpenCV, and its click-to-outline tool needs PyTorch and Hugging Face
+transformers (SAM 2, Meta's `facebook/sam2.1-hiera-small` weights, about
+180 MB, fetched once into `~/.cache/huggingface`). They live in their own
+environment beside the repo, so everything else stays standard library only:
+
+```bash
+/opt/homebrew/bin/python3.11 -m venv ~/research/crop-circles-env
+~/research/crop-circles-env/bin/pip install torch torchvision numpy opencv-python-headless scikit-image "transformers>=4.56" pillow
+~/research/crop-circles-env/bin/python src/geometry/trace.py trace <id> # trace with the vectoriser
+~/research/crop-circles-env/bin/python src/geometry/vectorise.py <id>  # re-vectorise an existing draft
+~/research/crop-circles-env/bin/python src/geometry/review.py serve    # review drafts at http://127.0.0.1:8767
+~/research/crop-circles-env/bin/python -m unittest discover tests      # all tests, none skipped
+```
+
+(The `sam2` package on PyPI is not Meta's: SAM 2 comes through transformers.)

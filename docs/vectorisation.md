@@ -60,6 +60,30 @@ Two kinds of vectors, for two jobs.
    was at or above the true error, never below it (1.2 to 2.7 times); with
    0.7 px of marking noise on a strong oblique view the true error was
    about 2%. It does not count sloping ground: the person rejects those.
+   Tramlines are snapped, not trusted as clicked (`src/geometry/tramlines.py`,
+   standard library only). Clicks are rough, so each marked line is moved to
+   the middle of its pair of wheel tracks: the pair is searched for within
+   3 degrees and 30 px of the click, in brightness and in two colour
+   channels (green-red, excess green: tan tracks in green wheat show only in
+   colour), each track is then placed to a fraction of a pixel along its
+   length and fitted as a line, and the midline is their average. A snap
+   counts only if the tracks stand clear of the field's own texture
+   (significance 4 or more, measured against the drill rows), cover at least
+   30% of the line and fit a line within 2.5 px. On an evenly spaced set
+   the rest of the field's tramlines are then found from the best one
+   (same direction within 6 degrees, same track width and channel), so a
+   reviewer can mark two and get five. Snapped tramlines are placed to
+   0.3-1.5 px, clicked circle points to a pixel or two, so each term of the
+   solve is weighted by how precisely its marks were placed and the
+   tramlines count for more. The stretch is capped (1.5), which stops the
+   search flattening everything onto a line where any lines are parallel.
+   Then the marks are checked against each other: lines that disagree with
+   the rest (off parallel, or off the even spacing, by more than four times
+   their placement error) are dropped, at most two, then even spacing or a
+   whole set is set aside, whichever helps most. The record says what was
+   dropped and why (`result.tramline_check`), and the page draws snapped,
+   found and failed lines.
+
    Marks, the correction and its figures are saved per formation in
    `data/geometry/rectify/<id>.json`; the corrected image stays in the
    private cache.
@@ -69,7 +93,64 @@ Two kinds of vectors, for two jobs.
    the evenly spaced tramline set marked for the perspective correction
    (`--tramline-spacing`, 24 m assumed if not given, the commonest sprayer
    width, with an 8% scale error to match).
-4. to 6. **Segment, trace edges, fit shapes**: `trace.py trace <id>` works on
+4. to 6. **Segment, trace edges, fit shapes**: two methods. Run in the
+   tracing environment (README.md), `trace.py trace <id>` uses the
+   **vectoriser** (`src/geometry/vectorise.py`, `--method mask`), which
+   starts from the whole map of flattened crop and explains it with the
+   fewest shapes:
+   - **Map**: the per-photo colour mix (below) thresholded inside the ring;
+     flipped if the marked ring comes out standing.
+   - **Round**: the outermost ring's outer edge fitted with an ellipse; when
+     it is out of round (the correction never is perfect: 0.3-5% on the
+     test photos) an area-keeping affine map makes it round, the same rule
+     as the correction itself. Kept as `work.round_affine`; the photo is not
+     redrawn.
+   - **Wheel tracks**: each tramline's two tracks are searched for over the
+     whole photo within 6 degrees and 3.5 m of the marked line (marks were up
+     to 4 degrees and a metre off), with a filter that only answers to thin
+     lines (a step between flattened and standing crop scores nothing). Along
+     each track the crop is taken from just beyond it where both sides agree,
+     so a design path running along a track survives.
+   - **Circles**: found from triples of edge points and refitted; kept only
+     while each explains more than a band 0.3 m wide along it would cost.
+     A fit that runs down the middle of a thin ring is split into the ring's
+     two edges. Bands between kept circles take their majority fill.
+   - **The rest**, flattened or standing, is traced from its outline: corners
+     by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
+   - **Construction lines and circles** (`src/geometry/construct.py`):
+     formations are laid out from long straight lines and circles, one
+     triangle's side carrying on as another's across the design. Every
+     point on the map's edges votes for lines (by direction and offset) and
+     for circles (triples of nearby points); greedily, the line or circle
+     covering the most edge not yet covered is chosen, none covering under
+     2 m. A circle has three numbers to a line's two, so it must cover twice
+     as much, and only stretches too curved for a line to follow count.
+     Each is then refitted to the edge points nearest it. No symmetry,
+     angle or spacing is assumed: edges share a line only when the photo
+     puts them within 0.25 m of it. Kept in the draft as
+     `work.construction`: each line by the stretch its edges cover, each
+     circle, with `used_m` and `rms_m`.
+     (Splitting the whole disc along every line and filling each piece from
+     the map was tried first: where one line was missed, whole areas filled
+     wrongly, so the traced regions stay and their edges are put on the
+     lines.)
+   - **Smoothing**: every edge is put on a construction line or circle when
+     90% of it lies within 0.4 m of one; otherwise fitted to the fewest
+     shared supports.
+     Straight edges within 2 degrees and 0.25 m of one line share it, refitted
+     to all their outline points, so edges of different shapes along one
+     construction line become one line; curved edges likewise share circles;
+     a short straight edge between two others (under 1 m, or under 2.5 m
+     when it lies on no construction line and both neighbours do: the notch
+     left where two shapes touch at a point) is a bump and goes; pieces
+     under 1 m² go; each corner is put where its two edges' supports
+     cross. No angle,
+     length or symmetry is assumed. Each shape keeps `err`, the rms distance
+     of its outline from its supports.
+   On the 12 test formations it takes 4-8 s each. Results below, after the
+   line tracer's.
+
+   Under plain python3, or with `--method lines`, the line tracer works on
    the corrected image at 8 px per metre:
    - each marked circle is refitted to its rising and falling edges (a ring,
      or a disc when only one edge is there); a bright disc at the centre is
@@ -100,8 +181,14 @@ Two kinds of vectors, for two jobs.
      none; areas that touch only at a narrow neck (star points meeting) are
      split there. Each outline is cut into straight edges, each edge
      refitted to the sub-pixel boundary across it, and the corners put where
-     neighbouring edges meet, so sharp points come out sharp. An outline
-     needing more than 8 corners that is round to within 0.4 m is a circle.
+     neighbouring edges meet, so sharp points come out sharp. An edge, or a
+     run of edges, is an arc instead when it is at least 2.5 m long, a
+     circle of radius 1.5 m or more fits its sub-pixel boundary within
+     0.7 px, and a straight line fits it at least twice as badly (the metre
+     at each end is left out of that test, so a rounded point is no arc):
+     the polygon then carries the curve as a point on it (`mids`). A whole
+     outline that one circle fits is a circle; so is one needing more than
+     8 corners that is round to within 0.4 m.
      Standing patches are traced the same way, and which are kept depends
      on the ground: in a filled disc (more than half of the band at 0.80 to
      0.97 of the radius flattened, and flattened areas reaching the edge
@@ -110,15 +197,37 @@ Two kinds of vectors, for two jobs.
      flattened areas are, not the standing ground or the crop between
      paths. The path search keeps 0.4 m off traced flattened areas, so
      their edges are not paths.
-   - wheel tracks would split what they cross: within 3 m of a tramline, a
-     pixel takes the class (flattened or standing) found 0.75 m either side
-     of it when both sides agree. In a set marked evenly spaced, the
+   - rings and arcs round the centre are found before the patches: along
+     720 rays from the centre, a radius where many rays cross from one crop
+     to the other (over 40 degrees of the round and 6 m of its length) is
+     an edge circle, refitted to sub-pixel crossings and kept if centred
+     within 1.5 m; between two such edges, crop of one kind over a run of
+     angles is an arc, all round a ring (from the centre, a disc or a
+     sector). Gaps under 2 m along a band (a tramline across it) are
+     bridged. The rays start from the centre about which the edges line up
+     most sharply, searched within 4 m of the outer ring's (rings inside
+     are often set out from a slightly different peg). A standing C cut
+     into a flattened disc comes out as the flattened arcs either side of
+     it, the disc inside it and the gap; standing bands are drawn only
+     where the ground is flattened.
+   - thin curved paths: after the straight search, stretches of ridge
+     pixels nothing explains are fitted with circles (radius 2 to 80 m),
+     refitted to the ridge across the circle, followed along it across gaps
+     under 10 m, and kept when they show more than circles 1 m either side.
+     A run of straight sides (a U, a key shape) is not a curve: where a
+     third of the sweep would bow 2 px or more, its thirds must not fit
+     straight lines better than the whole fits the circle. A curved path is
+     an `arc` shape with `seen`.
+   - wheel tracks would split what they cross: within 3 m of a tramline,
+     the offsets from it where pixels differ from the crop 0.75 m either
+     side over at least 30% of the tramline's length are its wheel tracks,
+     and there a pixel takes the class found either side (a thin band
+     crossing the tramline is no track, and is kept). In a set marked evenly spaced, the
      tramlines not marked are predicted at every whole spacing; they are
      used for this, and drawn in the tramlines layer as "predicted from
      spacing", but a path along one is not taken for a wheel track unless
      the tramline was marked.
-   Arcs (other than whole circles) and paths outside the outermost ring are
-   not traced yet.
+   Paths outside the outermost ring are not traced yet.
 
    Flattened and standing crop are told apart on two images, both learnt
    from the photo itself. Areas are traced on a colour map: the mix of red,
@@ -151,8 +260,18 @@ Two kinds of vectors, for two jobs.
    small standing triangles separated by 1 m lanes (CC-2020-GB-0023),
    where the disc's edge is taken for a ring and the lanes for paths, and
    overlapping circles in a ring that barely differ in colour from the
-   crop (CC-2021-GB-0007), traced as scattered patches. Circles inside a
-   design (other than one round area) and arcs are not fitted yet.
+   crop (CC-2021-GB-0007), traced as scattered patches.
+
+   With curves (five more formations, built mostly of arcs): the C cut into
+   a filled disc (CC-2021-GB-0014) comes out as arcs with the right gap,
+   and the centre disc and ring of CC-2020-GB-0021 as a circle and a ring;
+   several of that formation's long curved lines are found as arcs. Still
+   short: petals bounded by gentle arcs (CC-2020-GB-0014) bow under 0.15 m
+   over a side and come out straight-sided; the rings of CC-2020-GB-0005
+   come out in part, a thin standing ring inside one keeping the band from
+   counting as one crop; the overlapping circles of CC-2021-GB-0007 are
+   found only where small and clear; the key shapes of CC-2021-GB-0014 are
+   short paths with right-angle turns, which nothing traces yet.
 
    On CC-2012-GB-0039 (the overhead photo, corrected with even tramline
    spacing) it found the same 32 paths as the hand-checked version 5 trace,
@@ -162,12 +281,171 @@ Two kinds of vectors, for two jobs.
    version 5 did, on evidence (the path shows along about half of the
    extra length, against at most a quarter on the control lines). Those
    are for the reviewer to judge.
-7. **Rebuild and review**: the draft goes to `data/geometry/drafts/<id>.json`
-   and `trace.py overlay <id>` draws it on the corrected photo (private
-   cache): thick paths cyan, thin ones red, faint ones yellow, ends and rings green,
-   tramlines dashed orange. A person checks it and runs `trace.py accept
-   <id>` (or `reject <id> --note ...`); only an accepted trace is written
-   to `data/geometry/<id>.json`, which the exploration analyses read.
+   **With construction lines** (same 12): the shapes disagree with the map
+   on 2.9-7.0% of the disc (2.2-7.0% before, the price of dropping specks
+   and notches), with edges straighter and shared. The lines and circles
+   themselves come out recognisably: the triangle star's long sides, the
+   checkerboard's overlapping circles, the layered star's nested
+   triangles. 4 to 160 per formation; where one edge in the photo does not
+   lie on one straight line within 0.25 m (a slightly bent cut, or the
+   correction's leftover distortion) it gets two near-parallel lines.
+
+   **Checked against a second photo** (8 of the 12; a different shot, often
+   another photographer or day). Each second photo was marked and corrected
+   on its own, then the two traces were lined up by a rotation, scale and
+   shift only (rotation started from the tramlines) and compared:
+   - *Both photos near overhead* (CC-2021-GB-0010, CC-2020-GB-0014,
+     CC-2021-GB-0004, CC-2020-GB-0021): edges agree to a median 0.16-0.26 m
+     (90% within 0.5-1.4 m); the maps differ on 9-14% of the disc; matched
+     lines agree to a median 0.7-0.8 degrees and 0.15-0.26 m; circle radii
+     to about 0.1 m. That is the precision to assume for a good trace.
+   - *Second photo at a slant* (CC-2020-GB-0005, CC-2022-GB-0012,
+     CC-2020-GB-0023): the maps differ on 30-35%, with the inner design
+     shifted 1-2 m against the outer ring. Both photos had been corrected
+     from the outer ring alone, which cannot remove that (see step 2).
+     Adding the second photo's tramlines, marked evenly spaced, halved it on
+     CC-2020-GB-0005 (35% to 22%; edges 0.50 to 0.30 m; angles 2.1 to 0.5
+     degrees). On CC-2022-GB-0012 the tramlines marked did not agree with
+     each other (still 1 degree apart after correction) and the trace got
+     worse, so marks need that check. CC-2020-GB-0023's tiny triangles did
+     not match at all; CC-2021-GB-0007's second photo was too faint to trace.
+   - *Snapped tramlines in every correction* (Dec 2026; both photos
+     re-corrected with snapped, found and checked tramlines, from the same
+     rough marks). Pairs that got better: CC-2021-GB-0010 (maps 9.3% to
+     6.2%, edges 0.25 to 0.15 m median, 97% within 0.5 m; lines 0.6
+     degrees and 0.13 m), CC-2020-GB-0005 (22% to 18%, edges 0.30 to 0.27
+     m), CC-2022-GB-0012 (30% to 27%, 0.49 to 0.43 m). Pairs that got worse:
+     CC-2020-GB-0014 (11.6% to 16.5%, 0.16 to 0.27 m), CC-2021-GB-0004 (14%
+     to 15%, 0.26 to 0.36 m), CC-2020-GB-0021 (edges 0.25 to 0.38 m).
+     CC-2020-GB-0023 and CC-2021-GB-0007 still do not match. Two causes are
+     visible. Where a photo shows only two tramlines (CC-2020-GB-0014,
+     CC-2020-GB-0021 and CC-2022-GB-0012 photo 2, CC-2020-GB-0023 both)
+     there is no even spacing and a tilt across the tramlines stays
+     unfixed: CC-2020-GB-0014's outer ring comes out 0.9 m off-centre
+     against the star between its photos. And where tramlines and ring are
+     both well marked they can disagree beyond their marking error (the
+     ring left up to 1.3% out of round), which each correction's own error
+     figure (0.2-1.3%) does not count.
+
+     Lens distortion is not the cause. Measured on all 16 photos by the
+     plumb-line method (the wheel tracks are straight on the ground; one
+     radial term about the photo's middle, fitted to about 300-1,800 track
+     points per photo), it is small and of no consistent sign: it moves the
+     photo's corners 0-13 px, changes sizes across the design by about 0.1%,
+     and straightens the tracks only from about 1.0 to 0.95 px rms. Most
+     tracks are straight to about 1 px; the few that bow 4-5 px do so as
+     both tracks of one tramline while their neighbours stay straight, so
+     that tramline itself bends (the field or the ground), not the lens. So
+     no distortion correction was added. What is left: photos with too few
+     tramlines, single tramlines that bend, and the rough ring marks of the
+     first photos.
+
+     *Correcting both photos together* (`src/geometry/pair.py`, Dec 2026,
+     tracing environment). Each photo is corrected on its own first; the two
+     corrected images are then lined up on the design (outer rings for
+     centre and size, a search over turns, then a homography refined by ECC
+     on the edges, which does not care whether flattened crop is lit
+     brighter or darker). If both corrections were right that homography
+     would be a similarity, so how far it is not measures their
+     disagreement directly on the photos, with no tracing in between. Then
+     both photos' rings and tramlines go into one checked solve; a ring or
+     tramline both photos show counts once (one circle with both photos'
+     points, one line fitted through both), and photo 2's correction is the
+     same one carried back, so the two corrected images share one frame.
+     Many designs line up almost as well turned by one of their
+     symmetries (it happened on 3 of the 8 pairs: 30 deg, about 104 deg,
+     about 117 deg off), so the turn is settled by the field's tramlines:
+     of the two turns that line their directions up, the one whose
+     tramlines also land on photo 1's spacing wins, and the pair is refused
+     unless the carried tramlines land within 3 deg and a tenth of a
+     spacing. That check uses lines well outside the design, so it also
+     tests the registration where it was not fitted. Without tramlines in
+     both photos the pair is refused unless no other turn scores 0.7 of the
+     best.
+
+     | Formation | Own corrections disagree | Tramlines carried across (worst) | Joint moved photo 1 / 2 | Joint error estimate |
+     |---|---|---|---|---|
+     | CC-2021-GB-0010 | 0.7% | 0.39 deg, 0.15 m | 0.35% / 0.34% | 0.6% |
+     | CC-2020-GB-0005 | 3.1% | 0.69 deg, 0.94 m | 2.0% / 0.8% | 0.6% |
+     | CC-2021-GB-0004 | 3.4% | 0.80 deg, 0.66 m | 2.4% / 1.5% | 0.7% |
+     | CC-2020-GB-0021 | 15.1% | 0.22 deg, 0.15 m | 1.5% / 9.7% | 2.4% |
+     | CC-2022-GB-0012 | refused: tramlines land 1.4 m off (both photos show only two) | | | |
+     | CC-2020-GB-0014 | refused: the design lines up, its tramlines 3.5 deg off; the inner star does not line up at that turn | | | |
+     | CC-2020-GB-0023, CC-2021-GB-0007 | refused: the design does not line up (fine detail; faint circles) | | | |
+
+     What this shows: a single photo's correction is much less certain
+     than its own error estimate says (0.2-1.3% estimated, 0.7-15% between
+     the two photos), mostly where a photo shows only two tramlines
+     (CC-2020-GB-0021 photo 2 moved 9.7%). After the joint correction the
+     traced pairs agree better (flattened maps differ 6.2 / 18 / 15 / 10.8%
+     before, 4.8 / 13.9 / 11.3 / 4.2% after; median edge gap 0.15 / 0.27 /
+     0.36 / 0.38 m before, 0.11 / 0.30 / 0.25 / 0.18 m after), but that is
+     partly by construction (the two photos now share one perspective), so
+     it measures the tracing, not the correction. The joint correction's
+     own accuracy cannot be checked from two photos: the outer ring, as
+     traced, comes out 0.6-3.5% out of round after it (0.6-4.7% before),
+     and on CC-2020-GB-0005 and CC-2021-GB-0004 a tramline both photos show
+     lands up to 0.9 m apart from the two photos, which suggests ground
+     that is not one flat plane over the tramlines' length. Not yet wired into rectify.py's
+     records or marking page: the pairs here were run from scratch records.
+   - *Near-parallel line pairs*: of 29, the other photo showed 2 as two
+     lines and 9 as one line (the rest fell where the photos disagree). So
+     they are mostly one photo's noise, not the design.
+   The vectoriser's flattened/standing check was also fixed on the way: it
+   compared a thin band on the ring with a threshold, and a ring 1% out of
+   round put half that band on the field and turned a trace inside out. It
+   now compares the ring band with the field just outside it.
+
+   **The vectoriser on the 12 test formations** (marks read by eye, scale
+   from assumed 24 m tramlines; nothing reviewed): the C with key shapes
+   (CC-2021-GB-0014), the triangle stars (CC-2021-GB-0010, -0004), the curved
+   checkerboard (CC-2020-GB-0014) and the disc packed with triangles
+   (CC-2022-GB-0011) trace close to the photo, every shape there, edges
+   within about 0.05-0.07 m of their fitted lines; the stripes (-0015) and
+   the star with circles (-0012) mostly. Still poor: the oilseed rape
+   (-0001, the colours barely differ), the radial blocks (-0005, one side
+   merges), the overlapping circles (-0007, the circles barely show), the
+   curved blades (-0021) and the disc of small triangles (-0023, too fine
+   for the photo). Wheel tracks were found along 43 of 50 tramlines.
+7. **Rebuild and review**: the draft goes to `data/geometry/drafts/<id>.json`.
+   A person checks it in the review editor (`src/geometry/review.py serve`,
+   in the tracing environment: README.md), which shows the corrected photo
+   with the draft on top: flattened areas magenta, standing ones cyan, paths
+   yellow (dashed when faint), tramlines dashed orange. Shapes can be kept,
+   deleted, moved and reshaped by their handles; paths, curved paths,
+   circles, rings, areas and tramlines added by clicking; a wheel track
+   moved between the design and the tramline layer; and a polygon's edge
+   curved by dragging its midpoint.
+   - **Snap** pulls a roughly placed shape onto the photo: each edge (or a
+     ring's or disc's rim) onto where the crop changes fastest within half
+     a metre, but only the way the shape says it changes (flattened inside
+     a flattened area, standing outside), on the colour mix the tracer
+     learnt for that photo; a path onto the band of its width that stands
+     out most from its sides. Ends and arc angles stay put. On a synthetic
+     photo with noise and uneven light, shapes moved up to 0.4 m come back
+     within 0.1 m (tests/test_review_editor.py); a very sharp point (under about
+     20 degrees) less well, as a small error in either edge moves the
+     point several times as far.
+   - **Click area** outlines an area from clicks inside it (and, to trim,
+     outside it) with SAM 2, a general segmentation model, through Hugging
+     Face transformers on the Mac's GPU: about 5 s for a photo's first
+     click, under a second after. SAM sees the photo at 1024 px, so a small
+     outline is made again from a close-up crop around it; several inside
+     clicks are outlined one by one and joined (together, SAM fills in what
+     lies between them). The outline becomes a circle when one fits it
+     within 1%, otherwise a polygon (corners within about 0.08 m), and holes
+     in it become shapes of the other fill. On CC-2021-GB-0014 one click in
+     the flattened disc gives the disc with the C cut out, and one click on
+     each arm of the standing C gives the C, with the gap where a tramline
+     crosses it. Thin paths and small key shapes come out less well: they
+     are better drawn with the path tool and snapped.
+   The page times the review (active time only: a pause of more than a
+   minute between actions is not counted) and counts the edits by kind;
+   both are kept in the draft. Accepting writes the reviewed design to
+   `data/geometry/<id>.json`, which the exploration analyses read
+   (`trace.py accept <id>` still does the same from the command line).
+   The accepted traces, with their review times, are also the reference
+   set the tracer is to be scored against.
 
 ### Output, one per formation
 - `data/geometry/<id>.json`: every shape with its parameters in metres, its

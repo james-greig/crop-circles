@@ -13,7 +13,7 @@ with 8 directions.
 
 import math
 
-from geometry.shapes import fill, rotation, sweep
+from geometry.shapes import fill, outline, rotation, sweep
 
 
 def primitives(design):
@@ -31,6 +31,8 @@ def primitives(design):
             outer = [(s["cx"] + s["r_out"] * math.cos(a), s["cy"] + s["r_out"] * math.sin(a)) for a in angles]
             inner = [(s["cx"] + s["r_in"] * math.cos(a), s["cy"] + s["r_in"] * math.sin(a)) for a in angles]
             out.append((f, "poly", outer + inner[::-1]))
+        elif t == "polygon" and s.get("mids"):
+            out.append((f, "poly", outline(s, 0.1)))
         elif t == "polygon":
             out.append((f, "poly", [tuple(p) for p in s["points"]]))
         else:  # path: a quad per segment and a disc at every vertex (round joins and ends)
