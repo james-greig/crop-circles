@@ -308,10 +308,10 @@ HistoricEngland.org.uk. England only: Scotland's and Wales's lists are not
 needed (below).
 
 **Sample.** Only Great Britain has formations located to 100 m or better
-(425 in the whole index; no other country has any), and every exploration
+(421 in the whole index after #26; no other country has any), and every exploration
 one is in England. If a holdout formation were in Scotland or Wales, its
-monument count would miss their lists, for its random points alike. On the exploration split: 312 formations, 222 groups after the
-split's grouping, with 2 left out as location errors (as T-A3); 21 seasons,
+monument count would miss their lists, for its random points alike. On the exploration split: 310 formations, 222 groups after the
+split's grouping; 21 seasons,
 1995 the largest (46 groups). Enough for every test (at least 30 groups).
 The holdout count was not looked at: the scripts return "not run" if it is
 under 30. Formations elsewhere: **not run**, as no other country has a
@@ -348,6 +348,12 @@ to apply to real and random points alike):
    precision). Statistic: bearing hits plus ratio hits.
 6. 10,000 draws with `confirm.py`'s seed; baseline the median of the draws;
    p the share of draws at least as large (one-sided).
+
+**Rerun on 2026-12-21 after #26** (archive coordinates that cannot be right
+cleared from the index): the two exploration formations it moved out of the
+100 m sample were the two the location-error rule had already left out, so
+the 222 groups and every number below are unchanged. The values stored at
+registration (registry.csv) came from the index before #26 and match.
 
 **Results on the exploration split** (10,000 draws for the proposed tests,
 1,000 for each variant):
