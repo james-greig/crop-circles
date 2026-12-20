@@ -8,27 +8,53 @@ offline against two gazetteers by `src/geo/geocode.py`.
 | `geocodes.csv` | One row per formation: the place-name match, or why there is none |
 | `calibration.csv` | How far matches fall from the coordinates archives give, by kind of match |
 | `grid_refs.csv` | Grid references the source parsers missed (`src/geo/gridfix.py`) |
-| `disagreements.csv` | Formations whose archive coordinates are over 100 km from a match their own county confirms: either is wrong, to check by hand |
+| `disagreements.csv` | Formations whose archive coordinates are over 100 km from a match their own county confirms, as `geocode.py` wrote it on 2026-12-19 (kept as it is: the frozen T-A3 and T-B3 scripts pin it) |
 | `gazetteer_versions.csv` | Which gazetteer files the last run read |
 
 `src/db/build.py` fills `formations.lat`/`lon` only where no archive gives
-coordinates. Archive coordinates always win; then recovered grid
+coordinates. Archive coordinates win unless they are known to be wrong
+(below); then recovered grid
 references (`location_method` `os_grid_ref_page`, or `os_grid_ref_inferred`
 where the 100 km square letters were missing and were chosen to fit the
 place name); then place-name matches (`gazetteer`), if the record's place
 and region text is unchanged since geocoding.
 
-## Coverage (2026-12-19)
+## Wrong archive coordinates
 
-Of 5,758 formations, 4,036 have coordinates (1,280 from archives before
-this work):
+Before anything is filled, `src/geo/apply.py` (`drop_errors`) clears
+archive coordinates that cannot be right, so the formation falls back to
+its place-name match, or to no coordinates:
+
+1. **Placeholder points**: the same point (to 5 decimal places) given to
+   formations in 3 or more different regions. Crop Decoder gives
+   53.80065, -4.06494, in the Irish Sea, to seven formations in
+   Nottinghamshire, Wiltshire, Hampshire, Dorset and Belgium. No other point
+   in the index is shared that widely.
+2. **Contradicted by the place name**: a match that the record's own county
+   confirms (`geocodes.csv`, `checked = yes`) is more than 50 km from the
+   archive's coordinates. Of 749 confirmed matches, 90% are within 3.3 km;
+   the errors run to 46 km where the gazetteer picked a same-named hill (the
+   archive kept), then jump to 98 km and beyond, where every case is the
+   archive's mistake: a grid reference in the sea (Alton Priors, East
+   Chinnock, Maple Cross), a county away (Ulley, Silbury Hill), or a default
+   point in America (Bracciano, Italy).
+
+On 2026-12-20 this moved 14 formations: 8 now take their place-name match
+(`gazetteer`, 1.4 to 2.9 km), and 6 have no coordinates (their names match
+nothing, or more than one place). Both rules read only coordinates and place
+and region text. Formation IDs and the holdout split do not change.
+
+## Coverage (2026-12-20)
+
+Of 5,758 formations, 4,030 have coordinates (4,036 before the corrections
+above):
 
 | Precision | Formations | Usable for |
 |---|---|---|
-| 100 m or better | 425 | every location test, including alignments (T-M2) |
-| 500 m or better | 1,248 | roads, footpaths, military sites (T-A3, T-A5, T-B3) |
-| 5 km or better | 3,488 | weather (T-C1), regional clustering |
-| 25 km or better | 3,976 | country and region counts only |
+| 100 m or better | 421 | every location test, including alignments (T-M2) |
+| 500 m or better | 1,235 | roads, footpaths, military sites (T-A3, T-A5, T-B3) |
+| 5 km or better | 3,483 | weather (T-C1), regional clustering |
+| 25 km or better | 3,971 | country and region counts only |
 
 The 500 m tier includes Crop Decoder's coordinates, which the archive gives
 without a precision: against Vigay's 100 m grid references for the 58

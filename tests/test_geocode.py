@@ -171,6 +171,46 @@ class Apply(unittest.TestCase):
         self.assertEqual(rows["CC-2001-GB-0002"][0], 52.5)
         self.assertEqual(rows["CC-2001-GB-0003"], (52.2, "os_grid_ref_inferred"))   # grid ref, not name
 
+    def test_drops_placeholder_and_contradicted_coordinates(self):
+        conn = sqlite3.connect(":memory:")
+        conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())
+        rows = [  # id, place, region, lat, lon, method
+            ("CC-2010-GB-0001", "Hawton", "Nottinghamshire", 53.80065, -4.06494, "source_latlon"),
+            ("CC-2010-GB-0002", "Danebury Hill", "Hampshire", 53.80065, -4.06494, "source_latlon"),
+            ("CC-2010-GB-0003", "Trent Barrow", "Dorset", 53.800651, -4.064939, "source_latlon"),
+            ("CC-2010-GB-0004", "Silbury Hill", "Wiltshire", 51.4157, -1.8574, "os_grid_ref"),
+            ("CC-2010-GB-0005", "Silbury Hill", "Wilts", 51.4157, -1.8574, "os_grid_ref"),   # two regions: kept
+            ("CC-1995-GB-0006", "Alton Priors", "Wiltshire", 51.3525, -3.2615, "os_grid_ref"),
+            ("CC-1995-GB-0007", "Hackpen Hill", "Wiltshire", 51.47, -1.81, "os_grid_ref"),   # 46 km: kept
+            ("CC-1995-GB-0008", "Ulley", "Yorkshire", 53.40, -1.30, "source_latlon"),       # since corrected: kept
+        ]
+        conn.executemany("INSERT INTO formations (id, place, region, lat, lon, location_method) "
+                         "VALUES (?, ?, ?, ?, ?, ?)", rows)
+        cols = ["formation_id", "place", "region", "status", "checked", "lat", "lon", "precision_m",
+                "source_lat", "source_lon", "error_m"]
+        with tempfile.TemporaryDirectory() as tmp:
+            with (Path(tmp) / "geocodes.csv").open("w", newline="") as f:
+                w = csv.DictWriter(f, cols)
+                w.writeheader()
+                w.writerow({"formation_id": "CC-1995-GB-0006", "place": "Alton Priors", "region": "Wiltshire",
+                            "status": "resolved", "checked": "yes", "lat": 51.35, "lon": -1.84, "precision_m": 2900,
+                            "source_lat": 51.3525, "source_lon": -3.2615, "error_m": 98529})
+                w.writerow({"formation_id": "CC-1995-GB-0007", "place": "Hackpen Hill", "region": "Wiltshire",
+                            "status": "resolved", "checked": "yes", "lat": 51.2, "lon": -1.4, "precision_m": 2900,
+                            "source_lat": 51.47, "source_lon": -1.81, "error_m": 45600})
+                w.writerow({"formation_id": "CC-1995-GB-0008", "place": "Ulley", "region": "Yorkshire",
+                            "status": "resolved", "checked": "yes", "lat": 53.38, "lon": -1.30, "precision_m": 2900,
+                            "source_lat": 51.13898, "source_lon": -1.85809, "error_m": 252400})
+            self.assertEqual(apply.drop_errors(conn, tmp), (3, 1))
+            apply.load(conn, tmp)
+        got = dict((r[0], r[1:]) for r in conn.execute("SELECT id, lat, location_method FROM formations"))
+        for fid in ("CC-2010-GB-0001", "CC-2010-GB-0002", "CC-2010-GB-0003"):
+            self.assertEqual(got[fid], (None, "place_name"))
+        self.assertEqual(got["CC-2010-GB-0004"][0], 51.4157)
+        self.assertEqual(got["CC-1995-GB-0006"], (51.35, "gazetteer"))          # filled from its place match
+        self.assertEqual(got["CC-1995-GB-0007"][0], 51.47)
+        self.assertEqual(got["CC-1995-GB-0008"][0], 53.40)
+
     def test_split_ignores_gazetteer_coordinates(self):
         conn = sqlite3.connect(":memory:")
         conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())

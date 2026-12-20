@@ -254,6 +254,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 |---|---|---|
 | 2026-12-19 | While testing confirm.py on a scratch copy of the index (cropcirclesonline only, 1,320 formations), an example weekend test was run on the real holdout: 38% of holdout formations found on Sat/Sun against 29% by chance | The weekend-found test cannot be confirmed on this holdout; treat it as exploratory |
 | 2026-12-20 | The review of 707 observation and claim candidates (data/review) read report text for formations on both sides of the split, one at a time, against fixed rules. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation; no test is affected. Logged because it read holdout records outside `confirm.py run` |
+| 2026-12-20 | The index build now clears archive coordinates that cannot be right (data/geo/README.md, "Wrong archive coordinates"): a placeholder point shared by formations in 3+ regions, and coordinates over 50 km from a place match the record's county confirms. Choosing the 50 km cutoff read the errors of all 749 confirmed matches, on both sides of the split. 14 formations moved | Data curation from coordinates and place names only, applied the same way to every formation; no test was run and the split did not change. Already-run tests are unaffected: T-A3 and T-B3 had left these formations out of their samples by their own rules |
 
 ## Holdout results
 
