@@ -94,11 +94,70 @@ Two kinds of vectors, for two jobs.
      controls. A path seen along under 60% of its length is marked
      `faint`; one lying along a wider or longer path (a shadow strip) is
      dropped.
-   Arcs, polygons and paths outside the outermost ring are not traced yet.
+   - flattened areas wider than a path (filled triangles, a centre disc)
+     are traced as shapes before any path is searched for: crop more than
+     1 m from any standing crop is an area's core, so paths (narrower) have
+     none; areas that touch only at a narrow neck (star points meeting) are
+     split there. Each outline is cut into straight edges, each edge
+     refitted to the sub-pixel boundary across it, and the corners put where
+     neighbouring edges meet, so sharp points come out sharp. An outline
+     needing more than 8 corners that is round to within 0.4 m is a circle.
+     Standing patches are traced the same way, and which are kept depends
+     on the ground: in a filled disc (more than half of the band at 0.80 to
+     0.97 of the radius flattened, and flattened areas reaching the edge
+     round at least 70% of it) every standing patch is a `standing`
+     polygon; inside a ring, only standing patches mostly bordered by
+     flattened areas are, not the standing ground or the crop between
+     paths. The path search keeps 0.4 m off traced flattened areas, so
+     their edges are not paths.
+   - wheel tracks would split what they cross: within 3 m of a tramline, a
+     pixel takes the class (flattened or standing) found 0.75 m either side
+     of it when both sides agree. In a set marked evenly spaced, the
+     tramlines not marked are predicted at every whole spacing; they are
+     used for this, and drawn in the tramlines layer as "predicted from
+     spacing", but a path along one is not taken for a wheel track unless
+     the tramline was marked.
+   Arcs (other than whole circles) and paths outside the outermost ring are
+   not traced yet.
+
+   Flattened and standing crop are told apart on two images, both learnt
+   from the photo itself. Areas are traced on a colour map: the mix of red,
+   green and blue that best separates the band where the outer ring was
+   marked from the crop around it (Fisher's discriminant), scaled so that
+   flattened crop is bright. Paths are traced on brightness, turned over
+   when flattened crop is the darker, because a JPEG stores colour at half
+   resolution and thin paths are sharper in brightness; only where
+   brightness cannot separate the two at all (under 0.25 standard
+   deviations) are paths traced on the colour map too. Both are smoothed
+   (3 x 3 mean) against crop texture.
+
+   On CC-2021-GB-0010 (a star of filled triangles round a centre disc) this
+   traces every triangle with sharp corners and the centre as a circle; one
+   wheel track marked 4 degrees out is still taken for a path. On
+   CC-2021-GB-0001 (oilseed rape, flattened crop green, standing yellow,
+   about equally bright: 0.3 standard deviations apart in brightness, 1.35
+   in colour) it finds 10 to 16 paths, with all 8 spokes, depending on
+   changes of scale as small as 0.2%: the thin lines there are at the edge of
+   what the photo shows, and the trace needs the most review. It also marks
+   small patches inside the ring at the bottom as flattened areas; the photo
+   cannot settle whether they are.
+   Tried on five formations it had not seen (marks read by eye, scale from
+   an assumed 24 m tramline spacing): the stripes cut into a filled disc
+   (CC-2021-GB-0015) and the spiral of standing triangles in a filled disc
+   (CC-2022-GB-0011) come out recognisably, though stripes break where
+   tramlines and the diagonal path cross them and triangles under 2 m
+   across are missed; the layered star (CC-2021-GB-0004) comes out in its
+   outer parts but its centre is muddled. Two fail: a disc packed with
+   small standing triangles separated by 1 m lanes (CC-2020-GB-0023),
+   where the disc's edge is taken for a ring and the lanes for paths, and
+   overlapping circles in a ring that barely differ in colour from the
+   crop (CC-2021-GB-0007), traced as scattered patches. Circles inside a
+   design (other than one round area) and arcs are not fitted yet.
+
    On CC-2012-GB-0039 (the overhead photo, corrected with even tramline
    spacing) it found the same 32 paths as the hand-checked version 5 trace,
    one for one, with the wheel tracks in their own layer, in about a
-   minute. 44 of the 64 ends are within 1 m of version 5's; the rest are
+   minute. 46 of the 64 ends are within 1 m of version 5's; the rest are
    1.2 to 8.1 m off, mostly where the tracer carries a line further than
    version 5 did, on evidence (the path shows along about half of the
    extra length, against at most a quarter on the control lines). Those

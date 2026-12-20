@@ -225,6 +225,129 @@ class Traced(unittest.TestCase):
         self.assertTrue(d["tramlines"])
 
 
+def as_colour(img, flat, crop):
+    """RGB rows (BGR bytes, as rectify.read_image gives) from a brightness image: field brightness maps to
+    the crop colour, path brightness to the flattened colour, in between linearly."""
+    rows = []
+    for row in img.g:
+        out = bytearray()
+        for v in row:
+            t = (v - FIELD) / (PATH - FIELD)
+            rgb = [max(0, min(255, int(c + t * (f - c)))) for f, c in zip(flat, crop)]
+            out += bytes((rgb[2], rgb[1], rgb[0]))
+        rows.append(bytes(out))
+    return rows
+
+
+class ColourMap(unittest.TestCase):
+    """Oilseed rape: flattened crop green, standing crop yellow, the two about equally bright. Brightness
+    hardly tells them apart; the colour map learnt from the ring does, and the design traces the same."""
+
+    @classmethod
+    def setUpClass(cls):
+        rows = as_colour(draw(), flat=(105, 200, 125), crop=(205, 190, 35))
+        circles, cls.trams = marks()
+        cls.circles = circles
+        cls.img, cls.info = tr.colour_map(N, N, 3, rows, circles)
+        cls.res = tr.trace_image(cls.img, circles, cls.trams)
+
+    def test_colour_separates_where_brightness_does_not(self):
+        self.assertEqual(self.info["used"], "colour")
+        self.assertLess(abs(self.info["brightness_separation_sd"]), 1.0)
+        self.assertGreater(self.info["separation_sd"], 3.0)
+
+    def test_flattened_comes_out_bright(self):
+        on, off = self.img.at(C[0] + R_IN + 3, C[1]), self.img.at(C[0] + 100, C[1] + 70)
+        self.assertGreater(on - off, 60)
+
+    def test_design_traces_the_same(self):
+        for t in SQUARE + THIN:
+            self.assertEqual(len(match(t, self.res["paths"])), 1, f"path {line_of(t)}")
+        self.assertEqual(len(self.res["paths"]), len(SQUARE + PIECES + THIN))
+        self.assertEqual(self.res["areas"], [])
+
+
+# a filled design: two flattened triangles, one with a standing triangle left inside it, a thin line,
+# and a tramline whose wheel tracks run through the first triangle
+TRI_A = [(95.0, 105.0), (235.0, 95.0), (150.0, 215.0)]
+TRI_A_HOLE = [(135.5, 128.0), (182.3, 124.7), (153.9, 164.8)]   # A shrunk about its incentre: 3 m of A all round
+TRI_B = [(205.0, 235.0), (285.0, 250.0), (225.0, 300.0)]
+LINE = ((60.0, 250.0), (150.0, 322.0))
+TRAM2_DEG, TRAM2_OFF = 60.0, -10.0
+
+
+def in_tri(x, y, tri):
+    s = []
+    for (x1, y1), (x2, y2) in zip(tri, tri[1:] + tri[:1]):
+        s.append((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1))
+    return all(v >= 0 for v in s) or all(v <= 0 for v in s)
+
+
+def draw_filled():
+    rnd = random.Random(11)
+    u = (math.cos(math.radians(TRAM2_DEG)), math.sin(math.radians(TRAM2_DEG)))
+    n = (-u[1], u[0])
+    rows = []
+    for y in range(N):
+        row = []
+        for x in range(N):
+            v = FIELD
+            d = math.hypot(x - C[0], y - C[1])
+            if R_IN - 0.5 <= d <= R_OUT + 0.5:
+                v = PATH
+            flat = (in_tri(x, y, TRI_A) and not in_tri(x, y, TRI_A_HOLE)) or in_tri(x, y, TRI_B)
+            if flat:
+                v = PATH
+            if seg_dist(x, y, *LINE)[0] <= 1.5:
+                v = PATH - 20
+            off = (x - C[0]) * n[0] + (y - C[1]) * n[1] - TRAM2_OFF
+            if any(abs(off - s) <= 1.0 for s in (-7.2, 7.2)):
+                v = 120.0 if flat else 160.0          # bare soil: darker than flattened crop, brighter than standing
+            row.append(v + rnd.gauss(0, 5))
+        rows.append(row)
+    return tr.Image(rows)
+
+
+class Areas(unittest.TestCase):
+    """Filled areas come out as polygons with their corners, a standing island as a standing polygon,
+    a thin line still as a path, and nothing traced along the areas' edges."""
+
+    @classmethod
+    def setUpClass(cls):
+        u = (math.cos(math.radians(TRAM2_DEG)), math.sin(math.radians(TRAM2_DEG)))
+        n = (-u[1], u[0])
+        p = (C[0] + n[0] * TRAM2_OFF, C[1] + n[1] * TRAM2_OFF)
+        trams = [[(p[0] - u[0] * 400, p[1] - u[1] * 400), (p[0] + u[0] * 400, p[1] + u[1] * 400)]]
+        circles = [[on_ring(a, r) for a in range(0, 360, 15)] for r in (R_IN, R_OUT)]
+        cls.res = tr.trace_image(draw_filled(), circles, trams)
+
+    def corners_match(self, poly, tri, tol):
+        return all(any(math.dist(c, q) <= tol for q in poly["points"]) for c in tri)
+
+    def test_triangles_are_polygons(self):
+        flat = [a for a in self.res["areas"] if a["fill"] == "flat"]
+        self.assertEqual(len(flat), 2, [len(a["points"]) for a in flat])
+        for tri in (TRI_A, TRI_B):
+            hit = [a for a in flat if self.corners_match(a, tri, 4.0)]      # 0.5 m
+            self.assertEqual(len(hit), 1, f"triangle {tri}")
+            self.assertLessEqual(len(hit[0]["points"]), 4)
+
+    def test_standing_island_inside(self):
+        standing = [a for a in self.res["areas"] if a["fill"] == "standing"]
+        self.assertEqual(len(standing), 1)
+        self.assertTrue(self.corners_match(standing[0], TRI_A_HOLE, 4.0))
+
+    def test_line_is_a_path_and_edges_are_not(self):
+        self.assertEqual(len(match(LINE, self.res["paths"])), 1)
+        self.assertEqual(len(self.res["paths"]), 1, [p["points"] for p in self.res["paths"]])
+
+    def test_design_has_polygons(self):
+        d = tr.to_design(self.res, "CC-0000-XX-0000", {"photo": "", "method": "test", "by": "", "reviewed": False},
+                         0.3, 0.08)
+        sh.validate(d)
+        self.assertEqual(sum(s["type"] == "polygon" for s in d["shapes"]), 3)
+
+
 class Pieces(unittest.TestCase):
     def st(self, spans):
         """Stretches from (length px, path rate, control rate)."""
