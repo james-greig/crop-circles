@@ -16,7 +16,10 @@ for it. Steps:
             scale the thresholds below were set at.
   rings     each marked circle refitted to its rising and falling edges
             (a ring, or a disc when only the outer edge is there); a bright
-            disc at the rings' centre is found too.
+            disc at the rings' centre is found too. The image is smoothed
+            (3 x 3 mean) against crop texture first, and where the flattened
+            crop is darker than the standing crop (a rape field) it is
+            inverted.
   paths     every straight bright path inside the outermost ring: a Hough
             search over ridge pixels, each candidate refitted from brightness
             profiles across it, thick ones with a wider window; candidates
@@ -60,7 +63,7 @@ sys.path.insert(0, str(REPO / "src" / "ingest"))
 from geometry import homography as hg  # noqa: E402
 
 WORK = 8.0               # px per metre the tracing runs at
-RIDGE_BOX = 6            # px: local mean for ridge contrast (thin paths)
+RIDGE_BOX = 10           # px: local mean for ridge contrast (1.25 m: wide enough for 1 m paths)
 RIDGE_MIN = 10           # brightness above the local mean for a ridge pixel
 FIT_RMS_MAX = 1.15       # px: a candidate line must fit its ridge this well
 THICK_PX = 3.0           # half-maximum width at which a path counts as thick
@@ -292,10 +295,15 @@ class Region:
         self.r = outer["r_in"] if outer["kind"] == "ring" else outer["r_out"]
         self.bands = [r for r in rings[1:]]
         self.tracks = []          # (point, direction, half-width px): wheel tracks, masked once traced
+        self.blocked = None       # rows of bools: flattened areas (traced as polygons), kept out of the path search
 
     def inside(self, x, y, margin=3):
         if math.hypot(x - self.c[0], y - self.c[1]) >= self.r - margin:
             return False
+        if self.blocked is not None:
+            xi, yi = int(x + 0.5), int(y + 0.5)
+            if 0 <= yi < len(self.blocked) and 0 <= xi < len(self.blocked[0]) and self.blocked[yi][xi]:
+                return False
         for q, v, hw in self.tracks:
             if abs(-(x - q[0]) * v[1] + (y - q[1]) * v[0]) <= hw:
                 return False
@@ -702,13 +710,513 @@ def seg_dist(x, a, b):
     return math.hypot(x[0] - a[0] - t * dx, x[1] - a[1] - t * dy)
 
 
-def trace_image(img, circles, tramlines, debug=None):
+# ---------------------------------------------------------------- colour map
+
+def _mean_cov(pts):
+    n = len(pts)
+    m = [sum(p[i] for p in pts) / n for i in range(3)]
+    c = [[sum((p[i] - m[i]) * (p[j] - m[j]) for p in pts) / n for j in range(3)] for i in range(3)]
+    return m, c
+
+
+def _inv3(a):
+    det = (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+           + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+    if abs(det) < 1e-9:
+        return None
+    adj = [[a[1][1] * a[2][2] - a[1][2] * a[2][1], a[0][2] * a[2][1] - a[0][1] * a[2][2], a[0][1] * a[1][2] - a[0][2] * a[1][1]],
+           [a[1][2] * a[2][0] - a[1][0] * a[2][2], a[0][0] * a[2][2] - a[0][2] * a[2][0], a[0][2] * a[1][0] - a[0][0] * a[1][2]],
+           [a[1][0] * a[2][1] - a[1][1] * a[2][0], a[0][1] * a[2][0] - a[0][0] * a[2][1], a[0][0] * a[1][1] - a[0][1] * a[1][0]]]
+    return [[adj[i][j] / det for j in range(3)] for i in range(3)]
+
+
+def _mv(a, v):
+    return [sum(a[i][j] * v[j] for j in range(3)) for i in range(3)]
+
+
+def colour_map(w, h, bpp, rows, circles):
+    """A map of flattened crop from the photo's colours, flattened bright (200) and standing dark (80).
+
+    The colour mix used is learnt from the photo itself: Fisher's discriminant in RGB between the band
+    where the outermost marked circle runs (found as the radii whose colour differs most from the crop
+    15-30% outside it) and that surrounding crop. It works whether flattened crop is brighter (wheat in
+    sun) or darker (oilseed rape), and where the two differ in colour more than in brightness.
+    Returns (Image, info); falls back to brightness when no band stands out.
+    """
+    gray = lambda: Image.from_rows(w, h, bpp, rows)  # noqa: E731
+    fits = [hg.fit_circle(c) for c in circles if len(c) >= hg.MIN_POINTS]
+    if not fits:
+        return gray(), {"used": "brightness", "why": "no circle marked"}
+    cx, cy, R = max(fits, key=lambda f: f[2])
+
+    def rgb(x, y):
+        xi, yi = int(x), int(y)
+        if 0 <= xi < w and 0 <= yi < h:
+            r = rows[yi]
+            i = xi * bpp
+            return (r[i + 2], r[i + 1], r[i])
+        return None
+    n_ang = 360
+    angles = [(math.cos(2 * math.pi * k / n_ang), math.sin(2 * math.pi * k / n_ang)) for k in range(n_ang)]
+    outside = [q for f in (1.15, 1.2, 1.25, 1.3) for ca, sa in angles
+               for q in [rgb(cx + f * R * ca, cy + f * R * sa)] if q]
+    if len(outside) < 200:
+        return gray(), {"used": "brightness", "why": "too little crop around the circle"}
+    m_o, c_o = _mean_cov(outside)
+    ci = _inv3([[c_o[i][j] + (1.0 if i == j else 0.0) for j in range(3)] for i in range(3)])
+    if ci is None:
+        return gray(), {"used": "brightness", "why": "no colour variation"}
+    dr = max(0.5, R / 400)
+    radii = [0.8 * R + k * dr for k in range(int(0.28 * R / dr))]
+    bins, dist = [], []
+    for rr in radii:
+        pts = [q for ca, sa in angles for q in [rgb(cx + rr * ca, cy + rr * sa)] if q]
+        bins.append(pts)
+        if not pts:
+            dist.append(0.0)
+            continue
+        m = [sum(p[i] for p in pts) / len(pts) - m_o[i] for i in range(3)]
+        dist.append(math.sqrt(max(0.0, sum(m[i] * _mv(ci, m)[i] for i in range(3)))))
+    k = max(range(len(dist)), key=lambda i: dist[i])
+    if dist[k] < 1.0:
+        return gray(), {"used": "brightness", "why": f"no band stands out ({dist[k]:.2f} sd)"}
+    lo = hi = k
+    while lo > 0 and dist[lo - 1] >= 0.5 * dist[k]:
+        lo -= 1
+    while hi < len(dist) - 1 and dist[hi + 1] >= 0.5 * dist[k]:
+        hi += 1
+    flat = [q for b in bins[lo:hi + 1] for q in b]
+    m_f, c_f = _mean_cov(flat)
+    sw = _inv3([[c_f[i][j] + c_o[i][j] + (1.0 if i == j else 0.0) for j in range(3)] for i in range(3)])
+    v = _mv(sw, [m_f[i] - m_o[i] for i in range(3)])
+    p_f, p_o = sum(v[i] * m_f[i] for i in range(3)), sum(v[i] * m_o[i] for i in range(3))
+    var = lambda c: sum(v[i] * c[i][j] * v[j] for i in range(3) for j in range(3))  # noqa: E731
+    sep = (p_f - p_o) / math.sqrt(max(1e-9, (var(c_f) + var(c_o)) / 2))
+    a = 120.0 / (p_f - p_o)
+    b = 80.0 - a * p_o
+    va, vb, vc = v[0] * a, v[1] * a, v[2] * a
+    out = []
+    for r in rows:
+        row = []
+        for i in range(0, w * bpp, bpp):
+            val = va * r[i + 2] + vb * r[i + 1] + vc * r[i] + b
+            row.append(0.0 if val < 0 else 255.0 if val > 255 else val)
+        out.append(row)
+    nv = math.sqrt(sum(x * x for x in v)) or 1.0
+    gsep = None
+    gm = lambda pts: [sum(p) / 3 for p in pts]  # noqa: E731
+    gf, go = gm(flat), gm(outside)
+    sf, so = statistics.pstdev(gf), statistics.pstdev(go)
+    if sf + so > 0:
+        gsep = (statistics.mean(gf) - statistics.mean(go)) / math.sqrt((sf * sf + so * so) / 2)
+    return Image(out), {"used": "colour", "separation_sd": round(sep, 2),
+                        "brightness_separation_sd": None if gsep is None else round(gsep, 2),
+                        "weights_rgb": [round(x / nv, 3) for x in v], "band_px": [round(radii[lo], 1), round(radii[hi], 1)]}
+
+
+PATH_BRIGHTNESS_MIN_SD = 0.25   # below this, brightness cannot tell flattened from standing: paths on the map
+
+
+def path_image(rows, cmap_img, cmap):
+    """The images paths and areas are traced on: (path image, area image, what paths are traced on).
+
+    Paths are traced on brightness, turned over when flattened crop is the darker: colour in a JPEG is
+    stored at half resolution, so thin paths are sharper in brightness than in the colour map. Areas are
+    traced on the colour map, which separates flattened from standing crop better over larger patches.
+    Where brightness cannot tell the two apart at all, paths go on the map too.
+    """
+    sep = cmap.get("brightness_separation_sd")
+    if cmap["used"] != "colour":
+        return cmap_img, cmap_img, "brightness"
+    if sep is None or abs(sep) < PATH_BRIGHTNESS_MIN_SD:
+        return cmap_img, cmap_img, "the colour map"
+    gray = Image.from_rows(*rows)
+    if sep < 0:
+        gray = Image([[255.0 - v for v in r] for r in gray.g])
+        return gray, cmap_img, "brightness, turned over (flattened crop darker than standing)"
+    return gray, cmap_img, "brightness"
+
+
+# ---------------------------------------------------------------- areas
+
+AREA_CORE_M = 1.0        # a flattened area has crop more than 1 m from any standing crop (paths are narrower)
+AREA_MARGIN_M = 0.4       # the path search keeps this far off a traced area (its edges are no paths)
+MIN_AREA_M2 = 4.0        # smaller flattened patches are not traced as areas
+EDGE_TOL_M = 0.4         # straight edges are found to within this before refitting
+TRAM_FILL_M = 3.0        # half-width either side of a tramline midline where wheel tracks are filled (marks may be 2 m out)
+TRACK_GAP_M = 0.75       # a wheel track is at most this wide where it crosses flattened crop
+ROUND_CORNERS = 8        # an area outline needing more corners than this is tried as a circle
+EDGE_PX = 2               # a patch within this of the region's edge reaches the edge
+GROUND_FLAT = 0.5         # the ground is flattened when more than this of the band inside the edge is
+GROUND_ROUND = 0.7        # and flattened areas reach the edge round at least this share of it
+SHORT_EDGE_M = 2.5       # outline edges shorter than this may be a rounded point
+POINT_REACH_M = 4.0      # how far a point may reach past its rounded outline
+
+
+def otsu(vals):
+    hist = [0] * 256
+    for v in vals:
+        hist[max(0, min(255, int(v)))] += 1
+    n = len(vals)
+    tot = sum(i * c for i, c in enumerate(hist))
+    best, t, wb, sb = -1.0, 128, 0, 0.0
+    for i in range(256):
+        wb += hist[i]
+        if wb == 0 or wb == n:
+            continue
+        sb += i * hist[i]
+        mb, mf = sb / wb, (tot - sb) / (n - wb)
+        between = wb * (n - wb) * (mb - mf) ** 2
+        if between > best:
+            best, t = between, i
+    return t + 0.5
+
+
+def chamfer(mask):
+    """Distance (px, 3-4 chamfer / 3) from each True pixel to the nearest False one."""
+    h, w = len(mask), len(mask[0])
+    big = 10 ** 9
+    d = [[big if mask[y][x] else 0 for x in range(w)] for y in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if d[y][x]:
+                v = d[y][x]
+                if x > 0: v = min(v, d[y][x - 1] + 3)
+                if y > 0:
+                    v = min(v, d[y - 1][x] + 3)
+                    if x > 0: v = min(v, d[y - 1][x - 1] + 4)
+                    if x < w - 1: v = min(v, d[y - 1][x + 1] + 4)
+                d[y][x] = v
+    for y in range(h - 1, -1, -1):
+        for x in range(w - 1, -1, -1):
+            if d[y][x]:
+                v = d[y][x]
+                if x < w - 1: v = min(v, d[y][x + 1] + 3)
+                if y < h - 1:
+                    v = min(v, d[y + 1][x] + 3)
+                    if x < w - 1: v = min(v, d[y + 1][x + 1] + 4)
+                    if x > 0: v = min(v, d[y + 1][x - 1] + 4)
+                d[y][x] = v
+    return [[v / 3.0 for v in row] for row in d]
+
+
+def components(mask):
+    """4-connected components of True pixels: lists of (x, y)."""
+    h, w = len(mask), len(mask[0])
+    seen = [[False] * w for _ in range(h)]
+    out = []
+    for y0 in range(h):
+        for x0 in range(w):
+            if mask[y0][x0] and not seen[y0][x0]:
+                comp, stack = [], [(x0, y0)]
+                seen[y0][x0] = True
+                while stack:
+                    x, y = stack.pop()
+                    comp.append((x, y))
+                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                        if 0 <= nx < w and 0 <= ny < h and mask[ny][nx] and not seen[ny][nx]:
+                            seen[ny][nx] = True
+                            stack.append((nx, ny))
+                out.append(comp)
+    return out
+
+
+def boundary(pixels):
+    """The outer boundary of a 4-connected pixel set, in order, following the cracks between its pixels
+    and the rest; points are pixel corners, in the same coordinates as pixel centres (x, y)."""
+    ps = set(pixels)
+    out_of = {}
+    for x, y in ps:
+        if (x, y - 1) not in ps:
+            out_of.setdefault((x + 1, y), []).append((x, y))
+        if (x, y + 1) not in ps:
+            out_of.setdefault((x, y + 1), []).append((x + 1, y + 1))
+        if (x - 1, y) not in ps:
+            out_of.setdefault((x, y), []).append((x, y + 1))
+        if (x + 1, y) not in ps:
+            out_of.setdefault((x + 1, y + 1), []).append((x + 1, y))
+    sx, sy = min(ps, key=lambda p: (p[1], p[0]))
+    first = ((sx + 1, sy), (sx, sy))               # the top edge of the topmost pixel: on the outer boundary
+    pts, (a, b) = [], first
+    for _ in range(4 * len(ps) + 8):
+        pts.append(a)
+        nxt = out_of[b]
+        if len(nxt) == 1:
+            c = nxt[0]
+        else:                                      # two pixels touching at a corner: keep to this one
+            h = (b[0] - a[0], b[1] - a[1])
+            inner = (b[0] + h[1], b[1] - h[0])
+            c = inner if inner in nxt else nxt[0]
+        a, b = b, c
+        if (a, b) == first:
+            break
+    return [(x - 0.5, y - 0.5) for x, y in pts]
+
+
+def simplify(pts, tol):
+    """Douglas-Peucker on a closed outline: indices of the kept corners."""
+    n = len(pts)
+    if n < 4:
+        return list(range(n))
+    a = 0
+    b = max(range(n), key=lambda i: math.dist(pts[i], pts[a]))
+
+    def dp(i, j):
+        if j - i < 2:
+            return []
+        p, q = pts[i % n], pts[j % n]
+        L = math.dist(p, q) or 1e-9
+        best, k = -1.0, None
+        for m in range(i + 1, j):
+            r = pts[m % n]
+            dd = abs((q[0] - p[0]) * (p[1] - r[1]) - (p[0] - r[0]) * (q[1] - p[1])) / L
+            if dd > best:
+                best, k = dd, m
+        if best <= tol:
+            return []
+        return dp(i, k) + [k] + dp(k, j)
+    return [a] + dp(a, b) + [b] + dp(b, a + n)
+
+
+def outline_polygon(img, t, pix):
+    """A polygon for a pixel region: its outline simplified to straight edges, each edge refitted to the
+    sub-pixel threshold crossings across it, corners where neighbouring edges meet."""
+    ring = boundary(pix)
+    if len(ring) < 8:
+        return None
+    keep = [k % len(ring) for k in simplify(ring, EDGE_TOL_M * WORK)]
+    keep = sorted(set(keep))
+    if len(keep) < 3:
+        return None
+    lines = []
+    n = len(ring)
+    for a, b in zip(keep, keep[1:] + [keep[0] + n]):
+        seg = [ring[m % n] for m in range(a, b + 1)]
+        p, q = ring[a % n], ring[b % n]
+        L = math.dist(p, q)
+        if L < 1e-6:
+            lines.append(None)
+            continue
+        u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L)
+        nrm = (-u[1], u[0])
+        sub = []
+        for r in seg[2:-2]:
+            prev = None
+            for k in range(-12, 13):
+                o = k / 4
+                v = img.at(r[0] + nrm[0] * o, r[1] + nrm[1] * o)
+                if v is None:
+                    prev = None
+                    continue
+                if prev is not None and (prev[1] - t) * (v - t) <= 0 and prev[1] != v:
+                    oo = prev[0] + (o - prev[0]) * (t - prev[1]) / (v - prev[1])
+                    if abs(oo) <= 2.0:
+                        sub.append((r[0] + nrm[0] * oo, r[1] + nrm[1] * oo))
+                        break
+                prev = (o, v)
+        if len(sub) >= 4:
+            c, u2, rms = tls(sub)
+            lines.append((c, u2))
+        else:
+            lines.append((((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), u))
+    # a sharp point comes out of the pixel outline rounded, as one or two short edges: drop a short edge
+    # when the edges either side of it meet near it, so the point is where those two edges meet
+    edges = [{"line": lines[i], "start": ring[keep[i] % n],
+              "len": math.dist(ring[keep[i] % n], ring[keep[(i + 1) % len(keep)] % n])} for i in range(len(keep))]
+    while len(edges) > 3:
+        drop = None
+        for i in sorted(range(len(edges)), key=lambda i: edges[i]["len"]):
+            if edges[i]["len"] >= SHORT_EDGE_M * WORK:
+                break
+            l0, l2 = edges[i - 1]["line"], edges[(i + 1) % len(edges)]["line"]
+            if l0 is None or l2 is None or angle_between(l0[1], l2[1]) < 15:
+                continue
+            tt = line_t(l0[0], l0[1], l2[0], l2[1])
+            if tt is None:
+                continue
+            a, b = edges[i]["start"], edges[(i + 1) % len(edges)]["start"]
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            if math.dist(at_t(l0[0], l0[1], tt), mid) <= POINT_REACH_M * WORK:
+                drop = (i, mid)
+                break
+        if drop is None:
+            break
+        i, mid = drop
+        del edges[i]
+        edges[i % len(edges)]["start"] = mid
+    lines = [e["line"] for e in edges]
+    starts = [e["start"] for e in edges]
+    corners = []
+    m = len(lines)
+    for i in range(m):
+        l1, l2 = lines[i - 1], lines[i]
+        fallback = starts[i]
+        if l1 is None or l2 is None or angle_between(l1[1], l2[1]) < 10:
+            corners.append(fallback)
+            continue
+        tt = line_t(l1[0], l1[1], l2[0], l2[1])
+        cpt = at_t(l1[0], l1[1], tt) if tt is not None else fallback
+        corners.append(cpt if math.dist(cpt, fallback) <= POINT_REACH_M * WORK else fallback)
+    # a corner on the straight line between its neighbours (an edge split where a wheel track crossed it)
+    # is no corner
+    changed = True
+    while changed and len(corners) > 3:
+        changed = False
+        for i in range(len(corners)):
+            p, q, r = corners[i - 1], corners[i], corners[(i + 1) % len(corners)]
+            if seg_dist(q, p, r) <= EDGE_TOL_M * WORK:
+                del corners[i]
+                changed = True
+                break
+    return corners
+
+
+def split_at_necks(area, core):
+    """Areas that touch only at a narrow neck (two star points meeting, a point touching the centre) are
+    separate shapes: label the connected pieces of the core, then give every area pixel the label of the
+    core piece it is nearest to, walking through the area (a breadth-first flood from all cores at once)."""
+    h, w = len(area), len(area[0])
+    label = [[-1] * w for _ in range(h)]
+    front = []
+    for k, comp in enumerate(components(core)):
+        for x, y in comp:
+            if area[y][x]:
+                label[y][x] = k
+                front.append((x, y))
+    while front:
+        nxt = []
+        for x, y in front:
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < w and 0 <= ny < h and area[ny][nx] and label[ny][nx] < 0:
+                    label[ny][nx] = label[y][x]
+                    nxt.append((nx, ny))
+        front = nxt
+    groups = {}
+    for y in range(h):
+        for x in range(w):
+            if label[y][x] >= 0:
+                groups.setdefault(label[y][x], []).append((x, y))
+    return list(groups.values())
+
+
+def area_shape(img, t, pix):
+    """A traced area as a shape: a circle when its outline is round to within EDGE_TOL_M and a polygon
+    would need many corners, otherwise a polygon. Points are in image px."""
+    poly = outline_polygon(img, t, pix)
+    if not poly or len(poly) < 3:
+        return None
+    edge = boundary(pix)
+    if len(poly) > ROUND_CORNERS:
+        c = robust_circle(edge)
+        if c["rms"] <= EDGE_TOL_M * WORK and c["n"] >= 0.9 * c["of"]:
+            return {"circle": (c["cx"], c["cy"], c["r"]), "fit": 1.0}
+    near = sum(min(seg_dist(q, poly[i - 1], poly[i]) for i in range(len(poly))) <= 1.5 * EDGE_TOL_M * WORK
+               for q in edge)
+    return {"points": poly, "fit": round(near / len(edge), 2)}
+
+
+def find_areas(img, region, trams):
+    """Flattened areas wider than a path: (polygons [{points, fill}], mask of their pixels)."""
+    h, w = img.h, img.w
+    c, r = region.c, region.r
+    vals = [img.g[y][x] for y in range(max(0, int(c[1] - r)), min(h, int(c[1] + r) + 1), 2)
+            for x in range(max(0, int(c[0] - r)), min(w, int(c[0] + r) + 1), 2) if region.inside(x, y, 0)]
+    if len(vals) < 100:
+        return [], None, None
+    t = otsu(vals)
+    F = [[region.inside(x, y, 0) and img.g[y][x] > t for x in range(w)] for y in range(h)]
+    # a wheel track would split what it crosses, flattened or standing: near a marked tramline, a pixel
+    # takes the class found TRACK_GAP_M either side of it along the normal when both sides agree
+    hw, gap = TRAM_FILL_M * WORK, TRACK_GAP_M * WORK
+    F0 = [row[:] for row in F]
+    for q, v in trams:
+        nrm = (-v[1], v[0])
+        for y in range(h):
+            for x in range(w):
+                if abs((x - q[0]) * nrm[0] + (y - q[1]) * nrm[1]) > hw or not region.inside(x, y, 0):
+                    continue
+                a = (int(round(x + nrm[0] * gap)), int(round(y + nrm[1] * gap)))
+                b = (int(round(x - nrm[0] * gap)), int(round(y - nrm[1] * gap)))
+                if 0 <= a[0] < w and 0 <= a[1] < h and 0 <= b[0] < w and 0 <= b[1] < h:
+                    if F0[a[1]][a[0]] == F0[b[1]][b[0]]:
+                        F[y][x] = F0[a[1]][a[0]]
+    # flattened and standing crop are traced alike: wide patches of either are shapes. Which of the two
+    # is the ground (standing crop inside a ring, flattened crop in a filled disc) decides which standing
+    # patches are drawn: in a flattened ground all of them; in a standing ground only those cut into a
+    # flattened area, not the ground itself nor the standing crop between paths.
+    c, r = region.c, region.r
+    S = [[region.inside(x, y, 0) and not F[y][x] for x in range(w)] for y in range(h)]
+    edge_px = lambda comp: sum(r - math.hypot(x - c[0], y - c[1]) <= EDGE_PX for x, y in comp)  # noqa: E731
+    found = {}
+    for fill, M in (("flat", F), ("standing", S)):
+        dist = chamfer(M)
+        core = [[dist[y][x] >= AREA_CORE_M * WORK for x in range(w)] for y in range(h)]
+        if not any(any(row) for row in core):
+            found[fill] = []
+            continue
+        near_core = chamfer([[not v for v in row] for row in core])
+        area = [[M[y][x] and near_core[y][x] <= AREA_CORE_M * WORK + 1.5 for x in range(w)] for y in range(h)]
+        found[fill] = [comp for comp in split_at_necks(area, core) if len(comp) >= MIN_AREA_M2 * WORK * WORK]
+    if not found["flat"]:
+        return [], None, t
+    # the ground: what most of a band just inside the region's edge is (0.80 to 0.97 of its radius, clear
+    # of a ring's blurred inner edge)
+    band = [F[y][x] for y in range(0, h, 2) for x in range(0, w, 2)
+            if region.inside(x, y, 0) and 0.80 * r <= math.hypot(x - c[0], y - c[1]) <= 0.97 * r]
+    # and only where flattened areas run unbroken round most of the edge (a blurred ring is no disc)
+    seen = set()
+    for comp in found["flat"]:
+        for x, y in comp:
+            if r - math.hypot(x - c[0], y - c[1]) <= 0.05 * r:
+                seen.add(int(math.degrees(math.atan2(y - c[1], x - c[0]))) % 360)
+    ground = "flat" if band and sum(band) > GROUND_FLAT * len(band) and len(seen) >= GROUND_ROUND * 360 else "standing"
+    flat_px = set()
+    for comp in found["flat"]:
+        if not (ground == "flat" and edge_px(comp) > 0):
+            flat_px.update(comp)
+    polys = []
+    keep_mask = [[False] * w for _ in range(h)]
+    for fill in ("flat", "standing"):
+        for comp in found[fill]:
+            if fill == "standing" and ground == "standing" and (edge_px(comp) > 0 or not bordered_by(comp, flat_px, 0.5)):
+                continue                           # the standing ground, or standing crop between paths
+            if fill == "flat":                     # no paths are searched in flattened areas
+                for x, y in comp:
+                    keep_mask[y][x] = True
+            shape = area_shape(img, t, comp)
+            if shape:
+                polys.append(dict(shape, fill=fill, px=len(comp)))
+    return polys, keep_mask, t
+
+
+def bordered_by(comp, other, share):
+    """Whether at least share of a pixel set's outer edge pixels touch the other set."""
+    cs = set(comp)
+    edge = [(x, y) for x, y in comp if any(q not in cs for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))]
+    if not edge:
+        return False
+    near = sum(any((x + dx, y + dy) in other for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)) for x, y in edge)
+    return near >= share * len(edge)
+
+
+def dilate(mask, r):
+    """Pixels within r px of a True pixel."""
+    d = chamfer([[not v for v in row] for row in mask])
+    return [[v <= r for v in row] for row in d]
+
+
+def trace_image(img, circles, tramlines, debug=None, area_img=None, predicted=()):
     """Trace an image already at WORK px per metre.
 
     circles    marked circles, lists of (x, y) in image px
     tramlines  marked tramlines, ((x1, y1), (x2, y2)) in image px
-    Returns rings, paths (p, u, t ends, kind, width, seen) and tramline tracks, all in image px.
+    Flattened crop must be the brighter in img, which paths are traced on, and in area_img (default img),
+    which flattened areas are traced on. Returns rings, areas (polygons), paths (p, u, t ends, kind, width,
+    seen) and tramline tracks, all in image px. Both are smoothed (3 x 3 mean) first against crop texture.
     """
+    smooth = lambda g: Image([[g.box(x, y, 1) for x in range(g.w)] for y in range(g.h)])  # noqa: E731
+    area_img = smooth(area_img) if area_img is not None else None
+    img = smooth(img)
     rings = find_rings(img, circles)
     if not rings:
         raise ValueError("no ring or circle found where the circles were marked")
@@ -722,14 +1230,20 @@ def trace_image(img, circles, tramlines, debug=None):
             region = Region(rings)
     c = region.c
     trams = []
-    for a, b in tramlines:
+    n_marked = len(tramlines)
+    for a, b in list(tramlines) + list(predicted):
         L = math.dist(a, b)
         trams.append((a, ((b[0] - a[0]) / L, (b[1] - a[1]) / L)))
+
+    # flattened areas wider than a path become polygons, and are kept out of the path search
+    areas, amask, threshold = find_areas(area_img if area_img is not None else img, region, trams)
+    if amask is not None and areas:
+        region.blocked = dilate(amask, AREA_MARGIN_M * WORK)
 
     def tramline_like(f):
         """Along a marked tramline: within TRAM_DEG, and most of its ridge within TRAM_M of the midline."""
         return any(angle_between(f["u"], v) <= TRAM_DEG and near_frac(f, q, v, TRAM_M * WORK) >= 0.7
-                   for q, v in trams)
+                   for q, v in trams[:n_marked])
 
     pix = ridge_pixels(img, region)
     lines = candidates_from(img, region, hough(pix, c, min_votes=2000))
@@ -810,12 +1324,48 @@ def trace_image(img, circles, tramlines, debug=None):
     for f in tracks:
         ch = circle_ts(f["p"], f["u"], c, math.hypot(img.w, img.h))
         track_lines.append({"points": [at_t(f["p"], f["u"], ch[0]), at_t(f["p"], f["u"], ch[1])], "found": "traced"})
-    for q, v in trams:   # a marked tramline with no wheel track traced (outside the ring, say): the mark itself
+    for k, (q, v) in enumerate(trams):   # a tramline with no wheel track traced (outside the ring, say)
         if not any(angle_between(f["u"], v) <= TRAM_DEG and near_frac(f, q, v, TRAM_M * WORK) >= 0.7 for f in tracks):
             ch = circle_ts(q, v, c, math.hypot(img.w, img.h))
             if ch:
-                track_lines.append({"points": [at_t(q, v, ch[0]), at_t(q, v, ch[1])], "found": "marked midline"})
-    return {"rings": rings, "paths": paths, "tramlines": track_lines, "centre": c}
+                track_lines.append({"points": [at_t(q, v, ch[0]), at_t(q, v, ch[1])],
+                                    "found": "marked midline" if k < n_marked else "predicted from spacing"})
+    return {"rings": rings, "areas": areas, "paths": paths, "tramlines": track_lines, "centre": c,
+            "threshold": threshold}
+
+
+def fill_tramline_set(lines, centre, reach):
+    """The tramlines of an evenly spaced set that were not marked: the midlines at every whole spacing
+    from the marked ones, out to reach px from centre. lines are the marked midlines, ((x, y), (x, y))."""
+    if len(lines) < 2:
+        return []
+    u0 = None
+    sx = sy = 0.0
+    for a, b in lines:
+        L = math.dist(a, b)
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        if u0 is not None and u[0] * u0[0] + u[1] * u0[1] < 0:
+            u = (-u[0], -u[1])
+        u0 = u0 or u
+        sx, sy = sx + u[0], sy + u[1]
+    L = math.hypot(sx, sy)
+    u = (sx / L, sy / L)
+    n = (-u[1], u[0])
+    offs = sorted(((a[0] + b[0]) / 2 - centre[0]) * n[0] + ((a[1] + b[1]) / 2 - centre[1]) * n[1] for a, b in lines)
+    gaps = [y - x for x, y in zip(offs, offs[1:])]
+    if min(gaps) <= 0:
+        return []
+    mult = [max(1, round(g / min(gaps))) for g in gaps]
+    unit = sum(gaps) / sum(mult)
+    out = []
+    k0 = -int((reach + offs[0]) / unit) - 1
+    for k in range(k0, k0 + int(2 * reach / unit) + 4):
+        o = offs[0] + k * unit
+        if abs(o) > reach or any(abs(o - x) < unit / 4 for x in offs):
+            continue
+        p = (centre[0] + n[0] * o, centre[1] + n[1] * o)
+        out.append(((p[0] - u[0] * reach, p[1] - u[1] * reach), (p[0] + u[0] * reach, p[1] + u[1] * reach)))
+    return out
 
 
 def to_design(res, fid, source, err_m, scale_rel_err, px_per_m=WORK):
@@ -833,6 +1383,16 @@ def to_design(res, fid, source, err_m, scale_rel_err, px_per_m=WORK):
         else:
             shapes.append({"id": f"disc{k + 1}", "type": "circle", "cx": c[0], "cy": c[1],
                            "r": round(r["r_out"] / px_per_m, 3)})
+    areas = res.get("areas") or []
+    for k, a in enumerate(sorted(areas, key=lambda a: a["fill"] != "flat"), 1):
+        if "circle" in a:
+            x, y, r = a["circle"]
+            c = m((x, y))
+            shapes.append({"id": f"area{k:02d}", "type": "circle", "cx": c[0], "cy": c[1],
+                           "r": round(r / px_per_m, 3), "fill": a["fill"]})
+        else:
+            shapes.append({"id": f"area{k:02d}", "type": "polygon", "points": [m(q) for q in a["points"]],
+                           "fill": a["fill"]})
     paths = sorted(res["paths"], key=lambda p: (not p["thick"], math.degrees(math.atan2(
         p["points"][1][1] - p["points"][0][1], p["points"][1][0] - p["points"][0][0])) % 180))
     for k, p in enumerate(paths, 1):
@@ -899,9 +1459,11 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False)
         rectify.solve_formation(fid)          # draws the corrected image again from the saved marks
         rec = rectify.load(fid)
         h_out = rec["result"]["H"]
-    img = Image.from_rows(*rectify.read_image(image))
     marks = rec["marks"]
     circles = [[hg.apply(h_out, p) for p in c] for c in marks["circles"]]
+    rows = rectify.read_image(image)
+    cmap_img, cmap = colour_map(*rows, circles)
+    img, area_img, on = path_image(rows, cmap_img, cmap)
     if diameter_m:
         rings = find_rings(img, circles)
         if not rings:
@@ -917,14 +1479,29 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False)
         how = f"tramline spacing {'given as' if given else 'assumed'} {spacing_m} m ({spacing_px:.1f} px)"
         scale_err = 0.02 if given else 0.08
     s = WORK / px_per_m
-    work = img.resample(s)
+    work, area_work = img.resample(s), area_img.resample(s)
     to_w = lambda p: ((p[0] + 0.5) * s - 0.5, (p[1] + 0.5) * s - 0.5)  # noqa: E731
     circles_w = [[to_w(p) for p in c] for c in circles]
     trams_w = [(to_w(hg.apply(h_out, a)), to_w(hg.apply(h_out, b))) for g in marks["tramlines"] for a, b in g]
-    res = trace_image(work, circles_w, trams_w)
+    # an evenly spaced set (marked e) runs under the whole field: its unmarked tramlines are predicted
+    predicted = []
+    fits = [hg.fit_circle(cc) for cc in circles_w if len(cc) >= hg.MIN_POINTS]
+    if fits:
+        cx, cy, r = max(fits, key=lambda f: f[2])
+        for g, ev in zip(marks["tramlines"], marks.get("even") or []):
+            if ev:
+                predicted += fill_tramline_set([(to_w(hg.apply(h_out, a)), to_w(hg.apply(h_out, b))) for a, b in g],
+                                               (cx, cy), r + 2 * WORK)
+    res = trace_image(work, circles_w, trams_w, area_img=area_work, predicted=predicted)
     fit = statistics.median(p["rms"] for p in res["paths"]) / WORK if res["paths"] else 0.1
     corr = (rec["result"].get("distance_error_pct") or 1.0) / 100 * res["rings"][0]["r_out"] / WORK
     err_m = round(max(0.2, math.hypot(fit, corr)), 2)
+    how += f"; paths traced on {on}"
+    if cmap["used"] == "colour":
+        how += (f"; areas on a colour map learnt from the ring (separation {cmap['separation_sd']} sd, "
+                f"brightness alone {cmap['brightness_separation_sd']} sd)")
+    else:
+        how += f"; areas on brightness ({cmap['why']})"
     source = {"photo": rec["photo_url"], "method": "src/geometry/trace.py: " + how,
               "by": "trace.py (automatic draft)", "reviewed": False,
               "correction_distance_error_pct": rec["result"].get("distance_error_pct")}
@@ -933,7 +1510,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False)
     sh.validate(design)
     draft = {"formation_id": fid, "status": "draft", "note": "",
              "traced_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-             "work": {"px_per_m": WORK, "scale_from_corrected": s, "centre_px": list(res["centre"]),
+             "work": {"px_per_m": WORK, "scale_from_corrected": s, "centre_px": list(res["centre"]), "colour_map": cmap,
                       "h_out": h_out, "image": str(image.relative_to(rectify.photo_fetch.CACHE_ROOT))},
              "design": design}
     save_draft(draft)
@@ -978,6 +1555,11 @@ def overlay(fid):
                 for dx in (-1, 0, 1):
                     for dy in (-1, 0, 1):
                         put(e[0] + dx, e[1] + dy, (0, 255, 0))
+        elif sh["type"] == "polygon":    # an area's outline: magenta flattened, white standing
+            col = (255, 0, 255) if sh.get("fill", "flat") == "flat" else (255, 255, 255)
+            pts = [px(q) for q in sh["points"]]
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                seg(a, b, col)
         else:
             for r in ((sh["r_in"], sh["r_out"]) if sh["type"] == "ring" else (sh["r"],)):
                 for i in range(int(2 * math.pi * r * k * 2) + 8):
