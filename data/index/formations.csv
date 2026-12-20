@@ -1040,7 +1040,7 @@ CC-1995-GB-0011,West Overton Hill,1995-05-08,day,,unknown,GB,Wiltshire,West Over
 CC-1995-GB-0012,Southease,1995-05-08,day,,unknown,GB,Sussex,Southease,50.826645,0.016951,100.0,os_grid_ref,oilseed_rape,Oilseed rape,,,,,unknown,draft
 CC-1995-GB-0013,Quidhampton,1995-05-11,day,1995-05-11,day,GB,Hampshire,Quidhampton,51.258962,-1.258333,100.0,os_grid_ref,oilseed_rape,Oilseed rape,,,,,unknown,draft
 CC-1995-GB-0014,Quidhampton,1995-05-11,day,1995-05-11,day,GB,Hampshire,Quidhampton,51.258962,-1.258333,100.0,os_grid_ref,oilseed_rape,Oilseed rape,,,,,unknown,draft
-CC-1995-GB-0015,Alton Priors,1995-05-13,day,,unknown,GB,Wiltshire,Alton Priors,51.352525,-3.261487,100.0,os_grid_ref,oilseed_rape,Oilseed rape,,,,,unknown,draft
+CC-1995-GB-0015,Alton Priors,1995-05-13,day,,unknown,GB,Wiltshire,Alton Priors,51.35997,-1.842584,2900.0,gazetteer,oilseed_rape,Oilseed rape,,,,,unknown,draft
 CC-1995-GB-0016,Dundry,1995-05-20,day,1995-05-19,day,GB,Avon,Dundry,51.398998,-2.637861,2900.0,gazetteer,oilseed_rape,Oilseed rape,,,,,unknown,draft
 CC-1995-GB-0017,Beckhampton,1995-05-29,day,1995-05-29,day,GB,Wiltshire,Beckhampton,51.426709,-1.894235,100.0,os_grid_ref,barley,Barley,,,,,unknown,draft
 CC-1995-GB-0018,Alfriston,1995-05-31,day,,unknown,GB,Sussex,Alfriston,50.80957,0.166679,100.0,os_grid_ref,barley,Barley,,,,,unknown,draft
@@ -1094,13 +1094,13 @@ CC-1995-GB-0065,Loughborough,1995,year,1995-07-16,day,GB,East Midlands,Loughboro
 CC-1995-GB-0066,Potterspury,1995,year,1995-07,month,GB,Cambridgeshire,Potterspury,52.09908,-0.946669,100.0,os_grid_ref,wheat,Wheat?,,,,,unknown,draft
 CC-1995-GB-0067,"Melton Mowbray, nr Leics.",1995,year,1995-07-21,day,GB,East Midlands,"Melton Mowbray, nr Leics.",52.699037,-0.880493,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0068,Winsham,1995,year,1995-07-21,day,GB,Somerset,Winsham,50.853502,-2.889967,2900.0,gazetteer,wheat,Wheat,,,,,unknown,draft
-CC-1995-GB-0069,East Chinnock,1995,year,1995-07,month,GB,Somerset,East Chinnock,50.009969,-2.72077,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
+CC-1995-GB-0069,East Chinnock,1995,year,1995-07,month,GB,Somerset,East Chinnock,50.915701,-2.719453,2900.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0070,"Wanborough, nr Guildford",1995,year,1995-07,month,GB,Surrey,"Wanborough, nr Guildford",51.228613,-0.67306,100.0,os_grid_ref,barley,Barley,,,,,unknown,draft
 CC-1995-GB-0071,"Birch, nr Colchester",1995,year,1995-07-22,day,GB,Essex,"Birch, nr Colchester",51.846145,0.818671,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0072,King's Langley,1995,year,1995-07,month,GB,Hertfordshire,King's Langley,51.720095,-0.492238,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0073,Nr Oxford Golf Club,1995,year,1995-07-23,day,GB,Oxfordshire,Nr Oxford Golf Club,51.731103,-1.023299,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0074,Upper Beeding,1995,year,1995-07-23,day,GB,Sussex,Upper Beeding,50.873912,-0.296556,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
-CC-1995-GB-0075,Maple Cross,1995,year,1995-07-23,day,GB,Hertfordshire,Maple Cross,50.794359,0.720833,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
+CC-1995-GB-0075,Maple Cross,1995,year,1995-07-23,day,GB,Hertfordshire,Maple Cross,51.624413,-0.50915,2900.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0076,Compton,1995,year,1995-07,month,GB,Sussex,Compton,50.926089,-0.89654,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
 CC-1995-GB-0077,Wilmington,1995,year,1995-07-25,day,GB,Sussex,Wilmington,50.81282,0.185284,100.0,os_grid_ref,unknown,,,,,,unknown,draft
 CC-1995-GB-0078,Cissbury Ring,1995,year,1995-07-25,day,GB,Sussex,Cissbury Ring,50.866717,-0.359348,100.0,os_grid_ref,wheat,Wheat,,,,,unknown,draft
@@ -1245,7 +1245,7 @@ CC-1996-CA-0001,"Rocanville, Canada",1996-09-04,day,,,CA,"Saskatchewan, Canada",
 CC-1996-DE-0001,"Dethiold, Germany",1996-07,month,,,DE,"Nieder Sachses, Germany",Dethiold,,,,place_name,unknown,,,,,,unknown,draft
 CC-1996-DK-0001,Holeby on Lolland,1996-07-25,day,,,DK,Denmark,Holeby on Lolland,,,,place_name,,,,,,,unknown,draft
 CC-1996-FI-0001,"Espoo, Finland",1996-08-11,day,,,FI,Southern Finland,Espoo,,,,place_name,wheat,Wheat,,,,,unknown,draft
-CC-1996-GB-0001,Opposite Silbury Hill,1996-06-01,day,1996-06-01,day,GB,Wiltshire,Opposite Silbury Hill,52.223602,0.074598,10.0,os_grid_ref,barley,Barley,,,,,unknown,draft
+CC-1996-GB-0001,Opposite Silbury Hill,1996-06-01,day,1996-06-01,day,GB,Wiltshire,Opposite Silbury Hill,,,,place_name,barley,Barley,,,,,unknown,draft
 CC-1996-GB-0002,Girton nr M11,1996,year,1996-05-12,day,GB,Cambridgeshire,Girton nr M11,52.24099,0.081385,2900.0,gazetteer,oilseed_rape,Oilseed rape,,,,,unknown,draft
 CC-1996-GB-0003,"East Oakley, nr Basingstoke",1996-06-02,day,1996-06-02,day,GB,Hampshire,"East Oakley, nr Basingstoke",51.25107,-1.155294,100.0,os_grid_ref_inferred,oilseed_rape,Oilseed rape,,,,,unknown,draft
 CC-1996-GB-0004,"East Oakley, nr Basingstoke",1996-06-02,day,1996-06-02,day,GB,Hampshire,"East Oakley, nr Basingstoke",51.25107,-1.155294,100.0,os_grid_ref_inferred,oilseed_rape,Oilseed rape,,,,,unknown,draft
@@ -3056,7 +3056,7 @@ CC-2003-GB-0047,"Thornborough Henge, Yorkshire",2003-06-21,day,,,GB,Yorkshire,Th
 CC-2003-GB-0048,"Waden Hill, Wiltshire",2003-06-21,day,,,GB,Wiltshire,Waden Hill,51.419639,-1.850045,1400.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-2003-GB-0049,"Sandal Castle, Yorkshire",2003-06-25,day,,,GB,Yorkshire,Sandal Castle,,,,place_name,unknown,,,,,,unknown,draft
 CC-2003-GB-0050,"Avebury Manor, Wiltshire",2003-06-26,day,,,GB,Wiltshire,Avebury Manor,,,,place_name,unknown,,,,,,unknown,draft
-CC-2003-GB-0051,"Ulley, Yorkshire",2003-06-26,day,,,GB,Yorkshire,Ulley,51.13898,-1.85809,400.0,source_latlon,unknown,,,,,,unknown,draft
+CC-2003-GB-0051,"Ulley, Yorkshire",2003-06-26,day,,,GB,Yorkshire,Ulley,53.382733,-1.301086,2900.0,gazetteer,unknown,,,,,,unknown,draft
 CC-2003-GB-0052,"Sharpenhoe, Bedfordshire",2003-06-29,day,,,GB,Bedfordshire,Sharpenhoe,51.964448,-0.455072,2900.0,gazetteer,unknown,,,,,,unknown,draft
 CC-2003-GB-0053,"Colaton Raleigh, Devon",2003-07-02,day,,,GB,Devon,Colaton Raleigh,,,,place_name,unknown,,,,,,unknown,draft
 CC-2003-GB-0054,"A34, Hampshire",2003-07-04,day,,,GB,Hampshire,A34,,,,place_name,unknown,,,,,,unknown,draft
@@ -4615,16 +4615,16 @@ CC-2010-GB-0009,"Stoney Littleton Long Barrow, Somerset",2010-06-07,day,,,GB,Som
 CC-2010-GB-0010,"Walbury Hill, Berkshire",2010-06-12,day,,,GB,Berkshire,Walbury Hill,51.352516,-1.465059,1400.0,gazetteer,barley,Barley,,,,,unknown,draft
 CC-2010-GB-0011,"Chirton Bottom, Wiltshire",2010-06-16,day,,,GB,Wiltshire,Chirton Bottom,51.30084,-1.90743,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0012,"Vale of Pewsey, Wiltshire",2010-06-21,day,,,GB,Wiltshire,Vale of Pewsey,51.37734,-1.78672,400.0,source_latlon,oilseed_rape,Oilseed Rape,,,,,unknown,draft
-CC-2010-GB-0013,"Hawton, Nottinghamshire",2010-06-22,day,,,GB,Nottinghamshire,Hawton,53.80065,-4.06494,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
+CC-2010-GB-0013,"Hawton, Nottinghamshire",2010-06-22,day,,,GB,Nottinghamshire,Hawton,53.05172,-0.82557,2900.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0014,"Savernake Forest, Wiltshire",2010-06-23,day,,,GB,Wiltshire,Savernake Forest,51.41642,-1.67712,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0015,"Ufton, Warwickshire",2010-06-25,day,,,GB,Warwickshire,Ufton,52.255651,-1.447235,2900.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0016,"White Sheet Hill, Wiltshire",2010-06-25,day,,,GB,Wiltshire,White Sheet Hill,,,,place_name,wheat,Wheat,,,,,unknown,draft
-CC-2010-GB-0017,"White Sleet Hill, Wiltshire",2010-06-25,day,,,GB,Wiltshire,White Sleet Hill,53.80065,-4.06494,400.0,source_latlon,wheat,wheat,,,,,unknown,draft
+CC-2010-GB-0017,"White Sleet Hill, Wiltshire",2010-06-25,day,,,GB,Wiltshire,White Sleet Hill,,,,place_name,wheat,wheat,,,,,unknown,draft
 CC-2010-GB-0018,"Chisbury Chapel, Wiltshire",2010-07-03,day,,,GB,Wiltshire,Chisbury Chapel,,,,place_name,unknown,,,,,,unknown,draft
-CC-2010-GB-0019,"St Martin's Chapel, Wiltshire",2010-07-03,day,,,GB,Wiltshire,St Martin's Chapel,53.80065,-4.06494,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
+CC-2010-GB-0019,"St Martin's Chapel, Wiltshire",2010-07-03,day,,,GB,Wiltshire,St Martin's Chapel,,,,place_name,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0020,"Castle Hill, Yorkshire",2010-07-05,day,,,GB,Yorkshire,Castle Hill,53.62008,-1.77546,400.0,source_latlon,unknown,,,,,,unknown,draft
 CC-2010-GB-0021,"Sutton Bank, Yorkshire",2010-07-05,day,,,GB,Yorkshire,Sutton Bank,,,,place_name,wheat,Wheat,,,,,unknown,draft
-CC-2010-GB-0022,"Danebury Hill, Hampshire",2010-07-06,day,,,GB,Hampshire,Danebury Hill,53.80065,-4.06494,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
+CC-2010-GB-0022,"Danebury Hill, Hampshire",2010-07-06,day,,,GB,Hampshire,Danebury Hill,51.137305,-1.539729,1400.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0023,"Cley Hill, Wiltshire",2010-07-09,day,,,GB,Wiltshire,Cley Hill,51.20503,-2.22758,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0024,"Guys Cliffe, Warwickshire",2010-07-10,day,,,GB,Warwickshire,Guys Cliffe,52.29919,-1.56735,400.0,source_latlon,grass,Grass,,,,,unknown,draft
 CC-2010-GB-0025,"Clifton, Yorkshire",2010-07-12,day,,,GB,Yorkshire,Clifton,53.70395,-1.74074,400.0,source_latlon,barley,Barley,,,,,unknown,draft
@@ -4650,7 +4650,7 @@ CC-2010-GB-0044,"Lurkeley Hill, Wiltshire",2010-08-03,day,,,GB,Wiltshire,Lurkele
 CC-2010-GB-0045,"Pewsey Wharf, Wiltshire",2010-08-03,day,,,GB,Wiltshire,Pewsey Wharf,,,,place_name,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0046,"Whitefield Hill, Wiltshire",2010-08-03,day,,,GB,Wiltshire,Whitefield Hill,51.487203,-1.700632,1400.0,gazetteer,other,Linseed,,,,,unknown,draft
 CC-2010-GB-0047,"Cliddesden, Hampshire",2010-08-04,day,,,GB,Hampshire,Cliddesden,51.23689,-1.10885,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
-CC-2010-GB-0048,"Trent Barrow, Dorset",2010-08-05,day,,,GB,Dorset,Trent Barrow,53.80065,-4.06494,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
+CC-2010-GB-0048,"Trent Barrow, Dorset",2010-08-05,day,,,GB,Dorset,Trent Barrow,,,,place_name,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0049,"Yatesbury Field, Wiltshire",2010-08-05,day,,,GB,Wiltshire,Yatesbury Field,51.434189,-1.903324,2300.0,gazetteer,wheat,wheat,,,,,unknown,draft
 CC-2010-GB-0050,"Mudford, Somerset",2010-08-06,day,,,GB,Somerset,Mudford,50.97691,-2.60737,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0051,"Pewsey White Horse, Wiltshire",2010-08-08,day,,,GB,Wiltshire,Pewsey White Horse,,,,place_name,wheat,wheat,,,,,unknown,draft
@@ -4659,7 +4659,7 @@ CC-2010-GB-0053,"Stanton Bridge, Wiltshire",2010-08-08,day,,,GB,Wiltshire,Stanto
 CC-2010-GB-0054,"Stanton St. Bernard (2), Wiltshire",2010-08-08,day,,,GB,Wiltshire,Stanton St. Bernard (2),51.360145,-1.868335,2900.0,gazetteer,unknown,,,,,,unknown,draft
 CC-2010-GB-0055,"Horton, Wiltshire",2010-08-09,day,,,GB,Wiltshire,Horton,51.369424,-1.930409,2900.0,gazetteer,wheat,Wheat,,,,,unknown,draft
 CC-2010-GB-0056,"Northdowns, Wiltshire",2010-08-13,day,,,GB,Wiltshire,Northdowns,,,,place_name,wheat,Wheat,,,,,unknown,draft
-CC-2010-GB-0057,"Avebury Avenue, Wiltshire",2010-08-16,day,,,GB,Wiltshire,Avebury Avenue,53.80065,-4.06494,400.0,source_latlon,maize,Maize,,,,,unknown,draft
+CC-2010-GB-0057,"Avebury Avenue, Wiltshire",2010-08-16,day,,,GB,Wiltshire,Avebury Avenue,,,,place_name,maize,Maize,,,,,unknown,draft
 CC-2010-GB-0058,"Avebury Stone Circle And Silbury Hill, Wiltshire",2010-08-16,day,,,GB,Wiltshire,Avebury Stone Circle And Silbury Hill,,,,place_name,unknown,,,,,,unknown,draft
 CC-2010-GB-0059,"Rybury Camp The Last Flight, Wiltshire",2010-08-16,day,,,GB,Wiltshire,Rybury Camp The Last Flight,,,,place_name,unknown,,,,,,unknown,draft
 CC-2010-GB-0060,"Kennett, Wiltshire",2010-08-17,day,,,GB,Wiltshire,Kennett,51.38887,-1.82678,400.0,source_latlon,unknown,,,,,,unknown,draft
@@ -4913,7 +4913,7 @@ CC-2011-XX-0003,(Bavaria),2011-07,month,,,XX,,(Bavaria),,,,place_name,unknown,,,
 CC-2011-XX-0004,NJ (this crop circle formation is,2011,year,,,XX,,NJ (this crop circle formation is,,,,place_name,unknown,,,,,,unknown,draft
 CC-2012-AR-0001,"The Partridge, Argentina",2012-04-25,day,,,AR,Argentina,The Partridge,,,,place_name,unknown,,,,,,unknown,draft
 CC-2012-AR-0002,"Chicoana, Salta.Argentina, Argentina",2012-10-26,day,,,AR,Salta.Argentina,Chicoana,-25.10502,-65.53473,3300.0,gazetteer,wheat,Wheat,,,,,unknown,draft
-CC-2012-BE-0001,"Rue de Momalle à Hodeige, Belguim, Belgium",2012-07-25,day,,,BE,Belguim,Rue de Momalle à Hodeige,53.80065,-4.06494,400.0,source_latlon,wheat,Wheat,,,,,unknown,draft
+CC-2012-BE-0001,"Rue de Momalle à Hodeige, Belguim, Belgium",2012-07-25,day,,,BE,Belguim,Rue de Momalle à Hodeige,,,,place_name,wheat,Wheat,,,,,unknown,draft
 CC-2012-BR-0001,"Ipuaçu, Brazil",2012-10-13,day,,,BR,Santa Catarin,Ipuaçu,,,,place_name,wheat,Wheat,,,,,unknown,draft
 CC-2012-CH-0001,"Büsingen (German Enclave), Switzerland",2012-07-08,day,,,CH,"Schaffhausen, Switzerland",Büsingen (German Enclave),,,,place_name,unknown,,,,,,unknown,draft
 CC-2012-CZ-0001,"Uhřice, nr Zdanice, Czech Republic",2012-05-14,day,,,CZ,nr Zdanice,Uhřice,,,,place_name,other,Ice,,,,,unknown,draft
@@ -5028,7 +5028,7 @@ CC-2012-IR-0001,"Sarvestan, Fars",2012-06-12,day,,,IR,Fars,Sarvestan,,,,place_na
 CC-2012-IT-0001,"Riesi, Sicilia, Italy",2012-05-05,day,,,IT,Sicilia,Riesi,,,,place_name,unknown,,,,,,unknown,draft
 CC-2012-IT-0002,"Settimo S, Sardinia, Italy",2012-05-12,day,,,IT,Sardinia,Settimo S,,,,place_name,unknown,,,,,,unknown,draft
 CC-2012-IT-0003,"Figline Valdarno (Firenze), Italy",2012-05-16,day,,,IT,,Figline Valdarno (Firenze),,,,place_name,wheat,Wheat,,,,,unknown,draft
-CC-2012-IT-0004,"Bracciano, Bertinoro. (FC), Italy",2012-05-20,day,,,IT,Bertinoro. (FC),Bracciano,37.0625,-95.67707,400.0,source_latlon,unknown,,,,,,unknown,draft
+CC-2012-IT-0004,"Bracciano, Bertinoro. (FC), Italy",2012-05-20,day,,,IT,Bertinoro. (FC),Bracciano,44.13313,12.15958,2900.0,gazetteer,unknown,,,,,,unknown,draft
 CC-2012-IT-0005,"Gromola, Italy",2012-06-01,day,,,IT,Campania,Gromola,40.4739,14.99052,2900.0,gazetteer,unknown,,,,,,unknown,draft
 CC-2012-IT-0006,"Paestum, Italy",2012-06-01,day,,,IT,Campania,Paestum,40.4223,15.00731,2900.0,gazetteer,unknown,,,,,,unknown,draft
 CC-2012-IT-0007,"Camponogara (Venezia), Italy",2012-06-14,day,,,IT,,Camponogara (Venezia),,,,place_name,unknown,,,,,,unknown,draft
@@ -5123,7 +5123,7 @@ CC-2013-GB-0052,Milk Hill,2013-07-07,day,,,GB,,Milk Hill,51.3697,-1.853649,,sour
 CC-2013-GB-0053,West Overton Hill,2013-07-08,day,,,GB,,West Overton Hill,51.402957,-1.803606,,source_latlon,other,cut,,,,,unknown,draft
 CC-2013-GB-0081,East Field,2013-06-02,day,,,GB,"nr Alton Priors, Wiltshire, UK",East Field,51.364863,-1.831148,2300.0,gazetteer,,,,,,,unknown,draft
 CC-2013-GB-0091,Monument Hill,2013-08-06,day,,,GB,"Devizes, Wiltshire, United Kingdom",Monument Hill,51.351892,-1.995313,7500.0,gazetteer,,,,,,,unknown,draft
-CC-2013-IT-0001,"Palazzo, Italy",2013-05-24,day,,,IT,"San Gervasio, Italy",Palazzo,40.939304,15.974997,,source_latlon,barley,Barley,,,,,unknown,draft
+CC-2013-IT-0001,"Palazzo, Italy",2013-05-24,day,,,IT,"San Gervasio, Italy",Palazzo,43.53631,12.92131,2900.0,gazetteer,barley,Barley,,,,,unknown,draft
 CC-2013-IT-0002,"Barbiano Cotignola, Italy",2013-06-06,day,,,IT,"nr Ravenna, Italy",Barbiano Cotignola,44.379637,11.880791,,source_latlon,wheat,Wheat,,,,,unknown,draft
 CC-2013-IT-0003,"Cava Manara (Pavia), Italy",2013-06-08,day,,,IT,,Cava Manara (Pavia),45.106221,9.110326,,source_latlon,unknown,,,,,,unknown,draft
 CC-2013-IT-0004,"Finale Emilia (Modena), Italy",2013-06-09,day,,,IT,,Finale Emilia (Modena),44.825583,11.293389,,source_latlon,unknown,,,,,,unknown,draft
