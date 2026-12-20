@@ -162,5 +162,145 @@ class Frame(unittest.TestCase):
             self.assertEqual(trace.to_m(f, trace.to_px(f, p)), [round(p[0], 3), round(p[1], 3)])
 
 
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class Order(unittest.TestCase):
+    """Circles inside an area traced after them are drawn after it, not painted out by it."""
+
+    def test_inner_circles_drawn_over_the_area_round_them(self):
+        f = dict(F)
+        hw = (N, N)
+        square = {"type": "polygon", "points": [[-12.0, -12.0], [12.0, -12.0], [12.0, 12.0], [-12.0, 12.0]],
+                  "fill": "standing"}
+        ring = {"type": "ring", "cx": 0.0, "cy": 0.0, "r_in": 6.0, "r_out": 8.0}
+        disc = {"type": "circle", "cx": 0.0, "cy": 0.0, "r": 3.0, "fill": "flat"}
+        outer = {"type": "circle", "cx": 0.0, "cy": 0.0, "r": 20.0, "fill": "flat"}
+        truth = vz.paint([outer, square, ring, disc], f, hw)
+        ppm, C = trace.px_per_m(f), trace.to_px(f, (0, 0))
+        shapes, moved = vz.repaint_covered([outer, ring, disc, square], f, truth, C, 21 * ppm)
+        self.assertEqual(moved, 2)
+        self.assertEqual([s["type"] for s in shapes], ["circle", "polygon", "ring", "circle"])
+        self.assertEqual(int((vz.paint(shapes, f, hw) != truth).sum()), 0)
+
+    def test_nothing_moved_when_the_order_is_right(self):
+        f = dict(F)
+        outer = {"type": "circle", "cx": 0.0, "cy": 0.0, "r": 20.0, "fill": "flat"}
+        disc = {"type": "circle", "cx": 0.0, "cy": 0.0, "r": 3.0, "fill": "standing"}
+        truth = vz.paint([outer, disc], f, (N, N))
+        shapes, moved = vz.repaint_covered([outer, disc], f, truth, trace.to_px(f, (0, 0)), 21 * trace.px_per_m(f))
+        self.assertEqual(moved, 0)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class ThinRings(unittest.TestCase):
+    """A thin ring whose outer edge was found from edge points: its inner edge, broken where paths join it,
+    is found about the same centre; a disc far inside it is not taken for part of it."""
+
+    def test_other_edge_of_a_joined_ring(self):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        flat = np.zeros((N, N), np.uint8)
+        c = (int(round(C[0])), int(round(C[1])))
+        cv2.circle(flat, c, int(round(21.0 * ppm)), 1, -1)
+        cv2.circle(flat, c, int(round(20.0 * ppm)), 0, -1)
+        for k in range(24):                 # radial walls from the ring inwards, 0.6 m wide
+            a = 2 * math.pi * k / 24
+            p = (C[0] + 12 * ppm * math.cos(a), C[1] + 12 * ppm * math.sin(a))
+            q = (C[0] + 20.2 * ppm * math.cos(a), C[1] + 20.2 * ppm * math.sin(a))
+            cv2.line(flat, tuple(int(round(v)) for v in p), tuple(int(round(v)) for v in q), 1, int(round(0.6 * ppm)))
+        cv2.circle(flat, c, int(round(5.0 * ppm)), 1, -1)       # a disc well inside: a circle of its own
+        cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        pts = np.concatenate([q[:, 0, :].astype(np.float64) for q in cs])
+        tol = lambda r: max(1.2, min(0.012 * r, 0.25 * ppm))  # noqa: E731
+        outer = [(C[0], C[1], 21.0 * ppm, 360)]
+        added = sorted(float(r) / ppm for _, _, r, _ in vz.concentric_edges(flat, outer, ppm, 25 * ppm, pts, tol))
+        self.assertEqual(len(added), 1, added)
+        self.assertAlmostEqual(added[0], 20.0, delta=0.25)
+        both = outer + vz.concentric_edges(flat, outer, ppm, 25 * ppm, pts, tol)
+        kept = vz.choose_circles(flat, both, np.ones_like(flat), ppm)
+        self.assertEqual(len(kept), 2)
+
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class ThinPaths(unittest.TestCase):
+    """Walls 0.6 m wide between a ring and an inner disc, broken in the map: each comes out as one
+    straight path, joined where the photo still shows it and carried on to the ring and disc; a break
+    the photo does not show stays; a streak that meets nothing is not a path."""
+
+    def setUp(self):
+        self.ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        self.C = np.array(C)
+        ppm = self.ppm
+        c = np.zeros((N, N), np.float32)            # the map: 100 flattened, 0 standing
+        flat = np.zeros((N, N), np.uint8)
+        cc = (int(round(C[0])), int(round(C[1])))
+        painted = np.zeros((N, N), np.uint8)
+        cv2.circle(painted, cc, int(round(25 * ppm)), 1, -1)
+        cv2.circle(painted, cc, int(round(24 * ppm)), 0, -1)
+        cv2.circle(painted, cc, int(round(6 * ppm)), 1, -1)
+        self.walls = []
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.2
+            u = np.array([math.cos(a), math.sin(a)])
+            p, q = self.C + 6 * ppm * u, self.C + 24 * ppm * u
+            self.walls.append((p, q))
+            line = np.zeros((N, N), np.uint8)
+            cv2.line(line, tuple(int(v) for v in p), tuple(int(v) for v in q), 1, int(round(0.6 * ppm)))
+            c[line > 0] = 100
+            flat[line > 0] = 1
+            # the map loses it in places the photo still shows faintly: near each end (where it meets
+            # the ring and disc), and a 1.5 m break in the middle
+            for t0, t1, faint in ((6, 7.2, 60), (22.8, 24, 60), (14, 15.5, 60)):
+                gap = np.zeros((N, N), np.uint8)
+                g0, g1 = self.C + t0 * ppm * u, self.C + t1 * ppm * u
+                cv2.line(gap, tuple(int(v) for v in g0), tuple(int(v) for v in g1), 1, int(round(0.6 * ppm)))
+                flat[gap > 0] = 0
+                c[gap > 0] = faint
+        # a wall with a 3 m break the photo does not show: two paths
+        a = 2 * math.pi * 0.5 / 6 + 0.2
+        u = np.array([math.cos(a), math.sin(a)])
+        for t0, t1 in ((6.5, 13.5), (16.5, 23.5)):
+            p, q = self.C + t0 * ppm * u, self.C + t1 * ppm * u
+            cv2.line(flat, tuple(int(v) for v in p), tuple(int(v) for v in q), 1, int(round(0.6 * ppm)))
+        c[flat > 0] = np.maximum(c[flat > 0], 100)
+        self.broken = u
+        # a streak between two walls, meeting nothing
+        a = 2 * math.pi * 3.5 / 6 + 0.2
+        p = self.C + 13 * ppm * np.array([math.cos(a), math.sin(a)])
+        q = p + 4 * ppm * np.array([math.cos(a + 1.2), math.sin(a + 1.2)])
+        cv2.line(flat, tuple(int(v) for v in p), tuple(int(v) for v in q), 1, int(round(0.6 * ppm)))
+        c[flat > 0] = np.maximum(c[flat > 0], 100)
+        self.streak = (p + q) / 2
+        flat[painted > 0] = 1
+        c[painted > 0] = 100
+        self.c, self.flat, self.painted = c, flat, painted
+        self.paths = vz.thin_paths(c, flat, painted, ppm, np.ones_like(flat))
+
+    def _near(self, x, p, q):
+        u = (q - p) / np.hypot(*(q - p))
+        t = np.clip((x - p) @ u, 0, np.hypot(*(q - p)))
+        return float(np.hypot(*(x - (p + t * u))))
+
+    def test_each_wall_is_one_path_ring_to_disc(self):
+        ppm = self.ppm
+        for p, q in self.walls:
+            on = [(a, b, w) for a, b, w in self.paths if self._near((p + q) / 2, a, b) < 0.3 * ppm
+                  and self._near(p, a, b) < 0.6 * ppm]
+            self.assertEqual(len(on), 1, f"wall at {p} has {len(on)} paths")
+            a, b, w = on[0]
+            ends = sorted(np.hypot(*(e - self.C)) / ppm for e in (a, b))
+            self.assertAlmostEqual(ends[0], 6.0, delta=0.6)      # carried on to the disc
+            self.assertAlmostEqual(ends[1], 24.0, delta=0.6)     # ... and to the ring
+            self.assertAlmostEqual(w / ppm, 0.6, delta=0.25)
+
+    def test_a_break_the_photo_does_not_show_stays(self):
+        ppm = self.ppm
+        on = [(a, b) for a, b, _ in self.paths
+              if abs(((a + b) / 2 - self.C) @ np.array([-self.broken[1], self.broken[0]])) < 0.3 * ppm]
+        self.assertEqual(len(on), 2, on)
+
+    def test_a_streak_that_meets_nothing_is_not_a_path(self):
+        self.assertFalse(any(self._near(self.streak, a, b) < 0.5 * self.ppm for a, b, _ in self.paths))
+
+
 if __name__ == "__main__":
     unittest.main()

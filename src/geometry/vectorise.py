@@ -262,7 +262,85 @@ def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16):
             cover = len(np.unique(np.floor(np.degrees(np.arctan2(pts[inl, 1] - cy, pts[inl, 0] - cx)) / 5))) * 5
             if cover >= 200 and inl.sum() / (2 * math.pi * r) >= 0.45:
                 found.append((cx, cy, r, cover))
-    return found
+    return found + concentric_edges(flat, found, ppm, rmax, pts, tol)
+
+
+EDGE_HI, EDGE_LO = 0.7, 0.3   # a concentric edge: the crop goes from flattened along this share of a circle ...
+EDGE_STEP_M = 1.0             # ... to standing along all but this share, within this far
+SAME_EDGE_M = 1.0             # a circle found this close, the crop changing the same way across it, is that edge
+BAND_M = 4.0                  # an edge is added only this close to a circle found from edge points: the other
+                              # side of its ring or band, not a circle of its own
+
+
+def concentric_edges(flat, found, ppm, rmax, pts, tol):
+    """The other edge of each ring or band a found circle is one edge of: about the circle's centre, the
+    first radius on its flattened side, within BAND_M, where the crop changes back from flattened nearly
+    all the way round to standing nearly all the way round.
+
+    The edge-point search finds one edge of a thin ring easily and often misses the other, whose edge
+    points are broken where paths join it (a ring of blocks, or blobs on it); a ring needs both, or it
+    explains nothing and is dropped. Read off the crop along circles about the same centre, the other
+    edge stands out whatever joins it. Only that one edge per found circle, so that the points of a
+    star, or a checkerboard's corners, lying at one radius do not make circles. choose_circles then
+    keeps only those that explain enough."""
+    if not found:
+        return []
+    h, w = flat.shape
+    a = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    step = 0.05 * ppm
+    span = max(1, int(round(EDGE_STEP_M * ppm / step)))
+    rr = np.arange(ppm, rmax, step)
+    near_c = 1.5 * ppm
+    groups = []                                     # [(cx, cy), [radii found about it]]
+    for cx, cy, r, _ in sorted(found, key=lambda c: -c[3]):
+        g = next((g for g in groups if math.hypot(cx - g[0][0], cy - g[0][1]) < near_c), None)
+        if g is None:
+            groups.append(((cx, cy), [r]))
+        else:
+            g[1].append(r)
+    out = []
+    for (cx, cy), radii in groups:
+        prof = np.empty(len(rr))
+        for i, r in enumerate(rr):
+            x = np.clip(np.round(cx + r * np.cos(a)).astype(int), 0, w - 1)
+            y = np.clip(np.round(cy + r * np.sin(a)).astype(int), 0, h - 1)
+            prof[i] = flat[y, x].mean()
+
+        def rising_at(r):
+            k = int(np.clip(round((r - rr[0]) / step), span, len(rr) - span - 1))
+            return prof[k + span] > prof[k - span]
+        edges = []
+        i = span
+        while i < len(rr) - span:
+            lo, hi = prof[i - span], prof[i + span]
+            if (lo >= EDGE_HI and hi <= EDGE_LO) or (lo <= EDGE_LO and hi >= EDGE_HI):
+                seg = prof[i - span:i + span + 1]
+                edges.append((rr[i - span + int(np.argmin(np.abs(seg - 0.5)))], hi > lo))
+                i += 2 * span
+                continue
+            i += 1
+        known = [(r, rising_at(r)) for r in radii]
+        for r, up in list(known):
+            # the flattened side of this edge: outwards if the crop is flattened beyond it
+            side = 1 if up else -1
+            ahead = sorted((e for e in edges if 0.3 * ppm < side * (e[0] - r) < BAND_M * ppm), key=lambda e: abs(e[0] - r))
+            if not ahead:
+                continue
+            r0, rising = ahead[0]                   # the first edge on that side, the band's other edge
+            if rising == up or any(abs(r0 - k) < 0.3 * ppm or (abs(r0 - k) < SAME_EDGE_M * ppm and u == rising)
+                                   for k, u in known):
+                continue
+            known.append((r0, rising))
+            ex, ey, er = cx, cy, r0
+            for _ in range(3):                      # refit on the edge points along it, if enough
+                near = np.abs(np.hypot(pts[:, 0] - ex, pts[:, 1] - ey) - er) < tol(er)
+                if near.sum() < 0.3 * 2 * math.pi * er:
+                    break
+                ex, ey, er = fit_circle(pts[near])
+            if math.hypot(ex - cx, ey - cy) > 0.5 * ppm or abs(er - r0) > 0.5 * ppm:
+                ex, ey, er = cx, cy, r0
+            out.append((ex, ey, float(er), 360))
+    return out
 
 
 def mid_of_ring(flat, cx, cy, r, ppm, out_m=0.7):
@@ -312,6 +390,206 @@ def choose_circles(flat, circles, inside, ppm, cost_m=CIRCLE_COST_M):
     return keep
 
 
+# ---------------------------------------------------------------- thin paths
+
+THIN_M = 1.3          # flattened crop narrower than this, standing both sides, is a path: a centre line and a width
+PATH_MIN_M = 2.0      # ... at least this long
+PATH_EVEN = 0.45      # ... and about as wide all along it (middle 80% of its widths within this share of the
+                      # median, and 2.5 px for the widths' rounding to pixels): a triangle's narrow tip widens
+                      # steadily, and is left to the areas
+JOIN_M = 3.5          # two pieces on one line, this far apart at most, are one path if the photo shows it between
+JOIN_RIDGE = 0.35     # ... the crop there standing out from both sides by this share of how much the
+                      # pieces themselves do
+
+
+def _skeleton(mask):
+    from skimage.morphology import skeletonize
+    return skeletonize(mask.astype(bool))
+
+
+def _ridge(c, p, q, w, ppm, step=None):
+    """How far the map stands out along p->q (px) from either side of it, w/2 + 0.6 m off: per sample."""
+    p, q = np.asarray(p, float), np.asarray(q, float)
+    L = float(np.hypot(*(q - p)))
+    if L < 1:
+        return np.zeros(0)
+    u = (q - p) / L
+    n = np.array([-u[1], u[0]])
+    t = np.arange(0, L, step or max(1.0, 0.1 * ppm))
+    mid = p + t[:, None] * u
+    off = (w / 2 + 0.6 * ppm) * n
+    h, w_ = c.shape
+
+    def at(pts):
+        x = np.clip(np.round(pts[:, 0]).astype(int), 0, w_ - 1)
+        y = np.clip(np.round(pts[:, 1]).astype(int), 0, h - 1)
+        return c[y, x]
+    return at(mid) - 0.5 * (at(mid + off) + at(mid - off))
+
+
+def _beside(painted, p, q, off):
+    """The share of p->q with painted crop (a circle's band) within off of it, on either side."""
+    L = float(np.hypot(*(q - p)))
+    u = (q - p) / max(L, 1e-9)
+    n = np.array([-u[1], u[0]])
+    h, w = painted.shape
+    hit = []
+    for t in np.linspace(0, L, max(2, int(L))):
+        x = p + t * u
+        near = False
+        for s in (off, -off, 0.5 * off, -0.5 * off):
+            y = x + s * n
+            xi, yi = int(round(y[0])), int(round(y[1]))
+            if 0 <= xi < w and 0 <= yi < h and painted[yi, xi]:
+                near = True
+                break
+        hit.append(near)
+    return float(np.mean(hit))
+
+
+def thin_paths(c, flat, painted, ppm, inside):
+    """Straight paths [(p, q, width px)] in what the circles leave unexplained, joined across breaks.
+
+    The map loses a path narrower than a metre or so in places (it is a few pixels wide, and the
+    photo's colour is coarser still), so a wall between blocks comes out in pieces; as outlines those
+    pieces are ragged areas with gaps. Here the flattened crop narrower than THIN_M is thinned to its
+    centre lines, straight runs are found on them, and runs on one line are joined where the gap is
+    short and the map, read across it, still stands out as a path does (JOIN_RIDGE): a path is one
+    continuous line where the photo shows it. Nothing about angles or spacing is assumed."""
+    cand = ((flat == 1) & (painted == 0) & (inside > 0)).astype(np.uint8)
+    if cand.sum() == 0:
+        return []
+    dt = cv2.distanceTransform(cand, cv2.DIST_L2, 5)
+    sk = _skeleton(cand) & (2 * dt <= THIN_M * ppm) & (dt > 0)
+    # the centre line of a path a few pixels wide wanders a pixel or two: thicken it before the search
+    skd = cv2.dilate(sk.astype(np.uint8), np.ones((3, 3), np.uint8))
+    segs = cv2.HoughLinesP(skd * 255, 1, np.pi / 180, max(5, int(1.0 * ppm)),
+                           minLineLength=max(5, int(1.2 * ppm)), maxLineGap=max(2, int(0.8 * ppm)))
+    if segs is None:
+        return []
+    ys, xs = np.nonzero(sk)
+    skp = np.stack([xs, ys], 1).astype(np.float64)
+    free = np.ones(len(skp), bool)          # centre-line pixels no accepted path has claimed
+    near = 0.35 * ppm
+    runs = [(np.array(sg[:2], float), np.array(sg[2:], float)) for sg in np.asarray(segs).reshape(-1, 4)]
+    runs.sort(key=lambda r: -np.hypot(*(r[1] - r[0])))
+    out = []
+    # one path at a time, longest run first; each claims the centre-line pixels along it, so a wall
+    # the search found at several nearby angles comes out once
+    for a, b in runs:
+        L0 = float(np.hypot(*(b - a)))
+        u = (b - a) / max(L0, 1e-9)
+        n = np.array([-u[1], u[0]])
+        t = (skp - a) @ u
+        k = free & (np.abs((skp - a) @ n) < near) & (t > -0.2 * L0) & (t < 1.2 * L0)
+        if k.sum() < 0.5 * L0:
+            continue
+        m = skp[k].mean(0)
+        _, _, vt = np.linalg.svd(skp[k] - m, full_matrices=False)
+        u = vt[0]
+        n = np.array([-u[1], u[0]])
+        on_idx = np.nonzero(free & (np.abs((skp - m) @ n) < near))[0]
+        if len(on_idx) < PATH_MIN_M * ppm * 0.5:
+            continue
+        tt = (skp[on_idx] - m) @ u
+        order = np.argsort(tt)
+        on_idx, tt = on_idx[order], tt[order]
+        # pieces: runs of centre-line pixels with no gap over 0.4 m
+        breaks = np.nonzero(np.diff(tt) > 0.4 * ppm)[0]
+        pieces = [(i, j) for i, j in zip(np.r_[0, breaks + 1], np.r_[breaks, len(tt) - 1])
+                  if tt[j] - tt[i] >= 0.6 * ppm]
+        if not pieces:
+            continue
+
+        bounds = np.array([tt[i] for i, _ in pieces] + [tt[j] for _, j in pieces])
+
+        def width_of(i, j):
+            # the centre line tapers to a point where the map breaks off: leave the last 0.4 m out
+            idx = np.arange(i, j + 1)
+            keep = np.min(np.abs(tt[idx][:, None] - bounds[None, :]), 1) > 0.4 * ppm
+            if keep.sum() >= 5:
+                idx = idx[keep]
+            q = skp[on_idx[idx]].astype(int)
+            return 2 * dt[q[:, 1], q[:, 0]] + 1
+        wmed = float(np.median(np.concatenate([width_of(i, j) for i, j in pieces])))
+        ref = float(np.median([np.median(_ridge(c, m + tt[i] * u, m + tt[j] * u, wmed, ppm)) for i, j in pieces]))
+        # join across breaks the map, read across them, shows as path
+        joined = [list(pieces[0])]
+        for i, j in pieces[1:]:
+            gap = tt[i] - tt[joined[-1][1]]
+            if gap <= JOIN_M * ppm and ref > 0:
+                r = _ridge(c, m + tt[joined[-1][1]] * u, m + tt[i] * u, wmed, ppm)
+                if len(r) and float(np.median(r)) > JOIN_RIDGE * ref:
+                    joined[-1][1] = j
+                    continue
+            joined.append([i, j])
+        for i, j in joined:
+            t0, t1 = tt[i], tt[j]
+            if t1 - t0 < PATH_MIN_M * ppm:
+                continue
+            w = width_of(i, j)
+            if len(w) < 5:
+                continue
+            lo, mid, hi = np.percentile(w, [10, 50, 90])
+            if (hi - lo) > PATH_EVEN * mid + 2.5 or mid > THIN_M * ppm or (t1 - t0) < 2 * mid:
+                continue
+            if _beside(painted, m + t0 * u, m + t1 * u, mid / 2 + 0.4 * ppm) > 0.5:
+                continue                    # a sliver along a ring's edge the circle leaves, not a path
+            out.append((m + t0 * u, m + t1 * u, float(mid), ref))
+            free[on_idx[i:j + 1]] = False
+    return extend_ends(c, out, painted, cand & (2 * dt > THIN_M * ppm), ppm)
+
+
+EXTEND_M = 2.0        # a path's end is carried on, this far at most, to the path, ring or area it runs into ...
+
+
+def extend_ends(c, paths, painted, wide, ppm):
+    """Carry each path's ends on to whatever flattened crop they run into: another path, a circle's band,
+    or a wide area, EXTEND_M at most, where the map along the way still stands out as the path does.
+
+    The centre lines a path is found on bend and widen where it meets another (the corner is wider
+    than either), so a found path stops short of its corner; carried on, the walls of a ring of blocks
+    meet as they do in the field (carried on only where the map along the way stands out as the path
+    does). A path is kept only if one of its ends comes within EXTEND_M of a ring or another path:
+    streaks in a noisy map (lodged crop, drill rows) are as straight and as bright as a path but lead
+    nowhere, and the narrow neck where two areas' points touch, or an area's point, meets only areas.
+    Returns [(p, q, width)]."""
+    h, w_ = painted.shape
+    out = [[np.asarray(p, float), np.asarray(q, float), w, ref] for p, q, w, ref in paths]
+    meets = [False] * len(out)
+    for i, (p, q, w, ref) in enumerate(out):
+        others = painted.copy()
+        others |= wide.astype(np.uint8)
+        others = paint_paths(others, [(a, b, ww) for j, (a, b, ww, _) in enumerate(out) if j != i])
+        L = float(np.hypot(*(q - p)))
+        if L < 1:
+            continue
+        u = (q - p) / L
+        for end, d in ((0, -u), (1, u)):
+            start = out[i][end]
+            for k in range(1, int(EXTEND_M * ppm / max(1.0, 0.1 * ppm)) + 1):
+                x = start + d * k * max(1.0, 0.1 * ppm)
+                xi, yi = int(round(x[0])), int(round(x[1]))
+                if not (0 <= xi < w_ and 0 <= yi < h):
+                    break
+                if others[yi, xi]:
+                    meets[i] = meets[i] or not wide[yi, xi]
+                    r = _ridge(c, start, x, w, ppm)
+                    if k * max(1.0, 0.1 * ppm) < 0.5 * ppm or (len(r) and float(np.median(r)) > JOIN_RIDGE * ref):
+                        out[i][end] = x + d * 0.5 * w
+                    break
+    # a path is walked from a ring or another path
+    return [(p, q, w) for (p, q, w, _), m in zip(out, meets) if m]
+
+
+def paint_paths(painted, paths):
+    out = painted.copy()
+    for p, q, w in paths:
+        cv2.line(out, (int(round(p[0] * 16)), int(round(p[1] * 16))), (int(round(q[0] * 16)), int(round(q[1] * 16))),
+                 1, max(1, int(round(w))), cv2.LINE_8, 4)
+    return out
+
+
 # ---------------------------------------------------------------- polygons
 
 def outline_edges(c, ppm, circles):
@@ -332,12 +610,17 @@ def outline_edges(c, ppm, circles):
     return edges
 
 
-def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2):
-    """[(edges, fill 1/0, area px, [holes' edges])] for what the circles do not explain."""
+def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None):
+    """[(edges, fill 1/0, area px, [holes' edges])] for what the circles and paths do not explain.
+
+    keep: pixels left as painted (the paths, joined across the map's breaks on purpose), so no
+    standing piece is cut back into them."""
     out = []
     k = max(3, int(round(0.35 * ppm)) | 1)
     for val in (1, 0):
         diff = ((flat == val) & (painted != val)).astype(np.uint8)
+        if keep is not None and val == 0:
+            diff[keep > 0] = 0
         diff = cv2.morphologyEx(diff, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
         cs, hier = cv2.findContours(diff, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
         for i, c in enumerate(cs):
@@ -619,15 +902,21 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True):
     flat = clean(remove_tracks(flat, tracks, ppm), ppm) & inside.astype(np.uint8)
     circles = choose_circles(flat, find_circles(flat, ppm, R * 1.1, seed), inside, ppm)
     painted, bands = paint_circles(flat, circles)
+    paths = thin_paths(c, flat, painted, ppm, inside)
+    on_paths = paint_paths(np.zeros_like(painted), paths)
+    painted = np.maximum(painted, on_paths)
     M = lambda q: trace.to_m(f, q)  # noqa: E731
     fill = lambda v: "flat" if v else "standing"  # noqa: E731
     shapes = []
     for cx, cy, r, m in bands:
         x, y = M((cx, cy))
         shapes.append({"type": "circle", "cx": x, "cy": y, "r": round(r / ppm, 3), "fill": fill(m)})
+    for p, q, w in paths:
+        shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3)})
+    info["paths"] = len(paths)
 
     elems = construct.find_elements(flat, C, R, ppm, circles, seed=seed) if fit else []
-    pieces = leftover_pieces(flat, painted, ppm, circles)
+    pieces = leftover_pieces(flat, painted, ppm, circles, keep=on_paths)
     loops, fills = [], []
     for edges, val, _, holes in pieces:
         loops.append(edges)
@@ -648,6 +937,9 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True):
         s["err"] = round(rms / ppm, 3)
         shapes.append(s)
     shapes = _rings(shapes)
+    shapes, moved = repaint_covered(shapes, f, flat, C, R)
+    if moved:
+        info["moved_over_areas"] = moved
     info["disagree_pct"] = round(100 * disagreement(shapes, f, flat, C, R), 2)
     if fit:
         info["construction_found"] = {"lines": sum(e["kind"] == "line" for e in elems),
@@ -661,7 +953,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True):
     for s in shapes:
         counts[s["type"]] = counts.get(s["type"], 0) + 1
         s["id"] = f"{'area' if s['type'] == 'polygon' else s['type']}{counts[s['type']]:02d}"
-    info["circles"] = [round(r / ppm, 2) for _, _, r, _ in circles]
+    info["circles"] = [round(float(r) / ppm, 2) for _, _, r, _ in circles]
     info["left_to_polygons"] = round(float(((painted != flat) & inside).mean()), 4)
     return {"shapes": shapes, "tramlines": tram, "round_affine": None if A is None else A.tolist(),
             "info": info, "construction": info.pop("construction", None), "flat_map": flat}
@@ -675,6 +967,12 @@ def paint(shapes, f, hw):
         if s["type"] == "polygon":
             P = shp.outline(s, 0.1) if s.get("mids") else s["points"]
             cv2.fillPoly(m, [np.round(np.array([trace.to_px(f, p) for p in P]) * 16).astype(np.int32)], v, cv2.LINE_8, 4)
+        elif s["type"] == "path":
+            k = trace.px_per_m(f)
+            P = np.round(np.array([trace.to_px(f, p) for p in s["points"]]) * 16).astype(np.int32)
+            for a, b in zip(P, P[1:]):
+                cv2.line(m, tuple(int(v) for v in a), tuple(int(v) for v in b), v, max(1, int(round(s["width"] * k))),
+                         cv2.LINE_8, 4)
         elif s["type"] in ("circle", "ring"):
             c = trace.to_px(f, (s["cx"], s["cy"]))
             k = trace.px_per_m(f)
@@ -715,6 +1013,47 @@ def construction(sups, M, ppm):
         if e["rms_m"] is not None:
             e["rms_m"] = round(e["rms_m"], 3)
     return out
+
+
+def _inside(poly, pts):
+    """True if every point lies inside the polygon (even-odd rule)."""
+    P = np.asarray(poly, dtype=np.float64)
+    for x, y in pts:
+        x1, y1 = P[:, 0], P[:, 1]
+        x2, y2 = np.roll(x1, -1), np.roll(y1, -1)
+        cross = (y1 > y) != (y2 > y)
+        xs = x1 + (y - y1) * (x2 - x1) / np.where(y2 != y1, y2 - y1, 1e-12)
+        if np.count_nonzero(cross & (x < xs)) % 2 == 0:
+            return False
+    return True
+
+
+def repaint_covered(shapes, f, flat, C, R):
+    """Move circles and rings that a later area covers whole to just after it.
+
+    Areas are traced from what the circles leave unexplained; an area with a hole is drawn, and its hole
+    drawn over it the other way, so a hole round the design's middle (a ring of blades round an inner ring
+    and disc) paints out the inner circles that were already right. Shapes are drawn in order, so those
+    circles go after the last area covering them. Kept only where the drawing then matches the flattened
+    map better. Returns (shapes, number moved)."""
+    anchor = list(range(len(shapes)))
+    for i, s in enumerate(shapes):
+        if s["type"] not in ("circle", "ring"):
+            continue
+        r = s.get("r", s.get("r_out"))
+        rim = [(s["cx"] + r * math.cos(t), s["cy"] + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 24,
+                                                                                         endpoint=False)]
+        for j in range(i + 1, len(shapes)):
+            a = shapes[j]
+            if a["type"] == "polygon" and _inside(shp.outline(a, 0.1) if a.get("mids") else a["points"], rim):
+                anchor[i] = j + 0.5
+    if anchor == list(range(len(shapes))):
+        return shapes, 0
+    order = sorted(range(len(shapes)), key=lambda i: (anchor[i], i))
+    moved = [shapes[i] for i in order]
+    if disagreement(moved, f, flat, C, R) < disagreement(shapes, f, flat, C, R):
+        return moved, sum(a != i for i, a in enumerate(anchor))
+    return shapes, 0
 
 
 def _rings(shapes):

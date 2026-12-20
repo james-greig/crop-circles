@@ -114,9 +114,43 @@ Two kinds of vectors, for two jobs.
    - **Circles**: found from triples of edge points and refitted; kept only
      while each explains more than a band 0.3 m wide along it would cost.
      A fit that runs down the middle of a thin ring is split into the ring's
-     two edges. Bands between kept circles take their majority fill.
+     two edges. A thin ring's other edge is often missed (its edge points are
+     broken where paths or blobs join it), and one edge alone explains
+     nothing, so for each circle found the crop is read along circles about
+     its centre, and the first radius within 4 m on its flattened side where
+     the crop turns standing nearly all the way round (from at least 70%
+     flattened to at most 30%, within 1 m) is added as that edge. Only that
+     one per circle found: reading every such radius added circles where a
+     checkerboard's corners lie at one radius (CC-2020-GB-0014 went from 3.6%
+     to 15.6% of the disc wrong). Bands between kept circles take their
+     majority fill.
+   - **Thin paths**: flattened crop narrower than 1.3 m that the circles leave
+     is a path, a centre line and a width, not an outline. Such a path is a
+     few pixels wide and the map loses it in places, so as outlines the walls
+     between blocks (CC-2020-GB-0005) came out as ragged pieces with gaps.
+     The crop is thinned to its centre lines; straight runs are taken one at
+     a time, longest first, each claiming the centre-line pixels along it (so
+     a wall is found once); pieces on one line are joined across a break of
+     up to 3.5 m where the map, read across it, still stands out from the
+     crop on both sides by at least 35% as much as along the pieces. A path
+     is at least 2 m long and about as wide all along (its width measured
+     away from breaks, where the centre line tapers). Each end is carried on,
+     2 m at most, to the ring, path or area it runs into, where the map
+     along the way stands out as the path does. A path is kept only if one
+     end comes within 2 m of a ring or another path: streaks in a noisy map
+     lead nowhere, and the neck where two triangles' points touch meets only
+     areas. A slit along a ring's edge (over half its length within 0.4 m of
+     the ring) is the ring's, not a path. The areas then leave the paths
+     alone, so a joined break is not cut open again. No angle or spacing is
+     assumed.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
+     Shapes are drawn in order, and a hole is drawn over its area, so a
+     hole round the middle (a ring of blades about an inner ring and disc)
+     painted out circles already right; a circle or ring that a later area
+     covers whole is drawn after it, where that matches the map better
+     (CC-2020-GB-0021 went from 7.1% to 2.3% of the disc wrong, its inner
+     ring and disc back).
    - **Construction lines and circles** (`src/geometry/construct.py`):
      formations are laid out from long straight lines and circles, one
      triangle's side carrying on as another's across the design. Every
