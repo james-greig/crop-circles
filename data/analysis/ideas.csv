@@ -1,0 +1,2 @@
+idea_id,logged_at,idea,method,explore_result,decision,prev_hash,row_hash
+I0001,2026-12-20T03:46:59+00:00,"T-A5: formations avoid remote places (share more than 1 km from any public road or footpath, against random arable points)","proximity.run_all on the exploration bundle; 10,000 matched draws; 641 groups","Real share 0.000, random share 0.000 (0.02% of 9,600 random arable points are over 1 km); the test cannot discriminate",dropped,0000000000000000000000000000000000000000000000000000000000000000,61da2431f5998e93c2ce0250a0e31b31568f191e1a72753f7ed9867ab43e6cb5
