@@ -18,6 +18,11 @@ The four numbers (a, b, l1, l2) are found by Nelder-Mead, minimising
   + mean over evenly spaced sets of (relative error of each gap)^2
   + RIDGE * (l1^2 + l2^2), the last only when the marks leave the
     perspective underdetermined.
+Optionally each term is weighted by how precisely its marks were placed
+(term_weights): snapped tramlines are placed to a fraction of a pixel,
+clicked circle points to a pixel or two, so the tramlines then count for
+more. The stretch is bounded (MAX_STRETCH), so the search cannot flatten
+everything onto a line, where any lines are parallel and any circle round.
 Each circle with 5 or more points gives 2 constraints; a set of k parallel
 lines gives k - 1, and k - 2 more if they are evenly spaced. Two constraints
 fix the stretch; four or more also fix the perspective. With three, the ridge
@@ -48,6 +53,9 @@ import math
 MIN_POINTS = 5          # per circle
 RIDGE = 1e-4
 BAD = 1e6
+MAX_STRETCH = 1.5       # log of the largest squeeze the stretch may apply (about 4.5 : 1): beyond any photo, and
+                        # it keeps the search from flattening everything onto a line, where any lines are
+                        # "parallel" and any circle "round"
 
 
 # ---------------------------------------------------------------- 3 x 3 matrices
@@ -228,11 +236,20 @@ def constraints(circles, tramlines, even=None):
             + sum(max(0, len(g) - 2) for g, e in zip(tramlines, even) if e))
 
 
-def objective(params, circles, tramlines, width, height, even=None, ridge=RIDGE):
-    """even: per tramline set, None or (order, multiples) for a set that is evenly spaced."""
+def objective(params, circles, tramlines, width, height, even=None, ridge=RIDGE, weights=None):
+    """even: per tramline set, None or (order, multiples) for a set that is evenly spaced.
+
+    weights: None (every term counts alike), or a dict of per-item multipliers, "circles" (one per
+    circle), "spread" and "even" (one per tramline set), so that each term counts by how precisely
+    its marks were placed (see term_weights)."""
+    if math.hypot(params[0], params[1]) > MAX_STRETCH:
+        return BAD
     h = build(params, width, height)
+    wc = (weights or {}).get("circles") or [1.0] * len(circles)
+    ws = (weights or {}).get("spread") or [1.0] * len(tramlines)
+    we = (weights or {}).get("even") or [1.0] * len(tramlines)
     total, items = 0.0, 0
-    for pts in circles:
+    for ci, pts in enumerate(circles):
         mapped = []
         for p in pts:
             w = h[2][0] * p[0] + h[2][1] * p[1] + h[2][2]
@@ -242,7 +259,7 @@ def objective(params, circles, tramlines, width, height, even=None, ridge=RIDGE)
         e = roundness(mapped)
         if e is None:
             return BAD
-        total += e * e
+        total += wc[ci] * e * e
         items += 1
     for i, group in enumerate(tramlines):
         if len(group) < 2:
@@ -252,10 +269,10 @@ def objective(params, circles, tramlines, width, height, even=None, ridge=RIDGE)
             if min(h[2][0] * x + h[2][1] * y + h[2][2] for x, y in (p, q)) < 0.1:
                 return BAD
             mapped.append((apply(h, p), apply(h, q)))
-        total += spread(mapped)
+        total += ws[i] * spread(mapped)
         items += 1
         if even and even[i] and len(group) >= 3:
-            total += unevenness(mapped, *even[i])
+            total += we[i] * unevenness(mapped, *even[i])
             items += 1
     return total / max(items, 1) + ridge * (params[2] ** 2 + params[3] ** 2)
 
@@ -269,7 +286,33 @@ def _search(f, n_params, start=None):
     return nelder_mead(f, best, step=0.01)
 
 
-def solve(circles, tramlines, width, height, even=None, spacing=None):
+def term_weights(circles, tramlines, circle_px, tram_px):
+    """Per-term weights for objective: each term over what marking noise alone would make it.
+
+    circle_px  typical error of a clicked circle point, in photo pixels
+    tram_px    per tramline set, typical error of a line's ends, in photo pixels
+    A circle's roundness term is about (noise / radius)^2; a set's spread about 4 (noise / length)^2
+    (k - 1) / k for k lines; its unevenness about 2 (noise / gap)^2. The weights are scaled to a mean
+    of one, so they change how the terms trade off, not the size of the objective."""
+    def area_r(pts):
+        n = len(pts)
+        a = abs(sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))) / 2
+        return math.sqrt(a / math.pi)
+    wc = [1 / max(1e-12, (circle_px / max(area_r(c), 1.0)) ** 2) for c in circles]
+    ws, we = [], []
+    for g, s_px in zip(tramlines, tram_px):
+        k = len(g)
+        length = sum(math.dist(p, q) for p, q in g) / max(k, 1)
+        ws.append(1 / max(1e-12, 4 * (s_px / max(length, 1.0)) ** 2 * (k - 1) / max(k, 1)) if k >= 2 else 0.0)
+        o, _ = offsets(g) if k >= 2 else ([0.0], None)
+        gap = (max(o) - min(o)) / max(k - 1, 1) if k >= 2 else 1.0
+        we.append(1 / max(1e-12, 2 * (s_px / max(gap, 1.0)) ** 2) if k >= 3 else 0.0)
+    allw = [x for x in wc + ws + we if x > 0]
+    mean = sum(allw) / len(allw) if allw else 1.0
+    return {"circles": [x / mean for x in wc], "spread": [x / mean for x in ws], "even": [x / mean for x in we]}
+
+
+def solve(circles, tramlines, width, height, even=None, spacing=None, weights=None):
     """Correct a photo of width x height pixels from marked circles and tramlines.
 
     circles    [[(x, y), ...], ...]  points on each circle's edge, in photo pixels
@@ -279,6 +322,7 @@ def solve(circles, tramlines, width, height, even=None, spacing=None):
 
     spacing    the "spacing" of an earlier result, to reuse its reading of which line is which
                and how many spacings each gap spans (as the error estimate does)
+    weights    None, or per-term weights (see term_weights), given for the circles and sets as passed
 
     Returns a dict: H (photo pixels -> corrected units, up to a similarity),
     params, projective (none | partial | full), spacing, and roundness,
@@ -286,6 +330,11 @@ def solve(circles, tramlines, width, height, even=None, spacing=None):
     """
     even = list(even or [])
     even += [False] * (len(tramlines) - len(even))
+    if weights:
+        keep_t = [i for i, g in enumerate(tramlines) if len(g) >= 2]
+        keep_c = [i for i, c in enumerate(circles) if len(c) >= MIN_POINTS]
+        weights = {"circles": [weights["circles"][i] for i in keep_c],
+                   "spread": [weights["spread"][i] for i in keep_t], "even": [weights["even"][i] for i in keep_t]}
     kept = [(g, e) for g, e in zip(tramlines, even) if len(g) >= 2]
     tramlines = [[(tuple(p), tuple(q)) for p, q in g] for g, _ in kept]
     flags = [bool(e) and len(g) >= 3 for g, (_, e) in zip(tramlines, kept)]
@@ -303,7 +352,7 @@ def solve(circles, tramlines, width, height, even=None, spacing=None):
     def run(ev, start=None, rd=ridge):
         def f(x):
             x = list(x) + [0.0, 0.0] if len(x) == 2 else x
-            return objective(x, circles, tramlines, width, height, ev, rd)
+            return objective(x, circles, tramlines, width, height, ev, rd, weights)
         return _search(f, n_params, start)
     ev = None
     if any(flags):
@@ -371,7 +420,8 @@ def distortion(h_a, h_b, points, min_share=0.25):
     return max(abs(r / mean - 1) for r in ratios)
 
 
-def uncertainty(circles, tramlines, width, height, result, runs=12, seed=0, even=None):
+def uncertainty(circles, tramlines, width, height, result, runs=12, seed=0, even=None, tram_px=None,
+                weights=None):
     """Likely error of the correction, as the largest relative error in a distance across the marked area (%).
 
     The marks are jittered by the marking noise the fit left over and the
@@ -382,18 +432,20 @@ def uncertainty(circles, tramlines, width, height, result, runs=12, seed=0, even
     import random
     rnd = random.Random(seed)
     sigma = marking_noise_px(circles, result)
+    tram_px = tram_px or [sigma] * len(tramlines)
     points = [tuple(p) for c in circles for p in c] + [tuple(p) for g in tramlines for line in g for p in line]
     if sigma <= 0 or len(points) < 3:
         return {"noise_px": round(sigma, 3), "distance_error_pct": 0.0}
 
-    def jit(p):
-        return (p[0] + rnd.gauss(0, sigma), p[1] + rnd.gauss(0, sigma))
+    def jit(p, s=sigma):
+        return (p[0] + rnd.gauss(0, s), p[1] + rnd.gauss(0, s))
     moves = []
     for _ in range(runs):
         c = [[jit(p) for p in pts] for pts in circles]
-        t = [[(jit(p), jit(q)) for p, q in g] for g in tramlines]
+        t = [[(jit(p, s), jit(q, s)) for p, q in g] for g, s in zip(tramlines, tram_px)]
         try:
-            moves.append(distortion(result["H"], solve(c, t, width, height, even, result.get("spacing"))["H"], points))
+            moves.append(distortion(result["H"], solve(c, t, width, height, even, result.get("spacing"),
+                                                       weights)["H"], points))
         except (ValueError, ZeroDivisionError):
             continue
     moves.sort()

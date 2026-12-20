@@ -8,12 +8,15 @@
 On the page, for the photo picked for a formation (src/geometry/pick.py):
   - click points around the edge of a circle or ring (5 or more, spread all
     the way round; more circles, and both edges of a ring, are better);
-  - optionally click two points along each of several tramlines that are
-    parallel on the ground (a set of 2 or more); if they are consecutive
-    tramlines, one line each through the middle of its pair of wheel
-    tracks, mark the set evenly spaced (key e): most designs' rings are
-    nearly concentric, which leaves a tilt across the tramlines that only
-    their spacing pins down;
+  - click two points along one or more tramlines that are parallel on the
+    ground (a set); if they are tramlines of the field, laid at the
+    sprayer's width, mark the set evenly spaced (key e): most designs' rings
+    are nearly concentric, which leaves a tilt across the tramlines that
+    only their spacing pins down. Rough clicks are enough: each line is
+    snapped to the middle of its pair of wheel tracks in the photo, the
+    field is searched for the set's other tramlines, and the set is checked
+    for agreement, with any line that disagrees dropped
+    (src/geometry/tramlines.py; see solve_checked);
   - solve: src/geometry/homography.py finds the correction that makes the
     circles round and the tramlines parallel, and the page shows the
     corrected image, how round the circles came out, and the likely error
@@ -225,6 +228,172 @@ def clean_marks(marks, width, height):
     return {"circles": circles, "tramlines": tramlines, "even": [e for _, e in kept]}
 
 
+# ---------------------------------------------------------------- tramlines
+
+AGREE = 4.0             # a set agrees if its leftover spread and unevenness are within this many times what
+                        # the lines' own placing error would give
+SPREAD_FLOOR_DEG = 0.1  # ... and never asked to be closer than these
+SPACING_FLOOR_PCT = 1.0
+MAX_DROPS = 2           # lines that may be dropped from the sets to make them agree
+CIRCLE_AGREE = 2.0      # the circles may be left this many times as far out of round as on their own
+CIRCLE_FLOOR_PX = 0.5
+TRAM_FLOOR_PX = 0.3
+
+
+def snap_tramlines(photo, width, height, circles, sets, even, find=True):
+    """Snap each marked tramline to its wheel tracks, and find the others of each evenly spaced set.
+
+    Returns per set a list of entries {line, source: marked | found, ...snap figures}; marks that could
+    not be snapped come back with ok false and their reason, and are not used."""
+    from geometry import tramlines as tl
+    read = READ_MAX if max(width, height) > READ_MAX else None
+    w, h, bpp, rows = read_image(photo, read)
+    k = w / width
+    g = tl.channels(w, h, bpp, rows)
+    exclude = tl.formation_area([[(x * k, y * k) for x, y in c] for c in circles])
+
+    def back(r):
+        r = dict(r)
+        r["line"] = [[round(x / k, 2), round(y / k, 2)] for x, y in r["line"]]
+        return r
+    out = []
+    for lines, ev in zip(sets, even):
+        res = tl.snap_set(g, [[(x * k, y * k) for x, y in ln] for ln in lines], exclude)
+        entries = [dict(back(r), source="marked") for r in res]
+        good = [r for r in res if r.get("ok")]
+        if find and ev and good:
+            ref = max(good, key=lambda r: r["significance"] / max(r["rms_px"]))
+            for r in tl.find_parallel(g, ref, exclude):
+                (a1, b1), (a2, b2) = r["line"]
+                mid = ((a1 + a2) / 2, (b1 + b2) / 2)
+                d = (a2 - a1, b2 - b1)
+                L = math.hypot(*d)
+                n = (-d[1] / L, d[0] / L)
+                near = any(abs((mid[0] - (q["line"][0][0] + q["line"][1][0]) / 2) * n[0]
+                               + (mid[1] - (q["line"][0][1] + q["line"][1][1]) / 2) * n[1]) < 2 * r["half_width_px"]
+                           for q in good)
+                if not near:
+                    good.append(r)
+                    entries.append(dict(back(r), source="found"))
+        out.append(entries)
+    return out
+
+
+def _badness(result, tols, flags):
+    """Per tramline set, the larger of its leftover spread and unevenness over their tolerances."""
+    after = result["after"]
+    spacing = iter(after.get("tramline_spacing_pct") or [])
+    out = []
+    for sp, (tol_s, tol_g), flag in zip(after["tramline_spread_deg"], tols, flags):
+        b = sp / tol_s
+        if flag:
+            b = max(b, next(spacing) / tol_g)
+        out.append(b)
+    return out
+
+
+def solve_checked(circles, sets, even, width, height, tram_px=None, uses=None):
+    """Solve, then check the tramline sets agree with themselves and with the circles; drop what does not.
+
+    sets     tramline sets (photo pixels), even  per set
+    tram_px  per set, the typical error of its lines' ends (from the snapping), or None (clicked marks)
+    uses     per set, per line, a label to report dropped lines by
+
+    The solve is weighted by how precisely each kind of mark was placed (homography.term_weights).
+    A set disagrees when its leftover spread or unevenness is more than AGREE times what that error
+    would give; the sets disagree with the circles when, to fit them, the circles are left more than
+    CIRCLE_AGREE times as far out of round as they are on their own. Then, at most MAX_DROPS times, the
+    line whose removal helps most is dropped (from sets keeping 3 or more); while anything still
+    disagrees, a set's even spacing, and then the set itself, is set aside, whichever helps most.
+    Returns (result, check, sets, even, weights, tram_px of the sets used)."""
+    circles = [c for c in circles if len(c) >= hg.MIN_POINTS]
+    sets = [list(g) for g in sets]
+    even = list(even) + [False] * (len(sets) - len(even))
+    uses = [list(u) for u in uses] if uses else [[f"set {i + 1} line {j + 1}" for j in range(len(g))]
+                                                  for i, g in enumerate(sets)]
+    alone = hg.solve(circles, [], width, height)
+    circle_px = max(CIRCLE_FLOOR_PX, hg.marking_noise_px(circles, alone))
+    tram_px = [max(TRAM_FLOOR_PX, t if t is not None else circle_px) for t in (tram_px or [None] * len(sets))]
+    steps = []
+
+    def run(sets_, even_):
+        idx = [i for i, g in enumerate(sets_) if len(g) >= 2]
+        ss = [sets_[i] for i in idx]
+        ee = [bool(even_[i]) and len(sets_[i]) >= 3 for i in idx]
+        tp = [tram_px[i] for i in idx]
+        w = hg.term_weights(circles, ss, circle_px, tp)
+        res = hg.solve(circles, ss, width, height, ee, weights=w)
+        tols = []
+        for g, s_px in zip(ss, tp):
+            length = sum(math.dist(p, q) for p, q in g) / len(g)
+            o, _ = hg.offsets(g)
+            gap = (max(o) - min(o)) / (len(g) - 1)
+            tols.append((max(SPREAD_FLOOR_DEG, AGREE * math.degrees(2 * s_px / length)),
+                         max(SPACING_FLOOR_PCT, AGREE * 100 * math.sqrt(2) * s_px / max(gap, 1.0))))
+        full = [0.0] * len(sets_)
+        for i, b in zip(idx, _badness(res, tols, ee)):
+            full[i] = b
+        circle_bad = hg.marking_noise_px(circles, res) / (CIRCLE_AGREE * circle_px)
+        return {"res": res, "bad": full, "circle": circle_bad, "tols": tols, "w": w, "idx": idx,
+                "worst": max(full + [circle_bad])}
+    cur = run(sets, even)
+    drops = 0
+    while cur["worst"] > 1 and drops < MAX_DROPS:
+        best = None
+        for i, g in enumerate(sets):
+            if len(g) < 3:
+                continue
+            for j in range(len(g)):
+                trial = [list(x) for x in sets]
+                del trial[i][j]
+                r = run(trial, even)
+                if best is None or r["worst"] < best[0]["worst"]:
+                    best = (r, i, j)
+        if best is None or best[0]["worst"] >= cur["worst"]:
+            break
+        cur, i, j = best
+        steps.append(f"dropped {uses[i][j]}: the lines agree better without it")
+        del sets[i][j]
+        del uses[i][j]
+        drops += 1
+    while cur["worst"] > 1:
+        options = []
+        for i, g in enumerate(sets):
+            if even[i] and len(g) >= 3:
+                ev = list(even)
+                ev[i] = False
+                options.append((run(sets, ev), f"set {i + 1}: even spacing set aside, the lines disagree with it",
+                                sets, ev))
+            if len(g) >= 2:
+                ss = [list(x) for x in sets]
+                ss[i] = []
+                options.append((run(ss, even), f"set {i + 1}: not used, its lines disagree with the circles",
+                                ss, even))
+        if not options:
+            break
+        r, why, ss, ev = min(options, key=lambda o: o[0]["worst"])
+        if r["worst"] >= cur["worst"]:
+            break
+        cur, sets, even = r, ss, ev
+        steps.append(why)
+    if cur["worst"] > 1:
+        status = "disagree"
+    elif not steps:
+        status = "agree"
+    elif any(s.endswith("circles") for s in steps):
+        status = "partly used"
+    else:
+        status = "fixed"
+    check = {
+        "status": status, "steps": steps,
+        "circle_noise_px": round(circle_px, 3), "tramline_noise_px": [round(t, 3) for t in tram_px],
+        "tolerance": [{"spread_deg": round(a, 3), "spacing_pct": round(b, 3)} for a, b in cur["tols"]],
+        "circles_out_of_round_vs_alone": round(cur["circle"] * CIRCLE_AGREE, 2),
+        "used": [list(us) for us, g in zip(uses, sets) if len(g) >= 2],
+    }
+    return cur["res"], check, sets, even, cur["w"], [tram_px[i] for i in cur["idx"]]
+
+
 def solve_formation(fid, marks=None):
     """Solve (from new marks, or the saved ones), render the corrected image, save. Returns the record."""
     url, m = picked_photo(fid)
@@ -238,10 +407,25 @@ def solve_formation(fid, marks=None):
     old = load(fid) or {}
     if marks is None:
         marks = old.get("marks") or {}
+    snap = marks.get("snap", True) if isinstance(marks, dict) else True
     marks = clean_marks(marks, width, height)
-    result = hg.solve(marks["circles"], marks["tramlines"], width, height, marks["even"])
-    unc = hg.uncertainty(marks["circles"], marks["tramlines"], width, height, result, even=marks["even"])
     circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
+    if snap and marks["tramlines"] and circles:
+        snapped = snap_tramlines(photo_fetch.DIR / m["path"], width, height, circles, marks["tramlines"], marks["even"])
+    else:
+        snapped = [[{"line": ln, "source": "marked", "ok": True} for ln in g] for g in marks["tramlines"]]
+    sets, uses, noise = [], [], []
+    for i, entries in enumerate(snapped):
+        used = [e for e in entries if e.get("ok")]
+        sets.append([[tuple(p) for p in e["line"]] for e in used])
+        uses.append([f"set {i + 1} {e['source']} line {j + 1}" for j, e in enumerate(used)])
+        rms = sorted(max(e["rms_px"]) for e in used if e.get("rms_px"))
+        noise.append(rms[len(rms) // 2] if rms else None)
+    result, check, sets, even, weights, tram_px = solve_checked(
+        marks["circles"], sets, marks["even"], width, height, noise, uses)
+    kept = [g for g in sets if len(g) >= 2]
+    unc = hg.uncertainty(circles, kept, width, height, result, even=[e for g, e in zip(sets, even) if len(g) >= 2],
+                         tram_px=tram_px, weights=weights)
     t, out_w, out_h = output_frame(result["H"], width, height, circles)
     h_out = hg.mat_mul(t, result["H"])
     render(photo_fetch.DIR / m["path"], h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg")
@@ -251,6 +435,9 @@ def solve_formation(fid, marks=None):
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],
             "projective": result["projective"], "constraints": result["constraints"], "spacing": result["spacing"],
+            "tramlines": [[[[round(v, 2) for v in p] for p in ln] for ln in g] for g in kept],
+            "tramline_even": [bool(e) and len(g) >= 3 for g, e in zip(sets, even) if len(g) >= 2],
+            "tramline_check": check, "snapped": snapped,
             "before": result["before"], "after": result["after"],
             "noise_px": unc["noise_px"], "distance_error_pct": unc["distance_error_pct"],
             "solved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -259,6 +446,16 @@ def solve_formation(fid, marks=None):
     }
     save(rec)
     return rec
+
+
+def used_tramlines(rec):
+    """(sets, even) of the tramlines the correction used: snapped and found ones where the record has
+    them, else the marks as clicked (records solved before snapping)."""
+    res = rec.get("result") or {}
+    if "tramlines" in res:
+        return res["tramlines"], res.get("tramline_even") or [False] * len(res["tramlines"])
+    marks = rec["marks"]
+    return marks["tramlines"], marks.get("even") or [False] * len(marks["tramlines"])
 
 
 def outlines(rec, n=96):

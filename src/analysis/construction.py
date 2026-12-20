@@ -94,7 +94,8 @@ def distinct_radii(design, tol=None):
 def params(shape):
     if shape["type"] in PARAMS:
         return PARAMS[shape["type"]]
-    return 2 * len(shape["points"]) + (1 if shape["type"] == "path" else 0)
+    curved = sum(m is not None for m in shape.get("mids") or [])
+    return 2 * (len(shape["points"]) + curved) + (1 if shape["type"] == "path" else 0)
 
 
 def description_length(design, sym, index_factory):

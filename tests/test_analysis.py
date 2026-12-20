@@ -61,6 +61,19 @@ class Shapes(unittest.TestCase):
         svg = shapes.to_svg(pinwheel())
         self.assertTrue(svg.startswith("<svg") and svg.count("<path") == 7)
 
+    def test_curved_polygon_edges(self):
+        # a half disc of radius 10: the straight side along y = 0, the curve through (0, 10)
+        d = {"type": "polygon", "points": [[-10, 0], [0, 0], [10, 0]], "mids": [None, None, [0, 10]]}
+        shapes.validate({"shapes": [d]})
+        pts = shapes.outline(d, 0.5)
+        self.assertAlmostEqual(max(y for _, y in pts), 10, delta=0.05)
+        self.assertGreaterEqual(min(y for _, y in pts), -1e-9)
+        out = shapes.transform(d, shapes.reflection(0), (0, 0))      # mirrored in the x axis: the curve below
+        self.assertEqual(out["mids"][2], [0.0, -10.0])
+        self.assertIn(" A10.000,10.000 ", shapes.to_svg({"shapes": [d]}))
+        with self.assertRaises(ValueError):
+            shapes.validate({"shapes": [dict(d, mids=[None])]})
+
 
 class Symmetry(unittest.TestCase):
     def test_flower_is_d6(self):
@@ -151,6 +164,12 @@ class Raster(unittest.TestCase):
         self.assertAlmostEqual(sq["boundary_m"], 40, delta=0.8)
         p = raster.measure({"shapes": [{"type": "path", "points": [[0, 0], [10, 0]], "width": 2}]})
         self.assertAlmostEqual(p["flattened_area_m2"], 20 + math.pi, delta=0.3)
+
+    def test_curved_polygon(self):
+        d = {"type": "polygon", "points": [[-10, 0], [0, 0], [10, 0]], "mids": [None, None, [0, 10]]}
+        m = raster.measure({"shapes": [d]})
+        self.assertAlmostEqual(m["flattened_area_m2"], math.pi * 50, delta=0.5)
+        self.assertAlmostEqual(m["boundary_m"], 20 + math.pi * 10, delta=0.8)
 
     def test_arc_band(self):
         m = raster.measure({"shapes": [{"type": "arc", "cx": 0, "cy": 0, "r_in": 10, "r_out": 12,

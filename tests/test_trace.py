@@ -348,6 +348,136 @@ class Areas(unittest.TestCase):
         self.assertEqual(sum(s["type"] == "polygon" for s in d["shapes"]), 3)
 
 
+# a curved design, at a larger size (R2 = 190 px): a full ring and a broken one round the centre, a centre
+# disc with a standing C cut into it (as flattened crop: an arc either side of the C, the disc inside it, the
+# gap), an off-centre circle, a lens (two arcs meeting at points), a thin curved path, and a tramline
+N2, C2 = 420, (210.0, 210.0)
+R2_IN, R2_OUT = 190.0, 196.0
+RING2 = (140.0, 148.0)
+ARC2 = (112.0, 124.0, 30.0, 250.0)                 # r_in, r_out, from, to (degrees, image angles)
+DISC2, C_CUT = 40.0, (20.0, 30.0, 100.0, 400.0)    # the C runs 100 to 400 (= 40) degrees: the gap is 40 to 100
+OFF = (247.5, 145.05, 12.0)
+LENS = ((133.5, 174.35, 20.0), (145.5, 194.35, 20.0))
+CURVE = ((210.0 + 400 * math.cos(math.radians(120)), 210.0 + 400 * math.sin(math.radians(120))), 230.0, 288.0, 312.0, 2.5)
+TRAM3_DEG = 75.0
+
+
+def ang_in(a, a0, a1):
+    return (a - a0) % 360 <= (a1 - a0)
+
+
+def flat_curved(x, y):
+    d = math.hypot(x - C2[0], y - C2[1])
+    a = math.degrees(math.atan2(y - C2[1], x - C2[0])) % 360
+    if R2_IN <= d <= R2_OUT or RING2[0] <= d <= RING2[1]:
+        return True
+    if d > R2_OUT:
+        return False
+    if ARC2[0] <= d <= ARC2[1] and ang_in(a, ARC2[2], ARC2[3]):
+        return True
+    if d <= DISC2:
+        return not (C_CUT[0] <= d <= C_CUT[1] and ang_in(a, C_CUT[2], C_CUT[3]))
+    if math.hypot(x - OFF[0], y - OFF[1]) <= OFF[2] or all(math.hypot(x - cx, y - cy) <= r for cx, cy, r in LENS):
+        return True
+    (cx, cy), r, a0, a1, w = CURVE
+    return abs(math.hypot(x - cx, y - cy) - r) <= w / 2 and ang_in(math.degrees(math.atan2(y - cy, x - cx)) % 360, a0, a1)
+
+
+def draw_curved():
+    rnd = random.Random(3)
+    u = (math.cos(math.radians(TRAM3_DEG)), math.sin(math.radians(TRAM3_DEG)))
+    rows = []
+    for y in range(N2):
+        row = []
+        for x in range(N2):
+            v = PATH if flat_curved(x + 0.5, y + 0.5) else FIELD
+            off = -(x - C2[0]) * u[1] + (y - C2[1]) * u[0]
+            if any(abs(off - s) <= 1.0 for s in (-7.2, 7.2)) and math.hypot(x - C2[0], y - C2[1]) < R2_IN:
+                v = 140.0
+            row.append(v + rnd.gauss(0, 12))
+        rows.append(row)
+    return tr.Image(rows)
+
+
+class Curves(unittest.TestCase):
+    """Rings and arcs round the centre come out as rings and arcs, an off-centre circle as a circle, a lens
+    as two curved edges meeting at its points, and a thin curved path as an arc. The synthetic draws pixel
+    centres at +0.5, so positions are compared to within a pixel."""
+
+    @classmethod
+    def setUpClass(cls):
+        mid = (R2_IN + R2_OUT) / 2
+        circles = [[(C2[0] + mid * math.cos(math.radians(a)), C2[1] + mid * math.sin(math.radians(a)))
+                    for a in range(0, 360, 30)]]
+        u = (math.cos(math.radians(TRAM3_DEG)), math.sin(math.radians(TRAM3_DEG)))
+        trams = [((C2[0] - 205 * u[0], C2[1] - 205 * u[1]), (C2[0] + 205 * u[0], C2[1] + 205 * u[1]))]
+        cls.res = tr.trace_image(draw_curved(), circles, trams)
+        cls.bands = [a["band"] for a in cls.res["areas"] if "band" in a]
+        cls.other = [a for a in cls.res["areas"] if "band" not in a]
+
+    def band(self, r_in, r_out, a0=None, sweep=None):
+        for b in self.bands:
+            if abs(b["r_in"] - r_in) <= 1 and abs(b["r_out"] - r_out) <= 1:
+                if a0 is None and "a0" not in b:
+                    return b
+                if a0 is not None and "a0" in b and abs(math.degrees(b["sweep"]) - sweep) <= 3 and \
+                        abs((math.degrees(b["a0"]) - a0 + 180) % 360 - 180) <= 3:
+                    return b
+        return None
+
+    def test_full_ring(self):
+        self.assertIsNotNone(self.band(*RING2), self.bands)
+
+    def test_broken_ring_is_an_arc(self):
+        self.assertIsNotNone(self.band(ARC2[0], ARC2[1], ARC2[2], ARC2[3] - ARC2[2]), self.bands)
+
+    def test_c_cut_into_the_disc(self):
+        sweep_c = C_CUT[3] - C_CUT[2]
+        self.assertIsNotNone(self.band(0, C_CUT[0], C_CUT[2], sweep_c), self.bands)       # inside the C
+        self.assertIsNotNone(self.band(C_CUT[1], DISC2, C_CUT[2], sweep_c), self.bands)   # outside it
+        self.assertIsNotNone(self.band(0, DISC2, C_CUT[3] % 360, 360 - sweep_c), self.bands)  # the gap
+        self.assertEqual(len(self.bands), 5)
+
+    def test_off_centre_circle(self):
+        circles = [a["circle"] for a in self.other if "circle" in a]
+        self.assertEqual(len(circles), 1)
+        x, y, r = circles[0]
+        self.assertLess(math.dist((x + 0.5, y + 0.5), OFF[:2]), 1.0)
+        self.assertAlmostEqual(r, OFF[2], delta=0.5)
+
+    def test_lens_has_two_curved_edges(self):
+        lens = [a for a in self.other if "points" in a]
+        self.assertEqual(len(lens), 1)
+        (ax, ay, r), (bx, by, _) = LENS
+        d = math.dist((ax, ay), (bx, by))
+        h = math.sqrt(r * r - d * d / 4)
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        tips = [(mx + h * (by - ay) / d, my - h * (bx - ax) / d), (mx - h * (by - ay) / d, my + h * (bx - ax) / d)]
+        pts = [(x + 0.5, y + 0.5) for x, y in lens[0]["points"]]
+        self.assertEqual(len(pts), 2)
+        self.assertTrue(all(min(math.dist(t, p) for p in pts) <= 2.5 for t in tips), (pts, tips))
+        self.assertTrue(all(m is not None for m in lens[0]["mids"]))
+
+    def test_curved_path(self):
+        self.assertEqual(len(self.res["curves"]), 1)
+        cv = self.res["curves"][0]
+        (tx, ty), tr_, a0, a1, _ = CURVE
+        cx, cy, r = cv["circle"]
+        for k in range(11):        # points along the true curve lie on the traced one
+            a = math.radians(a0 + (a1 - a0) * k / 10)
+            q = (tx + tr_ * math.cos(a) - 0.5, ty + tr_ * math.sin(a) - 0.5)
+            self.assertLess(abs(math.hypot(q[0] - cx, q[1] - cy) - r), 1.0)
+        self.assertAlmostEqual(math.degrees(cv["sweep"]), a1 - a0, delta=2.0)
+        self.assertEqual(self.res["paths"], [])
+
+    def test_design_validates_and_draws(self):
+        d = tr.to_design(self.res, "CC-TEST", {}, 0.2, 0.02)
+        sh.validate(d)
+        kinds = sorted(s["type"] for s in d["shapes"])
+        self.assertEqual(kinds.count("arc"), 5)          # three arcs of the C design, the broken ring, the curve
+        self.assertIn("A", sh.to_svg(d))
+
+
 class Pieces(unittest.TestCase):
     def st(self, spans):
         """Stretches from (length px, path rate, control rate)."""
