@@ -267,6 +267,9 @@ Benjamini–Hochberg decisions across all of them).
 | H0002 T-M3a full moon (two-sided) | 2026-12-20 | 266 vs 298.0, 0.89×, p 0.051 | 117 vs 119.1, 0.98×, p 0.89 | Not confirmed |
 | H0003 T-M3a new moon (two-sided) | 2026-12-20 | 318 vs 297.6, 1.07×, p 0.22 | 120 vs 118.9, 1.01×, p 0.94 | Not confirmed |
 | H0004 T-M3a eclipse (every eclipse NASA lists) | 2026-12-20 | 120 vs 127.2, 0.94×, p 0.76 | 48 vs 49.5, 0.97×, p 0.61 | Not confirmed |
+| H0005 T-A3 nearer public roads | 2026-12-20 | median 203 m vs 268 m, 0.76×, p 0.0001 (641 groups) | 231 m vs 265 m, 0.87×, p 0.062 (220 groups) | Not confirmed |
+| H0006 T-B3 nearer military and research sites | 2026-12-20 | median 7.3 km vs 7.2 km, 1.02×, p 0.82 (641 groups) | 7.6 km vs 7.2 km, 1.07×, p 0.96 (220 groups) | Not confirmed |
+| T-A5 avoid remote places | — | not run: 0.02% of random arable points are over 1 km from a road or footpath, so the test cannot discriminate (change log, idea I0001) | — | Not run |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
@@ -276,6 +279,8 @@ confirmed" is not "disproven". Either way, both estimates sit below the
 frozen 1.5× threshold, so under the frozen rules the result could not
 have counted towards M3, and it scores neutral. Formations found on
 moon phases and eclipses look like chance in both splits.
+
+**What H0005 shows.** Formations sit nearer public roads than random arable land in the same 10 km squares, in both splits, but the holdout excess is smaller (0.87×, against the frozen 0.8× threshold) and not significant after the correction across all six tests. Even a confirmed result would need care: a formation near a road is more likely to be seen and reported, so a road effect can come from who finds formations rather than where they are made. Only formations located to 500 m or better are tested, and those are the ones most often reported from a road or a flight. No evidence either way on T-A5, which the data cannot test; no sign at all that formations cluster near military or defence-research sites (H0006).
 
 **T-M3a as a whole** (all four parts run): no evidence that formations are
 found on astronomical dates more often than their season and weekday
