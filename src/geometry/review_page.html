@@ -22,7 +22,7 @@
   #list div { padding: 1px 6px; cursor: pointer; white-space: nowrap; }
   #list div:hover { background: #222; }
   #list div.sel { background: #3b5bdb; color: #fff; }
-  .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
+  .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; box-shadow: 0 0 0 1px #888; }
   input[type=text] { font: inherit; width: 100%; padding: 4px; margin: 4px 0; background: #1d1d1d; color: #ddd; border: 1px solid #444; }
   #msg { min-height: 1.4em; } .warn { color: #f0a35e; } .good { color: #7bd389; } .err { color: #ff7b7b; }
   #timer { font-variant-numeric: tabular-nums; }
@@ -230,7 +230,9 @@ function applyHandle(s, h, m) {
 }
 
 // ------------------------------------------------------------ drawing
-const COL = {flat: [255, 70, 255], standing: [40, 220, 255], path: [255, 220, 40], tram: [255, 140, 0]};
+// mowedbymartians.com's colours (shapes.PALETTE; a test keeps the two the same): flattened crop and its paths
+// in ink, standing crop in paper, wheel tracks dashed in red, the shape picked outlined in red
+const COL = {flat: [29, 43, 79], standing: [244, 238, 221], path: [29, 43, 79], tram: [194, 65, 45], pick: [194, 65, 45]};
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const pathCol = s => s.fill === 'standing' ? COL.standing : COL.path;
 function shapePath(s) {                // a canvas path in screen space
@@ -246,19 +248,19 @@ function shapePath(s) {                // a canvas path in screen space
 }
 function drawShape(s, kind, hl) {
   if (kind === 'tram') {
-    shapePath(s); ctx.setLineDash([8, 6]); ctx.strokeStyle = rgba(COL.tram, hl ? 1 : 0.9); ctx.lineWidth = hl ? 3 : 1.5; ctx.stroke(); ctx.setLineDash([]); return;
+    shapePath(s); ctx.setLineDash(hl ? [] : [8, 6]); ctx.strokeStyle = rgba(COL.tram, hl ? 1 : 0.9); ctx.lineWidth = hl ? 3 : 1.5; ctx.stroke(); ctx.setLineDash([]); return;
   }
   if (s.type === 'path') {
     const pc = pathCol(s);              // a standing wall (in flattened crop) in the standing colour
     shapePath(s); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
     ctx.strokeStyle = rgba(pc, opacity); ctx.lineWidth = Math.max(1, s.width * K * view.z); ctx.stroke();
-    shapePath(s); ctx.lineWidth = hl ? 2.5 : 1; ctx.strokeStyle = hl ? '#fff' : rgba(pc, 0.95);
+    shapePath(s); ctx.lineWidth = hl ? 2.5 : 1; ctx.strokeStyle = hl ? rgba(COL.pick, 1) : rgba(pc, 0.95);
     if (s.seen === 'faint') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
     return;
   }
   const c = COL[s.fill || 'flat'] || COL.flat;
   shapePath(s); ctx.fillStyle = rgba(c, opacity); ctx.fill('evenodd');
-  ctx.strokeStyle = hl ? '#fff' : rgba(c, 0.95); ctx.lineWidth = hl ? 2.5 : 1.2;
+  ctx.strokeStyle = hl ? rgba(COL.pick, 1) : rgba(c, 0.95); ctx.lineWidth = hl ? 2.5 : 1.2;
   if (s.seen === 'faint') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
 }
 function order() {                     // big areas underneath, then smaller, then standing, then paths

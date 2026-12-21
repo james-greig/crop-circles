@@ -245,6 +245,18 @@ Two kinds of vectors, for two jobs.
      eight formations only -0007 changes: eight discs where there was one,
      areas 31 → 23. Its mismatch with the map rises 3.16 → 4.01%, as the
      circles no longer follow the map's ragged edges.
+   - **Specks** (`leftover_pieces`, `SPECK_M2`): where the photo is faint
+     the map's threshold splits crop of one kind into both, and the bits
+     were traced as areas: CC-2021-GB-0007's outer ring, faint on its left,
+     came out as a band with notches and teeth. A piece under 5 m² whose
+     colour reads mid-way between the standing and the flattened crop within
+     3 m of it (0.25-0.75 of the way from one to the other) is dropped as
+     the threshold's speckle. -0007's ring pieces read 0.30-0.71; real
+     standing crop reads 0-0.2, the notches along the ring's outer edge
+     0-0.17 (kept). On -0007, 13 dropped, areas 23 → 10, mismatch with the
+     map 4.01 → 4.28% (the speckles are in the map, not the photo's
+     design); on CC-2022-GB-0012, two small pieces (1.5 and 2.3 m²),
+     5.86 → 5.94%. The other six test formations' traces did not change.
    - **Thin paths**: flattened crop narrower than 1.3 m that the circles leave
      is a path, a centre line and a width, not an outline. Such a path is a
      few pixels wide and the map loses it in places, so as outlines the walls
@@ -297,6 +309,20 @@ Two kinds of vectors, for two jobs.
      areas. Of the other seven test formations, only CC-2020-GB-0005's centre
      disc changed: found by the disc search now, r 3.85 m against 3.92 m
      traced from its outline, the mismatch unchanged.
+     A shorter wall is kept where an end of it meets a kept wall (within
+     1 m), as a chevron's short arm does, and a standing piece under 3 m²
+     lying mostly (70%) within 1 m of a wall's edge is the wall's ragged
+     edge in the map, dropped (`standing_walls`, `WALL_SPECK_M2`). On -0012,
+     walls 37 → 42, areas 33 → 31, mismatch 5.94 → 5.92%; the other seven
+     unchanged. What is left ragged on -0012's left is in the map: its walls
+     merge there with the standing triangles beside them, and a tramline
+     crosses. -0012 is mirrored left to right (0.69) but not turned. Taking
+     a mirror line on its own was tried (from 0.65) and left out: two copies
+     can't outvote each other, and averaged and thresholded at a half they
+     give their union, so every standing detail either side loses is lost
+     (-0012's ring circles, walls and the triangle's edges went; mismatch
+     5.9 → 10.0%, with the best mirror line only 0.2 m from the one used).
+     Rotations of three or more copies outvote a bad one; a mirror can't.
    - **Thin curves** (`thin_curves`): a curved path 0.3 m wide is two or
      three pixels in these photos and never reaches the flattened-crop map
      (its colour is coarser than the path), so CC-2020-GB-0021's six curved
