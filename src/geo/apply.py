@@ -19,6 +19,10 @@ Archive coordinates are dropped, before anything is filled, when
    jump to 98 km and beyond, where every case is an archive error (at sea,
    in another county, or a default point in America).
 Both rules read only coordinates and place and region text.
+
+Rows name formations by ID. A formation merged away by de-duplication after
+the row was written is followed to the one it joined (resolve, from the
+build's ID registry), so its grid reference or correction is not lost.
 """
 
 import csv
@@ -38,7 +42,11 @@ PLACEHOLDER_REGIONS = 3
 WRONG_KM = 50
 
 
-def drop_errors(conn, geo=GEO):
+def _same(fid):
+    return fid
+
+
+def drop_errors(conn, geo=GEO, resolve=_same):
     """Clear archive coordinates known to be wrong; returns (placeholder formations, contradicted formations)."""
     clear = ("UPDATE formations SET lat = NULL, lon = NULL, location_precision_m = NULL, "
              "location_method = CASE WHEN coalesce(place, '') != '' THEN 'place_name' END WHERE id = ?")
@@ -58,11 +66,12 @@ def drop_errors(conn, geo=GEO):
     same = clear.replace("WHERE id = ?", "WHERE id = ? AND round(lat, 5) = round(?, 5) AND round(lon, 5) = round(?, 5)")
     for r in _rows(Path(geo) / "geocodes.csv"):
         if r["checked"] == "yes" and r["error_m"] and float(r["error_m"]) > WRONG_KM * 1000 and r["source_lat"]:
-            n_wrong += conn.execute(same, (r["formation_id"], float(r["source_lat"]), float(r["source_lon"]))).rowcount
+            n_wrong += conn.execute(same, (resolve(r["formation_id"]), float(r["source_lat"]),
+                                           float(r["source_lon"]))).rowcount
     return n_placeholder, n_wrong
 
 
-def load(conn, geo=GEO):
+def load(conn, geo=GEO, resolve=_same):
     """Returns (grid refs applied, place-name matches applied)."""
     n_grid = 0
     for r in _rows(Path(geo) / "grid_refs.csv"):
@@ -71,7 +80,7 @@ def load(conn, geo=GEO):
             "UPDATE formations SET lat = ?, lon = ?, location_precision_m = ?, location_method = ? "
             "WHERE id = ? AND lat IS NULL",
             (float(r["lat"]), float(r["lon"]), float(r["precision_m"]), method,
-             r["formation_id"])).rowcount
+             resolve(r["formation_id"]))).rowcount
     n_names = 0
     for r in _rows(Path(geo) / "geocodes.csv"):
         if r["status"] != "resolved":
@@ -80,6 +89,6 @@ def load(conn, geo=GEO):
             "UPDATE formations SET lat = ?, lon = ?, location_precision_m = ?, "
             "location_method = 'gazetteer' WHERE id = ? AND lat IS NULL "
             "AND coalesce(place, '') = ? AND coalesce(region, '') = ?",
-            (float(r["lat"]), float(r["lon"]), float(r["precision_m"]), r["formation_id"],
+            (float(r["lat"]), float(r["lon"]), float(r["precision_m"]), resolve(r["formation_id"]),
              r["place"], r["region"])).rowcount
     return n_grid, n_names

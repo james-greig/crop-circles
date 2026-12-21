@@ -171,6 +171,21 @@ class Apply(unittest.TestCase):
         self.assertEqual(rows["CC-2001-GB-0002"][0], 52.5)
         self.assertEqual(rows["CC-2001-GB-0003"], (52.2, "os_grid_ref_inferred"))   # grid ref, not name
 
+    def test_follows_a_merged_away_id(self):
+        conn = sqlite3.connect(":memory:")
+        conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())
+        conn.execute("INSERT INTO formations (id, place) VALUES ('CC-1997-GB-0132', 'Fosbury')")
+        with tempfile.TemporaryDirectory() as tmp:
+            with (Path(tmp) / "grid_refs.csv").open("w", newline="") as f:
+                w = csv.DictWriter(f, ["formation_id", "how", "lat", "lon", "precision_m"])
+                w.writeheader()
+                w.writerow({"formation_id": "CC-1997-GB-0196", "how": "formation_page",
+                            "lat": 51.3, "lon": -1.5, "precision_m": 100})
+            self.assertEqual(apply.load(conn, tmp), (0, 0))      # unknown ID: nothing to fill
+            merged = {"CC-1997-GB-0196": "CC-1997-GB-0132"}
+            self.assertEqual(apply.load(conn, tmp, resolve=lambda f: merged.get(f, f)), (1, 0))
+        self.assertEqual(conn.execute("SELECT lat FROM formations").fetchone()[0], 51.3)
+
     def test_drops_placeholder_and_contradicted_coordinates(self):
         conn = sqlite3.connect(":memory:")
         conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())

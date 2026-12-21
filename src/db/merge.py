@@ -1,8 +1,8 @@
 """Insert a formation, or fill the gaps in one that already exists.
 
 When several sources describe one formation, the first source loaded keeps
-its values; later sources only fill fields that are empty (NULL, 'unknown'
-or 'XX'). Every source's own values stay in source_records.raw, so
+its values; later sources only fill fields that are empty (NULL, blank, 'unknown'
+or 'XX'), and a blank value never fills anything. Every source's own values stay in source_records.raw, so
 disagreements can always be seen.
 """
 
@@ -46,10 +46,12 @@ def fill(conn, fid, values):
         if new_d and (not old_d or (RANK.get(new_p, 0) > RANK.get(old_p, 0)
                                     and new_d.startswith(old_d))):
             conn.execute(f"UPDATE formations SET {d} = ?, {p} = ? WHERE id = ?", (new_d, new_p, fid))
+    # a blank value fills nothing; a blank already there is a gap
+    values = {k: v for k, v in values.items() if v is not None and v != ""}
     if not values:
         return
     sets = ", ".join(
-        f"{k} = CASE WHEN {k} IS NULL OR {k} IN ('unknown','XX') THEN ? ELSE {k} END"
+        f"{k} = CASE WHEN {k} IS NULL OR {k} IN ('', 'unknown', 'XX') THEN ? ELSE {k} END"
         for k in values)
     conn.execute(f"UPDATE formations SET {sets} WHERE id = ?", list(values.values()) + [fid])
 

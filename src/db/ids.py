@@ -67,6 +67,24 @@ class IdRegistry:
         self._add({"source": RETIRED, "source_ref": old_id, "formation_id": new_id,
                    "assigned_on": date.today().isoformat()})
 
+    def reassign(self, source, source_ref, fid):
+        """Point one record at another formation ID (used to split a wrong join)."""
+        for row in self.rows:
+            if (row["source"], row["source_ref"]) == (source, source_ref):
+                row["formation_id"] = fid
+                row["assigned_on"] = date.today().isoformat()
+        self.map[(source, source_ref)] = fid
+
+    def forget(self, source, source_ref):
+        """Drop one record's mapping, so the next assign gives it a new ID."""
+        self.rows = [r for r in self.rows if (r["source"], r["source_ref"]) != (source, source_ref)]
+        self.map.pop((source, source_ref), None)
+
+    def unretire(self, fid):
+        """Bring back a merged-away ID: it no longer redirects."""
+        self.rows = [r for r in self.rows if (r["source"], r["source_ref"]) != (RETIRED, fid)]
+        self.map.pop((RETIRED, fid), None)
+
     def resolve(self, fid):
         """Follow retired IDs to the current one."""
         seen = set()
