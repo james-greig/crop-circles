@@ -1,0 +1,829 @@
+{
+ "formation_id": "CC-2021-GB-0014",
+ "status": "accepted",
+ "note": "accepted as drafted by the vectoriser, from side-by-side images; not opened in the review editor",
+ "traced_at": "2026-12-20T02:36:16+00:00",
+ "work": {
+  "px_per_m": 6.119482903694638,
+  "scale_from_corrected": 0.5065086270883354,
+  "centre_px": [307.6158857661285, 236.98725134702738],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 0.86,
+   "brightness_separation_sd": 0.85,
+   "weights_rgb": [0.886, -0.339, 0.317],
+   "band_px": [344.5, 366.0]
+  },
+  "h_out": [
+   [1.018474122, 7.976918281e-10, 0.0],
+   [7.976918281e-10, 1.0, 0.0],
+   [0.0, 0.0, 1.0]
+  ],
+  "image": "rectified/CC-2021-GB-0014.jpg",
+  "round_affine": [
+   [0.9909230985018692, 0.0016146719929444487, 4.759293995848452],
+   [0.0016146719929444385, 1.0091626773838478, -5.273021165876287]
+  ],
+  "vectorise": {
+   "out_of_round_pct": 1.87,
+   "tracks_not_found": [],
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.542,
+    "centre": [0.131, -0.0],
+    "applied": false
+   },
+   "small_discs": 0,
+   "paths": 59,
+   "curves": 0,
+   "disagree_pct": 5.58,
+   "construction_found": {
+    "lines": 41,
+    "circles": 10
+   },
+   "shared_lines": 6,
+   "shared_arcs": 3,
+   "edge_rms_m": 0.2,
+   "circles": [29.91, 29.06, 20.38, 13.87, 9.48],
+   "left_to_polygons": 0.0478
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": -0.218,
+    "cy": 0.071,
+    "r": 9.454,
+    "used_m": 36.735,
+    "rms_m": 0.085
+   },
+   {
+    "type": "circle",
+    "cx": 0.035,
+    "cy": 0.088,
+    "r": 13.839,
+    "used_m": 35.689,
+    "rms_m": 0.103
+   },
+   {
+    "type": "line",
+    "points": [
+     [3.659, 8.307],
+     [2.271, 5.153]
+    ],
+    "used_m": 3.399,
+    "rms_m": 0.054
+   },
+   {
+    "type": "line",
+    "points": [
+     [5.364, -5.14],
+     [5.696, -5.465]
+    ],
+    "used_m": 0.523,
+    "rms_m": 0.095
+   },
+   {
+    "type": "line",
+    "points": [
+     [15.101, -6.45],
+     [16.311, -7.016]
+    ],
+    "used_m": 1.307,
+    "rms_m": 0.105
+   },
+   {
+    "type": "line",
+    "points": [
+     [-24.273, 3.093],
+     [-24.267, 0.777]
+    ],
+    "used_m": 2.353,
+    "rms_m": 0.119
+   },
+   {
+    "type": "line",
+    "points": [
+     [-24.398, 0.278],
+     [-25.226, 0.272]
+    ],
+    "used_m": 0.784,
+    "rms_m": 0.086
+   },
+   {
+    "type": "line",
+    "points": [
+     [2.442, 5.164],
+     [2.446, 4.336]
+    ],
+    "used_m": 0.784,
+    "rms_m": 0.182
+   },
+   {
+    "type": "circle",
+    "cx": 0.229,
+    "cy": 0.187,
+    "r": 4.498,
+    "used_m": 9.02,
+    "rms_m": 0.052
+   }
+  ]
+ },
+ "design": {
+  "formation_id": "CC-2021-GB-0014",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.33,
+  "scale_rel_err": 0.1,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2021/07/1.-Uphan-Hants-18-07-21-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.87% out); wheel gauge assumed 1.9 m, measured on 2 tramlines found automatically (src/geometry/automark.py, an automatic correction of the same photo with the same circle marks); about 10% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "correction_distance_error_pct": 0.0
+  },
+  "shapes": [
+   {
+    "type": "ring",
+    "cx": -0.043,
+    "cy": 0.004,
+    "r_in": 29.056,
+    "r_out": 29.916,
+    "id": "ring01"
+   },
+   {
+    "type": "ring",
+    "cx": -0.025,
+    "cy": 0.059,
+    "r_in": 13.872,
+    "r_out": 20.386,
+    "id": "ring02"
+   },
+   {
+    "type": "circle",
+    "cx": -0.178,
+    "cy": 0.009,
+    "r": 9.482,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-19.212, 17.854],
+     [-23.968, 11.273]
+    ],
+    "width": 0.778,
+    "id": "path01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [6.821, -21.475],
+     [8.35, -28.493]
+    ],
+    "width": 1.174,
+    "id": "path02"
+   },
+   {
+    "type": "path",
+    "points": [
+     [20.51, 21.323],
+     [15.268, 16.567]
+    ],
+    "width": 0.975,
+    "id": "path03"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-17.247, 24.202],
+     [-13.314, 18.666]
+    ],
+    "width": 1.042,
+    "id": "path04"
+   },
+   {
+    "type": "path",
+    "points": [
+     [13.099, -18.506],
+     [17.116, -24.16]
+    ],
+    "width": 0.975,
+    "id": "path05"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-8.148, 28.565],
+     [-6.773, 21.616]
+    ],
+    "width": 1.109,
+    "id": "path06"
+   },
+   {
+    "type": "path",
+    "points": [
+     [1.395, -19.638],
+     [2.737, -26.424]
+    ],
+    "width": 1.141,
+    "id": "path07"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-22.08, -1.731],
+     [-29.582, -2.481]
+    ],
+    "width": 0.91,
+    "id": "path08"
+   },
+   {
+    "type": "path",
+    "points": [
+     [13.24, -18.572],
+     [6.815, -21.75]
+    ],
+    "width": 0.91,
+    "id": "path09"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-28.738, 7.405],
+     [-22.263, 5.291]
+    ],
+    "width": 0.91,
+    "id": "path10"
+   },
+   {
+    "type": "path",
+    "points": [
+     [24.079, -10.844],
+     [19.026, -17.739]
+    ],
+    "width": 0.975,
+    "id": "path11"
+   },
+   {
+    "type": "path",
+    "points": [
+     [12.276, 26.976],
+     [9.558, 20.249]
+    ],
+    "width": 1.042,
+    "id": "path12"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-6.859, 21.9],
+     [-13.367, 18.766]
+    ],
+    "width": 0.778,
+    "id": "path13"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-5.84, -25.76],
+     [2.826, -26.309]
+    ],
+    "width": 1.076,
+    "id": "path14"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-9.588, -20.293],
+     [-12.213, -27.035]
+    ],
+    "width": 0.975,
+    "id": "path15"
+   },
+   {
+    "type": "path",
+    "points": [
+     [25.454, 8.049],
+     [18.943, 5.772]
+    ],
+    "width": 0.91,
+    "id": "path16"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-18.561, -7.344],
+     [-22.978, -8.888]
+    ],
+    "width": 0.86,
+    "id": "path17"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-15.353, -16.55],
+     [-20.36, -21.578]
+    ],
+    "width": 0.91,
+    "id": "path18"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-23.98, 11.277],
+     [-17.879, 8.628]
+    ],
+    "width": 0.91,
+    "id": "path19"
+   },
+   {
+    "type": "path",
+    "points": [
+     [29.38, 2.697],
+     [21.888, 1.97]
+    ],
+    "width": 0.943,
+    "id": "path20"
+   },
+   {
+    "type": "path",
+    "points": [
+     [21.597, 15.426],
+     [25.521, 7.927]
+    ],
+    "width": 1.109,
+    "id": "path21"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-5.865, -25.877],
+     [-4.457, -19.247]
+    ],
+    "width": 0.943,
+    "id": "path22"
+   },
+   {
+    "type": "path",
+    "points": [
+     [21.716, 15.511],
+     [16.072, 11.54]
+    ],
+    "width": 0.943,
+    "id": "path23"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-2.449, 26.483],
+     [-1.473, 19.752]
+    ],
+    "width": 1.076,
+    "id": "path24"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-22.922, -6.729],
+     [-20.995, -12.215]
+    ],
+    "width": 0.91,
+    "id": "path25"
+   },
+   {
+    "type": "path",
+    "points": [
+     [5.908, 26.119],
+     [4.581, 19.325]
+    ],
+    "width": 1.076,
+    "id": "path26"
+   },
+   {
+    "type": "path",
+    "points": [
+     [24.201, -1.272],
+     [25.704, -3.913]
+    ],
+    "width": 1.242,
+    "id": "path27"
+   },
+   {
+    "type": "path",
+    "points": [
+     [22.639, 2.184],
+     [22.236, -4.836]
+    ],
+    "width": 1.076,
+    "id": "path28"
+   },
+   {
+    "type": "path",
+    "points": [
+     [17.828, -8.542],
+     [24.101, -10.852]
+    ],
+    "width": 0.91,
+    "id": "path29"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-19.369, 17.988],
+     [-14.392, 13.721]
+    ],
+    "width": 1.141,
+    "id": "path30"
+   },
+   {
+    "type": "path",
+    "points": [
+     [29.546, 0.678],
+     [24.62, -0.059]
+    ],
+    "width": 0.91,
+    "id": "path31"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-29.231, 5.284],
+     [-24.416, 3.636]
+    ],
+    "width": 0.91,
+    "id": "path32"
+   },
+   {
+    "type": "path",
+    "points": [
+     [16.775, -10.465],
+     [20.78, -11.836]
+    ],
+    "width": 0.778,
+    "id": "path33"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-14.536, -19.842],
+     [-17.017, -20.756]
+    ],
+    "width": 0.91,
+    "id": "path34"
+   },
+   {
+    "type": "path",
+    "points": [
+     [14.533, -13.5],
+     [18.983, -17.7]
+    ],
+    "width": 0.711,
+    "id": "path35"
+   },
+   {
+    "type": "path",
+    "points": [
+     [22.377, -4.879],
+     [28.516, -6.722]
+    ],
+    "width": 0.579,
+    "id": "path36"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-10.223, 27.906],
+     [-9.3, 22.859]
+    ],
+    "width": 1.076,
+    "id": "path37"
+   },
+   {
+    "type": "path",
+    "points": [
+     [12.602, -21.42],
+     [15.306, -25.286]
+    ],
+    "width": 1.009,
+    "id": "path38"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-15.454, -16.701],
+     [-9.73, -20.636]
+    ],
+    "width": 0.811,
+    "id": "path39"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-18.973, -5.661],
+     [-23.018, -6.754]
+    ],
+    "width": 0.943,
+    "id": "path40"
+   },
+   {
+    "type": "path",
+    "points": [
+     [1.197, 26.858],
+     [5.9, 26.249]
+    ],
+    "width": 0.745,
+    "id": "path41"
+   },
+   {
+    "type": "path",
+    "points": [
+     [19.064, 22.709],
+     [15.108, 19.504]
+    ],
+    "width": 0.975,
+    "id": "path42"
+   },
+   {
+    "type": "path",
+    "points": [
+     [3.484, 26.776],
+     [2.638, 19.589]
+    ],
+    "width": 1.109,
+    "id": "path43"
+   },
+   {
+    "type": "path",
+    "points": [
+     [9.631, 20.735],
+     [15.646, 16.918]
+    ],
+    "width": 1.009,
+    "id": "path44"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-12.469, -21.268],
+     [-14.009, -26.09]
+    ],
+    "width": 0.943,
+    "id": "path45"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-15.34, 25.52],
+     [-12.33, 21.539]
+    ],
+    "width": 1.109,
+    "id": "path46"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-24.767, 0.174],
+     [-29.664, -0.371]
+    ],
+    "width": 0.91,
+    "id": "path47"
+   },
+   {
+    "type": "path",
+    "points": [
+     [14.393, 25.967],
+     [12.477, 21.373]
+    ],
+    "width": 0.975,
+    "id": "path48"
+   },
+   {
+    "type": "path",
+    "points": [
+     [22.478, 9.526],
+     [18.26, 7.7]
+    ],
+    "width": 0.91,
+    "id": "path49"
+   },
+   {
+    "type": "path",
+    "points": [
+     [12.69, -21.442],
+     [9.173, -23.172]
+    ],
+    "width": 0.91,
+    "id": "path50"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-2.466, -19.598],
+     [-3.25, -24.188]
+    ],
+    "width": 0.91,
+    "id": "path51"
+   },
+   {
+    "type": "path",
+    "points": [
+     [0.157, 24.507],
+     [0.588, 19.691]
+    ],
+    "width": 1.242,
+    "id": "path52"
+   },
+   {
+    "type": "path",
+    "points": [
+     [9.428, -22.831],
+     [10.499, -27.736]
+    ],
+    "width": 1.242,
+    "id": "path53"
+   },
+   {
+    "type": "path",
+    "points": [
+     [21.122, 12.068],
+     [17.345, 9.664]
+    ],
+    "width": 0.91,
+    "id": "path54"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-19.032, 14.736],
+     [-15.909, 11.896]
+    ],
+    "width": 0.975,
+    "id": "path55"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-0.532, -19.634],
+     [-0.218, -24.048]
+    ],
+    "width": 1.076,
+    "id": "path56"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-20.472, 12.427],
+     [-17.109, 10.363]
+    ],
+    "width": 0.811,
+    "id": "path57"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-22.884, 5.54],
+     [-22.767, -1.962]
+    ],
+    "width": 1.076,
+    "id": "path58"
+   },
+   {
+    "type": "path",
+    "points": [
+     [20.773, -11.856],
+     [18.642, -14.557]
+    ],
+    "width": 0.745,
+    "id": "path59"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [3.216, 13.555],
+     [2.438, 9.145],
+     [7.216, -6.756],
+     [5.557, -7.88],
+     [6.91, -9.769],
+     [8.207, -11.081]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     [8.888, 2.607],
+     [6.163, -7.023],
+     null,
+     null,
+     [13.599, 2.836]
+    ],
+    "err": 0.098,
+    "id": "area01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [3.802, 8.628],
+     [1.919, 4.356],
+     [3.492, -3.446],
+     [4.145, -4.646],
+     [4.539, -4.706],
+     [6.814, -6.248]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     [4.659, 0.962],
+     [4.021, -3.956],
+     null,
+     null,
+     [9.048, 1.948]
+    ],
+    "err": 0.092,
+    "id": "area02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [12.758, -5.355],
+     [9.83, -9.688],
+     [12.95, -12.304],
+     [13.215, -12.262],
+     [15.762, -8.701],
+     [16.375, -7.046]
+    ],
+    "fill": "standing",
+    "mids": [
+     [11.5, -7.661],
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "err": 0.278,
+    "id": "area03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [-25.364, -7.39],
+     [-25.19, -8.839],
+     [-22.663, -14.223],
+     [-21.667, -14.457],
+     [-24.107, -9.162],
+     [-24.363, -7.514]
+    ],
+    "fill": "flat",
+    "err": 0.252,
+    "id": "area04"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [-25.201, 3.093],
+     [-25.299, 0.272],
+     [-24.266, 0.28],
+     [-24.273, 3.093]
+    ],
+    "fill": "flat",
+    "err": 0.2,
+    "id": "area05"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [123.35, -25.338],
+     [-116.137, -48.745]
+    ],
+    "width": 0.327,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [125.62, 5.553],
+     [-124.225, -19.515]
+    ],
+    "width": 0.327,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [120.123, 37.506],
+     [-125.205, 12.388]
+    ],
+    "width": 0.327,
+    "found": "marked midline"
+   }
+  ]
+ },
+ "reviewed_at": "2026-12-21T08:09:12+00:00"
+}

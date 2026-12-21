@@ -11,9 +11,11 @@ apart, and put the wheel tracks in the tramline layer, not the design.
 Run: python3 -m unittest discover tests
 """
 
+import json
 import math
 import random
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -504,6 +506,139 @@ class Pieces(unittest.TestCase):
         half = img.resample(0.5)
         self.assertEqual((half.w, half.h), (4, 4))
         self.assertAlmostEqual(half.g[1][2], ((4 + 5) / 2) + 2 * ((2 + 3) / 2), places=9)
+
+
+# ---------------------------------------------------------------- scale from the wheel gauge
+
+IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+DOUBLE = [[2, 0, 0], [0, 2, 0], [0, 0, 1]]          # a correction that doubles every distance
+TILT = [[1, 0.1, 0], [0.05, 1.2, 0], [0.0004, 0.0002, 1]]
+
+
+def gauge_record(h, entries, used, ring_r=120.0):
+    """A solved correction as rectify saves it: H, one set of snapped lines and the ones it used."""
+    ring = [[(480 + ring_r * math.cos(2 * math.pi * k / 24), 370 + ring_r * math.sin(2 * math.pi * k / 24))
+             for k in range(24)]]
+    return {"marks": {"circles": ring},
+            "result": {"H": h, "snapped": [entries], "tramlines": [used] if used else []}}
+
+
+def level(y, half=10.0, ok=True):
+    return {"line": [[0.0, y], [999.0, y]], "ok": ok, "half_width_px": half}
+
+
+class WheelGauge(unittest.TestCase):
+    def test_across_the_tracks_in_the_corrected_image(self):
+        lines = [level(60.0), level(210.0), level(510.0)]
+        used = [e["line"] for e in lines]
+        self.assertEqual(tr.wheel_gauge(gauge_record(IDENTITY, lines, used)), (20.0, 3))
+        g, n = tr.wheel_gauge(gauge_record(DOUBLE, lines, used))
+        self.assertAlmostEqual(g, 40.0, places=9)
+
+    def test_measured_across_the_corrected_line_near_the_formation(self):
+        # under a projective correction the gauge varies along the line: it is taken at the point nearest
+        # the formation's centre, across the line as corrected
+        e = level(370.0)
+        g, _ = tr.wheel_gauge(gauge_record(TILT, [e], []))
+        f = (480.0, 370.0)
+        a, b = tr.hg.apply(TILT, (f[0], f[1] + 10)), tr.hg.apply(TILT, (f[0], f[1] - 10))
+        f0, f1 = tr.hg.apply(TILT, f), tr.hg.apply(TILT, (f[0] + 1, f[1]))
+        v = (f1[0] - f0[0], f1[1] - f0[1])
+        across = abs(v[0] * (a[1] - b[1]) - v[1] * (a[0] - b[0])) / math.hypot(*v)
+        self.assertAlmostEqual(g, across, places=9)
+        self.assertNotAlmostEqual(g, math.dist(a, b), places=3)   # not merely the distance between the points
+
+    def test_a_lone_tramline_counts(self):
+        self.assertEqual(tr.wheel_gauge(gauge_record(IDENTITY, [level(60.0)], [])), (20.0, 1))
+
+    def test_lines_the_check_dropped_do_not(self):
+        lines = [level(60.0), level(210.0), level(360.0, half=14.0)]
+        self.assertEqual(tr.wheel_gauge(gauge_record(IDENTITY, lines, [e["line"] for e in lines[:2]])), (20.0, 2))
+
+    def test_none_snapped(self):
+        self.assertEqual(tr.wheel_gauge(gauge_record(IDENTITY, [level(60.0, ok=False)], [])), (None, 0))
+
+
+# ---------------------------------------------------------------- rescaling a trace
+
+def a_trace():
+    design = {"formation_id": "CC-2020-GB-0001", "units": "m", "north_deg": None, "err_m": 0.3, "scale_rel_err": 0.02,
+              "source": {"photo": "https://example.org/p.jpg", "by": "trace.py (automatic draft)", "reviewed": False,
+                         "method": "src/geometry/vectorise.py: flattened-crop map; outer diameter given as 75.1 m"},
+              "shapes": [{"type": "ring", "cx": 0.4, "cy": -0.2, "r_in": 35.0, "r_out": 37.55, "id": "ring01"},
+                         {"type": "path", "points": [[1.0, 2.0], [10.0, -4.0]], "width": 0.9, "id": "path01"},
+                         {"type": "polygon", "points": [[0, 0], [4, 0], [4, 4]], "mids": [None, [4.5, 2.0], None],
+                          "fill": "flat", "err": 0.2, "id": "area01"}],
+              "tramlines": [{"type": "path", "points": [[-80.0, 5.0], [80.0, 6.0]], "width": 0.25, "id": "tramline1"}],
+              "idealised": {"rotation": 12, "mirror_deg": None, "centre": [0.4, -0.2], "score": 0.5,
+                            "mirror_score": 0.3},
+              "measured": {"shapes": [{"type": "circle", "cx": 0.1, "cy": 0.0, "r": 37.5, "id": "ring01"}]}}
+    draft = {"formation_id": "CC-2020-GB-0001", "status": "accepted", "note": "",
+             "work": {"px_per_m": 8.0, "scale_from_corrected": 0.7, "centre_px": [400.0, 380.0],
+                      "round_affine": [[1.01, 0.0, -3.0], [0.0, 0.99, 2.0]],
+                      "construction": [{"type": "line", "points": [[1.0, 1.0], [9.0, 3.0]], "used_m": 8.2,
+                                        "rms_m": 0.1},
+                                       {"type": "circle", "cx": 0.4, "cy": -0.2, "r": 20.0, "used_m": 90.0,
+                                        "rms_m": 0.1}],
+                      "vectorise": {"circles": [37.55, 35.0], "edge_rms_m": 0.15,
+                                    "symmetry": {"order": 12, "centre": [0.4, -0.2]}}},
+             "design": design}
+    final = dict(design, source=dict(design["source"], reviewed=True, reviewed_at="2026-12-21T07:33:41+00:00",
+                                     note="accepted as drafted"))
+    return draft, final
+
+
+class Rescale(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.old = tr.DRAFTS, tr.FINAL
+        tr.DRAFTS, tr.FINAL = root / "drafts", root
+        tr.DRAFTS.mkdir()
+        self.draft, final = a_trace()
+        tr.save_draft(self.draft)
+        (root / "CC-2020-GB-0001.json").write_text(json.dumps(final))
+
+    def tearDown(self):
+        tr.DRAFTS, tr.FINAL = self.old
+        self.tmp.cleanup()
+
+    def test_every_length_and_the_frame(self):
+        k = 0.83
+        before = tr.frame(json.loads(json.dumps(self.draft)))
+        d = tr.rescale("CC-2020-GB-0001", k, "wheel gauge assumed 1.9 m", 0.1)
+        s = d["design"]["shapes"]
+        self.assertAlmostEqual(s[0]["r_out"], 37.55 * k, places=3)
+        self.assertAlmostEqual(s[0]["cx"], 0.4 * k, places=3)
+        self.assertEqual(s[1]["points"], [[0.83, 1.66], [8.3, -3.32]])
+        self.assertAlmostEqual(s[1]["width"], 0.9 * k, places=3)
+        self.assertEqual(s[2]["mids"][1], [3.735, 1.66])
+        self.assertAlmostEqual(s[2]["err"], 0.2 * k, places=3)
+        self.assertEqual(d["design"]["tramlines"][0]["points"][0], [-66.4, 4.15])
+        self.assertAlmostEqual(d["design"]["measured"]["shapes"][0]["r"], 37.5 * k, places=3)
+        self.assertEqual(d["design"]["idealised"]["centre"], [0.332, -0.166])
+        self.assertAlmostEqual(d["design"]["err_m"], 0.3 * k, places=2)
+        self.assertEqual(d["work"]["construction"][0]["points"][1], [7.47, 2.49])
+        self.assertEqual(d["work"]["construction"][1]["r"], 16.6)
+        self.assertEqual(d["work"]["vectorise"]["circles"], [31.17, 29.05])
+        # the overlay still lines up: a point of the design lands on the same corrected-photo pixel
+        after = tr.frame(d)
+        for p in ([0.4, -0.2], [10.0, -4.0], [-30.0, 22.0]):
+            q = tr.to_px(before, p)
+            r = tr.to_px(after, [p[0] * k, p[1] * k])
+            self.assertAlmostEqual(q[0], r[0], places=6)
+            self.assertAlmostEqual(q[1], r[1], places=6)
+
+    def test_method_and_uncertainty_and_the_accepted_trace(self):
+        tr.rescale("CC-2020-GB-0001", 0.83, "wheel gauge assumed 1.9 m (24.0 px, median of 3 tramlines)", 0.1)
+        final = json.loads((tr.FINAL / "CC-2020-GB-0001.json").read_text())
+        self.assertEqual(final["source"]["method"], "src/geometry/vectorise.py: flattened-crop map; "
+                                                    "wheel gauge assumed 1.9 m (24.0 px, median of 3 tramlines)")
+        self.assertEqual(final["scale_rel_err"], 0.1)
+        self.assertTrue(final["source"]["reviewed"])                 # the review stands
+        self.assertEqual(final["source"]["note"], "accepted as drafted")
+        self.assertAlmostEqual(final["shapes"][0]["r_out"], 37.55 * 0.83, places=3)
+        self.assertEqual(tr.load_draft("CC-2020-GB-0001")["design"]["source"]["method"], final["source"]["method"])
 
 
 if __name__ == "__main__":

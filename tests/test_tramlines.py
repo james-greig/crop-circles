@@ -125,6 +125,49 @@ class Colour(unittest.TestCase):
         self.assertAlmostEqual(placed(r)[0], 210, delta=0.3)
 
 
+# ---------------------------------------------------------------- tidying a snapped set
+
+def snapped(offset, half=8.0, significance=6.0, rms=0.5):
+    """A snapped line as tramlines.snap gives it, along the field's direction at offset."""
+    return {"line": [list(p) for p in mark(offset, along=300)], "ok": True, "half_width_px": half,
+            "significance": significance, "rms_px": [rms, rms]}
+
+
+class OnePerTramline(unittest.TestCase):
+    def test_two_marks_on_one_tramline_count_once(self):
+        # automatic seeds on each wheel of a pair both snap to the pair's middle
+        res = [snapped(210.0, significance=5.0), snapped(-70.0), snapped(210.6, significance=7.0)]
+        kept = rectify.one_per_tramline(res)
+        self.assertEqual(len(kept), 2)
+        self.assertFalse(res[0]["ok"])
+        self.assertEqual(res[0]["why"], "the same tramline as another mark")
+        self.assertTrue(res[2]["ok"])            # the better of the two is the one kept
+
+    def test_neighbouring_tramlines_both_count(self):
+        res = [snapped(210.0), snapped(-70.0), snapped(350.0)]
+        self.assertEqual(len(rectify.one_per_tramline(res)), 3)
+        self.assertTrue(all(r["ok"] for r in res))
+
+
+class SameGauge(unittest.TestCase):
+    def test_a_line_with_other_wheel_spacing_is_dropped(self):
+        # a set's tracks are 10.7-11.5 px apart on one side: a line at 6 px is a path or a crack, not a tramline
+        entries = [snapped(-210.0, 11.1), snapped(-70.0, 10.7), snapped(210.0, 11.3), snapped(350.0, 6.0)]
+        rectify.same_gauge(entries)
+        self.assertEqual([e["ok"] for e in entries], [True, True, True, False])
+        self.assertIn("12 px apart", entries[3]["why"])
+
+    def test_the_spread_of_one_machine_is_kept(self):
+        entries = [snapped(-210.0, 10.2), snapped(-70.0, 9.5), snapped(210.0, 10.4), snapped(350.0, 11.2)]
+        rectify.same_gauge(entries)
+        self.assertTrue(all(e["ok"] for e in entries))
+
+    def test_two_lines_are_not_judged(self):
+        entries = [snapped(-70.0, 11.0), snapped(210.0, 6.0)]
+        rectify.same_gauge(entries)
+        self.assertTrue(all(e["ok"] for e in entries))
+
+
 # ---------------------------------------------------------------- agreement check
 
 CAMERA = [[9.0, 1.2, 600.0], [0.5, 6.5, 420.0], [0.0009, 0.0042, 1.0]]

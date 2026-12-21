@@ -141,12 +141,30 @@ def outer_radius(shape):
     return shape.get("r", shape.get("r_out", 0.0))
 
 
+def arc_reach(shape, point):
+    """Largest distance from point to an arc (annular sector). Distance is convex, so it is largest at a
+    corner of the sector or on its outer edge, where it peaks at the angle pointing away from point."""
+    cx, cy, r_in, r_out = shape["cx"], shape["cy"], shape["r_in"], shape["r_out"]
+    a0, sw = shape["a0"], sweep(shape)
+
+    def at(r, deg):
+        a = math.radians(deg)
+        return math.hypot(cx + r * math.cos(a) - point[0], cy + r * math.sin(a) - point[1])
+    far = max(at(r, a) for r in (r_in, r_out) for a in (a0, a0 + sw))
+    away = math.degrees(math.atan2(cy - point[1], cx - point[0]))
+    if (away - a0) % 360 <= sw:
+        far = max(far, math.hypot(cx - point[0], cy - point[1]) + r_out)
+    return far
+
+
 def extent(design, centre=(0.0, 0.0)):
     """Largest distance from centre to any part of the design."""
     cx, cy = centre
     far = 0.0
     for s in design["shapes"]:
-        if s["type"] in ("circle", "ring", "arc"):
+        if s["type"] == "arc":
+            far = max(far, arc_reach(s, centre))
+        elif s["type"] in ("circle", "ring"):
             far = max(far, math.hypot(s["cx"] - cx, s["cy"] - cy) + outer_radius(s))
         else:
             pad = s.get("width", 0) / 2
@@ -181,6 +199,34 @@ def transform(shape, m, origin):
         if a * d - b * c < 0:          # a reflection reverses direction
             a0, a1 = a1, a0
         out["a0"], out["a1"] = a0, a0 + ((a1 - a0) % 360 or 360)
+    return out
+
+
+LENGTHS = ("cx", "cy", "r", "r_in", "r_out", "width", "err")
+
+
+def scaled(design, k):
+    """A copy of a design with every length times k, about its origin: the shapes, the tramlines, the
+    measured shapes behind an idealised design, the idealised centre and the position error."""
+    def shape(s):
+        out = dict(s)
+        for key in LENGTHS:
+            if key in s:
+                out[key] = round(s[key] * k, 3)
+        if "points" in s:
+            out["points"] = [[round(x * k, 3), round(y * k, 3)] for x, y in s["points"]]
+        if s.get("mids"):
+            out["mids"] = [None if q is None else [round(q[0] * k, 3), round(q[1] * k, 3)] for q in s["mids"]]
+        return out
+    out = dict(design)
+    out["shapes"] = [shape(s) for s in design["shapes"]]
+    out["tramlines"] = [shape(s) for s in design.get("tramlines", [])]
+    if design.get("measured"):
+        out["measured"] = dict(design["measured"], shapes=[shape(s) for s in design["measured"]["shapes"]])
+    if design.get("idealised") and design["idealised"].get("centre"):
+        out["idealised"] = dict(design["idealised"], centre=[round(v * k, 3) for v in design["idealised"]["centre"]])
+    if "err_m" in design:
+        out["err_m"] = round(design["err_m"] * k, 2)
     return out
 
 
