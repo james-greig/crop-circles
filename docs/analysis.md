@@ -584,10 +584,12 @@ through clustering. The clustering check stays exploratory.
 
 ## T-C1: exploration
 
-**Status: proposed, not registered.** Definitions 1–8 below are proposals
-for James Greig to adopt (or change) in the
-[change log](hypotheses.md#change-log) before `confirm.py register`;
-nothing has been run on the holdout. Code: `src/analysis/weather.py`
+**Status: not registered.** Definitions 3 and 4 below (three-hourly times,
+the 10 years either side) were chosen by James Greig on 2026-12-22, before
+any ERA5 value was compared with a formation, and are in the
+[change log](hypotheses.md#change-log). The rest are proposals for him to
+adopt or change there before `confirm.py register`. Nothing has been run on
+the holdout. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
 `tests/test_weather.py` (synthetic weather only); ideas in
 `data/analysis/ideas.csv`.
@@ -629,7 +631,9 @@ over England, seven months, 11,067 fields: 34 minutes queued, 10 running; a
 request for one box-month across all 87 years was restarted by the CDS
 after 80 minutes and cancelled). At that rate the most literal data, every
 hour of every night in every year, would take 3–8 days of CDS time for the
-exploration sample alone, which is why definitions 3 and 4 thin it.
+exploration sample alone, which is why definitions 3 and 4 thin it. The
+three-hourly times for the 10 years either side came to 90 requests,
+999,135 fields and about 2.4 GB.
 
 **Proposed definitions** (what the frozen text leaves open):
 1. **Sample.** The night's morning is the date appeared if a source gives it
