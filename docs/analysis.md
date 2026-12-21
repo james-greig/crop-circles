@@ -275,6 +275,9 @@ Benjamini–Hochberg decisions across all of them).
 | H0005 T-A3 nearer public roads | 2026-12-20 | median 203 m vs 268 m, 0.76×, p 0.0001 (641 groups) | 231 m vs 265 m, 0.87×, p 0.062 (220 groups) | Not confirmed |
 | H0006 T-B3 nearer military and research sites | 2026-12-20 | median 7.3 km vs 7.2 km, 1.02×, p 0.82 (641 groups) | 7.6 km vs 7.2 km, 1.07×, p 0.96 (220 groups) | Not confirmed |
 | T-A5 avoid remote places | — | not run: 0.02% of random arable points are over 1 km from a road or footpath, so the test cannot discriminate (change log, idea I0001) | — | Not run |
+| H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
+| H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
+| H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
@@ -291,12 +294,43 @@ moon phases and eclipses look like chance in both splits.
 found on astronomical dates more often than their season and weekday
 pattern explain.
 
+**What H0007–H0009 show.** Run 2026-12-21 on the index after the duplicate
+review (1,528 holdout formations; 82 groups in the 100 m sample, one 10 km
+square using its 100 km square's pool).
+- **H0008 is confirmed**, the first result to be. Triples of formations and
+  scheduled monuments that line up within a 50 m strip are 1.25 times as
+  common as for random arable points in the same 10 km squares at the same
+  distance from a road (91,322 against 72,846; 2,928 with two formations,
+  88,394 with one), p 0.0001. That survives the correction across all nine
+  holdout results. On exploration the same test gave 1.16×, under the
+  frozen threshold. On the holdout it meets the threshold with almost
+  nothing to spare (1.2536× against 1.25×).
+- **What it does not show.** On exploration, moving each formation a random
+  distance of up to 2 km left its monument-alignment count unchanged
+  (1.00–1.02×, the clustering check above). So there the excess came from
+  formations sitting in monument-rich parts of their squares, not from lines
+  laid out to 50 m. A formation near many monuments lines up with many
+  pairs of them. That check is exploratory, was not registered, and cannot
+  now be run on the holdout without breaking the seal. It remains the most
+  likely reading. Formations nearer monuments than chance fit makers
+  choosing well-known landscapes (A) as well as they fit a message in the
+  places (M2).
+- **Scoring.** No copying baseline is available, so under the frozen rules
+  the result scores at half weight: a moderate item (2) halved to 1 for M2
+  for each formation it includes. That is below the 3 that "evidence of a
+  message" needs, so H0008 cannot settle M2 for any formation on its own.
+- **H0007** (alignments among formations) is above its effect threshold
+  (1.52×) but not significant on the small holdout sample (32 against 21,
+  p 0.060). **H0009** (bearings and distance ratios) shows nothing: 4 hits
+  against 4.
+
 ## T-M2a and T-M2b: exploration
 
 **Status: registered 2026-12-21 as H0007 (T-M2a(i)), H0008 (T-M2a(ii)) and
 H0009 (T-M2b)**, with definitions 1–6 below adopted in the
-[change log](hypotheses.md#change-log); not yet run on the holdout. The
-clustering check was not registered.
+[change log](hypotheses.md#change-log); run on the holdout 2026-12-21
+(results under [Holdout results](#holdout-results): H0008 confirmed, H0007
+and H0009 not). The clustering check was not registered.
 Code: `src/analysis/alignments.py` (tests in `tests/test_alignments.py`);
 ideas I0002–I0010 in `data/analysis/ideas.csv`.
 
