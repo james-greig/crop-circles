@@ -18,7 +18,10 @@ loads earlier merges straight into one formation through id_map.csv, so it
 never sees them again: their rows are carried over from the previous
 matches.csv as long as their records are still one formation.
 data/index/match_overrides.csv (source_a, ref_a, source_b, ref_b,
-decision = same | different) overrides the rules.
+decision = same | different | unsure, note, reviewer, reviewed_on) overrides the rules; it may
+name any record of either formation. "unsure" means reviewed without enough
+evidence either way: the pair stays apart, like "different", and both are
+listed in matches.csv under their decision.
 """
 
 import csv
@@ -140,6 +143,27 @@ def load_overrides(path):
     return out
 
 
+def override_for(overrides, refs_a, refs_b):
+    """The override for two formations, whichever of their records it names.
+
+    A merged formation has several records, so an override may name any of
+    them. If overrides disagree, "different" wins, then "same" (one record
+    proven the same outweighs another left unsure), then "unsure".
+    """
+    found = {overrides.get(frozenset([ra, rb])) for ra in refs_a for rb in refs_b}
+    return next((d for d in ("different", "same", "unsure") if d in found), None)
+
+
+# reviewed decisions that keep a pair apart: "different", or "unsure" (not enough evidence to merge)
+APART = ("different", "unsure")
+
+
+def row(a, b, A, B, score, reason, decision):
+    return {"formation_a": a, "formation_b": b, "score": score, "reason": reason, "decision": decision,
+            "refs_a": ";".join(f"{s}:{r}" for s, r in A["refs"]),
+            "refs_b": ";".join(f"{s}:{r}" for s, r in B["refs"])}
+
+
 MAX_PASSES = 10
 FIELDS = ["formation_a", "formation_b", "score", "reason", "decision", "refs_a", "refs_b"]
 
@@ -177,14 +201,15 @@ def run(conn, registry, index_dir, log=print):
             break
     seen = {frozenset([d["refs_a"], d["refs_b"]]) for d in merged}
     kept = [d for d in history if frozenset([d["refs_a"], d["refs_b"]]) not in seen]
-    rows = kept + merged + [d for d in last if d["decision"] == "ambiguous"]
+    rows = kept + merged + [d for d in last if d["decision"] != "merged"]
     with path.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(sorted(rows, key=lambda d: (d["formation_a"], d["formation_b"], d["refs_a"])))
     n_amb = sum(1 for d in last if d["decision"] == "ambiguous")
+    n_apart = sum(1 for d in last if d["decision"] in APART)
     log(f"dedupe: {len(merged)} merged now, {len(kept)} earlier merges kept, "
-        f"{n_amb} ambiguous (left apart; see data/index/matches.csv)")
+        f"{n_amb} ambiguous and {n_apart} reviewed apart (see data/index/matches.csv)")
     return len(merged)
 
 
@@ -207,7 +232,7 @@ def _pass(conn, registry, index_dir):
     for fid, v in recs.items():
         if v["date_found"] and len(v["date_found"]) >= 7:
             buckets.setdefault(v["date_found"][:7], []).append(fid)
-    pairs = []
+    pairs, reviewed = [], []
     for month, ids in buckets.items():
         y, m = int(month[:4]), int(month[5:7])
         nxt = f"{y + (m == 12):04d}-{m % 12 + 1:02d}"
@@ -219,9 +244,10 @@ def _pass(conn, registry, index_dir):
                     continue                    # never merge two records of one source
                 if "XX" not in (A["country"], B["country"]) and A["country"] != B["country"]:
                     continue
-                key = frozenset([A["refs"][0], B["refs"][0]])
-                forced = overrides.get(key)
-                if forced == "different":
+                forced = override_for(overrides, A["refs"], B["refs"])
+                if forced in APART:
+                    if dates_agree(A, B) is not None and places_agree(A, B) is not None:
+                        reviewed.append(row(a, b, A, B, "", f"reviewed: {forced}", forced))
                     continue
                 na, nb = nums.get(a, set()), nums.get(b, set())
                 if forced != "same" and na and nb and not na & nb:
@@ -234,16 +260,16 @@ def _pass(conn, registry, index_dir):
                     reason = "override" if forced == "same" else f"dates {A['date_found']}/{B['date_found']}, {ps[1]}"
                     if bonus:
                         reason += f", both numbered ({min(na & nb)})"
-                    pairs.append((score, a, b, reason))
+                    pairs.append((score, a, b, reason, forced == "same"))
 
-    pairs.sort(key=lambda p: -p[0])
+    pairs.sort(key=lambda p: (not p[4], -p[0]))     # reviewed "same" first, then best score
     best = {}
-    for score, a, b, _ in pairs:
+    for score, a, b, _, _ in pairs:
         for x in (a, b):
             best.setdefault(x, []).append(score)
     merged_into = {}
     decisions = []
-    for score, a, b, reason in pairs:
+    for score, a, b, reason, forced in pairs:
         a, b = merged_into.get(a, a), merged_into.get(b, b)
         if a == b:
             continue
@@ -251,11 +277,8 @@ def _pass(conn, registry, index_dir):
         A, B = recs.get(a), recs.get(b)
         if A is None or B is None or A["sources"] & B["sources"]:
             continue
-        decision = "ambiguous" if ambiguous and reason != "override" else "merged"
-        decisions.append({"formation_a": a, "formation_b": b, "score": f"{score:.2f}",
-                          "reason": reason, "decision": decision,
-                          "refs_a": ";".join(f"{s}:{r}" for s, r in A["refs"]),
-                          "refs_b": ";".join(f"{s}:{r}" for s, r in B["refs"])})
+        decision = "ambiguous" if ambiguous and not forced else "merged"
+        decisions.append(row(a, b, A, B, f"{score:.2f}", reason, decision))
         if decision != "merged":
             continue
         keep, drop = sorted([a, b])     # keep the lower ID: stable across rebuilds
@@ -272,4 +295,4 @@ def _pass(conn, registry, index_dir):
             if v == drop:
                 merged_into[k] = keep
 
-    return decisions
+    return decisions + reviewed

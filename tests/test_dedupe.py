@@ -131,6 +131,74 @@ class Dedupe(unittest.TestCase):
         dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
         self.assertEqual(self.count(), 2)
 
+    def overrides(self, *rows):
+        with (self.dir / "match_overrides.csv").open("w") as f:
+            f.write("source_a,ref_a,source_b,ref_b,decision,note\n")
+            for r in rows:
+                f.write(",".join(r) + ",\n")
+
+    def tie(self):
+        """One record of a, two equally good of b: the rules leave all three apart."""
+        v = dict(date_found="2001-07-10", lat=51.4150, lon=-1.8580)
+        a = add(self.conn, self.reg, "a", "1", **v)
+        x = add(self.conn, self.reg, "b", "x", **v)
+        y = add(self.conn, self.reg, "b", "y", **v)
+        return a, x, y
+
+    def test_tie_is_left_ambiguous(self):
+        self.tie()
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 3)
+
+    def test_override_different_breaks_a_tie(self):
+        a, x, y = self.tie()
+        self.overrides(("a", "1", "b", "y", "different"))
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)
+        self.assertEqual(self.reg.resolve(x), min(a, x))
+
+    def test_override_may_name_any_record_of_a_merged_formation(self):
+        a, x, y = self.tie()
+        self.conn.execute("INSERT INTO source_records (formation_id, source, source_ref) VALUES (?,?,?)",
+                          (a, "c", "9"))
+        self.overrides(("b", "x", "c", "9", "different"))
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)
+        self.assertEqual(self.reg.resolve(y), min(a, y))
+
+    def matches(self):
+        import csv
+        with (self.dir / "matches.csv").open() as f:
+            return list(csv.DictReader(f))
+
+    def test_unsure_keeps_a_pair_apart_and_lists_it(self):
+        a, x, y = self.tie()
+        self.overrides(("a", "1", "b", "y", "different"), ("a", "1", "b", "x", "unsure"))
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 3)
+        self.assertEqual(sorted(m["decision"] for m in self.matches()), ["different", "unsure"])
+
+    def test_override_same_merges_numbered_formations(self):
+        v = dict(date_found="2001-07-10", lat=51.4150, lon=-1.8580)
+        a = add(self.conn, self.reg, "a", "1", place="Windmill Hill (4)", **v)
+        x = add(self.conn, self.reg, "b", "x", place="Windmill Hill (4)", **v)
+        add(self.conn, self.reg, "b", "y", place="Windmill Hill (4)", **v)
+        for fid, src, ref in ((a, "a", "1"), (x, "b", "x")):
+            self.conn.execute("UPDATE source_records SET raw = ? WHERE source = ? AND source_ref = ?",
+                              (json.dumps({"place": "Windmill Hill (4)"}), src, ref))
+        self.conn.execute("UPDATE source_records SET raw = ? WHERE source = 'b' AND source_ref = 'y'",
+                          (json.dumps({"place": "Windmill Hill (4)"}),))
+        self.overrides(("a", "1", "b", "x", "same"))
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.reg.resolve(x), min(a, x))
+
+    def test_blank_values_never_fill_and_blanks_are_gaps(self):
+        from db.merge import fill
+        fid = add(self.conn, self.reg, "a", "1", date_found="2001-07-10", crop="unknown", region="")
+        fill(self.conn, fid, {"crop": "", "region": "Wiltshire"})
+        v = formation_values(self.conn, fid)
+        self.assertEqual((v["crop"], v["region"]), ("unknown", "Wiltshire"))
+
     def test_retired_ids_are_not_reused(self):
         a = add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
         b = add(self.conn, self.reg, "b", "x", date_found="2001-07-10", lat=51.41, lon=-1.85)

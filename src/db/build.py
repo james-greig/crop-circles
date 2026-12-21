@@ -63,10 +63,10 @@ def build(db_path=DB_PATH, export=True):
     for load in INGESTERS:
         load(conn, registry)
     dedupe.run(conn, registry, INDEX)
-    n_placeholder, n_wrong = geocodes.drop_errors(conn)
+    n_placeholder, n_wrong = geocodes.drop_errors(conn, resolve=registry.resolve)
     print(f"locations: archive coordinates dropped: {n_placeholder} at a placeholder point, "
           f"{n_wrong} more than {geocodes.WRONG_KM} km from a confirmed place match")
-    geocodes.load(conn)
+    geocodes.load(conn, resolve=registry.resolve)
     photos.load(conn)
     n_obs, n_claims, skipped = review.load(conn)
     print(f"review: {n_obs} observations, {n_claims} claims loaded"

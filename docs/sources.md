@@ -256,18 +256,35 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
 | Crop Circle Connector | 2,502 | listing pages only: 2,165 UK, 306 international, 31 rumours; 1980s–2026 |
 | cropcirclesonline | 1,320 | GPS for 2012–13 only |
 | ICCRA | 556 | USA; most are new to the index |
-| **Index** | **5,765 formations** | 1,806 merged by the de-duplication pass, 482 pairs left apart as ambiguous (`matches.csv`) |
+| **Index** | **5,570 formations** | 2,001 merges by the de-duplication pass, 188 of them settled by review; 170 pairs reviewed and kept apart (`match_overrides.csv`) |
 
-- 2,240 formations are in two or more sources; 1,280 have coordinates.
-- GB 3,741, US 654, DE 232, IT 214, NL 167, CA 137, CZ 74; 62 have no country.
+- 2,316 formations are in two or more sources; 980 of them have coordinates from an archive.
+- GB 3,564, US 645, DE 232, IT 214, NL 167, CA 135, CZ 74; 60 have no country.
 - Connector UK pages name a county, so those records' country is GB
   "inferred from a UK page" (`country_from = uk_page`).
 - **Crop Decoder oddities**: a few of its entries are text fragments rather
   than formations (e.g. "Several people", "The crew of the American plane").
   They are kept as the source gives them and need review, not deletion.
-- **Review next**: the ambiguous pairs (mostly several unnumbered formations
-  at one place on one day, or one source listing a formation twice), and
-  the merges made on place names alone.
+- **Ambiguous pairs reviewed** (December 2026): all 435 pairs the rules
+  left apart, in 114 clusters, were decided from the cached archive pages,
+  Crop Decoder's own links to the Connector and Lucy Pringle pages, and the
+  cached photos. 265 pairs are the same formation (188 merges), 87 are
+  different and 83 stay apart for lack of evidence ("unsure"). Each decision
+  and its evidence is a row of `data/index/match_overrides.csv`, which the
+  build applies; a "same" needs evidence beyond date and place (a link, a
+  matching description, size, grid reference or photo).
+- **Duplicates inside one source**: the review found about 30 formations
+  that Crop Decoder lists twice (typically one record from Lucy Pringle or
+  Temporary Temples with a slipped date or misspelt place, and one linked
+  to the Connector page), a few in cropcirclesonline, Vigay and the
+  Connector. De-duplication never merges two records of one source, so
+  these are still two formations each; they are listed as "unsure" pairs
+  in `match_overrides.csv` with the reason.
+- **Review next**: duplicates inside one source; the merges made on place
+  names alone; a check of a sample of the rule-made merges (the review found
+  two wrong ones: CC-2005-GB-0071 joins the Avebury necklace to an East
+  Kennett wheel, and CC-2007-GB-0036 joins Clifford's Hill to Cannings
+  Cross).
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.
