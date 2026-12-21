@@ -51,3 +51,42 @@ by a person is worth doing before the claims are scored.
 python3 -I src/ingest/observe.py   # refresh candidates; keeps decisions
 python3 src/db/build.py            # loads confirmed decisions
 ```
+
+## Physical evidence audit (T-D2, 2026-12-21)
+
+Two tables audit every physical-trace observation against T-D2's frozen
+criterion: reproduced by an investigator with no stake, and absent in known
+man-made formations tested the same way
+([docs/hypotheses.md](../../docs/hypotheses.md#who-or-what-made-it-ae)). The
+result and how the criterion was read are in
+[docs/analysis.md](../../docs/analysis.md#t-d2-do-physical-anomalies-hold-up).
+
+`physical_claims.csv` has one row per anomaly claim (PA01–PA10, e.g. node
+elongation, magnetic particles):
+
+| Column | Meaning |
+|---|---|
+| `items_explore`, `items_holdout` | Anomaly items citing the claim, by split |
+| `measured_by`, `measurer_stake` | Who measured it, and whether they have a stake in the result |
+| `reproduced_without_stake`, `reproduction_evidence` | The first condition, and why |
+| `tested_on_man_made`, `man_made_evidence` | The second condition, and why |
+| `decision`, `reason` | `holds_up` only if both conditions are met |
+| `sources` | Papers and pages relied on, `;`-separated |
+
+`physical_evidence.csv` has one row per observation (116: the six trace
+kinds plus two `other` rows that report a physical trace):
+
+| Column | Meaning |
+|---|---|
+| `split` | The formation's side of the sealed split, from `data/analysis/split.csv` |
+| `item_type` | `anomaly` (something reported as found), `absence` (looked for, not found), `no_result` (samples taken, no result given) |
+| `claim_ids` | The claims an anomaly item reports, `;`-separated |
+| `measured_by`, `measurer_stake`, `stake_note` | Who made this measurement and their stake (`yes`, `no`, `unknown`) |
+| `reproduced_here` | Whether anyone repeated this measurement at this formation |
+| `decision` | `does_not_hold_up`, `holds_up`, `not_an_anomaly` or `no_result`. An item holds up only if its claim does |
+| `note` | Anything specific to the item |
+
+No archive prose is stored; `source_url` leads to the page. Like the review
+above, this is a model's reading: edit a row to change a decision.
+`tests/test_physical_evidence.py` checks that every trace observation has a
+row and that the rows agree with `observations.csv` and `split.csv`.

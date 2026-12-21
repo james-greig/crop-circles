@@ -259,6 +259,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-20 | The review of 707 observation and claim candidates (data/review) read report text for formations on both sides of the split, one at a time, against fixed rules. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation; no test is affected. Logged because it read holdout records outside `confirm.py run` |
 | 2026-12-20 | The index build now clears archive coordinates that cannot be right (data/geo/README.md, "Wrong archive coordinates"): a placeholder point shared by formations in 3+ regions, and coordinates over 50 km from a place match the record's county confirms. Choosing the 50 km cutoff read the errors of all 749 confirmed matches, on both sides of the split. 14 formations moved | Data curation from coordinates and place names only, applied the same way to every formation; no test was run and the split did not change. Already-run tests are unaffected: T-A3 and T-B3 had left these formations out of their samples by their own rules |
 | 2026-12-21 | The duplicate review (data/index/match_overrides.csv, 503 decisions) read cached archive pages and photos for formations on both sides of the split, one pair at a time: the 435 ambiguous cross-archive pairs, duplicates inside one archive, and joins that looked wrong. A "same" needed evidence beyond date and place (a link, description, size, grid reference or photo). The index went from 5,758 to 5,531 formations | Data curation, applied the same way to every formation; nothing was counted or compared by split, no test was run, and no merged formation mixes explore and holdout records. H0001–H0006 ran on the index before this review and are not rerun. H0007–H0009, registered but not yet run, will run on the reviewed index |
+| 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 
 ## Holdout results
 
@@ -278,6 +279,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
+| T-D2 physical anomalies (per item) | — | audited 2026-12-21: 0 of 59 anomaly items hold up (49 groups) | audited, not through `confirm.py`: 0 of 14 (12 groups) | No item holds up; whether it counts as run is open ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
@@ -323,6 +325,133 @@ square using its 100 km square's pool).
   (1.52×) but not significant on the small holdout sample (32 against 21,
   p 0.060). **H0009** (bearings and distance ratios) shows nothing: 4 hits
   against 4.
+
+## T-D2: do physical anomalies hold up?
+
+**Status: audited 2026-12-21, per item. No anomaly claim holds up, so no
+item passes on either side of the split.** Whether T-D2 counts as a primary
+test that was run, or as "not run", is still open (see
+[the holdout](#t-d2-and-the-holdout) below). The answer is the same either
+way. The audit is in two tables:
+[`physical_claims.csv`](../data/review/physical_claims.csv) has one row per
+anomaly claim, with its evidence and sources.
+[`physical_evidence.csv`](../data/review/physical_evidence.csv) has one row
+per observation, with its split.
+
+**Sample.** Every observation of a physical trace: the 114 rows of kind
+`magnetic`, `radiation`, `node_changes`, `soil_sample`, `equipment_failure`
+and `stem_bending`, plus two `other` rows that report one (burns to a
+witness; seed and growth changes). That is 116 items in all:
+
+| | Exploration | Holdout |
+|---|---|---|
+| Anomaly reported | 59 items (49 groups) | 14 items (12 groups) |
+| Looked for, not found (`negated`) | 20 | 8 |
+| Samples taken, no result reported | 13 | 2 |
+
+**How the frozen criterion was read.** The criterion has two conditions,
+and they are judged for each anomaly claim. An item counts only if its claim
+meets both.
+1. *Reproduced by an investigator with no stake.* The anomaly was found
+   again, by a second measurement, by someone without a stake. That can be
+   at the same formation, or the same effect measured the same way
+   elsewhere. One measurement is not a reproduction, however disinterested
+   the person who made it. Stake is as defined in
+   [Scoring](hypotheses.md#each-item). BLT Research says board flattening
+   cannot explain genuine formations, and ICCRA uses node tests to certify
+   formations "as not being mechanically made", so both count as having a
+   stake. CICAP and other sceptics count as having a stake the other way.
+2. *Absent in known man-made formations tested the same way.* The same
+   method was used on a formation known to be man-made (from a maker or
+   commission claim, or from construction marks), and found nothing.
+
+**Result by claim.**
+
+| Claim | Items (explore / holdout) | Reproduced without a stake? | Man-made formations tested the same way | Decision |
+|---|---|---|---|---|
+| PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood or ICCRA. Tolleson AZ 2005 sent samples to two labs, but both have a stake | Results conflict, and all come from teams with a stake: Haselhoff et al. 2014 found 11% in a man-made control against 71% at Hoeven; ICCRA found none at Trevor WI 2005; Hoos 2004 reports node changes in FGK's man-made formations. Both sides of the published dispute accept that ordinary flattening gives elongation (gravitropism), and ICCRA's own pages report it in weather-flattened crop | Does not hold up |
+| PA02 expulsion cavities, bent nodes | 11 / 2 | No | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
+| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 3 / 2 | No: Levengood only | Not tested | Does not hold up |
+| PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations | Not tested | Does not hold up |
+| PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 16 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
+| PA06 electric and magnetic fields, compass deviations | 7 / 2 | No: all single readings, two of them beside power lines or a nuclear plant | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
+| PA07 equipment failure | 4 / 1 | No: anecdotes, nothing measured | Visitors reported "energy" effects at a formation planted for Stern TV (2002) | Does not hold up |
+| PA08 stems bent, not broken | 2 / 0 | No: field impressions | Reproduced in man-made formations (FGK 1997–98; Kutzer & Kleinferchner 1999) | Does not hold up |
+| PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed several times, but our sources do not name the labs or their stakes. Budinger (1999) found a humic-type coating, 27 years after sampling | Not tested | Does not hold up |
+| PA10 burns to a witness | 1 / 0 | No: one medical report | Not applicable | Does not hold up |
+
+No claim meets the first condition. PA02, PA07 and PA08 also fail the
+second, because the same traces turn up in man-made or wind-flattened
+crop. PA01's man-made tests disagree with each other, and every one of
+them comes from a team with a stake. The two items closest to passing
+were Tolleson 2005, where two labs found the same thing but both have a
+stake, and the readings by officials, which have no stake but were never
+repeated.
+
+**Sources.** Each claim's row in `physical_claims.csv` lists its sources,
+and each item links its archive page. The published work:
+- Levengood 1994, *Physiologia Plantarum* 92:356–363.
+- Levengood & Burke 1995, *JSE* 9(2):191–199.
+- Levengood & Talbott 1999, *Physiol. Plant.* 105:615–624.
+- Grassi, Cocheo & Russo 2005, *JSE* 19(2), and their 2007 reply, *JSE* 21(3):576–582.
+- Haselhoff, Boerman & Bobbink 2014, *JSE* 28(1):17–33
+  ([abstract](https://journalofscientificexploration.org/index.php/jse/article/view/701)).
+- Nickell 1996, *Skeptical Briefs* 6(2).
+- Budinger 1999, Delphos soil analysis
+  ([PDF](https://documents.theblackvault.com/budinger/UT001.pdf)).
+- Hoos 2004, Kutzer & Kleinferchner 1999 and the Stern TV formation are
+  cited as summarised in the prior-work survey (PR #20, `docs/prior-work.md`).
+  Hoos's PDF would not give up its text here, so its details were not
+  re-checked.
+
+### T-D2 and the holdout
+
+Per-item tests do not fit the holdout machinery as it is built, and the
+frozen text leaves three choices open. They are for James Greig to settle in
+a change-log entry:
+1. **The 30-group rule.** "Rules for every test" says a test runs only with
+   at least 30 independent groups in both splits. T-D2's holdout has 18
+   groups with any physical-trace item, and 12 with a reported anomaly.
+   Read literally, T-D2 is **not run** as a primary test. That rule was
+   written for statistical tests, and a per-item test judges each item on
+   its own, so it may not have been meant to apply.
+2. **Which items can score.** "A primary test counts only from its single
+   run on the sealed holdout." Read literally, only the 14 holdout anomaly
+   items could ever score from T-D2. But T-D2's criterion uses no pattern
+   found in our data: reproduction and man-made controls are facts from
+   outside the index. So the guard against chance patterns that the
+   holdout gives does not apply in the same way.
+3. **`confirm.py`.** `run` needs a script that returns a p-value, and only
+   numbers leave the run. A per-item verdict (which item, and why) cannot
+   come out of it. Registering T-D2 would need either a script returning a
+   count of passing items with a placeholder p, or a change to
+   `confirm.py`. Neither has been done. `register` and `run` have not been
+   called.
+
+Under every one of these readings the result is the same: no item passes.
+T-D2 therefore gives no "Checked" physical anomaly to any formation. The
+split of every item is recorded so that whichever reading is adopted can be
+applied without re-auditing.
+
+**For scoring (not done here).** `hypothesis_scores` is not written.
+Hypothesis D lists, as counting against it, "physical anomalies that could
+not be reproduced, or that also show up in known man-made formations".
+The audit records which items those are. How much weight they carry is a
+question for when scoring is built.
+
+**Found while auditing, for the review queue:**
+- Two physical findings in the cache are missing from `observations`:
+  - Root and plant damage at West Palm Beach FL 1952 (`CC-1952-US-0001`),
+    which Battelle's lab could not reproduce.
+  - Node splitting and reorientation at Limerick PA 1992 (`CC-1992-US-0017`),
+    noted by Bruce Rideout (Ursinus College) and by Levengood.
+
+  Neither would pass. Rideout is the only academic outside the field among
+  the measurers, but the farmer put the flattening down to fertiliser and
+  wind.
+- Observation 444 (New Park PA 2004) says the expulsion cavities were "not
+  in the made circles". The page says only that they were found in the
+  wind-flattened patches, and does not say what the made circles showed.
 
 ## T-M2a and T-M2b: exploration
 
