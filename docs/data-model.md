@@ -137,8 +137,12 @@ Facts about the place and time, gathered by us.
 | `media_events` | press coverage and official statements in the surrounding weeks |
 
 ### `geometry`
-One JSON and one SVG file per formation in `data/geometry/`, with a row here
-pointing to them. See [vectorisation.md](vectorisation.md).
+One row per accepted trace. `data/geometry/<id>.json` is the committed master
+copy; `src/db/build.py` loads each into this table with the design JSON
+(`design`) and the SVG drawn from it (`svg`), plus `method`, `reviewed`, the
+number of `shapes` and the design's width (`across_m`). `design` and `svg` are
+left out of the CSV export, which would otherwise repeat the JSON files. See
+[vectorisation.md](vectorisation.md).
 
 ### `hypothesis_scores`
 Filled in Phase 4 only. One row per formation and hypothesis, with each

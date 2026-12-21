@@ -18,6 +18,7 @@ sys.path.insert(0, str(SRC))
 from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
 from geo import apply as geocodes  # noqa: E402
+from geometry import store as geometry_store  # noqa: E402
 from ingest import photos  # noqa: E402
 from ingest import review  # noqa: E402
 from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
@@ -73,12 +74,17 @@ def build(db_path=DB_PATH, export=True):
     n_obs, n_claims, skipped = review.load(conn)
     print(f"review: {n_obs} observations, {n_claims} claims loaded"
           + (f" ({skipped} skipped: formation no longer in the index)" if skipped else ""))
+    n_geo, geo_skipped = geometry_store.load(conn, resolve=registry.resolve)
+    print(f"geometry: {n_geo} accepted traces loaded with their SVG"
+          + (f" ({len(geo_skipped)} skipped: {', '.join(geo_skipped[:5])})" if geo_skipped else ""))
     conn.commit()
     registry.save()
 
     if export:
         for table, order in TABLES.items():
-            cur = conn.execute(f"SELECT * FROM {table} ORDER BY {order}")
+            cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})")
+                    if not (table == "geometry" and r[1] in geometry_store.NOT_EXPORTED)]
+            cur = conn.execute(f"SELECT {', '.join(cols)} FROM {table} ORDER BY {order}")
             with (INDEX / f"{table}.csv").open("w", newline="") as f:
                 w = csv.writer(f)
                 w.writerow([d[0] for d in cur.description])

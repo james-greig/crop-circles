@@ -116,12 +116,15 @@ CREATE TABLE context (
     media_events  TEXT
 );
 
-CREATE TABLE geometry (
+CREATE TABLE geometry (                    -- accepted traces, loaded from data/geometry/<id>.json
     formation_id  TEXT PRIMARY KEY REFERENCES formations(id),
-    json_path     TEXT,
-    svg_path      TEXT,
+    json_path     TEXT,                      -- the committed master copy
     method        TEXT,
-    reviewed      TEXT CHECK (reviewed IN ('yes','no')) DEFAULT 'no'
+    reviewed      TEXT CHECK (reviewed IN ('yes','no')) DEFAULT 'no',
+    shapes        INTEGER,                   -- number of shapes in the design
+    across_m      REAL,                      -- the design's width, centre to furthest edge x 2
+    design        TEXT,                      -- the trace JSON (not in the CSV export)
+    svg           TEXT                       -- the drawing the site shows (not in the CSV export)
 );
 
 CREATE TABLE hypothesis_scores (

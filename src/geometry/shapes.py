@@ -262,13 +262,15 @@ def _polygon_d(s):
     return d + "Z"
 
 
-def to_svg(design, px=800):
+def to_svg(design, px=800, colours=None):
+    """The design as SVG, 1 unit = 1 m, y up. colours overrides COLOURS (field, flat, standing)."""
+    colours = {**COLOURS, **(colours or {})}
     far = extent(design) * 1.05 or 1.0
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" '
            f'viewBox="{-far:.3f} {-far:.3f} {2 * far:.3f} {2 * far:.3f}">',
-           f'<rect x="{-far}" y="{-far}" width="{2 * far}" height="{2 * far}" fill="{COLOURS["field"]}"/>']
+           f'<rect x="{-far}" y="{-far}" width="{2 * far}" height="{2 * far}" fill="{colours["field"]}"/>']
     for s in design["shapes"]:
-        colour = COLOURS[fill(s)]
+        colour = colours[fill(s)]
         t = s["type"]
         if t == "circle":
             out.append(f'<circle cx="{s["cx"]}" cy="{-s["cy"]}" r="{s["r"]}" fill="{colour}"/>')
