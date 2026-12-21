@@ -697,6 +697,31 @@ Two kinds of vectors, for two jobs.
    The accepted traces, with their review times, are also the reference
    set the tracer is to be scored against.
 
+### Batches traced so far
+- **First batch (8):** the exploration formations the vectoriser was
+  developed on. Perspective from the outer ring and tramlines marked by
+  eye and snapped; scale from tramline spacing (24 m assumed).
+- **Second batch (12 tried, 7 accepted, 2026-12-21):** three left over
+  from the first round (CC-2021-GB-0014, -0015, CC-2022-GB-0011, corrected
+  then) and the eight best-scoring overhead photos whose outer ring was
+  found automatically (Hough circle, then the ring's edges fitted). These
+  were corrected from the ring alone: tracks found automatically were
+  mostly crop texture, photo edges or watermarks, and a seed snapped by
+  hand found no partners. Their scale is Crop Decoder's stated size
+  ("200ft in diameter"), a rounded figure: CC-2021-GB-0014's is 33% larger
+  than its tramlines give, so it is recorded as 30% uncertain
+  (`scale_rel_err`). Accepted: CC-2020-GB-0007, CC-2021-GB-0017, -0021,
+  CC-2022-GB-0004 and the three above. The five rejected are kept in
+  `drafts/` with the reason, and are the gaps to work on next:
+  - thin dark lines in oilseed rape (CC-2021-GB-0001);
+  - a grey, low-contrast photo: rings and curves ragged (CC-2023-GB-0005);
+  - thin outer rings missed (CC-2023-XX-0002; CC-2021-GB-0017's in part);
+  - drill rows across the field: edges ragged (CC-2020-GB-0024);
+  - two close concentric rings mislead a ring-only correction
+    (CC-2022-GB-0007);
+  - and scale: no automatic tramline finding yet, so most formations have
+    only a rounded archive size.
+
 ### Output, one per formation
 - `data/geometry/<id>.json`: every shape with its parameters in metres, its
   fit error, and the photo and method it came from.
