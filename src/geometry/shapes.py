@@ -213,7 +213,17 @@ def sample(shape, step):
 
 # --- SVG, for viewing and review -------------------------------------------------
 
-COLOURS = {"field": "#6f8f3a", "flat": "#e8d9a0", "standing": "#6f8f3a"}
+# The colours of mowedbymartians.com (its :root; "field" is on the live site, not yet in site/public), used
+# wherever a vector is drawn:
+# the review editor (review_page.html, kept the same by a test) and the SVG here.
+PALETTE = {"paper": "#f4eedd", "field": "#ebe3cc", "ink": "#1d2b4f", "red": "#c2412d", "muted": "#5c6782"}
+COLOURS = {"page": PALETTE["paper"],        # around the formation
+           "field": PALETTE["field"],       # standing crop
+           "standing": PALETTE["field"],
+           "flat": PALETTE["ink"],          # flattened crop
+           "faint": PALETTE["muted"],       # a shape the photo shows only faintly
+           "tram": PALETTE["red"]}          # wheel tracks, drawn dashed
+TRAM_WIDTH_M = 0.4
 
 
 def _arc_d(s):
@@ -262,13 +272,15 @@ def _polygon_d(s):
     return d + "Z"
 
 
-def to_svg(design, px=800):
+def to_svg(design, px=800, colours=None):
+    """The design as SVG, 1 unit = 1 m, y up. colours overrides COLOURS (field, flat, standing)."""
+    colours = {**COLOURS, **(colours or {})}
     far = extent(design) * 1.05 or 1.0
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" '
            f'viewBox="{-far:.3f} {-far:.3f} {2 * far:.3f} {2 * far:.3f}">',
-           f'<rect x="{-far}" y="{-far}" width="{2 * far}" height="{2 * far}" fill="{COLOURS["field"]}"/>']
+           f'<rect x="{-far}" y="{-far}" width="{2 * far}" height="{2 * far}" fill="{colours["field"]}"/>']
     for s in design["shapes"]:
-        colour = COLOURS[fill(s)]
+        colour = colours["faint"] if s.get("seen") == "faint" and fill(s) == "flat" else colours[fill(s)]
         t = s["type"]
         if t == "circle":
             out.append(f'<circle cx="{s["cx"]}" cy="{-s["cy"]}" r="{s["r"]}" fill="{colour}"/>')
@@ -285,6 +297,10 @@ def to_svg(design, px=800):
             pts = " ".join(f"{x},{-y}" for x, y in s["points"])
             out.append(f'<polyline points="{pts}" fill="none" stroke="{colour}" '
                        f'stroke-width="{s["width"]}" stroke-linecap="round" stroke-linejoin="round"/>')
+    for t in design.get("tramlines", []):
+        pts = " ".join(f"{x},{-y}" for x, y in t["points"])
+        out.append(f'<polyline points="{pts}" fill="none" stroke="{colours["tram"]}" stroke-width="{TRAM_WIDTH_M}" '
+                   f'stroke-dasharray="{4 * TRAM_WIDTH_M} {3 * TRAM_WIDTH_M}"/>')
     out.append("</svg>")
     return "\n".join(out)
 
