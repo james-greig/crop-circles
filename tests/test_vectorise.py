@@ -649,6 +649,147 @@ class SmallDiscs(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class LargeDiscs(unittest.TestCase):
+    """Three large discs touching in a row, each edge ragged by about 0.2 m (as laid discs' are in the
+    map, CC-2021-GB-0007's eight), come out as circles; a hexagon and a square of about their size, and
+    the specks along a disc's rim, do not."""
+
+    def setUp(self):
+        ppm = self.ppm = trace.px_per_m(F)
+        C = self.C = np.array(trace.to_px(F, (0, 0)))
+        rng = np.random.default_rng(3)
+        flat = np.zeros((N, N), np.uint8)
+        self.discs = [((-14.0, -15.0), 7.2), ((0.0, -15.0), 7.2), ((14.0, -15.0), 7.2)]
+        t = np.linspace(0, 2 * math.pi, 720, endpoint=False)
+        for m, r in self.discs:
+            rr = r + sum(0.05 * np.cos(k * t + rng.uniform(0, 2 * math.pi)) for k in range(14, 41))
+            pts = np.stack([C[0] + (m[0] + rr * np.cos(t)) * ppm, C[1] + (m[1] + rr * np.sin(t)) * ppm], 1)
+            cv2.fillPoly(flat, [np.round(pts * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+        self.hexagon, self.square = (-15.0, 16.0), (15.0, 16.0)
+        a6 = 6.0 / math.cos(math.pi / 6)
+        for m, n, rad in ((self.hexagon, 6, a6), (self.square, 4, 5.5 * math.sqrt(2))):
+            pts = [(C[0] + (m[0] + rad * math.cos(2 * math.pi * k / n + math.pi / n)) * ppm,
+                    C[1] + (m[1] + rad * math.sin(2 * math.pi * k / n + math.pi / n)) * ppm) for k in range(n)]
+            cv2.fillPoly(flat, [np.round(np.array(pts) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+        self.flat = flat
+        self.found = vz.large_discs(flat, np.zeros_like(flat), ppm, np.ones_like(flat))
+
+    def _at(self, m, tol):
+        x, y = self.C[0] + m[0] * self.ppm, self.C[1] + m[1] * self.ppm
+        return [d for d in self.found if math.hypot(d[0] - x, d[1] - y) < tol * self.ppm]
+
+    def test_touching_discs_found(self):
+        for m, r in self.discs:
+            on = self._at(m, 0.5)
+            self.assertEqual(len(on), 1, f"disc at {m}: {self.found}")
+            self.assertAlmostEqual(on[0][2] / self.ppm, r, delta=0.3)
+
+    def test_polygons_are_not_discs(self):
+        self.assertEqual(self._at(self.hexagon, 3.0), [])
+        self.assertEqual(self._at(self.square, 3.0), [])
+        self.assertEqual(len(self.found), len(self.discs))
+
+    def test_rim_specks_dropped(self):
+        ppm = self.ppm
+        painted = np.zeros_like(self.flat)
+        for cx, cy, r in self.found:
+            cv2.circle(painted, (int(round(cx)), int(round(cy))), int(round(r)), 1, -1)
+        flat = self.flat.copy()
+        cx, cy, r = self.found[0]
+        cv2.circle(flat, (int(cx), int(cy - r - 0.6 * ppm)), int(0.7 * ppm), 1, -1)     # a spike of its rim
+        cv2.circle(flat, (int(cx + 2 * ppm), int(cy)), int(0.8 * ppm), 0, -1)          # a hole in its lay
+        yy, xx = np.mgrid[:N, :N]
+        rims = (np.zeros((N, N), bool), np.zeros((N, N), bool))
+        for x, y, rd in self.found:
+            dd = np.hypot(xx - x, yy - y) - rd
+            rims[0][:] |= np.abs(dd) < vz.LARGE_RIM_M * ppm
+            rims[1][:] |= dd < vz.LARGE_RIM_M * ppm
+        # left over without the rims: the hexagon, the square, the spike, the hole and the discs' ragged
+        # edges; with them, the hexagon and the square only
+        self.assertGreater(len(vz.leftover_pieces(flat, painted, ppm, [])), 2)
+        left = vz.leftover_pieces(flat, painted, ppm, [], rims=rims)
+        self.assertEqual(sorted(v for _, v, _, _ in left), [1, 1], [a / ppm ** 2 for _, _, a, _ in left])
+        self.assertGreater(min(a for _, _, a, _ in left) / ppm ** 2, 60)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class WallsInFlattenedCrop(unittest.TestCase):
+    """CC-2022-GB-0012's kind: the outline a flattened disc painted whole, a standing band in it with
+    small flattened discs (r 1.1 m) along it, and standing walls in a V between band and outline. The
+    discs come out as circles and the walls as standing paths, not as ragged areas."""
+
+    ANGLES = (40, 70, 110, 140, 230, 310)
+    V = [(-7.0, -22.0), (0.0, -19.0), (7.0, -22.0)]
+
+    @classmethod
+    def setUpClass(cls):
+        m = np.zeros((N, N), np.uint8)
+        P = lambda p: tuple(int(round(v * 16)) for v in trace.to_px(F, p))  # noqa: E731
+        R = lambda r: int(round(r * K * 16))  # noqa: E731
+        cv2.circle(m, P((0, 0)), R(25.0), 1, -1, cv2.LINE_8, 4)
+        cv2.circle(m, P((0, 0)), R(17.0), 0, -1, cv2.LINE_8, 4)
+        cv2.circle(m, P((0, 0)), R(12.0), 1, -1, cv2.LINE_8, 4)
+        cls.discs = [(14.5 * math.cos(math.radians(a)), 14.5 * math.sin(math.radians(a))) for a in cls.ANGLES]
+        for d in cls.discs:
+            cv2.circle(m, P(d), R(1.1), 1, -1, cv2.LINE_8, 4)
+        for a, b in zip(cls.V, cls.V[1:]):
+            cv2.line(m, P(a), P(b), 0, int(round(0.9 * K)), cv2.LINE_8, 4)
+        cls.truth = m
+        cls.res = vz.vectorise(photo(m), F, None, (24.5, 25.0), TRAM)
+
+    def test_small_discs_are_circles(self):
+        circles = [s for s in self.res["shapes"] if s["type"] == "circle" and s["fill"] == "flat"]
+        for d in self.discs:
+            on = [s for s in circles if math.dist(d, (s["cx"], s["cy"])) < 0.4]
+            self.assertEqual(len(on), 1, f"disc at {d}")
+            self.assertAlmostEqual(on[0]["r"], 1.1, delta=0.2)
+
+    def test_walls_are_standing_paths(self):
+        walls = [s for s in self.res["shapes"] if s["type"] == "path" and s.get("fill") == "standing"]
+        self.assertEqual(len(walls), 2, walls)
+        for (a, b) in zip(self.V, self.V[1:]):
+            w = min(walls, key=lambda s: math.dist(s["points"][0], a) + math.dist(s["points"][1], b)
+                    if math.dist(s["points"][0], a) < math.dist(s["points"][1], a)
+                    else math.dist(s["points"][1], a) + math.dist(s["points"][0], b))
+            ends = sorted(w["points"], key=lambda p: math.dist(p, a))
+            # an end may run on past the V's point by about a wall's width, where the other wall's crop is
+            self.assertLess(math.dist(ends[0], a), 1.25)
+            self.assertLess(math.dist(ends[1], b), 1.25)
+            self.assertAlmostEqual(w["width"], 1.1, delta=0.2)    # drawn 0.9 m thick, it is 1.09 m in the map
+
+    def test_agrees_with_the_true_map(self):
+        yy, xx = np.mgrid[:N, :N]
+        inside = np.hypot(xx - 400, yy - 400) < 24.5 * K
+        got = vz.paint(self.res["shapes"], F, (N, N))
+        self.assertLess(((got != self.truth) & inside).sum() / inside.sum(), 0.02)
+
+    def test_small_discs_found_in_a_circle_painted_whole(self):
+        # directly: the smoothing after it fits these clean discs as circles anyway, a ragged map's not
+        ppm = trace.px_per_m(F)
+        painted = np.zeros((N, N), np.uint8)
+        cv2.circle(painted, (400, 400), int(round(25 * ppm)), 1, -1)
+        flat = (self.truth > 0).astype(np.uint8)
+        found = vz.small_discs(flat, painted, ppm, np.ones_like(flat))
+        C = np.array(trace.to_px(F, (0, 0)))
+        got = sorted((round(float(x - C[0]) / ppm, 1), round(float(y - C[1]) / ppm, 1), round(r / ppm, 2)) for x, y, r in found)
+        self.assertEqual(len(found), len(self.discs), got)
+        for x, y, r in found:
+            m = trace.to_m(F, (x, y))
+            self.assertLess(min(math.dist(m, d) for d in self.discs), 0.3)
+            self.assertAlmostEqual(r / ppm, 1.1, delta=0.2)
+
+    def test_disc_on_a_wheel_track_is_not_one(self):
+        ppm = trace.px_per_m(F)
+        C = np.array(trace.to_px(F, (0, 0)))
+        flat = np.zeros((N, N), np.uint8)
+        for x in (-10.0, 10.0):
+            cv2.circle(flat, (int(C[0] + x * ppm), int(C[1])), int(round(1.1 * ppm)), 1, -1)
+        track = (C + [-40 * ppm, 0.5 * ppm], C + [-2 * ppm, 0.5 * ppm])     # past the left one only
+        found = vz.small_discs(flat, np.zeros_like(flat), ppm, np.ones_like(flat), tracks=[track])
+        self.assertEqual([round((x - C[0]) / ppm) for x, _, _ in found], [10])
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class JoinCorners(unittest.TestCase):
     """A square of walls 0.8 m wide whose corners are rounder and wider than a wall (as a ring of
     blocks' corners are in the map): the centre lines stop short of every corner, and each end runs

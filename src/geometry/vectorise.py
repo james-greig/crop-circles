@@ -966,6 +966,10 @@ def choose_circles(flat, circles, inside, ppm, cost_m=CIRCLE_COST_M):
 
 DISC_R_M = (1.3, 4.0)   # a small flattened disc, radius between these (a smaller one is where paths up to
                         # THIN_M wide cross: CC-2020-GB-0005's and -0023's joins read 1.0-1.2 m), ...
+DISC_R_FREE_M = 0.8     # ... or down to this where its rim shows nearly all round (DISC_ROUND) and stands clear
+DISC_ROUND = 0.85       # of everything (DISC_OUT): CC-2022-GB-0012's eight in a standing band, r 1.2-1.4 m; a join
+                        # of paths has paths leaving its rim
+                        # (and clear of the wheel tracks: CC-2020-GB-0023's walls cut by one left a round 1.0 m)
 DISC_RMS_M = 0.15       # ... its free edge (not on a circle already painted) within this of a circle ...
 DISC_FREE = 0.35        # ... that edge going at least this share of the way round ...
 DISC_FIT = 0.6          # ... a circle fitted to it if it goes this share round, else the largest disc that fits
@@ -981,7 +985,15 @@ DISC_IN = 0.6           # ... and flattened 0.3 m inside along this share (where
                         # past the ring's far edge can read standing)
 
 
-def small_discs(flat, painted, ppm, inside):
+def _seg_dist(p, a, b):
+    """Distance from point p to segment a-b (px)."""
+    p, a, b = (np.asarray(v, float) for v in (p, a, b))
+    ab = b - a
+    t = float(np.clip((p - a) @ ab / max(float(ab @ ab), 1e-9), 0, 1))
+    return float(np.hypot(*(p - a - t * ab)))
+
+
+def small_discs(flat, painted, ppm, inside, tracks=()):
     """Small flattened discs [(cx, cy, r) px] the circle search leaves: a disc sitting on a ring (twelve on
     CC-2020-GB-0005's outer ring) merges with it into one outline, whose edge points go to the ring, so
     no circle is found for it and the half the ring doesn't cover is traced as an area.
@@ -999,13 +1011,16 @@ def small_discs(flat, painted, ppm, inside):
     h, w = F.shape
     dt = cv2.distanceTransform(F, cv2.DIST_L2, 5)
     k = max(3, int(round(1.0 * ppm)) | 1)
-    peak = (dt == cv2.dilate(dt, np.ones((k, k), np.uint8))) & (dt >= DISC_R_M[0] * ppm) & (dt <= DISC_R_M[1] * ppm)
+    peak = (dt == cv2.dilate(dt, np.ones((k, k), np.uint8))) & (dt >= 0.8 * DISC_R_FREE_M * ppm) \
+        & (dt <= DISC_R_M[1] * ppm)
     ys, xs = np.nonzero(peak)
     order = np.argsort(-dt[ys, xs])
     edge = F & ~cv2.erode(F, np.ones((3, 3), np.uint8)).astype(bool)
-    # the edge where a disc joins a ring is widened in the map: fit away from painted crop
+    # the edge where a disc joins a ring is widened in the map: fit away from painted crop's edge (inside a
+    # circle painted whole, as CC-2022-GB-0012's outline is, what is standing is still to be explained)
     kp = max(3, int(round(DISC_CLEAR_M * ppm)) * 2 + 1)
-    near_painted = cv2.dilate(painted.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kp, kp))) > 0
+    ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kp, kp))
+    near_painted = (cv2.dilate(painted.astype(np.uint8), ker) > 0) & (cv2.dilate((painted == 0).astype(np.uint8), ker) > 0)
     from_painted = cv2.distanceTransform((painted == 0).astype(np.uint8), cv2.DIST_L2, 5)
     free = edge & ~near_painted \
         & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)    # not where the map ends
@@ -1014,7 +1029,7 @@ def small_discs(flat, painted, ppm, inside):
     taken = np.zeros_like(F)
     out = []
     a = np.linspace(0, 2 * math.pi, 72, endpoint=False)
-    for i in order[:400]:
+    for i in order[:3000]:
         x0, y0 = float(xs[i]), float(ys[i])
         if taken[ys[i], xs[i]]:
             continue
@@ -1030,13 +1045,16 @@ def small_discs(flat, painted, ppm, inside):
                 break
             P = P[near]
             cx, cy, r = fit_circle(P)
-        if not DISC_R_M[0] * ppm <= r <= DISC_R_M[1] * ppm or math.hypot(cx - x0, cy - y0) > 0.5 * r:
+        if not DISC_R_FREE_M * ppm <= r <= DISC_R_M[1] * ppm or math.hypot(cx - x0, cy - y0) > 0.5 * r:
             continue
+        small = r < DISC_R_M[0] * ppm
+        if small and any(_seg_dist((cx, cy), a, b) < r + TRACK_HALF_M * ppm for a, b in tracks):
+            continue                        # where a wheel track cuts walls off, what is left can look round
         res = np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r)
         if float(np.sqrt((res ** 2).mean())) > DISC_RMS_M * ppm:
             continue
         ang = np.unique(np.floor((np.arctan2(P[:, 1] - cy, P[:, 0] - cx) + math.pi) / (2 * math.pi) * 72).astype(int))
-        if len(ang) < DISC_FREE * 72:
+        if len(ang) < (DISC_ROUND if small else DISC_FREE) * 72:
             continue
         out_min = DISC_OUT
         if len(ang) < DISC_FIT * 72:
@@ -1067,6 +1085,113 @@ def small_discs(flat, painted, ppm, inside):
         if open_.sum() < DISC_FREE * 72:
             continue
         if float((F[yo, xo] == 0)[open_].mean()) < out_min or float((F[yin, xin] == 1)[open_].mean()) < DISC_IN:
+            continue
+        out.append((cx, cy, r))
+        cv2.circle(taken, (int(round(cx)), int(round(cy))), int(round(r + 0.5 * ppm)), 1, -1)
+    return out
+
+
+LARGE_RHO_M = 3.0       # a large flattened disc: the largest disc that fits in the flattened crop (holes under
+                        # LARGE_CLOSE_M closed) is at least this wide; a smaller six- or eight-sided area is within
+                        # the edge's raggedness of a circle (CC-2020-GB-0023's centre: 2.6 m), so no test below
+                        # can tell them apart
+LARGE_CLOSE_M = 0.6
+LARGE_TOL_M = 0.35      # its edge points within this of a circle (a laid disc's edge is ragged: CC-2021-GB-0007's
+                        # read 0.17-0.20 m rms) ...
+LARGE_COVER = 0.7       # ... going at least this share of the way round (where discs touch, the rest is the join;
+                        # CC-2021-GB-0007's: 0.83-0.94) ...
+LARGE_CORNERS_M = 0.25  # ... with no corners: the edge's distance from the circle has no harmonic 3-12 bigger than
+                        # this (a regular polygon's corners show at the harmonic of its number of sides; a ragged
+                        # circle's raggedness at none: CC-2021-GB-0007's largest 0.10-0.23 m) ...
+LARGE_FILL = 0.85       # ... and flattened over this share of the disc 0.5 m in from its rim
+LARGE_TRIES = 600
+LARGE_RIM_M = 1.0       # what is left, flattened or standing, wholly within this of a large disc's rim is its
+                        # raggedness: dropped (leftover_pieces) ...
+LARGE_SPECK_M2 = 3.0    # ... as is anything smaller than this in a large disc or touching its rim: a hole in its
+                        # lay or a spike of its edge (CC-2021-GB-0007's: 0.5-2.9 m2; a small circle beside one
+                        # of r 1.1 m is 3.8 m2)
+
+
+def large_discs(flat, painted, ppm, inside, seed=0):
+    """Large flattened discs [(cx, cy, r) px] the circle search misses: discs laid with a ragged edge (the
+    circle search takes edge points within about 0.12 m), or touching one another so that their edges are
+    one outline, which a circle fitted to all of it does not follow (CC-2021-GB-0007's eight).
+
+    About each peak of the flattened crop's distance from standing crop (LARGE_RHO_M at least), a circle
+    is found among the map's edge points near it that aren't on painted crop, as the one with edge points
+    within LARGE_TOL_M of it round most of it (points from a disc it touches lie off it), and refitted to
+    those. It is kept if they go LARGE_COVER of the way round, show no corners (LARGE_CORNERS_M), and the
+    disc is flattened (LARGE_FILL). Strongest first; a disc's area takes no other."""
+    rng = np.random.default_rng(seed)
+    F = ((flat == 1) & (inside > 0)).astype(np.uint8)
+    h, w = F.shape
+    kc = int(round(LARGE_CLOSE_M * ppm)) | 1
+    Fc = (cv2.morphologyEx(F, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kc, kc)))
+          & (inside > 0)).astype(np.uint8)
+    dt = cv2.distanceTransform(Fc, cv2.DIST_L2, 5)
+    k = max(3, int(round(1.0 * ppm)) | 1)
+    peak = (dt == cv2.dilate(dt, np.ones((k, k), np.uint8))) & (dt >= LARGE_RHO_M * ppm)
+    ys, xs = np.nonzero(peak)
+    if not len(ys):
+        return []
+    edge = F & ~cv2.erode(F, np.ones((3, 3), np.uint8)).astype(bool)
+    kp = max(3, int(round(DISC_CLEAR_M * ppm)) * 2 + 1)
+    near_painted = cv2.dilate(painted.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kp, kp))) > 0
+    free = edge & ~near_painted & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+    fy, fx = np.nonzero(free)
+    fpts = np.stack([fx, fy], 1).astype(np.float64)
+    tol = LARGE_TOL_M * ppm
+    taken = np.zeros_like(F)
+    out = []
+
+    def bins(P, cx, cy, n=72):
+        return (np.floor((np.arctan2(P[:, 1] - cy, P[:, 0] - cx) + math.pi) / (2 * math.pi) * n).astype(int)) % n
+    for i in np.argsort(-dt[ys, xs]):
+        x0, y0, rho = float(xs[i]), float(ys[i]), float(dt[ys[i], xs[i]])
+        if taken[ys[i], xs[i]] or painted[ys[i], xs[i]]:
+            continue
+        d = np.hypot(fpts[:, 0] - x0, fpts[:, 1] - y0)
+        P = fpts[(d > 0.6 * rho) & (d < 2.0 * rho + 1.0 * ppm)]
+        if len(P) < 30:
+            continue
+        best = None
+        for _ in range(LARGE_TRIES):
+            cx, cy, r = fit_circle(P[rng.choice(len(P), 3, replace=False)])
+            if not 0.8 * rho <= r <= 2.0 * rho or math.hypot(cx - x0, cy - y0) > 0.6 * rho:
+                continue
+            inl = np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r) < tol
+            score = (len(np.unique(bins(P[inl], cx, cy))), int(inl.sum()))
+            if best is None or score > best[0]:
+                best = (score, cx, cy, r)
+        if best is None:
+            continue
+        _, cx, cy, r = best
+        for _ in range(3):
+            inl = np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r) < tol
+            if inl.sum() < 12:
+                break
+            cx, cy, r = fit_circle(P[inl])
+        inl = np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r) < tol
+        if len(np.unique(bins(P[inl], cx, cy))) < LARGE_COVER * 72:
+            continue
+        # corners: the edge's distance from the circle, a median per 5 degrees, read a little wider than the
+        # inliers so that a polygon's corners are in it
+        W = P[np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r) < 0.8 * ppm]
+        res = np.hypot(W[:, 0] - cx, W[:, 1] - cy) - r
+        b = bins(W, cx, cy)
+        th, mv = [], []
+        for j in range(72):
+            if (b == j).sum() >= 2:
+                th.append((j + 0.5) / 72 * 2 * math.pi)
+                mv.append(float(np.median(res[b == j])))
+        th, mv = np.array(th), np.array(mv)
+        if max(2 * abs(np.mean(mv * np.exp(-1j * n * th))) for n in range(3, 13)) > LARGE_CORNERS_M * ppm:
+            continue
+        x1, x2 = max(0, int(cx - r)), min(w, int(cx + r) + 1)
+        y1, y2 = max(0, int(cy - r)), min(h, int(cy + r) + 1)
+        yy, xx = np.mgrid[y1:y2, x1:x2]
+        disc = np.hypot(xx - cx, yy - cy) < r - 0.5 * ppm
+        if not disc.any() or Fc[y1:y2, x1:x2][disc].mean() < LARGE_FILL:
             continue
         out.append((cx, cy, r))
         cv2.circle(taken, (int(round(cx)), int(round(cy))), int(round(r + 0.5 * ppm)), 1, -1)
@@ -1223,6 +1348,9 @@ def thin_paths(c, flat, painted, ppm, inside):
     return extend_ends(c, out, painted, cand & (2 * dt > THIN_M * ppm), ppm, flat=(flat == 1) & (inside > 0))
 
 
+WALL_MIN_M = 5.0      # a standing wall (thin_paths on the map turned over) at least this long: a laid band's
+                      # ragged edge leaves standing specks a few metres long (CC-2021-GB-0007's outer ring: 2.4-4.9 m;
+                      # CC-2022-GB-0012's star walls run 5-14 m)
 EXTEND_M = 2.0        # a path's end is carried on, this far at most, to the path, ring or area it runs into ...
 
 
@@ -1705,15 +1833,32 @@ def outline_edges(c, ppm, circles):
     return edges
 
 
-def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, discs=None):
+HOLE_FILLED = 0.7     # a hole in a leftover piece is a disc's when the disc covers this share of it
+
+
+def _filled(c, filled):
+    if filled is None:
+        return False
+    x, y, bw, bh = cv2.boundingRect(c)
+    m = np.zeros((bh, bw), np.uint8)
+    cv2.drawContours(m, [c], -1, 1, -1, offset=(-x, -y))
+    return (filled[y:y + bh, x:x + bw][m > 0] > 0).mean() >= HOLE_FILLED
+
+
+def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, discs=None, rims=None, filled=None,
+                    keep_standing=None):
     """[(edges, fill 1/0, area px, [holes' edges])] for what the circles and paths do not explain.
 
     keep: pixels left as painted (the paths, joined across the map's breaks on purpose), so no
-    standing piece is cut back into them. discs: where only the small discs (small_discs) are painted;
+    standing piece is cut back into them; keep_standing: the same for standing walls and flattened pieces. discs: where only the small discs (small_discs) are painted;
     a flattened piece is traced as if they weren't, and dropped if what the discs leave of it is
     less than min_m2: a disc on a ring explains the half the ring doesn't cover, but cut out of a
     larger area (triangles' points meeting at a disc) it would leave those points as slivers too
-    small to keep, so that area is kept whole, disc and all."""
+    small to keep, so that area is kept whole, disc and all. rims: (a band along the large discs' rims,
+    the discs out to that band's outer edge) (large_discs); a piece wholly in the band is the rim's
+    raggedness, and one under LARGE_SPECK_M2 in or touching a disc a hole in its lay or a spike of its
+    rim: dropped. filled: where discs are drawn (small_discs, large_discs); a piece's hole that one
+    fills (HOLE_FILLED of it) is left to the disc, drawn after the piece (repaint_covered)."""
     out = []
     k = max(3, int(round(0.35 * ppm)) | 1)
     for val in (1, 0):
@@ -1724,6 +1869,8 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
         diff = ((flat == val) & (base != val)).astype(np.uint8)
         if keep is not None and val == 0:
             diff[keep > 0] = 0
+        if keep_standing is not None and val == 1:
+            diff[keep_standing > 0] = 0
         diff = cv2.morphologyEx(diff, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
         cs, hier = cv2.findContours(diff, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
         for i, c in enumerate(cs):
@@ -1732,6 +1879,14 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
             area = cv2.contourArea(c)
             if area < min_m2 * ppm * ppm or 2 * area / max(cv2.arcLength(c, True), 1) < SLIVER_M * ppm:
                 continue
+            if rims is not None:
+                x, y, bw, bh = cv2.boundingRect(c)
+                piece = np.zeros((bh, bw), np.uint8)
+                cv2.drawContours(piece, [c], -1, 1, -1, offset=(-x, -y))
+                piece = piece.astype(bool)
+                if not (piece & ~rims[0][y:y + bh, x:x + bw]).any() \
+                        or (area < LARGE_SPECK_M2 * ppm * ppm and (piece & rims[1][y:y + bh, x:x + bw]).any()):
+                    continue
             if discs is not None and val == 1:
                 piece = np.zeros_like(diff)
                 cv2.drawContours(piece, [c], -1, 1, -1)
@@ -1740,7 +1895,7 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
                     continue
             holes, j = [], hier[0][i][2]
             while j != -1:
-                if cv2.contourArea(cs[j]) >= min_m2 * ppm * ppm:
+                if cv2.contourArea(cs[j]) >= min_m2 * ppm * ppm and not _filled(cs[j], filled):
                     holes.append(outline_edges(cs[j][:, 0, :].astype(np.float64), ppm, circles))
                 j = hier[0][j][0]
             out.append((outline_edges(c[:, 0, :].astype(np.float64), ppm, circles), val, area, holes))
@@ -2028,16 +2183,33 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     circles = choose_circles(flat, find_circles(flat, ppm, R * 1.1, seed), inside, ppm)
     painted, bands = paint_circles(flat, circles)
     on_circles = painted.copy()
-    discs = small_discs(flat, painted, ppm, inside)
-    disc_mask = np.zeros_like(painted)
-    for cx, cy, r in discs:
-        cv2.circle(disc_mask, (int(round(cx * 16)), int(round(cy * 16))), int(round(r * 16)), 1, -1, cv2.LINE_8, 4)
+    def disc_paint(ds):
+        m = np.zeros_like(painted)
+        for cx, cy, r in ds:
+            cv2.circle(m, (int(round(cx * 16)), int(round(cy * 16))), int(round(r * 16)), 1, -1, cv2.LINE_8, 4)
+        return m
+    large = large_discs(flat, painted, ppm, inside, seed=seed)
+    small = small_discs(flat, np.maximum(painted, disc_paint(large)), ppm, inside, tracks=tracks)
+    discs = large + small
+    disc_mask = disc_paint(discs)
     painted = np.maximum(painted, disc_mask)
-    info["small_discs"] = len(discs)
+    info["small_discs"] = len(small)
+    if large:
+        info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside)
     on_paths = paint_paths(np.zeros_like(painted), paths)
     painted = np.maximum(painted, on_paths)
-    disc_only = (disc_mask > 0) & (on_circles == 0) & (on_paths == 0)
+    # standing walls in flattened crop (the dark lines of CC-2022-GB-0012's star): the same search on the
+    # map turned over, in standing crop that a circle painted flattened leaves unexplained
+    explained_standing = ((on_circles == 0) | (disc_mask > 0) | (on_paths > 0)).astype(np.uint8)
+    walls = [(p, q, w) for p, q, w in
+             thin_paths(-c, ((flat == 0) & (inside > 0)).astype(np.uint8), explained_standing, ppm, inside)
+             if np.hypot(*(q - p)) >= WALL_MIN_M * ppm]
+    on_walls = paint_paths(np.zeros_like(painted), walls)
+    painted[on_walls > 0] = 0
+    # a large disc is painted like a circle found by the circle search: what its ragged edge leaves round
+    # it is too small to keep. Only a small one may be cut out of a larger area (leftover_pieces)
+    disc_only = (disc_paint(small) > 0) & (on_circles == 0) & (on_paths == 0)
     M = lambda q: trace.to_m(f, q)  # noqa: E731
     fill = lambda v: "flat" if v else "standing"  # noqa: E731
     shapes = []
@@ -2049,10 +2221,25 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         shapes.append({"type": "circle", "cx": x, "cy": y, "r": round(r / ppm, 3), "fill": "flat"})
     for p, q, w in paths:
         shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3)})
+    for p, q, w in walls:
+        shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3), "fill": "standing"})
     info["paths"] = len(paths)
+    if walls:
+        info["standing_paths"] = len(walls)
 
     elems = construct.find_elements(flat, C, R, ppm, circles, seed=seed) if fit else []
-    pieces = leftover_pieces(flat, painted, ppm, circles, keep=on_paths, discs=disc_only if discs else None)
+    rims = None
+    if large:
+        rims = (np.zeros(flat.shape, bool), np.zeros(flat.shape, bool))
+        for cx, cy, r in large:
+            x1, x2 = max(0, int(cx - r - LARGE_RIM_M * ppm)), min(flat.shape[1], int(cx + r + LARGE_RIM_M * ppm) + 1)
+            y1, y2 = max(0, int(cy - r - LARGE_RIM_M * ppm)), min(flat.shape[0], int(cy + r + LARGE_RIM_M * ppm) + 1)
+            yy, xx = np.mgrid[y1:y2, x1:x2]
+            dd = np.hypot(xx - cx, yy - cy) - r
+            rims[0][y1:y2, x1:x2] |= np.abs(dd) < LARGE_RIM_M * ppm
+            rims[1][y1:y2, x1:x2] |= dd < LARGE_RIM_M * ppm
+    pieces = leftover_pieces(flat, painted, ppm, circles, keep=on_paths, keep_standing=on_walls, discs=disc_only if small else None, rims=rims,
+                             filled=disc_mask if discs else None)
     loops, fills = [], []
     for edges, val, _, holes in pieces:
         loops.append(edges)
@@ -2129,7 +2316,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     used = [s for s in sups if len(s["pts"]) > 1 or (s.get("given") and s["pts"])]
     info["shared_lines"] = sum(s["kind"] == "line" for s in used)
     info["shared_arcs"] = sum(s["kind"] == "circle" for s in used)
-    info["edge_rms_m"] = round(float(np.median([sh["err"] for sh in shapes if "err" in sh])) if shapes else 0, 3)
+    errs = [sh["err"] for sh in shapes if "err" in sh]
+    info["edge_rms_m"] = round(float(np.median(errs)), 3) if errs else 0
     counts = {}
     for s in shapes:
         counts[s["type"]] = counts.get(s["type"], 0) + 1

@@ -213,6 +213,38 @@ Two kinds of vectors, for two jobs.
      discs are taken out) is dropped; an area it doesn't is kept whole, disc
      and all (CC-2020-GB-0023's triangles' points meet at its circles). Paths
      are found as before, without the discs.
+     A disc down to 0.8 m radius is taken where its rim shows 85% of the
+     way round and stands clear all round (CC-2022-GB-0012's eight in its
+     standing band, r 1.2-1.4 m, were small polygons); the joins of walls,
+     which made the 1.3 m floor, have walls leaving their rims. Such a disc
+     must also lie clear of the wheel tracks: where a track cuts walls off,
+     what is left can look round (one on CC-2020-GB-0023, r 1.0 m). Edges are
+     left out of the fit near a painted circle's *edge*, not anywhere on it:
+     -0012's outline is one flattened circle painted whole, inside which
+     every disc was otherwise out of reach. A hole a disc fills (70%) in an
+     area traced round it is left to the disc, drawn after the area.
+   - **Large discs** (`large_discs`, found before the small ones): a laid
+     disc's edge is ragged in the map (CC-2021-GB-0007's eight: 0.17-0.20 m
+     rms), more than the circle search's tolerance (about 0.12 m), and discs
+     that touch share one outline, which a circle fitted to all of it does
+     not follow; only one of -0007's eight was found, the rest traced as
+     jagged areas. About each centre of the largest disc that fits in the
+     flattened crop (3 m at least, holes under 0.6 m closed), a circle is
+     sought among the edge points near it (not on painted crop) that has
+     points within 0.35 m of it round most of it (a touching disc's points
+     lie off it), and refitted to those. It is kept if they go 70% of the
+     way round (-0007's: 83-94%), the disc 0.5 m in from its rim is 85%
+     flattened, and the edge shows no corners: the edge's distance from the
+     circle has no harmonic 3-12 above 0.25 m (a regular polygon's corners
+     show at its number of sides; -0007's raggedness reaches 0.10-0.23 m).
+     Below 3 m a six- or eight-sided area is within the raggedness of a
+     circle and can't be told from one (CC-2020-GB-0023's centre, 2.6 m).
+     A large disc is painted like a found circle; anything left wholly within
+     1 m of its rim, and anything under 3 m² in it or touching its rim (holes
+     in its lay, spikes of its edge: -0007's 0.5-2.9 m²), is dropped. On the
+     eight formations only -0007 changes: eight discs where there was one,
+     areas 31 → 23. Its mismatch with the map rises 3.16 → 4.01%, as the
+     circles no longer follow the map's ragged edges.
    - **Thin paths**: flattened crop narrower than 1.3 m that the circles leave
      is a path, a centre line and a width, not an outline. Such a path is a
      few pixels wide and the map loses it in places, so as outlines the walls
@@ -250,6 +282,21 @@ Two kinds of vectors, for two jobs.
      walls into corners and discs into rings, so the paths and circles that
      match the photo better cover a little less of it. The other six test
      formations' traces did not change.
+
+     **Standing walls**: the same search on the map turned over, in standing
+     crop a circle painted flattened leaves unexplained, finds standing walls
+     in flattened crop, the dark lines of CC-2022-GB-0012's star; they were
+     ragged areas. They are paths with `"fill": "standing"`, drawn after the
+     flattened shapes they cut (the review editor draws them in the standing
+     colour), 5 m long at least: a laid band's ragged edge leaves standing
+     specks a few metres long (CC-2021-GB-0007's outer ring, 2.4-4.9 m;
+     -0012's walls run 5-14 m). On -0012, 37 walls and nine discs; areas
+     51 → 35. Its mismatch with the map went from 4.8% to 5.9%: the map
+     shows the walls narrower in places and ragged, where a wall is drawn
+     straight and even. A few of the star's walls on its left are still
+     areas. Of the other seven test formations, only CC-2020-GB-0005's centre
+     disc changed: found by the disc search now, r 3.85 m against 3.92 m
+     traced from its outline, the mismatch unchanged.
    - **Thin curves** (`thin_curves`): a curved path 0.3 m wide is two or
      three pixels in these photos and never reaches the flattened-crop map
      (its colour is coarser than the path), so CC-2020-GB-0021's six curved
