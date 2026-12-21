@@ -243,6 +243,82 @@ def _fit(points, rounds=4, floor=0.5):
     return a, b, rms, keep
 
 
+def _quad(points, rounds=3, floor=0.5):
+    """Robust quadratic offset = c0 + c1 t + c2 t^2 through (t, offset) points: ((c0, c1, c2), inliers), or None.
+    t is scaled to about 1 inside, so the normal equations stay well conditioned."""
+    keep = points
+    c = None
+    for _ in range(rounds):
+        if len(keep) < 3:
+            return None
+        sc = max(abs(t) for t, _ in keep) or 1.0
+        m = [[0.0] * 3 for _ in range(3)]
+        v = [0.0] * 3
+        for t, o in keep:
+            x = (1.0, t / sc, (t / sc) ** 2)
+            for i in range(3):
+                v[i] += x[i] * o
+                for j in range(3):
+                    m[i][j] += x[i] * x[j]
+        try:
+            a = _solve3(m, v)
+        except ZeroDivisionError:
+            return None
+        c = (a[0], a[1] / sc, a[2] / sc ** 2)
+        res = sorted(abs(o - c[0] - c[1] * t - c[2] * t * t) for t, o in points)
+        cut = max(floor, 3 * 1.4826 * res[len(res) // 2])
+        keep = [(t, o) for t, o in points if abs(o - c[0] - c[1] * t - c[2] * t * t) <= cut]
+    return c, keep
+
+
+def _solve3(m, v):
+    """Gaussian elimination, 3 x 3."""
+    a = [row[:] + [v[i]] for i, row in enumerate(m)]
+    for i in range(3):
+        piv = max(range(i, 3), key=lambda r: abs(a[r][i]))
+        a[i], a[piv] = a[piv], a[i]
+        if abs(a[i][i]) < 1e-15:
+            raise ZeroDivisionError
+        for r in range(i + 1, 3):
+            f = a[r][i] / a[i][i]
+            for c in range(i, 4):
+                a[r][c] -= f * a[i][c]
+    x = [0.0] * 3
+    for i in (2, 1, 0):
+        x[i] = (a[i][3] - sum(a[i][c] * x[c] for c in range(i + 1, 3))) / a[i][i]
+    return x
+
+
+FOLLOW_ROUNDS = 2      # a track is followed along a curve this many times, from its straight fit outwards
+
+
+def _follow(g, w, h, pc, u, n, span, exclude, points, sign, score):
+    """A track's points followed along a gentle curve instead of a straight line: the lens bows a straight
+    track, and near the photo's edges by more than the search window. Starts from the points the straight
+    fit kept; each round fits a quadratic to them and searches about it along the whole line."""
+    pts = points
+    for _ in range(FOLLOW_ROUNDS):
+        q = _quad(pts)
+        if q is None:
+            return pts
+        c = q[0]
+        new = []
+        t = span[0]
+        while t <= span[1]:
+            bx, by = pc[0] + u[0] * t, pc[1] + u[1] * t
+            if exclude is None or not _inside(exclude, bx, by):
+                pred = c[0] + c[1] * t + c[2] * t * t
+                pk = _peak(g, w, h, bx, by, n, pred, sign)
+                if pk and pk[1] >= 0.5 * score and abs(pk[0] - pred) <= TRACK_WINDOW:
+                    new.append((t, pk[0]))
+            t += 2.0
+        q = _quad(new) if len(new) >= MIN_POINTS else None
+        if q is None:
+            return pts
+        pts = q[1]
+    return pts
+
+
 def snap(g, line, exclude=None, hw_range=HALF_WIDTH_PX, signs=(1, -1)):
     """Snap a marked tramline to the middle of its pair of wheel tracks.
 
@@ -252,7 +328,8 @@ def snap(g, line, exclude=None, hw_range=HALF_WIDTH_PX, signs=(1, -1)):
     exclude  polygon of the photo not to read (see formation_area), or None
 
     Returns a dict: ok, line (the snapped tramline across the photo's field, or the
-    mark unchanged when not ok), moved_px (how far the middle of the mark moved),
+    mark unchanged when not ok), tracks_px (when ok: each track's own points, photo px, outliers
+    left out; the camera fit reads them, src/geometry/camera.py), moved_px (how far the middle of the mark moved),
     turned_deg, half_width_px, channel, sign (+1 tracks higher in that channel than the crop,
     -1 lower), contrast, significance, support (share of cross-sections where each track was found), rms_px
     (each track's scatter about its line), and why when not ok.
@@ -312,8 +389,12 @@ def snap(g, line, exclude=None, hw_range=HALF_WIDTH_PX, signs=(1, -1)):
     d = (ends[1][0] - ends[0][0], ends[1][1] - ends[0][1])
     turned = math.degrees(math.remainder(math.atan2(d[1], d[0]) - math.atan2(u0[1], u0[0]), math.pi))
     moved = abs((p0[0] - mid[0]) * (-d[1]) + (p0[1] - mid[1]) * d[0]) / math.hypot(*d)
+    keep = [_follow(g, w, h, pc, u, n, span, exclude, f[3], sign, score) for f in fits]
+    tracks_px = [[[round(pc[0] + u[0] * t + n[0] * o, 2), round(pc[1] + u[1] * t + n[1] * o, 2)] for t, o in k]
+                 for k in keep]
     return dict(base, ok=True, line=ends, moved_px=round(moved, 2), turned_deg=round(turned, 3),
-                half_width_px=round(abs(a2 - a1) / 2, 2), rms_px=[round(r1, 3), round(r2, 3)])
+                half_width_px=round(abs(a2 - a1) / 2, 2), rms_px=[round(r1, 3), round(r2, 3)],
+                tracks_px=tracks_px)
 
 
 GOOD_RMS_PX = 1.5      # a snapped track scattering more than this about its line is not trusted to guide the others

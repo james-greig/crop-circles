@@ -301,6 +301,8 @@ def snap_tramlines(photo, width, height, circles, sets, even, find=True):
         r["line"] = [[round(x / k, 2), round(y / k, 2)] for x, y in r["line"]]
         if "half_width_px" in r:
             r["half_width_px"] = round(r["half_width_px"] / k, 2)
+        if "tracks_px" in r:
+            r["tracks_px"] = [[[round(x / k, 2), round(y / k, 2)] for x, y in tr] for tr in r["tracks_px"]]
         return r
     out = []
     for lines, ev in zip(sets, even):
@@ -482,7 +484,8 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
             "projective": result["projective"], "constraints": result["constraints"], "spacing": result["spacing"],
             "tramlines": [[[[round(v, 2) for v in p] for p in ln] for ln in g] for g in kept],
             "tramline_even": [bool(e) and len(g) >= 3 for g, e in zip(sets, even) if len(g) >= 2],
-            "tramline_check": check, "snapped": snapped,
+            "tramline_check": check,
+            "snapped": [[{k: v for k, v in e.items() if k != "tracks_px"} for e in g] for g in snapped],  # points: camera.py
             "before": result["before"], "after": result["after"],
             "noise_px": unc["noise_px"], "distance_error_pct": unc["distance_error_pct"],
             "solved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

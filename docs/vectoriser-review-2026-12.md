@@ -553,3 +553,61 @@ real exploration formations, and two-photo agreement (docs/benchmark.md):
 - one formation's two photos give traces 26% apart in size.
 
 The benchmark's last section ranks what phase 2 must fix.
+
+## Phase 2 plan (2026-12-22)
+
+Phase 2 builds the evidence layer. Phase 1 found scale to be the weakest
+link, so the camera comes first:
+
+1. **Tracks as evidence.** Snapping keeps each wheel track's own points,
+   not just one fitted line per tramline.
+2. **A camera with a lens** (`src/geometry/camera.py`): a homography plus
+   one radial distortion term. It is fitted to:
+   - the tracks being straight on the ground (the plumb-line method, which
+     fixes the lens and assumes nothing about the design);
+   - all tracks being parallel;
+   - every tramline's two tracks being the same gauge apart;
+   - and, as stated assumptions only: tramlines evenly spaced, and the
+     outer ring a circle.
+3. **Fitted two ways,** with and without the ring assumed round. Parameters
+   the data cannot fix (found from the fit's Jacobian) are reported as not
+   measured. With tramlines in one direction only, the ring's stretch along
+   them always is, so roundness is never measured from one photo. If the
+   ring assumption pulls the camera away from what the tracks say, that is
+   flagged.
+4. **Scale per tramline.**
+   - The gauge is measured on each tramline in ground units, with its own
+     uncertainty.
+   - Disagreeing tramlines are flagged, not folded into a median.
+   - The 1.9 m gauge is an assumption in the ledger (about 5%).
+5. **Uncertainty by sampling.** Marks and track points are redrawn within
+   their measured noise and everything is refitted, giving a distribution
+   for the camera and the scale.
+6. **Scored on the benchmark.** The camera's ground map is compared with
+   the synthetic truth (scale, stretch, lens, position error over the
+   formation, and whether the stated uncertainty covers the truth), against
+   the current correction.
+
+Then the probability map with an unknown class (tracks, damage, shadow,
+outside the photo), and an evidence record per formation that stores all
+of it.
+
+## Phase 2 status (2026-12-22)
+
+Items 1–6 of the plan above are built and scored. Details and numbers are
+in `docs/benchmark.md` ("The camera").
+- `tramlines.snap` now returns each track's points (`tracks_px`), followed
+  along a curve. The snapped line and saved corrections are unchanged.
+- `camera.py` fits the lens and camera from the tracks, two ways, with a
+  ledger of assumptions, a list of numbers not measured, per-tramline
+  gauges with outliers left out and noted, and a combined uncertainty.
+- On synthetic photos, the lens is recovered and the scale bias is gone.
+  On real photos with two or more tramlines, a click moves the scale at
+  most 1.6%, against up to 99.6% for the current correction. With one
+  tramline the scale is reported as uncertain rather than guessed.
+
+Not done yet:
+- the camera wired into the correction and traces, including the eight
+  formations whose tramlines came from the automatic marking;
+- the probability map with an unknown class;
+- the evidence record per formation.
