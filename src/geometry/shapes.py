@@ -141,12 +141,30 @@ def outer_radius(shape):
     return shape.get("r", shape.get("r_out", 0.0))
 
 
+def arc_reach(shape, point):
+    """Largest distance from point to an arc (annular sector). Distance is convex, so it is largest at a
+    corner of the sector or on its outer edge, where it peaks at the angle pointing away from point."""
+    cx, cy, r_in, r_out = shape["cx"], shape["cy"], shape["r_in"], shape["r_out"]
+    a0, sw = shape["a0"], sweep(shape)
+
+    def at(r, deg):
+        a = math.radians(deg)
+        return math.hypot(cx + r * math.cos(a) - point[0], cy + r * math.sin(a) - point[1])
+    far = max(at(r, a) for r in (r_in, r_out) for a in (a0, a0 + sw))
+    away = math.degrees(math.atan2(cy - point[1], cx - point[0]))
+    if (away - a0) % 360 <= sw:
+        far = max(far, math.hypot(cx - point[0], cy - point[1]) + r_out)
+    return far
+
+
 def extent(design, centre=(0.0, 0.0)):
     """Largest distance from centre to any part of the design."""
     cx, cy = centre
     far = 0.0
     for s in design["shapes"]:
-        if s["type"] in ("circle", "ring", "arc"):
+        if s["type"] == "arc":
+            far = max(far, arc_reach(s, centre))
+        elif s["type"] in ("circle", "ring"):
             far = max(far, math.hypot(s["cx"] - cx, s["cy"] - cy) + outer_radius(s))
         else:
             pad = s.get("width", 0) / 2

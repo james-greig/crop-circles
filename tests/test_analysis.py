@@ -4,6 +4,7 @@ Run: python3 -m unittest discover tests
 """
 
 import math
+import random
 import sys
 import unittest
 from datetime import date, datetime
@@ -41,6 +42,17 @@ def pinwheel(n=7):
     return {"err_m": 0.1, "shapes": s}
 
 
+def sampled_reach(arc, point, n=3000):
+    """The farthest of many points along an arc's inner and outer edges and its two ends."""
+    far = 0.0
+    for k in range(n + 1):
+        a = math.radians(arc["a0"] + shapes.sweep(arc) * k / n)
+        for r in (arc["r_in"], arc["r_out"]):
+            far = max(far, math.hypot(arc["cx"] + r * math.cos(a) - point[0],
+                                      arc["cy"] + r * math.sin(a) - point[1]))
+    return far
+
+
 class Shapes(unittest.TestCase):
     def test_validate(self):
         shapes.validate(flower())
@@ -50,6 +62,20 @@ class Shapes(unittest.TestCase):
                     {"shapes": [circle(0, 0, 1, fill="trampled")]}):
             with self.assertRaises(ValueError):
                 shapes.validate(bad)
+
+    def test_extent_of_an_arc_is_where_it_reaches(self):
+        # a petal: an arc centred 26 m out, curving back past the middle; its centre distance plus its
+        # radius (57 m) is nowhere on it
+        petal = {"type": "arc", "cx": 26.0, "cy": 0.0, "r_in": 30.0, "r_out": 31.0, "a0": 150.0, "a1": 210.0}
+        self.assertAlmostEqual(shapes.extent({"shapes": [petal]}), sampled_reach(petal, (0, 0)), places=3)
+        self.assertLess(shapes.extent({"shapes": [petal]}), 16.0)
+        rnd = random.Random(7)
+        for _ in range(200):
+            a0 = rnd.uniform(0, 360)
+            arc = {"type": "arc", "cx": rnd.uniform(-30, 30), "cy": rnd.uniform(-30, 30),
+                   "r_in": rnd.uniform(1, 10), "r_out": rnd.uniform(11, 30), "a0": a0, "a1": a0 + rnd.uniform(1, 359)}
+            centre = (rnd.uniform(-10, 10), rnd.uniform(-10, 10))
+            self.assertAlmostEqual(shapes.arc_reach(arc, centre), sampled_reach(arc, centre), places=3)
 
     def test_reflect_arc(self):
         arc = {"type": "arc", "cx": 0, "cy": 0, "r_in": 1, "r_out": 2, "a0": 10, "a1": 40}
