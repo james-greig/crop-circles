@@ -787,6 +787,27 @@ weighed switched the result between three tramlines and two; the snapping
 and the agreement check catch most bad seeds, but not all. A field without
 visible tramlines (grass, rape late in the season) has no automatic scale.
 
+### Paused for a rebuild (2026-12-21)
+
+A critical review (docs/vectoriser-review-2026-12.md) found that the
+vectoriser imposes the properties the research is meant to measure:
+symmetry averaging removes and invents elements, the outer ring is made
+round twice, and most analyses read the idealised trace. Until the
+vectoriser is rebuilt as a measuring instrument and benchmarked:
+- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`);
+- the analyses read the measured layer only, and leave blank what it cannot
+  support (docs/analysis.md);
+- the site keeps showing the intended design (the idealised trace), labelled
+  as inferred, and the as-traced drawing where nothing was idealised;
+- the correction records and photo picks behind every draft are in the
+  repository (data/geometry/README.md).
+
+Five changes made on 2026-12-21 for the re-trace's failures (a symmetry
+check, rings from chord pieces, a disc's rim drawn late, holes filled in
+large discs, extra tramlines) are held as a patch in the private cache
+(`held_patches/vectoriser-fixes-2026-12-21.patch`), not merged: two of them
+add idealising rules.
+
 ### Output, one per formation
 - `data/geometry/<id>.json`: every shape with its parameters in metres, its
   fit error, and the photo and method it came from.

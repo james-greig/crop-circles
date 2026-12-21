@@ -77,7 +77,8 @@ class Publish(unittest.TestCase):
             rows = {f["id"]: f for f in json.loads(text)["formations"]}
             self.assertEqual(rows["CC-2001-GB-0001"]["sources"],
                              [["connector", "2001/avebury", "https://x.invalid/a"]])
-            self.assertEqual(rows["CC-2001-GB-0001"]["trace"], {"shapes": 2, "across_m": 46.0, "reviewed": True})
+            self.assertEqual(rows["CC-2001-GB-0001"]["trace"], {"shapes": 2, "across_m": 46.0, "reviewed": True,
+                                                                  "drawing": "traced"})
             self.assertNotIn("trace", rows["CC-2001-GB-0002"])
 
             self.assertFalse(stale.exists())

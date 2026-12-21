@@ -21,7 +21,10 @@ photos stay in the private cache.
 ## photo_picks.csv
 
 A person's decisions from `python3 src/geometry/pick.py review`, appended;
-the latest row per formation counts.
+the latest row per formation counts. The first twenty rows were
+reconstructed on 2026-12-21 from the correction records: the photos were
+picked by tracing scripts and the picks never saved, and each such row's
+note says so.
 
 | Column | Meaning |
 |---|---|
@@ -58,6 +61,21 @@ stays in the private cache.
 | `result.distance_error_pct` | likely largest error in a distance across the design (cautious; sloping ground not counted) |
 | `status` | `solved`, then `accepted` or `rejected` by a person; `note` says why |
 
+The twenty records here (2026-12-21) are those every draft in `drafts/` was
+traced from, matched by homography; until then they existed only in a
+temporary folder. Each photo is in the private cache with the same sha256.
+Re-solved from their marks with the code of 2026-12-21: fifteen give the
+same correction (to 0.8 px, all but one to 0.02 px); three
+(CC-2021-GB-0001, CC-2021-GB-0014, CC-2021-GB-0015) are refused because a
+tramline mark runs outside the photo; two were corrected from two photos
+together and are in `pairs/`.
+
+## rectify/pairs/<formation id>.json
+
+A correction made from two photos together (`src/geometry/pair.py`):
+`second` is the second photo's own record (as above), `joint` the joint
+solution; `joint.h_out1` is the `result.H` of `rectify/<formation id>.json`.
+
 The scale in metres is the next step.
 
 ## drafts/<formation id>.json
@@ -79,6 +97,14 @@ An accepted trace: the `design` of its draft, with `source.reviewed` true
 (and, when it went through the review editor, `source.edited_in` if anything
 was changed and `source.review_seconds`).
 This is what the exploration analyses read; nothing else goes here.
+An idealised trace (with an `idealised` record) has symmetry, shared radii
+and exact copies inferred into its `shapes`: that is the intended design,
+which the site shows. `measured.shapes` is the trace before that, and is
+the only layer the analyses read (`shapes.measured`,
+docs/vectoriser-review-2026-12.md).
+
+Accepting is paused (`trace.ACCEPT_PAUSED`) while the vectoriser is rebuilt:
+no trace is added or replaced until there is a benchmark to judge it by.
 `python3 src/db/build.py` also loads each into the index database's
 `geometry` table, with the SVG drawn from it (docs/data-model.md), and the
 site shows that SVG (`src/publish/build.py`).

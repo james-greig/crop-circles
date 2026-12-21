@@ -1,0 +1,213 @@
+{
+ "formation_id": "CC-2021-GB-0004",
+ "photo_url": "https://temporarytemples.co.uk/wp-content/uploads/2021/06/1.-Ludgershall-Wilts-14-06-21-Barley-OH.jpg",
+ "photo_sha256": "edbb18255fb7bf5d0b1dc2523203e38b0408b9a5763b70c380215100466ea097",
+ "photo_size": [1200, 918],
+ "marks": {
+  "circles": [
+   [
+    [999.5, 454.7],
+    [969.5, 607.4],
+    [884.1, 736.8],
+    [756.3, 823.3],
+    [605.6, 853.7],
+    [454.9, 823.3],
+    [327.1, 736.8],
+    [241.7, 607.4],
+    [211.7, 454.7],
+    [241.7, 302.0],
+    [327.1, 172.6],
+    [454.9, 86.1],
+    [605.6, 55.7],
+    [756.3, 86.1],
+    [884.1, 172.6],
+    [969.5, 302.0]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [-0.0, 332.7],
+     [221.4, 917.0]
+    ],
+    [
+     [796.9, 0.0],
+     [1195.7, 917.0]
+    ]
+   ]
+  ],
+  "even": [
+   true
+  ]
+ },
+ "result": {
+  "H": [
+   [1.010444006, 0.03973493458, 1.136868377e-13],
+   [-0.001155355609, 1.028731021, 1.386426731],
+   [-2.886108065e-06, 6.32909613e-05, 0.9726811136]
+  ],
+  "out_size": [1251, 919],
+  "projective": "full",
+  "constraints": 7,
+  "spacing": [
+   [
+    [3, 1, 2, 0],
+    [1, 1, 2]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [0.74, 332.61],
+     [222.49, 915.85]
+    ],
+    [
+     [797.16, 1.55],
+     [1196.58, 915.9]
+    ],
+    [
+     [492.63, 2.93],
+     [873.67, 915.92]
+    ],
+    [
+     [1103.14, 1.29],
+     [1200.6, 212.95]
+    ]
+   ]
+  ],
+  "tramline_even": [
+   true
+  ],
+  "tramline_check": {
+   "status": "fixed",
+   "steps": [
+    "dropped set 1 found line 4: the lines agree better without it"
+   ],
+   "circle_noise_px": 0.5,
+   "tramline_noise_px": [0.625],
+   "tolerance": [
+    {
+     "spread_deg": 0.403,
+     "spacing_pct": 1.0
+    }
+   ],
+   "circles_out_of_round_vs_alone": 0.04,
+   "used": [
+    [
+     "set 1 marked line 1",
+     "set 1 marked line 2",
+     "set 1 found line 3",
+     "set 1 found line 5"
+    ]
+   ]
+  },
+  "snapped": [
+   [
+    {
+     "half_width_px": 12.26,
+     "channel": "excess green",
+     "sign": -1,
+     "contrast": 23.34,
+     "significance": 11.19,
+     "support": [0.97, 0.9],
+     "ok": true,
+     "line": [
+      [0.74, 332.61],
+      [222.49, 915.85]
+     ],
+     "moved_px": 1.08,
+     "turned_deg": -0.065,
+     "rms_px": [0.625, 0.594],
+     "source": "marked"
+    },
+    {
+     "half_width_px": 12.09,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 16.36,
+     "significance": 21.85,
+     "support": [0.89, 0.94],
+     "ok": true,
+     "line": [
+      [797.16, 1.55],
+      [1196.58, 915.9]
+     ],
+     "moved_px": 0.43,
+     "turned_deg": -0.093,
+     "rms_px": [0.595, 0.451],
+     "source": "marked"
+    },
+    {
+     "half_width_px": 12.69,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 16.76,
+     "significance": 11.65,
+     "support": [0.74, 0.94],
+     "ok": true,
+     "line": [
+      [492.63, 2.93],
+      [873.67, 915.92]
+     ],
+     "moved_px": 0.21,
+     "turned_deg": -0.056,
+     "rms_px": [0.393, 0.376],
+     "found": true,
+     "source": "found"
+    },
+    {
+     "half_width_px": 12.27,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 11.92,
+     "significance": 9.96,
+     "support": [0.75, 0.84],
+     "ok": true,
+     "line": [
+      [183.52, 1.11],
+      [561.15, 915.5]
+     ],
+     "moved_px": 1.09,
+     "turned_deg": 0.157,
+     "rms_px": [1.073, 1.259],
+     "found": true,
+     "source": "found"
+    },
+    {
+     "half_width_px": 12.47,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 11.26,
+     "significance": 5.58,
+     "support": [0.68, 0.94],
+     "ok": true,
+     "line": [
+      [1103.14, 1.29],
+      [1200.6, 212.95]
+     ],
+     "moved_px": 4.12,
+     "turned_deg": 0.873,
+     "rms_px": [1.025, 0.767],
+     "found": true,
+     "source": "found"
+    }
+   ]
+  ],
+  "before": {
+   "roundness_pct": [0.453],
+   "tramline_spread_deg": [2.131],
+   "tramline_spacing_pct": [3.472]
+  },
+  "after": {
+   "roundness_pct": [0.005],
+   "tramline_spread_deg": [0.118],
+   "tramline_spacing_pct": [0.546]
+  },
+  "noise_px": 0.02,
+  "distance_error_pct": 0.24,
+  "solved_at": "2026-12-21T09:02:48+00:00"
+ },
+ "status": "accepted",
+ "note": "",
+ "reviewed_at": null
+}

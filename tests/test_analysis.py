@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from analysis import construction, ratios, sky, symmetry  # noqa: E402
+from analysis import features  # noqa: E402
 from analysis.features import compute  # noqa: E402
 from geometry import raster, shapes  # noqa: E402
 
@@ -250,21 +251,34 @@ class Sky(unittest.TestCase):
 class Features(unittest.TestCase):
     def test_row(self):
         row = compute(flower(), trials=50)
-        self.assertEqual(row["symmetry_group"], "D6")
-        self.assertEqual(row["params_symmetric"], 13)
+        self.assertEqual(row["geometry_layer"], "measured")
+        self.assertEqual(row["n_shapes"], 8)
         self.assertGreater(row["flattened_area_m2"], 0)
         self.assertIn("ratio_diatonic_radius_p", row)
+        self.assertEqual(row["symmetry_found"], 1)
 
-    def test_symmetry_read_from_the_measured_trace(self):
-        # an idealised flower whose trace as measured had one petal missing: the symmetry columns are the
-        # measured trace's, the imposed order is reported apart
+    def test_unmeasurable_columns_left_blank(self):
+        row = compute(flower(), trials=50)
+        for k in features.NOT_MEASURED:
+            self.assertEqual(row[k], "", k)
+
+    def test_every_column_read_from_the_measured_trace(self):
+        # an idealised flower whose trace as measured had one petal missing: nothing is read from
+        # the idealised shapes, and the order the vectoriser found is reported apart
         d = flower()
         d["measured"] = {"shapes": d["shapes"][:3] + d["shapes"][4:]}
-        d["idealised"] = {"rotation": 6, "mirror_deg": 0.0}
-        row = compute(d, trials=50)
-        self.assertNotEqual(row["symmetry_group"], "D6")
-        self.assertEqual(row["symmetry_imposed"], 6)
-        self.assertEqual(compute(flower(), trials=50)["symmetry_imposed"], 1)
+        d["idealised"] = {"rotation": 6, "mirror_deg": 0.0, "centre": [0.0, 0.0], "score": 0.8}
+        row, whole = compute(d, trials=50), compute(flower(), trials=50)
+        self.assertEqual(row["n_shapes"], 7)
+        self.assertLess(row["flattened_area_m2"], whole["flattened_area_m2"])
+        self.assertLess(row["tangent"], whole["tangent"])
+        self.assertEqual((row["symmetry_found"], row["symmetry_score"]), (6, 0.8))
+
+    def test_idealised_trace_without_its_measured_layer_refused(self):
+        d = flower()
+        d["idealised"] = {"rotation": 6}
+        with self.assertRaises(ValueError):
+            compute(d, trials=50)
 
 
 if __name__ == "__main__":
