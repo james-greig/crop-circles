@@ -213,8 +213,7 @@ def sample(shape, step):
 
 # --- SVG, for viewing and review -------------------------------------------------
 
-# The colours of mowedbymartians.com (its :root; "field" is on the live site, not yet in site/public), used
-# wherever a vector is drawn:
+# The colours of mowedbymartians.com (site/public/index.html, its :root), used wherever a vector is drawn:
 # the review editor (review_page.html, kept the same by a test) and the SVG here.
 PALETTE = {"paper": "#f4eedd", "field": "#ebe3cc", "ink": "#1d2b4f", "red": "#c2412d", "muted": "#5c6782"}
 COLOURS = {"page": PALETTE["paper"],        # around the formation

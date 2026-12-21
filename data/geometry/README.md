@@ -79,4 +79,7 @@ An accepted trace: the `design` of its draft, with `source.reviewed` true
 (and, when it went through the review editor, `source.edited_in` if anything
 was changed and `source.review_seconds`).
 This is what the exploration analyses read; nothing else goes here.
+`python3 src/db/build.py` also loads each into the index database's
+`geometry` table, with the SVG drawn from it (docs/data-model.md), and the
+site shows that SVG (`src/publish/build.py`).
 

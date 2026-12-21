@@ -1,0 +1,146 @@
+"""Build the public catalogue's files from the index database.
+
+    python3 src/db/build.py             # the index, with accepted traces and their SVGs
+    python3 src/publish/build.py        # then: cd site && npx wrangler deploy
+
+Reads data/index/index.sqlite and writes (rebuilt each time, not committed):
+    site/public/data/formations.json    every formation, its archive links, claims and observations
+    site/public/geometry/<id>.svg       the drawing stored with each trace in the geometry table
+    site/public/geometry/<id>.json      the trace itself, without its photo URL
+
+The home page, the catalogue (site/public/index.html), searches formations.json in
+the browser, so the site needs no database of its own. Raw archive records
+and photos never go in: only each archive's name, its ID and its page's URL.
+"""
+
+import json
+import sqlite3
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+DB_PATH = REPO / "data" / "index" / "index.sqlite"
+PUBLIC = REPO / "site" / "public"
+
+# Short names for the archive links; the full ones are in the sources table.
+SOURCE_LABELS = {
+    "connector": "Crop Circle Connector",
+    "crop_decoder": "Crop Decoder",
+    "cropcirclesonline": "cropcirclesonline.com",
+    "iccra": "ICCRA",
+    "vigay_iccdb": "Vigay ICCDB",
+}
+
+# The only columns published from each table. Anything else (source_records.raw above all) stays out.
+FORMATION_FIELDS = ["id", "name", "date_found", "date_found_precision", "date_appeared",
+                    "date_appeared_precision", "country", "region", "place", "lat", "lon",
+                    "location_precision_m", "location_method", "crop", "crop_raw", "diameter_m",
+                    "area_m2", "element_count", "symmetry_order", "status"]
+LINK_FIELDS = ["source", "source_ref", "url"]
+CLAIM_FIELDS = ["claim", "claimant", "claimant_stake", "claimed_at", "evidence_offered",
+                "evidence_dated_before_formation", "source_url", "detail"]
+OBSERVATION_FIELDS = ["kind", "negated", "detail", "reported_by", "reported_at", "source_url",
+                      "confirmed_by", "method"]
+GEOMETRY_FIELDS = ["method", "reviewed", "shapes", "across_m", "design", "svg"]
+
+
+def rows(conn, table, fields, order, key=None):
+    cols = ", ".join(([key] if key else []) + fields)
+    conn.row_factory = sqlite3.Row
+    return [dict(r) for r in conn.execute(f"SELECT {cols} FROM {table} ORDER BY {order}")]
+
+
+def compact(d):
+    """Drop empty values so the file stays small."""
+    return {k: v for k, v in d.items() if v not in ("", None, [], {})}
+
+
+def public_design(design_json):
+    """The trace as published: no photo URL (photos stay with their archives)."""
+    d = json.loads(design_json)
+    if isinstance(d.get("source"), dict):
+        d["source"].pop("photo", None)
+    return d
+
+
+def check(formations, by_table):
+    counts = Counter(f["id"] for f in formations)
+    problems = [f"duplicate formation id {i}" for i, n in sorted(counts.items()) if n > 1]
+    for table, rs in by_table.items():
+        problems += [f"{table} row points to unknown formation {r['formation_id']}"
+                     for r in rs if r["formation_id"] not in counts]
+    if problems:
+        raise SystemExit("not built:\n  " + "\n  ".join(problems[:20]))
+
+
+def commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, check=True,
+                              capture_output=True, text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def build(db_path=DB_PATH, public=PUBLIC):
+    if not Path(db_path).exists():
+        raise SystemExit(f"{db_path} not found: run python3 src/db/build.py first")
+    conn = sqlite3.connect(db_path)
+    formations = rows(conn, "formations", FORMATION_FIELDS, "id")
+    linked = {
+        "source_records": rows(conn, "source_records", LINK_FIELDS, "source, source_ref", "formation_id"),
+        "claims": rows(conn, "claims", CLAIM_FIELDS, "claim_id", "formation_id"),
+        "observations": rows(conn, "observations", OBSERVATION_FIELDS, "obs_id", "formation_id"),
+        "geometry": rows(conn, "geometry", GEOMETRY_FIELDS, "formation_id", "formation_id"),
+    }
+    conn.close()
+    check(formations, linked)
+
+    by = defaultdict(lambda: defaultdict(list))
+    for r in linked["source_records"]:
+        by[r["formation_id"]]["sources"].append([r["source"], r["source_ref"], r["url"]])
+    for r in linked["claims"]:
+        by[r["formation_id"]]["claims"].append(compact({k: r[k] for k in CLAIM_FIELDS}))
+    for r in linked["observations"]:
+        o = compact({k: r[k] for k in OBSERVATION_FIELDS})
+        o["negated"] = str(r["negated"]) == "1"
+        by[r["formation_id"]]["observations"].append(o)
+    traces = {r["formation_id"]: r for r in linked["geometry"]}
+
+    out_rows = []
+    for f in formations:
+        row = dict(f)
+        row.update(by[f["id"]])
+        t = traces.get(f["id"])
+        if t:
+            row["trace"] = {"shapes": t["shapes"], "across_m": t["across_m"],
+                            "reviewed": t["reviewed"] == "yes"}
+        out_rows.append(compact(row))
+
+    # The geometry folder holds only what this build writes, so clear it first.
+    geo_out = Path(public) / "geometry"
+    geo_out.mkdir(parents=True, exist_ok=True)
+    for p in list(geo_out.glob("CC-*.svg")) + list(geo_out.glob("CC-*.json")):
+        p.unlink()
+    for fid, t in traces.items():
+        (geo_out / f"{fid}.svg").write_text(t["svg"] + "\n")
+        (geo_out / f"{fid}.json").write_text(json.dumps(public_design(t["design"]), indent=1) + "\n")
+
+    data = {
+        "built_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "commit": commit(),
+        "sources": SOURCE_LABELS,
+        "formations": out_rows,
+    }
+    out = Path(public) / "data" / "formations.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
+    return {"formations": len(out_rows), "traced": len(traces), "bytes": out.stat().st_size}
+
+
+if __name__ == "__main__":
+    r = build()
+    print(f"{r['formations']} formations, {r['traced']} traced; "
+          f"site/public/data/formations.json {r['bytes'] / 1e6:.1f} MB")

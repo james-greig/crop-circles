@@ -21,3 +21,7 @@ data/analysis/explore/
 # Wrangler (site/)
 .wrangler/
 node_modules/
+
+# Catalogue data and geometry (rebuilt by src/publish/build.py)
+site/public/data/formations.json
+site/public/geometry/

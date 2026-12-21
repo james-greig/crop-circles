@@ -27,6 +27,15 @@ the free tier. Check current limits before launch.
 If the site needs no live search or filtering, a simpler option is to build
 every page as a static file at publish time and skip D1.
 
+**Chosen for now (2026-12-21): static files.** The catalogue, which is the
+home page, loads one JSON file of every formation (about 3 MB, 0.4 MB
+compressed) and searches it in the browser, so D1 is not needed yet. It
+has a list view and a globe that marks each located formation with an ×;
+clicking one shows the record and its traced SVG. The SVGs and trace JSON
+are served from `site/public/geometry/` as static assets. Move them to R2 if
+the file count nears the Workers static asset limit (20,000 files on the
+free plan; two files per traced formation).
+
 ## What goes online
 
 - Our own records: formations, observations, claims, encoded content,
@@ -45,13 +54,18 @@ What does not go online:
 
 ## Publishing
 
-1. Run the pipeline to build the SQLite database.
-2. Run the checks: IDs unique, every row points to a real formation, no
-   photo files or raw records in the output.
-3. Export the published tables and load them into D1.
-4. Upload geometry files and the dataset downloads to R2.
-5. Deploy the site and tag the commit with the publish date, so each
-   version of the site matches a commit.
+1. Run the pipeline to build the SQLite database (`python3 src/db/build.py`),
+   which loads the accepted traces and their SVGs into the `geometry` table.
+2. Build the site's files from it (`python3 src/publish/build.py`). The build
+   refuses to run if IDs repeat or a row points to a formation that is not
+   there, and it publishes only listed columns: no raw records, no photo URLs.
+3. Upload the dataset downloads to R2 (planned).
+4. Deploy the site (`cd site && npx wrangler deploy`) and tag the commit with
+   the publish date, so each version of the site matches a commit.
+
+The globe's coastlines (`site/public/data/coast.json`) are Natural
+Earth 1:50m, public domain, made by `src/publish/coast.py`; they are
+committed and need rebuilding only if that input changes.
 
 ## Domain and account
 
@@ -60,7 +74,9 @@ mowedbymartians.com was registered through Cloudflare Registrar on
 "Mowed by Martians" (mbm for short), apart from any other work.
 
 The site is a Worker deployed from `site/` with `npx wrangler deploy`,
-serving both the bare domain and www. For now it shows a holding page.
+serving both the bare domain and www. The home page is the catalogue; it
+replaced the animated holding page on 2026-12-21 (the holding page is in git
+history). Any unknown path, `/formations/` included, serves the home page.
 Wrangler's login must include the Mowed by Martians account.
 
 A private R2 bucket, `crop-circles-private`, is planned in the same account

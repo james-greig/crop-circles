@@ -77,7 +77,7 @@ class Shapes(unittest.TestCase):
     def test_palette_is_the_sites_and_the_editors(self):
         root = Path(__file__).resolve().parents[1]
         site = (root / "site" / "public" / "index.html").read_text()
-        for name in ("paper", "ink", "red", "muted"):     # "field" is on the live site, not yet in this copy
+        for name in ("paper", "field", "ink", "red", "muted"):
             self.assertIn(f"--{name}: {shapes.PALETTE[name]};", site)
         rgb = lambda h: [int(h[k:k + 2], 16) for k in (1, 3, 5)]  # noqa: E731
         page = (root / "src" / "geometry" / "review_page.html").read_text()

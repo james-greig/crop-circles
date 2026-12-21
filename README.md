@@ -110,8 +110,10 @@ src/
                 the tracer; vectorise.py, the vectoriser; construct.py, its construction
                 lines and circles; review.py, the review editor
   ingest/       one collector and one loader per source; wayback.py for archived sites
+  publish/      the site's catalogue data and geometry files, from the index database; coast.py, the globe's coastlines
   storage/      backup of the local cache to a private R2 bucket
-site/           the public site: a Worker (wrangler.jsonc) serving public/; a holding page for now
+site/           the public site: a Worker (wrangler.jsonc) serving public/; the home page is the
+                searchable catalogue with its globe (src/publish/ builds its data)
 tests/
 ```
 
@@ -135,6 +137,7 @@ python3 src/geometry/rectify.py mark       # correct perspective at http://127.0
 python3 src/geometry/trace.py trace <id>   # trace a corrected photo into a draft vector, with an overlay
                                            # (in the tracing environment below it uses the vectoriser)
 python3 src/geometry/trace.py accept <id>  # after checking the overlay: write data/geometry/<id>.json
+python3 src/publish/build.py               # the site's catalogue data and SVGs, from index.sqlite
 ```
 
 ### Tracing environment
