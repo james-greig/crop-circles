@@ -8,6 +8,13 @@
 <meta property="og:title" content="Mowed by Martians">
 <meta property="og:description" content="A worldwide open record of crop formations, and of who, or what, made them.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://mowedbymartians.com/">
+<meta property="og:image" content="https://mowedbymartians.com/brand/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mowed by Martians: a cartoon alien flattening a wheat field with a plank and rope">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/brand/logo.webp" type="image/webp">
 <meta name="theme-color" content="#e8dfc8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4eedd'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%231d2b4f' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%231d2b4f'/%3E%3Ccircle cx='16' cy='3.5' r='2.5' fill='%23c2412d'/%3E%3C/svg%3E">
 <style>
@@ -35,9 +42,11 @@
   a:hover { color: var(--red); }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
 
-  header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 20px; }
-  .brand { font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
-  h1 { margin: 4px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
+  header.top { display: flex; align-items: center; gap: 8px 32px; margin-bottom: 22px; }
+  .logo { margin: 0; flex: none; width: clamp(150px, 24vw, 260px); line-height: 0; }
+  .logo img { width: 100%; height: auto; display: block; }
+  .brand { display: block; margin-top: 8px; font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
   .lede { margin: 6px 0 0; color: var(--muted); max-width: 40em; }
 
   .sheet { background: var(--paper); box-shadow: 0 1px 0 rgba(29, 43, 79, .08), 0 14px 32px rgba(60, 48, 20, .13); }
@@ -163,6 +172,10 @@
   .pick .date { font-family: var(--mono); font-size: .8rem; color: var(--muted); white-space: nowrap; }
 
   @media (max-width: 760px) {
+    header.top { gap: 14px; }
+    .logo { width: 34vw; }
+    h1 { font-size: 1.6rem; }
+    .lede { font-size: .9rem; }
     .mapview { grid-template-columns: 1fr; }
     .globe-wrap { height: 400px; border-right: 0; border-bottom: 1px solid var(--rule); }
     .panel { height: auto; }
@@ -179,9 +192,10 @@
 <body>
 <div class="wrap">
   <header class="top">
+    <div class="logo"><img src="/brand/logo.webp" alt="" width="640" height="607" fetchpriority="high"></div>
     <div>
-      <span class="brand">Open survey of crop formations</span>
       <h1>Mowed by Martians</h1>
+      <span class="brand">Open survey of crop formations</span>
       <p class="lede">A worldwide open record of crop formations, and of who, or what, made them. Every formation in the index: when and where it was found, which archives list it, what was claimed about who made it, and its traced geometry where there is one.</p>
     </div>
   </header>
