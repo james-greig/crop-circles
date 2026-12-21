@@ -112,8 +112,8 @@ src/
   ingest/       one collector and one loader per source; wayback.py for archived sites
   publish/      the site's catalogue data and geometry files, from the index database; coast.py, the globe's coastlines
   storage/      backup of the local cache to a private R2 bucket
-site/           the public site: a Worker (wrangler.jsonc) serving public/: a holding page, and the
-                searchable catalogue with its globe at /formations/ (src/publish/ builds its data)
+site/           the public site: a Worker (wrangler.jsonc) serving public/; the home page is the
+                searchable catalogue with its globe (src/publish/ builds its data)
 tests/
 ```
 

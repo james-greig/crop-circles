@@ -72,7 +72,7 @@ class Publish(unittest.TestCase):
 
             r = build.build(db_path=db, public=public)
             self.assertEqual((r["formations"], r["traced"]), (2, 1))
-            text = (public / "formations" / "data.json").read_text()
+            text = (public / "data" / "formations.json").read_text()
             self.assertNotIn("SECRET RAW", text)
             rows = {f["id"]: f for f in json.loads(text)["formations"]}
             self.assertEqual(rows["CC-2001-GB-0001"]["sources"],

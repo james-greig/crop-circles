@@ -1,11 +1,11 @@
 {
-  // Holding page for mowedbymartians.com, served as static assets from a Worker.
+  // mowedbymartians.com: the formation catalogue, served as static assets from a Worker.
   "name": "mowedbymartians",
   "account_id": "dc7adbcbac5a947e1c534001ece62478",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    // Any path shows the holding page.
+    // Any unknown path shows the home page (the catalogue).
     "not_found_handling": "single-page-application"
   },
   "routes": [

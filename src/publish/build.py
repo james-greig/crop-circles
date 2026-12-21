@@ -4,11 +4,11 @@
     python3 src/publish/build.py        # then: cd site && npx wrangler deploy
 
 Reads data/index/index.sqlite and writes (rebuilt each time, not committed):
-    site/public/formations/data.json    every formation, its archive links, claims and observations
+    site/public/data/formations.json    every formation, its archive links, claims and observations
     site/public/geometry/<id>.svg       the drawing stored with each trace in the geometry table
     site/public/geometry/<id>.json      the trace itself, without its photo URL
 
-The catalogue page (site/public/formations/index.html) searches data.json in
+The home page, the catalogue (site/public/index.html), searches formations.json in
 the browser, so the site needs no database of its own. Raw archive records
 and photos never go in: only each archive's name, its ID and its page's URL.
 """
@@ -134,7 +134,7 @@ def build(db_path=DB_PATH, public=PUBLIC):
         "sources": SOURCE_LABELS,
         "formations": out_rows,
     }
-    out = Path(public) / "formations" / "data.json"
+    out = Path(public) / "data" / "formations.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     return {"formations": len(out_rows), "traced": len(traces), "bytes": out.stat().st_size}
@@ -143,4 +143,4 @@ def build(db_path=DB_PATH, public=PUBLIC):
 if __name__ == "__main__":
     r = build()
     print(f"{r['formations']} formations, {r['traced']} traced; "
-          f"site/public/formations/data.json {r['bytes'] / 1e6:.1f} MB")
+          f"site/public/data/formations.json {r['bytes'] / 1e6:.1f} MB")

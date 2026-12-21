@@ -23,5 +23,5 @@ data/analysis/explore/
 node_modules/
 
 # Catalogue data and geometry (rebuilt by src/publish/build.py)
-site/public/formations/data.json
+site/public/data/formations.json
 site/public/geometry/

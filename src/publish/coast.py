@@ -4,7 +4,7 @@
 
 Input: Natural Earth 1:50m countries (public domain) as TopoJSON, from the
 world-atlas package (https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json).
-Output: site/public/formations/coast.json, committed, since it changes only
+Output: site/public/data/coast.json, committed, since it changes only
 if we change the input:
 
     {"scale": 100, "coast": [line, ...], "borders": [line, ...]}
@@ -19,7 +19,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "site" / "public" / "formations" / "coast.json"
+OUT = Path(__file__).resolve().parents[2] / "site" / "public" / "data" / "coast.json"
 SCALE = 100  # hundredths of a degree, about 1 km: finer than 1:50m data
 
 
