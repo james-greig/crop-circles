@@ -790,6 +790,72 @@ class WallsInFlattenedCrop(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class BandSpecks(unittest.TestCase):
+    """A flattened ring painted as found, faint along part of it (CC-2021-GB-0007's outer ring): where the
+    map's threshold splits the band, the pieces it leaves read mid-way between standing and flattened
+    and are dropped; a patch as standing as the field round it is kept, however small."""
+
+    def test_specks_dropped_standing_kept(self):
+        ppm = trace.px_per_m(F)
+        yy, xx = np.mgrid[:N, :N]
+        d = np.hypot(xx - 400, yy - 400) / ppm
+        band = (d > 20) & (d < 25)
+        colour = np.where(band, 100.0, 0.0)
+        rng = np.random.default_rng(1)
+        colour += rng.normal(0, 3, colour.shape)
+        painted = band.astype(np.uint8)
+        flat = painted.copy()
+        ang = np.arctan2(yy - 400, xx - 400)
+        speck = band & (np.abs(ang) < 0.06) & (np.abs(d - 22.5) < 0.8)            # faint: reads 50
+        stand = band & (np.abs(ang - math.pi / 2) < 0.04) & (np.abs(d - 22.5) < 0.8)  # standing: reads 0
+        colour[speck] = 50 + rng.normal(0, 3, speck.sum())
+        colour[stand] = 0 + rng.normal(0, 3, stand.sum())
+        flat[speck | stand] = 0
+        for z in (speck, stand):
+            self.assertGreater(z.sum() / ppm ** 2, 2.0)
+        dropped = {}
+        left = vz.leftover_pieces(flat, painted, ppm, [], colour=colour, dropped=dropped)
+        self.assertEqual(len(vz.leftover_pieces(flat, painted, ppm, [])), 2)
+        self.assertEqual(len(left), 1)
+        self.assertEqual(dropped, {"specks": 1})
+        self.assertEqual(left[0][1], 0)
+        self.assertAlmostEqual(left[0][2] / stand.sum(), 1.0, delta=0.25)            # the standing one
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class StandingWalls(unittest.TestCase):
+    """Which standing walls are kept, and the bits along them dropped."""
+
+    def test_short_arm_meeting_a_wall_kept(self):
+        ppm = 10.0
+        P = lambda *v: np.array(v, float) * ppm  # noqa: E731
+        found = [(P(0, 0), P(8, 0), 10.0),       # a long wall
+                 (P(8, 0.5), P(10, 3), 10.0),    # a short arm from its end: a chevron's
+                 (P(10, 3.5), P(10, 6.4), 10.0), # a short one from that arm's end
+                 (P(20, 20), P(23, 20), 10.0)]   # a short one meeting nothing: a speck
+        kept = vz.standing_walls(found, ppm)
+        self.assertEqual(len(kept), 3)
+        self.assertFalse(any(np.allclose(p, P(20, 20)) for p, _, _ in kept))
+
+    def test_bits_along_a_wall_dropped(self):
+        ppm = 10.0
+        flat = np.ones((200, 200), np.uint8)
+        painted = np.ones_like(flat)
+        on_walls = np.zeros_like(flat)
+        on_walls[95:105, 20:180] = 1                    # a wall 1 m wide, painted standing
+        painted[on_walls > 0] = 0
+        flat[on_walls > 0] = 0
+        flat[105:113, 60:80] = 0                        # its ragged edge: 1.6 m2 beside it
+        flat[150:170, 60:80] = 0                        # a standing patch of its own, 4 m2
+        ks = int(round(vz.WALL_SIDE_M * ppm)) * 2 + 1
+        sides = cv2.dilate(on_walls, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks))) > 0
+        before = vz.leftover_pieces(flat, painted, ppm, [], keep_standing=on_walls)
+        after = vz.leftover_pieces(flat, painted, ppm, [], keep_standing=on_walls, wall_sides=sides)
+        self.assertEqual(len(before), 2)
+        self.assertEqual([round(a / ppm ** 2) for _, v, a, _ in after if v == 0], [4])
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class JoinCorners(unittest.TestCase):
     """A square of walls 0.8 m wide whose corners are rounder and wider than a wall (as a ring of
     blocks' corners are in the map): the centre lines stop short of every corner, and each end runs

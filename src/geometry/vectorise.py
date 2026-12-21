@@ -1351,6 +1351,28 @@ def thin_paths(c, flat, painted, ppm, inside):
 WALL_MIN_M = 5.0      # a standing wall (thin_paths on the map turned over) at least this long: a laid band's
                       # ragged edge leaves standing specks a few metres long (CC-2021-GB-0007's outer ring: 2.4-4.9 m;
                       # CC-2022-GB-0012's star walls run 5-14 m)
+WALL_MEET_M = 1.0     # ... or shorter, where an end of it meets a wall kept (within this): a chevron's short arm
+WALL_SPECK_M2 = 3.0   # a standing piece smaller than this lying along a wall (WALL_SIDE of it within WALL_SIDE_M of
+WALL_SIDE = 0.7       # the wall's edge) is the wall's ragged edge in the map: dropped
+WALL_SIDE_M = 1.0
+
+
+def standing_walls(found, ppm):
+    """The standing walls kept of those thin_paths found on the map turned over: WALL_MIN_M long, or
+    meeting one kept (WALL_MEET_M), as many times over as that adds one."""
+    keep = [k for k, (p, q, _) in enumerate(found) if np.hypot(*(q - p)) >= WALL_MIN_M * ppm]
+    added = True
+    while added:
+        added = False
+        for k, (p, q, _) in enumerate(found):
+            if k in keep:
+                continue
+            if any(min(_seg_dist(e, found[j][0], found[j][1]) for e in (p, q)) <= WALL_MEET_M * ppm for j in keep):
+                keep.append(k)
+                added = True
+    return [found[k] for k in sorted(keep)]
+
+
 EXTEND_M = 2.0        # a path's end is carried on, this far at most, to the path, ring or area it runs into ...
 
 
@@ -1845,8 +1867,35 @@ def _filled(c, filled):
     return (filled[y:y + bh, x:x + bw][m > 0] > 0).mean() >= HOLE_FILLED
 
 
+SPECK_M2 = 5.0        # a leftover piece smaller than this whose colour reads between the standing and the
+SPECK_MID = (0.25, 0.75)   # flattened crop round it (this share of the way from one to the other) is where the
+                      # map's threshold splits crop of one kind, not crop of the other: dropped. CC-2021-GB-0007's
+                      # outer ring is faint on its left, and its map speckled: the pieces in it read 0.30-0.71;
+                      # crop that is standing reads 0-0.2 (and its ring's notches, 0-0.17)
+SPECK_NEAR_M = 3.0    # ... the crop round it read this far out
+
+
+def _midway(colour, flat, piece, x, y, ppm):
+    """Where a piece's mean colour sits from the standing (0) to the flattened (1) crop round it."""
+    h, w = flat.shape
+    pad = int(round(SPECK_NEAR_M * ppm))
+    x0, y0 = max(0, x - pad), max(0, y - pad)
+    x1, y1 = min(w, x + piece.shape[1] + pad), min(h, y + piece.shape[0] + pad)
+    m = np.zeros((y1 - y0, x1 - x0), np.uint8)
+    m[y - y0:y - y0 + piece.shape[0], x - x0:x - x0 + piece.shape[1]] = piece
+    ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * pad + 1, 2 * pad + 1))
+    near = (cv2.dilate(m, ker) > 0) & (m == 0)
+    C, F = colour[y0:y1, x0:x1], flat[y0:y1, x0:x1]
+    if not (near & (F == 0)).any() or not (near & (F == 1)).any():
+        return None
+    cs, cf = float(np.median(C[near & (F == 0)])), float(np.median(C[near & (F == 1)]))
+    if abs(cf - cs) < 1e-9:
+        return None
+    return (float(C[m > 0].mean()) - cs) / (cf - cs)
+
+
 def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, discs=None, rims=None, filled=None,
-                    keep_standing=None):
+                    keep_standing=None, colour=None, dropped=None, wall_sides=None):
     """[(edges, fill 1/0, area px, [holes' edges])] for what the circles and paths do not explain.
 
     keep: pixels left as painted (the paths, joined across the map's breaks on purpose), so no
@@ -1858,7 +1907,11 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
     the discs out to that band's outer edge) (large_discs); a piece wholly in the band is the rim's
     raggedness, and one under LARGE_SPECK_M2 in or touching a disc a hole in its lay or a spike of its
     rim: dropped. filled: where discs are drawn (small_discs, large_discs); a piece's hole that one
-    fills (HOLE_FILLED of it) is left to the disc, drawn after the piece (repaint_covered)."""
+    fills (HOLE_FILLED of it) is left to the disc, drawn after the piece (repaint_covered). colour: the
+    colour map the flattened crop's map was thresholded from; a piece under SPECK_M2 whose colour reads
+    mid-way (SPECK_MID) is the threshold's speckle, dropped (counted in dropped["specks"]). wall_sides:
+    within WALL_SIDE_M of a standing wall's edge; a standing piece under WALL_SPECK_M2 mostly in it
+    (WALL_SIDE) is the wall's ragged edge, dropped."""
     out = []
     k = max(3, int(round(0.35 * ppm)) | 1)
     for val in (1, 0):
@@ -1886,6 +1939,21 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
                 piece = piece.astype(bool)
                 if not (piece & ~rims[0][y:y + bh, x:x + bw]).any() \
                         or (area < LARGE_SPECK_M2 * ppm * ppm and (piece & rims[1][y:y + bh, x:x + bw]).any()):
+                    continue
+            if wall_sides is not None and val == 0 and area < WALL_SPECK_M2 * ppm * ppm:
+                x, y, bw, bh = cv2.boundingRect(c)
+                piece = np.zeros((bh, bw), np.uint8)
+                cv2.drawContours(piece, [c], -1, 1, -1, offset=(-x, -y))
+                if wall_sides[y:y + bh, x:x + bw][piece > 0].mean() >= WALL_SIDE:
+                    continue
+            if colour is not None and area < SPECK_M2 * ppm * ppm:
+                x, y, bw, bh = cv2.boundingRect(c)
+                piece = np.zeros((bh, bw), np.uint8)
+                cv2.drawContours(piece, [c], -1, 1, -1, offset=(-x, -y))
+                zz = _midway(colour, flat, piece, x, y, ppm)
+                if zz is not None and SPECK_MID[0] < zz < SPECK_MID[1]:
+                    if dropped is not None:
+                        dropped["specks"] = dropped.get("specks", 0) + 1
                     continue
             if discs is not None and val == 1:
                 piece = np.zeros_like(diff)
@@ -2202,9 +2270,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # standing walls in flattened crop (the dark lines of CC-2022-GB-0012's star): the same search on the
     # map turned over, in standing crop that a circle painted flattened leaves unexplained
     explained_standing = ((on_circles == 0) | (disc_mask > 0) | (on_paths > 0)).astype(np.uint8)
-    walls = [(p, q, w) for p, q, w in
-             thin_paths(-c, ((flat == 0) & (inside > 0)).astype(np.uint8), explained_standing, ppm, inside)
-             if np.hypot(*(q - p)) >= WALL_MIN_M * ppm]
+    walls = standing_walls(thin_paths(-c, ((flat == 0) & (inside > 0)).astype(np.uint8), explained_standing, ppm,
+                                      inside), ppm)
     on_walls = paint_paths(np.zeros_like(painted), walls)
     painted[on_walls > 0] = 0
     # a large disc is painted like a circle found by the circle search: what its ragged edge leaves round
@@ -2228,6 +2295,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["standing_paths"] = len(walls)
 
     elems = construct.find_elements(flat, C, R, ppm, circles, seed=seed) if fit else []
+    dropped = {}
+    wall_sides = None
+    if walls:
+        ks = int(round(WALL_SIDE_M * ppm)) * 2 + 1
+        wall_sides = cv2.dilate(on_walls, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks))) > 0
     rims = None
     if large:
         rims = (np.zeros(flat.shape, bool), np.zeros(flat.shape, bool))
@@ -2239,7 +2311,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             rims[0][y1:y2, x1:x2] |= np.abs(dd) < LARGE_RIM_M * ppm
             rims[1][y1:y2, x1:x2] |= dd < LARGE_RIM_M * ppm
     pieces = leftover_pieces(flat, painted, ppm, circles, keep=on_paths, keep_standing=on_walls, discs=disc_only if small else None, rims=rims,
-                             filled=disc_mask if discs else None)
+                             filled=disc_mask if discs else None, colour=c, dropped=dropped,
+                             wall_sides=wall_sides)
+    if dropped:
+        info["specks_dropped"] = dropped["specks"]
     loops, fills = [], []
     for edges, val, _, holes in pieces:
         loops.append(edges)
