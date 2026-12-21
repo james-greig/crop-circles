@@ -31,6 +31,7 @@ SOURCES_CSV = REPO / "data" / "sources" / "sources.csv"
 # One per source. Earlier sources win; later ones fill gaps and join by shared IDs.
 INGESTERS = [vigay_index.load, cropdecoder_index.load, connector_index.load,
              cropcirclesonline_index.load, iccra_index.load]
+LOAD_ORDER = ["vigay_iccdb", "crop_decoder", "connector", "cropcirclesonline", "iccra"]
 
 TABLES = {  # table -> sort key for export
     "sources": "source",
@@ -60,6 +61,7 @@ def build(db_path=DB_PATH, export=True):
                          list(row.values()))
 
     registry = IdRegistry(INDEX / "id_map.csv")
+    dedupe.split(registry, INDEX, LOAD_ORDER)
     for load in INGESTERS:
         load(conn, registry)
     dedupe.run(conn, registry, INDEX)

@@ -199,6 +199,56 @@ class Dedupe(unittest.TestCase):
         v = formation_values(self.conn, fid)
         self.assertEqual((v["crop"], v["region"]), ("unknown", "Wiltshire"))
 
+    def test_override_same_merges_two_records_of_one_source(self):
+        a = add(self.conn, self.reg, "a", "1", date_found="2001-07-21", place="Morestead")
+        b = add(self.conn, self.reg, "a", "2", date_found="2001-06-21", place="Morestead")   # slipped date
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 2)                     # one source: never merged by the rules
+        self.overrides(("a", "1", "a", "2", "same"))
+        dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+        self.assertEqual(self.count(), 1)
+        self.assertEqual(self.reg.resolve(b), a)
+
+    def build_twice(self, *rows):
+        """Load a:1 and b:x, dedupe, then rebuild with overrides as build.py does."""
+        def build():
+            self.conn = new_db()
+            dedupe.split(self.reg, self.dir, ["a", "b", "c"], log=lambda *_: None)
+            v = dict(date_found="2001-07-10", lat=51.4150, lon=-1.8580)
+            add(self.conn, self.reg, "a", "1", **v)
+            add(self.conn, self.reg, "b", "x", **v)
+            dedupe.run(self.conn, self.reg, self.dir, log=lambda *_: None)
+            return tuple(self.reg.resolve(self.reg.get(*r)) for r in (("a", "1"), ("b", "x")))
+        first = build()
+        self.overrides(*rows)
+        return first, build()
+
+    def test_split_undoes_a_wrong_merge(self):
+        (a, x), after = self.build_twice(("a", "1", "b", "x", "different"))
+        self.assertEqual(a, x)                                # merged by the rules at first
+        self.assertEqual(self.count(), 2)
+        self.assertEqual(self.reg.get("b", "x"), "CC-2001-GB-0002")   # its old ID back
+        self.assertEqual(self.reg.resolve("CC-2001-GB-0002"), "CC-2001-GB-0002")
+        self.assertEqual([m["decision"] for m in self.matches()], ["different"])
+
+    def test_split_undoes_a_join_made_by_a_loader(self):
+        a = self.reg.assign("a", "1", 2001, "GB")
+        self.reg.assign("c", "9", 2001, "GB", same_as=a)      # joined by a shared code
+        self.overrides(("c", "9", "a", "1", "different"))
+        self.assertEqual(dedupe.split(self.reg, self.dir, ["a", "b", "c"], log=lambda *_: None), 1)
+        self.assertEqual(self.reg.get("a", "1"), a)           # the earlier source keeps the ID
+        self.assertNotIn(self.reg.get("c", "9"), (None, a))
+        self.assertEqual(dedupe.split(self.reg, self.dir, ["a", "b", "c"], log=lambda *_: None), 0)
+
+    def test_split_restores_the_id_of_an_early_merge(self):
+        a = self.reg.assign("a", "1", 2001, "GB")
+        x = self.reg.assign("b", "x", 2001, "GB")
+        self.reg.merge(x, a)                                  # merged, but no matches.csv row
+        self.overrides(("a", "1", "b", "x", "different"))
+        dedupe.split(self.reg, self.dir, ["a", "b"], log=lambda *_: None)
+        self.assertEqual((self.reg.get("a", "1"), self.reg.get("b", "x")), (a, x))
+        self.assertEqual(self.reg.resolve(x), x)
+
     def test_retired_ids_are_not_reused(self):
         a = add(self.conn, self.reg, "a", "1", date_found="2001-07-10", lat=51.41, lon=-1.85)
         b = add(self.conn, self.reg, "b", "x", date_found="2001-07-10", lat=51.41, lon=-1.85)

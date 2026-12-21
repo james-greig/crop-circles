@@ -256,10 +256,10 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
 | Crop Circle Connector | 2,502 | listing pages only: 2,165 UK, 306 international, 31 rumours; 1980s–2026 |
 | cropcirclesonline | 1,320 | GPS for 2012–13 only |
 | ICCRA | 556 | USA; most are new to the index |
-| **Index** | **5,570 formations** | 2,001 merges by the de-duplication pass, 188 of them settled by review; 170 pairs reviewed and kept apart (`match_overrides.csv`) |
+| **Index** | **5,531 formations** | 2,047 merges by the de-duplication pass, 236 of them settled by review; 9 wrong joins split; 147 pairs reviewed and kept apart (`match_overrides.csv`) |
 
-- 2,316 formations are in two or more sources; 980 of them have coordinates from an archive.
-- GB 3,564, US 645, DE 232, IT 214, NL 167, CA 135, CZ 74; 60 have no country.
+- 2,298 formations are in two or more sources; 978 of them have coordinates from an archive.
+- GB 3,528, US 644, DE 232, IT 214, NL 167, CA 135, CZ 74; 59 have no country.
 - Connector UK pages name a county, so those records' country is GB
   "inferred from a UK page" (`country_from = uk_page`).
 - **Crop Decoder oddities**: a few of its entries are text fragments rather
@@ -273,18 +273,30 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
   and its evidence is a row of `data/index/match_overrides.csv`, which the
   build applies; a "same" needs evidence beyond date and place (a link, a
   matching description, size, grid reference or photo).
-- **Duplicates inside one source**: the review found about 30 formations
-  that Crop Decoder lists twice (typically one record from Lucy Pringle or
-  Temporary Temples with a slipped date or misspelt place, and one linked
-  to the Connector page), a few in cropcirclesonline, Vigay and the
-  Connector. De-duplication never merges two records of one source, so
-  these are still two formations each; they are listed as "unsure" pairs
-  in `match_overrides.csv` with the reason.
-- **Review next**: duplicates inside one source; the merges made on place
-  names alone; a check of a sample of the rule-made merges (the review found
-  two wrong ones: CC-2005-GB-0071 joins the Avebury necklace to an East
-  Kennett wheel, and CC-2007-GB-0036 joins Clifford's Hill to Cannings
-  Cross).
+- **Duplicates inside one source** (December 2026): 35 pairs of records
+  from one archive describe one formation and are merged by a reviewed
+  "same" (de-duplication's own rules never merge two records of one
+  source). Most are Crop Decoder: one record from Lucy Pringle or Temporary
+  Temples, often with a slipped date or misspelt place ("Yateley" for
+  Yatesbury, 21 June for 21 July), and one linked to the Connector page.
+  A few are cropcirclesonline (a table row and a photo page) and Vigay.
+- **Wrong joins split** (December 2026): an override marked "different"
+  whose records are one formation is split before loading (`dedupe.split`).
+  Nine were: two merges by the rules (the Avebury 2005 necklace had been
+  joined to an East Kennett wheel; Clifford's Hill 2007 to Cannings Cross),
+  and seven Crop Decoder records joined to the wrong Vigay record by their
+  Lucy Pringle code (the two Yatesbury 2007 fields carry each other's code;
+  also Etchilhampton grid 1997, Lockeridge 2000, Uffington Castle 2006,
+  Cannings Cross 2007 and Yatesbury 2008). Each split-off record joined
+  its right formation by a reviewed "same".
+- **Records that cover two formations**: 19 records, mostly Crop Decoder,
+  describe or link two or three formations at once (Endery 1996, West
+  Lavington 1995, Avebury Avenue 1995, Wickham Green 2010, Longirod 2008,
+  "Milk Hill 1 and 2"). They are listed in `data/index/lumped_records.csv`
+  and left as they are: each is joined to at most one formation.
+- **Review next**: the merges made on place names alone, and a check of a
+  sample of the rule-made merges (the review found two wrong ones in the
+  clusters it read).
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.

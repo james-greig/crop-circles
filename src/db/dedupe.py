@@ -17,6 +17,8 @@ Every decision is written to data/index/matches.csv for review. A rebuild
 loads earlier merges straight into one formation through id_map.csv, so it
 never sees them again: their rows are carried over from the previous
 matches.csv as long as their records are still one formation.
+split() runs before loading and undoes a join that an override marks
+"different" (see its docstring).
 data/index/match_overrides.csv (source_a, ref_a, source_b, ref_b,
 decision = same | different | unsure, note, reviewer, reviewed_on) overrides the rules; it may
 name any record of either formation. "unsure" means reviewed without enough
@@ -31,6 +33,7 @@ import re
 from datetime import date
 from pathlib import Path
 
+from db.ids import RETIRED
 from db.merge import fill, formation_values
 
 DAY_TOLERANCE = 3
@@ -137,9 +140,10 @@ def ordinals(conn):
 def load_overrides(path):
     out = {}
     if Path(path).exists():
-        for r in csv.DictReader(open(path, newline="")):
-            k = frozenset([(r["source_a"], r["ref_a"]), (r["source_b"], r["ref_b"])])
-            out[k] = r["decision"].strip().lower()
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                k = frozenset([(r["source_a"], r["ref_a"]), (r["source_b"], r["ref_b"])])
+                out[k] = r["decision"].strip().lower()
     return out
 
 
@@ -188,6 +192,68 @@ def earlier_merges(path, registry):
     return out
 
 
+def split(registry, index_dir, load_order, log=print):
+    """Undo joins that review found wrong, before the sources are loaded.
+
+    A "different" override whose two records are one formation splits it:
+    - if a de-duplication merge joined them (a merged row of matches.csv has
+      one record on each side), the merged-away side's records get their
+      old ID back;
+    - otherwise a loader joined them by a shared ID (Crop Decoder's Lucy
+      Pringle code), and the record from the source loaded later gets a new
+      ID of its own.
+    The override then keeps them apart. Returns the number of splits.
+    """
+    overrides = load_overrides(Path(index_dir) / "match_overrides.csv")
+    path = Path(index_dir) / "matches.csv"
+    merges = []
+    if path.exists():
+        with path.open(newline="") as f:
+            merges = [r for r in csv.DictReader(f) if r["decision"] == "merged"]
+
+    def current(ref):
+        fid = registry.get(*ref)
+        return registry.resolve(fid) if fid else None
+
+    n = 0
+    for key, decision in sorted(overrides.items(), key=lambda kv: sorted(kv[0])):
+        if decision != "different" or len(key) != 2:
+            continue
+        r1, r2 = sorted(key)
+        fid = current(r1)
+        if not fid or fid != current(r2):
+            continue
+        row = next((m for m in merges if {r1, r2} <= set(_refs(m["refs_a"]) + _refs(m["refs_b"]))
+                    and (r1 in _refs(m["refs_a"])) != (r2 in _refs(m["refs_a"]))), None)
+        if row:
+            sides = [(row["formation_a"], _refs(row["refs_a"])), (row["formation_b"], _refs(row["refs_b"]))]
+            back_id, refs = next((s for s in sides if s[0] != fid), sides[1])
+            registry.unretire(back_id)
+            for ref in refs:
+                if current(ref) == fid:
+                    registry.reassign(*ref, back_id)
+            log(f"split: {r1[0]}:{r1[1]} / {r2[0]}:{r2[1]}: {back_id} restored from {fid}")
+        else:
+            move = max((r1, r2), key=lambda r: load_order.index(r[0]) if r[0] in load_order else len(load_order))
+            members = [(x["source"], x["source_ref"]) for x in registry.rows
+                       if x["source"] != RETIRED and registry.resolve(x["formation_id"]) == fid]
+            retired = [x["source_ref"] for x in registry.rows
+                       if x["source"] == RETIRED and x["formation_id"] == fid]
+            if len(members) == 2 and len(retired) == 1:
+                # an early merge, from before matches.csv kept its history: just these two
+                # records and one retired ID, which can only have been the moved record's
+                new = retired[0]
+                registry.unretire(new)
+                registry.reassign(*move, new)
+            else:
+                m = re.fullmatch(r"CC-(\w{4})-(\w{2})-\d{4}", fid)
+                registry.forget(*move)
+                new = registry.assign(*move, m.group(1), m.group(2))
+            log(f"split: {move[0]}:{move[1]} moved from {fid} to {new}")
+        n += 1
+    return n
+
+
 def run(conn, registry, index_dir, log=print):
     """Merge passes until none merges; write every decision to matches.csv. Returns merges made."""
     path = Path(index_dir) / "matches.csv"
@@ -233,6 +299,17 @@ def _pass(conn, registry, index_dir):
         if v["date_found"] and len(v["date_found"]) >= 7:
             buckets.setdefault(v["date_found"][:7], []).append(fid)
     pairs, reviewed = [], []
+    # reviewed "same": taken straight from the overrides, whatever the dates, and even two
+    # records of one source (an archive that lists one formation twice)
+    where = {ref: fid for fid, v in recs.items() for ref in v["refs"]}
+    for key, decision in overrides.items():
+        if decision != "same" or len(key) != 2:
+            continue
+        a, b = sorted(where.get(ref) for ref in key) if all(ref in where for ref in key) else (None, None)
+        if a and a != b and override_for(overrides, recs[a]["refs"], recs[b]["refs"]) == "same":
+            na, nb = nums.get(a, set()), nums.get(b, set())
+            reason = "override" + (f", both numbered ({min(na & nb)})" if na & nb else "")
+            pairs.append((2.0, a, b, reason, True))
     for month, ids in buckets.items():
         y, m = int(month[:4]), int(month[5:7])
         nxt = f"{y + (m == 12):04d}-{m % 12 + 1:02d}"
@@ -245,22 +322,23 @@ def _pass(conn, registry, index_dir):
                 if "XX" not in (A["country"], B["country"]) and A["country"] != B["country"]:
                     continue
                 forced = override_for(overrides, A["refs"], B["refs"])
+                if forced == "same":
+                    continue                    # already a pair, above
                 if forced in APART:
                     if dates_agree(A, B) is not None and places_agree(A, B) is not None:
                         reviewed.append(row(a, b, A, B, "", f"reviewed: {forced}", forced))
                     continue
                 na, nb = nums.get(a, set()), nums.get(b, set())
-                if forced != "same" and na and nb and not na & nb:
+                if na and nb and not na & nb:
                     continue                    # Huish (1) is not Huish (2)
                 ds = dates_agree(A, B)
                 ps = places_agree(A, B)
-                if forced == "same" or (ds is not None and ps is not None):
+                if ds is not None and ps is not None:
                     bonus = 0.25 if na & nb else 0.0
-                    score = 2.0 if forced == "same" else ds + ps[0] + bonus
-                    reason = "override" if forced == "same" else f"dates {A['date_found']}/{B['date_found']}, {ps[1]}"
+                    reason = f"dates {A['date_found']}/{B['date_found']}, {ps[1]}"
                     if bonus:
                         reason += f", both numbered ({min(na & nb)})"
-                    pairs.append((score, a, b, reason, forced == "same"))
+                    pairs.append((ds + ps[0] + bonus, a, b, reason, False))
 
     pairs.sort(key=lambda p: (not p[4], -p[0]))     # reviewed "same" first, then best score
     best = {}
@@ -275,7 +353,7 @@ def _pass(conn, registry, index_dir):
             continue
         ambiguous = any(len([s for s in best[x] if abs(s - score) < 1e-9]) > 1 for x in (a, b))
         A, B = recs.get(a), recs.get(b)
-        if A is None or B is None or A["sources"] & B["sources"]:
+        if A is None or B is None or (A["sources"] & B["sources"] and not forced):
             continue
         decision = "ambiguous" if ambiguous and not forced else "merged"
         decisions.append(row(a, b, A, B, f"{score:.2f}", reason, decision))
