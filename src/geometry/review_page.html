@@ -232,6 +232,7 @@ function applyHandle(s, h, m) {
 // ------------------------------------------------------------ drawing
 const COL = {flat: [255, 70, 255], standing: [40, 220, 255], path: [255, 220, 40], tram: [255, 140, 0]};
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const pathCol = s => s.fill === 'standing' ? COL.standing : COL.path;
 function shapePath(s) {                // a canvas path in screen space
   const P = p => scr(toPx(p)), z = K * view.z;
   ctx.beginPath();
@@ -248,9 +249,10 @@ function drawShape(s, kind, hl) {
     shapePath(s); ctx.setLineDash([8, 6]); ctx.strokeStyle = rgba(COL.tram, hl ? 1 : 0.9); ctx.lineWidth = hl ? 3 : 1.5; ctx.stroke(); ctx.setLineDash([]); return;
   }
   if (s.type === 'path') {
+    const pc = pathCol(s);              // a standing wall (in flattened crop) in the standing colour
     shapePath(s); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = rgba(COL.path, opacity); ctx.lineWidth = Math.max(1, s.width * K * view.z); ctx.stroke();
-    shapePath(s); ctx.lineWidth = hl ? 2.5 : 1; ctx.strokeStyle = hl ? '#fff' : rgba(COL.path, 0.95);
+    ctx.strokeStyle = rgba(pc, opacity); ctx.lineWidth = Math.max(1, s.width * K * view.z); ctx.stroke();
+    shapePath(s); ctx.lineWidth = hl ? 2.5 : 1; ctx.strokeStyle = hl ? '#fff' : rgba(pc, 0.95);
     if (s.seen === 'faint') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
     return;
   }
@@ -288,7 +290,7 @@ function selected() { return sel ? design[sel.layer][sel.i] : null; }
 function select(layer, i) { sel = layer === null ? null : {layer, i}; refresh(); }
 function describe(s, layer) {
   if (layer === 'tramlines') return `tramline · ${s.found || ''}`;
-  const f = s.type === 'path' ? '' : ` · ${s.fill || 'flat'}`;
+  const f = s.type === 'path' ? (s.fill === 'standing' ? ' · standing' : '') : ` · ${s.fill || 'flat'}`;
   const size = s.type === 'path' ? `${s.width} m wide` : s.type === 'circle' ? `r ${s.r} m` : s.type === 'polygon' ? `${s.points.length} corners${s.mids && s.mids.some(m => m) ? ', curved edges' : ''}` :
     `r ${s.r_in}–${s.r_out} m${s.type === 'arc' ? `, ${Math.round(sweep(s))}°` : ''}`;
   return `${s.id || s.type} · ${s.type}${f} · ${size}${s.seen === 'faint' ? ' · faint' : ''}`;
@@ -296,7 +298,7 @@ function describe(s, layer) {
 function refresh() {
   const L = document.getElementById('list'); L.innerHTML = '';
   const add = (layer, s, i) => {
-    const d = document.createElement('div'), c = layer === 'tramlines' ? COL.tram : s.type === 'path' ? COL.path : COL[s.fill || 'flat'] || COL.flat;
+    const d = document.createElement('div'), c = layer === 'tramlines' ? COL.tram : s.type === 'path' ? pathCol(s) : COL[s.fill || 'flat'] || COL.flat;
     d.innerHTML = `<span class="swatch" style="background:${rgba(c, 1)}"></span>` + describe(s, layer);
     if (sel && sel.layer === layer && sel.i === i) d.className = 'sel';
     d.onclick = () => { select(layer, i); draw(); }; L.appendChild(d);
