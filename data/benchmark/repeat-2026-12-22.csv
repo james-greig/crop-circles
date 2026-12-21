@@ -1,0 +1,106 @@
+formation,try,layer,ok,iou,area_change_pct,gone_pieces,gone_m2,new_pieces,new_m2,edge_med_m,edge_p90_m,radius_change_med_pct,radius_change_max_pct,scale_change_pct,anisotropy_change_pct,outer_change_pct,symmetry_order,error
+CC-2020-GB-0005,1,measured,True,0.7599,-8.11,0,0.0,0,0.0,0.096,0.382,1.09,14.49,0.16,1.21,-0.21,"[12, 12]",
+CC-2020-GB-0005,1,idealised,True,0.8241,-9.8,0,0.0,0,0.0,0.068,0.239,5.16,11.68,0.16,1.21,-0.26,"[12, 12]",
+CC-2020-GB-0005,2,measured,True,0.7575,-12.2,2,2.3,0,0.0,0.068,0.382,0.73,9.52,-0.23,0.29,-0.97,"[12, 12]",
+CC-2020-GB-0005,2,idealised,True,0.8596,-8.83,0,0.0,0,0.0,0.048,0.185,2.48,4.81,-0.23,0.29,-0.56,"[12, 12]",
+CC-2020-GB-0005,3,measured,True,0.7808,4.77,0,0.0,1,1.5,0.068,0.621,1.11,3.24,4.6,0.19,4.73,"[12, 1]",
+CC-2020-GB-0005,4,measured,True,0.7738,-8.68,4,5.5,0,0.0,0.068,0.334,0.76,8.4,0.01,0.3,-0.3,"[12, 12]",
+CC-2020-GB-0005,4,idealised,True,0.8557,-11.12,0,0.0,0,0.0,0.048,0.185,1.06,10.62,0.01,0.3,-0.33,"[12, 12]",
+CC-2020-GB-0005,second,measured,True,0.6599,-4.22,7,10.9,0,0.0,0.191,0.54,1.15,7.62,26.51,2.87,26.06,"[12, 1]",
+CC-2020-GB-0007,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0007: no tramline to scale from; pass --diameter
+CC-2020-GB-0007,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0007: no tramline to scale from; pass --diameter
+CC-2020-GB-0007,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0007: no tramline to scale from; pass --diameter
+CC-2020-GB-0007,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0007: no tramline to scale from; pass --diameter
+CC-2020-GB-0014,1,measured,True,0.9472,-0.16,0,0.0,0,0.0,0.0,0.137,0.02,0.02,-0.07,0.08,-0.1,"[5, 5]",
+CC-2020-GB-0014,1,idealised,True,0.9368,-0.41,0,0.0,0,0.0,0.048,0.143,0.01,0.01,-0.07,0.08,-0.09,"[5, 5]",
+CC-2020-GB-0014,2,measured,True,0.9166,-1.37,2,4.7,0,0.0,0.048,0.274,0.41,0.41,22.1,7.06,,"[5, 1]",
+CC-2020-GB-0014,3,measured,True,0.9197,-1.46,3,7.0,0,0.0,0.048,0.205,0.31,0.31,22.08,7.4,,"[5, 1]",
+CC-2020-GB-0014,4,measured,True,0.9321,-0.29,0,0.0,1,5.0,0.048,0.191,0.04,0.04,3.46,0.22,3.59,"[5, 5]",
+CC-2020-GB-0014,4,idealised,True,0.8447,0.85,0,0.0,1,10.3,0.137,0.479,0.42,0.42,3.46,0.22,3.92,"[5, 5]",
+CC-2020-GB-0021,1,measured,True,0.911,0.43,0,0.0,0,0.0,0.048,0.301,0.07,0.65,0.12,2.23,0.04,"[6, 6]",
+CC-2020-GB-0021,1,idealised,True,0.8595,1.15,0,0.0,0,0.0,0.137,0.301,0.13,0.43,0.12,2.23,0.12,"[6, 6]",
+CC-2020-GB-0021,2,measured,True,0.4184,130.43,0,0.0,4,1518.8,0.137,0.382,0.11,0.16,0.26,1.73,0.43,"[6, 6]",
+CC-2020-GB-0021,2,idealised,True,0.8806,3.98,0,0.0,0,0.0,0.096,0.287,0.23,0.8,0.26,1.73,0.7,"[6, 6]",
+CC-2020-GB-0021,3,measured,True,0.9083,2.14,0,0.0,0,0.0,0.068,0.301,0.14,0.17,0.19,2.11,0.35,"[6, 6]",
+CC-2020-GB-0021,3,idealised,True,0.3008,-61.55,1,765.6,0,0.0,0.116,0.322,0.19,0.95,0.19,2.11,0.35,"[6, 6]",
+CC-2020-GB-0021,4,measured,True,0.8917,-1.51,0,0.0,0,0.0,0.068,0.478,0.36,0.53,15.14,2.75,15.33,"[6, 1]",
+CC-2020-GB-0023,1,measured,True,0.9533,-0.35,0,0.0,0,0.0,0.048,0.376,,,0.26,1.21,-0.94,"[10, 2]",
+CC-2020-GB-0023,1,idealised,True,0.6808,25.5,2,3.8,36,72.9,0.382,1.671,1.35,7.37,0.26,1.21,,"[10, 2]",
+CC-2020-GB-0023,2,measured,True,0.9564,0.4,0,0.0,0,0.0,0.0,0.191,,,-3.88,0.75,,"[10, 2]",
+CC-2020-GB-0023,2,idealised,True,0.6786,22.0,2,4.9,33,74.8,0.382,1.692,1.09,5.17,-3.88,0.75,,"[10, 2]",
+CC-2020-GB-0023,3,measured,True,0.9582,0.6,0,0.0,0,0.0,0.048,0.143,,,-0.11,0.8,,"[10, 2]",
+CC-2020-GB-0023,3,idealised,True,0.682,23.97,2,3.3,36,79.6,0.369,1.691,1.2,5.54,-0.11,0.8,,"[10, 2]",
+CC-2020-GB-0023,4,measured,True,0.9426,-0.49,0,0.0,0,0.0,0.048,0.287,,,-1.59,1.22,,"[10, 2]",
+CC-2020-GB-0023,4,idealised,True,0.6693,22.03,2,3.3,32,71.3,0.459,1.695,0.95,7.69,-1.59,1.22,-3.87,"[10, 2]",
+CC-2020-GB-0024,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0024: no tramline to scale from; pass --diameter
+CC-2020-GB-0024,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0024: no tramline to scale from; pass --diameter
+CC-2020-GB-0024,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0024: no tramline to scale from; pass --diameter
+CC-2020-GB-0024,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2020-GB-0024: no tramline to scale from; pass --diameter
+CC-2021-GB-0001,1,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0001,2,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0001,3,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0001,4,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0004,1,measured,True,0.9442,1.69,0,0.0,0,0.0,0.0,0.116,0.04,0.22,-0.05,0.11,-0.04,"[7, 7]",
+CC-2021-GB-0004,1,idealised,True,0.9206,0.5,0,0.0,0,0.0,0.048,0.185,0.04,0.04,-0.05,0.11,-0.1,"[7, 7]",
+CC-2021-GB-0004,2,measured,True,0.9495,-0.44,1,1.3,0,0.0,0.0,0.096,0.04,0.04,1.15,0.19,1.15,"[7, 7]",
+CC-2021-GB-0004,2,idealised,True,0.9402,-0.07,0,0.0,0,0.0,0.0,0.137,0.03,0.09,1.15,0.19,1.05,"[7, 7]",
+CC-2021-GB-0004,3,measured,True,0.9577,-0.31,0,0.0,0,0.0,0.0,0.096,0.03,0.04,0.93,0.21,0.9,"[7, 7]",
+CC-2021-GB-0004,3,idealised,True,0.9472,-0.69,0,0.0,0,0.0,0.0,0.096,0.01,0.07,0.93,0.21,0.85,"[7, 7]",
+CC-2021-GB-0004,4,measured,True,0.9455,-0.89,0,0.0,0,0.0,0.0,0.116,0.05,0.17,1.09,0.36,1.05,"[7, 7]",
+CC-2021-GB-0004,4,idealised,True,0.937,-0.33,0,0.0,0,0.0,0.0,0.137,0.01,0.02,1.09,0.36,1.11,"[7, 7]",
+CC-2021-GB-0007,1,measured,True,0.9374,1.2,0,0.0,0,0.0,0.048,0.287,0.45,2.11,0.43,0.49,1.04,"[1, 1]",
+CC-2021-GB-0007,2,measured,True,0.9573,-0.01,0,0.0,0,0.0,0.048,0.191,0.23,6.0,1.56,0.22,1.76,"[1, 1]",
+CC-2021-GB-0007,3,measured,True,0.9569,0.85,0,0.0,0,0.0,0.048,0.191,0.41,1.26,0.27,0.25,0.65,"[1, 1]",
+CC-2021-GB-0007,4,measured,True,0.9462,1.48,1,6.8,0,0.0,0.0,0.369,0.1,31.2,0.3,0.23,0.98,"[1, 1]",
+CC-2021-GB-0010,1,measured,True,0.9386,-0.5,0,0.0,1,4.8,0.048,0.185,0.19,0.81,-0.08,0.28,-0.24,"[5, 5]",
+CC-2021-GB-0010,1,idealised,True,0.9348,0.02,0,0.0,0,0.0,0.048,0.164,0.17,0.38,-0.08,0.28,0.09,"[5, 5]",
+CC-2021-GB-0010,2,measured,True,0.9519,-0.29,0,0.0,0,0.0,0.0,0.143,0.01,0.02,0.24,0.19,0.23,"[5, 5]",
+CC-2021-GB-0010,2,idealised,True,0.9634,-0.16,0,0.0,0,0.0,0.0,0.068,0.03,0.14,0.24,0.19,0.26,"[5, 5]",
+CC-2021-GB-0010,3,measured,True,0.9487,0.71,0,0.0,1,4.2,0.0,0.164,0.02,0.49,0.12,0.05,0.11,"[5, 5]",
+CC-2021-GB-0010,3,idealised,True,0.9327,0.07,0,0.0,0,0.0,0.048,0.185,0.12,1.14,0.12,0.05,0.24,"[5, 5]",
+CC-2021-GB-0010,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0010: no tramline to scale from; pass --diameter
+CC-2021-GB-0010,second,measured,True,0.8746,1.42,0,0.0,0,0.0,0.116,0.342,0.27,0.44,3.1,1.71,,"[5, 5]",
+CC-2021-GB-0010,second,idealised,True,0.8786,0.63,0,0.0,0,0.0,0.137,0.334,0.18,0.31,3.1,1.71,3.12,"[5, 5]",
+CC-2021-GB-0014,1,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0014,2,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0014,3,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0014,4,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0015,1,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0015,2,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0015,3,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0015,4,,False,,,,,,,,,,,,,,,ValueError: point outside the photo
+CC-2021-GB-0017,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0017: no tramline to scale from; pass --diameter
+CC-2021-GB-0017,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0017: no tramline to scale from; pass --diameter
+CC-2021-GB-0017,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0017: no tramline to scale from; pass --diameter
+CC-2021-GB-0017,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0017: no tramline to scale from; pass --diameter
+CC-2021-GB-0021,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0021: no tramline to scale from; pass --diameter
+CC-2021-GB-0021,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0021: no tramline to scale from; pass --diameter
+CC-2021-GB-0021,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0021: no tramline to scale from; pass --diameter
+CC-2021-GB-0021,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2021-GB-0021: no tramline to scale from; pass --diameter
+CC-2022-GB-0004,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0004: no tramline to scale from; pass --diameter
+CC-2022-GB-0004,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0004: no tramline to scale from; pass --diameter
+CC-2022-GB-0004,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0004: no tramline to scale from; pass --diameter
+CC-2022-GB-0004,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0004: no tramline to scale from; pass --diameter
+CC-2022-GB-0007,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0007: no tramline to scale from; pass --diameter
+CC-2022-GB-0007,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0007: no tramline to scale from; pass --diameter
+CC-2022-GB-0007,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0007: no tramline to scale from; pass --diameter
+CC-2022-GB-0007,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2022-GB-0007: no tramline to scale from; pass --diameter
+CC-2022-GB-0011,1,,False,,,,,,,,,,,,,,,ValueError: no ring or circle found where the circles were marked
+CC-2022-GB-0011,2,measured,True,0.9584,-0.02,1,1.3,0,0.0,0.0,0.164,0.01,0.01,4.36,0.11,4.4,"[6, 6]",
+CC-2022-GB-0011,2,idealised,True,0.8882,1.01,0,0.0,1,12.4,0.164,0.525,0.36,0.36,4.36,0.11,4.69,"[6, 6]",
+CC-2022-GB-0011,3,measured,True,0.9589,-1.21,0,0.0,0,0.0,0.0,0.185,0.01,0.01,0.28,0.05,0.27,"[6, 6]",
+CC-2022-GB-0011,3,idealised,True,0.9482,-0.75,0,0.0,0,0.0,0.048,0.191,0.09,0.09,0.28,0.05,0.18,"[6, 6]",
+CC-2022-GB-0011,4,measured,True,0.9572,-0.8,0,0.0,0,0.0,0.0,0.191,0.02,0.02,4.13,0.11,4.16,"[6, 6]",
+CC-2022-GB-0011,4,idealised,True,0.8937,-0.2,0,0.0,1,7.8,0.143,0.479,0.33,0.33,4.13,0.11,4.44,"[6, 6]",
+CC-2022-GB-0012,1,measured,True,0.9101,-0.11,0,0.0,0,0.0,0.048,0.232,1.89,10.12,-0.68,0.32,-0.68,"[1, 1]",
+CC-2022-GB-0012,2,measured,True,0.9082,-0.44,0,0.0,0,0.0,0.048,0.232,1.4,13.36,0.81,0.32,0.83,"[1, 1]",
+CC-2022-GB-0012,3,measured,True,0.912,0.15,0,0.0,0,0.0,0.048,0.232,1.74,8.25,-0.27,0.21,-0.24,"[1, 1]",
+CC-2022-GB-0012,4,measured,True,0.9107,-0.77,0,0.0,0,0.0,0.048,0.205,1.11,3.11,0.31,0.56,0.21,"[1, 1]",
+CC-2023-GB-0005,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-GB-0005: no tramline to scale from; pass --diameter
+CC-2023-GB-0005,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-GB-0005: no tramline to scale from; pass --diameter
+CC-2023-GB-0005,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-GB-0005: no tramline to scale from; pass --diameter
+CC-2023-GB-0005,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-GB-0005: no tramline to scale from; pass --diameter
+CC-2023-XX-0002,1,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-XX-0002: no tramline to scale from; pass --diameter
+CC-2023-XX-0002,2,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-XX-0002: no tramline to scale from; pass --diameter
+CC-2023-XX-0002,3,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-XX-0002: no tramline to scale from; pass --diameter
+CC-2023-XX-0002,4,,False,,,,,,,,,,,,,,,SystemExit: CC-2023-XX-0002: no tramline to scale from; pass --diameter

@@ -542,5 +542,14 @@ numbers:
 - trampled damage is traced as design (about 20 m² per formation in hard
   conditions).
 
-Still to do in phase 1: more seeds, repeatability on real exploration
-formations, and two-photo agreement.
+Phase 1 was completed on 2026-12-22 with four seeds, repeatability on the
+real exploration formations, and two-photo agreement (docs/benchmark.md):
+- the wheel-gauge scale jumps by up to 22% when a click changes which
+  tracks it is measured on, and uncorrected lens distortion biases it by a
+  further +2–3%;
+- the symmetry found flips with a click in four of nine formations;
+- only 9 of the 20 saved corrections can be traced again from what is
+  saved;
+- one formation's two photos give traces 26% apart in size.
+
+The benchmark's last section ranks what phase 2 must fix.

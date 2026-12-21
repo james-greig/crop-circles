@@ -8,6 +8,9 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/run.py all --jobs 6 --out <dir>   # the suite
 ~/research/crop-circles-env/bin/python src/benchmark/run.py report <dir> --csv <file>   # a table
 ~/research/crop-circles-env/bin/python src/benchmark/run.py one star typical B          # one run
+~/research/crop-circles-env/bin/python src/benchmark/repeat.py all --out <dir>           # real photos, nudged marks
+~/research/crop-circles-env/bin/python src/benchmark/repeat.py pairs --out <dir>         # second photos of pairs
+~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
 ```
 
 ## What it is
@@ -94,10 +97,10 @@ truth. Every later change to the tracing pipeline is judged on this score.
 - Synthetic crop is cleaner than real crop. There is no lodging, no weeds,
   no drill rows and no uneven ripening, and the edges are sharp. A good
   score here is necessary, not sufficient. Real photos are scored by
-  repeatability and two-photo agreement (next part of phase 1).
+  repeatability and two-photo agreement (below).
 - The camera is an ideal pinhole on flat ground.
-- One seed per run. Differences of a few tenths of a percent between runs
-  are noise.
+- The baseline is one seed per run. Typical and hard conditions were then
+  run with four seeds (below); clean conditions vary little between seeds.
 
 ## Baseline (2026-12-21)
 
@@ -169,9 +172,8 @@ only where the vectoriser found symmetry.
    is the same in every design, so ratios are barely affected, but absolute
    areas are.
 6. **Scale from the wheel gauge is off by 2.4% (typical) and 3.6% (hard).**
-   It is 0.1% in clean conditions. Each condition has one camera, so this
-   is one draw, not a rate. More seeds will tell whether it is bias or
-   spread.
+   It is 0.1% in clean conditions. Four seeds show this is mostly bias
+   from the lens (see "Spread over seeds").
 7. **Visitors' damage becomes design.**
    - In hard conditions, 13–23 m² (median 20 m²) of trampled paths and
      patches are traced as flattened design in each formation, and area
@@ -184,12 +186,158 @@ only where the vectoriser found symmetry.
    case). The pictogram is traced at recall 0–0.2. It is kept in the suite
    so support can be measured when it comes.
 
-### Still to do in phase 1
+## Spread over seeds (2026-12-22)
 
-- More seeds per run, to tell bias from spread.
-- Repeatability on real exploration formations: the same photo traced again
-  with the clicked marks perturbed by their measured click error.
-- Two-photo agreement on the exploration pairs.
+Typical and hard conditions, both stages, were run with seeds 2–4 as well as
+seed 1. A seed draws a new camera position and direction, tramlines, light,
+noise and damage. All 280 runs completed. Results are in
+`data/benchmark/seeds-2026-12-22.csv`, and every probe is in
+`data/benchmark/seeds-2026-12-22.md`.
+
+| Stage | Condition | Seeds | Scale err % | Anisotropy % | Area err % | Radius err median % | Damage traced m² |
+|---|---|---|---|---|---|---|---|
+| A | typical | 4 | 0.0 | 0.2 to 3.4 | −4.3 to +5.2 | 0.74 to 0.86 | 0 |
+| B | typical | 4 | +1.8 to +3.0 | 0.2 to 0.6 | −4.3 to −3.2 | 0.53 to 0.76 | 0 |
+| B | hard | 4 | +0.5 to +3.6 | 0.5 to 0.8 | +0.9 to +7.6 | 0.41 to 0.70 | 16.7 to 20.1 |
+
+Each seed's median over the designs, lowest to highest. The pictogram is
+left out.
+
+1. **The wheel-gauge scale is biased high, and the lens causes most of it.**
+   - In typical conditions every seed reads +1.8 to +3.0%, so this is a
+     bias, not spread.
+   - The correction is a plain homography with no lens model. Barrel
+     distortion therefore survives into the corrected image, and the wheel
+     gauge measured on it comes out off.
+   - On one design (ring of six discs, seed 1), turning only the lens off
+     brings the error from +2.4% to −0.3% (typical) and from +3.6% to +0.9%
+     (hard). Turning only the tilt off leaves +1.3% and +4.7%.
+   - Every absolute size in every trace carries this bias, at whatever
+     distortion the real camera had.
+2. **The vectoriser's rounding can add a stretch to every design.** In one
+   of the four light draws (stage A, typical, seed 3), the rounding step
+   read the outer ring as 3.4% out of round (median over designs, all of
+   them truly round). It then stretched each trace 3.4% in one direction,
+   and the area error went from −4% to +5%. Uneven light on the ring is
+   enough to cause this.
+3. **The measured layer stays reliable across seeds.**
+   - Recall is 1.0 in every seed.
+   - Measured-layer probes pass in 193–195 of 204 checks in typical
+     conditions and 187 of 204 in hard. The failures are:
+     - the out-of-round design, in every run;
+     - the pictogram;
+     - six others, in hard conditions or the stretched seed (a 0 bit
+       trampled, three discs about 0.1 m small, a ring and a disc
+       0.12–0.13 m large).
+   - The idealised layer passes 99 of 180 (typical) and 64 of 168 (hard).
+4. **Damage is traced as design in every hard seed:** 17–20 m² per formation.
+
+## Repeatability on real photos (2026-12-22)
+
+A real formation has no truth, so here the measure is spread, not error
+(`src/benchmark/repeat.py`):
+- Each exploration formation with a saved single-photo correction is
+  corrected and traced again from its saved marks (try 0).
+- It is then traced four more times with the marks nudged by click error:
+  1.5 px on each outer-ring point and 3 px on each tramline end, the same
+  click noise the synthetic photos use.
+- Each try is carried onto try 0 through the photo, so only what the
+  pipeline did differently is counted.
+
+Results are in `data/benchmark/repeat-2026-12-22.csv` and `.md`. Only
+exploration formations are used (the tracer refuses the rest), and nothing
+in `data/geometry/` is written.
+
+1. **Only 9 of the 20 saved corrections can be traced again.**
+   - Eight stop with "no tramline to scale from". Their accepted traces
+     took the wheel gauge from an automatic correction of the same photo
+     (`automark.py`) that was never saved:
+     - CC-2020-GB-0007 and CC-2020-GB-0024;
+     - CC-2021-GB-0017 and CC-2021-GB-0021;
+     - CC-2022-GB-0004 and CC-2022-GB-0007;
+     - CC-2023-GB-0005 and CC-2023-XX-0002.
+   - Three have a tramline mark outside the photo (known since phase 0).
+   - Of the nine, eight reproduce their accepted trace's outer diameter
+     within 2%. In the ninth, CC-2020-GB-0023, the re-trace no longer
+     finds the outer ring as a circle.
+2. **A click-sized nudge can move the scale by up to 22%.**
+   - When a nudge changes which tramlines the correction finds, the wheel
+     gauge is measured on different tracks and jumps. CC-2020-GB-0014
+     measured 23.7 px in three tries and 17.3 px in two.
+   - Five of the nine formations had a try more than 2% off in scale
+     (CC-2020-GB-0005, -0014, -0021, -0023 and CC-2022-GB-0011). That is
+     beyond what a click should cause.
+   - The tracer states the scale as "about 10% uncertain", but the jumps
+     are not random spread. They are the wrong tracks being measured, and
+     nothing flags them.
+3. **The symmetry found flips with a click in four of the nine.**
+   - CC-2020-GB-0005 goes from 12-fold to none, CC-2020-GB-0014 from 5 to
+     none, CC-2020-GB-0021 from 6 to none, and CC-2020-GB-0023 between 2
+     and 10.
+   - The flips come with the scale jumps above.
+   - The idealised layer is built on this symmetry, so the intended design
+     on the site can change with a click.
+4. **Where the scale holds, the trace holds.**
+   - CC-2021-GB-0004, CC-2021-GB-0010, CC-2022-GB-0011 and CC-2022-GB-0012
+     overlap their own try 0 at IoU 0.91–0.96.
+   - 90% of edges move less than 0.10–0.23 m, and at most one piece of
+     1 m² or more appears or goes.
+   - Single circles can still change a lot: up to 31% (CC-2021-GB-0007)
+     and 13% (CC-2022-GB-0012), where a small circle's fit changes.
+5. Two otherwise stable formations failed on one nudged try each.
+   CC-2022-GB-0011 found no ring where the circles were marked, and
+   CC-2021-GB-0010 found no tramline to scale from.
+
+## Two-photo agreement (2026-12-22)
+
+Each formation photographed twice (`data/geometry/rectify/pairs/`) gets two
+independent traces: the second photo is corrected and traced on its own
+from its own marks, as is the first. The second trace is then carried onto
+the first through the photo-to-photo map that the pair's registration
+found. That map was fitted on the design's edges, so its misfit (median
+1.2 px for CC-2020-GB-0005 and 5.5 px for CC-2021-GB-0010) sets a floor on
+the overlap. Size and symmetry are compared without the map.
+
+| Formation | IoU | Pieces lost / added | Edge p90 m | Scale apart % | Outer radius m | Symmetry |
+|---|---|---|---|---|---|---|
+| CC-2020-GB-0005 | 0.66 | 7 / 0 | 0.54 | 26.5 | 32.0 / 40.3 | 12-fold / none |
+| CC-2021-GB-0010 | 0.88 | 0 / 0 | 0.34 | 3.1 | 33.6 / not traced as a circle | 5-fold / 5-fold |
+
+- **CC-2020-GB-0005: the two photos give two different formations.** One
+  is 26% larger than the other, 12-fold symmetric against none, with seven
+  pieces missing. The second photo's trace says its outer ring was 52% out
+  of round before the vectoriser made it round. That correction is badly
+  wrong, and the rounding hid it (baseline point 3).
+- **CC-2021-GB-0010 agrees.** Both traces find the same 5-fold symmetry
+  and overlap as well as the registration allows, with sizes 3.1% apart.
+
+Two pairs are too few for a rate; they show what can go wrong.
+
+## What phase 1 tells phase 2
+
+Phase 1 is done: the instrument now has a score. In order of harm, it
+says:
+1. **Scale is the weakest link.**
+   - The wheel gauge is measured on whichever tracks the correction found,
+     and nothing checks it. A click can move it by 22%.
+   - Uncorrected lens distortion adds a further +2–3%.
+   - Scale must come with a real uncertainty, from every track measured,
+     with outliers shown and the lens modelled or bounded.
+2. **Traces must be reproducible from what is saved.** Eleven of twenty
+   cannot be re-run. Every input to a trace has to be saved with it,
+   including the automatic correction and the tracks the gauge used.
+3. **Nothing in the measured layer may be made round,** in the correction
+   or the vectoriser (baseline point 3; spread point 2). Out-of-roundness
+   is a measurement, and its size also reveals a bad correction
+   (CC-2020-GB-0005).
+4. **Design along a tramline must not be removed** with the wheel tracks.
+5. **Symmetry must be a tested, stable result.** Right now it changes with
+   a click, so whatever is built on it does too.
+6. **Damage must be told apart from design,** or at least flagged.
+
+These are phase 2 (evidence and measured boundaries) and phase 3 (fitted
+geometry with uncertainties) of the review. Each change is judged by
+running this benchmark again.
 
 ## History
 
