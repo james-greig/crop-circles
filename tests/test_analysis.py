@@ -61,6 +61,30 @@ class Shapes(unittest.TestCase):
         svg = shapes.to_svg(pinwheel())
         self.assertTrue(svg.startswith("<svg") and svg.count("<path") == 7)
 
+    def test_svg_in_the_site_colours(self):
+        d = {"shapes": [{"type": "circle", "cx": 0, "cy": 0, "r": 5},
+                        {"type": "circle", "cx": 0, "cy": 0, "r": 2, "fill": "standing"},
+                        {"type": "path", "points": [[5, 0], [9, 0]], "width": 1, "seen": "faint"}],
+             "tramlines": [{"points": [[-9, 3], [9, 3]]}]}
+        svg = shapes.to_svg(d)
+        P = shapes.PALETTE
+        self.assertIn(f'r="5" fill="{P["ink"]}"', svg)
+        self.assertIn(f'r="2" fill="{P["field"]}"', svg)
+        self.assertIn(f'stroke="{P["muted"]}"', svg)
+        self.assertIn(f'stroke="{P["red"]}"', svg)
+        self.assertIn("stroke-dasharray", svg)
+
+    def test_palette_is_the_sites_and_the_editors(self):
+        root = Path(__file__).resolve().parents[1]
+        site = (root / "site" / "public" / "index.html").read_text()
+        for name in ("paper", "ink", "red", "muted"):     # "field" is on the live site, not yet in this copy
+            self.assertIn(f"--{name}: {shapes.PALETTE[name]};", site)
+        rgb = lambda h: [int(h[k:k + 2], 16) for k in (1, 3, 5)]  # noqa: E731
+        page = (root / "src" / "geometry" / "review_page.html").read_text()
+        col = page[page.index("const COL = {"):].split("\n")[0]
+        for key, name in (("flat", "ink"), ("standing", "paper"), ("path", "ink"), ("tram", "red")):
+            self.assertIn(f"{key}: {rgb(shapes.PALETTE[name])}", col)
+
     def test_curved_polygon_edges(self):
         # a half disc of radius 10: the straight side along y = 0, the curve through (0, 10)
         d = {"type": "polygon", "points": [[-10, 0], [0, 0], [10, 0]], "mids": [None, None, [0, 10]]}
