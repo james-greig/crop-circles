@@ -1,7 +1,7 @@
 """Run the tracing pipeline on the benchmark's synthetic photos and score it against the truth.
 
     python src/benchmark/run.py one <case> <condition> <stage> [--seed N] [--out DIR]
-    python src/benchmark/run.py all [--jobs 6] [--out DIR]       # the whole suite, in parallel
+    python src/benchmark/run.py all [--jobs 6] [--seeds 1-4] [--conditions typical,hard] [--out DIR]
     python src/benchmark/run.py report DIR                        # tables from a run's results
 
 Two stages:
@@ -144,14 +144,23 @@ def run_one(name, cond, stage, seed, out_dir):
     return result
 
 
-def suite(seed=1):
-    return [(c["name"], cond, stage, seed) for c in designs.library() for stage, conds in STAGES.items()
-            for cond in conds]
+def seeds_arg(text):
+    """'1-4' or '1,3,5' -> [1, 2, 3, 4] / [1, 3, 5]"""
+    out = []
+    for part in text.split(","):
+        a, _, b = part.partition("-")
+        out += list(range(int(a), int(b or a) + 1))
+    return out
 
 
-def run_all(out_dir, jobs=6, seed=1):
+def suite(seeds=(1,), conditions=None):
+    return [(c["name"], cond, stage, seed) for seed in seeds for c in designs.library()
+            for stage, conds in STAGES.items() for cond in conds if not conditions or cond in conditions]
+
+
+def run_all(out_dir, jobs=6, seeds=(1,), conditions=None):
     BENCH_ROOT.mkdir(parents=True, exist_ok=True)
-    todo = [r for r in suite(seed) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
+    todo = [r for r in suite(seeds, conditions) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
     procs, done = [], 0
     while todo or procs:
         while todo and len(procs) < jobs:
@@ -169,7 +178,7 @@ def run_all(out_dir, jobs=6, seed=1):
 
 # ---------------------------------------------------------------- report
 
-COLUMNS = ["case", "condition", "stage", "layer", "ok", "shapes", "recall", "precision", "missed_m2", "invented_m2",
+COLUMNS = ["case", "condition", "stage", "seed", "layer", "ok", "shapes", "recall", "precision", "missed_m2", "invented_m2",
            "damage_traced_m2", "area_err_pct", "iou", "edge_med_m", "edge_p90_m", "radius_err_med_pct",
            "radius_err_max_pct", "roundness_pct", "scale_err_pct", "anisotropy_pct", "probes_passed",
            "probes", "symmetry_order", "error"]
@@ -180,7 +189,7 @@ def rows(out_dir):
     for p in sorted(Path(out_dir).glob("*.json")):
         r = json.loads(p.read_text())
         sym = ((r.get("info") or {}).get("symmetry") or {}).get("order")
-        base = {"case": r["case"], "condition": r["condition"], "stage": r["stage"], "ok": r["ok"],
+        base = {"case": r["case"], "condition": r["condition"], "stage": r["stage"], "seed": r["seed"], "ok": r["ok"],
                 "symmetry_order": sym, "error": r.get("error", "")}
         if not r["ok"]:
             out.append(dict(base, layer=""))
@@ -213,8 +222,13 @@ def _fmt(v, nd=2):
     return "–" if v is None else (f"{v:.{nd}f}" if isinstance(v, float) else str(v))
 
 
+def _range(vals, nd=1):
+    vals = [v for v in vals if v is not None]
+    return "–" if not vals else (f"{min(vals):.{nd}f}" if len(vals) == 1 else f"{min(vals):.{nd}f} to {max(vals):.{nd}f}")
+
+
 def summary_md(out_dir):
-    """Markdown tables: scores by stage, condition and layer; probes by case; failed runs."""
+    """Markdown tables: scores by stage, condition and layer; their spread over seeds; probes by case; failed runs."""
     results = [json.loads(p.read_text()) for p in sorted(Path(out_dir).glob("*.json"))]
     lines = ["| Stage | Condition | Layer | Runs | Recall | Precision | Missed m² | Invented m² | Area err % "
              "| Edge median m | Radius err median % | Roundness % | Scale err % | Probes passed |",
@@ -237,35 +251,62 @@ def summary_md(out_dir):
                 + f" | {_fmt(_med([x['area_err_pct'] for x in ls]), 1)} | {_fmt(_med([x['edge_med_m'] for x in ls]))}"
                 + f" | {_fmt(_med([x['radius_err_med_pct'] for x in ls]))} | {_fmt(_med([x['roundness_pct'] for x in ls]))}"
                 + f" | {_fmt(_med([x['scale_err_pct'] for x in ls]), 1)} | {pp} of {pt} |")
-    lines += ["", "Medians over the designs run. Probes passed are totals.", "",
-              "| Case | Probe | " + " | ".join(f"{st} {c}" for st, c in order) + " |",
+    lines += ["", "Medians over every run (designs and seeds). Probes passed are totals.", ""]
+    seeds = sorted({r["seed"] for r in results})
+    if len(seeds) > 1:
+        lines += ["Spread over seeds, measured layer: each seed's median over the designs, lowest to highest. "
+                  "A seed draws a new camera position, tramlines, noise and damage.", "",
+                  "| Stage | Condition | Seeds | Scale err % | Anisotropy % | Area err % | Edge median m "
+                  "| Radius err median % | Recall | Damage traced m² |",
+                  "|---|---|---|---|---|---|---|---|---|---|"]
+        for st, cond in order:
+            per = {}
+            for r in results:
+                if r["stage"] == st and r["condition"] == cond and r["ok"] and "unsupported" not in r["tags"]:
+                    per.setdefault(r["seed"], []).append(r["layers"]["measured"])
+            if not per:
+                continue
+            col = lambda k: [_med([x[k] for x in ls]) for ls in per.values()]  # noqa: E731
+            lines.append(f"| {st} | {cond} | {len(per)} | {_range(col('scale_err_pct'))} | {_range(col('anisotropy_pct'))}"
+                         f" | {_range(col('area_err_pct'))} | {_range(col('edge_med_m'), 2)}"
+                         f" | {_range(col('radius_err_med_pct'), 2)} | {_range(col('recall'), 2)}"
+                         f" | {_range(col('damage_traced_m2'))} |")
+        lines += ["", "The pictogram (no outer ring, not supported) is left out of the spread.", ""]
+    lines += ["| Case | Probe | " + " | ".join(f"{st} {c}" for st, c in order) + " |",
               "|---|---|" + "---|" * len(order)]
-    by = {(r["case"], r["stage"], r["condition"]): r for r in results}
+    by = {}
+    for r in results:
+        by.setdefault((r["case"], r["stage"], r["condition"]), []).append(r)
     for c in designs.library():
         for i, p in enumerate(c["probes"]):
             cells = []
             for st, cond in order:
-                r = by.get((c["name"], st, cond))
-                if r is None:
+                rs = by.get((c["name"], st, cond), [])
+                if not rs:
                     cells.append("")
-                elif not r["ok"]:
-                    cells.append("failed")
-                else:
-                    cell = []
-                    for layer, tag in (("measured", "M"), ("idealised", "I")):
-                        if layer in r["layers"]:
-                            q = r["layers"][layer]["probes"][i]
-                            cell.append(f"{tag} {'✓' if q['pass'] else '✗ ' + q['measured']}")
-                    cells.append("<br>".join(cell))
+                    continue
+                cell = []
+                if any(not r["ok"] for r in rs):
+                    cell.append(f"{sum(not r['ok'] for r in rs)} failed")
+                for layer, tag in (("measured", "M"), ("idealised", "I")):
+                    qs = [r["layers"][layer]["probes"][i] for r in rs if r["ok"] and layer in r["layers"]]
+                    if not qs:
+                        continue
+                    ok = sum(q["pass"] for q in qs)
+                    bad = next((q["measured"] for q in qs if not q["pass"]), None)
+                    mark = "✓" if ok == len(qs) else "✗"
+                    cell.append(f"{tag} {mark}" + ("" if len(qs) == 1 and ok else f" {ok}/{len(qs)}")
+                                + (f" ({bad})" if bad else ""))
+                cells.append("<br>".join(cell))
             lines.append(f"| {c['name']} | {p['name']} | " + " | ".join(cells) + " |")
-    lines += ["", "M: measured trace; I: idealised trace (only where the vectoriser idealised).", ""]
+    lines += ["", "M: measured trace; I: idealised trace (only where the vectoriser idealised). "
+              "n/m: passed in n of m runs; in brackets, one failing run's measurement.", ""]
     fails = [r for r in results if not r["ok"]]
     if fails:
         lines += ["| Failed run | Error |", "|---|---|"]
-        lines += [f"| {r['case']} {r['condition']} {r['stage']} | {r['error'][:140].replace('|', '/')} |"
+        lines += [f"| {r['case']} {r['condition']} {r['stage']} seed {r['seed']} | {r['error'][:140].replace('|', '/')} |"
                   for r in fails]
     return "\n".join(lines) + "\n"
-
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -278,7 +319,8 @@ def main():
     one.add_argument("--out", default=str(BENCH_ROOT / "results"))
     al = sub.add_parser("all")
     al.add_argument("--jobs", type=int, default=6)
-    al.add_argument("--seed", type=int, default=1)
+    al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
+    al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
     rp = sub.add_parser("report")
     rp.add_argument("dir")
@@ -289,7 +331,7 @@ def main():
         r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out))
         print(json.dumps({k: v for k, v in r.items() if k not in ("traceback",)})[:2000])
     elif a.command == "all":
-        run_all(Path(a.out), a.jobs, a.seed)
+        run_all(Path(a.out), a.jobs, a.seeds, a.conditions)
     else:
         rs = report(a.dir, a.csv)
         md = summary_md(a.dir)
