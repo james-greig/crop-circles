@@ -582,6 +582,113 @@ pass its threshold on the holdout too, for that reason. T-M2b shows nothing.
 three tests registered as written, knowing T-M2a(i) is expected to pass
 through clustering. The clustering check stays exploratory.
 
+## T-C1: exploration
+
+**Status: proposed, not registered.** Definitions 1–8 below are proposals
+for James Greig to adopt (or change) in the
+[change log](hypotheses.md#change-log) before `confirm.py register`;
+nothing has been run on the holdout. Code: `src/analysis/weather.py`
+(the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
+`tests/test_weather.py` (synthetic weather only); ideas in
+`data/analysis/ideas.csv`.
+
+**Frozen setting.** Formations with a day-precise date and a location to
+5 km; CAPE and wind on the night, from ERA5; baseline nights from the same
+place and the same weeks of other years; a result if "mean CAPE in the top
+third of the baseline nights". Primary, one-sided: hypothesis C predicts
+formations on convectively unstable nights.
+
+**Sample on the exploration split.** 1,842 groups (one per split group) at
+490 ERA5 grid points, from 4,003 exploration formations. Left out: 982 with
+no coordinates, 555 with no day-precise date, 308 located worse than 5 km,
+5 location errors (`data/geo/disagreements.csv`), and 311 further members
+of groups already in. By country: Great Britain 1,366 groups, United States
+144, Germany 71, Canada 47, Italy 46, France 31, Netherlands 27, others 110.
+1954–2026, median 2003; 76 groups by 1989. 219 dated by a source's "appeared"
+date, the rest by the date found. Enough for the test (at least 30 groups);
+the holdout count was not looked at.
+
+**Data.** ERA5 hourly data on single levels (Copernicus Climate Change
+Service, `reanalysis-era5-single-levels`, 0.25°, 1940 onwards), from the
+Climate Data Store's retrieve API, called with `urllib`: CAPE
+(`convective_available_potential_energy`) and the two 10 m wind components.
+The CDS notice of 2026-12-15 renamed only "Evaporation" to "Total
+evaporation"; these three request names are unchanged (checked against the
+dataset's own process description). Raw GRIB files are kept in the cache
+(`context/era5/raw/`), never in the repo; `context/era5/manifest.jsonl`
+records each request, its job, size and sha256. Licence: Copernicus
+licence; "Generated using Copernicus Climate Change Service information
+2026"; Hersbach et al. (2023), doi:10.24381/cds.adbb2d47.
+
+*How it was fetched.* Each request is one box of grid points, one calendar
+month, the days and UTC hours that box's nights need, and the years needed.
+Boxes are grown per month by merging neighbouring grid points while a merge
+adds at most 1,000 unneeded points. The CDS runs one request per user at a
+time and processes about 19 fields a second (a one-year request for a box
+over England, seven months, 11,067 fields: 34 minutes queued, 10 running; a
+request for one box-month across all 87 years was restarted by the CDS
+after 80 minutes and cancelled). At that rate the most literal data, every
+hour of every night in every year, would take 3–8 days of CDS time for the
+exploration sample alone, which is why definitions 3 and 4 thin it.
+
+**Proposed definitions** (what the frozen text leaves open):
+1. **Sample.** The night's morning is the date appeared if a source gives it
+   to the day, else the date found (as `sky.py`); location precision at
+   most 5,000 m; the morning from 1940-01-02 to 2026-11-30 (the last whole
+   ERA5 month). Each split group once, at its member with the finest
+   location precision (ties: lowest ID). Formations in
+   `data/geo/disagreements.csv` are left out as location errors (as T-A3).
+2. **Place.** The ERA5 grid point nearest the formation's given location
+   (at most about 16 km from it at British latitudes; ERA5's own resolution
+   is about 30 km). The formation's night and all its baseline nights use
+   the same point.
+3. **The night.** The one ending on the morning of the date (as `sky.py`),
+   from sunset on the evening before to sunrise, at the grid point (sun's
+   centre at −0.833°). Its CAPE is the mean of ERA5's values at the
+   three-hourly UTC times (00, 03, …, 21) that fall in it, its wind the mean
+   10 m wind speed √(u² + v²) at the same times. In a British summer that is
+   21, 00 and 03 UTC; in winter up to five times. A night counts only if
+   every one of its times is in the data. *Why three-hourly:* hourly values
+   would triple the fetch (above). CAPE changes slowly over a night, and
+   night max CAPE is reported as a variant.
+4. **Baseline nights.** At the same grid point, the nights ending on the 15
+   mornings from 7 days before to 7 days after the same calendar day (29
+   February as 28 February), in the 10 years either side of the
+   formation's year, not its own year: 300 nights (fewer before 1950 and
+   after 2016). *Why 10 years:* summer CAPE is expected to rise as the climate
+   warms, and the earliest ERA5 years rest on far fewer observations, so
+   nights near the formation's own year are the fairer baseline; every other
+   year from 1940 would also more than double the fetch. "Weeks" is read as
+   the two weeks centred on the date.
+5. **Statistic.** Each group's night is ranked among its own baseline
+   nights: r = (baseline nights with less CAPE + half of those with equal
+   CAPE) / their number. r averages 0.5 when formations fall on ordinary
+   nights, even though many nights have zero CAPE. The statistic is the mean
+   r over groups.
+6. **Counts as a result.** "Mean CAPE in the top third of the baseline
+   nights" is read as the mean r being at least 2/3: the average formation
+   night as unstable as a top-third night at its own place and season. The
+   plainest literal reading, the formations' mean CAPE against the top third
+   of all baseline nights pooled, cannot be used: CAPE is so skewed that the
+   pooled mean sits above the pooled 2/3 point, so random nights would meet
+   it (shown below and in the unit tests).
+7. **p.** 10,000 draws with `confirm.py`'s seed; each draw replaces every
+   group's night with one of its own baseline nights at random, ranked among
+   the others. p = (1 + draws with a mean r at least the real one) /
+   (1 + draws), one-sided.
+8. **Wind** is reported in the same way (mean rank of the night's wind
+   speed, two-sided) but does not enter the decision: the frozen criterion
+   names CAPE only, and C makes no single prediction about wind (a vortex
+   theory needs some wind; convection does not).
+
+**Holdout data (needs a decision before registration).** The registered
+script reads ERA5 only from the cache, pinned by the manifest's sha256, so
+the holdout's grid points must be fetched before registration. Proposal:
+plan and fetch them with `era5.py` from the full index's T-C1 sample,
+reading only coordinates and dates, never the split, and add an entry to
+the seal log. Nothing about the holdout's weather is decoded until
+`confirm.py run`.
+
 ## Geometry file format
 
 ```json
