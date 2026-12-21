@@ -157,6 +157,26 @@ def arc_reach(shape, point):
     return far
 
 
+def measured(design):
+    """The design as the photo showed it: an idealised trace's measured layer, otherwise the design.
+
+    An idealised trace (one with a design["idealised"] record) has symmetry, shared radii and exact
+    copies put into its shapes (src/geometry/vectorise.py); design["measured"] keeps the trace from
+    before that. Raises ValueError for an idealised trace without its measured layer.
+
+    Even the measured layer is not free of assumptions: the perspective correction treats the outer
+    ring as a circle, and the vectoriser makes it round before tracing (round_up). Roundness, angles
+    and anything else a one-way stretch changes are not measured by either layer
+    (docs/vectoriser-review-2026-12.md, 2.2 and 2.5).
+    """
+    if not design.get("idealised"):
+        return design
+    layer = design.get("measured")
+    if not layer or not layer.get("shapes"):
+        raise ValueError("idealised trace without its measured layer")
+    return dict(design, shapes=layer["shapes"])
+
+
 def extent(design, centre=(0.0, 0.0)):
     """Largest distance from centre to any part of the design."""
     cx, cy = centre

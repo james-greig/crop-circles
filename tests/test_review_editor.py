@@ -64,13 +64,27 @@ class Save(unittest.TestCase):
         self.old = trace.DRAFTS, trace.FINAL
         trace.DRAFTS, trace.FINAL = self.tmp / "drafts", self.tmp
         trace.save_draft(draft([dict(s) for s in TRUTH]))
+        self.paused = trace.ACCEPT_PAUSED
 
     def tearDown(self):
         trace.DRAFTS, trace.FINAL = self.old
+        trace.ACCEPT_PAUSED = self.paused
         shutil.rmtree(self.tmp)
+
+    def test_accepting_is_paused(self):
+        fid = "CC-2099-GB-0001"
+        trace.ACCEPT_PAUSED = "paused"
+        design = trace.load_draft(fid)["design"]
+        with self.assertRaises(ValueError):
+            review.save(fid, design, {"seconds": 5}, "accepted", "fine")
+        self.assertEqual(trace.load_draft(fid)["status"], "draft")
+        self.assertFalse((self.tmp / f"{fid}.json").exists())
+        review.save(fid, design, {"seconds": 5}, "rejected", "thin rings")      # rejecting still works
+        self.assertEqual(trace.load_draft(fid)["status"], "rejected")
 
     def test_saves_accumulate_and_accept_writes_the_design(self):
         fid = "CC-2099-GB-0001"
+        trace.ACCEPT_PAUSED = ""
         d = trace.load_draft(fid)
         design = d["design"]
         design["shapes"].append({"type": "circle", "cx": 1.0, "cy": 2.0, "r": 0.5, "fill": "standing"})

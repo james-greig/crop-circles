@@ -1,0 +1,227 @@
+{
+ "formation_id": "CC-2022-GB-0011",
+ "photo_url": "https://temporarytemples.co.uk/wp-content/uploads/2022/07/38.-Barbury-Castle-Wilts-17-07-22-OH-.jpg",
+ "photo_sha256": "8d8d8dd44ccb986d400c9fb433f3fc2d2aabd0958ebac8266eb6ed88b8ae4b16",
+ "photo_size": [1200, 901],
+ "marks": {
+  "circles": [
+   [
+    [981.0, 462.0],
+    [950.9, 613.2],
+    [865.2, 741.3],
+    [736.9, 826.9],
+    [585.5, 857.0],
+    [434.1, 826.9],
+    [305.8, 741.3],
+    [220.1, 613.2],
+    [190.0, 462.0],
+    [220.1, 310.8],
+    [305.8, 182.7],
+    [434.1, 97.1],
+    [585.5, 67.0],
+    [736.9, 97.1],
+    [865.2, 182.7],
+    [950.9, 310.8]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [380.8, 0.0],
+     [-0.0, 533.9]
+    ],
+    [
+     [1199.0, 490.5],
+     [928.0, 900.0]
+    ],
+    [
+     [1199.0, 315.6],
+     [812.3, 900.0]
+    ],
+    [
+     [280.0, 0.0],
+     [0.0, 389.0]
+    ]
+   ]
+  ],
+  "even": [
+   true
+  ]
+ },
+ "result": {
+  "H": [
+   [1.000569124, 0.02548680815, 0.0],
+   [-8.40207867e-05, 1.021352277, 0.100824944],
+   [4.835111313e-07, 4.215813102e-05, 0.9807176553]
+  ],
+  "out_size": [1224, 903],
+  "projective": "full",
+  "constraints": 5,
+  "spacing": [
+   [
+    [0, 2, 1],
+    [1, 1]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [389.94, -0.27],
+     [2.59, 544.9]
+    ],
+    [
+     [1195.49, 179.04],
+     [710.46, 901.84]
+    ],
+    [
+     [852.16, 1.55],
+     [230.86, 899.0]
+    ]
+   ]
+  ],
+  "tramline_even": [
+   true
+  ],
+  "tramline_check": {
+   "status": "agree",
+   "steps": [],
+   "circle_noise_px": 0.5,
+   "tramline_noise_px": [0.607],
+   "tolerance": [
+    {
+     "spread_deg": 0.317,
+     "spacing_pct": 1.0
+    }
+   ],
+   "circles_out_of_round_vs_alone": 0.02,
+   "used": [
+    [
+     "set 1 marked line 1",
+     "set 1 found line 2",
+     "set 1 found line 3"
+    ]
+   ]
+  },
+  "snapped": [
+   [
+    {
+     "half_width_px": 10.53,
+     "channel": "brightness",
+     "sign": -1,
+     "contrast": 22.79,
+     "significance": 9.2,
+     "support": [1.0, 0.93],
+     "ok": true,
+     "line": [
+      [389.94, -0.27],
+      [2.59, 544.9]
+     ],
+     "moved_px": 7.89,
+     "turned_deg": -0.104,
+     "rms_px": [0.607, 0.547],
+     "source": "marked"
+    },
+    {
+     "half_width_px": 3.0,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 6.04,
+     "significance": 4.63,
+     "support": [0.94, 0.97],
+     "ok": false,
+     "line": [
+      [1199.0, 490.5],
+      [928.0, 900.0]
+     ],
+     "rms_px": [2.777, 3.002],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 10.0,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 5.81,
+     "significance": 4.66,
+     "support": [0.94, 1.0],
+     "ok": false,
+     "line": [
+      [1199.0, 315.6],
+      [812.3, 900.0]
+     ],
+     "rms_px": [3.229, 2.969],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 7.0,
+     "channel": "brightness",
+     "sign": -1,
+     "contrast": 5.31,
+     "significance": 4.91,
+     "support": [0.99, 0.91],
+     "ok": false,
+     "line": [
+      [280.0, 0.0],
+      [0.0, 389.0]
+     ],
+     "rms_px": [3.111, 3.15],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.08,
+     "channel": "brightness",
+     "sign": -1,
+     "contrast": 21.53,
+     "significance": 6.16,
+     "support": [0.87, 1.0],
+     "ok": true,
+     "line": [
+      [1195.49, 179.04],
+      [710.46, 901.84]
+     ],
+     "moved_px": 3.22,
+     "turned_deg": 0.469,
+     "rms_px": [0.779, 0.802],
+     "found": true,
+     "source": "found"
+    },
+    {
+     "half_width_px": 10.83,
+     "channel": "brightness",
+     "sign": -1,
+     "contrast": 23.72,
+     "significance": 4.36,
+     "support": [0.95, 0.92],
+     "ok": true,
+     "line": [
+      [852.16, 1.55],
+      [230.86, 899.0]
+     ],
+     "moved_px": 16.45,
+     "turned_deg": 2.3,
+     "rms_px": [0.498, 0.466],
+     "found": true,
+     "source": "found"
+    }
+   ]
+  ],
+  "before": {
+   "roundness_pct": [0.047],
+   "tramline_spread_deg": [0.787],
+   "tramline_spacing_pct": [0.588]
+  },
+  "after": {
+   "roundness_pct": [0.003],
+   "tramline_spread_deg": [0.039],
+   "tramline_spacing_pct": [0.0]
+  },
+  "noise_px": 0.012,
+  "distance_error_pct": 0.28,
+  "solved_at": "2026-12-21T09:03:54+00:00"
+ },
+ "status": "accepted",
+ "note": "",
+ "reviewed_at": null
+}

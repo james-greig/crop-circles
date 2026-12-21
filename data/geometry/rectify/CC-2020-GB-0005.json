@@ -1,0 +1,188 @@
+{
+ "formation_id": "CC-2020-GB-0005",
+ "photo_url": "https://temporarytemples.co.uk/wp-content/uploads/2020/06/1.-Sixpenny-Handley-Dorset-31-05-20-OH.jpg",
+ "photo_sha256": "1918a4f33f27e738be432e52935e17476bded55c34d42708a174d75720a7fb9c",
+ "photo_size": [1200, 891],
+ "marks": {
+  "circles": [
+   [
+    [967.0, 445.5],
+    [939.0, 581.5],
+    [859.2, 696.9],
+    [739.8, 773.9],
+    [599.0, 801.0],
+    [458.2, 773.9],
+    [338.8, 696.9],
+    [259.0, 581.5],
+    [231.0, 445.5],
+    [259.0, 309.5],
+    [338.8, 194.1],
+    [458.2, 117.1],
+    [599.0, 90.0],
+    [739.8, 117.1],
+    [859.2, 194.1],
+    [939.0, 309.5]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [314.5, 0.0],
+     [103.9, 890.0]
+    ],
+    [
+     [542.3, 0.0],
+     [360.2, 890.0]
+    ]
+   ]
+  ],
+  "even": [
+   true
+  ]
+ },
+ "result": {
+  "H": [
+   [1.090872326, 0.1234769075, 1.245005715e-13],
+   [0.03049594726, 1.208613672, -6.225028576e-14],
+   [3.28412355e-05, 0.000169279163, 1.0]
+  ],
+  "out_size": [1259, 936],
+  "projective": "full",
+  "constraints": 5,
+  "spacing": [
+   [
+    [0, 1, 2],
+    [1, 1]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [322.12, 0.91],
+     [112.89, 889.13]
+    ],
+    [
+     [642.76, 0.81],
+     [475.76, 889.13]
+    ],
+    [
+     [966.97, 0.91],
+     [843.54, 889.12]
+    ]
+   ]
+  ],
+  "tramline_even": [
+   true
+  ],
+  "tramline_check": {
+   "status": "agree",
+   "steps": [],
+   "circle_noise_px": 3.0,
+   "tramline_noise_px": [0.604],
+   "tolerance": [
+    {
+     "spread_deg": 0.306,
+     "spacing_pct": 1.011
+    }
+   ],
+   "circles_out_of_round_vs_alone": 0.01,
+   "used": [
+    [
+     "set 1 marked line 1",
+     "set 1 found line 2",
+     "set 1 found line 3"
+    ]
+   ]
+  },
+  "snapped": [
+   [
+    {
+     "half_width_px": 10.72,
+     "channel": "excess green",
+     "sign": -1,
+     "contrast": 20.38,
+     "significance": 12.98,
+     "support": [0.99, 0.99],
+     "ok": true,
+     "line": [
+      [322.12, 0.91],
+      [112.89, 889.13]
+     ],
+     "moved_px": 8.09,
+     "turned_deg": -0.058,
+     "rms_px": [0.768, 0.637],
+     "source": "marked"
+    },
+    {
+     "half_width_px": 17,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 5.45,
+     "significance": 3.46,
+     "support": [0.97, 0.95],
+     "ok": false,
+     "line": [
+      [542.3, 0.0],
+      [360.2, 890.0]
+     ],
+     "rms_px": [2.863, 2.871],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.29,
+     "channel": "excess green",
+     "sign": -1,
+     "contrast": 17.16,
+     "significance": 4.95,
+     "support": [0.99, 0.95],
+     "ok": true,
+     "line": [
+      [642.76, 0.81],
+      [475.76, 889.13]
+     ],
+     "moved_px": 9.96,
+     "turned_deg": 1.392,
+     "rms_px": [0.56, 0.413],
+     "found": true,
+     "source": "found"
+    },
+    {
+     "half_width_px": 11.48,
+     "channel": "excess green",
+     "sign": -1,
+     "contrast": 21.39,
+     "significance": 8.12,
+     "support": [1.0, 0.99],
+     "ok": true,
+     "line": [
+      [966.97, 0.91],
+      [843.54, 889.12]
+     ],
+     "moved_px": 4.75,
+     "turned_deg": 0.656,
+     "rms_px": [0.539, 0.604],
+     "found": true,
+     "source": "found"
+    }
+   ]
+  ],
+  "before": {
+   "roundness_pct": [1.224],
+   "tramline_spread_deg": [2.693],
+   "tramline_spacing_pct": [0.619]
+  },
+  "after": {
+   "roundness_pct": [0.005],
+   "tramline_spread_deg": [0.016],
+   "tramline_spacing_pct": [0.0]
+  },
+  "noise_px": 0.018,
+  "distance_error_pct": 0.24,
+  "solved_at": "2026-12-20T09:20:17+00:00",
+  "pair": "joint correction (scratch)"
+ },
+ "status": "accepted",
+ "note": "",
+ "reviewed_at": null
+}

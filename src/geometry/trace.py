@@ -2406,7 +2406,16 @@ def rescale(fid, k, how, scale_rel_err):
     return d
 
 
+# Accepting traces into data/geometry is paused while the vectoriser is rebuilt as a measuring instrument
+# (docs/vectoriser-review-2026-12.md, phase 0): no trace is accepted, or an accepted one replaced, until
+# there is a benchmark to judge it by. Rejecting still works. Set to "" to accept again.
+ACCEPT_PAUSED = ("accepting traces is paused until the vectoriser is rebuilt and benchmarked "
+                 "(docs/vectoriser-review-2026-12.md)")
+
+
 def decide(fid, status, note=""):
+    if status == "accepted" and ACCEPT_PAUSED:
+        raise ValueError(ACCEPT_PAUSED)
     d = load_draft(fid)
     if not d:
         raise SystemExit(f"{fid}: no draft")
@@ -2471,7 +2480,10 @@ def main():
     elif a.command in ("accept", "reject"):
         if a.command == "reject" and not a.note:
             ap.error("say why with --note")
-        decide(a.formation_id, "accepted" if a.command == "accept" else "rejected", a.note)
+        try:
+            decide(a.formation_id, "accepted" if a.command == "accept" else "rejected", a.note)
+        except ValueError as e:
+            raise SystemExit(f"{a.formation_id}: {e}")
         print(f"{a.formation_id}: {a.command}ed")
 
 

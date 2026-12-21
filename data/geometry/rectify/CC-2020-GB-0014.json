@@ -1,0 +1,279 @@
+{
+ "formation_id": "CC-2020-GB-0014",
+ "photo_url": "https://temporarytemples.co.uk/wp-content/uploads/2020/06/1.-Longwood-Warren-nr-Winchester-Hants-28-06-20-OH.jpg",
+ "photo_sha256": "8776a04b7226f63973de84dda8c50b6dbf4400cb73076de11c4432836e6b70c9",
+ "photo_size": [1200, 898],
+ "marks": {
+  "circles": [
+   [
+    [969.0, 445.5],
+    [940.5, 585.0],
+    [859.5, 703.2],
+    [738.1, 782.3],
+    [595.0, 810.0],
+    [451.9, 782.3],
+    [330.5, 703.2],
+    [249.5, 585.0],
+    [221.0, 445.5],
+    [249.5, 306.0],
+    [330.5, 187.8],
+    [451.9, 108.7],
+    [595.0, 81.0],
+    [738.1, 108.7],
+    [859.5, 187.8],
+    [940.5, 306.0]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [0.0, 348.3],
+     [1199.0, 619.6]
+    ],
+    [
+     [0.0, 683.6],
+     [897.4, 897.0]
+    ],
+    [
+     [0.0, 31.2],
+     [1199.0, 302.5]
+    ],
+    [
+     [0.0, 195.7],
+     [1199.0, 461.0]
+    ],
+    [
+     [0.0, 770.4],
+     [535.4, 897.0]
+    ],
+    [
+     [0.0, 644.0],
+     [1129.2, 897.0]
+    ],
+    [
+     [0.0, 510.7],
+     [1199.0, 779.6]
+    ],
+    [
+     [0.0, 264.0],
+     [1199.0, 535.3]
+    ]
+   ]
+  ],
+  "even": [
+   true
+  ]
+ },
+ "result": {
+  "H": [
+   [0.9969012662, 0.03067314928, 0.0],
+   [-0.002276605744, 1.049037999, 2.731926893],
+   [-4.612367638e-06, 5.028647217e-05, 0.9801887946]
+  ],
+  "out_size": [1227, 924],
+  "projective": "full",
+  "constraints": 5,
+  "spacing": [
+   [
+    [2, 0, 1],
+    [1, 1]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [0.82, 348.21],
+     [1198.35, 618.97]
+    ],
+    [
+     [0.99, 672.61],
+     [959.89, 893.13]
+    ],
+    [
+     [0.81, 32.28],
+     [1197.98, 302.34]
+    ]
+   ]
+  ],
+  "tramline_even": [
+   true
+  ],
+  "tramline_check": {
+   "status": "agree",
+   "steps": [],
+   "circle_noise_px": 0.5,
+   "tramline_noise_px": [0.994],
+   "tolerance": [
+    {
+     "spread_deg": 0.397,
+     "spacing_pct": 1.795
+    }
+   ],
+   "circles_out_of_round_vs_alone": 0.03,
+   "used": [
+    [
+     "set 1 marked line 1",
+     "set 1 marked line 2",
+     "set 1 marked line 3"
+    ]
+   ]
+  },
+  "snapped": [
+   [
+    {
+     "half_width_px": 11.73,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 22.09,
+     "significance": 4.08,
+     "support": [0.98, 0.98],
+     "ok": true,
+     "line": [
+      [0.82, 348.21],
+      [1198.35, 618.97]
+     ],
+     "moved_px": 0.37,
+     "turned_deg": -0.009,
+     "rms_px": [0.994, 0.972],
+     "retried": true,
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.94,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 20.38,
+     "significance": 5.27,
+     "support": [1.0, 0.85],
+     "ok": true,
+     "line": [
+      [0.99, 672.61],
+      [959.89, 893.13]
+     ],
+     "moved_px": 14.35,
+     "turned_deg": -0.425,
+     "rms_px": [1.639, 1.504],
+     "retried": true,
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.27,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 20.21,
+     "significance": 7.06,
+     "support": [0.96, 0.95],
+     "ok": true,
+     "line": [
+      [0.81, 32.28],
+      [1197.98, 302.34]
+     ],
+     "moved_px": 0.47,
+     "turned_deg": -0.038,
+     "rms_px": [0.636, 0.646],
+     "source": "marked"
+    },
+    {
+     "half_width_px": 5.99,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 6.99,
+     "significance": 4.64,
+     "support": [0.84, 0.86],
+     "ok": false,
+     "line": [
+      [0.89, 195.65],
+      [1197.83, 482.78]
+     ],
+     "moved_px": 10.6,
+     "turned_deg": 1.013,
+     "rms_px": [0.843, 1.287],
+     "source": "marked",
+     "why": "its wheel tracks are 12 px apart, the set's others 23 px: not one of its tramlines"
+    },
+    {
+     "half_width_px": 16.0,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 6.19,
+     "significance": 3.56,
+     "support": [1.0, 0.76],
+     "ok": false,
+     "line": [
+      [0.0, 770.4],
+      [535.4, 897.0]
+     ],
+     "rms_px": [2.928, 2.983],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 12.06,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 17.68,
+     "significance": 4.58,
+     "support": [1.0, 0.85],
+     "ok": false,
+     "line": [
+      [0.94, 672.67],
+      [978.66, 897.08]
+     ],
+     "moved_px": 30.74,
+     "turned_deg": 0.298,
+     "rms_px": [1.692, 1.529],
+     "why": "the same tramline as another mark",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 3.0,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 5.44,
+     "significance": 4.9,
+     "support": [1.0, 1.0],
+     "ok": false,
+     "line": [
+      [0.0, 510.7],
+      [1199.0, 779.6]
+     ],
+     "rms_px": [3.248, 2.877],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.0,
+     "channel": "brightness",
+     "sign": 1,
+     "contrast": 4.97,
+     "significance": 3.83,
+     "support": [1.0, 0.99],
+     "ok": false,
+     "line": [
+      [0.0, 264.0],
+      [1199.0, 535.3]
+     ],
+     "rms_px": [2.843, 2.887],
+     "why": "the tracks are too faint or too scattered to place the line",
+     "source": "marked"
+    }
+   ]
+  ],
+  "before": {
+   "roundness_pct": [0.906],
+   "tramline_spread_deg": [0.15],
+   "tramline_spacing_pct": [1.574]
+  },
+  "after": {
+   "roundness_pct": [0.004],
+   "tramline_spread_deg": [0.061],
+   "tramline_spacing_pct": [0.0]
+  },
+  "noise_px": 0.015,
+  "distance_error_pct": 0.46,
+  "solved_at": "2026-12-21T09:03:18+00:00"
+ },
+ "status": "accepted",
+ "note": "",
+ "reviewed_at": null
+}

@@ -1,0 +1,222 @@
+{
+ "formation_id": "CC-2021-GB-0010",
+ "photo_url": "https://temporarytemples.co.uk/wp-content/uploads/2021/07/1.-Longwood-Warren-Hants-04-07-21-OH.jpg",
+ "photo_sha256": "fa49dbbd269dad96df09af0329e47153aca5fadfeadd6c0e12cdb1aaefd0e1a8",
+ "photo_size": [1200, 940],
+ "marks": {
+  "circles": [
+   [
+    [997.0, 470.0],
+    [966.6, 623.5],
+    [880.1, 753.5],
+    [750.7, 840.5],
+    [598.0, 871.0],
+    [445.3, 840.5],
+    [315.9, 753.5],
+    [229.4, 623.5],
+    [199.0, 470.0],
+    [229.4, 316.5],
+    [315.9, 186.5],
+    [445.3, 99.5],
+    [598.0, 69.0],
+    [750.7, 99.5],
+    [880.1, 186.5],
+    [966.6, 316.5]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [871.4, -0.0],
+     [1199.0, 213.7]
+    ],
+    [
+     [44.0, 108.5],
+     [1031.6, 790.3]
+    ],
+    [
+     [0.0, 451.9],
+     [749.9, 939.0]
+    ]
+   ]
+  ],
+  "even": [
+   true
+  ]
+ },
+ "result": {
+  "H": [
+   [0.9935362367, 0.0156674698, -1.139144012e-13],
+   [-0.007488044533, 1.014081461, 8.98565344],
+   [-1.648533723e-05, 2.530398205e-05, 1.0]
+  ],
+  "out_size": [1216, 949],
+  "projective": "full",
+  "constraints": 9,
+  "spacing": [
+   [
+    [0, 4, 1, 2, 3],
+    [1, 1, 1, 1]
+   ]
+  ],
+  "tramlines": [
+   [
+    [
+     [930.07, 1.81],
+     [1198.83, 211.96]
+    ],
+    [
+     [1.76, 51.14],
+     [1150.49, 938.03]
+    ],
+    [
+     [1.37, 442.85],
+     [644.56, 941.87]
+    ],
+    [
+     [-0.1, 842.63],
+     [120.52, 936.48]
+    ],
+    [
+     [432.42, -1.17],
+     [1197.2, 591.25]
+    ]
+   ]
+  ],
+  "tramline_even": [
+   true
+  ],
+  "tramline_check": {
+   "status": "agree",
+   "steps": [],
+   "circle_noise_px": 3.0,
+   "tramline_noise_px": [0.878],
+   "tolerance": [
+    {
+     "spread_deg": 0.54,
+     "spacing_pct": 1.61
+    }
+   ],
+   "circles_out_of_round_vs_alone": 0.04,
+   "used": [
+    [
+     "set 1 marked line 1",
+     "set 1 marked line 2",
+     "set 1 marked line 3",
+     "set 1 found line 4",
+     "set 1 found line 5"
+    ]
+   ]
+  },
+  "snapped": [
+   [
+    {
+     "half_width_px": 11.18,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 19.84,
+     "significance": 9.72,
+     "support": [0.8, 0.95],
+     "ok": true,
+     "line": [
+      [930.07, 1.81],
+      [1198.83, 211.96]
+     ],
+     "moved_px": 17.99,
+     "turned_deg": 4.906,
+     "rms_px": [0.514, 0.475],
+     "retried": true,
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.18,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 15.57,
+     "significance": 10.46,
+     "support": [0.97, 0.85],
+     "ok": true,
+     "line": [
+      [1.76, 51.14],
+      [1150.49, 938.03]
+     ],
+     "moved_px": 12.34,
+     "turned_deg": 3.051,
+     "rms_px": [0.907, 0.828],
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.56,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 13.67,
+     "significance": 6.87,
+     "support": [0.97, 0.78],
+     "ok": true,
+     "line": [
+      [1.37, 442.85],
+      [644.56, 941.87]
+     ],
+     "moved_px": 29.43,
+     "turned_deg": 4.8,
+     "rms_px": [1.442, 0.564],
+     "retried": true,
+     "source": "marked"
+    },
+    {
+     "half_width_px": 11.05,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 20.37,
+     "significance": 5.27,
+     "support": [0.95, 0.7],
+     "ok": true,
+     "line": [
+      [-0.1, 842.63],
+      [120.52, 936.48]
+     ],
+     "moved_px": 0.59,
+     "turned_deg": -0.138,
+     "rms_px": [0.279, 0.723],
+     "found": true,
+     "source": "found"
+    },
+    {
+     "half_width_px": 11.24,
+     "channel": "green-red",
+     "sign": -1,
+     "contrast": 10.28,
+     "significance": 6.59,
+     "support": [0.84, 0.87],
+     "ok": true,
+     "line": [
+      [432.42, -1.17],
+      [1197.2, 591.25]
+     ],
+     "moved_px": 1.63,
+     "turned_deg": -0.26,
+     "rms_px": [0.878, 0.838],
+     "found": true,
+     "source": "found"
+    }
+   ]
+  ],
+  "before": {
+   "roundness_pct": [0.179],
+   "tramline_spread_deg": [0.193],
+   "tramline_spacing_pct": [2.716]
+  },
+  "after": {
+   "roundness_pct": [0.03],
+   "tramline_spread_deg": [0.159],
+   "tramline_spacing_pct": [0.595]
+  },
+  "noise_px": 0.118,
+  "distance_error_pct": 0.34,
+  "solved_at": "2026-12-20T09:23:59+00:00",
+  "pair": "joint correction (scratch)"
+ },
+ "status": "accepted",
+ "note": "",
+ "reviewed_at": null
+}

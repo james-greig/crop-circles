@@ -612,8 +612,8 @@ function detailParts(f) {
 
   const svgUrl = `/geometry/${encodeURIComponent(f.id)}.svg`;
   const drawing = f.trace
-    ? `<div class="drawing"><img src="${svgUrl}" alt="Traced geometry of ${esc(f.name || f.id)}: flattened crop in dark blue, standing crop pale"></div>
-       <div class="drawing-meta"><span>${fmt.format(f.trace.shapes)} shapes · ${metres(f.trace.across_m)} across</span><span>${f.trace.reviewed ? "reviewed trace" : "trace not yet reviewed"}</span>
+    ? `<div class="drawing"><img src="${svgUrl}" alt="${f.trace.drawing === "intended" ? "Intended design" : "Traced geometry"} of ${esc(f.name || f.id)}: flattened crop in dark blue, standing crop pale"></div>
+       <div class="drawing-meta"><span>${f.trace.drawing === "intended" ? "Intended design: symmetry and exact shapes inferred from the photo" : "As traced from the photo"}</span><span>${fmt.format(f.trace.shapes)} shapes · ${metres(f.trace.across_m)} across</span><span>${f.trace.reviewed ? "reviewed trace" : "trace not yet reviewed"}</span>
        <a href="${svgUrl}" download>SVG</a><a href="/geometry/${encodeURIComponent(f.id)}.json" download>Geometry JSON</a></div>`
     : `<div class="drawing">${PLACEHOLDER.replace('class="thumb none"', 'width="45%" height="45%"')}<div class="note">Not traced yet. Geometry is added here once a trace from an overhead photo has been checked.</div></div>`;
 

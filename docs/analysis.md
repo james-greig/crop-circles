@@ -107,20 +107,31 @@ photos. How it is made from photos is in [vectorisation.md](vectorisation.md).
 Each returns numbers for the feature vector, and where it tests a claim it
 also returns the chance baseline.
 
+Every geometry column is read from the trace as measured
+(`shapes.measured`), never from the idealised trace: idealising puts
+symmetry, shared centres and radii, and exact copies into the shapes, which
+are among the things these analyses measure. Columns that the traces we
+have cannot support are left blank, not filled from the idealised trace
+(`features.NOT_MEASURED`; docs/vectoriser-review-2026-12.md).
+
 1. **Symmetry** (`symmetry.py`). The symmetry group: rotations of order n
    (Cn) and mirror lines (Dn), found by checking which rotations and
    reflections map the shapes onto themselves within the measurement
-   error. A trace idealised by the vectoriser has the symmetry its photo
-   supported averaged into it; for those the group is found on
-   `design.measured`, the trace before that, and the order put in is
-   reported apart as `symmetry_imposed`. Reported strictly (every shape) and approximately (90% of shapes),
-   since many designs are symmetric except for one feature.
+   error. Reported strictly (every shape) and approximately (90% of
+   shapes), since many designs are symmetric except for one feature.
+   **Not reported for now:** a measured trace cuts each copy of a motif into
+   different pieces, so whole shapes never match and every formation came
+   out as order 1. The feature row gives instead the vectoriser's own
+   photo-based order and score (`symmetry_found`, `symmetry_score`), which
+   are biased upwards.
 2. **Construction** (`construction.py`). The distinct centres (survey
    points), the distinct radii, and how circles relate: concentric, touching
    (tangent), and one circle's centre on another's edge, the usual way a
    design is set out with tape and pegs. Also the **description length**:
    how many numbers specify the design once its symmetry is used.
-   This is our main complexity measure.
+   This is our main complexity measure. **Not reported for now:** on a
+   measured trace it counts the pieces the trace was cut into, and on an
+   idealised one the copies the vectoriser made.
 3. **Ratios against constants** (`ratios.py`). Ratios between radii (and
    between areas) tested against fixed sets: the diatonic ratios claimed by
    Gerald Hawkins, small whole-number ratios, and φ, π, √2, √3, √5, e.

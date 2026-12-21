@@ -115,8 +115,11 @@ def build(db_path=DB_PATH, public=PUBLIC):
         row.update(by[f["id"]])
         t = traces.get(f["id"])
         if t:
+            # the drawing is the intended design where the trace was idealised (symmetry, shared radii and
+            # exact copies inferred from the photo), else the trace as measured; the JSON keeps both
             row["trace"] = {"shapes": t["shapes"], "across_m": t["across_m"],
-                            "reviewed": t["reviewed"] == "yes"}
+                            "reviewed": t["reviewed"] == "yes",
+                            "drawing": "intended" if json.loads(t["design"]).get("idealised") else "traced"}
         out_rows.append(compact(row))
 
     # The geometry folder holds only what this build writes, so clear it first.

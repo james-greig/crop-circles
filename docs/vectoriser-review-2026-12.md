@@ -1,0 +1,526 @@
+# Critical review of the vectoriser (2026-12-21)
+
+Status: for discussion. Nothing in this review has been implemented. Every
+number below was measured on the code on `main` (commit c3e7243) and the
+fifteen accepted traces in `data/geometry/`, unless it says otherwise.
+
+## Summary
+
+The external review is right on every factual point I could check. I
+reproduced all six of its findings, and found seven more problems of my own.
+
+The system we built produces good-looking drawings. It is not yet a
+measuring instrument, for three reasons:
+
+1. **Assumptions enter early and cannot be separated out later.** The
+   perspective correction assumes the outer ring is a circle. The vectoriser
+   then makes the ring round a second time, and averages the map over the
+   symmetry it detected. After that, roundness and symmetry are inputs, not
+   findings.
+2. **There is no independent measure of accuracy.** The "mismatch" figure
+   compares a vector with the vectoriser's own map. No trace has ever been
+   compared with a known truth.
+3. **The shapes come from a sequence of hand-set rules** (138 thresholds),
+   tuned on the same fifteen formations they are judged on.
+
+My recommendation: stop tuning rules; quarantine the idealised geometry from
+the analyses now; build a benchmark with known truth before anything else;
+then rebuild the measurement path as layers with one joint fit and sampled
+uncertainties (architecture D in section 7).
+
+I disagree with the external review in a few places (section 4), mainly on
+its accuracy targets, which no method can meet at this photo resolution, and
+on what a single photograph can ever say about ellipticity.
+
+## 1. Assessment of the existing vectoriser
+
+What it does, in order: choose a photo; correct perspective from the marked
+outer ring and tramlines; set scale from the wheel gauge; threshold a colour
+map into flattened and standing crop; make the outer ring round; detect
+symmetry and average the map over it; search for circles, discs, paths and
+curves in turn; turn what is left into polygons; make copies exact.
+
+What it does well:
+
+- Finds the large circles and rings reliably and repeatably (radii moved by
+  0.2 m or less across random seeds).
+- Tramline snapping and the wheel-gauge scale are sound and independent of
+  the design.
+- On clean synthetic photos the *measured* path recovers every shape (7 of 7
+  in each test in section 2.1, radii within 0.02 m).
+
+What it does badly:
+
+- Whole pieces go missing or are invented in every real trace (up to 135 m²
+  missed and 163 m² invented in a single formation of 3,000 to 4,600 m²,
+  measured on today's re-traces).
+- Small changes in input change the output: re-correcting the same fifteen
+  photos changed eleven traces and made five worse.
+- It cannot say how uncertain any individual number is.
+- It silently changes the properties the research is meant to test.
+
+## 2. Reproducing the external findings
+
+### 2.1 Symmetry-induced information loss: confirmed, and worse than reported
+
+Seven synthetic designs, each an outer ring (24 to 25 m) with discs, at
+10 px/m with noise, run through `vectorise()` measured and idealised.
+
+| Design | Symmetry found (score) | Measured trace | Idealised trace |
+|---|---|---|---|
+| Five discs plus one extra disc 3 m across | 5-fold (0.91) | all 7 shapes | extra disc **removed** |
+| Five discs plus one extra disc 6 m across | 5-fold (0.77) | all 7 shapes | extra disc **removed** (28 m²) |
+| Six places, one left empty | 6-fold (0.59) | 6 shapes, place empty | sixth disc **invented** |
+| Six discs, one 20% smaller (3.2 m) | 6-fold (0.83) | radius 3.18 m | radius **3.96 m** |
+| Six discs, one moved 1 m | 6-fold (0.85) | in place within 0.01 m | **moved back** 1.1 m |
+| Eight discs plus eight "bit" places reading 10110100 | 8-fold (0.86) | bits correct | **all eight bits set** |
+| Whole design built 3% out of round | 6-fold (0.96) | **made round** | made round |
+
+Points the external review did not make:
+
+- The idealised path invents as readily as it removes. A design with one of
+  six elements missing scores 0.59, above the 0.4 acceptance level, and the
+  missing element is drawn in.
+- A binary pattern with half its bits set becomes all ones: the averaged map
+  sits at one half, and the threshold takes one half as flattened. Any
+  encoded information in a repeated motif is destroyed.
+- The last row fails in the *measured* trace too (section 2.2).
+- A symmetry check I added today (uncommitted) does not help with any of
+  these cases.
+
+### 2.2 Forced circularity: confirmed, and it starts earlier than `round_up()`
+
+- `round_up()` is applied before the measured trace is made, so the measured
+  layer is not free of it. In the synthetic test a design built 3% out of
+  round came back round in both layers, with nothing but a "3.04% out of
+  round" note in the working record.
+- On the fifteen accepted traces the adjustment ranged from 0.31% to 5.05%.
+- More fundamentally, the perspective correction itself uses the ring as a
+  circle (`homography.py`: "each circle with 5 or more points gives 2
+  constraints"). So the ring's roundness is assumed twice.
+- Our own two-photo comparison (docs/vectorisation.md) found a single
+  photo's correction is uncertain by 0.7 to 15%, against a self-estimate of
+  0.2 to 1.3%. The out-of-round figure is therefore mostly correction error,
+  but we cannot say how much, which is the problem.
+
+The circular reasoning is real: roundness is used to correct photographs
+that are then analysed for roundness. See section 4 for why simply deleting
+`round_up()` does not solve it.
+
+### 2.3 Contamination of downstream analysis: confirmed exactly
+
+`src/analysis/features.py` reads the measured shapes for the symmetry
+columns only. Tangencies, concentricity, centre and radius counts,
+description length, flattened area, boundary length and every ratio test
+read `design["shapes"]`, which is the idealised geometry for 11 of the 15.
+
+| Formation | Measurement | Measured | Idealised |
+|---|---|---|---|
+| CC-2020-GB-0007 | shapes | 45 | 17 |
+| CC-2020-GB-0007 | flattened area | 1,462 m² | 1,271 m² |
+| CC-2020-GB-0023 | flattened area | 1,381 m² | 1,691 m² |
+| CC-2020-GB-0021 | tangencies | 1 | 6 |
+| CC-2020-GB-0005 | concentric pairs | 5 | 15 |
+| CC-2022-GB-0011 | shapes | 28 | 13 |
+
+All six match the external review's figures. Implications by hypothesis:
+
+- **Tangency, concentricity, shared radii**: invalid as evidence. Making
+  copies exact creates these relations.
+- **Construction complexity (description length)**: invalid. Idealising
+  reduces the shape count by design.
+- **Ratios**: partly protected, since concentric rings are barely changed,
+  but see section 2.5: almost no ratio is resolvable anyway.
+- **Flattened area and boundary**: differ by up to 22% between layers.
+- **Symmetry**: reads the measured layer, but that test is broken
+  (section 2.4).
+
+No result from these analyses should be reported until this is fixed.
+
+### 2.4 Disagreement between symmetry tests: confirmed, cause found
+
+All 11 idealised formations return a measured rotation order of 1. The cause
+is the representation, not the tolerance:
+
+- At the imposed order and centre, the share of measured shapes that match a
+  copy is 0 to 30% (median 9%). Widening the tolerance to 2 m lifts the best
+  case to 64%, still short of the 90% the test needs.
+- At the least-matching turn, **19 of 239 polygons and 14 of 148 paths
+  match a copy** (8% and 9%). Circles and rings match; almost nothing else
+  does.
+- The measured trace cuts each repeat of a motif into different pieces
+  (different joins, different vertex counts). A test that asks "does this
+  named shape land on another named shape" fails on that, even when the
+  boundaries agree to a few centimetres.
+
+So the shape-matching symmetry column carries no information. The
+image-based score is the only working symmetry measure, and it is biased
+upward: the centre is searched over 1.2 m to maximise the score, and the map
+has already been made round.
+
+### 2.5 Uncertainty: confirmed, and the 1% ratio test is not supportable
+
+- 586 accepted shapes, 251 with their own error estimate. The other 335 fall
+  back to one figure for the whole formation (0.17 to 0.35 m; 2.81 m for
+  CC-2021-GB-0017).
+- That figure covers edge fit only. It leaves out correction error, the
+  threshold's placement of the edge, and anything that differs with
+  direction.
+- The ratio test only counts a ratio whose own error is within 1%. Across
+  the fifteen formations there are 96 radius pairs; **15 are resolvable, and
+  all 15 are pairs of rings larger than 27 m** (ratios 1.02 to 1.18). No
+  ratio involving an inner feature can be tested. The current result is 1
+  hit against 1.9 expected by chance: no evidence of anything.
+
+Common scale and relative geometry must be kept apart, as the external
+review says. A fuller breakdown by what each quantity survives:
+
+| Quantity | Survives a scale error | Survives a stretch in one direction | Survives residual perspective tilt |
+|---|---|---|---|
+| Counts, topology, which shapes touch or cross | yes | yes | yes |
+| Tangency and collinearity (as incidence) | yes | yes | yes |
+| Ratio of radii of concentric circles | yes | yes | nearly |
+| Area ratios | yes | yes | nearly |
+| Ratios of lengths in different directions | yes | **no** | no |
+| Angles, equal spacing round a circle | yes | **no** | no |
+| Roundness of anything | yes | **no** | no |
+| Absolute sizes in metres | **no** (10 to 15%) | no | no |
+
+The top rows can be tested today on a sound trace. The bottom rows need a
+correction far better than a single photo gives.
+
+### 2.6 Overfitting and accumulated rules: confirmed
+
+- 85 module-level thresholds in `vectorise.py` and 53 in `trace.py`.
+- 25 comments in `vectorise.py` justify a threshold by naming one of seven
+  specific formations.
+- Every threshold was set on formations that are also the accepted set.
+  There is no held-back development set.
+- Evidence from today: of twelve new formations tried in the last batch,
+  five were rejected. Re-tracing the fifteen on slightly different
+  corrections changed eleven and worsened five. Adding one *correct*
+  tramline to CC-2021-GB-0004 changed its centre and made it worse.
+- Repeatability across random seeds (same input, published code): clean
+  designs are stable (CC-2020-GB-0021: identical shapes in four runs);
+  ragged ones are not (CC-2021-GB-0007: 24 to 32 shapes, 1 to 5 paths).
+
+## 3. Further problems found independently
+
+1. **The published traces cannot be reproduced from the repository.** The
+   marks and correction records for all fifteen exist only in a temporary
+   session folder. I have copied them to
+   `~/research/crop-circles-cache/rectify_records_backup_2026-12-21/` so a
+   reboot cannot lose them. They belong in the repository.
+2. **"Reviewed" does not mean checked against anything.** The accepted
+   traces were accepted from side-by-side pictures, on my recommendation,
+   and none was opened in the review editor. They are not ground truth and
+   should not be used as a reference set.
+3. **The mismatch figure is self-referential.** It compares the vector with
+   the thresholded map the vector was made from. CC-2020-GB-0023 improved
+   from 13.5% to 10.2% while staying unusable; CC-2021-GB-0017 scored 3.2%
+   while missing its outer ring. On today's re-traces a median 69% of mismatch lies
+   within 0.3 m of an edge (ragged crop edges), which hides the whole-piece
+   errors that matter.
+4. **Resolution is a hard limit.** The traced photos are all 1,200 px wide:
+   a median 11.4 px per metre. A 0.5 m path is under 6 px. Of 46,660 fetched
+   photos, 0.4% are 1,600 px or wider, so better photos are mostly not
+   available.
+5. **The measured layer is already an interpretation.** Before it is saved
+   the map has been made round, wheel tracks cut out, pieces under 1 m²
+   dropped and shapes fitted. The map itself is not kept. There is no record
+   of what was observed, only of what was concluded.
+6. **Selection bias in what gets traced.** The pipeline needs an outer ring
+   to start, an overhead view and good contrast. Formations without a round
+   outline cannot be traced at all. Any statistic about how round or
+   symmetric formations are is conditioned on that filter.
+7. **Today's four uncommitted fixes add to the problem.** Two of them (rings
+   from chord pieces, refusing a symmetry order) are idealising rules. I
+   recommend not merging them into the measurement path.
+
+## 4. Where I disagree with the external review
+
+- **Its accuracy targets are not achievable as stated.**
+  - A relative radius error under 0.5% means 1.5 cm on a 3 m disc: 0.16 px.
+    The crop edge is not physically defined that finely (plants stand
+    roughly 0.1 to 0.15 m apart, and JPEG chroma alone shifts edges by up to
+    0.2 px).
+  - An angular error under 0.25° is 0.13 m at 30 m from the centre, which is
+    feasible, and 0.02 m at 5 m, which is not.
+  - 99% precision and recall is realistic on clean synthetic images only.
+  - Targets should be tiered, and stated as "x metres or y%, whichever is
+    larger" (section 10).
+- **Removing `round_up()` does not recover ellipticity.** A circle seen at
+  an angle is an ellipse. With one photo, the ring's ellipticity and the
+  camera's tilt are the same unknown unless something independent fixes the
+  camera. Tramlines give the horizon of the field (which removes the
+  perspective) but leave about one unknown stretch. The honest output is
+  "ellipticity not measurable from this photo", not zero and not 3%.
+- **Sub-pixel edges will not move the error budget.** Worth storing, but
+  the limits are the correction and the raggedness of laid crop.
+- **Photogrammetry is a poor fit.** Two to four web photos from different
+  cameras of a flat field is the worst case for structure-from-motion. What
+  does work is a direct plane-to-plane match between photos, which we
+  already have in `pair.py`.
+- **Learned segmentation is a labelling aid, not a measurement.** Its
+  boundaries are uncalibrated unless we calibrate them against truth.
+- **Symmetry pooling is not wrong in itself.** Using all copies as evidence
+  is the best noise reduction available. The error is tying the copies
+  together *before* measuring. Fit each copy freely, then test whether they
+  agree.
+- **Four layers are one short.** Relations (concentric, tangent, equal,
+  n-fold) need their own layer of tested claims between fitted geometry and
+  the idealised design, each with a test statistic. Otherwise they are
+  smuggled into either C or D.
+- **Full automation is the wrong goal for the benchmark.** A small number of
+  ground-truth designs must be made by hand or synthetically. That is hours,
+  once, not per formation.
+
+## 5. Components worth keeping
+
+- Photo picking, tramline snapping, automatic tramline seeds, wheel-gauge
+  scale.
+- The homography solver's machinery, re-parametrised (section 8).
+- `pair.py` (correcting two photos together): it becomes central.
+- The shape schema, `raster.py`, and the ratio test's Monte Carlo baseline.
+- The review editor, for approving and for building truth.
+- The sealed holdout split, and the synthetic photo generator in the tests.
+- The site, once it labels what it shows.
+
+## 6. Components to replace
+
+| Now | Replace with |
+|---|---|
+| One colour threshold | A probability map with an "unknown" class (tracks, shadow, obstruction) |
+| Ring assumed round in the correction | A camera fit that states which assumptions it used and what they leave untestable |
+| `round_up()` | Removed from measurement; roundness becomes a tested claim |
+| Symmetry averaging before fitting | Per-copy free fit; symmetry tested afterwards; averaging only in the idealised layer |
+| Circles, then paths, then polygons, in sequence | One joint fit with a penalty per extra shape |
+| "Mismatch" against own map | Benchmark score against known truth, plus repeatability and two-photo agreement |
+| One error figure per formation | A sampled distribution for every parameter and derived quantity |
+| Analyses reading `design["shapes"]` | Analyses declaring which layer and which row of the table in 2.5 they rely on |
+
+## 7. Four architectures compared
+
+| | A. Patch the current pipeline | B. Layered, bottom-up | C. Global inverse rendering | D. Propose bottom-up, verify top-down |
+|---|---|---|---|---|
+| Idea | Keep the rules; split layers; fix analysis inputs | Probability map, contours, robust multi-shape fitting, then relations | Guess a design, render it through the camera, optimise against the photo | B's detectors propose; C's joint fit refines and measures |
+| Stops contamination | yes | yes | yes | yes |
+| Uncertainties | no | per shape, approximate | full, by sampling | full, by sampling |
+| Uses several photos | no | awkward | naturally | naturally |
+| Risk of imposing structure | high (rules remain) | low | medium (depends on the design prior) | low (free fit first) |
+| Fragility | unchanged | medium | local minima without a good start | lowest |
+| Competing explanations compared | no | weakly | yes | yes |
+| Effort, after the benchmark | 1 to 2 weeks | 4 to 6 weeks | 6 to 10 weeks | 5 to 8 weeks |
+
+- **A** fixes the scientific contamination quickly but leaves an instrument
+  with no error bars and the same fragility.
+- **B** is the external review's proposal. It is sound, but bottom-up
+  fitting alone cannot combine photos well or compare whole explanations.
+- **C** is the most principled, and the research survey found no existing
+  tool that does it for circles, arcs and lines with uncertainties (diffvg
+  and similar optimise freeform curves for appearance). It needs a good
+  starting point, which is exactly what B provides.
+- **D** is my recommendation.
+
+## 8. Recommended architecture (D)
+
+Five layers, all kept permanently:
+
+- **A. Evidence.** Photo reference and hash, marks, camera fit with its
+  samples, probability maps, masks of unknown regions, every transformation.
+- **B. Measured boundaries.** Contours of the probability map in ground
+  coordinates, with local width of the uncertain band. No shapes yet.
+- **C. Fitted geometry.** Circles, arcs, lines, polygons (ellipses and free
+  curves where needed), each with free parameters. No shape is tied to any
+  other. Chosen by one objective that pays for fit and charges for each
+  extra shape. Alternatives that score nearly as well are kept.
+- **R. Relations.** Each candidate claim (these are concentric, these two
+  touch, these six are equal, this is n-fold) with a test statistic and a
+  probability, computed from layer C and its uncertainties.
+- **D. Idealised design.** Built only from relations that passed, with every
+  element marked observed, adjusted or inferred. This is the picture for the
+  site. No analysis reads it except "what was probably intended".
+
+Rules that make it an instrument:
+
+1. **An assumptions ledger.** Each trace lists every assumption used (ring
+   is a circle, tramlines evenly spaced, wheel gauge 1.9 m, flat ground) and
+   which quantities that makes untestable.
+2. **Camera fitted two ways.** Once with circles allowed to be ellipses and
+   once with them round. If the data cannot tell the two apart, roundness is
+   reported as unmeasurable for that photo.
+3. **Uncertainty by sampling.** Draw the camera, the map threshold and the
+   fit many times (GUM Supplement 1 style). Every radius, angle and ratio
+   gets a distribution. Scale error then cancels in ratios automatically.
+4. **Second photos used wherever they exist,** to pin the camera and to
+   measure real repeatability.
+5. **Form error measured, not removed.** For each ring, the deviation from
+   the fitted circle round its circumference, as harmonics. The second
+   harmonic (ellipse) is confounded with the camera; the third and above are
+   largely not, and are the real construction signal.
+
+Why this is better than the sequential pipeline: every shape is judged
+against all the evidence at once, an extra shape must earn its place, and
+competing readings can be compared on one number. The same machinery gives
+the error bars.
+
+## 9. Proposed data model (outline)
+
+```
+trace/
+  evidence:   photo {url, sha256, width, height}, marks, tramlines {snapped, gauge_px},
+              camera {model, parameters, samples[N], assumptions[]},
+              maps {p_flat, unknown} (stored privately, hashed here),
+              transforms [ordered, each reproducible]
+  boundaries: contours [{points_m, band_width_m, obscured: bool}]
+  fitted:     shapes [{id, type, params, covariance, residual_rms_m,
+                       harmonics[], support_fraction, alternatives[]}],
+              model_score, runner_up_models[]
+  relations:  [{kind, members[], statistic, p_or_bayes_factor, assumes[]}]
+  ideal:      shapes [{..., status: observed | adjusted | inferred, from_relations[]}]
+  quality:    {px_per_m, repeatability, second_photo_agreement, tier}
+  provenance: {code_version, seed, benchmark_version}
+```
+
+Each analysis states the layer it reads and the invariance it needs; the
+loader refuses a trace whose quality tier does not support it.
+
+## 10. Validation and benchmarking
+
+Before any further development:
+
+- **Synthetic, with exact truth** (extends the generator in the tests):
+  - clean; noisy; oblique with real perspective; lens distortion; tramlines
+    across the design; shadows and uneven light; partial damage; half
+    resolution; two views of one design;
+  - the seven asymmetry designs of section 2.1 as permanent tests, plus
+    overlapping systems and deliberately imperfect builds (centre drift,
+    one radius off, accumulated angle error).
+- **Real, without truth:** repeatability across seeds and across small
+  changes to the marks; agreement between two photos of one formation.
+- **Real, with truth:** documented man-made formations with a published
+  plan or ground survey. None is in the project yet; they need sourcing.
+- **Holdout:** the benchmark uses synthetic designs and exploration
+  formations only. The code version is frozen and recorded before any
+  holdout formation is traced.
+
+Realistic targets, by tier:
+
+| Metric | Clean synthetic at 11 px/m | Degraded synthetic | Real photos |
+|---|---|---|---|
+| Shapes found (over 1 m²) | at least 99% | at least 95% | reported, not targeted |
+| Shapes invented | 0 | 0 | 0 in the two-photo check |
+| Radius error | 0.05 m or 0.5% | 0.10 m or 1% | two photos agree within 0.15 m or 1% |
+| Angular position | 0.1 m of arc | 0.2 m of arc | two photos agree within 0.3 m of arc |
+| Flattened area | 2% | 4% | two photos agree within 5% |
+| Asymmetric features kept | 100% | 100% | not applicable |
+
+Thresholds per analysis: counts and incidence need only "shapes found";
+concentric ratios need the radius tier; angles and roundness need a camera
+fixed by more than the ring; absolute sizes are always quoted at 10%.
+
+## 11. Phased roadmap
+
+| Phase | Work | Effort |
+|---|---|---|
+| 0. Stop the harm | Analyses read measured geometry or refuse; site labels idealised drawings; correction records into the repository; no new traces accepted; today's fixes held | 1 to 2 days |
+| 1. Benchmark | Synthetic generator with camera, tramlines and defects; asymmetry suite; repeatability and two-photo scores; baseline of the current pipeline | 1 to 2 weeks |
+| 2. Evidence layer | Camera fit with stated assumptions and samples; probability map with unknown class; everything stored | 1 to 2 weeks |
+| 3. Fitted layer | Bottom-up proposals; joint fit with model selection; sampled uncertainties; form-error harmonics | 3 to 4 weeks |
+| 4. Relations and ideal | Tested relations; idealised layer built from them; analyses rewired by invariance class | 1 to 2 weeks |
+| 5. Scale out | Quality tiers; automatic refusal; then the holdout protocol | 1 week, then ongoing |
+
+Each phase is judged on the benchmark from phase 1, not by eye.
+
+## 12. Effort and computing cost
+
+These are estimates, not measurements.
+
+- **Development:** 7 to 11 weeks of working sessions in total. Your time:
+  agreeing the architecture, sourcing or approving a handful of ground-truth
+  designs, and spot checks.
+- **Per formation now:** 1 to 2 minutes on this Mac.
+- **Per formation after:** a joint fit with a few hundred samples is likely
+  10 to 30 minutes of CPU. A few hundred traceable formations is days of
+  laptop time, or a small cloud bill.
+- **GPU:** needed only to train a small segmentation model, which this Mac
+  can do. No large training set is required if synthetic renders work; that
+  is unproven for crop texture.
+- **Coverage:** most of the 4,162 exploration formations will not reach a
+  usable tier, because of photo angle and resolution. Accuracy over volume
+  means accepting a sample in the low hundreds.
+
+## 13. Limits that will remain
+
+- A single photo cannot separate a slightly elliptical design from a
+  slightly wrong camera. Only a second photo or independent ground evidence
+  can.
+- Edges are physically ragged at about 0.1 to 0.3 m. Small features will
+  always carry large relative errors.
+- Absolute scale rests on an assumed wheel gauge (about 10%).
+- Ground that is not flat distorts everything, and we cannot see relief.
+- Photos are taken days after a formation is made; visitors and weather
+  change it.
+- The traced sample is biased toward overhead, high-contrast, ring-bounded
+  designs.
+- Construction-error fingerprinting needs reference formations of known
+  method. Without them, recurring error patterns can be described but not
+  attributed to a technique or a maker.
+- No peer-reviewed measurement of crop formations with stated accuracy was
+  found, so there is no external standard to compare against.
+
+## Sources consulted
+
+Opened and read unless marked (search result only).
+
+- Criminisi, Reid and Zisserman 1999, "A plane measuring device":
+  https://www.microsoft.com/en-us/research/publication/a-plane-measuring-device/
+- Liebowitz and Zisserman 1998, "Metric rectification for perspective
+  images of planes" (search result only):
+  https://www.robots.ox.ac.uk/~vgg/publications/1998/Liebowitz98/liebowitz98.pdf
+- COLMAP FAQ: https://colmap.github.io/faq.html
+- Leroy, Cabon and Revaud 2024, MASt3R: https://arxiv.org/abs/2406.09756
+- Ravi et al. 2024, SAM 2: https://arxiv.org/abs/2408.00714
+- Grompone von Gioi and Randall 2017, sub-pixel Canny/Devernay:
+  https://www.ipol.im/pub/art/2017/216/
+- Matsuoka 2014, JPEG and target measurement accuracy:
+  https://isprs-annals.copernicus.org/articles/II-5/235/2014/
+- Isack and Boykov 2012, PEARL (search result only):
+  https://link.springer.com/doi/10.1007/s11263-011-0474-7
+- Barath and Matas 2019, Progressive-X: https://arxiv.org/abs/1906.02290
+- Pătrăucean, Gurdjos and Grompone von Gioi, ELSDc:
+  https://github.com/viorik/ELSDc
+- Li et al. 2020, diffvg: https://people.csail.mit.edu/tzumao/diffvg/
+- Evans, Hocken and Estler 1996, self-calibration and error separation:
+  https://www.nist.gov/node/744211
+- JCGM 101:2008, GUM Supplement 1: https://www.bipm.org/doi/10.59161/JCGM101-2008
+- Peterson, "Theorems in Wheat Fields" (on Hawkins; not peer-reviewed):
+  https://www.bazaarmodel.net/Onderwerpen/Theorems-in-Wheat-Fields
+
+## Phase 0 status (2026-12-21)
+
+Agreed by James Greig on 2026-12-21, with one change: the site keeps
+showing the intended design.
+
+| Item | Done |
+|---|---|
+| Analyses read measured geometry or refuse | `shapes.measured()`; `features.py` reads only that layer; shape-matching symmetry and description length left blank (`features.NOT_MEASURED`); an idealised trace without its measured layer is refused |
+| Site labels its drawings | idealised traces shown as "Intended design: symmetry and exact shapes inferred from the photo", the rest as "As traced from the photo" (`trace.drawing` in the site data) |
+| Correction records in the repository | `data/geometry/rectify/` (20 records, 2 two-photo corrections in `pairs/`) and `data/geometry/photo_picks.csv` (reconstructed) |
+| No new traces accepted | `trace.ACCEPT_PAUSED`; rejecting still works |
+| Today's fixes held | patch in `~/research/crop-circles-cache/held_patches/` |
+
+Found while doing it:
+- The photo picks were never saved either; they are reconstructed from the
+  correction records and marked as such.
+- Three of the twenty corrections cannot be re-run by the current code (a
+  tramline mark outside the photo), and one re-runs 0.8 px away; the saved
+  corrections themselves are intact.
+- The measured layer is still made round before tracing. That needs the
+  rebuild (phase 2), not a patch.
+
+Still to decide: three registered tests read columns now left blank or
+changed (T-A4 and T-C2 use description length; T-M1d uses tangent and
+concentric counts, which now come from the measured trace). Under the
+frozen rule, a test whose data cannot support it is "not run". Recording
+that in the change log of docs/hypotheses.md is for James to approve.
