@@ -30,6 +30,7 @@ Needs numpy and OpenCV: the tracing environment (README.md). trace.py uses this 
 there; `python src/geometry/vectorise.py <id>` re-vectorises an existing draft.
 """
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -200,6 +201,577 @@ def clean(flat, ppm, min_m2=MIN_AREA_M2):
         if len(small):
             flat[np.isin(lab, small)] = 1 - val
     return flat
+
+
+# ---------------------------------------------------------------- symmetry
+
+SYM_PX = 256            # the map is compared at this size (the disc's diameter)
+SYM_MAX_N = 40          # rotation orders tried: 2..SYM_MAX_N
+SYM_ACCEPT = 0.4        # a rotation is applied when copies agree this far above chance, from chance (0) to
+                        # perfect (1); see symmetry_scores. Designs of thin paths score lowest (CC-2020-GB-0005,
+                        # 12-fold, 0.44); designs with no rotation scored 0.06-0.22 on the test formations
+
+
+def _disc_map(flat, C, R, size=SYM_PX):
+    """The map inside the disc of radius R about C, resampled to `size` square, as float."""
+    k = size / (2 * R)
+    M = np.array([[k, 0, size / 2 - k * C[0]], [0, k, size / 2 - k * C[1]]])
+    F = cv2.warpAffine(flat.astype(np.float32), M, (size, size), flags=cv2.INTER_AREA)
+    yy, xx = np.mgrid[:size, :size]
+    disc = np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) < size / 2 - 1
+    return F, disc
+
+
+def _turn(F, deg, mirror_deg=None):
+    """F rotated by deg about its centre; or, with mirror_deg, reflected in the line at that angle."""
+    size = F.shape[0]
+    c = (size / 2 - 0.5, size / 2 - 0.5)
+    if mirror_deg is None:
+        M = cv2.getRotationMatrix2D(c, deg, 1.0)
+    else:
+        a = math.radians(mirror_deg)
+        R2 = np.array([[math.cos(2 * a), math.sin(2 * a)], [math.sin(2 * a), -math.cos(2 * a)]])
+        M = np.hstack([R2, (np.array(c) - R2 @ np.array(c))[:, None]])
+    return cv2.warpAffine(F, M, (size, size), flags=cv2.INTER_LINEAR)
+
+
+SYM_CENTRE_M = 1.2      # the design's centre is searched for this far from the marked one (0.3 m steps):
+                        # a centre a metre off turns every copy off its partner
+
+
+def _centre_score(flat, P, R, ppm, size, orders):
+    """The best of `orders`' scores for turns about P (px), at `size` with SYM_BLUR_M of give: (score, order)."""
+    F, disc = _disc_map(flat, P, R, size)
+    sig = SYM_BLUR_M * ppm * size / (2 * R)
+    if sig > 0.3:
+        F = cv2.GaussianBlur(F, (0, 0), sig)
+    # chance, from turns that match no order up to 24
+    base = float(np.median([_agree(F, _turn(F, p), disc) for p in (17.3, 41.9, 77.7, 131.3, 163.1, 199.9,
+                                                                  233.3, 287.9, 311.7, 343.3)]))
+    best = (-1.0, 1)
+    for n in orders:
+        z = (np.mean([_agree(F, _turn(F, 360 * k / n), disc) for k in range(1, n)]) - base) / max(1 - base, 1e-9)
+        best = max(best, (float(z), n))
+    return best
+
+
+def symmetry_centre(flat, C, R, ppm):
+    """The point within SYM_CENTRE_M of C (px) about which the map best matches itself turned: the best
+    rotation order's score, over a 0.3 m grid on a small copy of the map, then a 0.1 m grid round the
+    best point on the full SYM_PX copy, for that order alone."""
+    step = 0.3 * ppm
+    span = int(round(SYM_CENTRE_M / 0.3))
+    best, at, order = -1.0, (float(C[0]), float(C[1])), 1
+    for i in range(-span, span + 1):
+        for j in range(-span, span + 1):
+            P = (C[0] + i * step, C[1] + j * step)
+            z, n = _centre_score(flat, P, R, ppm, 128, range(2, 25))
+            if z > best:
+                best, at, order = z, P, n
+    if order < 2:
+        return at
+    c0, best = at, -1.0
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            P = (c0[0] + i * 0.1 * ppm, c0[1] + j * 0.1 * ppm)
+            z, _ = _centre_score(flat, P, R, ppm, SYM_PX, (order,))
+            if z > best:
+                best, at = z, P
+    return at
+
+
+def _agree(F, G, disc):
+    """Overlap of the flattened crop in F and G inside the disc (intersection over union)."""
+    a, b = F[disc], G[disc]
+    return float(np.minimum(a, b).sum() / max(np.maximum(a, b).sum(), 1e-9))
+
+
+SYM_BLUR_M = 0.4        # copies are compared with this much give (Gaussian), for the centre's and the
+                        # correction's errors: a thin path half a metre off its copy still matches
+
+
+def symmetry_scores(flat, C, R, ppm):
+    """How well the map inside the outer ring matches itself turned and mirrored about the centre.
+
+    The overlap of the map with itself turned by every angle (0.5 degree steps) is A(phi); its median is
+    chance, the overlap two unrelated turns of this design give. A rotation order n scores the mean of
+    A over its n-1 turns, put on a scale from chance (0) to a perfect match (1); a mirror line likewise,
+    against the median over all mirror lines. Returns {"rotation": {n: score}, "mirror": (angle, score)}."""
+    F, disc = _disc_map(flat, C, R)
+    sig = SYM_BLUR_M * ppm * SYM_PX / (2 * R)
+    if sig > 0.3:
+        F = cv2.GaussianBlur(F, (0, 0), sig)
+    phis = np.arange(0, 360, 0.5)
+    A = np.array([_agree(F, _turn(F, p), disc) for p in phis])
+    base = float(np.median(A))
+    rot = {}
+    for n in range(2, SYM_MAX_N + 1):
+        vals = [A[int(round(360 * k / n / 0.5)) % len(A)] for k in range(1, n)]
+        rot[n] = round((float(np.mean(vals)) - base) / max(1 - base, 1e-9), 3)
+    alphas = np.arange(0, 180, 0.5)
+    B = np.array([_agree(F, _turn(F, 0, a), disc) for a in alphas])
+    mbase = float(np.median(B))
+    i = int(np.argmax(B))
+    return {"rotation": rot, "mirror": (float(alphas[i]), round((float(B[i]) - mbase) / max(1 - mbase, 1e-9), 3)),
+            "chance": round(base, 3)}
+
+
+SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of its best divisor
+SYM_MIRROR = 0.6           # a mirror line is taken (with a rotation) when it scores this
+
+
+def choose_symmetry(scores, accept=SYM_ACCEPT):
+    """The rotation order the map supports, and whether a mirror line is supported too.
+
+    Every divisor of a design's order scores about as well as the order itself, and its multiples do
+    not. So an order counts if it scores `accept` and nearly as well as its best divisor (a 5-fold
+    design whose points alternate big and small scores well at 10, but well short of 5); the highest
+    that counts is the design's. A mirror line is only taken with a rotation (a design mirrored once
+    and not turned is rare, and a mirror line is easily a wheel track) and on a firmer score, since a
+    swirl has none."""
+    rot = scores["rotation"]
+
+    def counts(n):
+        divs = [rot[d] for d in range(2, n) if n % d == 0 and d in rot]
+        return rot[n] >= accept and (not divs or rot[n] >= SYM_OVER_DIVISORS * max(divs))
+    ok = [n for n in rot if counts(n)]
+    n = max(ok) if ok else 1
+    mirror = n > 1 and scores["mirror"][1] >= SYM_MIRROR
+    return {"order": n, "mirror": scores["mirror"][0] if mirror else None,
+            "score": rot.get(n), "mirror_score": scores["mirror"][1]}
+
+
+def symmetrise(img, C, sym):
+    """img (map or colour map) averaged over the symmetry's turns (and mirror images) about C (px)."""
+    n, m = sym["order"], sym["mirror"]
+    if n <= 1:
+        return img
+    h, w = img.shape
+    acc = np.zeros((h, w), np.float32)
+    k = 0
+    for i in range(n):
+        for mir in ((None, m) if m is not None else (None,)):
+            if mir is None:
+                M = cv2.getRotationMatrix2D(tuple(map(float, C)), 360 * i / n, 1.0)
+            else:
+                a = math.radians(mir + 180 * i / n)
+                R2 = np.array([[math.cos(2 * a), math.sin(2 * a)], [math.sin(2 * a), -math.cos(2 * a)]])
+                M = np.hstack([R2, (np.array(C) - R2 @ np.array(C))[:, None]])
+            acc += cv2.warpAffine(img.astype(np.float32), M, (w, h), flags=cv2.INTER_LINEAR,
+                                  borderMode=cv2.BORDER_REPLICATE)
+            k += 1
+    return acc / k
+
+
+SYM_BANDS = 3           # the disc is split into this many rings, each allowed its own centre: the inner part
+                        # of a design can turn about a point some tenths of a metre from the outer part's
+                        # (the makers' centre moved, or the ground is not quite one plane)
+SYM_BAND_SEARCH_M = 0.8 # how far from the design's centre a ring's centre is looked for
+SYM_BAND_GAIN = 0.3     # a ring keeps the design's centre unless its own makes the averaged map differ from
+                        # the map as seen on at least this many percent fewer of the disc's pixels
+SYM_BAND_MOVE_M = 0.25  # nor if its own centre is closer than this to the design's (the search's own precision)
+SYM_BAND_BLEND_M = 1.5  # rings' averaged maps are blended across this width at their boundaries
+
+
+def _band_score(flat, Q, lo, hi, ppm, n, size=128):
+    F, disc = _disc_map(flat, Q, hi, size)
+    sig = SYM_BLUR_M * ppm * size / (2 * hi)
+    if sig > 0.3:
+        F = cv2.GaussianBlur(F, (0, 0), sig)
+    yy, xx = np.mgrid[:size, :size]
+    band = disc & (np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) >= lo / hi * size / 2)
+    return float(np.mean([_agree(F, _turn(F, 360 * k / n), band) for k in range(1, n)]))
+
+
+def band_centres(flat, P, R, ppm, sym):
+    """[(lo, hi, centre)] in px: for each of SYM_BANDS rings of the disc (radii lo to hi about P), the
+    centre to average its copies about.
+
+    Each ring's own centre is the one its turns match best about, searched within SYM_BAND_SEARCH_M of
+    P (0.2 m, then 0.1 m steps). A ring's own centre is used only if the averaged map then matches the
+    map as seen better (on SYM_BAND_GAIN percent more of the disc) and lies SYM_BAND_MOVE_M or more from
+    P: rings are moved one at a time, the best first, while that holds. A ring whose copies match better about another point can still be
+    worse off for it, as shapes crossing into the next ring are averaged about two centres."""
+    n = sym["order"]
+    edges = np.linspace(0, R, SYM_BANDS + 1)
+    own = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        base = _band_score(flat, P, lo, hi, ppm, n)
+        best = (base, tuple(P))
+        for step, span, around in ((0.2, SYM_BAND_SEARCH_M, P), (0.1, 0.2, None)):
+            c0 = best[1] if around is None else around
+            for dx in np.arange(-span, span + 1e-9, step):
+                for dy in np.arange(-span, span + 1e-9, step):
+                    Q = (c0[0] + dx * ppm, c0[1] + dy * ppm)
+                    if math.hypot(Q[0] - P[0], Q[1] - P[1]) > SYM_BAND_SEARCH_M * ppm + 1e-6:
+                        continue
+                    z = _band_score(flat, Q, lo, hi, ppm, n)
+                    if z > best[0]:
+                        best = (z, Q)
+        moved = math.hypot(best[1][0] - P[0], best[1][1] - P[1]) >= SYM_BAND_MOVE_M * ppm
+        own.append((float(lo), float(hi), best[1] if moved else tuple(P)))
+    h, w = flat.shape
+    yy, xx = np.mgrid[:h, :w]
+    disc = np.hypot(xx - P[0], yy - P[1]) < R
+
+    def miss(bands):
+        m = (symmetrise_bands(flat, P, sym, bands, ppm) >= 0.5).astype(np.uint8)
+        return 100 * float(((m != flat) & disc).sum() / max(disc.sum(), 1))
+    out = [(lo, hi, tuple(P)) for lo, hi, _ in own]
+    now = miss(out)
+    while True:
+        tries = [(miss(out[:j] + [own[j]] + out[j + 1:]), j) for j in range(len(own)) if out[j][2] != own[j][2]]
+        if not tries or min(tries)[0] > now - SYM_BAND_GAIN:
+            return out
+        now, j = min(tries)
+        out[j] = own[j]
+
+
+def symmetrise_bands(img, P, sym, bands, ppm):
+    """symmetrise about each ring's own centre (band_centres), blended across the rings' boundaries."""
+    centres = {b[2] for b in bands}
+    if len(centres) == 1:
+        return symmetrise(img, next(iter(centres)), sym)
+    h, w = img.shape
+    yy, xx = np.mgrid[:h, :w]
+    r = np.hypot(xx - P[0], yy - P[1])
+    t = SYM_BAND_BLEND_M * ppm
+    done = {Q: symmetrise(img, Q, sym) for Q in centres}
+    acc = np.zeros((h, w), np.float32)
+    tot = np.zeros((h, w), np.float32)
+    for i, (lo, hi, Q) in enumerate(bands):
+        lo_ = -1e9 if i == 0 else lo
+        hi_ = 1e9 if i == len(bands) - 1 else hi
+        wt = np.clip(np.minimum(r - lo_ + t / 2, hi_ - r + t / 2) / t, 0, 1).astype(np.float32)
+        acc += wt * done[Q]
+        tot += wt
+    return acc / np.maximum(tot, 1e-9)
+
+
+# ---------------------------------------------------------------- exact symmetry
+
+EXACT_TOL_M = 0.5       # corners whose copies under the symmetry fall within this of one another are one
+                        # corner, put at their mean and copied round exactly
+STRAIGHT_M = 0.12       # a corner within this of the straight line between its neighbours is dropped
+
+
+def _group(n, mirror_dir):
+    """The symmetry's 2x2 maps in metres: n turns, and with a mirror line (unit vector) n reflections."""
+    G = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        G.append(np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]))
+    if mirror_dir is not None:
+        ux, uy = mirror_dir
+        Rm = np.array([[ux * ux - uy * uy, 2 * ux * uy], [2 * ux * uy, uy * uy - ux * ux]])
+        G += [g @ Rm for g in G[:n]]
+    return G
+
+
+def drop_straight(shapes, tol=STRAIGHT_M):
+    """Polygon corners lying within tol of the line between their neighbours (both edges straight)."""
+    for s in shapes:
+        if s["type"] != "polygon":
+            continue
+        pts, mids = list(s["points"]), list(s.get("mids") or [None] * len(s["points"]))
+        changed = True
+        while changed and len(pts) > 3:
+            changed = False
+            for i in range(len(pts)):
+                a, b, c = np.array(pts[i - 1]), np.array(pts[i]), np.array(pts[(i + 1) % len(pts)])
+                if mids[i - 1] is not None or mids[i] is not None:
+                    continue
+                u = c - a
+                L = float(np.hypot(*u))
+                if L < 1e-9:
+                    continue
+                if abs(float(np.cross(np.append(u, 0), np.append(b - a, 0))[2])) / L < tol:
+                    del pts[i]
+                    del mids[i]          # edge i-1 (a->b) now runs a->c; edge i (b->c) goes
+                    changed = True
+                    break
+        s["points"] = pts
+        if "mids" in s:
+            s["mids"] = mids
+    return shapes
+
+
+ORBIT_SIZE = 0.3        # copies' areas (or lengths, or radii) are within this share of each other
+
+
+def _size(sh):
+    from geometry import shapes as shp
+    if sh["type"] == "polygon":
+        p = np.asarray(shp.outline(sh, 0.25) if sh.get("mids") else sh["points"], float)
+        x, y = p[:, 0], p[:, 1]
+        return abs(0.5 * float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
+    if sh["type"] == "path":
+        return sum(float(np.hypot(*(np.subtract(b, a)))) for a, b in zip(sh["points"], sh["points"][1:]))
+    return float(sh.get("r", sh.get("r_out", 0)))
+
+
+def _centre_of(sh):
+    if sh["type"] in ("polygon", "path"):
+        return np.mean(np.asarray(sh["points"], float), 0)
+    return np.array([sh["cx"], sh["cy"]], float)
+
+
+def _winds(sh, O):
+    """Whether a polygon's outline goes once round O."""
+    a = np.arctan2(*(np.asarray(sh["points"], float) - O).T[::-1])
+    d = np.diff(np.r_[a, a[0]])
+    d = (d + np.pi) % (2 * np.pi) - np.pi
+    return abs(abs(float(d.sum())) - 2 * math.pi) < 0.5
+
+
+def _mapped(sh, O, g):
+    """A copy of shape sh under the map g (2x2, about O)."""
+    t = json.loads(json.dumps(sh))
+    f = lambda p: [round(float(v), 3) for v in O + g @ (np.asarray(p, float) - O)]  # noqa: E731
+    if t["type"] in ("polygon", "path"):
+        t["points"] = [f(p) for p in t["points"]]
+        if t.get("mids"):
+            t["mids"] = [None if m is None else f(m) for m in t["mids"]]
+        if t["type"] == "polygon" and np.linalg.det(g) < 0:   # a mirror image runs the other way round
+            pts, mids = t["points"], t.get("mids")
+            t["points"] = [pts[0]] + pts[1:][::-1]
+            if mids:
+                t["mids"] = mids[::-1]
+    else:
+        t["cx"], t["cy"] = f((t["cx"], t["cy"]))
+    return t
+
+
+def _one_round(sh, O, n):
+    """A polygon that goes once round O, rebuilt from one n-th of its outline turned round n times: one
+    candidate for each n-th (replicate keeps the one that fits best).
+
+    The outline is cut by rays from O at the n angles of a repeat (at the angle cutting it once in every
+    repeat with the most cuts on straight edges); each piece, copied round, makes a polygon whose repeats
+    have exactly the same corners and edges. A curved edge that a ray cuts becomes straight. [] when no
+    angle cuts the outline once in every repeat."""
+    pts = [np.asarray(p, float) - O for p in sh["points"]]
+    mids = [None if q is None else np.asarray(q, float) - O for q in (sh.get("mids") or [None] * len(pts))]
+    m = len(pts)
+    sector = 2 * math.pi / n
+    ang = np.arctan2([p[1] for p in pts], [p[0] for p in pts])
+    turn = float((((np.diff(np.r_[ang, ang[0]]) + np.pi) % (2 * np.pi)) - np.pi).sum())
+    if turn < 0:                        # run the outline anticlockwise, the way the repeats are taken
+        pts = pts[::-1]
+        mids = [mids[(m - 2 - k) % m] for k in range(m)]
+
+    def cuts(theta):
+        u = np.array([math.cos(theta), math.sin(theta)])
+        out = []
+        for i in range(m):
+            a, b = pts[i], pts[(i + 1) % m]
+            M = np.array([[b[0] - a[0], -u[0]], [b[1] - a[1], -u[1]]])
+            if abs(np.linalg.det(M)) < 1e-12:
+                continue
+            t, dist = np.linalg.solve(M, -a)
+            if 0 <= t < 1 and dist > 0:
+                out.append((i, float(t)))
+        return out
+    best = None
+    for k in range(120):
+        th = sector * k / 120
+        cs = [cuts(th + j * sector) for j in range(n)]
+        if all(len(c) == 1 for c in cs):
+            straight = sum(mids[c[0][0]] is None for c in cs)
+            if best is None or straight > best[0]:
+                best = (straight, [c[0] for c in cs])
+    if best is None:
+        return []
+    cs = best[1]
+    pieces = []
+    for j in range(n):
+        (i0, t0), (i1, t1) = cs[j], cs[(j + 1) % n]
+        start = pts[i0] + t0 * (pts[(i0 + 1) % m] - pts[i0])
+        L = (i1 - i0) % m
+        if L == 0 and t1 < t0:
+            L = m
+        middle = [(i0 + 1 + q) % m for q in range(L)]
+        a = -sector * j
+        g = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+        body = [g @ start] + [g @ pts[q] for q in middle]
+        emids = [None] + [None if mids[q] is None else g @ mids[q] for q in middle[:-1]] + [None]
+        pieces.append((body, emids))
+    out = []
+    for body, emids in pieces:
+        out_pts, out_mids = [], []
+        for j in range(n):
+            a = sector * j
+            g = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+            out_pts += [g @ p for p in body]
+            out_mids += [None if q is None else g @ q for q in emids]
+        t = dict(sh)
+        t["points"] = [[round(float(v), 3) for v in O + p] for p in out_pts]
+        if any(q is not None for q in out_mids):
+            t["mids"] = [None if q is None else [round(float(v), 3) for v in O + q] for q in out_mids]
+        else:
+            t.pop("mids", None)
+        out.append(t)
+    return out
+
+
+MATCH_M = 0.6           # a shape is a copy of another if a map of the symmetry puts its outline within this
+                        # (mean distance to the nearest point of the other's outline, both ways)
+
+
+def _samples(sh):
+    from geometry import shapes as shp
+    if sh["type"] == "polygon":
+        return np.asarray(shp.outline(sh, 0.3), float)
+    if sh["type"] == "path":
+        return np.asarray(shp.sample(sh, 0.3), float)
+    r = sh.get("r", sh.get("r_out", 0))
+    a = np.linspace(0, 2 * math.pi, 48, endpoint=False)
+    return np.stack([sh["cx"] + r * np.cos(a), sh["cy"] + r * np.sin(a)], 1)
+
+
+def _apart(A, B):
+    d = np.hypot(A[:, None, 0] - B[None, :, 0], A[:, None, 1] - B[None, :, 1])
+    return 0.5 * (float(d.min(1).mean()) + float(d.min(0).mean()))
+
+
+def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
+    """Make repeated shapes exact copies of one of their copies, where that fits as well.
+
+    Shapes are gathered into sets of copies: same type and fill, similar size, and one of the symmetry's
+    maps putting one's outline within MATCH_M of the other's. Each copy in turn is tried standing for
+    the set (every other copy replaced by the map of it that best fits that copy's place), and so is
+    each n-th of a polygon going round the centre (_one_round); the one that fits the map best
+    (score(shapes), lower better) is kept if it fits at least as well as the shapes did. only: the
+    indices of the shapes to consider (default all). Returns how many sets were made exact."""
+    O = np.asarray(centre, float)
+    G = _group(n, mirror_dir)
+    score = score or (lambda sh: 0.0)
+    done = [only is not None and k not in only for k in range(len(shapes))]
+    made = 0
+    for i, s in enumerate(shapes):
+        if done[i] or s["type"] == "ring" or (s["type"] == "circle" and np.hypot(*(_centre_of(s) - O)) < EXACT_TOL_M):
+            continue
+        if s["type"] == "polygon" and _winds(s, O):
+            done[i] = True
+            now = score(shapes)
+            best = None
+            for t in _one_round(s, O, n):
+                trial = shapes[:i] + [t] + shapes[i + 1:]
+                z = score(trial)
+                if best is None or z < best[0]:
+                    best = (z, t)
+            if best is not None and best[0] <= now:
+                shapes[i] = best[1]
+                made += 1
+            continue
+        z0, S0 = _size(s), _samples(s)
+        imgs = [O + (S0 - O) @ g.T for g in G]
+        members = [i]
+        for j in range(i + 1, len(shapes)):
+            t = shapes[j]
+            if done[j] or t["type"] != s["type"] or t.get("fill", "flat") != s.get("fill", "flat"):
+                continue
+            if abs(_size(t) - z0) > ORBIT_SIZE * max(z0, _size(t), 1e-9):
+                continue
+            T = _samples(t)
+            if min(_apart(I, T) for I in imgs) < MATCH_M:
+                members.append(j)
+        for j in members:
+            done[j] = True
+        if len(members) < 2:
+            continue
+        now = score(shapes)
+        best = None
+        samples = {j: _samples(shapes[j]) for j in members}
+        for r in members:
+            rep = shapes[r]
+            R0 = samples[r]
+            trial = list(shapes)
+            for j in members:
+                if j == r:
+                    continue
+                d = [_apart(O + (R0 - O) @ g.T, samples[j]) for g in G]
+                k = int(np.argmin(d))
+                if d[k] < MATCH_M:
+                    t = _mapped(rep, O, G[k])
+                    t["id"] = shapes[j].get("id", t.get("id"))
+                    trial[j] = t
+            z = score(trial)
+            if best is None or z < best[0]:
+                best = (z, trial)
+        if best is not None and best[0] <= now:
+            shapes[:] = best[1]
+            made += 1
+    return made
+
+
+def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=None):
+    """Put every corner, curved edge's middle, path end and off-centre circle centre at its exact place
+    under the symmetry: each point's copies under the group's maps are gathered with those of points
+    within tol, their mean taken in one repeat, and copied back round. Circles and rings about the
+    centre (within tol) get it exactly; circles whose centres are one corner's copies share the mean
+    radius. Shapes are changed in place. Returns {"points", "distinct"}: how many points the design has,
+    and how many it takes to draw them all (the rest are copies)."""
+    O = np.asarray(centre, float)
+    G = _group(n, mirror_dir)
+    refs = []           # (shape index, key, index) for every point that moves
+    pts = []
+    for si, sh in enumerate(shapes):
+        if only is not None and si not in only:
+            continue
+        if sh["type"] in ("polygon", "path"):
+            for k, p in enumerate(sh["points"]):
+                refs.append((si, "points", k)); pts.append(p)
+            for k, m in enumerate(sh.get("mids") or []):
+                if m is not None:
+                    refs.append((si, "mids", k)); pts.append(m)
+        elif sh["type"] in ("circle", "ring", "arc"):
+            refs.append((si, "centre", 0)); pts.append((sh["cx"], sh["cy"]))
+    if not pts:
+        return {"points": 0, "distinct": 0}
+    P = np.asarray(pts, float) - O
+    clusters = []       # [sum of aligned points, count, first aligned point]
+    member = []         # (cluster, map g with g p ~ cluster point)
+    for p in P:
+        if np.hypot(*p) < tol:
+            member.append((None, None))
+            continue
+        imgs = [g @ p for g in G]
+        best = None
+        for ci, (tot, cnt, first) in enumerate(clusters):
+            m = tot / cnt
+            d = [float(np.hypot(*(q - m))) for q in imgs]
+            j = int(np.argmin(d))
+            if d[j] < tol and (best is None or d[j] < best[0]):
+                best = (d[j], ci, j)
+        if best is None:
+            clusters.append([imgs[0].copy(), 1, imgs[0]])
+            member.append((len(clusters) - 1, 0))
+        else:
+            _, ci, j = best
+            clusters[ci][0] += imgs[j]
+            clusters[ci][1] += 1
+            member.append((ci, j))
+    radii = {}
+    for (si, key, k), (ci, j) in zip(refs, member):
+        if key == "centre" and ci is not None:
+            radii.setdefault(ci, []).append(si)
+    for (si, key, k), (ci, j) in zip(refs, member):
+        sh = shapes[si]
+        q = O if ci is None else O + G[j].T @ (clusters[ci][0] / clusters[ci][1])
+        q = [round(float(q[0]), 3), round(float(q[1]), 3)]
+        if key == "centre":
+            sh["cx"], sh["cy"] = q
+        else:
+            sh[key][k] = q
+    for ci, sis in radii.items():
+        if len(sis) > 1:
+            for key in ("r", "r_in", "r_out"):
+                vals = [shapes[i][key] for i in sis if key in shapes[i]]
+                if len(vals) == len(sis):
+                    for i in sis:
+                        shapes[i][key] = round(float(np.mean(vals)), 3)
+    return {"points": len(pts), "distinct": len(clusters) + any(c is None for c, _ in member)}
 
 
 # ---------------------------------------------------------------- circles
@@ -854,11 +1426,14 @@ def _rms(edges, sups):
 
 # ---------------------------------------------------------------- the whole
 
-def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True):
+def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise=False):
     """Vectorise a corrected photo.
 
     f: the draft's frame (trace.frame) before any rounding; ring_m: the outermost ring as (r_in, r_out) in
     metres about the frame's centre; tramlines: the design's tramline layer (metres, same frame).
+    idealise: when the map matches itself turned (and mirrored) about the design's centre well enough
+    (choose_symmetry), the map is averaged over those turns before any shape is fitted, so a break or
+    a stray patch in one copy is outvoted by the others; info["symmetry"] says what was found either way.
     Returns {"shapes", "tramlines", "round_affine" (or None), "info"} with metres in the rounded frame."""
     f = dict(f, A=None, Ainv=None)
     ppm = trace.px_per_m(f)
@@ -900,6 +1475,19 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True):
         tracks += tr
     info["tracks_not_found"] = missing
     flat = clean(remove_tracks(flat, tracks, ppm), ppm) & inside.astype(np.uint8)
+    P = symmetry_centre(flat, C, R, ppm)
+    sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
+    info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
+    flat_seen = flat
+    bands_c = [(0.0, float(R) * 2, tuple(P))]
+    if idealise and sym["order"] > 1:
+        bands_c = band_centres(flat, P, R, ppm, sym)
+        if len({b[2] for b in bands_c}) > 1:
+            info["symmetry"]["ring_centres"] = [[round(lo / ppm, 1), round(hi / ppm, 1),
+                                                 [round(v, 3) for v in trace.to_m(f, Q)]] for lo, hi, Q in bands_c]
+        c = symmetrise_bands(c, P, sym, bands_c, ppm)
+        flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
+        info["symmetry"]["applied"] = True
     circles = choose_circles(flat, find_circles(flat, ppm, R * 1.1, seed), inside, ppm)
     painted, bands = paint_circles(flat, circles)
     paths = thin_paths(c, flat, painted, ppm, inside)
@@ -940,7 +1528,41 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True):
     shapes, moved = repaint_covered(shapes, f, flat, C, R)
     if moved:
         info["moved_over_areas"] = moved
-    info["disagree_pct"] = round(100 * disagreement(shapes, f, flat, C, R), 2)
+    if info["symmetry"]["applied"]:
+        before = disagreement(shapes, f, flat_seen, C, R)
+        Pm = np.array(trace.to_m(f, P))
+        mdir = None
+        if sym["mirror"] is not None:
+            a = math.radians(sym["mirror"])
+            q = trace.to_m(f, (P[0] + 100 * math.cos(a), P[1] + 100 * math.sin(a)))
+            v = np.array(q) - Pm
+            mdir = tuple(v / np.hypot(*v))
+        drop_straight(shapes)
+        # each shape is made exact about the centre of the ring it lies in
+        rings_m = [(lo / ppm, hi / ppm, tuple(trace.to_m(f, Q))) for lo, hi, Q in bands_c]
+
+        def ring_of(sh):
+            if sh["type"] in ("polygon", "path"):
+                q = float(np.median(np.hypot(*(np.asarray(sh["points"], float) - Pm).T)))
+            elif np.hypot(sh["cx"] - Pm[0], sh["cy"] - Pm[1]) < 1.0:
+                q = sh.get("r", sh.get("r_out", 0))
+            else:
+                q = float(np.hypot(sh["cx"] - Pm[0], sh["cy"] - Pm[1]))
+            return next((i for i, (lo, hi, _) in enumerate(rings_m) if q < hi), len(rings_m) - 1)
+        which = [ring_of(sh) for sh in shapes]
+        sets, ex = 0, {"points": 0, "distinct": 0}
+        for Qm in dict.fromkeys(b[2] for b in rings_m):
+            only = {i for i, w in enumerate(which) if rings_m[w][2] == Qm}
+            sets += replicate(shapes, Qm, sym["order"], mdir, score=lambda sh: disagreement(sh, f, flat, C, R),
+                              only=only)
+            e = exact_symmetry(shapes, Qm, sym["order"], mdir, only=only)
+            ex = {k: ex[k] + e[k] for k in ex}
+        drop_straight(shapes)
+        ex["sets_made_exact"] = sets
+        ex["disagree_pct_before"] = round(100 * before, 2)
+        info["exact"] = ex
+    # measured against the map as seen, before any averaging over the symmetry
+    info["disagree_pct"] = round(100 * disagreement(shapes, f, flat_seen, C, R), 2)
     if fit:
         info["construction_found"] = {"lines": sum(e["kind"] == "line" for e in elems),
                                       "circles": sum(e["kind"] == "circle" for e in elems)}
@@ -1082,8 +1704,11 @@ def outer_ring(design):
     return (best.get("r_in", 0.8 * best.get("r", 0)), best.get("r_out", best.get("r")))
 
 
-def revectorise(draft, image_path):
-    """Replace a tracer draft's shapes with the vectoriser's, in place. Returns the info."""
+def revectorise(draft, image_path, idealise=True):
+    """Replace a tracer draft's shapes with the vectoriser's, in place. Returns the info.
+
+    With idealise, a design the photo shows to be symmetric is traced again from its map averaged
+    over the symmetry (vectorise), and the trace before that is kept as design["measured"]."""
     from geometry import shapes as shp
     ring = outer_ring(draft["design"])
     if ring is None:
@@ -1092,15 +1717,30 @@ def revectorise(draft, image_path):
     if bgr is None:
         raise ValueError(f"cannot read {image_path}")
     f = trace.frame(dict(draft, work=dict(draft["work"], round_affine=None)))
-    res = vectorise(bgr, f, (draft["work"].get("colour_map") or {}).get("weights_rgb"), ring,
-                    draft["design"].get("tramlines", []))
+    args = (bgr, f, (draft["work"].get("colour_map") or {}).get("weights_rgb"), ring, draft["design"].get("tramlines", []))
+    res = vectorise(*args)
+    measured = None
+    if idealise and res["info"]["symmetry"]["order"] > 1:
+        measured = res["shapes"]
+        res = vectorise(*args, idealise=True)
     design = dict(draft["design"], shapes=res["shapes"], tramlines=res["tramlines"])
+    design.pop("measured", None)
+    design.pop("idealised", None)
+    if measured is not None:
+        # the trace as measured, for the symmetry analysis: the idealised shapes have the symmetry put in
+        sy = res["info"]["symmetry"]
+        design["idealised"] = {"rotation": sy["order"], "mirror_deg": sy["mirror"], "centre": sy["centre"],
+                               "score": sy["score"], "mirror_score": sy["mirror_score"]}
+        design["measured"] = {"shapes": measured}
     src = dict(design.get("source", {}))
     fitted = (res["info"].get("fit") or {}).get("used")
     src["method"] = ("src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, "
                      + ("fewest shared lines and circles (construct.py)" if fitted else "fewest circles, polygons for the rest")
                      + (f"; outer ring made round ({res['info']['out_of_round_pct']}% out)"
                                                  if res["round_affine"] else "")
+                     + (f"; idealised: map averaged over {res['info']['symmetry']['order']}-fold turns"
+                        + (" and mirror lines" if res['info']['symmetry']['mirror'] is not None else "")
+                        if res["info"]["symmetry"]["applied"] else "")
                      + "; " + src.get("method", "").split("; paths traced on")[0].replace("src/geometry/trace.py: ", ""))
     design["source"] = src
     shp.validate(design)
@@ -1116,12 +1756,14 @@ def main():
     from geometry import rectify
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("formation_id", nargs="+")
+    ap.add_argument("--measured", action="store_true",
+                    help="trace as measured only, without averaging over the design's symmetry")
     a = ap.parse_args()
     for fid in a.formation_id:
         d = trace.load_draft(fid)
         if not d:
             raise SystemExit(f"{fid}: no draft; run trace.py trace first")
-        info = revectorise(d, rectify.IMAGES / f"{fid}.jpg")
+        info = revectorise(d, rectify.IMAGES / f"{fid}.jpg", idealise=not a.measured)
         trace.save_draft(d)
         print(f"{fid}: {len(d['design']['shapes'])} shapes; {info}")
 

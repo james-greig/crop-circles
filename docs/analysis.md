@@ -110,7 +110,10 @@ also returns the chance baseline.
 1. **Symmetry** (`symmetry.py`). The symmetry group: rotations of order n
    (Cn) and mirror lines (Dn), found by checking which rotations and
    reflections map the shapes onto themselves within the measurement
-   error. Reported strictly (every shape) and approximately (90% of shapes),
+   error. A trace idealised by the vectoriser has the symmetry its photo
+   supported averaged into it; for those the group is found on
+   `design.measured`, the trace before that, and the order put in is
+   reported apart as `symmetry_imposed`. Reported strictly (every shape) and approximately (90% of shapes),
    since many designs are symmetric except for one feature.
 2. **Construction** (`construction.py`). The distinct centres (survey
    points), the distinct radii, and how circles relate: concentric, touching

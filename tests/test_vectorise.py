@@ -302,5 +302,167 @@ class ThinPaths(unittest.TestCase):
         self.assertFalse(any(self._near(self.streak, a, b) < 0.5 * self.ppm for a, b, _ in self.paths))
 
 
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class Symmetry(unittest.TestCase):
+    """A six-fold design (six blades in a ring) with one blade broken and a stray patch, marked 0.6 m off
+    its centre: the centre is found, six-fold is chosen (not 2, 3 or 12), and averaging over the six
+    turns mends the broken blade and removes the patch. A design with no rotation gets none."""
+
+    def blades(self, n=6, broken=True):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        flat = np.zeros((N, N), np.uint8)
+        cc = (int(round(C[0])), int(round(C[1])))
+        cv2.circle(flat, cc, int(round(30 * ppm)), 1, -1)
+        cv2.circle(flat, cc, int(round(29 * ppm)), 0, -1)
+        cv2.circle(flat, cc, int(round(4 * ppm)), 1, -1)
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            pts = [(C[0] + r * ppm * math.cos(a + da), C[1] + r * ppm * math.sin(a + da))
+                   for r, da in ((8, -0.15), (26, 0.05), (26, 0.32), (8, 0.1))]   # a slanted blade: no mirror
+            cv2.fillPoly(flat, [np.round(np.array(pts)).astype(np.int32)], 1)
+        if broken:
+            a = 0.1
+            g0 = (C[0] + 14 * ppm * math.cos(a), C[1] + 14 * ppm * math.sin(a))
+            cv2.circle(flat, tuple(int(v) for v in g0), int(round(2.5 * ppm)), 0, -1)     # a hole in one blade
+            cv2.circle(flat, (int(C[0] - 18 * ppm), int(C[1] + 3 * ppm)), int(round(1.5 * ppm)), 1, -1)  # a stray patch
+        return flat, ppm, np.array(C)
+
+    def test_six_fold_found_and_mended(self):
+        flat, ppm, C = self.blades()
+        R = 30 * ppm
+        P = vz.symmetry_centre(flat, C + [0.6 * ppm, -0.3 * ppm], R, ppm)
+        self.assertLess(math.hypot(P[0] - C[0], P[1] - C[1]) / ppm, 0.35)
+        sym = vz.choose_symmetry(vz.symmetry_scores(flat, P, R, ppm))
+        self.assertEqual(sym["order"], 6)
+        self.assertIsNone(sym["mirror"])
+        mended = (vz.symmetrise(flat, P, sym) >= 0.5).astype(np.uint8)
+        truth, _, _ = self.blades(broken=False)
+        hole = (truth == 1) & (flat == 0)
+        stray = (truth == 0) & (flat == 1)
+        self.assertGreater(mended[hole].mean(), 0.95)          # the broken blade is whole again
+        self.assertLess(mended[stray].mean(), 0.05)            # the stray patch is gone
+        # elsewhere edges move by a pixel or so (the centre is found to 0.1 m), no more
+        edge = cv2.dilate(cv2.Canny(truth * 255, 50, 150), np.ones((5, 5), np.uint8)) > 0
+        self.assertLess(float(((mended != truth) & ~edge & ~hole & ~stray).mean()), 0.001)
+
+    def test_no_rotation(self):
+        ppm, C = trace.px_per_m(F), np.array(trace.to_px(F, (0, 0)))
+        flat = np.zeros((N, N), np.uint8)
+        cv2.circle(flat, (int(C[0]), int(C[1])), int(round(30 * ppm)), 1, -1)
+        cv2.circle(flat, (int(C[0]), int(C[1])), int(round(29 * ppm)), 0, -1)
+        for x, y, r in ((8, 3, 5), (-12, -9, 4), (3, -15, 3), (-6, 14, 6)):        # unrelated circles
+            cv2.circle(flat, (int(C[0] + x * ppm), int(C[1] + y * ppm)), int(r * ppm), 1, -1)
+        R = 30 * ppm
+        sym = vz.choose_symmetry(vz.symmetry_scores(flat, vz.symmetry_centre(flat, C, R, ppm), R, ppm))
+        self.assertEqual(sym["order"], 1)
+
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class RingCentres(unittest.TestCase):
+    """A six-fold design whose inner triangles turn about a point 0.6 m from the outer blades' centre:
+    the inner ring gets its own centre, the outer rings keep the design's, and averaging about those
+    keeps the inner triangles sharp where one centre would blur them."""
+
+    def test_inner_ring_own_centre(self):
+        ppm, C = trace.px_per_m(F), np.array(trace.to_px(F, (0, 0)))
+        flat = np.zeros((N, N), np.uint8)
+        cc = (int(round(C[0])), int(round(C[1])))
+        cv2.circle(flat, cc, int(round(30 * ppm)), 1, -1)
+        cv2.circle(flat, cc, int(round(29 * ppm)), 0, -1)
+        D = C + np.array([0.6 * ppm, 0.0])
+        for k in range(6):
+            a = 2 * math.pi * k / 6
+            outer = [(C[0] + r * ppm * math.cos(a + da), C[1] + r * ppm * math.sin(a + da))
+                     for r, da in ((14, -0.15), (26, 0.05), (26, 0.32), (14, 0.1))]
+            inner = [(D[0] + r * ppm * math.cos(a + da), D[1] + r * ppm * math.sin(a + da))
+                     for r, da in ((3, -0.2), (8, 0.1), (3, 0.3))]
+            cv2.fillPoly(flat, [np.round(np.array(outer)).astype(np.int32)], 1)
+            cv2.fillPoly(flat, [np.round(np.array(inner)).astype(np.int32)], 1)
+        sym = {"order": 6, "mirror": None}
+        R = 30 * ppm
+        bands = vz.band_centres(flat, tuple(C), R, ppm, sym)
+        self.assertLess(math.hypot(*(np.array(bands[0][2]) - D)) / ppm, 0.25)
+        for b in bands[1:]:
+            self.assertEqual(b[2], tuple(C))
+        yy, xx = np.mgrid[:N, :N]
+        disc = np.hypot(xx - C[0], yy - C[1]) < 10 * ppm
+        miss = lambda m: float((((m >= 0.5).astype(np.uint8) != flat) & disc).mean())  # noqa: E731
+        self.assertLess(miss(vz.symmetrise_bands(flat, tuple(C), sym, bands, ppm)),
+                        0.5 * miss(vz.symmetrise(flat, tuple(C), sym)))
+
+def _rot(p, a):
+    return [p[0] * math.cos(a) - p[1] * math.sin(a), p[0] * math.sin(a) + p[1] * math.cos(a)]
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class ExactShapes(unittest.TestCase):
+    """Once a symmetry is chosen, the shapes are made exact: repeated shapes become exact copies of one
+    of them, corners sit exactly where the symmetry puts them, and corners on a straight edge go."""
+
+    def test_straight_corner_dropped(self):
+        sh = [{"type": "polygon", "points": [[0, 0], [5, 0.05], [10, 0], [10, 10], [0, 10]]}]
+        vz.drop_straight(sh)
+        self.assertEqual(sh[0]["points"], [[0, 0], [10, 0], [10, 10], [0, 10]])
+        sh = [{"type": "polygon", "points": [[0, 0], [5, 1.0], [10, 0], [10, 10], [0, 10]]}]
+        vz.drop_straight(sh)
+        self.assertEqual(len(sh[0]["points"]), 5)       # a real corner stays
+
+    def test_corners_put_exactly_round(self):
+        rng = [0.2, -0.15, 0.1, 0.0, -0.2, 0.18]
+        pts = [_rot([10 + d, d], 2 * math.pi * k / 6) for k, d in enumerate(rng)]
+        sh = [{"type": "polygon", "points": pts}, {"type": "circle", "cx": 0.2, "cy": -0.1, "r": 3.0}]
+        ex = vz.exact_symmetry(sh, (0.0, 0.0), 6)
+        self.assertEqual(ex["distinct"], 2)             # one corner turned round, and the centre
+        r = [math.hypot(*p) for p in sh[0]["points"]]
+        self.assertLess(max(r) - min(r), 0.002)
+        a = [math.degrees(math.atan2(p[1], p[0])) % 60 for p in sh[0]["points"]]
+        self.assertLess(max(a) - min(a), 0.02)
+        self.assertEqual((sh[1]["cx"], sh[1]["cy"]), (0.0, 0.0))
+
+    def test_copies_made_exact(self):
+        tri = [[12, -1.5], [18, 0], [12, 1.5]]
+        true = [{"type": "polygon", "points": [_rot(p, 2 * math.pi * k / 5) for p in tri]} for k in range(5)]
+        seen = [{"type": "polygon", "points": [list(p) for p in t["points"]]} for t in true]
+        seen[2]["points"][1] = [seen[2]["points"][1][0] + 0.4, seen[2]["points"][1][1] - 0.3]   # one point off
+        seen[4]["points"].insert(1, [(seen[4]["points"][0][0] + seen[4]["points"][1][0]) / 2 + 0.2,
+                                     (seen[4]["points"][0][1] + seen[4]["points"][1][1]) / 2])  # a stray corner
+        score = lambda sh: sum(vz._apart(vz._samples(a), vz._samples(b)) for a, b in zip(sh, true))  # noqa: E731
+        made = vz.replicate(seen, (0.0, 0.0), 5, score=score)
+        self.assertEqual(made, 1)
+        for k, t in enumerate(seen):
+            self.assertEqual(len(t["points"]), 3)
+            for p, q in zip(t["points"], true[k]["points"]):
+                self.assertLess(math.hypot(p[0] - q[0], p[1] - q[1]), 0.01)
+
+    def test_round_outline_rebuilt_from_one_repeat(self):
+        tooth = [[10, 0], [13, 0.5], [10, 1.5]]          # a six-toothed gear: each tooth in one sixth
+        true = [_rot(p, 2 * math.pi * k / 6) for k in range(6) for p in tooth]
+        seen = [list(p) for p in true]
+        seen[7] = [seen[7][0] + 0.6, seen[7][1] + 0.4]   # one tooth bent
+        sh = [{"type": "polygon", "fill": "standing", "points": seen}]
+        T = {"type": "polygon", "points": true}
+        made = vz.replicate(sh, (0.0, 0.0), 6, score=lambda s: vz._apart(vz._samples(s[0]), vz._samples(T)))
+        self.assertEqual(made, 1)
+        pts = sh[0]["points"]
+        self.assertEqual(len(pts) % 6, 0)
+        m = len(pts) // 6
+        for k in range(1, 6):                            # each sixth is the first turned round exactly
+            for p, q in zip(pts[k * m:(k + 1) * m], pts[:m]):
+                q = _rot(q, 2 * math.pi * k / 6)
+                self.assertLess(math.hypot(p[0] - q[0], p[1] - q[1]), 0.01)
+        self.assertLess(vz._apart(vz._samples(sh[0]), vz._samples(T)), 0.15)
+
+    def test_worse_fit_refused(self):
+        a = [[12, -1.5], [18, 0], [12, 1.5]]
+        b = [_rot(p, math.pi) for p in [[12, -1.5], [17, 0], [12, 1.5]]]   # a shorter one opposite
+        sh = [{"type": "polygon", "points": a}, {"type": "polygon", "points": b}]
+        keep = [[list(p) for p in a], [list(p) for p in b]]
+        score = lambda s: sum(vz._apart(vz._samples(x), vz._samples({"type": "polygon", "points": y}))  # noqa: E731
+                              for x, y in zip(s, keep))
+        self.assertEqual(vz.replicate(sh, (0.0, 0.0), 2, score=score), 0)
+        self.assertEqual([t["points"] for t in sh], keep)
+
 if __name__ == "__main__":
     unittest.main()
