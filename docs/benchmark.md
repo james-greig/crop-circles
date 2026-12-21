@@ -339,6 +339,104 @@ These are phase 2 (evidence and measured boundaries) and phase 3 (fitted
 geometry with uncertainties) of the review. Each change is judged by
 running this benchmark again.
 
+## The camera (phase 2, 2026-12-22)
+
+`src/geometry/camera.py` is phase 2's camera, scored by
+`src/benchmark/camera_bench.py`. It is not yet wired into the correction:
+traces still use the old one.
+
+**What it fits.**
+- **Model:** a homography plus one radial lens term (the division model,
+  centred on the photo).
+- **Fitted to:** the wheel tracks themselves. Each track is kept as its own
+  run of points, followed along a gentle curve because the lens bows it.
+- **Constraints:**
+  - every track is straight on the ground, which fixes the lens and assumes
+    nothing about the design;
+  - all tracks are parallel;
+  - each tramline's two tracks are one gauge apart;
+  - optionally, the tramlines are evenly spaced.
+- **Two fits:**
+  - `tracks_only`;
+  - `ring_assumed`, which also takes the outer ring as a circle.
+- **Unmeasured numbers:** whatever the data cannot fix is reported as not
+  measured. With tracks in one direction, that is always the stretch along
+  them, so roundness is never measured from one photo.
+- **Robustness:**
+  - Stray track points (paths, shadows) are weighted down, and the share is
+    reported.
+  - A tramline whose gauge disagrees with the others is left out, with a
+    note, but only when the others agree among themselves.
+  - Assuming the ring round is flagged when it pulls the camera away from
+    the tracks.
+- **Uncertainty** combines three things:
+  - every point redrawn within its measured noise;
+  - the fit's whole covariance, carried through, which counts what only the
+    starting assumptions hold;
+  - leaving out one tramline at a time.
+
+**Synthetic photos.** 3 designs × 3 conditions × 4 seeds
+(`data/benchmark/camera-2026-12-22.{csv,md}`):
+
+| Condition | Lens k error | Scale across tracks, error % | Scale, ring assumed, error % | Current correction, error % | Position error after best fit, new / current |
+|---|---|---|---|---|---|
+| clean | 0.0001 | 0.05 (−0.06 to 0.12) | 0.00 (−1.5 to 1.5) | 0.04 (−1.6 to 1.5) | 0.027 / 0.027 m |
+| typical | 0.0001 | −0.06 (−0.15 to 0.06) | −0.23 (−1.6 to 1.0) | 1.57 (0.1 to 3.4) | 0.073 / 0.093 m |
+| hard | 0.0004 | −0.76 (−1.5 to 2.1) | −0.77 (−3.0 to 4.0) | 1.17 (−1.6 to 4.7) | 0.093 / 0.249 m |
+
+Medians, with ranges in brackets.
+
+- **Lens:** recovered in every photo but one. In that photo (`out_of_round`,
+  hard, seed 1), 21% of the track points were strays; the stated sd does not
+  cover that miss.
+- **Scale across the tramlines,** which the gauge measures directly:
+  - the +1.6% bias that phase 1 traced to the lens is gone;
+  - the stated sd covers the error in 33 of 36 photos.
+- **Overall scale with the ring assumed:**
+  - covered in 9 of 12 photos for each of the two round designs;
+  - covered in only 4 of 12 for the 3% out-of-round design. Assuming that
+    ring round imposes a false shape, and the uncertainty cannot know that.
+    This is why `tracks_only` is kept, and why the ring assumption is a
+    separate, labelled fit.
+- **Position error:** in hard conditions, it falls from 25 cm to 9 cm.
+
+**Real photos.** These are the 20 exploration formations, each run with the
+saved marks and with four nudges by click error, as in repeatability
+(`data/benchmark/camera-real-2026-12-22.md`).
+
+| Formation | Tramlines kept | New: scale spread % | New: stated sd % | Tries covered | Current: scale spread % |
+|---|---|---|---|---|---|
+| CC-2020-GB-0014 | 2–3 | 0.7 | 1.4 | 5 of 5 | 20.5 |
+| CC-2020-GB-0021 | 4 | 1.6 | 1.2 | 5 of 5 | 15.2 |
+| CC-2021-GB-0004 | 5 | 0.4 | 1.2 | 5 of 5 | 1.2 |
+| CC-2021-GB-0007 | 5–6 | 0.5 | 1.1 | 5 of 5 | 1.6 |
+| CC-2021-GB-0010 | 4–5 | 0.9 | 1.6 | 4 of 4 | 0.3 |
+| CC-2021-GB-0014 | 2 | 0.5 | 0.3 | 4 of 4 | 4.8 |
+| CC-2021-GB-0015 | 5 | 1.4 | 2.3 | 4 of 4 | 0.9 |
+| CC-2022-GB-0011 | 3–4 | 1.3 | 1.7 | 5 of 5 | 99.6 |
+| CC-2022-GB-0012 | 2 | 1.2 | 1.0 | 5 of 5 | 1.5 |
+| CC-2020-GB-0005 | 1 or 3 | 41.9 | 0.9 (86 with one) | 5 of 5 | 5.2 |
+| CC-2020-GB-0023 | 1–2 | 16.1 | 0.5 (23 with one) | 3 of 5 | 4.1 |
+| CC-2021-GB-0001 | 1–2 | 10.5 | 8.7 | 2 of 4 | 16.8 |
+
+What the table shows:
+- **Steady where it counts.** With two or more tramlines on every try, the
+  new scale moves at most 1.6% with a click. The current correction moves
+  up to 20% (and 99.6% on CC-2022-GB-0011) because it measures the gauge on
+  wrong track pairs.
+- **CC-2020-GB-0014:** one tramline's gauge measured 0.24 of the others'.
+  It was left out, with a note.
+- **One tramline cannot fix the perspective.** The scale at the formation
+  then depends on starting assumptions, and the stated sd says so (16–86%).
+  The scale should not be trusted there, and is not claimed.
+- **Two tramlines can't be compared with each other** in the uncertainty,
+  so it can be too small. CC-2020-GB-0023 has 2 of 5 tries uncovered. The
+  result carries a note saying so.
+- **Eight formations have no tramline marks saved.** Their scale came from
+  the automatic marking, so the camera cannot run on them yet. This is the
+  reproducibility point from phase 1. It is fixed when the camera is wired
+  into the correction and fed the automatically found tracks.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
