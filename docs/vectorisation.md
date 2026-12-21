@@ -111,12 +111,113 @@ Two kinds of vectors, for two jobs.
      lines (a step between flattened and standing crop scores nothing). Along
      each track the crop is taken from just beyond it where both sides agree,
      so a design path running along a track survives.
+   - **Symmetry (idealising)**: designs are laid out from a few repeated
+     elements, so a break or a stray patch in one copy should not survive
+     when the others show the copy whole. The map, inside the outer ring,
+     is compared with itself turned about the centre (every 0.5 degrees,
+     copies allowed 0.4 m of give) and mirrored; the overlap at each
+     rotation order is put on a scale from chance (the median overlap over
+     all turns, 0) to a perfect match (1). The design's centre is searched
+     for within 1.2 m of the marked one (0.3 m, then 0.1 m steps), since
+     turning about a point a metre off moves every copy off its partner.
+     An order counts if it scores 0.4 and at least 0.8 of its best
+     divisor's score (a 5-fold star whose points alternate big and small
+     scores well at 10, but well short of 5); the highest order that counts
+     is taken. A mirror line is taken only with a rotation, on 0.6 (a swirl
+     has none). When an order is taken, the map (and the colour map the
+     paths are joined on) is averaged over the turns and mirror images and
+     every later step runs on that. The trace before averaging is kept as
+     `design.measured.shapes`, and `design.idealised` records the order,
+     mirror line, centre and scores. **The symmetry analysis reads the
+     measured trace** (`features.py`; `symmetry_imposed` gives the order put
+     in), so a symmetry found is not just one put in.
+     On the test formations: CC-2021-GB-0010 5-fold with mirrors,
+     CC-2021-GB-0004 7-fold with mirrors, CC-2020-GB-0014 5-fold with
+     mirrors, CC-2020-GB-0005 12-fold, CC-2020-GB-0021 6-fold (a swirl, no
+     mirrors), CC-2020-GB-0023 2-fold only (its finer pattern scores too low
+     at this photo size), CC-2022-GB-0012 and CC-2021-GB-0007 none (each has
+     a mirror line but no rotation).
+     **Ring centres:** the inner part of a design can turn about a point a
+     few tenths of a metre from the outer part's (the makers' centre moved,
+     or the ground is not one plane), and averaging small shapes about the
+     wrong point smears them (CC-2021-GB-0004's centre disc came out as a
+     toothed blob: its inner 12 m turns about a point 0.5 m from the rest).
+     So the disc is split into three rings, and each ring's best centre is
+     looked for within 0.8 m. A ring is averaged about its own centre only
+     if its centre is 0.25 m or more from the design's (closer is within the
+     search's precision) and it makes the averaged map match the map as
+     seen on at least 0.3% more of the disc (rings moved one at a time,
+     best first); the rings'
+     averaged maps are blended over 1.5 m at their boundaries, and each
+     shape is made exact about the centre of the ring it lies in.
+     A ring's copies often match a little better about another point, but
+     shapes crossing into the next ring then get averaged about two
+     centres, so the test is on the whole map: of the test formations only
+     CC-2021-GB-0004 moves (its inner ring, by 0.5 m; its trace's mismatch
+     fell from 8.6% to 7.8% and the centre is a disc ringed by triangles,
+     as photographed). Moving its middle ring 0.1 m as well matched the
+     map slightly better but broke the trace into small pieces. `info.symmetry.ring_centres` lists them.
+     `vectorise.py --measured` skips it.
+   - **Exact shapes** (after the shapes are fitted, only when a symmetry
+     was taken): shapes that are copies of one another under the symmetry
+     (same type and fill, areas within 30%, outlines within 0.6 m once
+     turned) are replaced by turned copies of one of them, and an area that
+     goes round the centre is cut into its repeats and rebuilt from one.
+     Each copy is tried as the one copied, and the one that fits the map
+     best is kept, only if it fits at least as well as the shapes did.
+     Then every corner, curved edge's middle and circle centre is put
+     exactly where the symmetry puts it (copies within 0.5 m are averaged
+     and turned back round; circles about the centre get it exactly), and
+     corners within 0.12 m of a straight line between their neighbours are
+     dropped. `info.exact` records how many points the design has and how
+     many it takes to draw them (CC-2021-GB-0010: 185 and 18;
+     CC-2020-GB-0021: 52 and 12). `disagree_pct` is now measured against
+     the map before averaging, so it compares across steps; exact shapes
+     changed it by -0.3 to +0.2 points on the test formations
+     (CC-2020-GB-0005 11.1 to 10.8, CC-2021-GB-0004 8.8 to 8.6,
+     CC-2021-GB-0010 7.1 to 6.9, CC-2020-GB-0021 5.2 to 5.4).
+     (CC-2021-GB-0004 went to 7.8% once its inner ring got its own
+     centre.)
    - **Circles**: found from triples of edge points and refitted; kept only
      while each explains more than a band 0.3 m wide along it would cost.
      A fit that runs down the middle of a thin ring is split into the ring's
-     two edges. Bands between kept circles take their majority fill.
+     two edges. A thin ring's other edge is often missed (its edge points are
+     broken where paths or blobs join it), and one edge alone explains
+     nothing, so for each circle found the crop is read along circles about
+     its centre, and the first radius within 4 m on its flattened side where
+     the crop turns standing nearly all the way round (from at least 70%
+     flattened to at most 30%, within 1 m) is added as that edge. Only that
+     one per circle found: reading every such radius added circles where a
+     checkerboard's corners lie at one radius (CC-2020-GB-0014 went from 3.6%
+     to 15.6% of the disc wrong). Bands between kept circles take their
+     majority fill.
+   - **Thin paths**: flattened crop narrower than 1.3 m that the circles leave
+     is a path, a centre line and a width, not an outline. Such a path is a
+     few pixels wide and the map loses it in places, so as outlines the walls
+     between blocks (CC-2020-GB-0005) came out as ragged pieces with gaps.
+     The crop is thinned to its centre lines; straight runs are taken one at
+     a time, longest first, each claiming the centre-line pixels along it (so
+     a wall is found once); pieces on one line are joined across a break of
+     up to 3.5 m where the map, read across it, still stands out from the
+     crop on both sides by at least 35% as much as along the pieces. A path
+     is at least 2 m long and about as wide all along (its width measured
+     away from breaks, where the centre line tapers). Each end is carried on,
+     2 m at most, to the ring, path or area it runs into, where the map
+     along the way stands out as the path does. A path is kept only if one
+     end comes within 2 m of a ring or another path: streaks in a noisy map
+     lead nowhere, and the neck where two triangles' points touch meets only
+     areas. A slit along a ring's edge (over half its length within 0.4 m of
+     the ring) is the ring's, not a path. The areas then leave the paths
+     alone, so a joined break is not cut open again. No angle or spacing is
+     assumed.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
+     Shapes are drawn in order, and a hole is drawn over its area, so a
+     hole round the middle (a ring of blades about an inner ring and disc)
+     painted out circles already right; a circle or ring that a later area
+     covers whole is drawn after it, where that matches the map better
+     (CC-2020-GB-0021 went from 7.1% to 2.3% of the disc wrong, its inner
+     ring and disc back).
    - **Construction lines and circles** (`src/geometry/construct.py`):
      formations are laid out from long straight lines and circles, one
      triangle's side carrying on as another's across the design. Every

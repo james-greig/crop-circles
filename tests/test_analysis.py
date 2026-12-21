@@ -205,6 +205,17 @@ class Features(unittest.TestCase):
         self.assertGreater(row["flattened_area_m2"], 0)
         self.assertIn("ratio_diatonic_radius_p", row)
 
+    def test_symmetry_read_from_the_measured_trace(self):
+        # an idealised flower whose trace as measured had one petal missing: the symmetry columns are the
+        # measured trace's, the imposed order is reported apart
+        d = flower()
+        d["measured"] = {"shapes": d["shapes"][:3] + d["shapes"][4:]}
+        d["idealised"] = {"rotation": 6, "mirror_deg": 0.0}
+        row = compute(d, trials=50)
+        self.assertNotEqual(row["symmetry_group"], "D6")
+        self.assertEqual(row["symmetry_imposed"], 6)
+        self.assertEqual(compute(flower(), trials=50)["symmetry_imposed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

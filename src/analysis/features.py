@@ -26,18 +26,23 @@ RATIO_TESTS = [("diatonic", "radius"), ("diatonic", "area"), ("small_integer", "
 def compute(design, ratio_tol=0.01, trials=2000):
     s = design["shapes"]
     sym = symmetry.find(design)
+    # An idealised trace has the symmetry the photo supported put into it (vectorise.py); the symmetry
+    # columns are measured on the trace before that, so they are not just what was put in.
+    measured = design.get("measured")
+    sym_seen = symmetry.find(dict(design, shapes=measured["shapes"])) if measured else sym
     row = {
         "formation_id": design.get("formation_id", ""),
         "n_shapes": len(s),
         "n_standing": sum(shapes.fill(x) == "standing" for x in s),
         "extent_m": round(shapes.extent(design, sym["centre"]), 2),
-        "symmetry_group": sym["group"],
-        "rot_order": sym["rot_order"],
-        "rot_order_approx": sym["rot_order_approx"],
-        "approx_fraction": round(sym["approx_fraction"], 3),
-        "mirror_axes": sym["mirror_axes"],
-        "mirror_axes_approx": sym["mirror_axes_approx"],
-        "symmetry_tol_m": round(sym["tol"], 3),
+        "symmetry_group": sym_seen["group"],
+        "rot_order": sym_seen["rot_order"],
+        "rot_order_approx": sym_seen["rot_order_approx"],
+        "approx_fraction": round(sym_seen["approx_fraction"], 3),
+        "mirror_axes": sym_seen["mirror_axes"],
+        "mirror_axes_approx": sym_seen["mirror_axes_approx"],
+        "symmetry_tol_m": round(sym_seen["tol"], 3),
+        "symmetry_imposed": (design.get("idealised") or {}).get("rotation", 1),
     }
     row.update(construction.relations(design))
     row.update(construction.description_length(design, sym, symmetry.Index))
