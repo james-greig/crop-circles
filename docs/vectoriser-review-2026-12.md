@@ -524,3 +524,23 @@ changed (T-A4 and T-C2 use description length; T-M1d uses tangent and
 concentric counts, which now come from the measured trace). Under the
 frozen rule, a test whose data cannot support it is "not run". Recording
 that in the change log of docs/hypotheses.md is for James to approve.
+
+## Phase 1 status (2026-12-21)
+
+The benchmark with known truth is built: `src/benchmark/`, documented with
+its baseline in docs/benchmark.md. Twenty synthetic designs with probes,
+photographed by a simulated camera with tramlines, lens, light and visitors'
+damage, are scored on the ground for the vectoriser alone (stage A) and the
+whole pipeline (stage B). The baseline confirms the review's main points with
+numbers:
+- the measured layer keeps every planted asymmetry, and the idealised layer
+  erases every one;
+- a 3% out-of-round design is traced round in every run, by the vectoriser's
+  rounding (stage A) and before it, by the correction's circle assumption
+  (stage B);
+- design lying along a tramline is removed with the wheel tracks;
+- trampled damage is traced as design (about 20 m² per formation in hard
+  conditions).
+
+Still to do in phase 1: more seeds, repeatability on real exploration
+formations, and two-photo agreement.

@@ -442,6 +442,13 @@ def solve_formation(fid, marks=None):
         out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(photo_fetch.DIR / m["path"])],
                              capture_output=True, text=True).stdout
         width, height = (int(v) for v in re.findall(r"pixel(?:Width|Height): (\d+)", out))
+    return solve_photo(fid, url, m["sha256"], photo_fetch.DIR / m["path"], width, height, marks)
+
+
+def solve_photo(fid, url, sha256, path, width, height, marks=None):
+    """Solve one photo (at path, width x height px) from new marks or the saved ones, render the
+    corrected image, save the record. Returns the record. solve_formation finds the photo first;
+    the benchmark (src/benchmark/) calls this directly with a synthetic photo."""
     old = load(fid) or {}
     if marks is None:
         marks = old.get("marks") or {}
@@ -449,7 +456,7 @@ def solve_formation(fid, marks=None):
     marks = clean_marks(marks, width, height)
     circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
     if snap and marks["tramlines"] and circles:
-        snapped = snap_tramlines(photo_fetch.DIR / m["path"], width, height, circles, marks["tramlines"], marks["even"])
+        snapped = snap_tramlines(path, width, height, circles, marks["tramlines"], marks["even"])
     else:
         snapped = [[{"line": ln, "source": "marked", "ok": True} for ln in g] for g in marks["tramlines"]]
     sets, uses, noise = [], [], []
@@ -466,9 +473,9 @@ def solve_formation(fid, marks=None):
                          tram_px=tram_px, weights=weights)
     t, out_w, out_h = output_frame(result["H"], width, height, circles)
     h_out = hg.mat_mul(t, result["H"])
-    render(photo_fetch.DIR / m["path"], h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg")
+    render(path, h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg")
     rec = {
-        "formation_id": fid, "photo_url": url, "photo_sha256": m["sha256"], "photo_size": [width, height],
+        "formation_id": fid, "photo_url": url, "photo_sha256": sha256, "photo_size": [width, height],
         "marks": marks,
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],

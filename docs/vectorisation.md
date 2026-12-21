@@ -808,6 +808,9 @@ large discs, extra tramlines) are held as a patch in the private cache
 (`held_patches/vectoriser-fixes-2026-12-21.patch`), not merged: two of them
 add idealising rules.
 
+Every change to tracing is now judged by the benchmark (docs/benchmark.md):
+synthetic photos of designs known exactly, scored on the ground.
+
 ### Output, one per formation
 - `data/geometry/<id>.json`: every shape with its parameters in metres, its
   fit error, and the photo and method it came from.
