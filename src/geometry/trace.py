@@ -2,6 +2,7 @@
 
     python3 src/geometry/trace.py trace <formation id> [--tramline-spacing 24 | --diameter 63.3]
     python3 src/geometry/trace.py overlay <formation id>    # the draft drawn on the corrected photo (private cache)
+    python3 src/geometry/trace.py rescale <formation id> --factor 0.83 --how ...   # a better scale, found later
     python3 src/geometry/trace.py accept <formation id> [--note ...]
     python3 src/geometry/trace.py reject <formation id> --note ...
     python3 src/geometry/trace.py status
@@ -17,9 +18,15 @@ tracer then only sets up the scale, centre, colour map and tramlines. Under
 plain python3, or with --method lines, the shapes come from its own line and
 area search, below. Steps:
 
-  scale     px per metre from the evenly spaced tramline set (spacing given,
-            24 m by default, the commonest sprayer width) or from a given
-            outer diameter; the image is resampled to 8 px per metre, the
+  scale     px per metre from a given outer diameter, or from the evenly
+            spaced tramline set at a given spacing; else from the wheel
+            gauge, the distance between a tramline's two wheel tracks
+            (1.9 m: the tractors and sprayers that make tramlines run on
+            about 1.8 to 2.0 m), which is the same whatever the sprayer's
+            width and is right to about 10% (src/geometry/automark.py,
+            docs/vectorisation.md); only without a snapped tramline, from
+            the spacing at 24 m, which is out by up to half (sprayers are
+            12 to 36 m wide). The image is resampled to 8 px per metre, the
             scale the thresholds below were set at.
   rings     each marked circle refitted to its rising and falling edges
             (a ring, or a disc when only the outer edge is there); a bright
@@ -2100,6 +2107,54 @@ def tramline_scale(rec, h_out):
     return None
 
 
+GAUGE_M = 1.9            # metres between a tramline's wheel tracks (track centres)
+GAUGE_ERR = 0.1          # the scale from it: how far out it may be (machines' 1.8-2.0 m, and the measuring)
+SPACING_GUESS_ERR = 0.3  # the scale from tramlines assumed 24 m apart: how far out (sprayers 12-36 m)
+
+
+def marked_circle(circles):
+    """(cx, cy, r) of the largest of the marked circles: the mean of its points and their mean distance."""
+    def fit(c):
+        cx, cy = statistics.fmean(x for x, _ in c), statistics.fmean(y for _, y in c)
+        return cx, cy, statistics.fmean(math.dist(p, (cx, cy)) for p in c)
+    return max((fit(c) for c in circles if c), key=lambda f: f[2])
+
+
+def _line_key(line):
+    return tuple(tuple(round(float(v), 2) for v in p) for p in line)
+
+
+def wheel_gauge(rec, h_out=None):
+    """(px, n): the distance between a tramline's two wheel tracks in the corrected image (h_out, by
+    default the record's H), the median over n snapped tramlines, each measured across its tracks at
+    the point nearest the formation's centre and carried through the correction. A set of two or
+    more counts the lines the correction used (its agreement check drops the rest); a lone line,
+    which it cannot check, counts as snapped. (None, 0) without any."""
+    res = rec["result"]
+    h = h_out or res["H"]
+    used = {_line_key(ln) for g in res.get("tramlines") or [] for ln in g}
+    cx, cy, _ = marked_circle(rec["marks"]["circles"])
+    lines = []
+    for s in res.get("snapped") or []:
+        ok = [e for e in s if e.get("ok") and e.get("half_width_px")]
+        lines += ok if len(ok) == 1 else [e for e in ok if _line_key(e["line"]) in used]
+    out = []
+    for e in lines:
+        (x1, y1), (x2, y2) = e["line"]
+        length = math.hypot(x2 - x1, y2 - y1)
+        u = ((x2 - x1) / length, (y2 - y1) / length)
+        n = (-u[1], u[0])
+        t = min(max((cx - x1) * u[0] + (cy - y1) * u[1], 0.0), length)
+        f = (x1 + u[0] * t, y1 + u[1] * t)
+        hw = e["half_width_px"]
+        a = hg.apply(h, (f[0] + n[0] * hw, f[1] + n[1] * hw))
+        b = hg.apply(h, (f[0] - n[0] * hw, f[1] - n[1] * hw))
+        f0, f1 = hg.apply(h, f), hg.apply(h, (f[0] + u[0], f[1] + u[1]))
+        v = (f1[0] - f0[0], f1[1] - f0[1])
+        out.append(abs(v[0] * (a[1] - b[1]) - v[1] * (a[0] - b[0])) / math.hypot(*v))   # across the corrected line
+    return (statistics.median(out), len(out)) if out else (None, 0)
+
+
 def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False, method=None):
     from geometry import rectify
     check_side(fid, include_holdout)
@@ -2124,13 +2179,21 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
         px_per_m, how, scale_err = 2 * rings[0]["r_out"] / diameter_m, f"outer diameter given as {diameter_m} m", 0.02
     else:
         spacing_px = tramline_scale(rec, h_out)
-        if spacing_px is None:
-            raise SystemExit(f"{fid}: no evenly spaced tramline set to scale from; pass --diameter")
-        given = spacing_m is not None
-        spacing_m = spacing_m or 24.0
-        px_per_m = spacing_px / spacing_m
-        how = f"tramline spacing {'given as' if given else 'assumed'} {spacing_m} m ({spacing_px:.1f} px)"
-        scale_err = 0.02 if given else 0.08
+        gauge_px, n_gauge = wheel_gauge(rec, h_out)
+        if spacing_m is not None and spacing_px:
+            px_per_m, scale_err = spacing_px / spacing_m, 0.02
+            how = f"tramline spacing given as {spacing_m} m ({spacing_px:.1f} px)"
+        elif spacing_m is None and gauge_px:
+            px_per_m, scale_err = gauge_px / GAUGE_M, GAUGE_ERR
+            how = (f"wheel gauge assumed {GAUGE_M} m ({gauge_px:.2f} px, median of {n_gauge} tramline"
+                   f"{'s' if n_gauge > 1 else ''}; about {GAUGE_ERR:.0%} uncertain)")
+        elif spacing_px:
+            px_per_m, scale_err = spacing_px / 24.0, SPACING_GUESS_ERR
+            how = f"tramline spacing assumed 24 m ({spacing_px:.1f} px; sprayers are 12 to 36 m wide)"
+        elif spacing_m is not None:
+            raise SystemExit(f"{fid}: no evenly spaced tramline set for the given spacing; pass --diameter")
+        else:
+            raise SystemExit(f"{fid}: no tramline to scale from; pass --diameter")
     s = WORK / px_per_m
     work, area_work = img.resample(s), area_img.resample(s)
     to_w = lambda p: ((p[0] + 0.5) * s - 0.5, (p[1] + 0.5) * s - 0.5)  # noqa: E731
@@ -2301,6 +2364,48 @@ def overlay(fid):
     return out
 
 
+def rescale(fid, k, how, scale_rel_err):
+    """A better scale found after tracing: every length of the draft's design, and of the accepted
+    trace if there is one, times k. The draft's work frame follows (metres per work pixel), so the
+    overlay and the review editor still line up; how replaces the old scale in the method, and the
+    accepted trace keeps its review."""
+    from geometry import shapes as sh
+    d = load_draft(fid)
+    if not d:
+        raise SystemExit(f"{fid}: no draft")
+
+    def redo(design):
+        out = sh.scaled(design, k)
+        method = design["source"]["method"]
+        at = [i for i in (method.find("; outer diameter given as"), method.find("; tramline spacing"),
+                          method.find("; wheel gauge"), method.find("; scale ")) if i >= 0]
+        out["source"] = dict(design["source"], method=(method[:min(at)] if at else method) + "; " + how)
+        out["scale_rel_err"] = scale_rel_err
+        sh.validate(out)
+        return out
+    d["design"] = redo(d["design"])
+    w = d["work"]
+    w["px_per_m"] = w.get("px_per_m", WORK) / k
+    for c in w.get("construction") or []:          # the vectoriser's construction lines and circles
+        if "points" in c:
+            c["points"] = [[round(x * k, 3), round(y * k, 3)] for x, y in c["points"]]
+        for key in ("cx", "cy", "r", "used_m", "rms_m"):
+            if key in c:
+                c[key] = round(c[key] * k, 3)
+    v = w.get("vectorise") or {}
+    if "circles" in v:
+        v["circles"] = [round(r * k, 2) for r in v["circles"]]
+    if "edge_rms_m" in v:
+        v["edge_rms_m"] = round(v["edge_rms_m"] * k, 3)
+    if (v.get("symmetry") or {}).get("centre"):
+        v["symmetry"]["centre"] = [round(x * k, 3) for x in v["symmetry"]["centre"]]
+    save_draft(d)
+    final = FINAL / f"{fid}.json"
+    if final.exists():
+        final.write_text(json.dumps(redo(json.loads(final.read_text())), indent=1) + "\n")
+    return d
+
+
 def decide(fid, status, note=""):
     d = load_draft(fid)
     if not d:
@@ -2328,13 +2433,16 @@ def status():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["trace", "overlay", "accept", "reject", "status"])
+    ap.add_argument("command", choices=["trace", "overlay", "rescale", "accept", "reject", "status"])
     ap.add_argument("formation_id", nargs="?")
     ap.add_argument("--tramline-spacing", type=float, help="metres between tramlines, if known (default: assume 24)")
     ap.add_argument("--diameter", type=float, help="outer diameter of the outermost ring in metres, if surveyed")
     ap.add_argument("--method", choices=["mask", "lines"],
                     help="mask: the vectoriser (needs numpy and OpenCV, the default where they are); lines: this "
                          "tracer's own line and area search")
+    ap.add_argument("--factor", type=float, help="rescale: every length times this")
+    ap.add_argument("--how", help="rescale: where the new scale comes from, for the method")
+    ap.add_argument("--scale-err", type=float, help="rescale: the new scale's relative uncertainty")
     ap.add_argument("--note", default="")
     ap.add_argument("--holdout", action="store_true", help="allow holdout formations")
     a = ap.parse_args()
@@ -2355,6 +2463,11 @@ def main():
         print("overlay:", overlay(a.formation_id))
     elif a.command == "overlay":
         print(overlay(a.formation_id))
+    elif a.command == "rescale":
+        if not (a.factor and a.how and a.scale_err is not None):
+            ap.error("rescale needs --factor, --how and --scale-err")
+        rescale(a.formation_id, a.factor, a.how, a.scale_err)
+        print(f"{a.formation_id}: lengths times {a.factor:g}")
     elif a.command in ("accept", "reject"):
         if a.command == "reject" and not a.note:
             ap.error("say why with --note")

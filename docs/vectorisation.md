@@ -87,12 +87,17 @@ Two kinds of vectors, for two jobs.
    Marks, the correction and its figures are saved per formation in
    `data/geometry/rectify/<id>.json`; the corrected image stays in the
    private cache.
-3. **Set the scale**: from a surveyed diameter, the tramline spacing (the
-   farmer's sprayer width), or the field boundary from mapping data.
-   `src/geometry/trace.py` takes a given outer diameter (`--diameter`), else
-   the evenly spaced tramline set marked for the perspective correction
-   (`--tramline-spacing`, 24 m assumed if not given, the commonest sprayer
-   width, with an 8% scale error to match).
+3. **Set the scale**: from a surveyed diameter, the tramlines, or the
+   field boundary from mapping data. `src/geometry/trace.py` takes a given
+   outer diameter (`--diameter`), or the evenly spaced tramline set at a
+   given spacing (`--tramline-spacing`); else the **wheel gauge**: the
+   distance between a tramline's two wheel tracks, 1.9 m assumed (the
+   tractors and sprayers that make tramlines run on about 1.8 to 2.0 m),
+   measured on the snapped tramlines through the correction, about 10%
+   uncertain. Only without a snapped tramline does it fall back on the
+   spacing at 24 m, 30% uncertain: sprayers are 12 to 36 m wide
+   ("Automatic scale", below). Tramlines need not be marked by hand:
+   `src/geometry/automark.py` finds them.
 4. to 6. **Segment, trace edges, fit shapes**: two methods. Run in the
    tracing environment (README.md), `trace.py trace <id>` uses the
    **vectoriser** (`src/geometry/vectorise.py`, `--method mask`), which
@@ -700,27 +705,87 @@ Two kinds of vectors, for two jobs.
 ### Batches traced so far
 - **First batch (8):** the exploration formations the vectoriser was
   developed on. Perspective from the outer ring and tramlines marked by
-  eye and snapped; scale from tramline spacing (24 m assumed).
+  eye and snapped; scale at first from an earlier, rougher correction's
+  tramline spacing (24 m assumed), since replaced (below).
 - **Second batch (12 tried, 7 accepted, 2026-12-21):** three left over
   from the first round (CC-2021-GB-0014, -0015, CC-2022-GB-0011, corrected
   then) and the eight best-scoring overhead photos whose outer ring was
   found automatically (Hough circle, then the ring's edges fitted). These
   were corrected from the ring alone: tracks found automatically were
   mostly crop texture, photo edges or watermarks, and a seed snapped by
-  hand found no partners. Their scale is Crop Decoder's stated size
-  ("200ft in diameter"), a rounded figure: CC-2021-GB-0014's is 33% larger
-  than its tramlines give, so it is recorded as 30% uncertain
-  (`scale_rel_err`). Accepted: CC-2020-GB-0007, CC-2021-GB-0017, -0021,
-  CC-2022-GB-0004 and the three above. The five rejected are kept in
-  `drafts/` with the reason, and are the gaps to work on next:
+  hand found no partners. Their scale was at first Crop Decoder's stated
+  size ("200ft in diameter"), a rounded figure, recorded as 30% uncertain
+  (`scale_rel_err`); since replaced (below). Accepted: CC-2020-GB-0007,
+  CC-2021-GB-0017, -0021, CC-2022-GB-0004 and the three above. The five
+  rejected are kept in `drafts/` with the reason, and are the gaps to work
+  on next:
   - thin dark lines in oilseed rape (CC-2021-GB-0001);
   - a grey, low-contrast photo: rings and curves ragged (CC-2023-GB-0005);
   - thin outer rings missed (CC-2023-XX-0002; CC-2021-GB-0017's in part);
   - drill rows across the field: edges ragged (CC-2020-GB-0024);
   - two close concentric rings mislead a ring-only correction
     (CC-2022-GB-0007);
-  - and scale: no automatic tramline finding yet, so most formations have
-    only a rounded archive size.
+  - and scale, since solved for these fifteen (below).
+
+### Automatic scale (2026-12-21)
+`src/geometry/automark.py` (tracing environment) finds a photo's tramlines
+with no marks but the circle: thin dark and light lines (black-hat and
+top-hat) are projected along every direction (0.25 degree steps) over the
+photo less its border and less the formation; a track is a row that stands
+out from its neighbours along 0.3 of the photo or more; the direction with
+the most track response is the tramlines', and each tramline is its
+strongest track with the next one beside it (the other wheel). The seeds
+go to rectify's snapping, which finds the set's other tramlines and drops
+lines that disagree; two seeds on one tramline count once, and a line
+whose wheel tracks are 25% closer or wider than the set's is dropped (one
+machine makes a field's tramlines). On the 15 traced photos it corrected
+fully (perspective and tilt) on 11, partly on 3, and found one usable
+tramline on the last (CC-2020-GB-0023).
+
+The scale is taken from the **wheel gauge**, not the spacing. The spacing
+is the sprayer's width, which varies: measured in gauges, the tramlines of
+these fields are 18.5 to 49 m apart (most 22-26 m or 34-35 m), so a flat
+24 m was out by 0.67 to 1.29 against Crop Decoder's sizes, and a missed
+or extra tramline halves or doubles it. The gauge is the same whatever the
+sprayer, needs one tramline, and is measured where the line passes nearest
+the formation. Against Crop Decoder's rounded sizes (14 formations) the
+gauge gave a median ratio of 1.02 and a spread of 0.09; on the first
+eight photos, whose tramlines were also marked by hand, the automatic and
+hand-marked gauges agree to within 3.5%. The 1.9 m gauge was assumed
+beforehand, not fitted to these sizes.
+
+| Formation | Was (m) | 24 m spacing | Wheel gauge (lines) | Hand-marked | Crop Decoder | Spacing at gauge |
+|---|---|---|---|---|---|---|
+| CC-2020-GB-0005 | 75.1 | 52.1 | 63.2 (2) | 62.3 | 61.0 | – |
+| CC-2020-GB-0007 | 61.0 | – | 65.2 (3) | – | 61.0 | 34.9 |
+| CC-2020-GB-0014 | 57.9 | 55.4 | 59.9 (3) | 59.9 | 61.0 | 25.6 |
+| CC-2020-GB-0021 | 78.4 | 78.8 | 60.6 (4) | 60.3 | 61.0 | 18.5 |
+| CC-2020-GB-0023 | 40.4 | – | 69.9 (1) | 67.7 | 61.0 | – |
+| CC-2021-GB-0004 | 68.3 | 64.8 | 59.8 (4) | 61.5 | – | 22.2 |
+| CC-2021-GB-0007 | 78.2 | 75.3 | 70.6 (6) | 69.9 | 61.0 | 22.3 |
+| CC-2021-GB-0010 | 67.5 | 62.3 | 67.4 (5) | 67.1 | 76.2 | 26.0 |
+| CC-2021-GB-0014 | 46.1 | – | 59.3 (2) | – | 61.0 | – |
+| CC-2021-GB-0015 | 73.5 | 70.1 | 72.2 (3) | – | 61.0 | 49.2 |
+| CC-2021-GB-0017 | 73.2 | 62.2 | 76.7 (3) | – | 73.2 | 29.4 |
+| CC-2021-GB-0021 | 61.0 | – | 65.1 (2) | – | 61.0 | – |
+| CC-2022-GB-0004 | 61.0 | 42.3 | 60.8 (3) | – | 61.0 | 34.5 |
+| CC-2022-GB-0011 | 49.1 | 49.2 | 69.2 (3) | – | 73.2 | 34.0 |
+| CC-2022-GB-0012 | 68.5 | 67.5 | 68.7 (3) | 69.3 | 73.2 | 24.3 |
+
+Diameters in metres: "was" is the outer diameter the trace used; the
+others are the marked circle's, "24 m spacing" from the same automatic
+correction scaled the old way. The fifteen accepted traces were rescaled
+to the gauge (`trace.py rescale`: every length times a factor, the review
+kept), 10% uncertain, 15% for CC-2020-GB-0023 (one tramline). Their shapes
+are still the ones traced on the earlier corrections; tracing them again
+on the automatic corrections, full where the earlier ones were partial or
+none, is next.
+
+Weak points: the seeds depend on which direction wins, and on two photos
+(CC-2020-GB-0014, CC-2022-GB-0012) a small change in how many tracks are
+weighed switched the result between three tramlines and two; the snapping
+and the agreement check catch most bad seeds, but not all. A field without
+visible tramlines (grass, rape late in the season) has no automatic scale.
 
 ### Output, one per formation
 - `data/geometry/<id>.json`: every shape with its parameters in metres, its

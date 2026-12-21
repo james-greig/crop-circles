@@ -38,6 +38,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -240,6 +241,49 @@ CIRCLE_FLOOR_PX = 0.5
 TRAM_FLOOR_PX = 0.3
 
 
+GAUGE_TOL = 0.25        # a line whose wheel tracks are this share closer or wider than its set's is not one of them
+
+
+def _through(r, q):
+    """Whether r's line runs through q's tramline: their middles within twice r's half width, across r."""
+    (a1, b1), (a2, b2) = r["line"]
+    d = (a2 - a1, b2 - b1)
+    n = (-d[1] / math.hypot(*d), d[0] / math.hypot(*d))
+    (c1, e1), (c2, e2) = q["line"]
+    off = ((a1 + a2) / 2 - (c1 + c2) / 2) * n[0] + ((b1 + b2) / 2 - (e1 + e2) / 2) * n[1]
+    return abs(off) < 2 * r["half_width_px"]
+
+
+def _quality(r):
+    return r["significance"] / max(r["rms_px"])
+
+
+def one_per_tramline(snapped):
+    """Two marks on one tramline (say, one on each of its wheel tracks) snap to the same line, and the set's
+    spacing would count a gap of nothing: keep the better, mark the other not ok. Returns the kept ones."""
+    kept = []
+    for r in sorted((r for r in snapped if r.get("ok")), key=_quality, reverse=True):
+        if any(_through(r, q) for q in kept):
+            r["ok"], r["why"] = False, "the same tramline as another mark"
+        else:
+            kept.append(r)
+    return kept
+
+
+def same_gauge(entries):
+    """The tramlines of a set are made by one machine, so their wheel tracks are the same distance apart
+    (within 8% on the photos traced so far): with three or more lines, one whose tracks are more than
+    GAUGE_TOL closer or wider than the median is something else, and is marked not ok."""
+    ok = [e for e in entries if e.get("ok")]
+    if len(ok) < 3:
+        return
+    m = statistics.median(e["half_width_px"] for e in ok)
+    for e in ok:
+        if abs(e["half_width_px"] / m - 1) > GAUGE_TOL:
+            e["ok"], e["why"] = False, (f"its wheel tracks are {2 * e['half_width_px']:.0f} px apart, the set's "
+                                        f"others {2 * m:.0f} px: not one of its tramlines")
+
+
 def snap_tramlines(photo, width, height, circles, sets, even, find=True):
     """Snap each marked tramline to its wheel tracks, and find the others of each evenly spaced set.
 
@@ -252,29 +296,23 @@ def snap_tramlines(photo, width, height, circles, sets, even, find=True):
     g = tl.channels(w, h, bpp, rows)
     exclude = tl.formation_area([[(x * k, y * k) for x, y in c] for c in circles])
 
-    def back(r):
+    def back(r):                        # into photo px
         r = dict(r)
         r["line"] = [[round(x / k, 2), round(y / k, 2)] for x, y in r["line"]]
+        if "half_width_px" in r:
+            r["half_width_px"] = round(r["half_width_px"] / k, 2)
         return r
     out = []
     for lines, ev in zip(sets, even):
         res = tl.snap_set(g, [[(x * k, y * k) for x, y in ln] for ln in lines], exclude)
+        good = one_per_tramline(res)
         entries = [dict(back(r), source="marked") for r in res]
-        good = [r for r in res if r.get("ok")]
         if find and ev and good:
-            ref = max(good, key=lambda r: r["significance"] / max(r["rms_px"]))
-            for r in tl.find_parallel(g, ref, exclude):
-                (a1, b1), (a2, b2) = r["line"]
-                mid = ((a1 + a2) / 2, (b1 + b2) / 2)
-                d = (a2 - a1, b2 - b1)
-                L = math.hypot(*d)
-                n = (-d[1] / L, d[0] / L)
-                near = any(abs((mid[0] - (q["line"][0][0] + q["line"][1][0]) / 2) * n[0]
-                               + (mid[1] - (q["line"][0][1] + q["line"][1][1]) / 2) * n[1]) < 2 * r["half_width_px"]
-                           for q in good)
-                if not near:
+            for r in tl.find_parallel(g, max(good, key=_quality), exclude):
+                if not any(_through(r, q) for q in good):
                     good.append(r)
                     entries.append(dict(back(r), source="found"))
+        same_gauge(entries)
         out.append(entries)
     return out
 

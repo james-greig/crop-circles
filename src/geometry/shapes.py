@@ -184,6 +184,34 @@ def transform(shape, m, origin):
     return out
 
 
+LENGTHS = ("cx", "cy", "r", "r_in", "r_out", "width", "err")
+
+
+def scaled(design, k):
+    """A copy of a design with every length times k, about its origin: the shapes, the tramlines, the
+    measured shapes behind an idealised design, the idealised centre and the position error."""
+    def shape(s):
+        out = dict(s)
+        for key in LENGTHS:
+            if key in s:
+                out[key] = round(s[key] * k, 3)
+        if "points" in s:
+            out["points"] = [[round(x * k, 3), round(y * k, 3)] for x, y in s["points"]]
+        if s.get("mids"):
+            out["mids"] = [None if q is None else [round(q[0] * k, 3), round(q[1] * k, 3)] for q in s["mids"]]
+        return out
+    out = dict(design)
+    out["shapes"] = [shape(s) for s in design["shapes"]]
+    out["tramlines"] = [shape(s) for s in design.get("tramlines", [])]
+    if design.get("measured"):
+        out["measured"] = dict(design["measured"], shapes=[shape(s) for s in design["measured"]["shapes"]])
+    if design.get("idealised") and design["idealised"].get("centre"):
+        out["idealised"] = dict(design["idealised"], centre=[round(v * k, 3) for v in design["idealised"]["centre"]])
+    if "err_m" in design:
+        out["err_m"] = round(design["err_m"] * k, 2)
+    return out
+
+
 def rotation(theta_deg):
     t = math.radians(theta_deg)
     return ((math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t)))
