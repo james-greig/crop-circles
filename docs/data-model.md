@@ -145,6 +145,19 @@ left out of the CSV export, which would otherwise repeat the JSON files. See
 [vectorisation.md](vectorisation.md).
 
 ### `hypothesis_scores`
-Filled in Phase 4 only. One row per formation and hypothesis, with each
+Filled in Phase 4 only, by `src/analysis/score.py`, which writes the CSV;
+`build.py` loads it back. One row per formation and hypothesis, with each
 supporting and weakening item listed. `hypothesis` is A–E (who or what made it) or
 M1–M4 (whether it carries a message); see [hypotheses.md](hypotheses.md).
+
+| Field | Notes |
+|---|---|
+| `score` | sum of the items' signed weights (blank for E) |
+| `verdict` | A–D: `fits`, `does not fit` (another fits), `unexplained`, `unexplained (no evidence)`; M1–M4: `evidence of a message`, `evidence against`, `not settled`; E: assessed across subsets, not per formation |
+| `supporting`, `weakening` | JSON lists of the items counted: input (`claim:<id>`, `obs:<id>` or a holdout test), rule, weight, source, reason |
+| `scored_at` | date of the scoring run |
+
+Every input, including those that score nothing yet (neutral, or pending a
+mapping question), is listed in `data/analysis/score_items.csv`; the
+formations each confirmed dataset result counted are in
+`data/analysis/result_members.csv`.

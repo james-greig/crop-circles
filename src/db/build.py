@@ -18,6 +18,7 @@ sys.path.insert(0, str(SRC))
 from db import dedupe  # noqa: E402
 from db.ids import IdRegistry  # noqa: E402
 from geo import apply as geocodes  # noqa: E402
+from analysis import score  # noqa: E402
 from geometry import store as geometry_store  # noqa: E402
 from ingest import photos  # noqa: E402
 from ingest import review  # noqa: E402
@@ -77,6 +78,9 @@ def build(db_path=DB_PATH, export=True):
     n_geo, geo_skipped = geometry_store.load(conn, resolve=registry.resolve)
     print(f"geometry: {n_geo} accepted traces loaded with their SVG"
           + (f" ({len(geo_skipped)} skipped: {', '.join(geo_skipped[:5])})" if geo_skipped else ""))
+    n_scores, scores_skipped = score.load(conn)
+    print(f"scores: {n_scores} hypothesis scores loaded (src/analysis/score.py)"
+          + (f" ({scores_skipped} skipped: formation no longer in the index)" if scores_skipped else ""))
     conn.commit()
     registry.save()
 

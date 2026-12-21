@@ -267,6 +267,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-20 | The index build now clears archive coordinates that cannot be right (data/geo/README.md, "Wrong archive coordinates"): a placeholder point shared by formations in 3+ regions, and coordinates over 50 km from a place match the record's county confirms. Choosing the 50 km cutoff read the errors of all 749 confirmed matches, on both sides of the split. 14 formations moved | Data curation from coordinates and place names only, applied the same way to every formation; no test was run and the split did not change. Already-run tests are unaffected: T-A3 and T-B3 had left these formations out of their samples by their own rules |
 | 2026-12-21 | The duplicate review (data/index/match_overrides.csv, 503 decisions) read cached archive pages and photos for formations on both sides of the split, one pair at a time: the 435 ambiguous cross-archive pairs, duplicates inside one archive, and joins that looked wrong. A "same" needed evidence beyond date and place (a link, description, size, grid reference or photo). The index went from 5,758 to 5,531 formations | Data curation, applied the same way to every formation; nothing was counted or compared by split, no test was run, and no merged formation mixes explore and holdout records. H0001–H0006 ran on the index before this review and are not rerun. H0007–H0009, registered but not yet run, will run on the reviewed index |
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
+| 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
 
 ## Holdout results
 
@@ -444,6 +445,9 @@ Hypothesis D lists, as counting against it, "physical anomalies that could
 not be reproduced, or that also show up in known man-made formations".
 The audit records which items those are. How much weight they carry is a
 question for when scoring is built.
+*Update 2026-12-21:* scoring is now built ([Scoring](#scoring-phase-4)).
+The frozen text gives these items no strength, so they wait on question Q4
+and score nothing yet.
 
 **Found while auditing, for the review queue:**
 - Two physical findings in the cache are missing from `observations`:
@@ -571,6 +575,93 @@ pass its threshold on the holdout too, for that reason. T-M2b shows nothing.
 three tests registered as written, knowing T-M2a(i) is expected to pass
 through clustering. The clustering check stays exploratory.
 
+## Scoring (Phase 4)
+
+**Status: built 2026-12-21, with eleven open mapping questions.**
+`src/analysis/score.py` turns claims, observations and confirmed dataset
+results into items and verdicts as the frozen
+[Scoring](hypotheses.md#scoring) section says, and writes
+`data/index/hypothesis_scores.csv` (one row per formation and hypothesis,
+with its score, verdict and the items behind it). Every input, scored or
+not, is listed in `data/analysis/score_items.csv` with its rule, status,
+weight and reason. Tests: `tests/test_score.py`.
+
+**What scores today.** Only inputs whose mapping the frozen text states:
+- **A maker's footage or plans dated before the formation** (strong,
+  Checked: 3). It supports A, and weakens B (it is the opposite of B's
+  predicted claims with no earlier evidence) and D (no maker claim that
+  holds up). Two claims: Bower and Chorley's demonstration in 1991, made
+  in front of the press (`CC-1991-GB-0039`), and the MIT students' formation
+  filmed by the Discovery Channel in 2002 (`CC-2002-US-0026`).
+- **Construction marks found** (moderate, 2 × reliability). They support
+  A and weaken C and D, which both predict none. 8 observations at 8
+  formations, 7 at Documented (1.2) and 1 Unsourced (0.2).
+- **H0008**, the one confirmed dataset result: a moderate item for M2 at
+  half weight (no copying baseline), 1.0, for each of the 82 holdout
+  formations the test counted. It is neutral for A–D: a message counts
+  towards a maker only through the tests that say so.
+- Report-basis observations (269) are neutral for every hypothesis. The 4
+  `time_window` observations wait on T-A1, which is not run.
+
+Everything else, 314 inputs, is **pending**: the frozen text names no
+strength, no direction or no way to grade it. Each carries a question, and
+scores nothing until James answers it in a change-log entry. The questions
+are listed in `score.py` (`QUESTIONS`) and in the PR that built this. The
+readings applied so far, where the text needed one to be computable at
+all, are in `score.py` (`READINGS`). No question or reading was decided by
+looking at verdicts. Pending inputs by question:
+
+| Question | Inputs | What waits |
+|---|---|---|
+| Q1 | 35 | witness accounts of lights (weak, direction not stated) |
+| Q2 | 28 | witness sounds, animal behaviour |
+| Q3 | 19 | construction marks looked for and not found |
+| Q4 | 118 | physical-trace items, all failing T-D2, and the claims resting on them |
+| Q5 | 90 | maker, commission and hoax claims with no checkable earlier evidence |
+| Q6 | 7 | formations made openly or to order, dated before, no plans or footage offered |
+| Q7 | 2 | court convictions |
+| Q8 | 12 | claims that a formation is non-human, natural, or not |
+| Q9 | 2 | observations of kind `other` outside T-D2 |
+| Q10 | 1 | claims of kind `other` |
+
+**Who or what made it** (5,531 formations):
+
+| Verdict | Formations |
+|---|---|
+| fits A | 2 |
+| fits B, C or D | 0 |
+| unexplained | 8 |
+| unexplained (no evidence) | 5,521 |
+
+The two that fit A are the two filmed builds above (A 3, B −3, D −3). The 8
+unexplained are the construction-mark formations: a mark weighs at most 2,
+under the 3 needed to fit. Of the 5,521 with no evidence, 224 have inputs
+waiting on a question. Read literally ("no items at all", counting neutral
+and pending inputs as items), 4,987 formations have none.
+
+**Does it carry a message**: M1–M4 are **not settled** for all 5,531
+formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
+"evidence of a message" needs. M1, M3 and M4 have no items at all; M1 and
+M4 wait on vector geometry.
+
+**E** is assessed across subsets at the end, not per formation. With 2
+formations fitting anything, there are no subsets to compare.
+
+**Sensitivity** (each frozen number halved and doubled, one at a time; the
+counts not listed are unchanged):
+
+| Setting | Halved | Frozen | Doubled |
+|---|---|---|---|
+| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
+| Lead (2) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
+| Weakening item that blocks (2) | 2 fit A | 2 fit A | 2 fit A |
+| Per-source cap (3) | 0 fit A (10 unexplained) | 2 fit A | 2 fit A |
+| Message threshold (±3) | all M not settled | all M not settled | all M not settled |
+
+Halving the threshold to fit does not let a construction mark (1.2) fit A
+on its own. No setting gives any formation evidence of a message, or a fit
+to B, C or D.
+
 ## Geometry file format
 
 ```json
@@ -632,4 +723,7 @@ python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
 python3 src/analysis/confirm.py report
 python3 src/analysis/confirm.py verify
+python3 src/analysis/score.py members  # which formations each confirmed result counted (needs the cache)
+python3 src/analysis/score.py run      # -> data/index/hypothesis_scores.csv, data/analysis/score_items.csv
+python3 src/analysis/score.py report   # verdict counts and the halved/doubled sensitivity
 ```
