@@ -241,6 +241,13 @@ if a test written in advance confirms it on them.
   keeps only the numbers it returns; the folder is then deleted. A second run,
   an edited script or an edited record is refused. `report` applies
   Benjamini–Hochberg across every holdout result.
+- **Per-item tests** (T-A1, T-D1, T-D2, T-M1c, T-M1e, T-M4b) work
+  differently, by the change-log entry of 2026-12-21. They need no
+  minimum number of groups, do not go through `confirm.py`, and are left
+  out of the Benjamini–Hochberg correction. Each is recorded as a reviewed
+  table giving every item's split. Where the verdict rests only on outside
+  facts (T-D1, T-D2, T-M4b), every item counts; where the method is
+  developed on exploration items, only holdout items do.
 
 **What it cannot stop**: anyone with the repo can read `data/index` and the
 cache directly. The seal is tamper-evident, not secret. For discovery runs:
@@ -279,7 +286,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
-| T-D2 physical anomalies (per item) | — | audited 2026-12-21: 0 of 59 anomaly items hold up (49 groups) | audited, not through `confirm.py`: 0 of 14 (12 groups) | No item holds up; whether it counts as run is open ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
+| T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 59 anomaly items hold up (49 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
@@ -328,11 +335,11 @@ square using its 100 km square's pool).
 
 ## T-D2: do physical anomalies hold up?
 
-**Status: audited 2026-12-21, per item. No anomaly claim holds up, so no
-item passes on either side of the split.** Whether T-D2 counts as a primary
-test that was run, or as "not run", is still open (see
-[the holdout](#t-d2-and-the-holdout) below). The answer is the same either
-way. The audit is in two tables:
+**Status: run 2026-12-21, per item. No anomaly claim holds up, so no item
+passes on either side of the split.** How a per-item test meets the holdout
+rules was settled the same day in the
+[change log](hypotheses.md#change-log) (see
+[the holdout](#t-d2-and-the-holdout) below). The audit is in two tables:
 [`physical_claims.csv`](../data/review/physical_claims.csv) has one row per
 anomaly claim, with its evidence and sources.
 [`physical_evidence.csv`](../data/review/physical_evidence.csv) has one row
@@ -406,32 +413,31 @@ and each item links its archive page. The published work:
 
 ### T-D2 and the holdout
 
-Per-item tests do not fit the holdout machinery as it is built, and the
-frozen text leaves three choices open. They are for James Greig to settle in
-a change-log entry:
-1. **The 30-group rule.** "Rules for every test" says a test runs only with
-   at least 30 independent groups in both splits. T-D2's holdout has 18
-   groups with any physical-trace item, and 12 with a reported anomaly.
-   Read literally, T-D2 is **not run** as a primary test. That rule was
-   written for statistical tests, and a per-item test judges each item on
-   its own, so it may not have been meant to apply.
-2. **Which items can score.** "A primary test counts only from its single
-   run on the sealed holdout." Read literally, only the 14 holdout anomaly
-   items could ever score from T-D2. But T-D2's criterion uses no pattern
-   found in our data: reproduction and man-made controls are facts from
-   outside the index. So the guard against chance patterns that the
-   holdout gives does not apply in the same way.
-3. **`confirm.py`.** `run` needs a script that returns a p-value, and only
-   numbers leave the run. A per-item verdict (which item, and why) cannot
-   come out of it. Registering T-D2 would need either a script returning a
-   count of passing items with a placeholder p, or a change to
-   `confirm.py`. Neither has been done. `register` and `run` have not been
+The frozen text did not say how per-item tests meet the holdout rules. The
+change-log entry of 2026-12-21, agreed by James Greig after this audit,
+settles it for every test scored per item or per formation:
+1. **No 30-group minimum.** That rule guards statistics computed across
+   groups, and a per-item test computes none. T-D2's holdout has 18 groups
+   with any physical-trace item, 12 of them with a reported anomaly. That
+   does not stop T-D2 from running.
+2. **Every item counts.** T-D2's verdicts rest only on outside facts that
+   the frozen criterion names: who reproduced a trace, and how known
+   man-made formations tested. No choice was tuned on exploration items,
+   so items on both sides count, and each one's split is recorded. Tests
+   whose method is developed on exploration items (T-M1c, T-M1e, T-A1)
+   count only their holdout items.
+3. **Not through `confirm.py`.** `run` needs a p-value and lets only
+   numbers out, so it cannot return a per-item verdict, and a placeholder
+   p would make the Benjamini–Hochberg correction stricter for every real
+   test. T-D2 is recorded as the two reviewed tables, the row in the
+   results table and the seal-log entry. `register` and `run` were not
    called.
+4. **The reading of the criterion** described above is adopted as T-D2's
+   definition.
 
-Under every one of these readings the result is the same: no item passes.
-T-D2 therefore gives no "Checked" physical anomaly to any formation. The
-split of every item is recorded so that whichever reading is adopted can be
-applied without re-auditing.
+The entry was written after the audit, but no item passes under any
+reading of these four points, so the audit's result could not have
+steered it.
 
 **For scoring (not done here).** `hypothesis_scores` is not written.
 Hypothesis D lists, as counting against it, "physical anomalies that could
