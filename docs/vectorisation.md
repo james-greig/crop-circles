@@ -191,6 +191,28 @@ Two kinds of vectors, for two jobs.
      checkerboard's corners lie at one radius (CC-2020-GB-0014 went from 3.6%
      to 15.6% of the disc wrong). Bands between kept circles take their
      majority fill.
+   - **Small discs** (`small_discs`): a small flattened disc sitting on a
+     ring merges with it into one outline whose edge points go to the ring,
+     so no circle was found for it and the part the ring doesn't cover was
+     traced as a half disc (CC-2020-GB-0005's twelve). Each candidate is the
+     centre of the largest disc that fits in the flattened crop there, radius
+     1.3-4 m (smaller is where walls up to 1.3 m wide cross: the joins on
+     -0005 and -0023 read 1.0-1.2 m). A circle is fitted to the map's edge
+     near it, away from painted crop (0.5 m: the map rounds the corner where
+     a disc meets a ring), and must lie on it (0.15 m rms) round 35% of it at
+     least. Where less than 60% of the rim shows, the fit is loose (on -0005
+     it came out 2.86 m against the photo's 2.15 m), so the disc is taken as
+     the largest that fits; that is only for a disc on a circle (a quarter of
+     its rim on painted crop) reaching out from it by 1.2 radii at least
+     (-0005's: about 1.4; a stretch of ring the map shows wider than the
+     circle painted for it, as on -0021's measured trace, reaches out less).
+     Its rim, where it can be read, must be standing 0.3 m outside (80%, or
+     55% for a disc on a circle; -0005's read 62-89%, the points between
+     walls 30-36%) and flattened 0.3 m inside (60%). A disc is drawn after the
+     circles, and an area it explains (less than 1 m² of it left once the
+     discs are taken out) is dropped; an area it doesn't is kept whole, disc
+     and all (CC-2020-GB-0023's triangles' points meet at its circles). Paths
+     are found as before, without the discs.
    - **Thin paths**: flattened crop narrower than 1.3 m that the circles leave
      is a path, a centre line and a width, not an outline. Such a path is a
      few pixels wide and the map loses it in places, so as outlines the walls
@@ -210,6 +232,60 @@ Two kinds of vectors, for two jobs.
      the ring) is the ring's, not a path. The areas then leave the paths
      alone, so a joined break is not cut open again. No angle or spacing is
      assumed.
+     **Corners** (`join_corners`): where walls meet, the corner is wider than
+     either wall (their bands overlap and the map rounds it), so the centre
+     lines stop short of it and each end runs into crop too wide to be a
+     path. On CC-2020-GB-0005 the block ends and cross walls, whose both
+     ends are corners, were dropped as meeting nothing and traced as areas
+     with stubs of the side walls on them, and the side walls stopped short:
+     gaps at every corner. An end that meets nothing is now carried to where
+     its line crosses another path's, within 2.5 m past it, at 25° or more,
+     over flattened crop (80%): onto the other path if the crossing is on it
+     (a T), and both ends to the crossing if it is past the other's end too
+     (an L; drawn with round ends, the two fill the corner). Closest first,
+     each end once. On -0005 the paths went from 51 to 67 and the areas
+     from 40 to 24.
+     With the small discs, -0005's mismatch went from 10.8% to 10.9% and
+     -0023's from 12.7% to 13.5%: the map, coarser than the photo, rounds
+     walls into corners and discs into rings, so the paths and circles that
+     match the photo better cover a little less of it. The other six test
+     formations' traces did not change.
+   - **Thin curves** (`thin_curves`): a curved path 0.3 m wide is two or
+     three pixels in these photos and never reaches the flattened-crop map
+     (its colour is coarser than the path), so CC-2020-GB-0021's six curved
+     lines across its blades were missing. They are looked for on the colour
+     map itself. A line filter (Hessian, widths 0.2-0.45 m) marks thin bright
+     lines in standing crop, in units of the standing crop's own noise; it is
+     not read within 0.35 m of flattened crop (it answers an edge too) nor
+     within 0.6 m of a wheel track. Each short stretch of it proposes circles
+     through its ends and a third ridge point 2.5-14 m away; each circle is
+     scored along its own length: the ridge, averaged over a metre, must stay
+     1.2 noise units above what bare standing crop reads, carrying on across
+     wheel tracks (unread) and dips of up to 1.5 m, and stopping at
+     flattened crop and the photo's edge. The best circle for each stretch is
+     refitted through the ridge's peaks, and curves are kept strongest first,
+     each wiping out the ridge it explains. A curve must be at least 10 m
+     long, average 3 noise units, bow at least 0.3 m off straight (straighter
+     lines are paths), have radius 3-80 m, and carry on (4 m at most) to
+     flattened crop at one end at least. One running alongside flattened
+     crop (over a quarter of it within 1.2 m) is the halo of an edge or a
+     shadow: on the eight test formations the real curves have 10-16% of
+     their length there, at their ends, and every halo 39% or more. Shorter
+     thin arcs (5-9 m) were all noise or the halos of small circles on
+     CC-2020-GB-0005, so curves under 10 m are not traced. On a map averaged
+     over the symmetry the wheel tracks are smeared out with the rest, so
+     there the ridge under them is read. A curve is an `arc` shape (a band
+     `r_in`-`r_out` about its circle's centre); its width is the area its
+     cross-profile stands out by over its height. Curves are drawn after the
+     areas, and left out of `disagree_pct`, since the map can't show them.
+     When idealising, arcs that are copies under the symmetry (ends and
+     middles within 1 m of each other's copies) become exact copies of their
+     mean (`info.exact.arcs_made_exact`).
+     On CC-2020-GB-0021 the idealised trace has all six curves (radius
+     41.4 m, 0.33 m wide), exact copies; the single photo shows three
+     clearly enough (the other three run almost along the wheel tracks). No
+     curve is found on the other seven test formations, and none of their
+     traces changed.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
      Shapes are drawn in order, and a hole is drawn over its area, so a

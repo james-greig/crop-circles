@@ -466,3 +466,238 @@ class ExactShapes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class ThinCurves(unittest.TestCase):
+    """Three curved paths 0.3 m wide, too thin for the flattened-crop map, run across standing crop
+    from an inner disc out to the ring, one of them crossed by a wheel track: each comes out as one arc
+    on its circle, carried on to the disc and the ring, across the track. A bright halo round a small
+    flattened circle is not a curve."""
+
+    RHO, D = 26.0, 28.0                 # each curve: radius RHO about a point D from the design's centre
+
+    def setUp(self):
+        ppm, C = trace.px_per_m(F), np.array(trace.to_px(F, (0, 0)))
+        self.ppm, self.C = ppm, C
+        rng = np.random.default_rng(3)
+        c = rng.normal(0, 6, (N, N)).astype(np.float32)        # the map: standing crop and its noise
+        flat = np.zeros((N, N), np.uint8)
+        painted = np.zeros((N, N), np.uint8)
+        cc = (int(round(C[0])), int(round(C[1])))
+        cv2.circle(painted, cc, int(round(25 * ppm)), 1, -1)
+        cv2.circle(painted, cc, int(round(24 * ppm)), 0, -1)
+        cv2.circle(painted, cc, int(round(6 * ppm)), 1, -1)
+        self.centres = []
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 0.3
+            Q = C + self.D * ppm * np.array([math.cos(a), math.sin(a)])
+            self.centres.append(Q)
+            t = np.linspace(0, 2 * math.pi, 4000)
+            P = Q + self.RHO * ppm * np.stack([np.cos(t), np.sin(t)], 1)
+            d = np.hypot(*(P - C).T)
+            side = (C - Q)[0] * (P - Q)[:, 1] - (C - Q)[1] * (P - Q)[:, 0]     # the circle's piece on one side
+            P = P[(d > 6 * ppm) & (d < 24 * ppm) & (side > 0)]
+            line = np.zeros((N, N), np.uint8)
+            for p, q in zip(P, P[1:]):
+                if np.hypot(*(q - p)) < 2:
+                    cv2.line(line, (int(round(p[0] * 16)), int(round(p[1] * 16))),
+                             (int(round(q[0] * 16)), int(round(q[1] * 16))), 1, 3, cv2.LINE_8, 4)
+            c[line > 0] += 35
+        # a small flattened circle with a bright halo round its edge
+        self.halo = C + 15 * ppm * np.array([math.cos(-2.1), math.sin(-2.1)])
+        hc = (int(round(self.halo[0])), int(round(self.halo[1])))
+        cv2.circle(flat, hc, int(round(3.0 * ppm)), 1, -1)
+        cv2.circle(c, hc, int(round(3.5 * ppm)), 35.0, 3)
+        # a wheel track straight across the first curve
+        Q0 = self.centres[0]
+        b = math.atan2(*(C - Q0)[::-1])
+        # the point of the first curve 15 m from the centre, on its kept side
+        cands = [Q0 + self.RHO * ppm * np.array([math.cos(b + s * e), math.sin(b + s * e)])
+                 for s in (1, -1) for e in np.linspace(0, math.pi, 2000)]
+        cands = [x for x in cands if (C - Q0)[0] * (x - Q0)[1] - (C - Q0)[1] * (x - Q0)[0] > 0]
+        x = min(cands, key=lambda x: abs(np.hypot(*(x - C)) - 15 * ppm))
+        tdir = np.array([0.3, 1.0]) / np.hypot(0.3, 1.0)
+        self.track = (x - 30 * ppm * tdir, x + 30 * ppm * tdir)
+        self.cross = x
+        tl = np.zeros((N, N), np.uint8)
+        cv2.line(tl, tuple(int(v) for v in self.track[0]), tuple(int(v) for v in self.track[1]), 1, int(round(0.3 * ppm)))
+        c[tl > 0] += 40
+        flat[painted > 0] = 1
+        c[flat > 0] = 100
+        self.curves = vz.thin_curves(c, flat, painted, ppm, np.ones_like(flat), [self.track])
+
+    def test_each_curve_one_arc_ring_to_disc(self):
+        ppm = self.ppm
+        self.assertEqual(len(self.curves), 3)
+        for Q in self.centres:
+            on = [a for a in self.curves if self._off(a, Q).max() < 0.2]
+            self.assertEqual(len(on), 1, "one arc lying on each curve, within 0.2 m all along")
+            cx, cy, r, t0, t1, w = on[0]
+            self.assertLess(w / ppm, 0.6)
+            ends = sorted(np.hypot(cx + r * math.cos(t) - self.C[0], cy + r * math.sin(t) - self.C[1]) / ppm
+                          for t in (t0, t1))
+            self.assertAlmostEqual(ends[0], 6.0, delta=0.6)      # carried on to the disc
+            self.assertAlmostEqual(ends[1], 24.0, delta=0.6)     # ... and to the ring
+
+    def _off(self, arc, Q):
+        """How far (m) points along an arc found lie from the true curve about Q."""
+        cx, cy, r, t0, t1, _ = arc
+        t = np.linspace(t0, t1, 50)
+        return np.abs(np.hypot(cx + r * np.cos(t) - Q[0], cy + r * np.sin(t) - Q[1]) - self.RHO * self.ppm) / self.ppm
+
+    def test_carried_across_the_track(self):
+        cx, cy, r, t0, t1, w = min(self.curves, key=lambda a: self._off(a, self.centres[0]).max())
+        a = math.atan2(self.cross[1] - cy, self.cross[0] - cx)
+        self.assertTrue(t0 <= a <= t1 or t0 <= a + 2 * math.pi <= t1)
+
+    def test_halo_is_not_a_curve(self):
+        for cx, cy, r, t0, t1, w in self.curves:
+            mid = np.array([cx + r * math.cos(0.5 * (t0 + t1)), cy + r * math.sin(0.5 * (t0 + t1))])
+            self.assertGreater(np.hypot(*(mid - self.halo)) / self.ppm, 5.0)
+
+    def test_arc_shape_in_metres(self):
+        """curve_shape gives an arc in metres lying on the curve found (y up in metres)."""
+        M = lambda q: trace.to_m(F, q)  # noqa: E731
+        for a in self.curves:
+            s = vz.curve_shape(a, M, self.ppm)
+            shp.validate({"shapes": [s]})
+            cx, cy, r = a[:3]
+            sw = shp.sweep(s)
+            rm = 0.5 * (s["r_in"] + s["r_out"])
+            for k in range(11):
+                t = math.radians(s["a0"] + sw * k / 10)
+                p = trace.to_px(F, (s["cx"] + rm * math.cos(t), s["cy"] + rm * math.sin(t)))
+                self.assertLess(abs(math.hypot(p[0] - cx, p[1] - cy) - r) / self.ppm, 0.05)
+            self.assertLess(abs(sw - math.degrees(a[4] - a[3])), 0.5)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class ExactArcs(unittest.TestCase):
+    def test_copies_made_exact(self):
+        """Three arcs a third of a turn apart, one 0.4 m off, become exact copies of their mean."""
+        base = {"type": "arc", "cx": 0.0, "cy": 28.0, "r_in": 25.8, "r_out": 26.2, "a0": 250.0, "a1": 300.0,
+                "fill": "flat"}
+        arcs = []
+        for k in range(3):
+            s = shp.transform(base, shp.rotation(120 * k), (0.0, 0.0))
+            arcs.append({**s, "a1": s["a0"] + 50.0})
+        arcs[1]["cx"] += 0.4
+        made = vz.exact_arcs(arcs, (0.0, 0.0), 3)
+        self.assertEqual(made, 3)
+        for k in (1, 2):
+            back = shp.transform(arcs[k], shp.rotation(-120 * k), (0.0, 0.0))
+            for key in ("cx", "cy", "r_in", "r_out"):
+                self.assertAlmostEqual(back[key], arcs[0][key], delta=0.01)
+            self.assertAlmostEqual(back["a0"] % 360, arcs[0]["a0"] % 360, delta=0.05)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class SmallDiscs(unittest.TestCase):
+    """Six discs sitting on a ring (painted), reaching in from it as CC-2020-GB-0005's twelve do, and
+    one disc on its own, come out as whole circles; two walls crossing, and a stretch of ring the map
+    shows wider than the circle painted for it, do not."""
+
+    def setUp(self):
+        ppm = self.ppm = trace.px_per_m(F)
+        C = self.C = np.array(trace.to_px(F, (0, 0)))
+        px = lambda m: (int(round((C[0] + m[0] * ppm) * 16)), int(round((C[1] + m[1] * ppm) * 16)))  # noqa: E731
+        painted = np.zeros((N, N), np.uint8)
+        cv2.circle(painted, px((0, 0)), int(round(25 * ppm * 16)), 1, -1, cv2.LINE_8, 4)
+        cv2.circle(painted, px((0, 0)), int(round(24 * ppm * 16)), 0, -1, cv2.LINE_8, 4)
+        flat = painted.copy()
+        self.discs = []
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.3
+            m = (23.0 * math.cos(a), 23.0 * math.sin(a))
+            self.discs.append((m, 2.0))
+        self.discs.append(((-9.0, 7.0), 1.8))
+        for m, r in self.discs:
+            cv2.circle(flat, px(m), int(round(r * ppm * 16)), 1, -1, cv2.LINE_8, 4)
+        # two walls 1 m wide crossing
+        self.cross = (9.0, -9.0)
+        for d in ((1, 0), (0, 1)):
+            cv2.line(flat, px((9 - 4 * d[0], -9 - 4 * d[1])), px((9 + 4 * d[0], -9 + 4 * d[1])), 1,
+                     int(round(1.0 * ppm)), cv2.LINE_8, 4)
+        # the ring's band, 3.8 m wide in the map over a stretch, where the circle painted is 1 m
+        self.band = 3.6
+        band = np.zeros((N, N), np.uint8)
+        cv2.circle(band, px((0, 0)), int(round(26.4 * ppm * 16)), 1, -1, cv2.LINE_8, 4)
+        cv2.circle(band, px((0, 0)), int(round(22.6 * ppm * 16)), 0, -1, cv2.LINE_8, 4)
+        yy, xx = np.mgrid[:N, :N]
+        ang = np.arctan2(yy - C[1], xx - C[0])
+        flat[(band > 0) & (abs(ang - self.band) < 0.25)] = 1
+        self.found = vz.small_discs(flat, painted, ppm, np.ones_like(flat))
+
+    def _at(self, m, tol):
+        x, y = self.C[0] + m[0] * self.ppm, self.C[1] + m[1] * self.ppm
+        return [d for d in self.found if math.hypot(d[0] - x, d[1] - y) < tol * self.ppm]
+
+    def test_discs_found_whole(self):
+        for m, r in self.discs:
+            on = self._at(m, 0.4)
+            self.assertEqual(len(on), 1, f"disc at {m}: {on}")
+            self.assertAlmostEqual(on[0][2] / self.ppm, r, delta=0.25)
+
+    def test_walls_crossing_are_not_a_disc(self):
+        self.assertEqual(self._at(self.cross, 2.0), [])
+
+    def test_wider_ring_is_not_a_disc(self):
+        m = (24.5 * math.cos(self.band), 24.5 * math.sin(self.band))
+        self.assertEqual(self._at(m, 3.0), [])
+        self.assertEqual(len(self.found), len(self.discs))
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class JoinCorners(unittest.TestCase):
+    """A square of walls 0.8 m wide whose corners are rounder and wider than a wall (as a ring of
+    blocks' corners are in the map): the centre lines stop short of every corner, and each end runs
+    into crop too wide to be a path, so without joining no wall would meet anything. Joined, there
+    are four paths meeting at the corners. A T and a crossing over standing crop, directly."""
+
+    def test_square_of_walls(self):
+        ppm = trace.px_per_m(F)
+        C = np.array(trace.to_px(F, (0, 0)))
+        corners = [C + ppm * np.array(v) for v in ((-6, -6), (6, -6), (6, 6), (-6, 6))]
+        flat = np.zeros((N, N), np.uint8)
+        c = np.zeros((N, N), np.float32)
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            cv2.line(flat, tuple(int(v) for v in a), tuple(int(v) for v in b), 1, int(round(0.8 * ppm)))
+        for a in corners:
+            cv2.circle(flat, tuple(int(v) for v in a), int(round(1.1 * ppm)), 1, -1)
+        c[flat > 0] = 100
+        paths = vz.thin_paths(c, flat, np.zeros_like(flat), ppm, np.ones_like(flat))
+        self.assertEqual(len(paths), 4, paths)
+        for p, q, w in paths:
+            for e in (p, q):
+                self.assertLess(min(np.hypot(*(e - k)) for k in corners) / ppm, 0.3)
+
+    def test_t_and_standing(self):
+        ppm = 10.0
+        flat = np.zeros((200, 200), bool)
+        flat[95:106, 20:180] = True                # a wall along y = 100
+        flat[20:100, 95:106] = True                # one running into it from above
+        out = [[np.array([20.0, 100.0]), np.array([180.0, 100.0]), 8.0, 1.0],
+               [np.array([100.0, 20.0]), np.array([100.0, 88.0]), 8.0, 1.0],
+               [np.array([150.0, 20.0]), np.array([150.0, 85.0]), 8.0, 1.0]]   # over standing crop
+        joined = vz.join_corners(out, {(1, 1), (2, 1)}, flat, ppm)
+        self.assertEqual(joined, {0, 1})
+        self.assertLess(np.hypot(*(out[1][1] - [100, 100])), 0.5)
+        self.assertEqual(list(out[2][1]), [150.0, 85.0])
+
+
+class NoNameTwice(unittest.TestCase):
+    """No module-level name in the vectoriser is set twice: a second constant of the same name silently
+    changes what the first one's users read."""
+
+    def test_names(self):
+        import ast
+        from collections import Counter
+        src = (Path(__file__).resolve().parents[1] / "src" / "geometry" / "vectorise.py").read_text()
+        names = Counter()
+        for node in ast.parse(src).body:
+            if isinstance(node, ast.Assign):
+                names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+            elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                names[node.name] += 1
+        self.assertEqual([n for n, k in names.items() if k > 1], [])
