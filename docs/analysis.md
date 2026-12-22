@@ -297,7 +297,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
-| T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 59 anomaly items hold up (49 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
+| T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 63 anomaly items hold up (50 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
@@ -356,14 +356,15 @@ anomaly claim, with its evidence and sources.
 [`physical_evidence.csv`](../data/review/physical_evidence.csv) has one row
 per observation, with its split.
 
-**Sample.** Every observation of a physical trace: the 114 rows of kind
+**Sample.** Every observation of a physical trace: the 116 rows of kind
 `magnetic`, `radiation`, `node_changes`, `soil_sample`, `equipment_failure`
-and `stem_bending`, plus two `other` rows that report one (burns to a
-witness; seed and growth changes). That is 116 items in all:
+and `stem_bending`, plus four `other` rows that report one (burns to a
+witness; root damage; seed, embryo and growth changes). That is 120 items in
+all, including four added during the audit (see below):
 
 | | Exploration | Holdout |
 |---|---|---|
-| Anomaly reported | 59 items (49 groups) | 14 items (12 groups) |
+| Anomaly reported | 63 items (50 groups) | 14 items (12 groups) |
 | Looked for, not found (`negated`) | 20 | 8 |
 | Samples taken, no result reported | 13 | 2 |
 
@@ -388,8 +389,8 @@ meets both.
 | Claim | Items (explore / holdout) | Reproduced without a stake? | Man-made formations tested the same way | Decision |
 |---|---|---|---|---|
 | PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood or ICCRA. Tolleson AZ 2005 sent samples to two labs, but both have a stake | Results conflict, and all come from teams with a stake: Haselhoff et al. 2014 found 11% in a man-made control against 71% at Hoeven; ICCRA found none at Trevor WI 2005; Hoos 2004 reports node changes in FGK's man-made formations. Both sides of the published dispute accept that ordinary flattening gives elongation (gravitropism), and ICCRA's own pages report it in weather-flattened crop | Does not hold up |
-| PA02 expulsion cavities, bent nodes | 11 / 2 | No | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
-| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 3 / 2 | No: Levengood only | Not tested | Does not hold up |
+| PA02 expulsion cavities, bent nodes | 13 / 2 | Not shown. At Limerick PA 1992 Bruce Rideout (Ursinus College) and Levengood both saw node splitting and bending, the only repeat by someone outside BLT and ICCRA; Rideout's stake is unknown | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
+| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 5 / 2 | No: Levengood only | Not tested | Does not hold up |
 | PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations | Not tested | Does not hold up |
 | PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 16 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
 | PA06 electric and magnetic fields, compass deviations | 7 / 2 | No: all single readings, two of them beside power lines or a nuclear plant | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
@@ -397,14 +398,16 @@ meets both.
 | PA08 stems bent, not broken | 2 / 0 | No: field impressions | Reproduced in man-made formations (FGK 1997–98; Kutzer & Kleinferchner 1999) | Does not hold up |
 | PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed several times, but our sources do not name the labs or their stakes. Budinger (1999) found a humic-type coating, 27 years after sampling | Not tested | Does not hold up |
 | PA10 burns to a witness | 1 / 0 | No: one medical report | Not applicable | Does not hold up |
+| PA11 heat damage to roots | 1 / 0 | No: one lab (Battelle, for Project Blue Book), no stake, one set of samples | Not tested, but the same lab charred grass roots by heating them in sandy soil to about 300 °F | Does not hold up |
 
 No claim meets the first condition. PA02, PA07 and PA08 also fail the
 second, because the same traces turn up in man-made or wind-flattened
-crop. PA01's man-made tests disagree with each other, and every one of
+crop, and ordinary heat gives PA11's charred roots. PA01's man-made tests disagree with each other, and every one of
 them comes from a team with a stake. The two items closest to passing
 were Tolleson 2005, where two labs found the same thing but both have a
-stake, and the readings by officials, which have no stake but were never
-repeated.
+stake, and Limerick 1992, where an academic of unknown stake saw the same
+node changes as Levengood in crop flattened by wind and rain. The readings
+by officials have no stake but were never repeated.
 
 **Sources.** Each claim's row in `physical_claims.csv` lists its sources,
 and each item links its archive page. The published work:
@@ -456,19 +459,21 @@ not be reproduced, or that also show up in known man-made formations".
 The audit records which items those are. How much weight they carry is a
 question for when scoring is built.
 
-**Found while auditing, for the review queue:**
-- Two physical findings in the cache are missing from `observations`:
-  - Root and plant damage at West Palm Beach FL 1952 (`CC-1952-US-0001`),
-    which Battelle's lab could not reproduce.
-  - Node splitting and reorientation at Limerick PA 1992 (`CC-1992-US-0017`),
-    noted by Bruce Rideout (Ursinus College) and by Levengood.
+**Curation from the audit** (data/review/decisions.csv, 2026-12-21). The
+first review's keyword cues missed four physical findings in the cache.
+They are now confirmed and appended as observations 482–485, so existing
+observation IDs did not change:
+- root and leaf heat damage at West Palm Beach FL 1952 (`CC-1952-US-0001`),
+  found by Battelle's lab against controls;
+- node splitting at Limerick PA 1992 (`CC-1992-US-0017`), seen by Bruce
+  Rideout;
+- node bending with larger cell-wall pits, and reduced embryo development,
+  at the same formation, both from Levengood.
 
-  Neither would pass. Rideout is the only academic outside the field among
-  the measurers, but the farmer put the flattening down to fertiliser and
-  wind.
-- Observation 444 (New Park PA 2004) says the expulsion cavities were "not
-  in the made circles". The page says only that they were found in the
-  wind-flattened patches, and does not say what the made circles showed.
+All four are on exploration formations, and none passes. Observation 444
+(New Park PA 2004) had said the expulsion cavities were "not in the made
+circles". The page gives no result for the made circles, and the detail
+now says so.
 
 ## T-M2a and T-M2b: exploration
 

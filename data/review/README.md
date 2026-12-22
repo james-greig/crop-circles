@@ -73,8 +73,8 @@ elongation, magnetic particles):
 | `decision`, `reason` | `holds_up` only if both conditions are met |
 | `sources` | Papers and pages relied on, `;`-separated |
 
-`physical_evidence.csv` has one row per observation (116: the six trace
-kinds plus two `other` rows that report a physical trace):
+`physical_evidence.csv` has one row per observation (120: the six trace
+kinds plus four `other` rows that report a physical trace):
 
 | Column | Meaning |
 |---|---|
@@ -85,6 +85,12 @@ kinds plus two `other` rows that report a physical trace):
 | `reproduced_here` | Whether anyone repeated this measurement at this formation |
 | `decision` | `does_not_hold_up`, `holds_up`, `not_an_anomaly` or `no_result`. An item holds up only if its claim does |
 | `note` | Anything specific to the item |
+
+The audit also added four rows to `decisions.csv` for findings the keyword
+cues missed (West Palm Beach FL 1952; Limerick PA 1992). Their `cue_kind`
+is the kind itself, since no cue matched. They are appended at the end of
+the file, not sorted, so that existing observation IDs stay the same. It
+also corrected the detail of one row (New Park PA 2004).
 
 No archive prose is stored; `source_url` leads to the page. Like the review
 above, this is a model's reading: edit a row to change a decision.
