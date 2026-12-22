@@ -624,3 +624,87 @@ Not done yet:
 - re-solving the saved corrections in `data/geometry/rectify`;
 - the probability map with an unknown class;
 - the evidence record per formation.
+
+## Probability map plan (2026-12-22)
+
+Agreed 2026-12-22: the whole-field version first, with local light scored
+beside it. The map replaces "one colour threshold" in section 6. It is evidence only: the trace does not read it
+until it has been scored and agreed.
+
+**What it is.** For each pixel of the corrected image, near the formation:
+- `p_flat`, the probability the crop there is flattened;
+- `unknown`, a reason code where the photo cannot say:
+  - outside the photo: the corrected image has no photo behind it, found
+    exactly from the correction and the lens;
+  - wheel track: within 0.35 m of a track found in the field, where bare
+    soil hides the crop;
+  - low contrast: the two crops are too alike there to tell apart, for
+    example under a deep shadow.
+
+Visitors' damage is flattened crop, and the map says so. Whether a
+flattened patch belongs to the design is a question for a later layer, not
+for the map.
+
+**The model.**
+- The same colour mix the tracer learns now.
+- Two classes, flattened and standing. Each is a normal distribution with
+  one shared spread and even odds, refined from the current threshold
+  (EM, six rounds).
+- With one shared spread and even odds, the 50% line falls midway between
+  the two crops, which is where a pixel half of each lies. Edges are
+  therefore not pushed either way.
+  - Tried and rejected: a spread per class. Flattened crop varies more, so
+    every edge moved outward by about a pixel: on clean star, 1.48% of
+    pixels wrong against the threshold's 0.23%, all on edges, all standing
+    called flattened. That is invented geometry.
+  - Even odds, because the share of flattened crop is what we measure; it
+    must not be assumed.
+
+**How it is scored** (new, in `src/benchmark/`):
+- Stage A, against exact truth.
+- Stage B, with truth carried back through the true camera, so correction
+  errors are not charged to the map.
+- Measures:
+  - calibration: of pixels said to be 80% flattened, are 80% flattened?
+    (expected calibration error);
+  - Brier score;
+  - error at 50% against today's threshold, on known pixels;
+  - share of true wheel tracks marked unknown;
+  - share of the area marked unknown.
+
+**First results** (prototype, stage A, hard, seeds 2 and 3; % of known
+pixels wrong at 50%):
+
+| Design | Threshold now | Map, whole-field light | Map, local light |
+|---|---|---|---|
+| star | 2.0 / 2.2 | 2.0 / 2.2 | 0.9 / 0.9 |
+| flower | 1.7 / 2.0 | 1.7 / 2.2 | 2.8 / 3.7 |
+| spokes_one_missing | 2.1 / 2.3 | 2.1 / 2.3 | 1.9 / 1.8 |
+| small_disc | 1.5 / 1.6 | 1.6 / 1.6 | 1.2 / 1.0 |
+
+- On clean photos both versions match the threshold (star 0.23%).
+- Calibration error is 1–2 points for the whole-field version and 1–3.4
+  for the local one.
+- Wheel tracks are 99–100% covered by `unknown`, apart from tracks the
+  search misses.
+  - concentric_rings/hard/2: 63%. The trace falls back to tracks 0.9 m
+    either side of the marked line there; the map will do the same.
+
+**The open choice: how to model light.**
+- *Local light* means each class's brightness is estimated within about
+  6 m. It handles gradients and cloud shadow, which is why star improves.
+- It fails where flattened crop changes brightness with the direction it
+  was laid. On the flower, petals laid away from the light come out
+  darker, and the local model calls them standing.
+- Variants that share one light level between the classes, or take it from
+  standing crop only, did not fix the flower, and gave up most of the gain
+  elsewhere.
+- Recommendation:
+  - Ship the whole-field version first. It is never worse than today's
+    threshold, and its probabilities are honest.
+  - Score the local version beside it on the full benchmark.
+  - The lay-direction problem probably needs texture or orientation, not
+    brightness alone. That is a later step.
+
+**Stored:** maps go to the private cache next to the corrected image, with
+a hash recorded. They become part of the evidence record.
