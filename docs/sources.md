@@ -108,6 +108,9 @@ involvement](#cases-with-official-involvement).
 
 ## Physical-evidence research
 
+Studies of where, when and how formations appear are in
+[prior-work.md](prior-work.md).
+
 - **[BLT Research](https://www.bltresearch.com/)** (Burke, Levengood,
   Talbott; non-profit since 1999 with Rockefeller funding; Nancy Talbott
   president): about 300 formations sampled in 7 countries. 20 lab reports
