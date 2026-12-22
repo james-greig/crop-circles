@@ -9,12 +9,6 @@
 <meta property="og:description" content="A worldwide open record of crop formations, and of who, or what, made them.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mowedbymartians.com/">
-<meta property="og:image" content="https://mowedbymartians.com/brand/share.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mowed by Martians: a cartoon alien flattening a wheat field with a plank and rope">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="/brand/logo.webp" type="image/webp">
 <meta name="theme-color" content="#e8dfc8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4eedd'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%231d2b4f' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%231d2b4f'/%3E%3Ccircle cx='16' cy='3.5' r='2.5' fill='%23c2412d'/%3E%3C/svg%3E">
 <style>
@@ -43,8 +37,6 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
 
   header.top { display: flex; align-items: center; gap: 8px 32px; margin-bottom: 22px; }
-  .logo { margin: 0; flex: none; width: clamp(150px, 24vw, 260px); line-height: 0; }
-  .logo img { width: 100%; height: auto; display: block; }
   .brand { display: block; margin-top: 8px; font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
   h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
   .lede { margin: 6px 0 0; color: var(--muted); max-width: 40em; }
@@ -56,11 +48,17 @@
   /* ---------- controls ---------- */
   .controls { padding: 16px 18px 12px; border-bottom: 1px solid var(--rule); }
   .search { display: flex; gap: 10px; }
+  .filter-toggle { flex: none; font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--ink); padding: 0 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .filter-toggle[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .filter-toggle:hover { border-color: var(--red); }
+  .filter-toggle .n { background: var(--red); color: var(--paper); padding: 1px 6px; letter-spacing: 0; }
+  .filter-toggle .n:empty { display: none; }
   .search input {
     flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; color: var(--ink);
     background: #fffdf6; border: 1px solid var(--ink); padding: 10px 12px; border-radius: 0;
   }
   .search input:focus, select:focus, .filters input:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+  .filters[hidden] { display: none; }
   .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; align-items: end; }
   .filters label.f { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   select, .filters input[type=number] {
@@ -175,9 +173,7 @@
 
   @media (max-width: 760px) {
     header.top { gap: 14px; flex-wrap: wrap; }
-    header.top > div:not(.logo) { flex: 1 1 0; min-width: 0; }
     .about-link { margin-left: 0; flex: 1 1 100%; text-align: center; }
-    .logo { width: 34vw; }
     h1 { font-size: 1.6rem; }
     .lede { font-size: .9rem; }
     .mapview { grid-template-columns: 1fr; }
@@ -196,7 +192,6 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo"><img src="/brand/logo.webp" alt="" width="640" height="607" fetchpriority="high"></div>
     <div>
       <h1>Mowed by Martians</h1>
       <span class="brand">Open survey of crop formations</span>
@@ -209,8 +204,9 @@
     <form class="controls" id="controls" role="search" onsubmit="return false">
       <div class="search">
         <input id="q" type="search" placeholder="Search by place, county, country, ID or archive reference" aria-label="Search formations" autocomplete="off" spellcheck="false">
+        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filters <span class="n" id="filter-n"></span></button>
       </div>
-      <div class="filters">
+      <div class="filters" id="filters" hidden>
         <label class="f">Country<select id="country"><option value="">All countries</option></select></label>
         <label class="f">From<input id="from" type="number" inputmode="numeric" placeholder="year"></label>
         <label class="f">To<input id="to" type="number" inputmode="numeric" placeholder="year"></label>
@@ -414,6 +410,11 @@ function filtersActive() {
 
 let typing;
 function bind() {
+  $("filter-toggle").addEventListener("click", () => {
+    const open = $("filter-toggle").getAttribute("aria-expanded") !== "true";
+    $("filter-toggle").setAttribute("aria-expanded", String(open));
+    $("filters").hidden = !open;
+  });
   $("q").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { state.q = $("q").value; update(); }, 120); });
   for (const k of ["country", "crop", "source", "sort"]) $(k).addEventListener("change", () => { state[k] = $(k).value; update(); });
   for (const k of ["from", "to"]) $(k).addEventListener("change", () => { state[k] = $(k).value; update(); });
@@ -480,6 +481,8 @@ function update() {
     ? `<strong>${fmt.format(ALL.length)}</strong> formations`
     : `<strong>${fmt.format(current.length)}</strong> of ${fmt.format(ALL.length)} formations`;
   $("reset").hidden = !filtersActive();
+  const nf = ["country", "crop", "source", "traced", "located", "claims", "obs"].filter((k) => state[k]).length + (state.from || state.to ? 1 : 0);
+  $("filter-n").textContent = nf ? String(nf) : "";
   $("empty").hidden = current.length > 0;
   $("results").replaceChildren();
   shown = 0;
