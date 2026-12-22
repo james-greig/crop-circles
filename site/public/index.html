@@ -48,6 +48,8 @@
   .brand { display: block; margin-top: 8px; font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
   h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
   .lede { margin: 6px 0 0; color: var(--muted); max-width: 40em; }
+  .about-link { align-self: center; flex: none; margin-left: auto; font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink); border: 1px solid var(--ink); padding: 9px 14px; }
+  .about-link:hover { color: var(--paper); background: var(--red); border-color: var(--red); }
 
   .sheet { background: var(--paper); box-shadow: 0 1px 0 rgba(29, 43, 79, .08), 0 14px 32px rgba(60, 48, 20, .13); }
 
@@ -172,7 +174,9 @@
   .pick .date { font-family: var(--mono); font-size: .8rem; color: var(--muted); white-space: nowrap; }
 
   @media (max-width: 760px) {
-    header.top { gap: 14px; }
+    header.top { gap: 14px; flex-wrap: wrap; }
+    header.top > div:not(.logo) { flex: 1 1 0; min-width: 0; }
+    .about-link { margin-left: 0; flex: 1 1 100%; text-align: center; }
     .logo { width: 34vw; }
     h1 { font-size: 1.6rem; }
     .lede { font-size: .9rem; }
@@ -198,6 +202,7 @@
       <span class="brand">Open survey of crop formations</span>
       <p class="lede">A worldwide open record of crop formations, and of who, or what, made them. Every formation in the index: when and where it was found, which archives list it, what was claimed about who made it, and its traced geometry where there is one.</p>
     </div>
+    <a class="about-link" href="/about">About the project →</a>
   </header>
 
   <main class="sheet">
@@ -266,6 +271,7 @@
 
   <footer>
     <p>Records are merged from five archives and are drafts. Locations matched from place names are approximate and are shown with their precision. Photos stay with the archives that hold them: follow an archive link to see them. Origin is left unexplained until it is scored.</p>
+    <p><a href="/about">About the project: what we're doing and how far we've got</a></p>
     <p id="built"></p>
   </footer>
 </div>

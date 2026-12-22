@@ -77,6 +77,10 @@ The site is a Worker deployed from `site/` with `npx wrangler deploy`,
 serving both the bare domain and www. The home page is the catalogue; it
 replaced the animated holding page on 2026-12-21 (the holding page is in git
 history). Any unknown path, `/formations/` included, serves the home page.
+`/about` (`site/public/about.html`) explains the project in plain language,
+with its stages and results so far. It is written by hand, not built from the
+index: update its numbers, checklists and "progress as of" date when a stage
+moves on or a test is run.
 Wrangler's login must include the Mowed by Martians account.
 
 A private R2 bucket, `crop-circles-private`, is planned in the same account
