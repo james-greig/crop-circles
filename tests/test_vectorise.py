@@ -31,7 +31,8 @@ N, K = 800, 10.0                       # photo px, px per metre
 F = {"cx": 400.0 * 8 / K, "cy": 400.0 * 8 / K, "s": 8 / K, "work": 8.0, "A": None, "Ainv": None}
 RING = (24.0, 25.0)
 KEY = [(15.5, -2.0), (19.5, -2.0), (19.5, 2.0), (15.5, 2.0)]        # outer square of the key path
-KEY_IN = [(16.7, -0.8), (18.3, -0.8), (18.3, 0.8), (16.7, 0.8)]
+KEY_IN = [(17.0, -0.5), (18.0, -0.5), (18.0, 0.5), (17.0, 0.5)]  # bars 1.5 m wide: clearly wider than a path
+                                        # (vectorise.THIN_M, 1.3 m), so the outline's corners are what is tested
 TRACK_Y = -5.0                          # the tramline's midline; tracks 0.9 m either side
 TRAM = [{"id": "tramline1", "type": "path", "points": [[-40.0, TRACK_Y], [40.0, TRACK_Y]], "width": 0.25}]
 
@@ -218,6 +219,60 @@ class ThinRings(unittest.TestCase):
         kept = vz.choose_circles(flat, both, np.ones_like(flat), ppm)
         self.assertEqual(len(kept), 2)
 
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class PlaceEdges(unittest.TestCase):
+    """Colour decides the crop, brightness places the edge: a colour map a pixel too wide all round (as
+    JPEG's half-resolution colour makes it) is brought back to the true edges, under uneven light too, and
+    nothing changes where brightness can't tell the crops apart or away from the colour map's edges."""
+
+    def setUp(self):
+        self.ppm = 10.0
+        t = np.zeros((300, 300), np.uint8)
+        cv2.circle(t, (150, 150), 120, 1, -1)
+        cv2.circle(t, (150, 150), 114, 0, -1)          # a ring 0.6 m wide
+        cv2.circle(t, (150, 150), 40, 1, -1)           # a disc
+        cv2.line(t, (40, 150), (100, 150), 1, 4)       # a thin path
+        self.truth = t
+        self.wide = cv2.dilate(t, np.ones((3, 3), np.uint8))   # one pixel too wide all round
+        self.inside = np.ones_like(t, bool)
+        rng = np.random.default_rng(3)
+        self.noise = rng.normal(0, 4, t.shape).astype(np.float32)
+
+    def wrong(self, m):
+        return int((m != self.truth).sum())
+
+    def test_wide_map_brought_back(self):
+        bright = 90 + 60 * self.truth.astype(np.float32) + self.noise
+        out, info = vz.place_edges(self.wide, bright, self.inside, self.ppm)
+        self.assertLess(self.wrong(out), 0.15 * self.wrong(self.wide), info)
+        self.assertLess(info["net_px"], 0)
+
+    def test_under_a_shadow(self):
+        light = np.linspace(0.35, 1.0, 300, dtype=np.float32)[None, :]   # dark on the left, bright on the right
+        bright = (90 + 60 * self.truth.astype(np.float32)) * light + self.noise
+        out, _ = vz.place_edges(self.wide, bright, self.inside, self.ppm)
+        self.assertLess(self.wrong(out), 0.15 * self.wrong(self.wide))
+        self.assertEqual(out[150, 45], 1)              # the thin path in the shadow is kept
+
+    def test_unchanged_where_brightness_cannot_tell(self):
+        bright = 120 + self.noise                      # the crops equally bright (they differ only in hue)
+        out, info = vz.place_edges(self.wide, bright, self.inside, self.ppm)
+        self.assertEqual(self.wrong(out), self.wrong(self.wide))
+        self.assertEqual(info["moved_px"], 0)
+
+    def test_only_near_edges(self):
+        m = self.wide.copy()
+        m[150, 250] = 1 - m[150, 250]                   # a stray pixel the colour map got wrong, an edge of its own
+        m[60:63, 150] = 1 - m[60:63, 150]
+        bright = 90 + 60 * self.truth.astype(np.float32) + self.noise
+        far = np.zeros_like(m, bool)
+        far[self.truth == 0] = True
+        far &= cv2.dilate(self.wide, np.ones((7, 7), np.uint8)) == 0
+        far &= cv2.dilate((m != self.wide).astype(np.uint8), np.ones((7, 7), np.uint8)) == 0
+        out, _ = vz.place_edges(m, bright, self.inside, self.ppm)
+        self.assertTrue((out[far] == m[far]).all())
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")

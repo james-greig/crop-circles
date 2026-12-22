@@ -597,7 +597,8 @@ runs; "threshold" is the vectoriser's threshold, on the same pixels:
     +29–40%, spokes +32–39% (`outline-fix-2026-12-22`). Designs with broad
     shapes (star, ring_6_discs) are not affected.
   - This is the tracer's colour choice (`trace.colour_map`), not the map's.
-    It is open.
+    The trace's side is fixed in "The colour-mix fix" below; the map still
+    reads the mix as it is.
 - **Wheel tracks:**
   - 100% of true track pixels are marked unknown on overhead runs, and
     99.9% on typical whole-pipeline runs.
@@ -622,6 +623,124 @@ runs; "threshold" is the vectoriser's threshold, on the same pixels:
   largest circle's radii about the design's centre. For the pictogram that
   circle is at x = −20 m, so its stage A trace scores are partly an
   artifact. Stage B is not affected. The map benchmark passes the centre.
+
+## The colour-mix fix (2026-12-22)
+
+**Why thin features came out too wide.** JPEG stores colour at half
+resolution, so the edges of the tracer's learnt colour mix are soft. On a
+thin flattened feature the mix never reaches its full reading, and its 50%
+line falls outside the feature. Without JPEG (a lossless test), concentric
+rings read 8% too large instead of 21%. Our own save of the corrected image
+adds nothing; the first compression, by the camera or the website, does.
+
+**Tried and rejected: choosing brightness or the mix per formation.** The
+trace read whichever showed the two crops more clearly. It chose brightness
+on every synthetic photo, and brightness loses crop in shadow: on 58 hard
+runs, overlap 0.865 → 0.806, missed area 365 → 601 m². Stopped and
+reverted.
+
+**The fix: colour decides the crop, brightness places the edge**
+(`vectorise.place_edges`):
+- The learnt mix still decides which crop each pixel is, since it holds up
+  in shadow.
+- Only pixels within 2 px of its edges can change (`EDGE_BAND_PX`). Each
+  goes to the crop whose brightness it is nearer. Each crop's brightness
+  is taken from its own pixels clear of the edge, within about 3 m
+  (Gaussian, `EDGE_LOCAL_M`), so shadows and gradients are followed.
+- Where the two crops nearby differ by less than 2 noise sd
+  (`EDGE_MIN_SD`), the colour edge stays.
+- It runs only where the tracer learnt a mix, so stage A is unaffected by
+  it.
+
+**A second bias, found on the way: half a pixel.** Contour points and
+edge-pixel centres lie half a pixel inside a mask, so every circle and
+outline fitted to them was half a pixel too small. That is about −3% area
+on a disc and −10% on a thin ring. With edges placed right, this
+shrinkage was what remained. `vectorise.edge_out` moves those points half
+a pixel out, onto the edge, before circles, discs and outlines are fitted.
+It changes every trace, stage A and real photos included.
+
+Tests: `tests/test_vectorise.py`, class `PlaceEdges`. The key-shape test's
+bars are now 1.5 m wide, not 1.2 m. 1.2 m is just under the 1.3 m path
+limit (`THIN_M`), and with the fix the bar came out as a path. The test is
+about corners, so it now uses a bar clearly wider than a path.
+
+**Synthetic** (`data/benchmark/halfpixel-2026-12-22.{csv,md}`, seeds 1–4,
+against `outline-fix-2026-12-22`). Measured layer, medians; missed and
+invented are totals over 80 runs; the last column counts runs whose overlap
+rose or fell by more than 0.005:
+
+| Stage | Condition | Overlap | Area error % (abs) | Radius error % | Missed m² | Invented m² | Better / worse |
+|---|---|---|---|---|---|---|---|
+| A | clean | 0.962 → 0.987 | 3.73 → 1.19 | 0.76 → 0.21 | 844 → 842 | 0 → 0 | 71 / 1 |
+| A | typical | 0.947 → 0.970 | 4.56 → 0.53 | 0.80 → 0.21 | 887 → 886 | 69 → 70 | 61 / 1 |
+| B | clean | 0.962 → 0.978 | 3.31 → 0.64 | 0.66 → 0.10 | 558 → 562 | 3 → 4 | 73 / 3 |
+| B | typical | 0.950 → 0.969 | 3.96 → 0.56 | 0.61 → 0.07 | 608 → 620 | 0 → 0 | 71 / 2 |
+| B | hard | 0.861 → 0.883 | 3.93 → 5.63 | 0.68 → 0.29 | 795 → 807 | 46 → 35 | 73 / 1 |
+
+- **Thin features:** concentric_rings/hard/1 area +40.1 → +7.7%, overlap
+  0.68 → 0.82.
+- **Hard area error rose (+3.1 → +5.3%, signed median).** The radii are
+  right; the area includes flattened crop that is there but not in the
+  design. Visitors' damage the trace keeps is 16 m² per run (median),
+  about 3%. Extra paths and patches the half-pixel shrinkage used to hide
+  make up the rest.
+- **Probes passed, measured layer:** hard stage B 184 → 189 of 204; the
+  rest unchanged.
+- **The idealised layer:** radius error falls everywhere (stage B clean
+  0.57 → 0.09%) and area error in clean and typical. Overlap is mixed in
+  stage B (clean 0.863 → 0.849, 10 runs better and 11 worse), as the
+  idealisation's own choices move with the measured shapes.
+- **What got worse:**
+  - **thin_outer_ring:** the 0.5 m ring is traced either as a ring or as
+    20 straight pieces. The ring search lays one circle down its middle,
+    and whether that is split into the two edges depends on the seed.
+    That was so before: overlap above 0.95 in 7 of 20 runs then, and in
+    11 of 20 now, but on different seeds. Clean/B/1 and /4 fell
+    0.95 → 0.90. This is the older open fault, not a new one.
+  - The pictogram, three runs fall 0.006–0.015, all at overlap about
+    0.24 (the harness artifact noted under "The probability map").
+  - pinwheel/typical/A/3 0.880 → 0.850, concentric_rings/clean/B/3
+    0.926 → 0.913.
+
+**Tried for the thin ring and not kept:**
+- A rule that brightness may place an edge only where each crop has enough
+  clear pixels nearby. It stops the ragged edges on the 0.5 m ring, but it
+  undid most of the gain on hard concentric rings (+7.7 → +25.3%).
+- Searching for circles on the raw contour points and fitting only the
+  final circle on moved points. The ring was found in 8 of 20 runs, the
+  same as before the fix.
+
+**Real photos** (`data/benchmark/repeat-halfpixel-2026-12-22.{csv,md}`,
+against `repeat-outline-fix-2026-12-22`). Each try is compared with that
+photo's own trace from the saved marks:
+- Steadier:
+  - CC-2020-GB-0024: overlap 0.47–0.84 → 0.87–0.88, area change
+    12.6–111.9% → 4.5–5.8%;
+  - CC-2020-GB-0023: 0.77–0.83 → 0.87–0.97;
+  - CC-2020-GB-0005: 0.72–0.81 → 0.81–0.87;
+  - CC-2023-GB-0005: largest radius change 33–49% → 0.9–23%.
+- Slightly less steady:
+  - CC-2020-GB-0014: 0.942–0.947 → 0.932–0.936;
+  - CC-2022-GB-0007: 0.75–0.78 → 0.72–0.75;
+  - CC-2022-GB-0011: largest radius change 3–9% → 11–20%.
+- The same four formations fail as before (photo bounds, and no ring found
+  for CC-2023-XX-0002).
+
+**Two photos of one formation:**
+- CC-2021-GB-0010: overlap 0.881 → 0.883. But the second photo's outer ring
+  (about 0.8 m wide) is now traced as straight pieces, not a circle. This
+  is the thin-ring fault above, on a real photo.
+- CC-2020-GB-0005: overlap 0.577 → 0.470. The second photo's trace never
+  finds the outer ring, in either version. The first photo's trace now
+  does (a ring, more circles, fewer leftover pieces), so the two agree
+  less.
+
+**Still open:**
+- Thin rings: a ring up to about twice the circle search's tolerance wide
+  (0.25 m each side, so about 0.5 m; 0.8 m on CC-2021-GB-0010) is found as
+  a ring or traced as straight pieces by chance.
+- The probability map still reads the learnt mix without edge placement.
 
 ## History
 

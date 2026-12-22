@@ -629,11 +629,24 @@ flattened features by about a pixel each side on hard photos (traces of
 concentric rings and spokes up to 40% too large), and that it nearly hides
 CC-2020-GB-0023.
 
+Colour-mix fix (2026-12-22): JPEG keeps colour at half resolution, so the
+learnt mix's edges are soft. The trace now lets the mix decide which crop a
+pixel is and brightness place the edges, within 2 px of them
+(`vectorise.place_edges`). A second bias found on the way is also fixed:
+circles and outlines were fitted to points half a pixel inside the edge
+(`vectorise.edge_out`). Choosing brightness for the whole formation was
+tried and rejected, because it loses crop in shadow. Across stages A and B,
+overlap rose in 349 of 400 runs; median radius error is now 0.07–0.29%.
+See `docs/benchmark.md` ("The colour-mix fix"). Thin rings, about 0.5–0.8 m,
+remain a coin toss in the circle search; that was already so.
+
 Not done yet:
 - pair correction with the lens;
 - re-solving the saved corrections in `data/geometry/rectify`;
-- the colour mix the map and the trace read (brightness or a learnt mix),
-  judged on edges as well as separation; then the choice of light;
+- the map reading the same edges as the trace (brightness placing the
+  learnt mix's edges); then the choice of light;
+- thin rings in the circle search: a ring up to about 0.5–0.8 m wide is
+  found as a ring or traced as straight pieces by chance;
 - low contrast per area, not only for the whole map;
 - the map reading the whole design, not only the largest ring's area;
 - the evidence record per formation (the map stored with its hash).

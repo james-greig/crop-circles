@@ -4,7 +4,9 @@ Where trace.py searches the photo for lines, rings and areas, this starts from t
 flattened and standing crop and explains it:
 
 1. Map. The colour mix the tracer learnt from the marked ring (trace.colour_map) is thresholded
-   (Otsu) inside the ring, the side the ring falls on being flattened.
+   (Otsu) inside the ring, the side the ring falls on being flattened. Colour decides which crop a
+   pixel is; brightness then places the edges (place_edges): JPEG keeps colour at half resolution,
+   so a colour mix's edges are soft and its 50% line falls outside thin flattened features.
 2. Round. The outermost ring's outer edge is fitted with an ellipse; if it is out of round (the
    perspective correction is never perfect), an area-keeping affine map about its centre makes it
    round. Same rule as the correction itself: a marked circle is round. Kept in the draft as
@@ -63,6 +65,43 @@ def threshold(c, inside):
     u8 = np.clip((c - lo) / max(hi - lo, 1e-6) * 255, 0, 255).astype(np.uint8)
     t, _ = cv2.threshold(u8[inside], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     return ((u8 > t) & inside).astype(np.uint8)
+
+
+EDGE_BAND_PX = 2      # pixels this close to the colour map's edges are placed by brightness (JPEG's colour is
+                      # half resolution and the map is blurred 1 px: the colour edge's reach either side)
+EDGE_LOCAL_M = 3.0    # each crop's brightness is taken from its own pixels within about this far (Gaussian)
+EDGE_MIN_SD = 2.0     # ... and an edge pixel is moved only where the two differ by this many noise sd
+
+
+def place_edges(flat, bright, inside, ppm):
+    """Colour decides the crop, brightness places the edge.
+
+    flat: the colour mix's map (1 flattened); bright: the photo's brightness, unblurred, same frame. Only
+    pixels within EDGE_BAND_PX of an edge of flat can change: each goes to the crop whose brightness it
+    is nearer, each crop's brightness being that of its own pixels (clear of the edge) nearby, so light
+    across the field (a shadow, a gradient) is followed. Nowhere else can it change, so a crop the colour
+    mix shows and brightness can't (the two equally bright) is kept, and where the crops nearby are not
+    told apart by brightness (EDGE_MIN_SD), the colour mix's edge stays. Returns (map, info)."""
+    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * EDGE_BAND_PX + 1,) * 2)
+    near = (cv2.dilate(flat, band) != cv2.erode(flat, band)) & inside
+    clear = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * (EDGE_BAND_PX + 1) + 1,) * 2)
+    own_f = cv2.erode(flat, clear).astype(bool) & inside
+    own_s = cv2.erode((1 - flat).astype(np.uint8), clear).astype(bool) & inside
+    if not own_f.any() or not own_s.any():
+        return flat, {"edges": "colour map's (no clear pixels of one crop)", "moved_px": 0}
+    s = EDGE_LOCAL_M * ppm
+    g = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)  # noqa: E731
+    wf, ws = g(own_f), g(own_s)
+    mf = g(bright * own_f) / np.maximum(wf, 1e-6)
+    ms = g(bright * own_s) / np.maximum(ws, 1e-6)
+    noise = 1.4826 * float(np.median(np.abs(bright[own_s] - ms[own_s])))
+    ok = near & (wf > 1e-3) & (ws > 1e-3) & (np.abs(mf - ms) > EDGE_MIN_SD * noise)
+    out = flat.copy()
+    out[ok] = ((bright[ok] - (mf[ok] + ms[ok]) / 2) * np.sign(mf[ok] - ms[ok]) > 0).astype(np.uint8)
+    moved = int((out != flat).sum())
+    return out, {"edges": f"placed by brightness within {EDGE_BAND_PX} px of the colour map's edges",
+                 "edge_px": int(near.sum()), "placed_px": int(ok.sum()), "moved_px": moved,
+                 "net_px": int(out.sum()) - int(flat.sum())}
 
 
 def round_up(flat, C, R):
@@ -776,6 +815,30 @@ def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=Non
 
 # ---------------------------------------------------------------- circles
 
+def edge_out(mask):
+    """Pixel centres along a mask's edge (a contour's points, or its edge pixels) lie half a pixel inside
+    it: a circle or outline fitted to them is half a pixel too small all round (a disc 25 px across loses
+    4% of its area, a ring 6 px wide 17%). Returns a function moving such points half a pixel out of the
+    mask, along its normal there, onto the edge between its pixels and the others."""
+    g = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.0)
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
+    h, w = mask.shape
+
+    def move(P):
+        P = np.asarray(P, np.float64)
+        if not len(P):
+            return P
+        xi = np.clip(np.round(P[:, 0]).astype(int), 0, w - 1)
+        yi = np.clip(np.round(P[:, 1]).astype(int), 0, h - 1)
+        n = np.stack([gx[yi, xi], gy[yi, xi]], 1).astype(np.float64)
+        L = np.linalg.norm(n, axis=1)
+        n[L > 1e-6] /= L[L > 1e-6, None]
+        n[L <= 1e-6] = 0
+        return P - 0.5 * n          # the gradient points into the mask
+    return move
+
+
 def fit_circle(p):
     x, y = p[:, 0], p[:, 1]
     A = np.c_[2 * x, 2 * y, np.ones(len(x))]
@@ -787,7 +850,8 @@ def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16):
     """[(cx, cy, r, degrees covered)] of circles many edge points lie on."""
     rng = np.random.default_rng(seed)
     cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-    contours = [c[:, 0, :].astype(np.float64) for c in cs if len(c) >= 60]
+    out = edge_out(flat)
+    contours = [out(c[:, 0, :]) for c in cs if len(c) >= 60]
     if not contours:
         return []
     pts = np.concatenate(contours)
@@ -1025,7 +1089,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
     free = edge & ~near_painted \
         & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)    # not where the map ends
     fy, fx = np.nonzero(free)
-    fpts = np.stack([fx, fy], 1).astype(np.float64)
+    fpts = edge_out(F)(np.stack([fx, fy], 1))
     taken = np.zeros_like(F)
     out = []
     a = np.linspace(0, 2 * math.pi, 72, endpoint=False)
@@ -1139,7 +1203,7 @@ def large_discs(flat, painted, ppm, inside, seed=0):
     near_painted = cv2.dilate(painted.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kp, kp))) > 0
     free = edge & ~near_painted & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
     fy, fx = np.nonzero(free)
-    fpts = np.stack([fx, fy], 1).astype(np.float64)
+    fpts = edge_out(F)(np.stack([fx, fy], 1))
     tol = LARGE_TOL_M * ppm
     taken = np.zeros_like(F)
     out = []
@@ -1926,6 +1990,7 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
             diff[keep_standing > 0] = 0
         diff = cv2.morphologyEx(diff, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
         cs, hier = cv2.findContours(diff, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+        out_of = edge_out(diff)
         for i, c in enumerate(cs):
             if hier[0][i][3] != -1:
                 continue
@@ -1964,9 +2029,9 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
             holes, j = [], hier[0][i][2]
             while j != -1:
                 if cv2.contourArea(cs[j]) >= min_m2 * ppm * ppm and not _filled(cs[j], filled):
-                    holes.append(outline_edges(cs[j][:, 0, :].astype(np.float64), ppm, circles))
+                    holes.append(outline_edges(out_of(cs[j][:, 0, :]), ppm, circles))
                 j = hier[0][j][0]
-            out.append((outline_edges(c[:, 0, :].astype(np.float64), ppm, circles), val, area, holes))
+            out.append((outline_edges(out_of(c[:, 0, :]), ppm, circles), val, area, holes))
     return sorted(out, key=lambda t: -t[2])
 
 
@@ -2260,6 +2325,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         flat = threshold(c, inside)
+    if weights_rgb is not None:         # a colour mix: brightness places its edges (with brightness alone, no need)
+        bright = bgr.astype(np.float32).mean(axis=2)
+        if A is not None:
+            bright = cv2.warpAffine(bright, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        flat, info["edges"] = place_edges(flat, bright, inside, ppm)
     tram = [dict(t, points=[trace.to_m(f, to_round(trace.to_px(f, p))) for p in t["points"]]) for t in tramlines]
     tracks, missing = [], []
     for t in tram:
