@@ -108,7 +108,8 @@ src/
   geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo
                 picker; homography.py and rectify.py, perspective correction; trace.py,
                 the tracer; vectorise.py, the vectoriser; construct.py, its construction
-                lines and circles; review.py, the review editor
+                lines and circles; cropmap.py, the flattened-crop probability map;
+                review.py, the review editor
   ingest/       one collector and one loader per source; wayback.py for archived sites
   publish/      the site's catalogue data and geometry files, from the index database; coast.py, the globe's coastlines
   storage/      backup of the local cache to a private R2 bucket
@@ -153,6 +154,7 @@ environment beside the repo, so everything else stays standard library only:
 ~/research/crop-circles-env/bin/pip install torch torchvision numpy opencv-python-headless scikit-image "transformers>=4.56" pillow
 ~/research/crop-circles-env/bin/python src/geometry/trace.py trace <id> # trace with the vectoriser
 ~/research/crop-circles-env/bin/python src/geometry/vectorise.py <id>  # re-vectorise an existing draft
+~/research/crop-circles-env/bin/python src/geometry/cropmap.py <id>    # its probability map, into the cache
 ~/research/crop-circles-env/bin/python src/geometry/review.py serve    # review drafts at http://127.0.0.1:8767
 ~/research/crop-circles-env/bin/python -m unittest discover tests      # all tests, none skipped
 ```

@@ -619,11 +619,24 @@ outline to a shape with no area. This fixes star/hard/seed 2 and
 flower/typical/seed 1, the two runs where the trace filled a standing area.
 No other synthetic run changed. See `docs/benchmark.md` ("The outline fix").
 
+Probability map (2026-12-22): `src/geometry/cropmap.py`, evidence only
+(the trace does not read it). Light "field" and "local" scored on 360
+synthetic runs (`docs/benchmark.md`, "The probability map"). The field map
+matches the threshold and its probabilities are calibrated to about 1
+point. Local light is better everywhere except hard whole-pipeline photos.
+The benchmark found that the tracer's learnt colour mix widens thin
+flattened features by about a pixel each side on hard photos (traces of
+concentric rings and spokes up to 40% too large), and that it nearly hides
+CC-2020-GB-0023.
+
 Not done yet:
 - pair correction with the lens;
 - re-solving the saved corrections in `data/geometry/rectify`;
-- the probability map with an unknown class;
-- the evidence record per formation.
+- the colour mix the map and the trace read (brightness or a learnt mix),
+  judged on edges as well as separation; then the choice of light;
+- low contrast per area, not only for the whole map;
+- the map reading the whole design, not only the largest ring's area;
+- the evidence record per formation (the map stored with its hash).
 
 ## Probability map plan (2026-12-22)
 

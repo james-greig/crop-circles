@@ -1,0 +1,292 @@
+"""Score the flattened-crop probability map (geometry/cropmap.py) against synthetic truth.
+
+Each run maps one synthetic photo both ways (light "field" and "local") and compares every pixel the map
+reads with the truth there:
+  stage A  the exact overhead image (render.overhead): truth is exact;
+  stage B  a camera photo through the whole pipeline (correction with the camera, trace): truth is carried
+           from each corrected pixel to the photo by the correction's own map (cropmap.photo_px) and from the
+           photo to the ground by the TRUE camera, so the correction's errors are not charged to the map.
+
+Measures, on the pixels the map reads (inside the map, not unknown):
+  err_pct          wrong at 50%;   threshold_err_pct  the vectoriser's threshold, wrong on the same pixels
+  confident_wrong_pct   wrong with p below 0.1 or above 0.9
+  ece              calibration: |said - found| over ten bins of p, weighted by their pixels
+  brier            mean (p - truth)^2
+  area_ratio       flattened area at 50% over the true flattened area (1: edges not pushed)
+  track_cover_pct  share of true wheel-track pixels in the map marked unknown (wheel track)
+  unknown_pct      share of the map unknown, by reason
+
+    python src/benchmark/map_bench.py one star hard A --seed 2
+    python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>      # B runs use seeds 1-2 only
+    python src/benchmark/map_bench.py report <dir> --csv x.csv --md x.md
+Needs the tracing environment (README.md).
+"""
+
+import argparse
+import csv
+import json
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SRC))
+sys.path.insert(0, str(SRC / "ingest"))
+
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
+from benchmark import designs, render  # noqa: E402
+from benchmark import run as bench  # noqa: E402
+from geometry import cropmap, rectify, trace  # noqa: E402
+import photo_fetch  # noqa: E402
+
+LIGHTS = ("field", "local")
+STAGES = {"A": ("clean", "typical", "hard"), "B": ("clean", "typical", "hard")}
+B_SEEDS = (1, 2)
+
+
+def _ground_truth(sc, X, Y, ok):
+    g, half = sc["gppm"], sc["half"]
+    n = sc["observed_mask"].shape[0]
+    gx = np.round((X + half) * g - 0.5)
+    gy = np.round((half - Y) * g - 0.5)
+    ok = ok & np.isfinite(gx) & np.isfinite(gy) & (gx >= 0) & (gy >= 0) & (gx < n) & (gy < n)
+    gx = np.where(ok, gx, 0).astype(int)
+    gy = np.where(ok, gy, 0).astype(int)
+    tracks = render.track_mask(sc["tramlines"], g, half)
+    return sc["observed_mask"][gy, gx].astype(bool) & ok, tracks[gy, gx] & ok, ok
+
+
+def ring_of(case):
+    """The largest ring or circle: (r_in, r_out) as vectorise.outer_ring gives them, and its centre (a
+    pictogram's is not the design's)."""
+    s = max((s for s in case["design"]["shapes"] if s["type"] in ("ring", "circle")),
+            key=lambda s: s.get("r_out", s.get("r", 0)))
+    return (s.get("r_in", 0.8 * s.get("r", 0)), s.get("r_out", s.get("r"))), (s["cx"], s["cy"])
+
+
+def stage_a(sc):
+    ov = render.overhead(sc)
+    h, w = ov["image"].shape[:2]
+    u, v = np.meshgrid(np.arange(w, dtype=np.float64), np.arange(h, dtype=np.float64))
+    X, Y = render.frame_to_ground(ov["frame"], u, v)
+    truth = _ground_truth(sc, X, Y, np.ones((h, w), bool))
+    ring, centre = ring_of(sc["case"])
+    maps = {light: cropmap.crop_map(ov["image"], ov["frame"], None, ring, ov["tramlines"], light=light,
+                                    centre_m=centre) for light in LIGHTS}
+    return maps, truth
+
+
+def stage_b(sc, work, fid):
+    ph = render.photo(sc)
+    for sub in ("rectify", "rectified", "drafts", "final", "photos"):
+        (work / sub).mkdir(parents=True, exist_ok=True)
+    rectify.OUT_DIR, rectify.IMAGES = work / "rectify", work / "rectified"
+    photo_fetch.CACHE_ROOT = work
+    trace.DRAFTS, trace.FINAL = work / "drafts", work / "final"
+    trace.check_side = lambda *a, **k: None            # synthetic: not in the split
+    path = work / "photos" / f"{fid}.jpg"
+    cv2.imwrite(str(path), ph["image"], [cv2.IMWRITE_JPEG_QUALITY, 100])
+    w, h = ph["size"]
+    rec = rectify.solve_photo(fid, f"synthetic:{sc['case']['name']}/{sc['cond']}/{sc['seed']}", "", path, w, h,
+                              ph["marks"])
+    rec["status"] = "accepted"
+    rectify.save(rec)
+    trace.trace_formation(fid, method="mask")
+    maps = {}
+    for light in LIGHTS:
+        maps[light], bgr = cropmap.for_formation(fid, light)
+    res = rec["result"]
+    px, py, ok = cropmap.photo_px(res["H"], res.get("lens"), (bgr.shape[1], bgr.shape[0]))
+    ok &= (px >= 0) & (py >= 0) & (px < w - 1) & (py < h - 1)
+    X, Y = render.photo_to_ground(ph["camera"], np.where(ok, px, w / 2), np.where(ok, py, h / 2))
+    truth = _ground_truth(sc, X, Y, ok)
+    info = {"lens": bool(res.get("lens")), "camera_used": (res.get("camera") or {}).get("used")}
+    return maps, truth, info
+
+
+def score(m, truth):
+    flat, tracks, shown = truth
+    p = m["p_flat"]
+    read = np.isfinite(p) & shown
+    out = {k: v for k, v in m["info"].items() if k in ("two_crops_gain", "separation", "uncertain_pct", "flat_pct")}
+    out["unknown_pct"] = m["info"]["unknown_pct"]
+    on_tracks = m["roi"] & tracks
+    out["track_cover_pct"] = (round(100 * float((m["unknown"][on_tracks] == cropmap.TRACK).mean()), 1)
+                              if on_tracks.any() else None)
+    if not read.any():
+        out["read_px"] = 0
+        return out
+    q, t = p[read].astype(np.float64), flat[read]
+    wrong = (q > 0.5) != t
+    bins = np.minimum((q * 10).astype(int), 9)
+    out.update({
+        "read_px": int(read.sum()),
+        "err_pct": round(100 * float(wrong.mean()), 3),
+        "threshold_err_pct": round(100 * float((m["threshold"][read].astype(bool) != t).mean()), 3),
+        "confident_wrong_pct": round(100 * float((wrong & ((q < 0.1) | (q > 0.9))).mean()), 3),
+        "ece": round(float(sum((bins == b).mean() * abs(q[bins == b].mean() - t[bins == b].mean())
+                               for b in range(10) if (bins == b).any())), 4),
+        "brier": round(float(((q - t) ** 2).mean()), 4),
+        "area_ratio": round(float((q > 0.5).sum() / max(1, t.sum())), 4),
+    })
+    return out
+
+
+def run_one(name, cond, stage, seed, out_dir):
+    case = designs.by_name()[name]
+    key = f"{name}.{cond}.{stage}.{seed}"
+    t0 = time.time()
+    result = {"case": name, "condition": cond, "stage": stage, "seed": seed}
+    try:
+        sc = render.scene(case, cond, seed)
+        if stage == "A":
+            maps, truth = stage_a(sc)
+            info = {}
+        else:
+            with tempfile.TemporaryDirectory(dir=str(bench.BENCH_ROOT)) as tmp:
+                maps, truth, info = stage_b(sc, Path(tmp), bench.SUPPORTED_FID.format(seed % 10000))
+        result["info"] = info
+        result["lights"] = {light: score(m, truth) for light, m in maps.items()}
+        result["ok"] = True
+    except (Exception, SystemExit) as e:   # a run that fails is a result too
+        result["ok"] = False
+        result["error"] = f"{type(e).__name__}: {e}"[:300]
+        result["traceback"] = traceback.format_exc()[-1500:]
+    result["seconds"] = round(time.time() - t0, 1)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{key}.json").write_text(json.dumps(result, indent=1) + "\n")
+    return result
+
+
+def suite(seeds):
+    return [(c["name"], cond, stage, s) for stage, conds in STAGES.items() for s in seeds
+            if stage == "A" or s in B_SEEDS for c in designs.library() for cond in conds]
+
+
+def run_all(out_dir, jobs, seeds):
+    bench.BENCH_ROOT.mkdir(parents=True, exist_ok=True)
+    todo = [r for r in suite(seeds) if not (out_dir / "{}.{}.{}.{}.json".format(*r)).exists()]
+    procs, done = [], 0
+    while todo or procs:
+        while todo and len(procs) < jobs:
+            name, cond, stage, s = todo.pop(0)
+            procs.append(subprocess.Popen([sys.executable, __file__, "one", name, cond, stage, "--seed", str(s),
+                                           "--out", str(out_dir)], stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL))
+        time.sleep(1)
+        for p in [p for p in procs if p.poll() is not None]:
+            procs.remove(p)
+            done += 1
+        print(f"\r{done} done, {len(procs)} running, {len(todo)} to go", end="", flush=True)
+    print()
+
+
+COLUMNS = ["case", "condition", "stage", "seed", "light", "ok", "read_px", "err_pct", "threshold_err_pct",
+           "confident_wrong_pct", "ece", "brier", "area_ratio", "track_cover_pct", "unknown_outside_pct",
+           "unknown_track_pct", "unknown_low_contrast_pct", "uncertain_pct", "two_crops_gain", "error"]
+
+
+def rows(out_dir):
+    out = []
+    for p in sorted(Path(out_dir).glob("*.json")):
+        r = json.loads(p.read_text())
+        base = {k: r[k] for k in ("case", "condition", "stage", "seed", "ok")}
+        if not r["ok"]:
+            out.append(dict(base, error=r.get("error", "")))
+            continue
+        for light, s in r["lights"].items():
+            u = s.get("unknown_pct", {})
+            out.append(dict(base, light=light, unknown_outside_pct=u.get("outside the photo"),
+                            unknown_track_pct=u.get("wheel track"), unknown_low_contrast_pct=u.get("low contrast"),
+                            **{k: s.get(k) for k in COLUMNS if k in s}))
+    return out
+
+
+def _med(vals):
+    v = sorted(x for x in vals if x is not None)
+    return None if not v else (v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2)
+
+
+def _fmt(v, nd=1):
+    return "–" if v is None else f"{v:.{nd}f}"
+
+
+def summary_md(rs):
+    lines = ["Medians over runs (designs x seeds); err and threshold err on the same pixels. "
+             "Worst: the run with the largest err.", "",
+             "| Stage | Condition | Light | Runs | Err % | Threshold err % | Confident wrong % | ECE | Area ratio | "
+             "Tracks covered % | Worst err % (run) |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for stage in STAGES:
+        for cond in STAGES[stage]:
+            for light in LIGHTS:
+                g = [r for r in rs if r["stage"] == stage and r["condition"] == cond and r.get("light") == light
+                     and r.get("err_pct") is not None]
+                if not g:
+                    continue
+                worst = max(g, key=lambda r: r["err_pct"])
+                lines.append(f"| {stage} | {cond} | {light} | {len(g)} | {_med(r['err_pct'] for r in g):.2f} | "
+                             f"{_med(r['threshold_err_pct'] for r in g):.2f} | "
+                             f"{_med(r['confident_wrong_pct'] for r in g):.2f} | {_med(r['ece'] for r in g):.4f} | "
+                             f"{_med(r['area_ratio'] for r in g):.4f} | {_fmt(_med(r['track_cover_pct'] for r in g))} | "
+                             f"{worst['err_pct']:.2f} ({worst['case']}/{worst['seed']}) |")
+    failed = [r for r in rs if not r["ok"]]
+    low = [r for r in rs if r.get("unknown_low_contrast_pct")]
+    lines += ["", f"Failed runs: {len(failed)}" + "".join(f"\n- {r['case']}/{r['condition']}/{r['stage']}/{r['seed']}: "
+                                                         f"{r.get('error', '')[:120]}" for r in failed),
+              f"Maps called low contrast: {len(low)}" + "".join(f"\n- {r['case']}/{r['condition']}/{r['stage']}/"
+                                                               f"{r['seed']} ({r['light']})" for r in low)]
+    # per design, local against field: where local light helps and where it hurts
+    lines += ["", "Local light against field, per design (median err %, all stages and conditions):", "",
+              "| Design | Field | Local |", "|---|---|---|"]
+    for c in designs.library():
+        f = _med(r["err_pct"] for r in rs if r["case"] == c["name"] and r.get("light") == "field")
+        lo = _med(r["err_pct"] for r in rs if r["case"] == c["name"] and r.get("light") == "local")
+        if f is not None:
+            lines.append(f"| {c['name']} | {f:.2f} | {lo:.2f} |")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+    one = sub.add_parser("one")
+    one.add_argument("case")
+    one.add_argument("condition", choices=list(render.CONDITIONS))
+    one.add_argument("stage", choices=list(STAGES))
+    one.add_argument("--seed", type=int, default=1)
+    one.add_argument("--out", default=str(bench.BENCH_ROOT / "maps"))
+    al = sub.add_parser("all")
+    al.add_argument("--jobs", type=int, default=6)
+    al.add_argument("--seeds", type=bench.seeds_arg, default=[1])
+    al.add_argument("--out", default=str(bench.BENCH_ROOT / "maps"))
+    rp = sub.add_parser("report")
+    rp.add_argument("dir")
+    rp.add_argument("--csv")
+    rp.add_argument("--md")
+    a = ap.parse_args()
+    if a.command == "one":
+        r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out))
+        print(json.dumps({k: v for k, v in r.items() if k != "traceback"}, indent=1)[:3000])
+    elif a.command == "all":
+        run_all(Path(a.out), a.jobs, a.seeds)
+    else:
+        rs = rows(a.dir)
+        if a.csv:
+            with open(a.csv, "w", newline="") as fh:
+                wr = csv.DictWriter(fh, fieldnames=COLUMNS, extrasaction="ignore")
+                wr.writeheader()
+                wr.writerows(rs)
+        md = summary_md(rs)
+        if a.md:
+            Path(a.md).write_text(md)
+        print(md)
+
+
+if __name__ == "__main__":
+    main()
