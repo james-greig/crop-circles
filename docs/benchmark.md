@@ -546,6 +546,10 @@ and B, seeds 1–4). Against `wired-2026-12-22` (stage B) and
 - Measured probes, stage B: typical 193 → 194 of 204; hard 182 → 184 of
   204.
 - The idealised layer, and all of stage A, are unchanged.
+- **Real photos** (`data/benchmark/repeat-outline-fix-2026-12-22.{csv,md}`,
+  against `repeat-wired-2026-12-22`): of 124 rows, one changed.
+  CC-2020-GB-0005, try 1, intended layer: invented 27.2 → 0 m², overlap
+  0.84 → 0.87. Two-photo agreement is unchanged.
 - **Still open:** five hard runs invent 5.7–10.1 m² each. They are
   concentric_rings/3, extra_disc/3, out_of_round/1, ring_5_discs/3 and
   spokes_one_missing/1, and all five did so before the fix.
