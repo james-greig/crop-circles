@@ -2093,6 +2093,11 @@ def check_side(fid, include_holdout):
                          f"(docs/analysis.md); pass --holdout only when the confirmatory tests call for it")
 
 
+def _tc(rec, h, p):
+    """A photo point into the corrected image through h, by way of the record's lens (if any)."""
+    return hg.apply(h, hg.undistort((rec.get("result") or {}).get("lens"), p))
+
+
 def tramline_scale(rec, h_out):
     """px of the corrected image per tramline spacing, from the evenly spaced set; None without one."""
     from geometry import rectify
@@ -2101,7 +2106,7 @@ def tramline_scale(rec, h_out):
         if not ev or not sp:
             continue
         order, mult = sp
-        lines = [(hg.apply(h_out, a), hg.apply(h_out, b)) for a, b in g]
+        lines = [(_tc(rec, h_out, a), _tc(rec, h_out, b)) for a, b in g]
         gaps = hg.gaps(lines, order)
         return statistics.median(gp / m for gp, m in zip(gaps, mult))
     return None
@@ -2147,9 +2152,9 @@ def wheel_gauge(rec, h_out=None):
         t = min(max((cx - x1) * u[0] + (cy - y1) * u[1], 0.0), length)
         f = (x1 + u[0] * t, y1 + u[1] * t)
         hw = e["half_width_px"]
-        a = hg.apply(h, (f[0] + n[0] * hw, f[1] + n[1] * hw))
-        b = hg.apply(h, (f[0] - n[0] * hw, f[1] - n[1] * hw))
-        f0, f1 = hg.apply(h, f), hg.apply(h, (f[0] + u[0], f[1] + u[1]))
+        a = _tc(rec, h, (f[0] + n[0] * hw, f[1] + n[1] * hw))
+        b = _tc(rec, h, (f[0] - n[0] * hw, f[1] - n[1] * hw))
+        f0, f1 = _tc(rec, h, f), _tc(rec, h, (f[0] + u[0], f[1] + u[1]))
         v = (f1[0] - f0[0], f1[1] - f0[1])
         out.append(abs(v[0] * (a[1] - b[1]) - v[1] * (a[0] - b[0])) / math.hypot(*v))   # across the corrected line
     return (statistics.median(out), len(out)) if out else (None, 0)
@@ -2168,7 +2173,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
         rec = rectify.load(fid)
         h_out = rec["result"]["H"]
     marks = rec["marks"]
-    circles = [[hg.apply(h_out, p) for p in c] for c in marks["circles"]]
+    circles = [[_tc(rec, h_out, p) for p in c] for c in marks["circles"]]
     rows = rectify.read_image(image)
     cmap_img, cmap = colour_map(*rows, circles)
     img, area_img, on = path_image(rows, cmap_img, cmap)
@@ -2179,8 +2184,21 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
         px_per_m, how, scale_err = 2 * rings[0]["r_out"] / diameter_m, f"outer diameter given as {diameter_m} m", 0.02
     else:
         spacing_px = tramline_scale(rec, h_out)
-        gauge_px, n_gauge = wheel_gauge(rec, h_out)
-        if spacing_m is not None and spacing_px:
+        cam = rec["result"].get("camera") or {}
+        gauge_px, n_gauge = wheel_gauge(rec, h_out) if not cam.get("used") else (None, 0)
+        if spacing_m is None and cam.get("used"):
+            # the camera's scale: fitted to every snapped wheel track at once, the lens modelled, with
+            # its measured spread; the gauge itself (GAUGE_M) is still an assumption
+            ra = cam.get("ring_assumed") or cam["tracks_only"]
+            sd = ra.get("scale_sd_pct") or ra.get("across_sd_pct") or 0.0
+            px_per_m = cam["px_per_m"]
+            scale_err = math.hypot(GAUGE_ERR, 2 * sd / 100)
+            how = (f"camera fitted to the wheel tracks of {len(cam['kept'])} tramline"
+                   f"{'s' if len(cam['kept']) > 1 else ''} (src/geometry/camera.py; lens k {ra['k']:+.4f}, "
+                   f"scale sd {sd:.1f}%), wheel gauge assumed {GAUGE_M} m; outer ring assumed round "
+                   f"for the image; about {scale_err:.0%} uncertain"
+                   + (f"; {'; '.join(cam['notes'])}" if cam.get("notes") else ""))
+        elif spacing_m is not None and spacing_px:
             px_per_m, scale_err = spacing_px / spacing_m, 0.02
             how = f"tramline spacing given as {spacing_m} m ({spacing_px:.1f} px)"
         elif spacing_m is None and gauge_px:
@@ -2199,7 +2217,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
     to_w = lambda p: ((p[0] + 0.5) * s - 0.5, (p[1] + 0.5) * s - 0.5)  # noqa: E731
     circles_w = [[to_w(p) for p in c] for c in circles]
     sets, even = rectify.used_tramlines(rec)
-    trams_w = [(to_w(hg.apply(h_out, a)), to_w(hg.apply(h_out, b))) for g in sets for a, b in g]
+    trams_w = [(to_w(_tc(rec, h_out, a)), to_w(_tc(rec, h_out, b))) for g in sets for a, b in g]
     # an evenly spaced set (marked e) runs under the whole field: its unmarked tramlines are predicted
     predicted = []
     fits = [hg.fit_circle(cc) for cc in circles_w if len(cc) >= hg.MIN_POINTS]
@@ -2207,7 +2225,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
         cx, cy, r = max(fits, key=lambda f: f[2])
         for g, ev in zip(sets, even):
             if ev:
-                predicted += fill_tramline_set([(to_w(hg.apply(h_out, a)), to_w(hg.apply(h_out, b))) for a, b in g],
+                predicted += fill_tramline_set([(to_w(_tc(rec, h_out, a)), to_w(_tc(rec, h_out, b))) for a, b in g],
                                                (cx, cy), r + 2 * WORK)
     res = trace_image(work, circles_w, trams_w, area_img=area_work, predicted=predicted)
     fit = statistics.median(p["rms"] for p in res["paths"]) / WORK if res["paths"] else 0.1

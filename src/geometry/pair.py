@@ -425,7 +425,13 @@ def correct_pair(rec1, img1, rec2, img2):
 
     rec1, rec2  rectify records of the two photos, each solved on its own
     img1, img2  their corrected images (BGR arrays), as rectify rendered them
-    Returns a report dict, with numpy h_out1/h_out2 for rendering."""
+    Returns a report dict, with numpy h_out1/h_out2 for rendering.
+
+    Works in photo pixels through homographies only: a record corrected with a lens (camera.py) is
+    refused, not mixed in as if it had none."""
+    if any((r["result"].get("lens") or {}).get("k") for r in (rec1, rec2)):
+        raise ValueError("pair correction does not model the lens yet: a record corrected with the camera "
+                         "(src/geometry/camera.py) keeps its own correction")
     ring1, ring2 = outer_ring(rec1), outer_ring(rec2)
     R, reg = best_registration(img1, ring1, rec1, img2, ring2, rec2)
     if not reg["ok"]:

@@ -171,5 +171,30 @@ class Pieces(unittest.TestCase):
                                math.degrees(0.05), places=6)
 
 
+class Lens(unittest.TestCase):
+    LENS = {"k": -0.08, "centre": [600.0, 450.0], "R": 750.0}
+
+    def test_undistort_and_distort_are_inverses(self):
+        for lens in (self.LENS, dict(self.LENS, k=0.05)):
+            for p in [(0, 0), (1200, 900), (600, 450), (100, 800), (1199, 3)]:
+                q = hg.distort(lens, hg.undistort(lens, p))
+                self.assertAlmostEqual(q[0], p[0], places=6)
+                self.assertAlmostEqual(q[1], p[1], places=6)
+
+    def test_no_lens_moves_nothing(self):
+        for lens in (None, {}, dict(self.LENS, k=0.0)):
+            self.assertEqual(hg.undistort(lens, (3, 4)), (3.0, 4.0))
+            self.assertEqual(hg.distort(lens, (3, 4)), (3.0, 4.0))
+
+    def test_centre_stays_and_corners_move_out_for_barrel(self):
+        self.assertEqual(hg.undistort(self.LENS, (600, 450)), (600.0, 450.0))
+        x, y = hg.undistort(self.LENS, (0, 0))
+        self.assertLess(x, 0)
+        self.assertLess(y, 0)
+
+    def test_past_the_lens_reach_is_none(self):
+        self.assertIsNone(hg.distort({"k": 0.5, "centre": [0, 0], "R": 1.0}, (10.0, 0.0)))
+
+
 if __name__ == "__main__":
     unittest.main()
