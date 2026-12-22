@@ -4,6 +4,8 @@ images/
 *.jpeg
 *.png
 *.webp
+# ...except the site's own logo and share image
+!site/public/brand/*
 *.tif
 *.tiff
 
