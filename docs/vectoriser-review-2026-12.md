@@ -606,8 +606,21 @@ in `docs/benchmark.md` ("The camera").
   most 1.6%, against up to 99.6% for the current correction. With one
   tramline the scale is reported as uncertain rather than guessed.
 
+Wired in (2026-12-22): the correction and traces use the camera, with the
+lens, and photos without tramline marks get the automatic marking's
+tramlines as seeds (recorded). Results are in `docs/benchmark.md` ("The
+camera wired in"). Seven of the eight formations without tramline marks now run.
+Pair correction refuses a lens for now. Saved corrections have not been
+re-solved.
+
+Outline fix (2026-12-22): the smoothing step no longer turns a sliver
+lying along a circle into the whole circle, and no longer collapses an
+outline to a shape with no area. This fixes star/hard/seed 2 and
+flower/typical/seed 1, the two runs where the trace filled a standing area.
+No other synthetic run changed. See `docs/benchmark.md` ("The outline fix").
+
 Not done yet:
-- the camera wired into the correction and traces, including the eight
-  formations whose tramlines came from the automatic marking;
+- pair correction with the lens;
+- re-solving the saved corrections in `data/geometry/rectify`;
 - the probability map with an unknown class;
 - the evidence record per formation.

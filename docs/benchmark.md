@@ -437,6 +437,119 @@ What the table shows:
   reproducibility point from phase 1. It is fixed when the camera is wired
   into the correction and fed the automatically found tracks.
 
+## The camera wired in (2026-12-22)
+
+The correction now uses the camera (`rectify.USE_CAMERA`).
+- **The lens:** it is taken out of the photo before the homography. The
+  record keeps it as `result.lens`, and every mapping between photo and
+  trace goes through it.
+- **The scale:** it comes from the `ring_assumed` fit, with its stated sd,
+  and the trace's scale method says so. A photo with no tramline marks
+  gets the automatic marking's tramlines as seeds, recorded as
+  `auto_tramlines`. The saved marks are not changed.
+- **Fallbacks:** the old correction is used when the camera cannot run.
+- **Pairs:** pair correction refuses a record with a lens. It does not model
+  the lens yet.
+- **Saved corrections:** those under `data/geometry/rectify` have not been
+  re-solved.
+
+**Synthetic, stage B.** Same 180 runs as phase 1's spread over seeds
+(`data/benchmark/wired-2026-12-22.{csv,md}`, against
+`seeds-2026-12-22`). Measured layer:
+
+| Condition | Scale err % (median) | Seed medians, phase 1 | Seed medians, now | Probes passed, phase 1 / now |
+|---|---|---|---|---|
+| clean | 0.0 | 0.1 | 0.0 | 49 / 49 of 51 |
+| typical | −0.3 | 1.8 to 3.0 | −0.5 to 0.0 | 193 / 193 of 204 |
+| hard | −0.6 | 0.5 to 3.6 | −1.0 to 1.2 | 187 / 182 of 204 |
+
+- **Scale:** the bias phase 1 found (+2%) is gone.
+- **Shapes:** the trace's shapes change little. Edge and radius errors are
+  as before.
+- **Hard probes, 5 fewer.** Two come from one run, star/hard/seed 2. There,
+  the measured trace drew the whole inside of the ring as one flattened disc
+  (2,032 m² invented, overlap 0.21). The camera's scale on that run was
+  −0.64%, and the corrected photo is right, so the fault is in the
+  vectoriser.
+  - It did not happen on the same seed in phase 1: the camera changed the
+    draft slightly, which exposed a fault already in the vectoriser.
+  - flower/typical/seed 1 shows a smaller case of it: the standing centre
+    was filled (23 m²).
+  - Both break the rule that geometry is never silently added. Both are
+    fixed; see "The outline fix" below.
+- **Idealised probes:** typical falls from 99 to 88 of 180; hard rises from
+  64 of 168 to 83 of 180. The idealised layer is the site drawing, not the
+  measurement.
+
+**Real photos, repeatability** (`data/benchmark/repeat-wired-2026-12-22.{csv,md}`,
+against `repeat-2026-12-22`):
+
+- **16 formations run, up from 10.** Seven of the eight without tramline
+  marks now run, on the automatic seeds.
+  - The three that could not run before still cannot: CC-2021-GB-0001,
+    -0014 and -0015 fail with "point outside the photo".
+  - CC-2023-XX-0002 now gets past the scale, then finds no ring where the
+    circles were marked.
+- **Scale with a click, steadier on most:**
+  - CC-2020-GB-0014: 22.1% → 0.7%
+  - CC-2020-GB-0021: 15.1% → 1.5%
+  - CC-2022-GB-0011: 4.4% → 1.5%
+  - CC-2021-GB-0007: 1.6% → 0.5%
+- **Worse where one try finds one tramline.** These tries are marked as
+  uncertain, not hidden:
+  - CC-2020-GB-0005, try 3: 42.9%, stated sd 89.8%.
+  - CC-2020-GB-0023, try 2: −14.2%, stated sd 14.9%.
+- **CC-2020-GB-0024** runs for the first time, but roughly. It finds six
+  tramlines, yet the stated sd is 27–31% on three tries, and the trace's
+  area moves up to 112%.
+- **Two photos of one formation:** each photo is traced on its own and the
+  two are compared.
+  - CC-2021-GB-0010: scale agrees to 0.7% (phase 1: 3.1%).
+  - CC-2020-GB-0005: 47% (phase 1: 27%). Its second photo has fewer than
+    three tramlines.
+
+## The outline fix (2026-12-22)
+
+Both faults came from one step: `vectorise.smooth`, which fits each
+outline's edges to shared lines and circles.
+
+- **star/hard/seed 2:** a thin sliver of flattened crop ran along the
+  ring's inner edge. Every edge of it lay on the ring's inner circle. The
+  old rule treated "all edges on one circle" as "this outline is that
+  circle" and drew the whole circle: a flattened disc 28.7 m across. The
+  sliver covered about a twentieth of the way round.
+- **flower/typical/seed 1:** a wheel track runs through the 3 m standing
+  centre, so its outline was a circle and a short straight edge. Its two
+  corners landed on the same point, giving a shape with no area, so the
+  centre vanished under the flattened petals.
+
+The rule now:
+- An outline becomes a circle only if all of it lies within 0.4 m of that
+  circle and it goes at least 90% of the way round (`ROUND_SHARE`).
+- An outline whose corners collapse to fewer than three distinct points is
+  kept as traced, not turned into a larger shape or dropped.
+
+Tests: `tests/test_construct.py`, class `OneCircleOutlines`. The first two
+tests fail on the old code.
+
+**Synthetic** (`data/benchmark/outline-fix-2026-12-22.{csv,md}`, stages A
+and B, seeds 1–4). Against `wired-2026-12-22` (stage B) and
+`seeds-2026-12-22` (stage A), only the two runs above change:
+
+| Run | Overlap | Invented m² | Probes |
+|---|---|---|---|
+| star/hard/seed 2, before | 0.21 | 2,032 | 1 of 3 |
+| star/hard/seed 2, after | 0.85 | 0 | 3 of 3 |
+| flower/typical/seed 1, before | 0.96 | 23.3 | 2 of 3 |
+| flower/typical/seed 1, after | 0.98 | 0 | 3 of 3 |
+
+- Measured probes, stage B: typical 193 → 194 of 204; hard 182 → 184 of
+  204.
+- The idealised layer, and all of stage A, are unchanged.
+- **Still open:** five hard runs invent 5.7–10.1 m² each. They are
+  concentric_rings/3, extra_disc/3, out_of_round/1, ring_5_discs/3 and
+  spokes_one_missing/1, and all five did so before the fix.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
