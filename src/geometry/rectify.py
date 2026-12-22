@@ -23,9 +23,24 @@ On the page, for the photo picked for a formation (src/geometry/pick.py):
     of distances across the design;
   - accept, or reject with a note (sloping ground, design out of view, ...).
 
+Where it can run (numpy and SciPy, the tracing environment), the corrected
+image comes from the camera fitted to the snapped wheel tracks themselves
+(src/geometry/camera.py, phase 2 of docs/vectoriser-review-2026-12.md): a
+lens term plus a homography, the outer ring assumed round for the image (as
+the homography solve also assumes), with its numbers, what it could not
+measure, its notes and assumptions saved under result.camera, and the scale
+the trace uses (result.camera.px_per_m). The homography solve still runs: its
+checks are kept, and it is the correction wherever the camera cannot run
+(result.camera.why says why). A photo marked with circles but no tramline
+gets tramline seeds found automatically (src/geometry/automark.py), saved
+under result.auto_tramlines and labelled "automark", never written into the
+marks.
+
 Saved per formation in data/geometry/rectify/<formation id>.json: the
-marks (photo pixels), the correction H (photo pixels -> corrected pixels of
-the corrected image) and its quality figures, and the decision. Only
+marks (photo pixels), the lens (result.lens, or none), the correction H
+(lens-free photo pixels -> pixels of the corrected image; to_corrected and
+to_photo go between the photo and the corrected image) and its quality
+figures, and the decision. Only
 numbers: the corrected image is derived from the photograph, so it stays in
 the private cache (<cache>/rectified/<formation id>.jpg). The scale in
 metres is the next step.
@@ -97,12 +112,14 @@ def write_bmp(path, width, height, rows):
     Path(path).write_bytes(header + info + body)
 
 
-def warp(src, inv, out_w, out_h, scale=1.0):
+def warp(src, inv, out_w, out_h, scale=1.0, lens=None):
     """Corrected image rows (BGR bytes): each output pixel looks up its photo point through inv, bilinear.
 
     src is read_image()'s result; scale converts photo pixels to src pixels
-    (below 1 when the photo was read downscaled).
+    (below 1 when the photo was read downscaled). With a lens (homography.undistort), inv gives
+    lens-free points, which are carried back through the lens to the photo's own.
     """
+    dist = hg.distort if lens and lens.get("k") else None
     sw, sh, bpp, rows = src
     (a, b, c), (d, e, f), (g, h, i) = inv
     out = []
@@ -115,8 +132,13 @@ def warp(src, inv, out_w, out_h, scale=1.0):
             w = g * xc + nw
             if w <= 0:
                 continue
-            px = (a * xc + nx) / w * scale - 0.5
-            py = (d * xc + ny) / w * scale - 0.5
+            px, py = (a * xc + nx) / w, (d * xc + ny) / w
+            if dist:
+                q = dist(lens, (px, py))
+                if q is None:
+                    continue
+                px, py = q
+            px, py = px * scale - 0.5, py * scale - 0.5
             if px < 0 or py < 0 or px >= sw - 1 or py >= sh - 1:
                 continue
             x0, y0 = int(px), int(py)
@@ -134,20 +156,22 @@ def warp(src, inv, out_w, out_h, scale=1.0):
 MARGIN = 0.75          # the corrected image shows the circles' area plus this share of its size each side
 
 
-def output_frame(h, width, height, circles):
+def output_frame(h, width, height, circles, lens=None):
     """(T, out_w, out_h): T maps corrected units to pixels of the corrected image.
 
     Framed on the marked circles, with MARGIN each side (but no further than
     the photo reaches), at a scale that keeps the largest circle as many
     pixels across as it spans in the photo: the correction neither throws
     away the design's detail nor invents it. At most OUT_MAX pixels a side.
+    With a lens, h maps lens-free points (homography.undistort); circles stay in photo px.
     """
+    circles = [[hg.undistort(lens, p) for p in c] for c in circles]
     pts = [p for c in circles for p in c]
     mu, mv = zip(*[hg.apply(h, p) for p in pts])
     box = [min(mu), min(mv), max(mu), max(mv)]
     bw, bh = box[2] - box[0], box[3] - box[1]
     box = [box[0] - MARGIN * bw, box[1] - MARGIN * bh, box[2] + MARGIN * bw, box[3] + MARGIN * bh]
-    cs = [apply_w(h, p) for p in [(0, 0), (width, 0), (width, height), (0, height)]]
+    cs = [apply_w(h, hg.undistort(lens, p)) for p in [(0, 0), (width, 0), (width, height), (0, height)]]
     if all(w > 0.1 for _, w in cs):          # the photo's own edges, where they are not beyond the horizon
         cu, cv = [p[0] for p, _ in cs], [p[1] for p, _ in cs]
         box = [max(box[0], min(cu)), max(box[1], min(cv)), min(box[2], max(cu)), min(box[3], max(cv))]
@@ -162,18 +186,31 @@ def output_frame(h, width, height, circles):
     return t, max(1, round(bw * k)), max(1, round(bh * k))
 
 
+def to_corrected(rec, p, h=None):
+    """A photo point (px) in the record's corrected image (or through h, which maps the same lens-free
+    points): through the lens, where the correction has one, then the homography."""
+    res = rec["result"]
+    return hg.apply(h or res["H"], hg.undistort(res.get("lens"), p))
+
+
+def to_photo(rec, q, h=None):
+    """A corrected-image point back in the photo (px); None past the lens's reach."""
+    res = rec["result"]
+    return hg.distort(res.get("lens"), hg.apply(hg.mat_inv(h or res["H"]), q))
+
+
 def apply_w(h, p):
     x, y = p
     w = h[2][0] * x + h[2][1] * y + h[2][2]
     return hg.apply(h, p), w
 
 
-def render(photo, h_out, out_w, out_h, width, height, dest):
+def render(photo, h_out, out_w, out_h, width, height, dest, lens=None):
     """Write the corrected image to dest (JPEG)."""
     big = max(width, height)
     src = read_image(photo, READ_MAX if big > READ_MAX else None)
     scale = src[0] / width
-    rows = warp(src, hg.mat_inv(h_out), out_w, out_h, scale)
+    rows = warp(src, hg.mat_inv(h_out), out_w, out_h, scale, lens)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         bmp = Path(tmp) / "out.bmp"
@@ -434,6 +471,69 @@ def solve_checked(circles, sets, even, width, height, tram_px=None, uses=None):
     return cur["res"], check, sets, even, cur["w"], [tram_px[i] for i in cur["idx"]]
 
 
+USE_CAMERA = True       # the correction from the camera fitted to the wheel tracks (camera.py), where it can run
+
+
+def _plain(x):
+    """numpy numbers and arrays to plain ones, for the record."""
+    return json.loads(json.dumps(x, default=lambda v: v.tolist() if hasattr(v, "tolist") else float(v)))
+
+
+def camera_correction(circles, snapped, even, width, height):
+    """The camera (src/geometry/camera.py) fitted to the snapped wheel tracks: (fit, None) or (None, why).
+
+    fit: lens (homography.undistort's), H_m (lens-free photo px -> ground metres, the outer ring assumed
+    round, as the homography solve also assumes), and the record of it: the set used, both fits' numbers,
+    what was not measured, the gauges, notes and the assumptions. One set only: the camera takes its
+    tracks as parallel, so where several sets were marked it uses the one with the most snapped tramlines
+    and says so."""
+    try:
+        import numpy as np
+        from geometry import camera
+    except ImportError:
+        return None, "needs numpy and SciPy (the tracing environment, README.md)"
+    ok = [[e for e in g if e.get("ok") and e.get("tracks_px")] for g in snapped]
+    if not any(ok):
+        return None, "no tramline snapped"
+    if not circles:
+        return None, "no circle marked"
+    i = max(range(len(ok)), key=lambda j: len(ok[j]))
+    tracks = [e["tracks_px"] for e in ok[i]]
+    ev = bool(even[i]) and len(tracks) >= 3 if i < len(even) else False
+    sol = camera.solve(tracks, max(circles, key=len), width, height, even=ev)
+    f = sol["ring_assumed"]
+    d = camera.describe(sol)
+    c, R = f["centre"], f["R"]
+    N = np.array([[1 / R, 0, -c[0] / R], [0, 1 / R, -c[1] / R], [0, 0, 1.0]])
+    m = camera.metres_per_unit(f)
+    Hm = np.diag([m, m, 1.0]) @ camera.homography(f["p"]) @ N
+    Hm = Hm / Hm[2, 2]
+    notes = list(d["notes"])
+    if len([g for g in ok if g]) > 1:
+        notes.append(f"tramline set {i + 1} used; the camera takes one direction of tracks, so the other "
+                     f"set(s) checked the homography solve only")
+    rec = {"used": True, "set": i + 1, "even": ev, "fit_for_image": "ring_assumed",
+           "tracks_only": d["tracks_only"], "ring_assumed": d.get("ring_assumed"), "ring_pull": d.get("ring_pull"),
+           "gauges_m": d["gauges_m"], "kept": [k + 1 for k in sol["kept"]], "notes": notes,
+           "assumptions": sol["assumptions"]}
+    lens = {"k": float(f["p"][0]), "centre": [float(c[0]), float(c[1])], "R": float(R)}
+    return {"lens": lens, "H_m": Hm.tolist(), "record": _plain(rec)}, None
+
+
+def auto_tramlines(path, circles):
+    """Tramline seeds found automatically (src/geometry/automark.py) for a photo marked without any: the
+    same every time from the same photo and circles, so a correction made on them can be made again.
+    (seeds, None) or (None, why)."""
+    try:
+        from geometry import automark
+    except ImportError:
+        return None, "needs numpy and OpenCV (the tracing environment)"
+    mk = automark.marks(path, circles)
+    if not mk["tramlines"]:
+        return None, "none found"
+    return mk, None
+
+
 def solve_formation(fid, marks=None):
     """Solve (from new marks, or the saved ones), render the corrected image, save. Returns the record."""
     url, m = picked_photo(fid)
@@ -457,10 +557,23 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
     snap = marks.get("snap", True) if isinstance(marks, dict) else True
     marks = clean_marks(marks, width, height)
     circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
-    if snap and marks["tramlines"] and circles:
-        snapped = snap_tramlines(path, width, height, circles, marks["tramlines"], marks["even"])
+    auto = None
+    lines, even0 = marks["tramlines"], marks["even"]
+    if USE_CAMERA and snap and not lines and circles:
+        # no tramline marked: seeds found automatically, kept apart from the marks and said so
+        seeds, why = auto_tramlines(path, circles)
+        auto = {"found": bool(seeds), "why": why}
+        if seeds:
+            lines, even0 = clean_marks(dict(marks, tramlines=seeds["tramlines"], even=seeds["even"]),
+                                       width, height)["tramlines"], seeds["even"]
+            auto["tramlines"] = lines
+    if snap and lines and circles:
+        snapped = snap_tramlines(path, width, height, circles, lines, even0)
     else:
-        snapped = [[{"line": ln, "source": "marked", "ok": True} for ln in g] for g in marks["tramlines"]]
+        snapped = [[{"line": ln, "source": "marked", "ok": True} for ln in g] for g in lines]
+    if auto and auto.get("found"):
+        snapped = [[dict(e, source="automark" if e["source"] == "marked" else e["source"]) for e in g]
+                   for g in snapped]
     sets, uses, noise = [], [], []
     for i, entries in enumerate(snapped):
         used = [e for e in entries if e.get("ok")]
@@ -469,25 +582,38 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
         rms = sorted(max(e["rms_px"]) for e in used if e.get("rms_px"))
         noise.append(rms[len(rms) // 2] if rms else None)
     result, check, sets, even, weights, tram_px = solve_checked(
-        marks["circles"], sets, marks["even"], width, height, noise, uses)
+        marks["circles"], sets, even0, width, height, noise, uses)
     kept = [g for g in sets if len(g) >= 2]
     unc = hg.uncertainty(circles, kept, width, height, result, even=[e for g, e in zip(sets, even) if len(g) >= 2],
                          tram_px=tram_px, weights=weights)
-    t, out_w, out_h = output_frame(result["H"], width, height, circles)
-    h_out = hg.mat_mul(t, result["H"])
-    render(path, h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg")
+    cam, why = camera_correction(circles, snapped, even0, width, height) if USE_CAMERA \
+        else (None, "turned off (USE_CAMERA)")
+    lens = cam["lens"] if cam else None
+    h_sol = cam["H_m"] if cam else result["H"]
+    t, out_w, out_h = output_frame(h_sol, width, height, circles, lens)
+    h_out = hg.mat_mul(t, h_sol)
+    render(path, h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg", lens)
+    if cam:
+        camera_rec = dict(cam["record"], px_per_m=t[0][0])
+        # the homography solve's own likely distance error, kept for comparison: the camera replaces it
+        lens_free = {"projective": result["projective"], "distance_error_pct": unc["distance_error_pct"]}
+        ra = camera_rec.get("ring_assumed") or {}
+        distance_error_pct = ra.get("scale_sd_pct")
+    else:
+        camera_rec, lens_free, distance_error_pct = {"used": False, "why": why}, None, unc["distance_error_pct"]
     rec = {
         "formation_id": fid, "photo_url": url, "photo_sha256": sha256, "photo_size": [width, height],
         "marks": marks,
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],
+            "lens": lens, "camera": camera_rec, "lens_free_solve": lens_free, "auto_tramlines": auto,
             "projective": result["projective"], "constraints": result["constraints"], "spacing": result["spacing"],
             "tramlines": [[[[round(v, 2) for v in p] for p in ln] for ln in g] for g in kept],
             "tramline_even": [bool(e) and len(g) >= 3 for g, e in zip(sets, even) if len(g) >= 2],
             "tramline_check": check,
             "snapped": [[{k: v for k, v in e.items() if k != "tracks_px"} for e in g] for g in snapped],  # points: camera.py
             "before": result["before"], "after": result["after"],
-            "noise_px": unc["noise_px"], "distance_error_pct": unc["distance_error_pct"],
+            "noise_px": unc["noise_px"], "distance_error_pct": distance_error_pct,
             "solved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         },
         "status": "solved", "note": old.get("note", ""), "reviewed_at": None,
@@ -508,19 +634,17 @@ def used_tramlines(rec):
 
 def outlines(rec, n=96):
     """Each marked circle's best-fit circle, drawn back onto the photo: lists of [x, y] in photo pixels."""
-    h = rec["result"]["H"]
-    inv = hg.mat_inv(h)
     out = []
     for c in rec["marks"]["circles"]:
         if len(c) < hg.MIN_POINTS:
             continue
-        fit = hg.fit_circle([hg.apply(h, p) for p in c])
+        fit = hg.fit_circle([to_corrected(rec, p) for p in c])
         if not fit:
             continue
         cx, cy, r = fit
-        out.append([[round(v, 1) for v in hg.apply(inv, (cx + r * math.cos(2 * math.pi * k / n),
-                                                         cy + r * math.sin(2 * math.pi * k / n)))]
-                    for k in range(n + 1)])
+        pts = [to_photo(rec, (cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)))
+               for k in range(n + 1)]
+        out.append([[round(v, 1) for v in p] for p in pts if p is not None])
     return out
 
 

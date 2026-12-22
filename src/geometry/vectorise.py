@@ -1977,6 +1977,9 @@ ANGLE_TOL_DEG = 2.0        # ... and it runs within this angle of the line
 SHORT_M = 1.0              # a straight edge shorter than this between two others is a bump: dropped
 SNAP_M = 0.4               # an edge goes on a construction line or circle if 90% of it lies this close
 FREE_GAP_M = 2.5           # an edge on no construction line between two that are: dropped up to this long
+ROUND_SHARE = 0.9          # an outline is a circle only if all of it lies within SNAP_M of that circle and it
+                           # goes this share of the way round; a sliver along a circle's edge (star/hard/seed 2: a
+                           # piece by the ring's inner edge, its edges all on it) is kept as its own outline
 
 
 def _line_fit(p):
@@ -2115,8 +2118,19 @@ def smooth(loops, ppm, given=()):
         if len(merged) > 1 and merged[0]["sup"] == merged[-1]["sup"]:
             merged[-1] = dict(merged[-1], pts=np.vstack([merged[-1]["pts"], merged[0]["pts"][1:]]))
             merged.pop(0)
+        # the whole outline on one circle, round it: that circle (a standing centre a wheel track touched,
+        # flower/typical/seed 1, is a circle edge and a short straight one, whose corners meet in one point)
+        P = np.vstack([e["pts"] for e in loop])
+        whole = next((sups[e["sup"]]["c"] for e in merged if sups[e["sup"]]["kind"] == "circle"
+                      and np.percentile(_circle_dist(P, sups[e["sup"]]["c"]), 90) < SNAP_M * ppm
+                      and _round_share(P, sups[e["sup"]]["c"]) >= ROUND_SHARE), None)
+        if whole is not None:
+            out.append(("circle", whole, float(np.sqrt(np.mean(_circle_dist(P, whole) ** 2)))))
+            continue
         if len(merged) == 1 and sups[merged[0]["sup"]]["kind"] == "circle":
-            out.append(("circle", sups[merged[0]["sup"]]["c"], _rms(merged, sups)))
+            raw = _as_traced(loop)
+            if raw is not None:
+                out.append(raw)
             continue
         # drop bumps: a short straight edge whose neighbours' supports meet close by; up to FREE_GAP_M
         # when it lies on no construction line but both neighbours do (a notch where shapes touch)
@@ -2151,10 +2165,35 @@ def smooth(loops, ppm, given=()):
                 mids.append(arc_mid(s["c"], corners[i - 1], corners[i], merged[i]["pts"], ppm))
             else:
                 mids.append(None)
-        if len(pts) < 2 or (len(pts) < 3 and all(m is None for m in mids)):
+        if len({(round(float(q[0])), round(float(q[1]))) for q in pts}) < 3:
+            # the corners collapsed (fewer than three apart): the outline as traced, not a shape with no area
+            raw = _as_traced(loop)
+            if raw is not None:
+                out.append(raw)
             continue
         out.append(("polygon", (pts, mids), _rms(merged, sups)))
     return out, sups
+
+
+def _round_share(pts, c, n=72):
+    """The share of the way round circle c (cx, cy, r) that the points cover, in n equal angles."""
+    a = np.arctan2(pts[:, 1] - c[1], pts[:, 0] - c[0])
+    return len(np.unique(np.floor((a + math.pi) / (2 * math.pi) * n).astype(int) % n)) / n
+
+
+def _as_traced(loop):
+    """An outline kept as traced: a polygon on its edges' own corners, with the rms of its points from it.
+    None when it has fewer than three corners."""
+    pts = [e["pts"][0] for e in loop]
+    if len(pts) < 3:
+        allp = np.vstack([e["pts"] for e in loop])
+        pts = list(allp[np.linspace(0, len(allp) - 1, min(len(allp), 12), endpoint=False).astype(int)])
+    if len(pts) < 3:
+        return None
+    k = len(pts)
+    P = np.vstack([e["pts"] for e in loop])
+    d = np.min([[_seg_dist(q, pts[i], pts[(i + 1) % k]) for i in range(k)] for q in P], axis=1)
+    return ("polygon", (pts, [None] * k), float(np.sqrt(np.mean(d ** 2))))
 
 
 def arc_mid(c, p, q, pts, ppm):

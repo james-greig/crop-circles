@@ -39,7 +39,7 @@ sys.path.insert(0, str(SRC / "ingest"))
 import numpy as np  # noqa: E402
 
 from benchmark import render, score  # noqa: E402
-from geometry import rectify, trace  # noqa: E402
+from geometry import homography as hg, rectify, trace  # noqa: E402
 import photo_fetch  # noqa: E402
 
 REPO = SRC.parent
@@ -86,7 +86,7 @@ def _trace(fid, url, sha256, path, w, h, marks):
     wk = d["work"]
     vec = wk.get("vectorise") or {}
     return {
-        "ok": True, "photo_url": url, "H": rec["result"]["H"],
+        "ok": True, "photo_url": url, "H": rec["result"]["H"], "lens": rec["result"].get("lens"),
         "frame": {"cx": wk["centre_px"][0], "cy": wk["centre_px"][1], "s": wk["scale_from_corrected"],
                   "work": wk.get("px_per_m", trace.WORK)},
         "A": wk.get("round_affine"),
@@ -167,6 +167,23 @@ def _apply_h(H, u, v):
     return (H[0, 0] * u + H[0, 1] * v + H[0, 2]) / z, (H[1, 0] * u + H[1, 1] * v + H[1, 2]) / z
 
 
+def _undistort(lens, u, v):
+    if not lens or not lens.get("k"):
+        return u, v
+    (cx, cy), R, k = lens["centre"], lens["R"], lens["k"]
+    dx, dy = (u - cx) / R, (v - cy) / R
+    f = 1 + k * (dx * dx + dy * dy)
+    return cx + R * dx / f, cy + R * dy / f
+
+
+def _distort(lens, u, v):
+    if not lens or not lens.get("k"):
+        return u, v
+    pts = [hg.distort(lens, (a, b)) for a, b in zip(np.ravel(u), np.ravel(v))]
+    pts = np.array([p if p is not None else (np.nan, np.nan) for p in pts], float)
+    return pts[:, 0].reshape(np.shape(u)), pts[:, 1].reshape(np.shape(v))
+
+
 def _affine(A, u, v):
     return A[0][0] * u + A[0][1] * v + A[0][2], A[1][0] * u + A[1][1] * v + A[1][2]
 
@@ -181,7 +198,7 @@ def to_photo(r):
         u, v = trace.to_px(r["frame"], (np.asarray(X, float), np.asarray(Y, float)))
         if Ai is not None:
             u, v = _affine(Ai, u, v)
-        return _apply_h(Hi, u, v)
+        return _distort(r.get("lens"), *_apply_h(Hi, u, v))
     return go
 
 
@@ -190,7 +207,7 @@ def from_photo(r):
     H = np.array(r["H"], float)
 
     def go(u, v):
-        u, v = _apply_h(H, u, v)
+        u, v = _apply_h(H, *_undistort(r.get("lens"), np.asarray(u, float), np.asarray(v, float)))
         if r["A"] is not None:
             u, v = _affine(r["A"], u, v)
         return render.frame_to_ground(r["frame"], u, v)

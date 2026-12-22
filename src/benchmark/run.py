@@ -101,8 +101,14 @@ def stage_b(sc, work, fid):
     d = trace.trace_formation(fid, method="mask")
     cam, H = ph["camera"], np.array(rec["result"]["H"], float)
 
+    lens = rec["result"].get("lens")
+
     def corrected(X, Y):
         u, v = render.ground_to_photo(cam, X, Y)
+        if lens and lens.get("k"):
+            dx, dy = (u - lens["centre"][0]) / lens["R"], (v - lens["centre"][1]) / lens["R"]
+            f = 1 + lens["k"] * (dx * dx + dy * dy)
+            u, v = lens["centre"][0] + lens["R"] * dx / f, lens["centre"][1] + lens["R"] * dy / f
         z = H[2, 0] * u + H[2, 1] * v + H[2, 2]
         return (H[0, 0] * u + H[0, 1] * v + H[0, 2]) / z, (H[1, 0] * u + H[1, 1] * v + H[1, 2]) / z
 
@@ -113,7 +119,9 @@ def stage_b(sc, work, fid):
     info = {"symmetry": (wk.get("vectorise") or {}).get("symmetry"),
             "out_of_round_pct": (wk.get("vectorise") or {}).get("out_of_round_pct"),
             "scale_method": d["design"]["source"].get("method", "")[:200],
-            "correction": {k: rec["result"].get(k) for k in ("projective", "distance_error_pct", "constraints")}}
+            "correction": {k: rec["result"].get(k) for k in ("projective", "distance_error_pct", "constraints")},
+            # the trace itself, to draw it: shapes in trace metres, and the way back to the photo
+            "traced": {"layers": _layers(d["design"]), "frame": f, "A": A, "H": rec["result"]["H"], "lens": lens}}
     return {k: (sh, _to_trace(corrected, f, A)) for k, sh in _layers(d["design"]).items()}, info
 
 

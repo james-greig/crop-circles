@@ -135,6 +135,77 @@ class Model(unittest.TestCase):
 
 
 @unittest.skipIf(camera is None, "needs numpy, SciPy and OpenCV (the tracing environment)")
+class Wired(unittest.TestCase):
+    """The camera inside the correction (rectify.solve_photo), on a synthetic photo."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        from benchmark import designs
+        from geometry import rectify
+        cls.rectify = rectify
+        cls.tmp = tempfile.TemporaryDirectory()
+        work = Path(cls.tmp.name)
+        cls.saved = rectify.OUT_DIR, rectify.IMAGES
+        rectify.OUT_DIR, rectify.IMAGES = work, work
+        sc = render.scene(designs.by_name()["ring_6_discs"], "hard", 2)
+        ph = render.photo(sc)
+        cls.cam, (w, h) = ph["camera"], ph["size"]
+        path = work / "photo.jpg"
+        cv2.imwrite(str(path), ph["image"], [cv2.IMWRITE_JPEG_QUALITY, 100])
+        cls.rec = rectify.solve_photo("CC-0000-BM-0001", "synthetic", "", path, w, h, ph["marks"])
+        cls.path, cls.size, cls.marks = path, (w, h), ph["marks"]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.rectify.OUT_DIR, cls.rectify.IMAGES = cls.saved
+        cls.tmp.cleanup()
+
+    def test_the_correction_carries_the_camera_and_its_lens(self):
+        res = self.rec["result"]
+        self.assertTrue(res["camera"]["used"])
+        self.assertAlmostEqual(res["lens"]["k"], self.cam["k"], delta=0.01)
+        self.assertIn("outer ring a circle", " ".join(res["camera"]["assumptions"]))
+        self.assertIsNotNone(res["lens_free_solve"])
+
+    def test_corrected_pixels_per_metre(self):
+        res = self.rec["result"]
+        th = np.linspace(0, 2 * math.pi, 24, endpoint=False)
+        u, v = render.ground_to_photo(self.cam, 20 * np.cos(th), 20 * np.sin(th))
+        q = np.array([self.rectify.to_corrected(self.rec, p) for p in zip(u, v)])
+        r = np.hypot(*(q - q.mean(0)).T)
+        self.assertLess(abs(r.mean() / 20 / res["camera"]["px_per_m"] - 1), 0.02)
+        self.assertLess(r.std() / r.mean(), 0.01)                # the ground ring comes out round
+
+    def test_without_the_camera_the_old_correction(self):
+        self.rectify.USE_CAMERA = False
+        try:
+            w, h = self.size
+            rec = self.rectify.solve_photo("CC-0000-BM-0002", "synthetic", "", self.path, w, h, self.marks)
+        finally:
+            self.rectify.USE_CAMERA = True
+        self.assertFalse(rec["result"]["camera"]["used"])
+        self.assertIsNone(rec["result"]["lens"])
+
+    def test_no_tramline_marked_uses_automatic_seeds_and_says_so(self):
+        w, h = self.size
+        marks = dict(self.marks, tramlines=[], even=[])
+        rec = self.rectify.solve_photo("CC-0000-BM-0003", "synthetic", "", self.path, w, h, marks)
+        res = rec["result"]
+        self.assertTrue(res["auto_tramlines"]["found"])
+        self.assertEqual(rec["marks"]["tramlines"], [])            # the marks stay as clicked
+        sources = {e["source"] for g in res["snapped"] for e in g}
+        self.assertNotIn("marked", sources)
+        self.assertIn("automark", sources)
+        self.assertTrue(res["camera"]["used"])
+
+    def test_pair_refuses_a_record_with_a_lens(self):
+        from geometry import pair
+        with self.assertRaises(ValueError):
+            pair.correct_pair(self.rec, None, self.rec, None)
+
+
+@unittest.skipIf(camera is None, "needs numpy, SciPy and OpenCV (the tracing environment)")
 class CameraBench(unittest.TestCase):
     def test_compare_finds_size_and_ignores_turn_shift_and_mirror(self):
         t = camera_bench._truth_points()

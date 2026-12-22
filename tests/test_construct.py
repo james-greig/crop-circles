@@ -130,5 +130,54 @@ class Crescent(unittest.TestCase):
         self.assertEqual(sum(e["kind"] == "line" for e in elems), 0)
 
 
+def arc_pts(c, r, a0, a1, n):
+    """n points along circle (c, r) px from angle a0 to a1 (radians)."""
+    t = np.linspace(a0, a1, n)
+    return np.stack([c[0] + r * np.cos(t), c[1] + r * np.sin(t)], 1)
+
+
+@unittest.skipIf(np is None, "needs numpy, OpenCV and SciPy (the tracing environment)")
+class OneCircleOutlines(unittest.TestCase):
+    """smooth() draws an outline as a whole circle only when the outline goes round that circle."""
+
+    def test_sliver_along_a_circle_stays_a_sliver(self):
+        """star/hard/seed 2: a thin piece along the ring's inner edge, its edges all within SNAP_M of the
+        edge, was drawn as a flattened disc of the ring's whole size (2,032 m2 invented)."""
+        ring = (C, RING[0] * K)
+        a0, a1 = 0.2, 0.5                                  # about 8 m along the edge
+        outer = arc_pts(*ring, a0, a1, 40)
+        inner = arc_pts(C, RING[0] * K - 2, a1, a0, 40)    # 0.2 m inside
+        loop = [{"pts": outer, "circle": None}, {"pts": np.vstack([outer[-1:], inner[:1]]), "circle": None},
+                {"pts": inner, "circle": None}, {"pts": np.vstack([inner[-1:], outer[:1]]), "circle": None}]
+        given = [{"kind": "circle", "c": (C[0], C[1], RING[0] * K)}]
+        traced, _ = vz.smooth([loop], K, given=given)
+        self.assertEqual(len(traced), 1)
+        kind, geo, _ = traced[0]
+        self.assertEqual(kind, "polygon")
+        P = np.asarray(geo[0], float)
+        ang = np.arctan2(P[:, 1] - C[1], P[:, 0] - C[0])
+        self.assertTrue(np.all((ang > a0 - 0.05) & (ang < a1 + 0.05)), ang)
+
+    def test_circle_touched_by_a_short_edge_is_the_circle(self):
+        """flower/typical/seed 1: a standing centre, a circle edge and a short straight edge where a wheel
+        track touched it, came out as two corners in one point: a shape with no area."""
+        r = 3.0 * K
+        arc = arc_pts(C, r, 0.1, 2 * math.pi - 0.1, 120)
+        mid = np.array([C[0] + r - 0.5 * K, C[1]])         # the track cuts 0.5 m in, past SNAP_M
+        chord = np.vstack([arc[-1:], mid, arc[:1]])
+        given = [{"kind": "circle", "c": (C[0], C[1], r)}]
+        traced, _ = vz.smooth([[{"pts": arc, "circle": None}, {"pts": chord, "circle": None}]], K, given=given)
+        self.assertEqual(len(traced), 1)
+        kind, geo, _ = traced[0]
+        self.assertEqual(kind, "circle")
+        self.assertAlmostEqual(geo[2] / K, 3.0, delta=0.05)
+
+    def test_whole_circle_still_a_circle(self):
+        r = 3.0 * K
+        arc = arc_pts(C, r, 0, 2 * math.pi, 120)
+        traced, _ = vz.smooth([[{"pts": arc, "circle": None}]], K, given=[{"kind": "circle", "c": (C[0], C[1], r)}])
+        self.assertEqual(traced[0][0], "circle")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,6 @@
-"""The camera on the benchmark's synthetic photos: the new fit (src/geometry/camera.py) and the current
-correction (rectify.py with trace.wheel_gauge), each against the truth.
+"""The camera on the benchmark's synthetic photos: the new fit (src/geometry/camera.py) and the correction
+before it (rectify.py's homography solve, with rectify.USE_CAMERA off, and trace.wheel_gauge), each against
+the truth.
 
     python src/benchmark/camera_bench.py all [--jobs 6] [--seeds 1-4] [--out DIR]
     python src/benchmark/camera_bench.py one <case> <condition> [--seed N] [--out DIR]
@@ -95,7 +96,7 @@ def run_one(name, cond, seed, out_dir):
             sol = camera.solve(tracks, circles[0], w, h, even=bool(marks["even"][0]))
             result["camera_seconds"] = round(time.time() - t1, 1)
             # the current correction, on the same marks
-            rectify.OUT_DIR, rectify.IMAGES = work, work
+            rectify.OUT_DIR, rectify.IMAGES, rectify.USE_CAMERA = work, work, False     # the old correction
             rec = rectify.solve_photo("CC-0000-BM-0000", "synthetic", "", path, w, h, ph["marks"])
         d = camera.describe(sol)
         pt = np.array(sol["at"])
@@ -182,7 +183,7 @@ def real_one(fid, k, out_dir):
                              "gauges_m": d["gauges_m"], "notes": d["notes"], "strays": d["tracks_only"]["strays"]}
             pt = np.array(sol["at"])
         with tempfile.TemporaryDirectory(dir=str(BENCH_ROOT)) as tmp:
-            rectify.OUT_DIR, rectify.IMAGES = Path(tmp), Path(tmp)
+            rectify.OUT_DIR, rectify.IMAGES, rectify.USE_CAMERA = Path(tmp), Path(tmp), False   # the old one
             rec = rectify.solve_photo(fid, url, saved["photo_sha256"], path, w, h, marks)
         gpx, ng = trace.wheel_gauge(rec)
         if gpx and tracks:

@@ -11,6 +11,8 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py all --out <dir>           # real photos, nudged marks
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py pairs --out <dir>         # second photos of pairs
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
+~/research/crop-circles-env/bin/python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>   # the probability map
+~/research/crop-circles-env/bin/python src/benchmark/map_bench.py report <dir> --csv <file> --md <file>
 ```
 
 ## What it is
@@ -436,6 +438,190 @@ What the table shows:
   the automatic marking, so the camera cannot run on them yet. This is the
   reproducibility point from phase 1. It is fixed when the camera is wired
   into the correction and fed the automatically found tracks.
+
+## The camera wired in (2026-12-22)
+
+The correction now uses the camera (`rectify.USE_CAMERA`).
+- **The lens:** it is taken out of the photo before the homography. The
+  record keeps it as `result.lens`, and every mapping between photo and
+  trace goes through it.
+- **The scale:** it comes from the `ring_assumed` fit, with its stated sd,
+  and the trace's scale method says so. A photo with no tramline marks
+  gets the automatic marking's tramlines as seeds, recorded as
+  `auto_tramlines`. The saved marks are not changed.
+- **Fallbacks:** the old correction is used when the camera cannot run.
+- **Pairs:** pair correction refuses a record with a lens. It does not model
+  the lens yet.
+- **Saved corrections:** those under `data/geometry/rectify` have not been
+  re-solved.
+
+**Synthetic, stage B.** Same 180 runs as phase 1's spread over seeds
+(`data/benchmark/wired-2026-12-22.{csv,md}`, against
+`seeds-2026-12-22`). Measured layer:
+
+| Condition | Scale err % (median) | Seed medians, phase 1 | Seed medians, now | Probes passed, phase 1 / now |
+|---|---|---|---|---|
+| clean | 0.0 | 0.1 | 0.0 | 49 / 49 of 51 |
+| typical | −0.3 | 1.8 to 3.0 | −0.5 to 0.0 | 193 / 193 of 204 |
+| hard | −0.6 | 0.5 to 3.6 | −1.0 to 1.2 | 187 / 182 of 204 |
+
+- **Scale:** the bias phase 1 found (+2%) is gone.
+- **Shapes:** the trace's shapes change little. Edge and radius errors are
+  as before.
+- **Hard probes, 5 fewer.** Two come from one run, star/hard/seed 2. There,
+  the measured trace drew the whole inside of the ring as one flattened disc
+  (2,032 m² invented, overlap 0.21). The camera's scale on that run was
+  −0.64%, and the corrected photo is right, so the fault is in the
+  vectoriser.
+  - It did not happen on the same seed in phase 1: the camera changed the
+    draft slightly, which exposed a fault already in the vectoriser.
+  - flower/typical/seed 1 shows a smaller case of it: the standing centre
+    was filled (23 m²).
+  - Both break the rule that geometry is never silently added. Both are
+    fixed; see "The outline fix" below.
+- **Idealised probes:** typical falls from 99 to 88 of 180; hard rises from
+  64 of 168 to 83 of 180. The idealised layer is the site drawing, not the
+  measurement.
+
+**Real photos, repeatability** (`data/benchmark/repeat-wired-2026-12-22.{csv,md}`,
+against `repeat-2026-12-22`):
+
+- **16 formations run, up from 10.** Seven of the eight without tramline
+  marks now run, on the automatic seeds.
+  - The three that could not run before still cannot: CC-2021-GB-0001,
+    -0014 and -0015 fail with "point outside the photo".
+  - CC-2023-XX-0002 now gets past the scale, then finds no ring where the
+    circles were marked.
+- **Scale with a click, steadier on most:**
+  - CC-2020-GB-0014: 22.1% → 0.7%
+  - CC-2020-GB-0021: 15.1% → 1.5%
+  - CC-2022-GB-0011: 4.4% → 1.5%
+  - CC-2021-GB-0007: 1.6% → 0.5%
+- **Worse where one try finds one tramline.** These tries are marked as
+  uncertain, not hidden:
+  - CC-2020-GB-0005, try 3: 42.9%, stated sd 89.8%.
+  - CC-2020-GB-0023, try 2: −14.2%, stated sd 14.9%.
+- **CC-2020-GB-0024** runs for the first time, but roughly. It finds six
+  tramlines, yet the stated sd is 27–31% on three tries, and the trace's
+  area moves up to 112%.
+- **Two photos of one formation:** each photo is traced on its own and the
+  two are compared.
+  - CC-2021-GB-0010: scale agrees to 0.7% (phase 1: 3.1%).
+  - CC-2020-GB-0005: 47% (phase 1: 27%). Its second photo has fewer than
+    three tramlines.
+
+## The outline fix (2026-12-22)
+
+Both faults came from one step: `vectorise.smooth`, which fits each
+outline's edges to shared lines and circles.
+
+- **star/hard/seed 2:** a thin sliver of flattened crop ran along the
+  ring's inner edge. Every edge of it lay on the ring's inner circle. The
+  old rule treated "all edges on one circle" as "this outline is that
+  circle" and drew the whole circle: a flattened disc 28.7 m across. The
+  sliver covered about a twentieth of the way round.
+- **flower/typical/seed 1:** a wheel track runs through the 3 m standing
+  centre, so its outline was a circle and a short straight edge. Its two
+  corners landed on the same point, giving a shape with no area, so the
+  centre vanished under the flattened petals.
+
+The rule now:
+- An outline becomes a circle only if all of it lies within 0.4 m of that
+  circle and it goes at least 90% of the way round (`ROUND_SHARE`).
+- An outline whose corners collapse to fewer than three distinct points is
+  kept as traced, not turned into a larger shape or dropped.
+
+Tests: `tests/test_construct.py`, class `OneCircleOutlines`. The first two
+tests fail on the old code.
+
+**Synthetic** (`data/benchmark/outline-fix-2026-12-22.{csv,md}`, stages A
+and B, seeds 1–4). Against `wired-2026-12-22` (stage B) and
+`seeds-2026-12-22` (stage A), only the two runs above change:
+
+| Run | Overlap | Invented m² | Probes |
+|---|---|---|---|
+| star/hard/seed 2, before | 0.21 | 2,032 | 1 of 3 |
+| star/hard/seed 2, after | 0.85 | 0 | 3 of 3 |
+| flower/typical/seed 1, before | 0.96 | 23.3 | 2 of 3 |
+| flower/typical/seed 1, after | 0.98 | 0 | 3 of 3 |
+
+- Measured probes, stage B: typical 193 → 194 of 204; hard 182 → 184 of
+  204.
+- The idealised layer, and all of stage A, are unchanged.
+- **Real photos** (`data/benchmark/repeat-outline-fix-2026-12-22.{csv,md}`,
+  against `repeat-wired-2026-12-22`): of 124 rows, one changed.
+  CC-2020-GB-0005, try 1, intended layer: invented 27.2 → 0 m², overlap
+  0.84 → 0.87. Two-photo agreement is unchanged.
+- **Still open:** five hard runs invent 5.7–10.1 m² each. They are
+  concentric_rings/3, extra_disc/3, out_of_round/1, ring_5_discs/3 and
+  spokes_one_missing/1, and all five did so before the fix.
+
+## The probability map (2026-12-22)
+
+`src/geometry/cropmap.py` maps each pixel near the formation to a
+probability of flattened crop, or to unknown with a reason. The trace does
+not read it yet. `src/benchmark/map_bench.py` scores it against truth:
+- 240 overhead runs (stage A: 20 designs, clean, typical and hard, seeds
+  1–4);
+- 120 whole-pipeline runs (stage B: seeds 1–2), with truth carried through
+  the true camera;
+- each run mapped both ways, light "field" and "local".
+
+Results are in `data/benchmark/maps-2026-12-22.{csv,md}`. Medians over
+runs; "threshold" is the vectoriser's threshold, on the same pixels:
+
+| Stage | Condition | Wrong %, threshold | Wrong %, field | Wrong %, local | Calibration error, field / local | Flattened area read / true, field / local |
+|---|---|---|---|---|---|---|
+| A | clean | 0.24 | 0.24 | 0.23 | 0.002 / 0.002 | 1.005 / 1.007 |
+| A | typical | 0.53 | 0.53 | 0.33 | 0.004 / 0.003 | 0.997 / 1.002 |
+| A | hard | 1.80 | 1.82 | 1.26 | 0.015 / 0.011 | 0.969 / 0.992 |
+| B | clean | 0.40 | 0.40 | 0.40 | 0.003 / 0.003 | 1.008 / 1.012 |
+| B | typical | 0.48 | 0.48 | 0.39 | 0.004 / 0.003 | 1.001 / 1.006 |
+| B | hard | 1.67 | 1.66 | 1.74 | 0.012 / 0.014 | 1.040 / 1.062 |
+
+- **The field map** reads each pixel as the threshold does, and adds a
+  probability that is honest to within about 1 point (calibration error).
+- **Local light** is better on every design across all runs, the flower
+  included (0.43 → 0.27%). The prototype's flower problem does not show at
+  the median. The exception is hard whole-pipeline photos, where local
+  light is slightly worse; the colour mix below dominates there.
+- **The learnt colour mix widens thin flattened features.** On hard
+  whole-pipeline photos the tracer learns a mix of about 0.8 × red
+  − 0.6 × green. In that mix bare soil (42.5) reads almost exactly like
+  flattened crop (44), and every edge gains about a pixel each side.
+  - Mapping the same photos on plain brightness:
+    - concentric_rings/hard/2: area read 1.31 → 1.02 of true, wrong
+      3.9 → 2.1%;
+    - spokes/hard/2: area 1.22 → 1.00, wrong 3.9 → 2.3%.
+  - The traces carry the same bias: concentric_rings hard area error
+    +29–40%, spokes +32–39% (`outline-fix-2026-12-22`). Designs with broad
+    shapes (star, ring_6_discs) are not affected.
+  - This is the tracer's colour choice (`trace.colour_map`), not the map's.
+    It is open.
+- **Wheel tracks:**
+  - 100% of true track pixels are marked unknown on overhead runs, and
+    99.9% on typical whole-pipeline runs.
+  - Clean whole-pipeline runs: 72% (median). The synthetic marking clicks
+    at most three tramlines, and unmarked tramlines are not searched.
+  - Hard: 95%.
+- **Low contrast:**
+  - No synthetic map is called low contrast.
+  - Of 18 real traced formations, one is: CC-2020-GB-0023 (gain 0.006, the
+    limit 0.02). The design is plain in the photo, but the learnt colour
+    mix (mostly green − red) barely separates ripe standing wheat from
+    flattened crop. The current trace of it was thresholded on that same
+    mix with no warning.
+- **Limits:**
+  - The map covers 1.15 radii of the largest ring about its centre. The
+    pictogram (off-centre circles, no outer ring) is mapped round one 6 m
+    disc only. On hard photos that disc's sheen splits it in two: 20–29%
+    wrong, as the threshold (21–29%).
+  - One whole-pipeline run failed before mapping: pictogram/hard/2 (no
+    ring in the draft).
+- **Found on the way:** the phase 1 harness (`run.py`, stage A) passes the
+  largest circle's radii about the design's centre. For the pictogram that
+  circle is at x = −20 m, so its stage A trace scores are partly an
+  artifact. Stage B is not affected. The map benchmark passes the centre.
 
 ## History
 
