@@ -755,6 +755,25 @@ or the exploration bundle. The manifest's sha256 is
 registered script should pin this. Nothing about the holdout's weather is
 decoded until `confirm.py run`.
 
+**Registration (draft, for review; not registered).** Script:
+`src/analysis/drafts/tc1_weather.py`. It pins by sha256 `weather.py`,
+`sky.py`, `era5.py`, the two modules `era5.py` imports, and the
+location-error list. It also pins the ERA5 manifest (`7efa10f9…`) and checks
+every raw file against the manifest before it decodes anything. It returns
+the primary result and the wind report, 11 numbers, and prints nothing.
+Run through `confirm.py`'s own loader on the exploration bundle, it gives the
+result above (mean rank 0.4934, p 0.8316, 1,842 groups) in about 8 minutes. Proposed wording:
+
+- `--idea` "T-C1: formations fall on convectively unstable nights: the night's mean ERA5 CAPE ranks in the top third of the same place's baseline nights (mean rank at least 2/3) (C)"
+- `--null` "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
+- `--alpha` 0.05
+
+To register, after #55 is merged and with James's approval: rebuild the
+index and the exploration bundle (`python3 src/db/build.py`,
+`python3 src/analysis/split.py`), then
+`python3 src/analysis/confirm.py register src/analysis/drafts/tc1_weather.py --idea … --null … --alpha 0.05`,
+and delete the draft once the frozen copy is committed.
+
 ## Scoring (Phase 4)
 
 **Status: built 2026-12-21, with eleven open mapping questions.**
