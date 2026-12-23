@@ -275,6 +275,21 @@ class WholeDesign(unittest.TestCase):
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class Report(unittest.TestCase):
+    def test_shadows_unscored_and_failed_runs(self):
+        base = {"case": "star", "stage": "A", "light": "field", "ok": True, "design_cover_pct": 100.0}
+        read = {k: 1.0 for k in ("err_pct", "threshold_err_pct", "confident_wrong_pct", "ece", "area_ratio")}
+        shade = {"shade_read_pct": 97.0, "shade_err_pct": 60.0, "lit_read_pct": 98.0, "lit_err_pct": 0.5}
+        md = map_bench.summary_md([
+            dict(base, condition="clean", seed=1, **read), dict(base, condition="shadow_40", seed=1, **read, **shade),
+            dict(base, condition="shadow_40", seed=2, unknown_low_contrast_pct=95.0),       # nothing left to score
+            {"case": "star", "stage": "B", "condition": "hard", "seed": 1, "ok": False, "error": "no ring"}])
+        self.assertIn("| A | shadow_40 | field | 2 | 97.0 | 60.00 (1 of 1) | 98.0 | 0.50 (0 of 1) |", md)
+        self.assertIn("47.5 / 95.0", md)
+        self.assertIn("star/hard/B/1: no ring", md)
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
 class Seen(unittest.TestCase):
     def test_identity(self):
         m = cropmap.seen(np.eye(3), None, (100, 80), (120, 90))

@@ -251,10 +251,11 @@ def run_all(out_dir, jobs, seeds):
     print()
 
 
-COLUMNS = ["case", "condition", "stage", "seed", "light", "ok", "read_px", "err_pct", "core_err_pct", "threshold_err_pct",
-           "confident_wrong_pct", "ece", "brier", "area_ratio", "track_cover_pct", "unknown_outside_pct",
-           "unknown_track_pct", "unknown_low_contrast_pct", "uncertain_pct", "two_crops_gain", "design_cover_pct", "design_in_image_pct",
-           "low_wrong_pct", "shade_read_pct", "shade_low_pct", "shade_err_pct", "lit_read_pct", "lit_low_pct", "lit_err_pct", "error"]
+COLUMNS = ["case", "condition", "stage", "seed", "light", "ok", "read_px", "err_pct", "core_err_pct",
+           "threshold_err_pct", "confident_wrong_pct", "ece", "brier", "area_ratio", "track_cover_pct",
+           "unknown_outside_pct", "unknown_track_pct", "unknown_low_contrast_pct", "uncertain_pct", "two_crops_gain",
+           "design_cover_pct", "design_in_image_pct", "low_wrong_pct", "shade_read_pct", "shade_low_pct",
+           "shade_err_pct", "lit_read_pct", "lit_low_pct", "lit_err_pct", "error"]
 
 
 def rows(out_dir):
@@ -267,7 +268,8 @@ def rows(out_dir):
             continue
         for light, s in r["lights"].items():
             u = s.get("unknown_pct", {})
-            out.append(dict(base, light=light, design_in_image_pct=(r.get("info") or {}).get("design_in_image_pct"), unknown_outside_pct=u.get("outside the photo"),
+            out.append(dict(base, light=light, unknown_outside_pct=u.get("outside the photo"),
+                            design_in_image_pct=(r.get("info") or {}).get("design_in_image_pct"),
                             unknown_track_pct=u.get("wheel track"), unknown_low_contrast_pct=u.get("low contrast"),
                             **{k: s.get(k) for k in COLUMNS if k in s}))
     return out
@@ -301,18 +303,50 @@ def summary_md(rs):
                              f"{_med(r['confident_wrong_pct'] for r in g):.2f} | {_med(r['ece'] for r in g):.4f} | "
                              f"{_med(r['area_ratio'] for r in g):.4f} | {_fmt(_med(r['track_cover_pct'] for r in g))} | "
                              f"{worst['err_pct']:.2f} ({worst['case']}/{worst['seed']}) |")
+    lines += ["", "What the map leaves out: median and worst share of the map called low contrast; how much of what "
+              "was called low contrast would have been read wrongly; and the least of a design covered (flattened crop "
+              "in the image, damage included).", "",
+              "| Stage | Condition | Light | Low contrast %, median / worst | Of it wrong % | Least covered % (run) |",
+              "|---|---|---|---|---|---|"]
+    for stage in STAGES:
+        for cond in STAGES[stage]:
+            for light in LIGHTS:
+                g = [r for r in rs if r["stage"] == stage and r["condition"] == cond and r.get("light") == light]
+                if not g:
+                    continue
+                low = [r.get("unknown_low_contrast_pct") or 0 for r in g]
+                seen = [r for r in g if r.get("design_cover_pct") is not None]
+                least = min(seen, key=lambda r: r["design_cover_pct"]) if seen else None
+                lines.append(f"| {stage} | {cond} | {light} | {_med(low):.1f} / {max(low):.1f} | "
+                             f"{_fmt(_med(r.get('low_wrong_pct') for r in g))} | "
+                             + (f"{least['design_cover_pct']:.1f} ({least['case']}/{least['seed']}) |" if least else "– |"))
+    if any(r["condition"] in SHADOWS and r["ok"] for r in rs):
+        lines += ["", f"Under a shadow, {SHADOW_CLEAR_M:g} m clear of its edge (medians; in brackets the runs with more "
+                  "than 5% wrong, of those where at least 5% was read).", "",
+                  "| Stage | Shadow | Light | Runs | Shade: read % | Shade: wrong % | In the light: read % | "
+                  "In the light: wrong % |", "|---|---|---|---|---|---|---|---|"]
+        for stage in STAGES:
+            for cond in (c for c in STAGES[stage] if c in SHADOWS):
+                for light in LIGHTS:
+                    g = [r for r in rs if r["stage"] == stage and r["condition"] == cond and r.get("light") == light]
+                    if not g:
+                        continue
+                    cells = []
+                    for part in ("shade", "lit"):
+                        had = [r for r in g if (r.get(f"{part}_read_pct") or 0) >= 5]
+                        bad = sum((r.get(f"{part}_err_pct") or 0) > 5 for r in had)
+                        cells += [_fmt(_med(r.get(f"{part}_read_pct") for r in g)),
+                                  f"{_fmt(_med(r.get(f'{part}_err_pct') for r in had), 2)} ({bad} of {len(had)})"]
+                    lines.append(f"| {stage} | {cond} | {light} | {len(g)} | " + " | ".join(cells) + " |")
     failed = [r for r in rs if not r["ok"]]
-    low = [r for r in rs if r.get("unknown_low_contrast_pct")]
     lines += ["", f"Failed runs: {len(failed)}" + "".join(f"\n- {r['case']}/{r['condition']}/{r['stage']}/{r['seed']}: "
-                                                         f"{r.get('error', '')[:120]}" for r in failed),
-              f"Maps called low contrast: {len(low)}" + "".join(f"\n- {r['case']}/{r['condition']}/{r['stage']}/"
-                                                               f"{r['seed']} ({r['light']})" for r in low)]
+                                                         f"{r.get('error', '')[:120]}" for r in failed)]
     # per design, local against field: where local light helps and where it hurts
     lines += ["", "Local light against field, per design (median err %, all stages and conditions):", "",
               "| Design | Field | Local |", "|---|---|---|"]
     for c in designs.library():
-        f = _med(r["err_pct"] for r in rs if r["case"] == c["name"] and r.get("light") == "field")
-        lo = _med(r["err_pct"] for r in rs if r["case"] == c["name"] and r.get("light") == "local")
+        f = _med(r.get("err_pct") for r in rs if r["case"] == c["name"] and r.get("light") == "field")
+        lo = _med(r.get("err_pct") for r in rs if r["case"] == c["name"] and r.get("light") == "local")
         if f is not None:
             lines.append(f"| {c['name']} | {f:.2f} | {lo:.2f} |")
     return "\n".join(lines) + "\n"
