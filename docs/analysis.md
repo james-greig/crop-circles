@@ -279,6 +279,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-21 | The duplicate review (data/index/match_overrides.csv, 503 decisions) read cached archive pages and photos for formations on both sides of the split, one pair at a time: the 435 ambiguous cross-archive pairs, duplicates inside one archive, and joins that looked wrong. A "same" needed evidence beyond date and place (a link, description, size, grid reference or photo). The index went from 5,758 to 5,531 formations | Data curation, applied the same way to every formation; nothing was counted or compared by split, no test was run, and no merged formation mixes explore and holdout records. H0001–H0006 ran on the index before this review and are not rerun. H0007–H0009, registered but not yet run, will run on the reviewed index |
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 | 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
+| 2026-12-23 | To fetch ERA5 for T-C1's holdout before registration (approved by James Greig: "Approve the fetch"), `era5.py plan data/index` read the date, coordinates and location precision of every formation in the full index, both splits, without reading `split.csv` or the groups. Every formation with a day-precise date and a location to 5 km was planned as its own group: 2,989 formations at 631 grid points. Nights already cached for exploration were skipped, leaving 54 requests (369,999 fields, about 0.30 GB). Those counts, set against the exploration's 1,842 groups at 490 points, hint at the size of the holdout's T-C1 sample | Data fetching, applied the same way to every formation; nothing was counted or compared by split. The downloaded files are only stored and checksummed: no holdout weather is decoded or compared with a formation until `confirm.py run`. T-C1 is not yet registered |
 
 ## Holdout results
 
@@ -590,6 +591,188 @@ pass its threshold on the holdout too, for that reason. T-M2b shows nothing.
 **Decision** (James Greig, 2026-12-21): definitions 1–6 adopted and the
 three tests registered as written, knowing T-M2a(i) is expected to pass
 through clustering. The clustering check stays exploratory.
+
+## T-C1: exploration
+
+**Status: not registered; all definitions adopted.** Definitions 3 and 4
+below (three-hourly times, the 10 years either side) were chosen by James
+Greig on 2026-12-22, before any ERA5 value was compared with a formation.
+He adopted the rest unchanged on 2026-12-24, after the exploration result
+below. Both are in the [change log](hypotheses.md#change-log). The exploration result
+is null (below). Nothing has been run on the holdout. Its weather has
+been fetched (see "Holdout data" below) but not decoded. Code: `src/analysis/weather.py`
+(the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
+`tests/test_weather.py` (synthetic weather only); ideas in
+`data/analysis/ideas.csv`.
+
+**Frozen setting.** Formations with a day-precise date and a location to
+5 km; CAPE and wind on the night, from ERA5; baseline nights from the same
+place and the same weeks of other years; a result if "mean CAPE in the top
+third of the baseline nights". Primary, one-sided: hypothesis C predicts
+formations on convectively unstable nights.
+
+**Sample on the exploration split.** 1,842 groups (one per split group) at
+490 ERA5 grid points, from 4,003 exploration formations. Left out: 982 with
+no coordinates, 555 with no day-precise date, 308 located worse than 5 km,
+5 location errors (`data/geo/disagreements.csv`), and 311 further members
+of groups already in. By country: Great Britain 1,366 groups, United States
+144, Germany 71, Canada 47, Italy 46, France 31, Netherlands 27, others 110.
+1954–2026, median 2003; 76 groups by 1989. 219 dated by a source's "appeared"
+date, the rest by the date found. Enough for the test (at least 30 groups);
+the holdout count was not looked at.
+
+**Data.** ERA5 hourly data on single levels (Copernicus Climate Change
+Service, `reanalysis-era5-single-levels`, 0.25°, 1940 onwards), from the
+Climate Data Store's retrieve API, called with `urllib`: CAPE
+(`convective_available_potential_energy`) and the two 10 m wind components.
+The CDS notice of 2026-12-15 renamed only "Evaporation" to "Total
+evaporation"; these three request names are unchanged (checked against the
+dataset's own process description). Raw GRIB files are kept in the cache
+(`context/era5/raw/`), never in the repo; `context/era5/manifest.jsonl`
+records each request, its job, size and sha256. Licence: Copernicus
+licence; "Generated using Copernicus Climate Change Service information
+2026"; Hersbach et al. (2023), doi:10.24381/cds.adbb2d47.
+
+*How it was fetched.* Each request is one box of grid points, one calendar
+month, the days and UTC hours that box's nights need, and the years needed.
+Boxes are grown per month by merging neighbouring grid points while a merge
+adds at most 1,000 unneeded points. The CDS runs one request per user at a
+time and processes about 19 fields a second (a one-year request for a box
+over England, seven months, 11,067 fields: 34 minutes queued, 10 running; a
+request for one box-month across all 87 years was restarted by the CDS
+after 80 minutes and cancelled). At that rate the most literal data, every
+hour of every night in every year, would take 3–8 days of CDS time for the
+exploration sample alone, which is why definitions 3 and 4 thin it. The
+three-hourly times for the 10 years either side came to 90 requests,
+999,135 fields and about 2.4 GB.
+
+*What was fetched.* 2026-12-21 to 2026-12-23: 90 requests, two of them
+retried after the network dropped. The cache holds 91 raw GRIB files
+(2.3 GB; the extra one is the one-year timing request for England described above), all matching
+`manifest.jsonl` (`python3 src/geo/era5.py check`). The manifest's sha256 is
+`311de5c8e40834c892a668e76622ce41cfe75521ace51780f4076da203614358`.
+`era5.py plan` on the exploration bundle now needs 0 further requests.
+
+**Definitions** (what the frozen text leaves open; all adopted, see Status):
+1. **Sample.** The night's morning is the date appeared if a source gives it
+   to the day, else the date found (as `sky.py`); location precision at
+   most 5,000 m; the morning from 1940-01-02 to 2026-11-30 (the last whole
+   ERA5 month). Each split group once, at its member with the finest
+   location precision (ties: lowest ID). Formations in
+   `data/geo/disagreements.csv` are left out as location errors (as T-A3).
+2. **Place.** The ERA5 grid point nearest the formation's given location
+   (at most about 16 km from it at British latitudes; ERA5's own resolution
+   is about 30 km). The formation's night and all its baseline nights use
+   the same point.
+3. **The night.** The one ending on the morning of the date (as `sky.py`),
+   from sunset on the evening before to sunrise, at the grid point (sun's
+   centre at −0.833°). Its CAPE is the mean of ERA5's values at the
+   three-hourly UTC times (00, 03, …, 21) that fall in it, its wind the mean
+   10 m wind speed √(u² + v²) at the same times. In a British summer that is
+   21, 00 and 03 UTC; in winter up to five times. A night counts only if
+   every one of its times is in the data. *Why three-hourly:* hourly values
+   would triple the fetch (above). CAPE changes slowly over a night, and
+   night max CAPE is reported as a variant.
+4. **Baseline nights.** At the same grid point, the nights ending on the 15
+   mornings from 7 days before to 7 days after the same calendar day (29
+   February as 28 February), in the 10 years either side of the
+   formation's year, not its own year: 300 nights (fewer before 1950 and
+   after 2016). *Why 10 years:* summer CAPE is expected to rise as the climate
+   warms, and the earliest ERA5 years rest on far fewer observations, so
+   nights near the formation's own year are the fairer baseline; every other
+   year from 1940 would also more than double the fetch. "Weeks" is read as
+   the two weeks centred on the date.
+5. **Statistic.** Each group's night is ranked among its own baseline
+   nights: r = (baseline nights with less CAPE + half of those with equal
+   CAPE) / their number. r averages 0.5 when formations fall on ordinary
+   nights, even though many nights have zero CAPE. The statistic is the mean
+   r over groups.
+6. **Counts as a result.** "Mean CAPE in the top third of the baseline
+   nights" is read as the mean r being at least 2/3: the average formation
+   night as unstable as a top-third night at its own place and season. The
+   plainest literal reading, the formations' mean CAPE against the top third
+   of all baseline nights pooled, cannot be used: CAPE is so skewed that the
+   pooled mean sits above the pooled 2/3 point, so random nights would meet
+   it (shown below and in the unit tests).
+7. **p.** 10,000 draws with `confirm.py`'s seed; each draw replaces every
+   group's night with one of its own baseline nights at random, ranked among
+   the others. p = (1 + draws with a mean r at least the real one) /
+   (1 + draws), one-sided.
+8. **Wind** is reported in the same way (mean rank of the night's wind
+   speed, two-sided) but does not enter the decision: the frozen criterion
+   names CAPE only, and C makes no single prediction about wind (a vortex
+   theory needs some wind; convection does not).
+
+**Exploration result (2026-12-23).** Under these definitions,
+formation nights are ordinary nights. The mean rank of the formation
+night's CAPE among its own baseline nights is **0.493** (no effect: 0.500;
+a result: at least 0.667), p 0.83 from 10,000 draws, over 1,842 groups. Every
+group had its night and a median of 300 baseline nights. 31.7% of
+formation nights fall in their own top third (no effect: 33.3%). Wind is
+just as ordinary: mean rank 0.493, two-sided p 0.34. Logged as I0011.
+
+| Variant (1,000 draws each) | Groups | Mean rank | p | Top third |
+|---|---|---|---|---|
+| Night maximum CAPE instead of the mean | 1,842 | 0.494 | 0.80 | 32.1% |
+| Baseline 3 days either side, not 7 | 1,842 | 0.494 | 0.79 | 32.5% |
+| Baseline 5 years either side, not 10 | 1,842 | 0.493 | 0.84 | 31.8% |
+| The night before (formation a day older) | 1,842 | 0.497 | 0.68 | 33.1% |
+| Great Britain only | 1,366 | 0.487 | 0.95 | 30.3% |
+| Outside Great Britain | 476 | 0.511 | 0.19 | 35.5% |
+| Date appeared given by a source | 219 | 0.489 | 0.70 | 29.2% |
+| Found by 1989 | 76 | 0.502 | 0.47 | 32.9% |
+| Archive: connector | 1,053 | 0.497 | 0.62 | 32.1% |
+| Archive: crop_decoder | 1,088 | 0.497 | 0.64 | 32.2% |
+| Archive: cropcirclesonline | 442 | 0.504 | 0.37 | 31.9% |
+| Archive: iccra | 125 | 0.466 | 0.92 | 26.4% |
+| Archive: vigay_iccdb | 645 | 0.490 | 0.78 | 29.5% |
+| Wind speed (two-sided) | 1,842 | 0.493 | 0.35 | 31.9% |
+
+All logged as I0012–I0025 and dropped. No variant comes near the 2/3
+threshold; the largest mean rank, 0.511 outside Great Britain, is within
+chance (p 0.19). The variants are the reasonable alternatives to each
+proposed definition. None of them was chosen after seeing a result, and
+the proposals were adopted as written.
+
+*The literal reading* (I0026): the formations' mean night CAPE is
+45.6 J/kg. The top-third point of all baseline nights pooled is 10.1 J/kg,
+and their mean is 48.9 J/kg. Random baseline nights clear that bar in 100%
+of draws. That is why definition 6 ranks each night at its own place and
+season instead.
+
+**Holdout data.** The registered script reads ERA5 only from the cache,
+pinned by the manifest's sha256, so the holdout's grid points must be
+fetched before registration. Approved by James Greig on 2026-12-23
+("Approve the fetch"): `python3 src/geo/era5.py fetch data/index --step 3
+--years 10 --slack 1000` plans from the full index, where every formation is
+its own group and the split is never read, and fetches whatever the cache
+lacks: 54 requests, 369,999 fields. Logged in the
+[seal log](#sealed-holdout). Fetched 2026-12-23 (08:35–17:49 UTC, no
+failures). The cache now holds 145 raw files (2.7 GB), all matching
+`manifest.jsonl`, and `era5.py plan` needs nothing more for the full index
+or the exploration bundle. The manifest's sha256 is
+`7efa10f91b4c0be6df29dcbffa0b887b447c6dd10bf4132d409bf5a0a4a808d2`; the
+registered script should pin this. Nothing about the holdout's weather is
+decoded until `confirm.py run`.
+
+**Registration (draft, for review; not registered).** Script:
+`src/analysis/drafts/tc1_weather.py`. It pins by sha256 `weather.py`,
+`sky.py`, `era5.py`, the two modules `era5.py` imports, and the
+location-error list. It also pins the ERA5 manifest (`7efa10f9…`) and checks
+every raw file against the manifest before it decodes anything. It returns
+the primary result and the wind report, 11 numbers, and prints nothing.
+Run through `confirm.py`'s own loader on the exploration bundle, it gives the
+result above (mean rank 0.4934, p 0.8316, 1,842 groups) in about 8 minutes. Proposed wording:
+
+- `--idea` "T-C1: formations fall on convectively unstable nights: the night's mean ERA5 CAPE ranks in the top third of the same place's baseline nights (mean rank at least 2/3) (C)"
+- `--null` "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
+- `--alpha` 0.05
+
+To register, after #55 is merged and with James's approval: rebuild the
+index and the exploration bundle (`python3 src/db/build.py`,
+`python3 src/analysis/split.py`), then
+`python3 src/analysis/confirm.py register src/analysis/drafts/tc1_weather.py --idea … --null … --alpha 0.05`,
+and delete the draft once the frozen copy is committed.
 
 ## Scoring (Phase 4)
 
