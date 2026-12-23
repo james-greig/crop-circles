@@ -73,11 +73,14 @@ JOIN_M = 10.0           # ... a piece being joined when it is this close to one 
 GROW_THIN_M = 0.8       # ... but does not follow flattened-looking lines thinner than this (wheel tracks are 0.45 m,
                         # and look wider in a learnt colour mix), nor anything this close to a known track:
 GROW_TRACK_M = 1.0      # (metres either side of its centre)
-TRACK_TURN_DEG = 2
-TRACK_SHOWN = 0.6
+TRACK_TURN_DEG = 2      # an unmarked track lies within this many degrees of the marked tramlines' direction ...
+TRACK_SHOWN = 0.6       # ... and at least this share of its length shows
 TRACK_RUN_M, TRACK_WIDE_M = 12.0, 1.5   # an unmarked track is a run at least this long and under this wide
 RING_AGREE = 0.1        # the draft's outermost ring is used if its radius is within this share of the marked circle's ...
 MARKED_BAND_M = 0.5     # ... else the marked circle, the crop this far inside it being taken as flattened
+FIELD_SHARE = 0.1       # flattened crop along more than this share of the photo's edge means the field is read as flattened
+                        # (a marked disc in shade, the field in sun): nothing is followed. Real designs: 0-0.012;
+                        # that fault: 0.48 (pictogram, shadow_60)
 GROW_ROUNDS = 3         # the levels are read again over the wider area, and the area found again, at most this often
 TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
@@ -181,7 +184,8 @@ def edge_odds(flat, bright, fit, ppm):
     ms = _blur(bright * own_s, s) / np.maximum(ws, 1e-6)
     noise = 1.4826 * float(np.median(np.abs(bright[own_s] - ms[own_s])))
     at = near & (wf > 1e-3) & (ws > 1e-3) & (np.abs(mf - ms) > vz.EDGE_MIN_SD * noise)
-    v = (_blur(own_f * (bright - mf) ** 2 + own_s * (bright - ms) ** 2, s) / np.maximum(wf + ws, 1e-6)) + (EDGE_SPREAD * (mf - ms)) ** 2
+    v = _blur(own_f * (bright - mf) ** 2 + own_s * (bright - ms) ** 2, s) / np.maximum(wf + ws, 1e-6)
+    v = v + (EDGE_SPREAD * (mf - ms)) ** 2
     lo = (mf - ms) * (bright - (mf + ms) / 2) / np.maximum(v, MIN_VAR)
     moved = (lo > 0) != flat.astype(bool)
     return lo, at, {"edge_px": int(near.sum()), "placed_px": int(at.sum()), "moved_px": int((moved & at).sum())}
@@ -194,8 +198,8 @@ def _odds(lo):
 def lit_levels(c, bright, d0, ang, r_in, R, shown):
     """The two crops' levels in the photo's better light, from the marked ring and the field just beyond it,
     compared direction by direction: {"flat", "standing", "sd" (map values), "bright_flat",
-    "bright_standing"}, or None where they cannot be had. A direction is in the light when its field is at
-    least LIT_SHARE as bright as the brightest directions' (90th percentile)."""
+    "bright_standing"}, or None where they cannot be had. A direction is in
+    the light when its field is at least LIT_SHARE as bright as the brightest directions' (90th percentile)."""
     k = ((ang + math.pi) / (2 * math.pi) * SECTORS).astype(int) % SECTORS
     band, field = (d0 > r_in) & (d0 < R) & shown, (d0 > R * 1.06) & (d0 < R * 1.2) & shown
     b = [float(np.median(bright[field & (k == i)])) if (field & (k == i)).sum() >= 10 else np.nan
@@ -326,8 +330,9 @@ def _read(c, bright, fit, ref, light, ppm):
 
 def unmarked_tracks(flat, tracks, ppm):
     """Where flat holds wheel tracks nobody marked, or marked in the wrong place: long thin runs (TRACK_RUN_M,
-    under TRACK_WIDE_M) within TRACK_TURN_DEG of the marked tramlines' direction, with another such run beside them at a wheel gauge's distance (1.2-2.6 m, as
-    vectorise.find_tracks). One line alone, however straight, is not taken for a track: it may be the design's."""
+    under TRACK_WIDE_M) within TRACK_TURN_DEG of the marked tramlines' direction, with another such run beside
+    them at a wheel gauge's distance (1.2-2.6 m, as vectorise.find_tracks). One line alone, however
+    straight, is not taken for a track: it may be the design's."""
     out = np.zeros(flat.shape, bool)
     disc = lambda m: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(round(m * ppm / 2)) + 1,) * 2)  # noqa: E731
     thin = flat & ~cv2.morphologyEx(flat, cv2.MORPH_OPEN, disc(TRACK_WIDE_M))
@@ -343,7 +348,7 @@ def unmarked_tracks(flat, tracks, ppm):
         line = np.zeros((2 * half + 1,) * 2, np.uint8)
         d = u * half
         cv2.line(line, tuple(int(v) for v in np.round(half - d)), tuple(int(v) for v in np.round(half + d)), 1, 1)
-        # noise and shade break a run: at least TRACK_SHOWN of its length must show. The share of the run's length that is flat
+        # noise and shade break a run: at least TRACK_SHOWN of its length must show
         share = cv2.filter2D(cv2.dilate(thin, np.ones((3, 3), np.uint8)).astype(np.float32), -1,
                              line.astype(np.float32) / line.sum(), borderType=cv2.BORDER_CONSTANT)
         run = ((share >= TRACK_SHOWN) & thin.astype(bool)).astype(np.float32)
@@ -356,13 +361,15 @@ def unmarked_tracks(flat, tracks, ppm):
     return out
 
 
-def grow(got, c, bright, roi, known, tracks, ppm):
+def grow(got, c, bright, roi, known, shown, tracks, ppm):
     """The area to map: roi, and everything within GROW_M of flattened crop that is joined to it, a piece
     being joined when it lies within JOIN_M of flattened crop already in. What does not count: pieces narrower
     than GROW_THIN_M, what is read in light too poor to tell, and, outside roi, anything within GROW_TRACK_M of
     a wheel track, marked or not (unmarked_tracks): bare soil can read like flattened crop, and a track can
     stray from the straight line it is masked along. A path across a tramline is still followed, the gap being
-    under JOIN_M."""
+    under JOIN_M. shown: the pixels with the photo behind them.
+    Returns (area, field_flat); field_flat True: the field itself reads as flattened (FIELD_SHARE), and the
+    area is roi alone."""
     sure = known & (contrast(c, got["p"], bright, got["lit"], known, got["m1"], got["m0"], AREA_M * ppm) >= MIN_MARGIN)
     flat = ((got["p"] > 0.5) & sure).astype(np.uint8)
     within = lambda m, d: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) <= d * ppm  # noqa: E731
@@ -374,14 +381,17 @@ def grow(got, c, bright, roi, known, tracks, ppm):
     k = max(1, int(round(GROW_THIN_M * ppm)))
     flat = cv2.morphologyEx(flat, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
     _, lab = cv2.connectedComponents(flat, connectivity=8)
+    edge = known & ~cv2.erode(shown.astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=0).astype(bool)
+    if (lab[edge] > 0).mean() > FIELD_SHARE:
+        return roi, True
     ids = np.unique(lab[roi])
     while True:
         joined = np.isin(lab, ids[ids > 0])
         if not joined.any():
-            return roi
+            return roi, False
         more = np.unique(lab[within(joined, JOIN_M) | roi])
         if len(more) == len(ids):
-            return roi | within(joined, GROW_M)
+            return roi | within(joined, GROW_M), False
         ids = more
 
 
@@ -423,7 +433,7 @@ def crop_map(bgr, f, weights_rgb, ring_m, tramlines, seen_mask=None, light="fiel
     start_roi = roi
     for _ in range(GROW_ROUNDS):
         got = _read(c, bright, roi & known, ref, light, ppm)
-        wider = grow(got, c, bright, start_roi, known, tracks, ppm)
+        wider, field_flat = grow(got, c, bright, start_roi, known, shown, tracks, ppm)
         if not (wider & ~roi).any():
             break
         roi = roi | wider
@@ -450,7 +460,7 @@ def crop_map(bgr, f, weights_rgb, ring_m, tramlines, seen_mask=None, light="fiel
         "flat_pct": (round(100 * float(np.nansum(p_flat)) / int(np.isfinite(p_flat).sum()), 2)
                      if np.isfinite(p_flat).any() else None),
         "beyond_ring_pct": round(100 * float((roi & ~start_roi).sum()) / n_roi, 2),
-        "edges": edges, "tracks_not_found": missing,
+        "field_reads_flat": field_flat, "edges": edges, "tracks_not_found": missing,
         "assumptions": ASSUMPTIONS,
     }
     return {"p_flat": p_flat, "unknown": unknown, "roi": roi, "core": start_roi, "reading": p, "tracks": tracks,

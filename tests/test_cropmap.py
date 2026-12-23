@@ -235,6 +235,14 @@ class WholeDesign(unittest.TestCase):
             self.assertLess(s["err_pct"], 1, light)
             self.assertLess(m["roi"].mean(), 0.5, light)         # the design's surroundings, not the whole photo
 
+    def test_a_sunlit_field_is_not_followed_from_a_disc_in_shade(self):
+        """At 60% light, flattened crop in shade looks like standing crop in sun: the map must not spread over it."""
+        maps, t = map_bench.stage_a(map_bench.scene(designs.by_name()["pictogram"], "shadow_60", 1))
+        for light, m in maps.items():
+            self.assertTrue(m["info"]["field_reads_flat"], light)
+            self.assertTrue((m["roi"] == m["core"]).all(), light)
+            self.assertLess(map_bench.score(m, t)["err_pct"], 3, light)     # 87 when it was followed
+
     def test_a_ringed_design_keeps_its_area(self):
         case, ring = star_ring()
         ov = star_photo()[1]
