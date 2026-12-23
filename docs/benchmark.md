@@ -13,6 +13,8 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
 ~/research/crop-circles-env/bin/python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>   # the probability map
 ~/research/crop-circles-env/bin/python src/benchmark/map_bench.py report <dir> --csv <file> --md <file>
+~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py all --jobs 6 --seeds 1-4 --out <dir>  # two photos together
+~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py report <dir> --csv <file> --md <file>
 ```
 
 ## On another machine (a cloud session)
@@ -473,8 +475,8 @@ The correction now uses the camera (`rectify.USE_CAMERA`).
   gets the automatic marking's tramlines as seeds, recorded as
   `auto_tramlines`. The saved marks are not changed.
 - **Fallbacks:** the old correction is used when the camera cannot run.
-- **Pairs:** pair correction refuses a record with a lens. It does not model
-  the lens yet.
+- **Pairs:** pair correction refused a record with a lens at this point. It
+  models the lens now: see "Pair correction with the lens".
 - **Saved corrections:** those under `data/geometry/rectify` have not been
   re-solved.
 
@@ -842,9 +844,9 @@ hard/B/1:
 
 **The fault.** After the thin-ring split, six thin_outer_ring runs and
 CC-2021-GB-0010's second photo still traced a thin ring as straight pieces.
-The search found both edges, but `choose_circles` dropped them: after
-correction the ring is not quite round, or it is broken in the map, and
-two circles 0.5 m apart do not explain enough of it.
+The search found both edges, but `choose_circles` dropped them: the ring is
+broken in the map, or not quite round there, and two circles 0.5 m apart do
+not explain enough of it.
 
 **The fix** (`vectorise.thin_ring_pairs`, `ring_arcs`, `ring_arc_shape`).
 Agreed with James: such a ring is traced as arcs rather than forced to a
@@ -920,15 +922,98 @@ the figures below are from that.
     circle in one of them. Their overlap is 0.883 → 0.876.
 
 **Still open.**
-- thin_outer_ring hard/B/3 and /4: after correction the ring is too far
-  from round for the search to find even half of either edge, and on
-  seed 3 the map shows crop across it along only 43%. That is the camera
-  fit's leftover error; arcs cannot fix it.
+- thin_outer_ring hard/B/3 and /4: the search finds less than half of
+  either edge. This section first blamed the camera fit's leftover error.
+  **That was wrong** (measured later the same day):
+  - once the outer ring is rounded up, the true ring is round to
+    0.006–0.024 m in the corrected photo;
+  - the map shows only 42–53% of the ring on hard seeds 1–4, against 81–83%
+    on typical seeds 3 and 4;
+  - on the hard photos the ring is 2.6–3.6 px wide, and JPEG keeps colour at
+    half resolution. Around half the ring the learnt colour mix has a
+    contrast of only 7.5–10.7, where brightness has 43–88.
+  So the fix belongs in the map: letting brightness show what is too thin
+  for the colour mix.
 - The 15-degree piece is a choice. On a 1%-oval ring, 30, 15 and 10 degree
   pieces all put the radii within 0.1 m; 15 was taken as the middle.
 - Thin curves that are not rings (`curve_shape`) are still turned into
   metres by fitting a circle through the curve's own points, which fails
   the same way on a very short curve. No benchmark run has hit it.
+
+## Pair correction with the lens (2026-12-23)
+
+**What it does** (`src/geometry/pair.py`). Two photos that were each
+corrected with the camera can now be corrected together:
+- each photo's lens is taken out before the photos are lined up, and the map
+  between them (G) is between lens-free points; the record keeps both lenses.
+  Pairs saved before this have none, and are read as before;
+- one camera is fitted to both photos' wheel tracks and ring marks, a
+  tramline both show counting once. Photo 1's lens is held at its own
+  measured value: photo 2 says nothing about it;
+- a tramline the two photos put 0.4–3 m apart is left out, and the record
+  says so: one photo has snapped to the wrong track, and which is not known.
+
+**A fault found on the way, in the camera fit.** Where tramlines are taken as
+evenly spaced, the fit has to count how many are missing between those found.
+It counted in the uncorrected photo, where perspective shrinks far gaps, so a
+missing tramline on the near side was miscounted, and the lens ran to its
+limit to make up for it (8 of 16 test views, plus one with a smaller error).
+It now counts after a first fit that does not assume even spacing. Where the
+gaps are not whole numbers of one spacing it drops the assumption and says
+so. All 16 views come out right.
+
+**Fits now refused or flagged** (`camera.doubts`). The stated uncertainty
+cannot show these:
+- wheel gauges more than 15% apart with no majority to settle it: refused.
+  CC-2020-GB-0005's second photo had gauges of 2.62 and 1.90 m and a size of
+  94.5 m, stated to 1.5%; the first photo says 62.7 m. Sound fits spread up
+  to 8%. A wrong gauge that tilt can explain away is not caught.
+- a lens at its limit: refused (CC-2023-XX-0002, one tramline);
+- ring marks more than 4.5 px (rms) off any circle: kept, with a note.
+A refused photo gets the older correction, and its record says why.
+
+**Synthetic pairs** (`src/benchmark/pair_bench.py`,
+`data/benchmark/pairs-2026-12-23.{csv,md}`). 5 designs × 2 conditions × 4
+seeds, but the designs share cameras, so there are only 8 independent pairs
+of cameras. Medians, largest in brackets:
+
+| Condition | Correction | Scale, % | Shape, m | Scale within 2 stated sd, round designs |
+|---|---|---|---|---|
+| typical | each alone | 0.20 (1.6) | 0.053 (0.37) | 32 of 32 |
+| typical | together | 0.33 (1.6) | 0.039 (0.34) | 24 of 32 |
+| hard | each alone | 0.91 (3.5) | 0.058 (0.49) | 17 of 24 |
+| hard | together | 0.39 (1.9) | 0.036 (0.41) | 16 of 24 |
+
+- Shape improves by about a third. Scale improves on hard photos, mostly one
+  camera pair whose first photo shows three tramlines; on typical photos it
+  does not.
+- **The joint scale's stated uncertainty is too small.** It leaves out the
+  held lens and how well the photos were lined up; the record says so.
+- Points land 0.02–0.19 px from where the same ground is in the other photo.
+- 5 pairs (hard, seed 3) were refused although they lined up to 0.15 px: one
+  photo shows two tramlines, too few to confirm the turn.
+- The largest errors are the 3% out-of-round design. Two photos do not help:
+  both assume its ring round.
+
+**Real pairs** (in scratch; the saved pairs are unchanged):
+- CC-2020-GB-0005: 62.7 m from the first photo alone, 63.1 and 63.5 m
+  together. The shared tramlines agree to 0.05 m.
+- CC-2021-GB-0010: 68.0 and 68.6 m alone, 69.0 and 69.4 m together. One
+  tramline is left out (0.78 m apart). The photos line up less well here
+  (median 5 px left on the design), so this is not clearly better.
+
+**Saved corrections solved again** (in scratch; nothing accepted was
+replaced):
+- All 20 solve now. Three failed at first because their tramlines were drawn
+  past the photo's edge; such a line is now cut at the edge.
+- Of the nine with a wheel-gauge size before, the size moved by −3.0 to
+  +3.3%. Shape moved by up to 3.3% of the radius.
+- The gap-counting fix changed one: CC-2020-GB-0024 (82.4 → 81.7 m).
+- CC-2022-GB-0007's saved correction is badly wrong, and is mended.
+- Seven of the 19 the camera corrects have ring marks 9–30 px off a circle.
+  Drawn on the photo, the marked circles of CC-2021-GB-0017 and
+  CC-2020-GB-0024 miss the real outer ring, so their sizes cannot be trusted
+  under either correction. Better ring marks come before replacing these.
 
 ## History
 

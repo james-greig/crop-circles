@@ -107,6 +107,12 @@ class Marks(unittest.TestCase):
         with self.assertRaises(ValueError):
             rf.clean_marks({"circles": [[[float("nan"), 5]]]}, 100, 100)
 
+    def test_a_tramline_past_the_edge_is_cut_there_on_the_same_line(self):
+        m = rf.clean_marks({"tramlines": [[[[-50, 0], [150, 100]], [[10, 10], [100.5, 20]]]]}, 100, 100)
+        self.assertEqual(m["tramlines"][0], [[[0.0, 25.0], [100.0, 75.0]], [[10.0, 10.0], [100.5, 20.0]]])
+        with self.assertRaises(ValueError):
+            rf.clean_marks({"tramlines": [[[[-50, 5], [-10, 90]]]]}, 100, 100)          # never in the photo
+
     def test_compact_json_keeps_values(self):
         rec = {"marks": {"circles": [[[1.5, 2.0], [3.0, -4.25]]]}, "H": [[1, 0, 2e-05], [0, 1, 0], [0, 0, 1]]}
         text = rf._compact(json.dumps(rec, indent=1))

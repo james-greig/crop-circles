@@ -657,13 +657,15 @@ of 20 runs (14 before), and CC-2021-GB-0010's second photo now traces its
 outer ring. See `docs/benchmark.md` ("Ring arcs").
 
 Not done yet:
-- pair correction with the lens;
-- re-solving the saved corrections in `data/geometry/rectify`;
+- replacing the saved corrections in `data/geometry/rectify` (solved again
+  in scratch, `docs/benchmark.md`, "Pair correction with the lens"); seven
+  need better ring marks first;
 - the map reading the same edges as the trace (brightness placing the
   learnt mix's edges); then the choice of light;
-- thin rings too far from round after correction for the search to find
-  half of either edge (thin_outer_ring hard seeds 3 and 4): the camera
-  fit's leftover error, which ring arcs cannot fix;
+- features under about 4 px wide in the photo, which the learnt colour mix
+  loses because JPEG keeps colour at half resolution (thin_outer_ring hard
+  seeds 3 and 4; not the camera, as first written here): brightness should
+  show them;
 - thin curves that are not rings are still turned into metres by fitting a
   circle through their own points, which fails on a very short curve;
 - low contrast per area, not only for the whole map;
