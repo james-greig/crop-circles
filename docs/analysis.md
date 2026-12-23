@@ -599,8 +599,8 @@ the 10 years either side) were chosen by James Greig on 2026-12-22, before
 any ERA5 value was compared with a formation, and are in the
 [change log](hypotheses.md#change-log). The rest are proposals for him to
 adopt or change there before `confirm.py register`. The exploration result
-is null (below). Nothing has been run on the holdout. Its weather is
-being fetched (see "Holdout data" below) but has not been decoded. Code: `src/analysis/weather.py`
+is null (below). Nothing has been run on the holdout. Its weather has
+been fetched (see "Holdout data" below) but not decoded. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
 `tests/test_weather.py` (synthetic weather only); ideas in
 `data/analysis/ideas.csv`.
@@ -747,8 +747,13 @@ fetched before registration. Approved by James Greig on 2026-12-23
 --years 10 --slack 1000` plans from the full index, where every formation is
 its own group and the split is never read, and fetches whatever the cache
 lacks: 54 requests, 369,999 fields. Logged in the
-[seal log](#sealed-holdout). Nothing about the holdout's weather is decoded
-until `confirm.py run`.
+[seal log](#sealed-holdout). Fetched 2026-12-23 (08:35–17:49 UTC, no
+failures). The cache now holds 145 raw files (2.7 GB), all matching
+`manifest.jsonl`, and `era5.py plan` needs nothing more for the full index
+or the exploration bundle. The manifest's sha256 is
+`7efa10f91b4c0be6df29dcbffa0b887b447c6dd10bf4132d409bf5a0a4a808d2`; the
+registered script should pin this. Nothing about the holdout's weather is
+decoded until `confirm.py run`.
 
 ## Scoring (Phase 4)
 
