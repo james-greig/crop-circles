@@ -55,6 +55,11 @@ MIN_GAIN = 0.02         # two crops must explain the map better than one by this
                         # faintest real formations so far 0.058-0.062 (CC-2021-GB-0007, -2022-GB-0012, -2020-GB-0024);
                         # synthetic star, hard, 0.84. (Splitting one bell curve gives the halves' means a separation
                         # of about 2.6 sd however alike the crops, so separation cannot be the test.)
+AREA_M = 3.0            # low contrast is decided at each pixel from the light within about this far (Gaussian sd, metres)
+MIN_MARGIN = 1.1        # ... and is where either crop, in that light, would lie less than this many sd on its own side
+                        # of the midway line. Two crops 2.2 sd apart, 1.1 each side, are what gives MIN_GAIN.
+SECTORS = 72            # the marked ring and its field are compared in this many directions, to find the lit ones
+LIT_SHARE = 0.75        # a direction is lit when its field is at least this share of the brightest directions'
 TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
 MIN_VAR = 1.0
@@ -121,6 +126,14 @@ def _blur(a, s):
     return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
 
 
+def _wide_blur(a, s):
+    """_blur for a wide s (a smooth answer), worked at a quarter of the size: about 15 times faster."""
+    h, w = a.shape
+    k = 4 if s >= 12 else 1
+    small = cv2.resize(a.astype(np.float32), (max(1, w // k), max(1, h // k)), interpolation=cv2.INTER_AREA)
+    return cv2.resize(cv2.GaussianBlur(small, (0, 0), s / k), (w, h), interpolation=cv2.INTER_LINEAR)
+
+
 def edge_odds(flat, bright, fit, ppm):
     """The log odds of flattened crop at the reading's edges, from brightness: vectorise.place_edges with
     probabilities.
@@ -154,6 +167,81 @@ def edge_odds(flat, bright, fit, ppm):
 
 def _odds(lo):
     return (1 / (1 + np.exp(-np.clip(lo, -50, 50)))).astype(np.float32)
+
+
+def lit_levels(c, bright, d0, ang, r_in, R, shown):
+    """The two crops' levels in the photo's better light, from the marked ring and the field just beyond it,
+    compared direction by direction: {"flat", "standing", "sd" (map values), "bright_flat",
+    "bright_standing"}, or None where they cannot be had. A direction is in the light when its field is at
+    least LIT_SHARE as bright as the brightest directions' (90th percentile)."""
+    k = ((ang + math.pi) / (2 * math.pi) * SECTORS).astype(int) % SECTORS
+    band, field = (d0 > r_in) & (d0 < R) & shown, (d0 > R * 1.06) & (d0 < R * 1.2) & shown
+    b = [float(np.median(bright[field & (k == i)])) if (field & (k == i)).sum() >= 10 else np.nan
+         for i in range(SECTORS)]
+    if np.isnan(b).all():
+        return None
+    lit = np.nan_to_num(np.array(b), nan=0.0) >= LIT_SHARE * np.nanpercentile(b, 90)
+    band, field = band & lit[k], field & lit[k]
+    if band.sum() < 100 or field.sum() < 100:
+        return None
+    f, s = float(np.median(c[band])), float(np.median(c[field]))
+    sd = 1.4826 * float(np.median(np.abs(c[field] - s)))
+    if f - s < 2 * MIN_MARGIN * sd:
+        return None
+    return {"flat": f, "standing": s, "sd": max(sd, 1.0), "bright_flat": float(np.median(bright[band])),
+            "bright_standing": float(np.median(bright[field]))}
+
+
+def contrast(c, p, bright, fit, over, m1, m0, s, levels=None):
+    """How surely each crop would be read as itself in the light found at each pixel, in sd: the smaller of
+    the two crops' distances from the reading's midway line, on its own side of it (below zero: the wrong
+    side).
+
+    The light at a pixel is the brightness near by (Gaussian, s px) over what the crops read there would show
+    in the field's light; a crop's value there is its field value in that light (the values are mixes of the
+    photo's channels, so they scale with it). The sd is that of the map's values near by about their own
+    crop's level there. It asks what the two crops would look like, not whether both are there, so plain
+    standing crop in good light passes.
+    p: the reading, midway between m1 and m0; fit: the pixels in the field's light; over: every pixel that
+    shows crop; levels: the field's (flat, standing) map values and brightnesses, or None to take those of the
+    crops as read over fit."""
+    if levels is None:
+        w1, w0 = p * fit, (1 - p) * fit
+        n1, n0 = max(float(w1.sum()), 1e-6), max(float(w0.sum()), 1e-6)
+        levels = (float((c * w1).sum()) / n1, float((c * w0).sum()) / n0,
+                  float((bright * w1).sum()) / n1, float((bright * w0).sum()) / n0)
+    g1, g0, b1, b0 = levels
+    L = _wide_blur(bright * over, s) / np.maximum(_wide_blur((p * b1 + (1 - p) * b0) * over, s), 1e-6)
+    w1, w0 = p * over, (1 - p) * over
+    n1, n0 = _wide_blur(w1, s), _wide_blur(w0, s)
+    r1 = c - _wide_blur(c * w1, s) / np.maximum(n1, 1e-6)
+    r0 = c - _wide_blur(c * w0, s) / np.maximum(n0, 1e-6)
+    v = _wide_blur(w1 * r1 ** 2 + w0 * r0 ** 2, s) / np.maximum(n1 + n0, 1e-6)
+    mid = (np.asarray(m1) + np.asarray(m0)) / 2
+    return np.minimum(L * g1 - mid, mid - L * g0) / np.sqrt(np.maximum(v, MIN_VAR))
+
+
+def _em(c, start, fit, light, S):
+    """Two crops, one spread, even odds, from the reading start: (p over the image, m1, m0, v)."""
+    p = start.astype(np.float32)
+    for _ in range(ITERATIONS):
+        w1, w0 = p * fit, (1 - p) * fit
+        n1, n0 = float(w1.sum()), float(w0.sum())
+        if n1 < 1 or n0 < 1:
+            raise ValueError("the map reads one crop only: flattened and standing cannot be told apart")
+        g1, g0 = float((c * w1).sum() / n1), float((c * w0).sum() / n0)
+        if light == "local":
+            m1 = (_blur(c * w1, S) + LOCAL_PRIOR * g1) / (_blur(w1, S) + LOCAL_PRIOR)
+            m0 = (_blur(c * w0, S) + LOCAL_PRIOR * g0) / (_blur(w0, S) + LOCAL_PRIOR)
+            vg = float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0))
+            v = (_blur(w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2, S) + LOCAL_PRIOR * vg) / (_blur(fit, S) + LOCAL_PRIOR)
+        else:
+            m1, m0 = g1, g0
+            v = float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0))
+        v = np.maximum(v, MIN_VAR)
+        # even odds and one spread: the log odds are linear in c, zero midway between the means
+        p = _odds(((c - m0) ** 2 - (c - m1) ** 2) / (2 * v))
+    return p, m1, m0, v
 
 
 def _tracks(c, f, tramlines, C, R, ppm):
@@ -216,35 +304,34 @@ def crop_map(bgr, f, weights_rgb, ring_m, tramlines, seen_mask=None, light="fiel
     fit = roi & (unknown == KNOWN)
     if fit.sum() < 100:
         raise ValueError("too little of the formation shows to map it")
-    start = vz.threshold(c, fit)
-    p = start.astype(np.float32)
-    S = LOCAL_M * ppm
-    for _ in range(ITERATIONS):
-        w1, w0 = p * fit, (1 - p) * fit
-        n1, n0 = float(w1.sum()), float(w0.sum())
-        if n1 < 1 or n0 < 1:
-            raise ValueError("the map reads one crop only: flattened and standing cannot be told apart")
-        g1, g0 = float((c * w1).sum() / n1), float((c * w0).sum() / n0)
-        if light == "local":
-            m1 = (_blur(c * w1, S) + LOCAL_PRIOR * g1) / (_blur(w1, S) + LOCAL_PRIOR)
-            m0 = (_blur(c * w0, S) + LOCAL_PRIOR * g0) / (_blur(w0, S) + LOCAL_PRIOR)
-            vg = float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0))
-            v = (_blur(w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2, S) + LOCAL_PRIOR * vg) / (_blur(fit, S) + LOCAL_PRIOR)
-        else:
-            m1, m0 = g1, g0
-            v = float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0))
-        v = np.maximum(v, MIN_VAR)
-        # even odds and one spread: the log odds are linear in c, zero midway between the means
-        lo = ((c - m0) ** 2 - (c - m1) ** 2) / (2 * v)
-        p = _odds(lo)
+    bright = bgr.astype(np.float32).mean(axis=2)
+    ref = lit_levels(c, bright, d0, np.arctan2(yy - C[1], xx - C[0]), r_in, R, shown)
+    low = np.zeros((h, w), bool)
+    if ref is not None:
+        # first with the levels the marked ring and the field beyond it show in the light: a deep shadow left
+        # in the fit makes the two "crops" light and shade
+        p0 = (c > (ref["flat"] + ref["standing"]) / 2).astype(np.float32)
+        m = contrast(c, p0, bright, fit, fit, ref["flat"], ref["standing"], AREA_M * ppm,
+                     levels=(ref["flat"], ref["standing"], ref["bright_flat"], ref["bright_standing"]))
+        low = fit & (m < MIN_MARGIN)
+    for _ in range(2):
+        lit = fit & ~low
+        if lit.sum() < 100:
+            lit = fit
+        start = vz.threshold(c, lit)
+        p, m1, m0, v = _em(c, start, lit, light, LOCAL_M * ppm)
+        was, low = low, fit & (contrast(c, p, bright, lit, fit, m1, m0, AREA_M * ppm) < MIN_MARGIN)
+        if (was == low).all():
+            break
     sep = np.abs(np.asarray(m1) - np.asarray(m0)) / np.sqrt(v)
-    gain = two_crops_gain(c[fit], np.broadcast_to(m1, (h, w))[fit], np.broadcast_to(m0, (h, w))[fit],
-                          np.broadcast_to(v, (h, w))[fit], float(p[fit].mean()))
+    gain = two_crops_gain(c[lit], np.broadcast_to(m1, (h, w))[lit], np.broadcast_to(m0, (h, w))[lit],
+                          np.broadcast_to(v, (h, w))[lit], float(p[lit].mean()))
     if gain < MIN_GAIN:
-        unknown[roi & (unknown == KNOWN)] = LOW_CONTRAST
+        low = roi & (unknown == KNOWN)
+    unknown[low] = LOW_CONTRAST
     edges = {"placed_by": "the map's own values"}
     if weights_rgb is not None:         # a colour mix: brightness places its edges, as in the trace
-        elo, at, edges = edge_odds((p > 0.5).astype(np.uint8), bgr.astype(np.float32).mean(axis=2), fit, ppm)
+        elo, at, edges = edge_odds((p > 0.5).astype(np.uint8), bright, fit, ppm)
         p = np.where(at, _odds(elo), p)
         edges = dict({"placed_by": f"brightness, within {vz.EDGE_BAND_PX} px of the colour mix's edges"}, **edges)
     p_flat = np.where(roi & (unknown == KNOWN), p, np.nan).astype(np.float32)
