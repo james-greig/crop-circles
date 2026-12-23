@@ -279,6 +279,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-21 | The duplicate review (data/index/match_overrides.csv, 503 decisions) read cached archive pages and photos for formations on both sides of the split, one pair at a time: the 435 ambiguous cross-archive pairs, duplicates inside one archive, and joins that looked wrong. A "same" needed evidence beyond date and place (a link, description, size, grid reference or photo). The index went from 5,758 to 5,531 formations | Data curation, applied the same way to every formation; nothing was counted or compared by split, no test was run, and no merged formation mixes explore and holdout records. H0001–H0006 ran on the index before this review and are not rerun. H0007–H0009, registered but not yet run, will run on the reviewed index |
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 | 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
+| 2026-12-23 | To fetch ERA5 for T-C1's holdout before registration (approved by James Greig: "Approve the fetch"), `era5.py plan data/index` read the date, coordinates and location precision of every formation in the full index, both splits, without reading `split.csv` or the groups. Every formation with a day-precise date and a location to 5 km was planned as its own group: 2,989 formations at 631 grid points. Nights already cached for exploration were skipped, leaving 54 requests (369,999 fields, about 0.30 GB). Those counts, set against the exploration's 1,842 groups at 490 points, hint at the size of the holdout's T-C1 sample | Data fetching, applied the same way to every formation; nothing was counted or compared by split. The downloaded files are only stored and checksummed: no holdout weather is decoded or compared with a formation until `confirm.py run`. T-C1 is not yet registered |
 
 ## Holdout results
 
@@ -598,8 +599,8 @@ the 10 years either side) were chosen by James Greig on 2026-12-22, before
 any ERA5 value was compared with a formation, and are in the
 [change log](hypotheses.md#change-log). The rest are proposals for him to
 adopt or change there before `confirm.py register`. The exploration result
-is null (below). Nothing has been run on the holdout, and no holdout
-weather has been fetched. Code: `src/analysis/weather.py`
+is null (below). Nothing has been run on the holdout. Its weather is
+being fetched (see "Holdout data" below) but has not been decoded. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
 `tests/test_weather.py` (synthetic weather only); ideas in
 `data/analysis/ideas.csv`.
@@ -739,13 +740,15 @@ and their mean is 48.9 J/kg. Random baseline nights clear that bar in 100%
 of draws. That is why definition 6 ranks each night at its own place and
 season instead.
 
-**Holdout data (needs a decision before registration).** The registered
-script reads ERA5 only from the cache, pinned by the manifest's sha256, so
-the holdout's grid points must be fetched before registration. Proposal:
-plan and fetch them with `era5.py` from the full index's T-C1 sample,
-reading only coordinates and dates, never the split, and add an entry to
-the seal log. Nothing about the holdout's weather is decoded until
-`confirm.py run`.
+**Holdout data.** The registered script reads ERA5 only from the cache,
+pinned by the manifest's sha256, so the holdout's grid points must be
+fetched before registration. Approved by James Greig on 2026-12-23
+("Approve the fetch"): `python3 src/geo/era5.py fetch data/index --step 3
+--years 10 --slack 1000` plans from the full index, where every formation is
+its own group and the split is never read, and fetches whatever the cache
+lacks: 54 requests, 369,999 fields. Logged in the
+[seal log](#sealed-holdout). Nothing about the holdout's weather is decoded
+until `confirm.py run`.
 
 ## Scoring (Phase 4)
 

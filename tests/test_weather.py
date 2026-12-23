@@ -273,8 +273,18 @@ class Sample(unittest.TestCase):
             conn.executemany("INSERT INTO formations VALUES (?,?,?,?,?,?,?,?,?)", rows)
             conn.commit()
             conn.close()
+            # without groups.csv (the full index: the split is never read) every formation is its own
+            # group, so its needs cover those of any grouped bundle cut from it
+            alone, alone_left = weather.sample(b, errors={"G"})
             (b / "groups.csv").write_text("formation_id,group_key\nA1,A1\nA2,A1\n")
             got, left = weather.sample(b, errors={"G"})
+        self.assertEqual([r["id"] for r in alone], ["A1", "A2", "D"])
+        self.assertNotIn("same group", alone_left)
+        full, grouped = weather.needs(alone, days=7, step=3, years=10), weather.needs(got, days=7, step=3, years=10)
+        for month, pts in grouped.items():
+            for pt, (days, hours, years) in pts.items():
+                fd, fh, fy = full[month][pt]
+                self.assertTrue(set(days) <= set(fd) and set(hours) <= set(fh) and set(years) <= set(fy))
         self.assertEqual([r["id"] for r in got], ["A1", "D"])
         self.assertEqual(got[1]["morning"], date(2001, 8, 1))
         self.assertEqual(got[1]["basis"], "appeared")
