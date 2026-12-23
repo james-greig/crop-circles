@@ -67,19 +67,34 @@ def _layers(design):
     return out
 
 
+def ring_of(case):
+    """The largest ring or circle: (r_in, r_out) as vectorise.outer_ring gives them, and its centre, which is
+    not the design's in a pictogram (as in map_bench.py)."""
+    s = max((s for s in case["design"]["shapes"] if s["type"] in ("ring", "circle")),
+            key=lambda s: s.get("r_out", s.get("r", 0)))
+    return (s.get("r_in", 0.8 * s.get("r", 0)), s.get("r_out", s.get("r"))), (s["cx"], s["cy"])
+
+
+def about(f, centre, tramlines):
+    """The frame f and tramlines with their metres counted from centre (metres in f), not from f's own centre."""
+    x, y = centre
+    return (dict(f, cx=f["cx"] + x * f["work"], cy=f["cy"] - y * f["work"]),
+            [dict(t, points=[[p[0] - x, p[1] - y] for p in t["points"]]) for t in tramlines])
+
+
 def stage_a(sc):
     ov = render.overhead(sc)
-    f = ov["frame"]
-    s = max((s for s in sc["case"]["design"]["shapes"] if s["type"] in ("ring", "circle")),
-            key=lambda s: s.get("r_out", s.get("r", 0)))
-    ring_m = (s.get("r_in", 0.8 * s.get("r", 0)), s.get("r_out", s.get("r")))
-    res = vz.vectorise(ov["image"], f, None, ring_m, ov["tramlines"])
+    ring_m, centre = ring_of(sc["case"])
+    # The vectoriser takes the ring to be about its frame's centre, and a real trace's frame is centred on the
+    # ring that was marked: here too, or a pictogram's crop is read about a point with no ring round it
+    f, tramlines = about(ov["frame"], centre, ov["tramlines"])
+    res = vz.vectorise(ov["image"], f, None, ring_m, tramlines)
     layers = {"measured": (res["shapes"], res["round_affine"])}
     info = {"symmetry": res["info"]["symmetry"], "out_of_round_pct": res["info"].get("out_of_round_pct")}
     if res["info"]["symmetry"]["order"] > 1:
-        ideal = vz.vectorise(ov["image"], f, None, ring_m, ov["tramlines"], idealise=True)
+        ideal = vz.vectorise(ov["image"], f, None, ring_m, tramlines, idealise=True)
         layers["idealised"] = (ideal["shapes"], ideal["round_affine"])
-    corrected = lambda X, Y: trace.to_px(f, (X, Y))  # noqa: E731
+    corrected = lambda X, Y: trace.to_px(ov["frame"], (X, Y))  # noqa: E731
     return {k: (sh, _to_trace(corrected, f, A)) for k, (sh, A) in layers.items()}, info
 
 
