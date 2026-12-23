@@ -81,6 +81,36 @@ def apply(h, p):
     return ((h[0][0] * x + h[0][1] * y + h[0][2]) / w, (h[1][0] * x + h[1][1] * y + h[1][2]) / w)
 
 
+# ---------------------------------------------------------------- the lens (src/geometry/camera.py fits it)
+# lens: {"k", "centre": [x, y], "R"} in photo px, or None for no lens. A photo point p is moved to where a
+# lens-free camera would have put it: centre + (p - centre) / (1 + k r^2), r = |p - centre| / R (the
+# division model). A correction's H then maps these lens-free points, not the photo's own.
+
+def undistort(lens, p):
+    if not lens or not lens.get("k"):
+        return (float(p[0]), float(p[1]))
+    (cx, cy), R, k = lens["centre"], lens["R"], lens["k"]
+    dx, dy = (p[0] - cx) / R, (p[1] - cy) / R
+    f = 1 + k * (dx * dx + dy * dy)
+    return (cx + R * dx / f, cy + R * dy / f)
+
+
+def distort(lens, q):
+    """undistort's inverse: the photo point a lens-free point q came from (None past the lens's reach)."""
+    if not lens or not lens.get("k"):
+        return (float(q[0]), float(q[1]))
+    (cx, cy), R, k = lens["centre"], lens["R"], lens["k"]
+    dx, dy = (q[0] - cx) / R, (q[1] - cy) / R
+    ru = math.hypot(dx, dy)
+    if ru < 1e-12:
+        return (float(q[0]), float(q[1]))
+    disc = 1 - 4 * k * ru * ru
+    if disc < 0:
+        return None
+    rd = (1 - math.sqrt(disc)) / (2 * k * ru)
+    return (cx + R * dx * rd / ru, cy + R * dy * rd / ru)
+
+
 def normaliser(width, height):
     s = max(width, height) / 2
     return [[1 / s, 0, -width / 2 / s], [0, 1 / s, -height / 2 / s], [0, 0, 1]]

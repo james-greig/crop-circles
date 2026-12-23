@@ -39,7 +39,7 @@ sys.path.insert(0, str(SRC / "ingest"))
 import numpy as np  # noqa: E402
 
 from benchmark import render, score  # noqa: E402
-from geometry import rectify, trace  # noqa: E402
+from geometry import homography as hg, rectify, trace  # noqa: E402
 import photo_fetch  # noqa: E402
 
 REPO = SRC.parent
@@ -86,7 +86,7 @@ def _trace(fid, url, sha256, path, w, h, marks):
     wk = d["work"]
     vec = wk.get("vectorise") or {}
     return {
-        "ok": True, "photo_url": url, "H": rec["result"]["H"],
+        "ok": True, "photo_url": url, "H": rec["result"]["H"], "lens": rec["result"].get("lens"),
         "frame": {"cx": wk["centre_px"][0], "cy": wk["centre_px"][1], "s": wk["scale_from_corrected"],
                   "work": wk.get("px_per_m", trace.WORK)},
         "A": wk.get("round_affine"),
@@ -137,6 +137,8 @@ def run_second(fid, out_dir):
         result.update(_trace(fid, sec["photo_url"], sec["photo_sha256"], photo_fetch.DIR / m["path"], w, h,
                              sec["marks"]))
         result["G"] = pair["joint"]["G"]
+        # the lenses G was made with; pairs solved before the lens have none, and G there maps photo px as they are
+        result["G_lenses"] = [pair["joint"].get("lens1"), pair["joint"].get("lens2")]
         result["registration"] = {k: pair["joint"]["registration"].get(k) for k in ("ok", "residual", "turn_by")}
     except (Exception, SystemExit) as e:
         result.update({"ok": False, "error": f"{type(e).__name__}: {e}"[:300], "traceback": traceback.format_exc()[-1500:]})
@@ -167,6 +169,23 @@ def _apply_h(H, u, v):
     return (H[0, 0] * u + H[0, 1] * v + H[0, 2]) / z, (H[1, 0] * u + H[1, 1] * v + H[1, 2]) / z
 
 
+def _undistort(lens, u, v):
+    if not lens or not lens.get("k"):
+        return u, v
+    (cx, cy), R, k = lens["centre"], lens["R"], lens["k"]
+    dx, dy = (u - cx) / R, (v - cy) / R
+    f = 1 + k * (dx * dx + dy * dy)
+    return cx + R * dx / f, cy + R * dy / f
+
+
+def _distort(lens, u, v):
+    if not lens or not lens.get("k"):
+        return u, v
+    pts = [hg.distort(lens, (a, b)) for a, b in zip(np.ravel(u), np.ravel(v))]
+    pts = np.array([p if p is not None else (np.nan, np.nan) for p in pts], float)
+    return pts[:, 0].reshape(np.shape(u)), pts[:, 1].reshape(np.shape(v))
+
+
 def _affine(A, u, v):
     return A[0][0] * u + A[0][1] * v + A[0][2], A[1][0] * u + A[1][1] * v + A[1][2]
 
@@ -181,7 +200,7 @@ def to_photo(r):
         u, v = trace.to_px(r["frame"], (np.asarray(X, float), np.asarray(Y, float)))
         if Ai is not None:
             u, v = _affine(Ai, u, v)
-        return _apply_h(Hi, u, v)
+        return _distort(r.get("lens"), *_apply_h(Hi, u, v))
     return go
 
 
@@ -190,7 +209,7 @@ def from_photo(r):
     H = np.array(r["H"], float)
 
     def go(u, v):
-        u, v = _apply_h(H, u, v)
+        u, v = _apply_h(H, *_undistort(r.get("lens"), np.asarray(u, float), np.asarray(v, float)))
         if r["A"] is not None:
             u, v = _affine(r["A"], u, v)
         return render.frame_to_ground(r["frame"], u, v)
@@ -199,12 +218,14 @@ def from_photo(r):
 
 def carry(base, other):
     """base trace metres -> other trace metres, through the photo (or, for a second photo, through
-    the pair's map G from photo 2 to photo 1)."""
+    the pair's map G from photo 2 to photo 1, which is between their lens-free px where the pair was made
+    with lenses)."""
     a, b = to_photo(base), from_photo(other)
     if other.get("G") is None:
         return lambda X, Y: b(*a(X, Y))
     Gi = np.linalg.inv(np.array(other["G"], float))
-    return lambda X, Y: b(*_apply_h(Gi, *a(X, Y)))
+    lens1, lens2 = other.get("G_lenses") or (None, None)
+    return lambda X, Y: b(*_distort(lens2, *_apply_h(Gi, *_undistort(lens1, *a(X, Y)))))
 
 
 def _circles(shapes):

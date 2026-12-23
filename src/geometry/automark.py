@@ -205,7 +205,7 @@ def scale(rec):
     if not g:
         return None
     h = rec["result"]["H"]
-    r = trace.marked_circle([[hg.apply(h, p) for p in c] for c in rec["marks"]["circles"] if c])[2]
+    r = trace.marked_circle([[trace._tc(rec, h, p) for p in c] for c in rec["marks"]["circles"] if c])[2]
     spacing = trace.tramline_scale(rec, h)
     return {"diameter_m": 2 * r / g * trace.GAUGE_M, "lines": n,
             "spacing_m": spacing / g * trace.GAUGE_M if spacing else None}

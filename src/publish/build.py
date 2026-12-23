@@ -144,6 +144,8 @@ def build(db_path=DB_PATH, public=PUBLIC):
 
 
 if __name__ == "__main__":
+    import results  # the result pages, from the committed ledgers
+    results.build()
     r = build()
     print(f"{r['formations']} formations, {r['traced']} traced; "
           f"site/public/data/formations.json {r['bytes'] / 1e6:.1f} MB")

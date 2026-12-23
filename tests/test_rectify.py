@@ -55,6 +55,33 @@ class Warp(unittest.TestCase):
             self.assertEqual(len(data), 54 + 3 * 16)          # rows padded to 4 bytes
 
 
+class LensWarp(unittest.TestCase):
+    LENS = {"k": -0.1, "centre": [10.0, 7.5], "R": 12.5}
+
+    def test_warp_looks_up_through_the_lens(self):
+        src = image(20, 15)
+        out = rf.warp(src, IDENTITY, 20, 15, lens=self.LENS)
+        x, y = 13, 9
+        px, py = hg.distort(self.LENS, (x + 0.5, y + 0.5))
+        x0, y0 = int(px - 0.5), int(py - 0.5)
+        got = out[y][3 * x]
+        near = [src[3][yy][3 * xx] for yy in (y0, y0 + 1) for xx in (x0, x0 + 1)]
+        self.assertTrue(min(near) - 1 <= got <= max(near) + 1)
+
+    def test_zero_lens_is_the_plain_warp(self):
+        src = image(20, 15)
+        self.assertEqual(rf.warp(src, IDENTITY, 20, 15, lens=dict(self.LENS, k=0.0)), rf.warp(src, IDENTITY, 20, 15))
+
+    def test_to_corrected_and_back(self):
+        rec = {"result": {"H": [[2, 0.1, 5], [0, 2, -3], [0.0001, 0, 1]], "lens": self.LENS}}
+        for p in [(1.0, 2.0), (15.0, 12.0), (10.0, 7.5)]:
+            q = rf.to_photo(rec, rf.to_corrected(rec, p))
+            self.assertAlmostEqual(q[0], p[0], places=6)
+            self.assertAlmostEqual(q[1], p[1], places=6)
+        plain = {"result": {"H": IDENTITY}}
+        self.assertEqual(rf.to_corrected(plain, (3, 4)), (3.0, 4.0))
+
+
 class Frame(unittest.TestCase):
     def test_largest_circle_keeps_its_size_and_is_centred(self):
         circles = [circle(400, 300, 100), circle(400, 300, 30)]
@@ -79,6 +106,12 @@ class Marks(unittest.TestCase):
             rf.clean_marks({"circles": [[[500, 5]]]}, 100, 100)
         with self.assertRaises(ValueError):
             rf.clean_marks({"circles": [[[float("nan"), 5]]]}, 100, 100)
+
+    def test_a_tramline_past_the_edge_is_cut_there_on_the_same_line(self):
+        m = rf.clean_marks({"tramlines": [[[[-50, 0], [150, 100]], [[10, 10], [100.5, 20]]]]}, 100, 100)
+        self.assertEqual(m["tramlines"][0], [[[0.0, 25.0], [100.0, 75.0]], [[10.0, 10.0], [100.5, 20.0]]])
+        with self.assertRaises(ValueError):
+            rf.clean_marks({"tramlines": [[[[-50, 5], [-10, 90]]]]}, 100, 100)          # never in the photo
 
     def test_compact_json_keeps_values(self):
         rec = {"marks": {"circles": [[[1.5, 2.0], [3.0, -4.25]]]}, "H": [[1, 0, 2e-05], [0, 1, 0], [0, 0, 1]]}

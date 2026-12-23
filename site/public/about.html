@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the project · Mowed by Martians</title>
+<meta name="description" content="Who, or what, makes crop circles? We are building the most complete open record of crop formations and testing every explanation fairly, without picking a winner first. The steps we follow, and how far we have got.">
+<meta property="og:title" content="About the project · Mowed by Martians">
+<meta property="og:description" content="Who, or what, makes crop circles? An open study that tests every explanation fairly, without picking a winner first.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#e8dfc8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4eedd'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%231d2b4f' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%231d2b4f'/%3E%3Ccircle cx='16' cy='3.5' r='2.5' fill='%23c2412d'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --desk: #e8dfc8;
+    --paper: #f4eedd;
+    --field: #ebe3cc;
+    --ink: #1d2b4f;
+    --red: #c2412d;
+    --muted: #5c6782;
+    --rule: rgba(29, 43, 79, .16);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body {
+    background: var(--desk);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  a:hover { color: var(--red); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 20px 72px; }
+  .sheet { background: var(--paper); box-shadow: 0 1px 0 rgba(29, 43, 79, .08), 0 14px 32px rgba(60, 48, 20, .13); }
+  .eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--red); margin: 0 0 10px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; margin: 0; }
+  h2 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); line-height: 1.12; }
+  h3 { font-size: 1.35rem; line-height: 1.2; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+
+  /* ---------- top bar ---------- */
+  nav.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-bottom: 22px; }
+  .brand { font-family: var(--mono); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 10px; }
+  .brand svg { width: 22px; height: 22px; }
+  .links { display: flex; gap: 4px; }
+  .links a { font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: 7px 12px; border: 1px solid transparent; }
+  .links a[aria-current="page"] { border-color: var(--ink); }
+  .links a:hover { color: var(--red); }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 24px 40px; padding: clamp(28px, 5vw, 56px); }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4.2rem); line-height: 1.02; }
+  .hero .lede { margin-top: 20px; font-size: 1.15rem; color: var(--muted); max-width: 30em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn { display: inline-block; font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: 12px 18px; border: 1px solid var(--ink); }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: var(--red); border-color: var(--red); color: var(--paper); }
+  .btn:hover { border-color: var(--red); }
+  .hero figure { margin: 0; }
+  .hero svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: var(--mono); fill: var(--ink); }
+  .draw-on { stroke-dasharray: 1.02 1.02; animation: draw 1.6s ease-out both; }
+  .d2 { animation-delay: .5s; } .d3 { animation-delay: 1s; }
+  @keyframes draw { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+  .fade-in { animation: fade .6s ease-out both; }
+  .f1 { animation-delay: 1.5s; } .f2 { animation-delay: 1.8s; } .f3 { animation-delay: 2.1s; } .f4 { animation-delay: 1.2s; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- numbers ---------- */
+  .numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .numbers div { padding: 18px 20px 20px; border-right: 1px solid var(--rule); }
+  .numbers div:last-child { border-right: 0; }
+  .numbers b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; }
+  .numbers span { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- sections ---------- */
+  section { margin-top: clamp(48px, 8vw, 88px); }
+  .head { max-width: 44em; margin-bottom: 28px; }
+  .head p { margin-top: 12px; color: var(--muted); font-size: 1.08rem; }
+
+  .principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .principles article { padding: 26px 24px 28px; border-right: 1px solid var(--rule); }
+  .principles article:last-child { border-right: 0; }
+  .num { font-family: var(--mono); font-size: .78rem; color: var(--red); letter-spacing: .1em; }
+  .principles h3 { margin: 10px 0 10px; }
+  .principles p { color: var(--muted); font-size: .98rem; }
+
+  /* ---------- explanations ---------- */
+  .questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .questions > div { padding: 28px clamp(20px, 3vw, 34px) 30px; }
+  .questions > div + div { border-left: 1px solid var(--rule); }
+  .questions h3 { margin-bottom: 6px; }
+  .questions .sub { color: var(--muted); font-size: .95rem; margin-bottom: 14px; }
+  ul.ideas { list-style: none; margin: 0; padding: 0; }
+  ul.ideas li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; border-top: 1px dotted var(--rule); }
+  .key { font-family: var(--mono); font-size: .8rem; color: var(--red); border: 1px solid var(--red); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+  ul.ideas b { font-weight: 600; }
+  ul.ideas small { display: block; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+  .note-line { margin-top: 18px; font-family: var(--mono); font-size: .74rem; letter-spacing: .04em; color: var(--muted); }
+
+  /* ---------- the route: steps and progress ---------- */
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 22px; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  ol.route { list-style: none; margin: 0; padding: 0; position: relative; }
+  ol.route::before { content: ""; position: absolute; left: 21px; top: 26px; bottom: 26px; border-left: 2px dashed rgba(29, 43, 79, .35); }
+  ol.route > li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 22px; margin-bottom: 18px; }
+  .station { position: relative; z-index: 1; width: 44px; height: 44px; margin-top: 20px; }
+  .station svg { width: 44px; height: 44px; display: block; }
+  .stage { padding: 22px clamp(18px, 3vw, 30px) 24px; }
+  .stage-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+  .stage h3 { font-size: 1.5rem; }
+  .stage .step { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+  .status { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; white-space: nowrap; }
+  .status.done { background: var(--ink); color: var(--paper); }
+  .status.now { color: var(--red); border: 1px solid var(--red); }
+  .status.next { color: var(--muted); border: 1px dashed var(--muted); }
+  .stage > p { margin-top: 10px; max-width: 46em; }
+  .stage .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .stage .facts div { font-size: .92rem; color: var(--muted); }
+  .stage .facts b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; color: var(--ink); line-height: 1.15; }
+  ul.checks { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+  ul.checks li { position: relative; padding-left: 30px; font-size: .95rem; }
+  ul.checks li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border: 1.5px solid var(--ink); }
+  ul.checks li.ok::before { background: var(--ink); box-shadow: inset 0 0 0 2.5px var(--paper); }
+  ul.checks li.half::before { border-color: var(--red); background: linear-gradient(90deg, var(--red) 50%, transparent 50%); box-shadow: inset 0 0 0 2.5px var(--paper); }
+  ul.checks li.todo::before { border-style: dashed; border-color: var(--muted); }
+  ul.checks li.todo { color: var(--muted); }
+
+  /* ---------- findings ---------- */
+  .findings { padding: 8px 0; }
+  .finding { display: grid; grid-template-columns: 54px minmax(0, 1.05fr) minmax(0, 1fr); gap: 4px 22px; padding: 20px clamp(18px, 3vw, 30px); border-bottom: 1px solid var(--rule); align-items: start; }
+  .finding:last-child { border-bottom: 0; }
+  .mark { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 1.05rem; border: 1.5px solid var(--ink); }
+  .mark.no { color: var(--muted); border-color: var(--muted); }
+  .mark.hint { color: var(--ink); border-style: dashed; }
+  .mark.yes { background: var(--red); border-color: var(--red); color: var(--paper); }
+  .mark.wait { color: var(--muted); border-style: dotted; border-color: var(--muted); }
+  .finding h3 { font-size: 1.2rem; }
+  .finding .ref { display: block; margin-top: 4px; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; color: var(--muted); }
+  .finding .verdict { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .finding .verdict.yes { color: var(--red); }
+  .finding p { font-size: .98rem; }
+  .finding h3 a { text-decoration: none; }
+  .finding h3 a:hover { text-decoration: underline; color: var(--red); }
+  .finding .more { display: inline-block; margin-left: 4px; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--red); white-space: nowrap; }
+  .finding .more::after { content: " →"; }
+
+  /* ---------- envelope ---------- */
+  .envelope { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 44px; align-items: center; padding: clamp(24px, 4vw, 44px); }
+  .split { display: grid; grid-template-columns: 70fr 30fr; height: 120px; border: 1.5px solid var(--ink); }
+  .split div { display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 14px; font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
+  .split b { font-family: var(--serif); font-weight: 400; font-size: 2rem; letter-spacing: 0; text-transform: none; line-height: 1; margin-bottom: 4px; }
+  .split .explore { background: var(--field); }
+  .split .sealed { border-left: 1.5px solid var(--ink); color: var(--paper); background: repeating-linear-gradient(135deg, var(--ink) 0 6px, #2a3a63 6px 12px); }
+  .split-cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: .88rem; color: var(--muted); gap: 16px; }
+  ol.steps3 { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+  ol.steps3 li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+  ol.steps3 li::before { content: counter(s); font-family: var(--mono); font-size: .8rem; color: var(--red); border: 1px solid var(--red); width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+  /* ---------- note from James ---------- */
+  .letter { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 20px 48px; padding: clamp(26px, 5vw, 56px); }
+  .letter .side h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+  .letter .body { font-family: var(--serif); font-size: clamp(1.1rem, 1.8vw, 1.28rem); line-height: 1.65; border-left: 2px solid var(--red); padding-left: clamp(18px, 3vw, 32px); max-width: 38em; }
+  .letter .body p + p { margin-top: 1em; }
+  .letter .sign { margin-top: 1.4em; font-style: italic; }
+  .credit { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: .74rem; letter-spacing: .06em; color: var(--muted); }
+  .credit b { font-weight: 400; color: var(--ink); }
+
+  /* ---------- close ---------- */
+  .close { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .close a { display: block; padding: 30px clamp(20px, 3vw, 34px); text-decoration: none; }
+  .close a + a { border-left: 1px solid var(--rule); }
+  .close a:hover { background: #fffdf6; color: var(--ink); }
+  .close a:hover h3 { color: var(--red); }
+  .close p { color: var(--muted); margin-top: 8px; }
+  .close .go { display: inline-block; margin-top: 16px; font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: .85rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero figure { max-width: 460px; }
+    .numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .numbers div:nth-child(3) { border-right: 0; }
+    .numbers div:nth-child(n+4) { border-top: 1px solid var(--rule); }
+    .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .principles article:nth-child(2) { border-right: 0; }
+    .principles article:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .envelope { grid-template-columns: 1fr; }
+    .letter { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .wrap { padding: 16px 10px 56px; }
+    .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numbers div { border-right: 0 !important; border-top: 1px solid var(--rule); }
+    .numbers div:nth-child(odd) { border-right: 1px solid var(--rule) !important; }
+    .numbers div:first-child, .numbers div:nth-child(2) { border-top: 0; }
+    .principles, .questions, .close { grid-template-columns: 1fr; }
+    .principles article { border-right: 0 !important; border-top: 1px solid var(--rule); }
+    .principles article:first-child { border-top: 0; }
+    .questions > div + div, .close a + a { border-left: 0; border-top: 1px solid var(--rule); }
+    ol.route > li { grid-template-columns: 34px minmax(0, 1fr); gap: 0 10px; }
+    ol.route::before { left: 16px; }
+    .station, .station svg { width: 34px; height: 34px; }
+    .finding { grid-template-columns: 44px minmax(0, 1fr); }
+    .finding > p { grid-column: 2; }
+    .mark { width: 34px; height: 34px; font-size: .95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .draw-on, .fade-in { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top" aria-label="Site">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#f4eedd"/><circle cx="16" cy="16" r="10" fill="none" stroke="#1d2b4f" stroke-width="3.5"/><circle cx="16" cy="16" r="4" fill="#1d2b4f"/><circle cx="16" cy="3.5" r="2.5" fill="#c2412d"/></svg>
+      Mowed by Martians
+    </a>
+    <div class="links">
+      <a href="/">Catalogue</a>
+      <a href="/about" aria-current="page">About the project</a>
+    </div>
+  </nav>
+
+  <!-- ===== hero ===== -->
+  <header class="sheet">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">About the project</p>
+        <h1>Who, or what, makes crop circles?</h1>
+        <p class="lede">We're building the most complete open record of crop circles in the world, then testing every explanation fairly. People, governments, nature, something else: we don't pick a winner first, and if the evidence can't decide, we say so.</p>
+        <div class="ctas">
+          <a class="btn solid" href="#progress">See where we are</a>
+          <a class="btn" href="/">Explore the catalogue</a>
+        </div>
+      </div>
+      <figure>
+        <svg viewBox="0 0 460 380" role="img" aria-labelledby="fig-t">
+          <title id="fig-t">A crop circle drawn from above, labelled with the three things we record about it: what was seen, what was claimed, and what it measures.</title>
+          <defs>
+            <pattern id="crop" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#d6cbab" stroke-width=".8"/>
+            </pattern>
+          </defs>
+          <rect x="6" y="6" width="448" height="368" fill="#f4eedd"/>
+          <rect x="6" y="6" width="448" height="368" fill="url(#crop)"/>
+          <rect x="6" y="6" width="448" height="368" fill="none" stroke="#1d2b4f" stroke-width="1.2"/>
+          <g fill="none" stroke="#1d2b4f">
+            <circle class="draw-on d2" cx="230" cy="200" r="112" stroke-width="3" pathLength="1"/>
+            <circle class="draw-on" cx="230" cy="200" r="66" stroke-width="12" pathLength="1"/>
+            <path class="draw-on d3" d="M230 128 V103 M292.4 236 L314 248.5 M167.6 236 L146 248.5" stroke-width="6" pathLength="1"/>
+          </g>
+          <g fill="#1d2b4f" class="fade-in f4">
+            <circle cx="230" cy="200" r="33"/>
+            <circle cx="230" cy="88" r="15"/>
+            <circle cx="327" cy="256" r="15"/>
+            <circle cx="133" cy="256" r="15"/>
+          </g>
+          <g fill="none" stroke="#c2412d" stroke-width="1">
+            <g class="fade-in f1">
+              <path d="M24 56 H120 L214 186"/><circle cx="214" cy="186" r="3" fill="#c2412d"/>
+              <rect x="18" y="20" width="160" height="44" fill="#f4eedd" stroke="none"/>
+              <text x="24" y="36" font-size="11.5" fill="#c2412d" stroke="none">SEEN</text>
+              <text x="24" y="52" font-size="11" stroke="none">date, place, crop, size</text>
+            </g>
+            <g class="fade-in f2">
+              <path d="M436 56 H352 L327 241"/><circle cx="327" cy="241" r="3" fill="#c2412d"/>
+              <rect x="276" y="20" width="166" height="44" fill="#f4eedd" stroke="none"/>
+              <text x="436" y="36" font-size="11.5" text-anchor="end" fill="#c2412d" stroke="none">CLAIMED</text>
+              <text x="436" y="52" font-size="11" text-anchor="end" stroke="none">who said who made it</text>
+            </g>
+            <g class="fade-in f3">
+              <path d="M118 312 V346 M342 312 V346 M118 336 H342"/>
+              <path d="M118 336 l8 -3 v6 Z M342 336 l-8 -3 v6 Z" fill="#c2412d"/>
+              <rect x="176" y="342" width="108" height="20" fill="#f4eedd" stroke="none"/>
+              <text x="230" y="356" font-size="11.5" text-anchor="middle" fill="#c2412d" stroke="none">MEASURED</text>
+            </g>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <div class="numbers">
+      <div><b>5,531</b><span>Formations recorded</span></div>
+      <div><b>5</b><span>Archives merged</span></div>
+      <div><b>43</b><span>Countries</span></div>
+      <div><b>1847–2026</b><span>Years covered</span></div>
+      <div><b>10</b><span>Tests run so far</span></div>
+    </div>
+  </header>
+
+  <!-- ===== how we work ===== -->
+  <section aria-labelledby="how">
+    <div class="head">
+      <p class="eyebrow">How we work</p>
+      <h2 id="how">Four rules we hold ourselves to</h2>
+      <p>Crop circles attract strong opinions. These rules are there so that ours, whatever they are, can't decide the answer.</p>
+    </div>
+    <div class="sheet principles">
+      <article>
+        <span class="num">01</span>
+        <h3>Start with what was seen</h3>
+        <p>Each formation is first recorded only by facts anyone could check: when and where it was found, the crop, its size and shape.</p>
+      </article>
+      <article>
+        <span class="num">02</span>
+        <h3>Keep claims to one side</h3>
+        <p>Every statement about who made it is kept as a separate record, with who said it, when, and what they had to gain.</p>
+      </article>
+      <article>
+        <span class="num">03</span>
+        <h3>Write the tests down first</h3>
+        <p>Before looking at results, we wrote down what each explanation predicts and what would count against it, and published it.</p>
+      </article>
+      <article>
+        <span class="num">04</span>
+        <h3>"Unexplained" is an answer</h3>
+        <p>If the evidence doesn't settle a formation, it stays unexplained. Nothing is filed under the most popular theory by default.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== the explanations ===== -->
+  <section aria-labelledby="ideas">
+    <div class="head">
+      <p class="eyebrow">What we're testing</p>
+      <h2 id="ideas">Two questions, asked separately</h2>
+      <p>Who made a formation and whether it says anything are different questions. A team of people could hide a message; something else could leave none.</p>
+    </div>
+    <div class="sheet questions">
+      <div>
+        <h3>Who or what made it?</h3>
+        <p class="sub">Every formation is scored against all five.</p>
+        <ul class="ideas">
+          <li><span class="key">A</span><div><b>People</b><small>Artists, pranksters, commissioned teams and advertisers, working on their own.</small></div></li>
+          <li><span class="key">B</span><div><b>A government or agency</b><small>An official body making formations, steering who gets the credit, or planting debunking stories, perhaps to cover other activity.</small></div></li>
+          <li><span class="key">C</span><div><b>Nature</b><small>A weather effect, such as a whirlwind of charged air, or another natural process not yet described.</small></div></li>
+          <li><span class="key">D</span><div><b>A non-human intelligence</b><small>Something other than people, whatever it might be.</small></div></li>
+          <li><span class="key">E</span><div><b>A mix, or unknown</b><small>Different causes for different formations, or none that fits.</small></div></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Does it carry a message?</h3>
+        <p class="sub">Is there more pattern than chance, or copying, would produce?</p>
+        <ul class="ideas">
+          <li><span class="key">M1</span><div><b>In the designs</b><small>Codes, numbers or diagrams, and whether any of them hold knowledge nobody had at the time.</small></div></li>
+          <li><span class="key">M2</span><div><b>In the places</b><small>Whether formations line up with each other or with landmarks more than chance would.</small></div></li>
+          <li><span class="key">M3</span><div><b>In the dates</b><small>Whether they appear on solstices, moon phases or eclipses more than chance would.</small></div></li>
+          <li><span class="key">M4</span><div><b>In the whole set</b><small>Whether formations build on each other into something larger.</small></div></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note-line">Listed in no particular order. None of them is the default.</p>
+  </section>
+
+  <!-- ===== the route ===== -->
+  <section id="progress" aria-labelledby="route">
+    <div class="head">
+      <p class="eyebrow">The steps, and where we are</p>
+      <h2 id="route">Our route through the project</h2>
+      <p>Six stages, from setting the rules to publishing everything. Several run side by side, so more than one is in progress at once.</p>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#1d2b4f"/></svg>Done</span>
+      <span><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f4eedd" stroke="#c2412d" stroke-width="1.5"/><path d="M8 1.5 A6.5 6.5 0 0 1 8 14.5 Z" fill="#c2412d"/></svg>In progress</span>
+      <span><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f4eedd" stroke="#5c6782" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>Still to come</span>
+    </div>
+
+    <ol class="route">
+      <li>
+        <div class="station" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#1d2b4f"/><path d="M14 22.5 l5.5 5.5 L30.5 16" fill="none" stroke="#f4eedd" stroke-width="2.6"/></svg></div>
+        <div class="sheet stage">
+          <div class="stage-top"><div><span class="step">Stage 0</span><h3>Set the rules</h3></div><span class="status done">Done</span></div>
+          <p>We wrote down every explanation, what each one predicts, how each test is scored and what counts as a result. Then we froze it and published it on the Open Science Framework, so anyone can see we didn't move the goalposts later.</p>
+          <ul class="checks">
+            <li class="ok">Explanations, predictions and scoring rules written</li>
+            <li class="ok">Frozen and published on 20 December 2026: <a href="https://osf.io/bgkd8/">osf.io/bgkd8</a></li>
+            <li class="ok">30% of formations sealed away for checking results</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>
+        <div class="station" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#1d2b4f"/><path d="M14 22.5 l5.5 5.5 L30.5 16" fill="none" stroke="#f4eedd" stroke-width="2.6"/></svg></div>
+        <div class="sheet stage">
+          <div class="stage-top"><div><span class="step">Stage 1</span><h3>Gather every formation into one record</h3></div><span class="status done">First pass done</span></div>
+          <p>Crop circle reports are scattered across archives run by different people with different views. We merged five of them into one index, gave every formation its own ID, and worked out which reports describe the same formation.</p>
+          <div class="facts">
+            <div><b>5,531</b>formations</div>
+            <div><b>8,983</b>archive records merged</div>
+            <div><b>503</b>possible duplicates checked by hand</div>
+          </div>
+          <ul class="checks">
+            <li class="ok">Five archives collected and merged</li>
+            <li class="ok">Places matched to map positions, with how precise each one is</li>
+            <li class="ok">Impossible archive coordinates found and corrected</li>
+            <li class="todo">A second check of formations merged on place names alone</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>
+        <div class="station" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#f4eedd" stroke="#c2412d" stroke-width="2"/><path d="M22 3 A19 19 0 0 1 22 41 Z" fill="#c2412d"/></svg></div>
+        <div class="sheet stage">
+          <div class="stage-top"><div><span class="step">Stage 2</span><h3>Record what was seen, and what was claimed</h3></div><span class="status now">In progress</span></div>
+          <p>For each formation we note what people actually reported, such as bent stalks or odd readings, and separately every claim about who made it. Each one keeps its source, so nothing has to be taken on trust.</p>
+          <div class="facts">
+            <div><b>707</b>reports reviewed</div>
+            <div><b>485</b>observations recorded</div>
+            <div><b>116</b>claims about who made it</div>
+          </div>
+          <ul class="checks">
+            <li class="ok">First batch of reports reviewed against fixed rules</li>
+            <li class="half">Observations and claims for the rest of the index</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>
+        <div class="station" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#f4eedd" stroke="#c2412d" stroke-width="2"/><path d="M22 3 A19 19 0 0 1 22 41 Z" fill="#c2412d"/></svg></div>
+        <div class="sheet stage">
+          <div class="stage-top"><div><span class="step">Stage 3</span><h3>Measure the shapes</h3></div><span class="status now">In progress</span></div>
+          <p>To test the geometry, we turn aerial photos into exact drawings, with real sizes and positions. Our first tracer made beautiful drawings, but it tidied shapes as it went: it made rings rounder and patterns more symmetrical than they were. That would bias the very tests we want to run, so we're rebuilding it as a measuring instrument that records what's there, and how sure it is.</p>
+          <div class="facts">
+            <div><b>15</b>formations traced so far</div>
+            <div><b>2 of 6</b>rebuild phases done</div>
+          </div>
+          <ul class="checks">
+            <li class="ok">Tidied drawings kept out of every test</li>
+            <li class="ok">A benchmark of test patterns with known answers, to judge the tracer against</li>
+            <li class="ok">Camera position worked out from the tractor tracks, with its uncertainty</li>
+            <li class="ok">That camera fit now used in the drawings</li>
+            <li class="half">A map of which crop is flattened, saying "unknown" where a photo can't tell</li>
+            <li class="todo">Fitting shapes with honest error margins, then tracing at scale</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>
+        <div class="station" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#f4eedd" stroke="#c2412d" stroke-width="2"/><path d="M22 3 A19 19 0 0 1 22 41 Z" fill="#c2412d"/></svg></div>
+        <div class="sheet stage">
+          <div class="stage-top"><div><span class="step">Stage 4</span><h3>Run the tests</h3></div><span class="status now">In progress</span></div>
+          <p>Each test asks a plain question: do formations turn up on special dates? Near roads? In lines? We look for patterns in most of the data, then check them once on the sealed part. The tests on dates and places are done; the tests on shapes wait for the new tracer.</p>
+          <div class="facts">
+            <div><b>10</b>tests run</div>
+            <div><b>1</b>pattern confirmed</div>
+            <div><b>77</b>physical oddities checked</div>
+          </div>
+          <ul class="checks">
+            <li class="ok">Dates: solstices, moon phases and eclipses</li>
+            <li class="ok">Places: roads, military sites, alignments</li>
+            <li class="ok">Reported physical oddities, item by item</li>
+            <li class="half">Could people make them in one night? We have 9 of the 10 timed builds needed</li>
+            <li class="half">Scoring every formation against every explanation: built, with many items waiting on how to weigh them</li>
+            <li class="todo">Tests on the shapes: symmetry, ratios, hidden codes</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>
+        <div class="station" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#f4eedd" stroke="#1d2b4f" stroke-width="2"/><path d="M22 3 A19 19 0 0 1 41 22 L22 22 Z" fill="#1d2b4f"/></svg></div>
+        <div class="sheet stage">
+          <div class="stage-top"><div><span class="step">Stage 5</span><h3>Publish everything</h3></div><span class="status now">Started</span></div>
+          <p>Everything goes online: the record, the drawings, the code and a plain report of what each test found, so anyone can check our work or run it again. Photos stay with the archives that hold them; we link to them instead.</p>
+          <ul class="checks">
+            <li class="ok">Searchable <a href="/">catalogue</a> of every formation, on a globe and in a list</li>
+            <li class="todo">The full dataset as downloads</li>
+            <li class="todo">The final report</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ===== findings ===== -->
+  <section aria-labelledby="found">
+    <div class="head">
+      <p class="eyebrow">What we've found so far</p>
+      <h2 id="found">Early results, in plain words</h2>
+      <p>These are the tests run so far, each one written down before we looked at the sealed data. "Not confirmed" doesn't mean disproved: it means the pattern wasn't strong enough to count.</p>
+    </div>
+    <div class="sheet findings">
+      <div class="finding">
+        <span class="mark no" aria-hidden="true">✕</span>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/dates">Do they appear on special dates?</a></h3><span class="ref">4 tests · solstices, full moons, new moons, eclipses</span></div>
+        <p>No. Formations turn up on solstices, equinoxes, full and new moons, and eclipses about as often as chance predicts. A first hint of a solstice link faded on the sealed data. <a class="more" href="/results/dates">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark hint" aria-hidden="true">~</span>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/roads">Are they near roads?</a></h3><span class="ref">1 test · distance to the nearest public road</span></div>
+        <p>A hint. In the first look they sat clearly nearer roads than random fields do. On the sealed data the gap was smaller and just missed the bar. <a class="more" href="/results/roads">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark no" aria-hidden="true">✕</span>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/military-sites">Are they near military or research sites?</a></h3><span class="ref">1 test · 2,189 sites in Britain</span></div>
+        <p>No. They are no nearer these sites than random fields are. <a class="more" href="/results/military-sites">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark hint" aria-hidden="true">~</span>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/alignments">Do they line up with each other?</a></h3><span class="ref">1 test · three in a row, within a 50 m strip</span></div>
+        <p>A hint. More straight lines of three formations than chance gives, but the sealed sample was too small to be sure. <a class="more" href="/results/alignments">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark yes" aria-hidden="true">✓</span>
+        <div><span class="verdict yes">Confirmed, with a catch</span><h3><a href="/results/monuments">Do they line up with ancient monuments?</a></h3><span class="ref">1 test · 20,006 scheduled monuments in England</span></div>
+        <p>Yes, about a quarter more often than chance. But formations also simply sit in landscapes full of monuments, which may be all this shows. People choosing famous countryside fits it as well as a hidden message does, so on its own it settles nothing. <a class="more" href="/results/monuments">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark no" aria-hidden="true">✕</span>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/directions">Do nearby formations point in meaningful directions?</a></h3><span class="ref">1 test · compass and sunrise bearings, special number ratios</span></div>
+        <p>No. Bearings and distances between neighbours look like chance. <a class="more" href="/results/directions">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark no" aria-hidden="true">✕</span>
+        <div><span class="verdict">None held up</span><h3><a href="/results/physical-traces">Do the reported physical oddities stand up?</a></h3><span class="ref">77 reports · bent nodes, magnetism, radiation and more</span></div>
+        <p>So far, no. None of the 77 reported oddities we checked has been repeated by someone with no stake in the result. <a class="more" href="/results/physical-traces">See the result</a></p>
+      </div>
+      <div class="finding">
+        <span class="mark wait" aria-hidden="true">…</span>
+        <div><span class="verdict">Waiting</span><h3><a href="/results/one-night">Could people make them in one night?</a></h3><span class="ref">needs 10 timed builds by known teams</span></div>
+        <p>Not answered yet. We compare the work each design needs with the hours of darkness that night, and need one more timed build before the test can run. <a class="more" href="/results/one-night">See the result</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== the sealed envelope ===== -->
+  <section aria-labelledby="sealed">
+    <div class="sheet envelope">
+      <div>
+        <p class="eyebrow">Why we trust a result</p>
+        <h2 id="sealed">The sealed envelope</h2>
+        <p class="muted" style="margin-top:14px">Look through enough data and you'll always find patterns, most of them chance. So we split the formations before starting and treat part of them like a sealed envelope.</p>
+        <ol class="steps3">
+          <li>We explore 70% of the formations freely, trying any idea.</li>
+          <li>When an idea looks promising, we write down the exact test and publish it.</li>
+          <li>Then we open the envelope once and run that test on the other 30%. Only if the pattern shows up again does it count.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="split" role="img" aria-label="70% of formations are explored, 30% are sealed">
+          <div class="explore"><b>70%</b>Explored</div>
+          <div class="sealed"><b>30%</b>Sealed</div>
+        </div>
+        <div class="split-cap"><span>Look for patterns here</span><span>Check them once here</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== note from James ===== -->
+  <section aria-labelledby="why">
+    <div class="sheet letter">
+      <div class="side">
+        <p class="eyebrow">A personal note</p>
+        <h2 id="why">Why we're doing this</h2>
+      </div>
+      <div>
+        <div class="body">
+          <p>A growing number of whistleblowers are making extraordinary claims, and governments are edging, slowly, towards some kind of disclosure. But there's a problem. Even if they told us everything they know, many of us wouldn't believe them.</p>
+          <p>Professional researchers can't easily help. Funding for this subject is scarce, and the stigma keeps many of them away.</p>
+          <p>Something has changed, though. AI is now capable enough that ordinary people can carry out careful research themselves, following the same steps professionals use: set the rules before you look, keep track of every source, test each idea fairly, and publish everything so others can check it.</p>
+          <p>This project is one of many where everyday people can stop waiting for authorities to answer their questions, and go and find the answers themselves. You don't have to take our word for it either. Everything is open, so you can <a href="https://github.com/james-greig/crop-circles">check our work</a>.</p>
+          <p class="sign">James Greig</p>
+        </div>
+        <p class="credit">Steered by <b><a href="https://jamesgreig.com">James Greig</a></b>. Built by <b>Claude</b>, using Claude Opus 5.5 and Claude Fable 5.2.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== close ===== -->
+  <section aria-label="Read more">
+    <div class="sheet close">
+      <a href="/">
+        <p class="eyebrow">Explore</p>
+        <h3>Every formation, on a globe</h3>
+        <p>Search all 5,531 formations by place, year, crop or archive, and see the traced drawing where there is one.</p>
+        <span class="go">Open the catalogue →</span>
+      </a>
+      <a href="https://osf.io/bgkd8/">
+        <p class="eyebrow">Check our work</p>
+        <h3>The rules we set ourselves</h3>
+        <p>Our explanations, predictions and scoring rules, as frozen and published before any sealed test was run.</p>
+        <span class="go">Read them on OSF →</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <p>Progress as of 22 December 2026. This page is updated as each stage moves on. Steered by <a href="https://jamesgreig.com">James Greig</a>, built by Claude.</p>
+    <p><a href="/">Catalogue</a> · <a href="#progress">Progress</a></p>
+  </footer>
+</div>
+</body>
+</html>

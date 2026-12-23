@@ -8,6 +8,7 @@
 <meta property="og:title" content="Mowed by Martians">
 <meta property="og:description" content="A worldwide open record of crop formations, and of who, or what, made them.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://mowedbymartians.com/">
 <meta name="theme-color" content="#e8dfc8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4eedd'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%231d2b4f' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%231d2b4f'/%3E%3Ccircle cx='16' cy='3.5' r='2.5' fill='%23c2412d'/%3E%3C/svg%3E">
 <style>
@@ -35,21 +36,29 @@
   a:hover { color: var(--red); }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
 
-  header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 20px; }
-  .brand { font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
-  h1 { margin: 4px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
+  header.top { display: flex; align-items: center; gap: 8px 32px; margin-bottom: 22px; }
+  .brand { display: block; margin-top: 8px; font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
   .lede { margin: 6px 0 0; color: var(--muted); max-width: 40em; }
+  .about-link { align-self: center; flex: none; margin-left: auto; font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink); border: 1px solid var(--ink); padding: 9px 14px; }
+  .about-link:hover { color: var(--paper); background: var(--red); border-color: var(--red); }
 
   .sheet { background: var(--paper); box-shadow: 0 1px 0 rgba(29, 43, 79, .08), 0 14px 32px rgba(60, 48, 20, .13); }
 
   /* ---------- controls ---------- */
   .controls { padding: 16px 18px 12px; border-bottom: 1px solid var(--rule); }
   .search { display: flex; gap: 10px; }
+  .filter-toggle { flex: none; font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--ink); padding: 0 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .filter-toggle[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .filter-toggle:hover { border-color: var(--red); }
+  .filter-toggle .n { background: var(--red); color: var(--paper); padding: 1px 6px; letter-spacing: 0; }
+  .filter-toggle .n:empty { display: none; }
   .search input {
     flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; color: var(--ink);
     background: #fffdf6; border: 1px solid var(--ink); padding: 10px 12px; border-radius: 0;
   }
   .search input:focus, select:focus, .filters input:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+  .filters[hidden] { display: none; }
   .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; align-items: end; }
   .filters label.f { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   select, .filters input[type=number] {
@@ -163,6 +172,10 @@
   .pick .date { font-family: var(--mono); font-size: .8rem; color: var(--muted); white-space: nowrap; }
 
   @media (max-width: 760px) {
+    header.top { gap: 14px; flex-wrap: wrap; }
+    .about-link { margin-left: 0; flex: 1 1 100%; text-align: center; }
+    h1 { font-size: 1.6rem; }
+    .lede { font-size: .9rem; }
     .mapview { grid-template-columns: 1fr; }
     .globe-wrap { height: 400px; border-right: 0; border-bottom: 1px solid var(--rule); }
     .panel { height: auto; }
@@ -180,18 +193,20 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <span class="brand">Open survey of crop formations</span>
       <h1>Mowed by Martians</h1>
+      <span class="brand">Open survey of crop formations</span>
       <p class="lede">A worldwide open record of crop formations, and of who, or what, made them. Every formation in the index: when and where it was found, which archives list it, what was claimed about who made it, and its traced geometry where there is one.</p>
     </div>
+    <a class="about-link" href="/about">About the project →</a>
   </header>
 
   <main class="sheet">
     <form class="controls" id="controls" role="search" onsubmit="return false">
       <div class="search">
         <input id="q" type="search" placeholder="Search by place, county, country, ID or archive reference" aria-label="Search formations" autocomplete="off" spellcheck="false">
+        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filters <span class="n" id="filter-n"></span></button>
       </div>
-      <div class="filters">
+      <div class="filters" id="filters" hidden>
         <label class="f">Country<select id="country"><option value="">All countries</option></select></label>
         <label class="f">From<input id="from" type="number" inputmode="numeric" placeholder="year"></label>
         <label class="f">To<input id="to" type="number" inputmode="numeric" placeholder="year"></label>
@@ -252,6 +267,7 @@
 
   <footer>
     <p>Records are merged from five archives and are drafts. Locations matched from place names are approximate and are shown with their precision. Photos stay with the archives that hold them: follow an archive link to see them. Origin is left unexplained until it is scored.</p>
+    <p><a href="/about">About the project: what we're doing and how far we've got</a></p>
     <p id="built"></p>
   </footer>
 </div>
@@ -394,6 +410,11 @@ function filtersActive() {
 
 let typing;
 function bind() {
+  $("filter-toggle").addEventListener("click", () => {
+    const open = $("filter-toggle").getAttribute("aria-expanded") !== "true";
+    $("filter-toggle").setAttribute("aria-expanded", String(open));
+    $("filters").hidden = !open;
+  });
   $("q").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { state.q = $("q").value; update(); }, 120); });
   for (const k of ["country", "crop", "source", "sort"]) $(k).addEventListener("change", () => { state[k] = $(k).value; update(); });
   for (const k of ["from", "to"]) $(k).addEventListener("change", () => { state[k] = $(k).value; update(); });
@@ -460,6 +481,8 @@ function update() {
     ? `<strong>${fmt.format(ALL.length)}</strong> formations`
     : `<strong>${fmt.format(current.length)}</strong> of ${fmt.format(ALL.length)} formations`;
   $("reset").hidden = !filtersActive();
+  const nf = ["country", "crop", "source", "traced", "located", "claims", "obs"].filter((k) => state[k]).length + (state.from || state.to ? 1 : 0);
+  $("filter-n").textContent = nf ? String(nf) : "";
   $("empty").hidden = current.length > 0;
   $("results").replaceChildren();
   shown = 0;

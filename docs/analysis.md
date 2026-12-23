@@ -278,6 +278,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-20 | The index build now clears archive coordinates that cannot be right (data/geo/README.md, "Wrong archive coordinates"): a placeholder point shared by formations in 3+ regions, and coordinates over 50 km from a place match the record's county confirms. Choosing the 50 km cutoff read the errors of all 749 confirmed matches, on both sides of the split. 14 formations moved | Data curation from coordinates and place names only, applied the same way to every formation; no test was run and the split did not change. Already-run tests are unaffected: T-A3 and T-B3 had left these formations out of their samples by their own rules |
 | 2026-12-21 | The duplicate review (data/index/match_overrides.csv, 503 decisions) read cached archive pages and photos for formations on both sides of the split, one pair at a time: the 435 ambiguous cross-archive pairs, duplicates inside one archive, and joins that looked wrong. A "same" needed evidence beyond date and place (a link, description, size, grid reference or photo). The index went from 5,758 to 5,531 formations | Data curation, applied the same way to every formation; nothing was counted or compared by split, no test was run, and no merged formation mixes explore and holdout records. H0001–H0006 ran on the index before this review and are not rerun. H0007–H0009, registered but not yet run, will run on the reviewed index |
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
+| 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
 
 ## Holdout results
 
@@ -297,7 +298,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
-| T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 59 anomaly items hold up (49 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
+| T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 63 anomaly items hold up (50 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
 enough on the holdout. The holdout is smaller (1,169 groups): with the
@@ -356,14 +357,15 @@ anomaly claim, with its evidence and sources.
 [`physical_evidence.csv`](../data/review/physical_evidence.csv) has one row
 per observation, with its split.
 
-**Sample.** Every observation of a physical trace: the 114 rows of kind
+**Sample.** Every observation of a physical trace: the 116 rows of kind
 `magnetic`, `radiation`, `node_changes`, `soil_sample`, `equipment_failure`
-and `stem_bending`, plus two `other` rows that report one (burns to a
-witness; seed and growth changes). That is 116 items in all:
+and `stem_bending`, plus four `other` rows that report one (burns to a
+witness; root damage; seed, embryo and growth changes). That is 120 items in
+all, including four added during the audit (see below):
 
 | | Exploration | Holdout |
 |---|---|---|
-| Anomaly reported | 59 items (49 groups) | 14 items (12 groups) |
+| Anomaly reported | 63 items (50 groups) | 14 items (12 groups) |
 | Looked for, not found (`negated`) | 20 | 8 |
 | Samples taken, no result reported | 13 | 2 |
 
@@ -388,8 +390,8 @@ meets both.
 | Claim | Items (explore / holdout) | Reproduced without a stake? | Man-made formations tested the same way | Decision |
 |---|---|---|---|---|
 | PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood or ICCRA. Tolleson AZ 2005 sent samples to two labs, but both have a stake | Results conflict, and all come from teams with a stake: Haselhoff et al. 2014 found 11% in a man-made control against 71% at Hoeven; ICCRA found none at Trevor WI 2005; Hoos 2004 reports node changes in FGK's man-made formations. Both sides of the published dispute accept that ordinary flattening gives elongation (gravitropism), and ICCRA's own pages report it in weather-flattened crop | Does not hold up |
-| PA02 expulsion cavities, bent nodes | 11 / 2 | No | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
-| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 3 / 2 | No: Levengood only | Not tested | Does not hold up |
+| PA02 expulsion cavities, bent nodes | 13 / 2 | Not shown. At Limerick PA 1992 Bruce Rideout (Ursinus College) and Levengood both saw node splitting and bending, the only repeat by someone outside BLT and ICCRA; Rideout's stake is unknown | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
+| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 5 / 2 | No: Levengood only | Not tested | Does not hold up |
 | PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations | Not tested | Does not hold up |
 | PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 16 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
 | PA06 electric and magnetic fields, compass deviations | 7 / 2 | No: all single readings, two of them beside power lines or a nuclear plant | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
@@ -397,14 +399,16 @@ meets both.
 | PA08 stems bent, not broken | 2 / 0 | No: field impressions | Reproduced in man-made formations (FGK 1997–98; Kutzer & Kleinferchner 1999) | Does not hold up |
 | PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed several times, but our sources do not name the labs or their stakes. Budinger (1999) found a humic-type coating, 27 years after sampling | Not tested | Does not hold up |
 | PA10 burns to a witness | 1 / 0 | No: one medical report | Not applicable | Does not hold up |
+| PA11 heat damage to roots | 1 / 0 | No: one lab (Battelle, for Project Blue Book), no stake, one set of samples | Not tested, but the same lab charred grass roots by heating them in sandy soil to about 300 °F | Does not hold up |
 
 No claim meets the first condition. PA02, PA07 and PA08 also fail the
 second, because the same traces turn up in man-made or wind-flattened
-crop. PA01's man-made tests disagree with each other, and every one of
+crop, and ordinary heat gives PA11's charred roots. PA01's man-made tests disagree with each other, and every one of
 them comes from a team with a stake. The two items closest to passing
 were Tolleson 2005, where two labs found the same thing but both have a
-stake, and the readings by officials, which have no stake but were never
-repeated.
+stake, and Limerick 1992, where an academic of unknown stake saw the same
+node changes as Levengood in crop flattened by wind and rain. The readings
+by officials have no stake but were never repeated.
 
 **Sources.** Each claim's row in `physical_claims.csv` lists its sources,
 and each item links its archive page. The published work:
@@ -455,20 +459,25 @@ Hypothesis D lists, as counting against it, "physical anomalies that could
 not be reproduced, or that also show up in known man-made formations".
 The audit records which items those are. How much weight they carry is a
 question for when scoring is built.
+*Update 2026-12-21:* scoring is now built ([Scoring](#scoring-phase-4)).
+The frozen text gives these items no strength, so they wait on question Q4
+and score nothing yet.
 
-**Found while auditing, for the review queue:**
-- Two physical findings in the cache are missing from `observations`:
-  - Root and plant damage at West Palm Beach FL 1952 (`CC-1952-US-0001`),
-    which Battelle's lab could not reproduce.
-  - Node splitting and reorientation at Limerick PA 1992 (`CC-1992-US-0017`),
-    noted by Bruce Rideout (Ursinus College) and by Levengood.
+**Curation from the audit** (data/review/decisions.csv, 2026-12-21). The
+first review's keyword cues missed four physical findings in the cache.
+They are now confirmed and appended as observations 482–485, so existing
+observation IDs did not change:
+- root and leaf heat damage at West Palm Beach FL 1952 (`CC-1952-US-0001`),
+  found by Battelle's lab against controls;
+- node splitting at Limerick PA 1992 (`CC-1992-US-0017`), seen by Bruce
+  Rideout;
+- node bending with larger cell-wall pits, and reduced embryo development,
+  at the same formation, both from Levengood.
 
-  Neither would pass. Rideout is the only academic outside the field among
-  the measurers, but the farmer put the flattening down to fertiliser and
-  wind.
-- Observation 444 (New Park PA 2004) says the expulsion cavities were "not
-  in the made circles". The page says only that they were found in the
-  wind-flattened patches, and does not say what the made circles showed.
+All four are on exploration formations, and none passes. Observation 444
+(New Park PA 2004) had said the expulsion cavities were "not in the made
+circles". The page gives no result for the made circles, and the detail
+now says so.
 
 ## T-M2a and T-M2b: exploration
 
@@ -738,6 +747,93 @@ reading only coordinates and dates, never the split, and add an entry to
 the seal log. Nothing about the holdout's weather is decoded until
 `confirm.py run`.
 
+## Scoring (Phase 4)
+
+**Status: built 2026-12-21, with eleven open mapping questions.**
+`src/analysis/score.py` turns claims, observations and confirmed dataset
+results into items and verdicts as the frozen
+[Scoring](hypotheses.md#scoring) section says, and writes
+`data/index/hypothesis_scores.csv` (one row per formation and hypothesis,
+with its score, verdict and the items behind it). Every input, scored or
+not, is listed in `data/analysis/score_items.csv` with its rule, status,
+weight and reason. Tests: `tests/test_score.py`.
+
+**What scores today.** Only inputs whose mapping the frozen text states:
+- **A maker's footage or plans dated before the formation** (strong,
+  Checked: 3). It supports A, and weakens B (it is the opposite of B's
+  predicted claims with no earlier evidence) and D (no maker claim that
+  holds up). Two claims: Bower and Chorley's demonstration in 1991, made
+  in front of the press (`CC-1991-GB-0039`), and the MIT students' formation
+  filmed by the Discovery Channel in 2002 (`CC-2002-US-0026`).
+- **Construction marks found** (moderate, 2 × reliability). They support
+  A and weaken C and D, which both predict none. 8 observations at 8
+  formations, 7 at Documented (1.2) and 1 Unsourced (0.2).
+- **H0008**, the one confirmed dataset result: a moderate item for M2 at
+  half weight (no copying baseline), 1.0, for each of the 82 holdout
+  formations the test counted. It is neutral for A–D: a message counts
+  towards a maker only through the tests that say so.
+- Report-basis observations (269) are neutral for every hypothesis. The 4
+  `time_window` observations wait on T-A1, which is not run.
+
+Everything else, 314 inputs, is **pending**: the frozen text names no
+strength, no direction or no way to grade it. Each carries a question, and
+scores nothing until James answers it in a change-log entry. The questions
+are listed in `score.py` (`QUESTIONS`) and in the PR that built this. The
+readings applied so far, where the text needed one to be computable at
+all, are in `score.py` (`READINGS`). No question or reading was decided by
+looking at verdicts. Pending inputs by question:
+
+| Question | Inputs | What waits |
+|---|---|---|
+| Q1 | 35 | witness accounts of lights (weak, direction not stated) |
+| Q2 | 28 | witness sounds, animal behaviour |
+| Q3 | 19 | construction marks looked for and not found |
+| Q4 | 118 | physical-trace items, all failing T-D2, and the claims resting on them |
+| Q5 | 90 | maker, commission and hoax claims with no checkable earlier evidence |
+| Q6 | 7 | formations made openly or to order, dated before, no plans or footage offered |
+| Q7 | 2 | court convictions |
+| Q8 | 12 | claims that a formation is non-human, natural, or not |
+| Q9 | 2 | observations of kind `other` outside T-D2 |
+| Q10 | 1 | claims of kind `other` |
+
+**Who or what made it** (5,531 formations):
+
+| Verdict | Formations |
+|---|---|
+| fits A | 2 |
+| fits B, C or D | 0 |
+| unexplained | 8 |
+| unexplained (no evidence) | 5,521 |
+
+The two that fit A are the two filmed builds above (A 3, B −3, D −3). The 8
+unexplained are the construction-mark formations: a mark weighs at most 2,
+under the 3 needed to fit. Of the 5,521 with no evidence, 224 have inputs
+waiting on a question. Read literally ("no items at all", counting neutral
+and pending inputs as items), 4,987 formations have none.
+
+**Does it carry a message**: M1–M4 are **not settled** for all 5,531
+formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
+"evidence of a message" needs. M1, M3 and M4 have no items at all; M1 and
+M4 wait on vector geometry.
+
+**E** is assessed across subsets at the end, not per formation. With 2
+formations fitting anything, there are no subsets to compare.
+
+**Sensitivity** (each frozen number halved and doubled, one at a time; the
+counts not listed are unchanged):
+
+| Setting | Halved | Frozen | Doubled |
+|---|---|---|---|
+| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
+| Lead (2) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
+| Weakening item that blocks (2) | 2 fit A | 2 fit A | 2 fit A |
+| Per-source cap (3) | 0 fit A (10 unexplained) | 2 fit A | 2 fit A |
+| Message threshold (±3) | all M not settled | all M not settled | all M not settled |
+
+Halving the threshold to fit does not let a construction mark (1.2) fit A
+on its own. No setting gives any formation evidence of a message, or a fit
+to B, C or D.
+
 ## Geometry file format
 
 ```json
@@ -799,4 +895,7 @@ python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
 python3 src/analysis/confirm.py report
 python3 src/analysis/confirm.py verify
+python3 src/analysis/score.py members  # which formations each confirmed result counted (needs the cache)
+python3 src/analysis/score.py run      # -> data/index/hypothesis_scores.csv, data/analysis/score_items.csv
+python3 src/analysis/score.py report   # verdict counts and the halved/doubled sensitivity
 ```

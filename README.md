@@ -16,6 +16,7 @@ formation the evidence cannot explain stays **unexplained**.
 | [docs/hypotheses.md](docs/hypotheses.md) | The competing hypotheses on two separate questions, who or what made each formation (A–E) and whether the formations carry a message (M1–M4): what each predicts, and what would count against it. Fixed before analysis starts. |
 | [docs/data-model.md](docs/data-model.md) | The three data layers (observations, claims, geometry), their fields and IDs |
 | [docs/sources.md](docs/sources.md) | Survey of existing databases and archives, their coverage, formats and reuse terms |
+| [docs/prior-work.md](docs/prior-work.md) | What earlier studies found about where, when and how formations appear (Northcote, Meaden, Hawkins, makers' build times), and which of our tests each bears on |
 | [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
 | [docs/analysis.md](docs/analysis.md) | Every analysis we run on the index, the photos and the geometry, its chance baseline, and the geometry file format |
 | [docs/hosting.md](docs/hosting.md) | The public site at mowedbymartians.com: what is published, where it is hosted, and how it is rebuilt from the repo |
@@ -108,7 +109,8 @@ src/
   geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo
                 picker; homography.py and rectify.py, perspective correction; trace.py,
                 the tracer; vectorise.py, the vectoriser; construct.py, its construction
-                lines and circles; review.py, the review editor
+                lines and circles; cropmap.py, the flattened-crop probability map;
+                review.py, the review editor
   ingest/       one collector and one loader per source; wayback.py for archived sites
   publish/      the site's catalogue data and geometry files, from the index database; coast.py, the globe's coastlines
   storage/      backup of the local cache to a private R2 bucket
@@ -153,6 +155,7 @@ environment beside the repo, so everything else stays standard library only:
 ~/research/crop-circles-env/bin/pip install torch torchvision numpy opencv-python-headless scikit-image "transformers>=4.56" pillow
 ~/research/crop-circles-env/bin/python src/geometry/trace.py trace <id> # trace with the vectoriser
 ~/research/crop-circles-env/bin/python src/geometry/vectorise.py <id>  # re-vectorise an existing draft
+~/research/crop-circles-env/bin/python src/geometry/cropmap.py <id>    # its probability map, into the cache
 ~/research/crop-circles-env/bin/python src/geometry/review.py serve    # review drafts at http://127.0.0.1:8767
 ~/research/crop-circles-env/bin/python -m unittest discover tests      # all tests, none skipped
 ```

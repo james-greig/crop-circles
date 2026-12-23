@@ -11,7 +11,34 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py all --out <dir>           # real photos, nudged marks
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py pairs --out <dir>         # second photos of pairs
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
+~/research/crop-circles-env/bin/python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>   # the probability map
+~/research/crop-circles-env/bin/python src/benchmark/map_bench.py report <dir> --csv <file> --md <file>
+~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py all --jobs 6 --seeds 1-4 --out <dir>  # two photos together
+~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py report <dir> --csv <file> --md <file>
 ```
+
+## On another machine (a cloud session)
+
+The benchmark needs four packages (not torch or transformers) and no private data except, for
+`repeat.py`, 22 photos. The photos are never committed; they are fetched
+again from their original addresses.
+
+```bash
+python3.11 -m venv ~/research/crop-circles-env
+~/research/crop-circles-env/bin/pip install numpy==2.4.6 opencv-python-headless==5.1.0.95 scipy==1.17.1 scikit-image==0.26.0
+python3 src/benchmark/fetch_photos.py    # repeat.py only: 22 photos, 40 MB, about 5 minutes
+```
+
+- `CC_CACHE` sets where the cache goes (default
+  `~/research/crop-circles-cache`).
+- `fetch_photos.py` takes only the photos `repeat.py` reads, all of
+  exploration formations, and refuses a holdout one. It obeys robots.txt,
+  waits between requests, and checks each photo against the SHA-256 its
+  record was solved on. Fetch once per machine, not once per run.
+- The machine must be allowed to reach the site the photos come from.
+- **Compare like with like.** Other processors and OpenCV builds can round
+  differently. Before judging a change there, run `main` and the change on
+  the same machine; do not compare with the reports in `data/benchmark/`.
 
 ## What it is
 
@@ -338,6 +365,655 @@ says:
 These are phase 2 (evidence and measured boundaries) and phase 3 (fitted
 geometry with uncertainties) of the review. Each change is judged by
 running this benchmark again.
+
+## The camera (phase 2, 2026-12-22)
+
+`src/geometry/camera.py` is phase 2's camera, scored by
+`src/benchmark/camera_bench.py`. It is not yet wired into the correction:
+traces still use the old one.
+
+**What it fits.**
+- **Model:** a homography plus one radial lens term (the division model,
+  centred on the photo).
+- **Fitted to:** the wheel tracks themselves. Each track is kept as its own
+  run of points, followed along a gentle curve because the lens bows it.
+- **Constraints:**
+  - every track is straight on the ground, which fixes the lens and assumes
+    nothing about the design;
+  - all tracks are parallel;
+  - each tramline's two tracks are one gauge apart;
+  - optionally, the tramlines are evenly spaced.
+- **Two fits:**
+  - `tracks_only`;
+  - `ring_assumed`, which also takes the outer ring as a circle.
+- **Unmeasured numbers:** whatever the data cannot fix is reported as not
+  measured. With tracks in one direction, that is always the stretch along
+  them, so roundness is never measured from one photo.
+- **Robustness:**
+  - Stray track points (paths, shadows) are weighted down, and the share is
+    reported.
+  - A tramline whose gauge disagrees with the others is left out, with a
+    note, but only when the others agree among themselves.
+  - Assuming the ring round is flagged when it pulls the camera away from
+    the tracks.
+- **Uncertainty** combines three things:
+  - every point redrawn within its measured noise;
+  - the fit's whole covariance, carried through, which counts what only the
+    starting assumptions hold;
+  - leaving out one tramline at a time.
+
+**Synthetic photos.** 3 designs × 3 conditions × 4 seeds
+(`data/benchmark/camera-2026-12-22.{csv,md}`):
+
+| Condition | Lens k error | Scale across tracks, error % | Scale, ring assumed, error % | Current correction, error % | Position error after best fit, new / current |
+|---|---|---|---|---|---|
+| clean | 0.0001 | 0.05 (−0.06 to 0.12) | 0.00 (−1.5 to 1.5) | 0.04 (−1.6 to 1.5) | 0.027 / 0.027 m |
+| typical | 0.0001 | −0.06 (−0.15 to 0.06) | −0.23 (−1.6 to 1.0) | 1.57 (0.1 to 3.4) | 0.073 / 0.093 m |
+| hard | 0.0004 | −0.76 (−1.5 to 2.1) | −0.77 (−3.0 to 4.0) | 1.17 (−1.6 to 4.7) | 0.093 / 0.249 m |
+
+Medians, with ranges in brackets.
+
+- **Lens:** recovered in every photo but one. In that photo (`out_of_round`,
+  hard, seed 1), 21% of the track points were strays; the stated sd does not
+  cover that miss.
+- **Scale across the tramlines,** which the gauge measures directly:
+  - the +1.6% bias that phase 1 traced to the lens is gone;
+  - the stated sd covers the error in 33 of 36 photos.
+- **Overall scale with the ring assumed:**
+  - covered in 9 of 12 photos for each of the two round designs;
+  - covered in only 4 of 12 for the 3% out-of-round design. Assuming that
+    ring round imposes a false shape, and the uncertainty cannot know that.
+    This is why `tracks_only` is kept, and why the ring assumption is a
+    separate, labelled fit.
+- **Position error:** in hard conditions, it falls from 25 cm to 9 cm.
+
+**Real photos.** These are the 20 exploration formations, each run with the
+saved marks and with four nudges by click error, as in repeatability
+(`data/benchmark/camera-real-2026-12-22.md`).
+
+| Formation | Tramlines kept | New: scale spread % | New: stated sd % | Tries covered | Current: scale spread % |
+|---|---|---|---|---|---|
+| CC-2020-GB-0014 | 2–3 | 0.7 | 1.4 | 5 of 5 | 20.5 |
+| CC-2020-GB-0021 | 4 | 1.6 | 1.2 | 5 of 5 | 15.2 |
+| CC-2021-GB-0004 | 5 | 0.4 | 1.2 | 5 of 5 | 1.2 |
+| CC-2021-GB-0007 | 5–6 | 0.5 | 1.1 | 5 of 5 | 1.6 |
+| CC-2021-GB-0010 | 4–5 | 0.9 | 1.6 | 4 of 4 | 0.3 |
+| CC-2021-GB-0014 | 2 | 0.5 | 0.3 | 4 of 4 | 4.8 |
+| CC-2021-GB-0015 | 5 | 1.4 | 2.3 | 4 of 4 | 0.9 |
+| CC-2022-GB-0011 | 3–4 | 1.3 | 1.7 | 5 of 5 | 99.6 |
+| CC-2022-GB-0012 | 2 | 1.2 | 1.0 | 5 of 5 | 1.5 |
+| CC-2020-GB-0005 | 1 or 3 | 41.9 | 0.9 (86 with one) | 5 of 5 | 5.2 |
+| CC-2020-GB-0023 | 1–2 | 16.1 | 0.5 (23 with one) | 3 of 5 | 4.1 |
+| CC-2021-GB-0001 | 1–2 | 10.5 | 8.7 | 2 of 4 | 16.8 |
+
+What the table shows:
+- **Steady where it counts.** With two or more tramlines on every try, the
+  new scale moves at most 1.6% with a click. The current correction moves
+  up to 20% (and 99.6% on CC-2022-GB-0011) because it measures the gauge on
+  wrong track pairs.
+- **CC-2020-GB-0014:** one tramline's gauge measured 0.24 of the others'.
+  It was left out, with a note.
+- **One tramline cannot fix the perspective.** The scale at the formation
+  then depends on starting assumptions, and the stated sd says so (16–86%).
+  The scale should not be trusted there, and is not claimed.
+- **Two tramlines can't be compared with each other** in the uncertainty,
+  so it can be too small. CC-2020-GB-0023 has 2 of 5 tries uncovered. The
+  result carries a note saying so.
+- **Eight formations have no tramline marks saved.** Their scale came from
+  the automatic marking, so the camera cannot run on them yet. This is the
+  reproducibility point from phase 1. It is fixed when the camera is wired
+  into the correction and fed the automatically found tracks.
+
+## The camera wired in (2026-12-22)
+
+The correction now uses the camera (`rectify.USE_CAMERA`).
+- **The lens:** it is taken out of the photo before the homography. The
+  record keeps it as `result.lens`, and every mapping between photo and
+  trace goes through it.
+- **The scale:** it comes from the `ring_assumed` fit, with its stated sd,
+  and the trace's scale method says so. A photo with no tramline marks
+  gets the automatic marking's tramlines as seeds, recorded as
+  `auto_tramlines`. The saved marks are not changed.
+- **Fallbacks:** the old correction is used when the camera cannot run.
+- **Pairs:** pair correction refused a record with a lens at this point. It
+  models the lens now: see "Pair correction with the lens".
+- **Saved corrections:** those under `data/geometry/rectify` have not been
+  re-solved.
+
+**Synthetic, stage B.** Same 180 runs as phase 1's spread over seeds
+(`data/benchmark/wired-2026-12-22.{csv,md}`, against
+`seeds-2026-12-22`). Measured layer:
+
+| Condition | Scale err % (median) | Seed medians, phase 1 | Seed medians, now | Probes passed, phase 1 / now |
+|---|---|---|---|---|
+| clean | 0.0 | 0.1 | 0.0 | 49 / 49 of 51 |
+| typical | −0.3 | 1.8 to 3.0 | −0.5 to 0.0 | 193 / 193 of 204 |
+| hard | −0.6 | 0.5 to 3.6 | −1.0 to 1.2 | 187 / 182 of 204 |
+
+- **Scale:** the bias phase 1 found (+2%) is gone.
+- **Shapes:** the trace's shapes change little. Edge and radius errors are
+  as before.
+- **Hard probes, 5 fewer.** Two come from one run, star/hard/seed 2. There,
+  the measured trace drew the whole inside of the ring as one flattened disc
+  (2,032 m² invented, overlap 0.21). The camera's scale on that run was
+  −0.64%, and the corrected photo is right, so the fault is in the
+  vectoriser.
+  - It did not happen on the same seed in phase 1: the camera changed the
+    draft slightly, which exposed a fault already in the vectoriser.
+  - flower/typical/seed 1 shows a smaller case of it: the standing centre
+    was filled (23 m²).
+  - Both break the rule that geometry is never silently added. Both are
+    fixed; see "The outline fix" below.
+- **Idealised probes:** typical falls from 99 to 88 of 180; hard rises from
+  64 of 168 to 83 of 180. The idealised layer is the site drawing, not the
+  measurement.
+
+**Real photos, repeatability** (`data/benchmark/repeat-wired-2026-12-22.{csv,md}`,
+against `repeat-2026-12-22`):
+
+- **16 formations run, up from 10.** Seven of the eight without tramline
+  marks now run, on the automatic seeds.
+  - The three that could not run before still cannot: CC-2021-GB-0001,
+    -0014 and -0015 fail with "point outside the photo".
+  - CC-2023-XX-0002 now gets past the scale, then finds no ring where the
+    circles were marked.
+- **Scale with a click, steadier on most:**
+  - CC-2020-GB-0014: 22.1% → 0.7%
+  - CC-2020-GB-0021: 15.1% → 1.5%
+  - CC-2022-GB-0011: 4.4% → 1.5%
+  - CC-2021-GB-0007: 1.6% → 0.5%
+- **Worse where one try finds one tramline.** These tries are marked as
+  uncertain, not hidden:
+  - CC-2020-GB-0005, try 3: 42.9%, stated sd 89.8%.
+  - CC-2020-GB-0023, try 2: −14.2%, stated sd 14.9%.
+- **CC-2020-GB-0024** runs for the first time, but roughly. It finds six
+  tramlines, yet the stated sd is 27–31% on three tries, and the trace's
+  area moves up to 112%.
+- **Two photos of one formation:** each photo is traced on its own and the
+  two are compared.
+  - CC-2021-GB-0010: scale agrees to 0.7% (phase 1: 3.1%).
+  - CC-2020-GB-0005: 47% (phase 1: 27%). Its second photo has fewer than
+    three tramlines.
+
+## The outline fix (2026-12-22)
+
+Both faults came from one step: `vectorise.smooth`, which fits each
+outline's edges to shared lines and circles.
+
+- **star/hard/seed 2:** a thin sliver of flattened crop ran along the
+  ring's inner edge. Every edge of it lay on the ring's inner circle. The
+  old rule treated "all edges on one circle" as "this outline is that
+  circle" and drew the whole circle: a flattened disc 28.7 m across. The
+  sliver covered about a twentieth of the way round.
+- **flower/typical/seed 1:** a wheel track runs through the 3 m standing
+  centre, so its outline was a circle and a short straight edge. Its two
+  corners landed on the same point, giving a shape with no area, so the
+  centre vanished under the flattened petals.
+
+The rule now:
+- An outline becomes a circle only if all of it lies within 0.4 m of that
+  circle and it goes at least 90% of the way round (`ROUND_SHARE`).
+- An outline whose corners collapse to fewer than three distinct points is
+  kept as traced, not turned into a larger shape or dropped.
+
+Tests: `tests/test_construct.py`, class `OneCircleOutlines`. The first two
+tests fail on the old code.
+
+**Synthetic** (`data/benchmark/outline-fix-2026-12-22.{csv,md}`, stages A
+and B, seeds 1–4). Against `wired-2026-12-22` (stage B) and
+`seeds-2026-12-22` (stage A), only the two runs above change:
+
+| Run | Overlap | Invented m² | Probes |
+|---|---|---|---|
+| star/hard/seed 2, before | 0.21 | 2,032 | 1 of 3 |
+| star/hard/seed 2, after | 0.85 | 0 | 3 of 3 |
+| flower/typical/seed 1, before | 0.96 | 23.3 | 2 of 3 |
+| flower/typical/seed 1, after | 0.98 | 0 | 3 of 3 |
+
+- Measured probes, stage B: typical 193 → 194 of 204; hard 182 → 184 of
+  204.
+- The idealised layer, and all of stage A, are unchanged.
+- **Real photos** (`data/benchmark/repeat-outline-fix-2026-12-22.{csv,md}`,
+  against `repeat-wired-2026-12-22`): of 124 rows, one changed.
+  CC-2020-GB-0005, try 1, intended layer: invented 27.2 → 0 m², overlap
+  0.84 → 0.87. Two-photo agreement is unchanged.
+- **Still open:** five hard runs invent 5.7–10.1 m² each. They are
+  concentric_rings/3, extra_disc/3, out_of_round/1, ring_5_discs/3 and
+  spokes_one_missing/1, and all five did so before the fix.
+
+## The probability map (2026-12-22)
+
+`src/geometry/cropmap.py` maps each pixel near the formation to a
+probability of flattened crop, or to unknown with a reason. The trace does
+not read it yet. `src/benchmark/map_bench.py` scores it against truth:
+- 240 overhead runs (stage A: 20 designs, clean, typical and hard, seeds
+  1–4);
+- 120 whole-pipeline runs (stage B: seeds 1–2), with truth carried through
+  the true camera;
+- each run mapped both ways, light "field" and "local".
+
+Results are in `data/benchmark/maps-2026-12-22.{csv,md}`. Medians over
+runs; "threshold" is the vectoriser's threshold, on the same pixels:
+
+| Stage | Condition | Wrong %, threshold | Wrong %, field | Wrong %, local | Calibration error, field / local | Flattened area read / true, field / local |
+|---|---|---|---|---|---|---|
+| A | clean | 0.24 | 0.24 | 0.23 | 0.002 / 0.002 | 1.005 / 1.007 |
+| A | typical | 0.53 | 0.53 | 0.33 | 0.004 / 0.003 | 0.997 / 1.002 |
+| A | hard | 1.80 | 1.82 | 1.26 | 0.015 / 0.011 | 0.969 / 0.992 |
+| B | clean | 0.40 | 0.40 | 0.40 | 0.003 / 0.003 | 1.008 / 1.012 |
+| B | typical | 0.48 | 0.48 | 0.39 | 0.004 / 0.003 | 1.001 / 1.006 |
+| B | hard | 1.67 | 1.66 | 1.74 | 0.012 / 0.014 | 1.040 / 1.062 |
+
+- **The field map** reads each pixel as the threshold does, and adds a
+  probability that is honest to within about 1 point (calibration error).
+- **Local light** is better on every design across all runs, the flower
+  included (0.43 → 0.27%). The prototype's flower problem does not show at
+  the median. The exception is hard whole-pipeline photos, where local
+  light is slightly worse; the colour mix below dominates there.
+- **The learnt colour mix widens thin flattened features.** On hard
+  whole-pipeline photos the tracer learns a mix of about 0.8 × red
+  − 0.6 × green. In that mix bare soil (42.5) reads almost exactly like
+  flattened crop (44), and every edge gains about a pixel each side.
+  - Mapping the same photos on plain brightness:
+    - concentric_rings/hard/2: area read 1.31 → 1.02 of true, wrong
+      3.9 → 2.1%;
+    - spokes/hard/2: area 1.22 → 1.00, wrong 3.9 → 2.3%.
+  - The traces carry the same bias: concentric_rings hard area error
+    +29–40%, spokes +32–39% (`outline-fix-2026-12-22`). Designs with broad
+    shapes (star, ring_6_discs) are not affected.
+  - This is the tracer's colour choice (`trace.colour_map`), not the map's.
+    The trace's side is fixed in "The colour-mix fix" below; the map still
+    reads the mix as it is.
+- **Wheel tracks:**
+  - 100% of true track pixels are marked unknown on overhead runs, and
+    99.9% on typical whole-pipeline runs.
+  - Clean whole-pipeline runs: 72% (median). The synthetic marking clicks
+    at most three tramlines, and unmarked tramlines are not searched.
+  - Hard: 95%.
+- **Low contrast:**
+  - No synthetic map is called low contrast.
+  - Of 18 real traced formations, one is: CC-2020-GB-0023 (gain 0.006, the
+    limit 0.02). The design is plain in the photo, but the learnt colour
+    mix (mostly green − red) barely separates ripe standing wheat from
+    flattened crop. The current trace of it was thresholded on that same
+    mix with no warning.
+- **Limits:**
+  - The map covers 1.15 radii of the largest ring about its centre. The
+    pictogram (off-centre circles, no outer ring) is mapped round one 6 m
+    disc only. On hard photos that disc's sheen splits it in two: 20–29%
+    wrong, as the threshold (21–29%).
+  - One whole-pipeline run failed before mapping: pictogram/hard/2 (no
+    ring in the draft).
+- **Found on the way:** the phase 1 harness (`run.py`, stage A) passes the
+  largest circle's radii about the design's centre. For the pictogram that
+  circle is at x = −20 m, so its stage A trace scores are partly an
+  artifact. Stage B is not affected. The map benchmark passes the centre.
+
+## The colour-mix fix (2026-12-22)
+
+**Why thin features came out too wide.** JPEG stores colour at half
+resolution, so the edges of the tracer's learnt colour mix are soft. On a
+thin flattened feature the mix never reaches its full reading, and its 50%
+line falls outside the feature. Without JPEG (a lossless test), concentric
+rings read 8% too large instead of 21%. Our own save of the corrected image
+adds nothing; the first compression, by the camera or the website, does.
+
+**Tried and rejected: choosing brightness or the mix per formation.** The
+trace read whichever showed the two crops more clearly. It chose brightness
+on every synthetic photo, and brightness loses crop in shadow: on 58 hard
+runs, overlap 0.865 → 0.806, missed area 365 → 601 m². Stopped and
+reverted.
+
+**The fix: colour decides the crop, brightness places the edge**
+(`vectorise.place_edges`):
+- The learnt mix still decides which crop each pixel is, since it holds up
+  in shadow.
+- Only pixels within 2 px of its edges can change (`EDGE_BAND_PX`). Each
+  goes to the crop whose brightness it is nearer. Each crop's brightness
+  is taken from its own pixels clear of the edge, within about 3 m
+  (Gaussian, `EDGE_LOCAL_M`), so shadows and gradients are followed.
+- Where the two crops nearby differ by less than 2 noise sd
+  (`EDGE_MIN_SD`), the colour edge stays.
+- It runs only where the tracer learnt a mix, so stage A is unaffected by
+  it.
+
+**A second bias, found on the way: half a pixel.** Contour points and
+edge-pixel centres lie half a pixel inside a mask, so every circle and
+outline fitted to them was half a pixel too small. That is about −3% area
+on a disc and −10% on a thin ring. With edges placed right, this
+shrinkage was what remained. `vectorise.edge_out` moves those points half
+a pixel out, onto the edge, before circles, discs and outlines are fitted.
+It changes every trace, stage A and real photos included.
+
+Tests: `tests/test_vectorise.py`, class `PlaceEdges`. The key-shape test's
+bars are now 1.5 m wide, not 1.2 m. 1.2 m is just under the 1.3 m path
+limit (`THIN_M`), and with the fix the bar came out as a path. The test is
+about corners, so it now uses a bar clearly wider than a path.
+
+**Synthetic** (`data/benchmark/halfpixel-2026-12-22.{csv,md}`, seeds 1–4,
+against `outline-fix-2026-12-22`). Measured layer, medians; missed and
+invented are totals over 80 runs; the last column counts runs whose overlap
+rose or fell by more than 0.005:
+
+| Stage | Condition | Overlap | Area error % (abs) | Radius error % | Missed m² | Invented m² | Better / worse |
+|---|---|---|---|---|---|---|---|
+| A | clean | 0.962 → 0.987 | 3.73 → 1.19 | 0.76 → 0.21 | 844 → 842 | 0 → 0 | 71 / 1 |
+| A | typical | 0.947 → 0.970 | 4.56 → 0.53 | 0.80 → 0.21 | 887 → 886 | 69 → 70 | 61 / 1 |
+| B | clean | 0.962 → 0.978 | 3.31 → 0.64 | 0.66 → 0.10 | 558 → 562 | 3 → 4 | 73 / 3 |
+| B | typical | 0.950 → 0.969 | 3.96 → 0.56 | 0.61 → 0.07 | 608 → 620 | 0 → 0 | 71 / 2 |
+| B | hard | 0.861 → 0.883 | 3.93 → 5.63 | 0.68 → 0.29 | 795 → 807 | 46 → 35 | 73 / 1 |
+
+- **Thin features:** concentric_rings/hard/1 area +40.1 → +7.7%, overlap
+  0.68 → 0.82.
+- **Hard area error rose (+3.1 → +5.3%, signed median).** The radii are
+  right; the area includes flattened crop that is there but not in the
+  design. Visitors' damage the trace keeps is 16 m² per run (median),
+  about 3%. Extra paths and patches the half-pixel shrinkage used to hide
+  make up the rest.
+- **Probes passed, measured layer:** hard stage B 184 → 189 of 204; the
+  rest unchanged.
+- **The idealised layer:** radius error falls everywhere (stage B clean
+  0.57 → 0.09%) and area error in clean and typical. Overlap is mixed in
+  stage B (clean 0.863 → 0.849, 10 runs better and 11 worse), as the
+  idealisation's own choices move with the measured shapes.
+- **What got worse:**
+  - **thin_outer_ring:** the 0.5 m ring is traced either as a ring or as
+    20 straight pieces. The ring search lays one circle down its middle,
+    and whether that is split into the two edges depends on the seed.
+    That was so before: overlap above 0.95 in 7 of 20 runs then, and in
+    11 of 20 now, but on different seeds. Clean/B/1 and /4 fell
+    0.95 → 0.90. This is the older open fault, not a new one.
+  - The pictogram, three runs fall 0.006–0.015, all at overlap about
+    0.24 (the harness artifact noted under "The probability map").
+  - pinwheel/typical/A/3 0.880 → 0.850, concentric_rings/clean/B/3
+    0.926 → 0.913.
+
+**Tried for the thin ring and not kept:**
+- A rule that brightness may place an edge only where each crop has enough
+  clear pixels nearby. It stops the ragged edges on the 0.5 m ring, but it
+  undid most of the gain on hard concentric rings (+7.7 → +25.3%).
+- Searching for circles on the raw contour points and fitting only the
+  final circle on moved points. The ring was found in 8 of 20 runs, the
+  same as before the fix.
+
+**Real photos** (`data/benchmark/repeat-halfpixel-2026-12-22.{csv,md}`,
+against `repeat-outline-fix-2026-12-22`). Each try is compared with that
+photo's own trace from the saved marks:
+- Steadier:
+  - CC-2020-GB-0024: overlap 0.47–0.84 → 0.87–0.88, area change
+    12.6–111.9% → 4.5–5.8%;
+  - CC-2020-GB-0023: 0.77–0.83 → 0.87–0.97;
+  - CC-2020-GB-0005: 0.72–0.81 → 0.81–0.87;
+  - CC-2023-GB-0005: largest radius change 33–49% → 0.9–23%.
+- Slightly less steady:
+  - CC-2020-GB-0014: 0.942–0.947 → 0.932–0.936;
+  - CC-2022-GB-0007: 0.75–0.78 → 0.72–0.75;
+  - CC-2022-GB-0011: largest radius change 3–9% → 11–20%.
+- The same four formations fail as before (photo bounds, and no ring found
+  for CC-2023-XX-0002).
+
+**Two photos of one formation:**
+- CC-2021-GB-0010: overlap 0.881 → 0.883. But the second photo's outer ring
+  (about 0.8 m wide) is now traced as straight pieces, not a circle. This
+  is the thin-ring fault above, on a real photo.
+- CC-2020-GB-0005: overlap 0.577 → 0.470. The second photo's trace never
+  finds the outer ring, in either version. The first photo's trace now
+  does (a ring, more circles, fewer leftover pieces), so the two agree
+  less.
+
+**Still open:**
+- Thin rings: a ring up to about twice the circle search's tolerance wide
+  (0.25 m each side, so about 0.5 m; 0.8 m on CC-2021-GB-0010) is found as
+  a ring or traced as straight pieces by chance. The search's part of this
+  is fixed in "The thin-ring split" below.
+- The probability map still reads the learnt mix without edge placement.
+
+## The thin-ring split (2026-12-23)
+
+**The fault.** The circle search takes edge points within a tolerance of a
+circle (up to 0.25 m). On a ring about 0.5 m wide, one circle laid down the
+middle, its centre a little off, runs along the inner edge on one side and
+the outer edge on the other, and takes both. The old test for this
+(`mid_of_ring`) needed the crop flattened along 80% of that middle circle.
+On a ragged map it seldom was, so whether the ring was split into its two
+edges, or dropped and traced as about 20 straight pieces, depended on the
+search's random seed.
+
+**The fix** (`vectorise.two_edges`, replacing `mid_of_ring`). Each edge
+point records which way the crop changes across it: flattened inside
+(a disc's or a ring's outer edge) or flattened outside (a ring's inner
+edge), from the map's gradient (`vectorise.mask_normals`). A found circle
+whose points include at least 15% of each kind is fitted again as two
+circles, each from points of one kind only. They replace it only if they
+are more than about a pixel apart and each goes round like a found circle
+(at least 200 degrees, as every circle must). Otherwise the search goes on
+exactly as before. Where the crop changes one way along part of one circle
+and the other way along the rest, both kinds lie on the same circle and it
+is kept whole.
+
+**Tests.** `tests/test_vectorise.py`, class `ThinRings`:
+- a circle down the middle of a 0.5 m ring, centre 0.2 m off, is split
+  into edges at 20.0 and 20.5 m;
+- a disc's edge, and a circle with the crop changing both ways along it,
+  are not split;
+- a 0.5 m ring with edges ragged by about a pixel and broken in twelve
+  places is found on 4 rings × 3 seeds. The old search found both edges in
+  2 of these 12; this test fails on it.
+
+**Results** (`data/benchmark/thinring-2026-12-23.{csv,md}`, against
+`halfpixel-2026-12-22`; 400 runs, none failed):
+- 9 runs changed (11 rows, measured and idealised). Overlap rose in every
+  one and fell in none. Two idealised rows moved further from the true
+  area while their overlap rose: thin_outer_ring typical/A/1 +2.4 → −2.6%
+  and typical/B/4 +0.1 → −3.3%. Medians are unchanged except stage B clean
+  (overlap 0.978 → 0.979) and the idealised layer (stage B clean
+  0.849 → 0.860).
+- thin_outer_ring, ring found (overlap above 0.95): 11 → 14 of 20. All
+  clean runs now find it:
+  - clean/B/1 0.899 → 0.982 (area +7.1 → +0.6%);
+  - clean/B/4 0.895 → 0.980 (+8.2 → +0.8%);
+  - clean/A/2 0.894 → 0.984 (+6.3 → +1.2%).
+- concentric_rings, hard: seed 3 0.702 → 0.759 (+25.2 → +13.5%), seed 2
+  0.796 → 0.820 (+13.4 → +12.2%).
+- Real photos (`repeat-thinring-2026-12-23`): 1 of 124 rows changed,
+  CC-2020-GB-0007 try 2, idealised layer: overlap 0.890 → 0.900, outer
+  diameter change −10.2 → 0.0%. Two-photo agreement is unchanged.
+
+**Still open: the six thin_outer_ring runs that still fail** (typical/B/3
+and /4, hard/B/1 to /4) fail after the search. Followed on typical/B/3 and
+hard/B/1:
+- The search now finds both edges (typical/B/3: 29.40 and 29.89 m).
+- The step that keeps only circles explaining enough of the map
+  (`choose_circles`, 0.3 m band per circle) drops them. On typical/B/3 the
+  ring between them is flattened along 79%, so it explains a band 0.29 m
+  wide. The ring in the map is nearly whole, but after correction it is
+  not quite a circle, and a 0.5 m ring leaves no room for that. On
+  hard/B/1 the ring is also broken in the map (48% flattened between the
+  edges) and the circles drift off it at one side.
+- Fitting each edge with the search's own tolerance, not about a pixel,
+  found the hard run's edges too (it had found them but they went round
+  too little), but neither run was kept, so it was reverted.
+- What remains is a ring that is not round after correction, or is broken
+  in the map. Forcing it to a circle would add geometry the photo does not
+  show; how to trace it (as arcs, or by letting the circle follow the
+  correction's leftover error) is a design question, not done here.
+- CC-2021-GB-0010's second photo still traces its 0.8 m ring as straight
+  pieces; the same question.
+
+## Ring arcs (2026-12-23)
+
+**The fault.** After the thin-ring split, six thin_outer_ring runs and
+CC-2021-GB-0010's second photo still traced a thin ring as straight pieces.
+The search found both edges, but `choose_circles` dropped them: the ring is
+broken in the map, or not quite round there, and two circles 0.5 m apart do
+not explain enough of it.
+
+**The fix** (`vectorise.thin_ring_pairs`, `ring_arcs`, `ring_arc_shape`).
+Agreed with James: such a ring is traced as arcs rather than forced to a
+circle. A ring qualifies only if its two edges were found about one centre
+(dropped by `choose_circles`, or found by the split but going round less
+than a circle must, at least 120 degrees each), no kept circle lies on it,
+crop is flattened across it along at least half of it, and the crop just
+outside it on both sides is mostly standing. Then:
+- it is cut into pieces of at most 15 degrees;
+- each piece takes its inner and outer radius from the edge points in its
+  own stretch (median, by which way the crop changes), so the arcs follow
+  a ring that is not round;
+- where the map shows no flattened crop across it for 0.3 m or more it is
+  left open: no geometry is added across a gap;
+- the arcs are painted before the straight-path step, so no chords are
+  drawn over them.
+
+While the split fits each edge on its own it now uses the search's own
+tolerance (up to 0.25 m), not about a pixel: each edge takes points of its
+own kind only, so the other edge's points cannot join it. This is what
+lets the hard runs' edges, and CC-2021-GB-0010's second photo's, be found.
+
+**A fault found on the way.** The first full run (`arcs-2026-12-23`, kept
+in the private cache only) failed on CC-2020-GB-0007 try 4: a ring piece a
+ray or two long (0.3 degrees) was turned into metres by fitting a circle
+through nine points of itself, which gave a circle 0.07 m across;
+symmetry averaging then gave it a negative radius. Ring pieces are now
+turned into metres about the ring's own centre with its own radii, as
+circles are (`ring_arc_shape`). The runs that had ring arcs were re-run;
+the figures below are from that.
+
+**Tests** (`tests/test_vectorise.py`, `ThinRings`):
+- a round 0.5 m ring is still kept as two circles, with no arcs;
+- a ring 1% out of round becomes arcs all the way round, each within
+  0.1 m of the ring and no wider than 15 degrees;
+- a 20-degree gap is left open;
+- ring pieces of 15, 0.3 and 0.06 degrees keep the ring's centre and
+  radii in metres (the old conversion gave the two short ones inner
+  radii of 0.49 m and −0.2 m).
+
+**Results** (`data/benchmark/arcs-2026-12-23.{csv,md}`, against
+`thinring-2026-12-23`; 400 runs, none failed):
+- 18 runs changed (22 rows). Overlap rose in 16 runs. Medians are
+  unchanged except stage B typical idealised (0.833 → 0.837).
+- thin_outer_ring, ring found (overlap above 0.95): 14 → 16 of 20.
+  - typical/B/3 0.902 → 0.963 (area +6.0 → +2.3%);
+  - typical/B/4 0.910 → 0.964 (+7.3 → +2.2%);
+  - hard/B/1 0.827 → 0.858 and hard/B/2 0.830 → 0.846: now arcs, but
+    broken where the map is.
+- Typical overhead seed 3, where thinner rings had been chords:
+  concentric_rings 0.717 → 0.756, small_disc 0.872 → 0.908, out_of_round
+  0.880 → 0.919, hand_built_discs 0.879 → 0.917, ring_8_discs
+  0.904 → 0.914.
+- One run fell: star typical/A/1, 0.898 → 0.884. Its outer ring is now
+  found as two circles (29.07 and 30.10 m; true 29.0 and 30.0) where it
+  was an outline missing 2.7 m². Nothing is missed now, and the area
+  error is +3.5 → −1.0%, but the outer circle lies 0.10 m outside the true
+  edge, a band too thin to count as a piece that lowers the overlap.
+- Five clean thin_outer_ring rows moved by 0.0003 or less.
+- Real photos (`repeat-arcs-2026-12-23`): six formations changed. The
+  failure on CC-2020-GB-0007 try 4 is gone (the six other failed runs
+  failed before too, for reasons upstream of the vectoriser).
+  - Steadier across tries: CC-2020-GB-0007 (measured overlap with try 0
+    0.89/0.88 → 0.91/0.90 on tries 2 and 3), CC-2020-GB-0023 try 2
+    (0.866 → 0.882).
+  - Less steady: CC-2020-GB-0005 try 2 measured (0.863 → 0.846),
+    CC-2022-GB-0007 tries 2 and 4 (0.753 → 0.735, 0.750 → 0.736; tries 1
+    and 3 rose a little), and CC-2020-GB-0007 try 4 idealised, which now
+    has 24 m² the base trace lacks (4.5 before).
+  - CC-2021-GB-0010's second photo now traces its outer ring, as two
+    circles at 33.54 and 34.17 m (first photo: 33.08–34.14 m). The two
+    photos' outer diameters agree to 0.09%; before, the ring was not a
+    circle in one of them. Their overlap is 0.883 → 0.876.
+
+**Still open.**
+- thin_outer_ring hard/B/3 and /4: the search finds less than half of
+  either edge. This section first blamed the camera fit's leftover error.
+  **That was wrong** (measured later the same day):
+  - once the outer ring is rounded up, the true ring is round to
+    0.006–0.024 m in the corrected photo;
+  - the map shows only 42–53% of the ring on hard seeds 1–4, against 81–83%
+    on typical seeds 3 and 4;
+  - on the hard photos the ring is 2.6–3.6 px wide, and JPEG keeps colour at
+    half resolution. Around half the ring the learnt colour mix has a
+    contrast of only 7.5–10.7, where brightness has 43–88.
+  So the fix belongs in the map: letting brightness show what is too thin
+  for the colour mix.
+- The 15-degree piece is a choice. On a 1%-oval ring, 30, 15 and 10 degree
+  pieces all put the radii within 0.1 m; 15 was taken as the middle.
+- Thin curves that are not rings (`curve_shape`) are still turned into
+  metres by fitting a circle through the curve's own points, which fails
+  the same way on a very short curve. No benchmark run has hit it.
+
+## Pair correction with the lens (2026-12-23)
+
+**What it does** (`src/geometry/pair.py`). Two photos that were each
+corrected with the camera can now be corrected together:
+- each photo's lens is taken out before the photos are lined up, and the map
+  between them (G) is between lens-free points; the record keeps both lenses.
+  Pairs saved before this have none, and are read as before;
+- one camera is fitted to both photos' wheel tracks and ring marks, a
+  tramline both show counting once. Photo 1's lens is held at its own
+  measured value: photo 2 says nothing about it;
+- a tramline the two photos put 0.4–3 m apart is left out, and the record
+  says so: one photo has snapped to the wrong track, and which is not known.
+
+**A fault found on the way, in the camera fit.** Where tramlines are taken as
+evenly spaced, the fit has to count how many are missing between those found.
+It counted in the uncorrected photo, where perspective shrinks far gaps, so a
+missing tramline on the near side was miscounted, and the lens ran to its
+limit to make up for it (8 of 16 test views, plus one with a smaller error).
+It now counts after a first fit that does not assume even spacing. Where the
+gaps are not whole numbers of one spacing it drops the assumption and says
+so. All 16 views come out right.
+
+**Fits now refused or flagged** (`camera.doubts`). The stated uncertainty
+cannot show these:
+- wheel gauges more than 15% apart with no majority to settle it: refused.
+  CC-2020-GB-0005's second photo had gauges of 2.62 and 1.90 m and a size of
+  94.5 m, stated to 1.5%; the first photo says 62.7 m. Sound fits spread up
+  to 8%. A wrong gauge that tilt can explain away is not caught.
+- a lens at its limit: refused (CC-2023-XX-0002, one tramline);
+- ring marks more than 4.5 px (rms) off any circle: kept, with a note.
+A refused photo gets the older correction, and its record says why.
+
+**Synthetic pairs** (`src/benchmark/pair_bench.py`,
+`data/benchmark/pairs-2026-12-23.{csv,md}`). 5 designs × 2 conditions × 4
+seeds, but the designs share cameras, so there are only 8 independent pairs
+of cameras. Medians, largest in brackets:
+
+| Condition | Correction | Scale, % | Shape, m | Scale within 2 stated sd, round designs |
+|---|---|---|---|---|
+| typical | each alone | 0.20 (1.6) | 0.053 (0.37) | 32 of 32 |
+| typical | together | 0.33 (1.6) | 0.039 (0.34) | 24 of 32 |
+| hard | each alone | 0.91 (3.5) | 0.058 (0.49) | 17 of 24 |
+| hard | together | 0.39 (1.9) | 0.036 (0.41) | 16 of 24 |
+
+- Shape improves by about a third. Scale improves on hard photos, mostly one
+  camera pair whose first photo shows three tramlines; on typical photos it
+  does not.
+- **The joint scale's stated uncertainty is too small.** It leaves out the
+  held lens and how well the photos were lined up; the record says so.
+- Points land 0.02–0.19 px from where the same ground is in the other photo.
+- 5 pairs (hard, seed 3) were refused although they lined up to 0.15 px: one
+  photo shows two tramlines, too few to confirm the turn.
+- The largest errors are the 3% out-of-round design. Two photos do not help:
+  both assume its ring round.
+
+**Real pairs** (in scratch; the saved pairs are unchanged):
+- CC-2020-GB-0005: 62.7 m from the first photo alone, 63.1 and 63.5 m
+  together. The shared tramlines agree to 0.05 m.
+- CC-2021-GB-0010: 68.0 and 68.6 m alone, 69.0 and 69.4 m together. One
+  tramline is left out (0.78 m apart). The photos line up less well here
+  (median 5 px left on the design), so this is not clearly better.
+
+**Saved corrections solved again** (in scratch; nothing accepted was
+replaced):
+- All 20 solve now. Three failed at first because their tramlines were drawn
+  past the photo's edge; such a line is now cut at the edge.
+- Of the nine with a wheel-gauge size before, the size moved by −3.0 to
+  +3.3%. Shape moved by up to 3.3% of the radius.
+- The gap-counting fix changed one: CC-2020-GB-0024 (82.4 → 81.7 m).
+- CC-2022-GB-0007's saved correction is badly wrong, and is mended.
+- Seven of the 19 the camera corrects have ring marks 9–30 px off a circle.
+  Drawn on the photo, the marked circles of CC-2021-GB-0017 and
+  CC-2020-GB-0024 miss the real outer ring, so their sizes cannot be trusted
+  under either correction. Better ring marks come before replacing these.
 
 ## History
 

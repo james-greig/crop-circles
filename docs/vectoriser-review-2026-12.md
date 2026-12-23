@@ -553,3 +553,205 @@ real exploration formations, and two-photo agreement (docs/benchmark.md):
 - one formation's two photos give traces 26% apart in size.
 
 The benchmark's last section ranks what phase 2 must fix.
+
+## Phase 2 plan (2026-12-22)
+
+Phase 2 builds the evidence layer. Phase 1 found scale to be the weakest
+link, so the camera comes first:
+
+1. **Tracks as evidence.** Snapping keeps each wheel track's own points,
+   not just one fitted line per tramline.
+2. **A camera with a lens** (`src/geometry/camera.py`): a homography plus
+   one radial distortion term. It is fitted to:
+   - the tracks being straight on the ground (the plumb-line method, which
+     fixes the lens and assumes nothing about the design);
+   - all tracks being parallel;
+   - every tramline's two tracks being the same gauge apart;
+   - and, as stated assumptions only: tramlines evenly spaced, and the
+     outer ring a circle.
+3. **Fitted two ways,** with and without the ring assumed round. Parameters
+   the data cannot fix (found from the fit's Jacobian) are reported as not
+   measured. With tramlines in one direction only, the ring's stretch along
+   them always is, so roundness is never measured from one photo. If the
+   ring assumption pulls the camera away from what the tracks say, that is
+   flagged.
+4. **Scale per tramline.**
+   - The gauge is measured on each tramline in ground units, with its own
+     uncertainty.
+   - Disagreeing tramlines are flagged, not folded into a median.
+   - The 1.9 m gauge is an assumption in the ledger (about 5%).
+5. **Uncertainty by sampling.** Marks and track points are redrawn within
+   their measured noise and everything is refitted, giving a distribution
+   for the camera and the scale.
+6. **Scored on the benchmark.** The camera's ground map is compared with
+   the synthetic truth (scale, stretch, lens, position error over the
+   formation, and whether the stated uncertainty covers the truth), against
+   the current correction.
+
+Then the probability map with an unknown class (tracks, damage, shadow,
+outside the photo), and an evidence record per formation that stores all
+of it.
+
+## Phase 2 status (2026-12-22)
+
+Items 1–6 of the plan above are built and scored. Details and numbers are
+in `docs/benchmark.md` ("The camera").
+- `tramlines.snap` now returns each track's points (`tracks_px`), followed
+  along a curve. The snapped line and saved corrections are unchanged.
+- `camera.py` fits the lens and camera from the tracks, two ways, with a
+  ledger of assumptions, a list of numbers not measured, per-tramline
+  gauges with outliers left out and noted, and a combined uncertainty.
+- On synthetic photos, the lens is recovered and the scale bias is gone.
+  On real photos with two or more tramlines, a click moves the scale at
+  most 1.6%, against up to 99.6% for the current correction. With one
+  tramline the scale is reported as uncertain rather than guessed.
+
+Wired in (2026-12-22): the correction and traces use the camera, with the
+lens, and photos without tramline marks get the automatic marking's
+tramlines as seeds (recorded). Results are in `docs/benchmark.md` ("The
+camera wired in"). Seven of the eight formations without tramline marks now run.
+Pair correction refuses a lens for now. Saved corrections have not been
+re-solved.
+
+Outline fix (2026-12-22): the smoothing step no longer turns a sliver
+lying along a circle into the whole circle, and no longer collapses an
+outline to a shape with no area. This fixes star/hard/seed 2 and
+flower/typical/seed 1, the two runs where the trace filled a standing area.
+No other synthetic run changed. See `docs/benchmark.md` ("The outline fix").
+
+Probability map (2026-12-22): `src/geometry/cropmap.py`, evidence only
+(the trace does not read it). Light "field" and "local" scored on 360
+synthetic runs (`docs/benchmark.md`, "The probability map"). The field map
+matches the threshold and its probabilities are calibrated to about 1
+point. Local light is better everywhere except hard whole-pipeline photos.
+The benchmark found that the tracer's learnt colour mix widens thin
+flattened features by about a pixel each side on hard photos (traces of
+concentric rings and spokes up to 40% too large), and that it nearly hides
+CC-2020-GB-0023.
+
+Colour-mix fix (2026-12-22): JPEG keeps colour at half resolution, so the
+learnt mix's edges are soft. The trace now lets the mix decide which crop a
+pixel is and brightness place the edges, within 2 px of them
+(`vectorise.place_edges`). A second bias found on the way is also fixed:
+circles and outlines were fitted to points half a pixel inside the edge
+(`vectorise.edge_out`). Choosing brightness for the whole formation was
+tried and rejected, because it loses crop in shadow. Across stages A and B,
+overlap rose in 349 of 400 runs; median radius error is now 0.07–0.29%.
+See `docs/benchmark.md` ("The colour-mix fix"). Thin rings, about 0.5–0.8 m,
+remain a coin toss in the circle search; that was already so.
+
+Thin-ring split (2026-12-23): each edge point records which way the crop
+changes across it, and a circle down the middle of a thin ring, which takes
+points of both kinds, is fitted again as the ring's two edges
+(`vectorise.two_edges`). The search no longer depends on its seed for this:
+9 of 400 benchmark runs changed, overlap rising in all; thin_outer_ring is
+found in 14 of 20 runs (11 before), every clean run included. See
+`docs/benchmark.md` ("The thin-ring split").
+
+Ring arcs (2026-12-23, agreed with James): a thin ring whose two edges were
+found but which two circles cannot explain, because it is not round after
+correction or is broken in the map, is traced as arcs of at most 15
+degrees, each with radii measured on its own stretch, and left open where
+the map shows a gap (`vectorise.ring_arcs`). thin_outer_ring is found in 16
+of 20 runs (14 before), and CC-2021-GB-0010's second photo now traces its
+outer ring. See `docs/benchmark.md` ("Ring arcs").
+
+Not done yet:
+- replacing the saved corrections in `data/geometry/rectify` (solved again
+  in scratch, `docs/benchmark.md`, "Pair correction with the lens"); seven
+  need better ring marks first;
+- the map reading the same edges as the trace (brightness placing the
+  learnt mix's edges); then the choice of light;
+- features under about 4 px wide in the photo, which the learnt colour mix
+  loses because JPEG keeps colour at half resolution (thin_outer_ring hard
+  seeds 3 and 4; not the camera, as first written here): brightness should
+  show them;
+- thin curves that are not rings are still turned into metres by fitting a
+  circle through their own points, which fails on a very short curve;
+- low contrast per area, not only for the whole map;
+- the map reading the whole design, not only the largest ring's area;
+- the evidence record per formation (the map stored with its hash).
+
+## Probability map plan (2026-12-22)
+
+Agreed 2026-12-22: the whole-field version first, with local light scored
+beside it. The map replaces "one colour threshold" in section 6. It is evidence only: the trace does not read it
+until it has been scored and agreed.
+
+**What it is.** For each pixel of the corrected image, near the formation:
+- `p_flat`, the probability the crop there is flattened;
+- `unknown`, a reason code where the photo cannot say:
+  - outside the photo: the corrected image has no photo behind it, found
+    exactly from the correction and the lens;
+  - wheel track: within 0.35 m of a track found in the field, where bare
+    soil hides the crop;
+  - low contrast: the two crops are too alike there to tell apart, for
+    example under a deep shadow.
+
+Visitors' damage is flattened crop, and the map says so. Whether a
+flattened patch belongs to the design is a question for a later layer, not
+for the map.
+
+**The model.**
+- The same colour mix the tracer learns now.
+- Two classes, flattened and standing. Each is a normal distribution with
+  one shared spread and even odds, refined from the current threshold
+  (EM, six rounds).
+- With one shared spread and even odds, the 50% line falls midway between
+  the two crops, which is where a pixel half of each lies. Edges are
+  therefore not pushed either way.
+  - Tried and rejected: a spread per class. Flattened crop varies more, so
+    every edge moved outward by about a pixel: on clean star, 1.48% of
+    pixels wrong against the threshold's 0.23%, all on edges, all standing
+    called flattened. That is invented geometry.
+  - Even odds, because the share of flattened crop is what we measure; it
+    must not be assumed.
+
+**How it is scored** (new, in `src/benchmark/`):
+- Stage A, against exact truth.
+- Stage B, with truth carried back through the true camera, so correction
+  errors are not charged to the map.
+- Measures:
+  - calibration: of pixels said to be 80% flattened, are 80% flattened?
+    (expected calibration error);
+  - Brier score;
+  - error at 50% against today's threshold, on known pixels;
+  - share of true wheel tracks marked unknown;
+  - share of the area marked unknown.
+
+**First results** (prototype, stage A, hard, seeds 2 and 3; % of known
+pixels wrong at 50%):
+
+| Design | Threshold now | Map, whole-field light | Map, local light |
+|---|---|---|---|
+| star | 2.0 / 2.2 | 2.0 / 2.2 | 0.9 / 0.9 |
+| flower | 1.7 / 2.0 | 1.7 / 2.2 | 2.8 / 3.7 |
+| spokes_one_missing | 2.1 / 2.3 | 2.1 / 2.3 | 1.9 / 1.8 |
+| small_disc | 1.5 / 1.6 | 1.6 / 1.6 | 1.2 / 1.0 |
+
+- On clean photos both versions match the threshold (star 0.23%).
+- Calibration error is 1–2 points for the whole-field version and 1–3.4
+  for the local one.
+- Wheel tracks are 99–100% covered by `unknown`, apart from tracks the
+  search misses.
+  - concentric_rings/hard/2: 63%. The trace falls back to tracks 0.9 m
+    either side of the marked line there; the map will do the same.
+
+**The open choice: how to model light.**
+- *Local light* means each class's brightness is estimated within about
+  6 m. It handles gradients and cloud shadow, which is why star improves.
+- It fails where flattened crop changes brightness with the direction it
+  was laid. On the flower, petals laid away from the light come out
+  darker, and the local model calls them standing.
+- Variants that share one light level between the classes, or take it from
+  standing crop only, did not fix the flower, and gave up most of the gain
+  elsewhere.
+- Recommendation:
+  - Ship the whole-field version first. It is never worse than today's
+    threshold, and its probabilities are honest.
+  - Score the local version beside it on the full benchmark.
+  - The lay-direction problem probably needs texture or orientation, not
+    brightness alone. That is a later step.
+
+**Stored:** maps go to the private cache next to the corrected image, with
+a hash recorded. They become part of the evidence record.

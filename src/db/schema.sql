@@ -131,6 +131,7 @@ CREATE TABLE hypothesis_scores (
     formation_id  TEXT NOT NULL REFERENCES formations(id),
     hypothesis    TEXT NOT NULL CHECK (hypothesis IN ('A','B','C','D','E','M1','M2','M3','M4')),
     score         REAL,
+    verdict       TEXT,                      -- fits / does not fit / unexplained (no evidence) / evidence of a message ...
     supporting    TEXT,                      -- JSON list of items with reasons
     weakening     TEXT,
     scored_at     TEXT,
