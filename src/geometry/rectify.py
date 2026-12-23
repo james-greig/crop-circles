@@ -250,7 +250,25 @@ def picked_photo(fid):
 
 
 def clean_marks(marks, width, height):
-    """Validated circles and tramline sets, as lists of [x, y] rounded to 0.1 px."""
+    """Validated circles and tramline sets, as lists of [x, y] rounded to 0.1 px. A tramline drawn past the
+    photo's edge is cut at the edge (the same line); any other point outside the photo is an error."""
+    def cut(a, b):
+        a, b = [float(v) for v in a], [float(v) for v in b]
+        if all(-1 <= x <= width + 1 and -1 <= y <= height + 1 for x, y in (a, b)):
+            return a, b
+        t0, t1 = 0.0, 1.0
+        for p, d, top in ((a[0], b[0] - a[0], width), (a[1], b[1] - a[1], height)):
+            for q, r in ((-d, p), (d, top - p)):
+                if q == 0 and r < 0:
+                    return a, b
+                if q < 0:
+                    t0 = max(t0, r / q)
+                elif q > 0:
+                    t1 = min(t1, r / q)
+        if not t0 < t1:
+            return a, b
+        return tuple([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])] for t in (t0, t1))
+
     def pt(p):
         x, y = float(p[0]), float(p[1])
         if not (math.isfinite(x) and math.isfinite(y)) or not (-1 <= x <= width + 1 and -1 <= y <= height + 1):
@@ -260,7 +278,7 @@ def clean_marks(marks, width, height):
     sets = marks.get("tramlines", [])
     flags = list(marks.get("even") or []) + [False] * len(sets)
     kept = [(g, bool(e)) for g, e in zip(sets, flags) if g]
-    tramlines = [[[pt(a), pt(b)] for a, b in g] for g, _ in kept]
+    tramlines = [[[pt(p) for p in cut(a, b)] for a, b in g] for g, _ in kept]
     if sum(map(len, circles)) + 2 * sum(map(len, tramlines)) > MAX_POINTS:
         raise ValueError("too many points")
     return {"circles": circles, "tramlines": tramlines, "even": [e for _, e in kept]}
@@ -488,7 +506,6 @@ def camera_correction(circles, snapped, even, width, height):
     tracks as parallel, so where several sets were marked it uses the one with the most snapped tramlines
     and says so."""
     try:
-        import numpy as np
         from geometry import camera
     except ImportError:
         return None, "needs numpy and SciPy (the tracing environment, README.md)"
@@ -501,22 +518,21 @@ def camera_correction(circles, snapped, even, width, height):
     tracks = [e["tracks_px"] for e in ok[i]]
     ev = bool(even[i]) and len(tracks) >= 3 if i < len(even) else False
     sol = camera.solve(tracks, max(circles, key=len), width, height, even=ev)
+    kept = {"set": i + 1, "kept": [k + 1 for k in sol["kept"]]}
+    why = camera.doubts(sol)
+    if why:
+        return {"refused": kept}, "refused: " + "; ".join(why)
     f = sol["ring_assumed"]
     d = camera.describe(sol)
-    c, R = f["centre"], f["R"]
-    N = np.array([[1 / R, 0, -c[0] / R], [0, 1 / R, -c[1] / R], [0, 0, 1.0]])
-    m = camera.metres_per_unit(f)
-    Hm = np.diag([m, m, 1.0]) @ camera.homography(f["p"]) @ N
-    Hm = Hm / Hm[2, 2]
+    lens, Hm = camera.lens_and_homography(f)
     notes = list(d["notes"])
     if len([g for g in ok if g]) > 1:
         notes.append(f"tramline set {i + 1} used; the camera takes one direction of tracks, so the other "
                      f"set(s) checked the homography solve only")
-    rec = {"used": True, "set": i + 1, "even": ev, "fit_for_image": "ring_assumed",
+    rec = {"used": True, **kept, "even": sol["even"], "fit_for_image": "ring_assumed",
            "tracks_only": d["tracks_only"], "ring_assumed": d.get("ring_assumed"), "ring_pull": d.get("ring_pull"),
-           "gauges_m": d["gauges_m"], "kept": [k + 1 for k in sol["kept"]], "notes": notes,
+           "gauges_m": d["gauges_m"], "notes": notes,
            "assumptions": sol["assumptions"]}
-    lens = {"k": float(f["p"][0]), "centre": [float(c[0]), float(c[1])], "R": float(R)}
     return {"lens": lens, "H_m": Hm.tolist(), "record": _plain(rec)}, None
 
 
@@ -532,6 +548,24 @@ def auto_tramlines(path, circles):
     if not mk["tramlines"]:
         return None, "none found"
     return mk, None
+
+
+def camera_tracks(rec, path):
+    """The wheel tracks a record's camera was fitted to (also when the fit was refused), as [(points, points)] per tramline in photo px, found
+    again from the photo at path (records keep the snapped lines, not the points). None if it used no camera."""
+    res = rec["result"]
+    cam = res.get("camera") or {}
+    if not cam.get("kept"):
+        return None
+    marks, auto = rec["marks"], res.get("auto_tramlines") or {}
+    circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
+    lines, even = marks["tramlines"], marks["even"]
+    if auto.get("found"):
+        lines, even = auto["tramlines"], [True] * len(auto["tramlines"])       # as automark.marks says
+    w, h = rec["photo_size"]
+    snapped = snap_tramlines(path, w, h, circles, lines, even)
+    ok = [e["tracks_px"] for e in snapped[cam["set"] - 1] if e.get("ok") and e.get("tracks_px")]
+    return [tuple(ok[i - 1]) for i in cam["kept"] if i <= len(ok)]
 
 
 def solve_formation(fid, marks=None):
@@ -588,6 +622,9 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
                          tram_px=tram_px, weights=weights)
     cam, why = camera_correction(circles, snapped, even0, width, height) if USE_CAMERA \
         else (None, "turned off (USE_CAMERA)")
+    refused = {}
+    if why:
+        refused, cam = (cam or {}).get("refused") or {}, None
     lens = cam["lens"] if cam else None
     h_sol = cam["H_m"] if cam else result["H"]
     t, out_w, out_h = output_frame(h_sol, width, height, circles, lens)
@@ -600,7 +637,7 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
         ra = camera_rec.get("ring_assumed") or {}
         distance_error_pct = ra.get("scale_sd_pct")
     else:
-        camera_rec, lens_free, distance_error_pct = {"used": False, "why": why}, None, unc["distance_error_pct"]
+        camera_rec, lens_free, distance_error_pct = {"used": False, "why": why, **refused}, None, unc["distance_error_pct"]
     rec = {
         "formation_id": fid, "photo_url": url, "photo_sha256": sha256, "photo_size": [width, height],
         "marks": marks,

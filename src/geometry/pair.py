@@ -17,9 +17,15 @@ Steps:
    photos' own corrections disagree (largest relative change in a distance across the outer ring, %). This
    is measured on the photos, with no tracing in between. The registration's leftover misfit, measured patch
    by patch, is how far the ground is from one flat plane (or the design changed between the photos).
+   With a lens. A photo corrected with the camera (camera.py) has its own lens taken out first, so "photo
+   px" above and below means lens-free photo px, G included: photo 2 through its lens, G, then photo 1's
+   lens backwards is the way from photo 2 to photo 1. Each lens stays as its own photo's tracks measured
+   it: the other photo says nothing about it.
 3. Solve together.  Photo 2's rings and tramlines are carried into photo 1 by G and solved with photo 1's in
    one weighted, checked solve (rectify.solve_checked). Photo 2's correction is that same correction carried
    back through G, so both corrected images share one frame and overlay directly.
+   With a lens, the one solve is the camera's (camera.solve), fitted to the wheel tracks and ring marks of
+   both photos in photo 1's px, a tramline both show counted once; it also gives the scale in metres.
 
 Needs the tracing environment (numpy, OpenCV).
 """
@@ -47,6 +53,9 @@ LATTICE = 0.1           # photo 2's tramlines must land within this share of the
 SAME_CIRCLE = 0.05      # circles of the two photos are one ring if centres and radii agree within this share
 SAME_SET_DEG = 3.0      # tramline sets of the two photos are one set if their directions agree within this
 SAME_LINE = 0.3         # ... and two lines are one tramline if they lie within this share of the set's gap
+SAME_TRAM_M = 0.4       # wheel tracks of the two photos are one tramline if their midlines are this close (m) ...
+DISPUTED_M = 3.0        # ... and further than that but within this, one photo snapped to the wrong track (they are
+                        # 1.9 m apart, tramlines 10 m or more): which one is not known, so neither is used
 
 
 # ---------------------------------------------------------------- small helpers
@@ -67,14 +76,23 @@ def apply(h, pts):
     return q[:, :2] / q[:, 2:3]
 
 
+def lens_of(rec):
+    """The lens a record was corrected with, or None."""
+    lens = rec["result"].get("lens")
+    return lens if lens and lens.get("k") else None
+
+
+def lens_free(lens, pts):
+    return [hg.undistort(lens, p) for p in pts]
+
+
 def outer_ring(rec):
     """(cx, cy, r) of the largest marked circle, in the record's corrected image."""
-    h = rec["result"]["H"]
     best = None
     for c in rec["marks"]["circles"]:
         if len(c) < hg.MIN_POINTS:
             continue
-        f = hg.fit_circle([hg.apply(h, p) for p in c])
+        f = hg.fit_circle([rectify.to_corrected(rec, p) for p in c])
         if f and (best is None or f[2] > best[2]):
             best = f
     if best is None:
@@ -230,16 +248,17 @@ def _scale_at(g, p):
 
 
 def carried_marks(rec, g):
-    """A record's circles and used tramline sets, carried by g into another photo's pixels, with the
-    tramlines' typical error scaled to match."""
-    circles = [apply(g, c).tolist() for c in rec["marks"]["circles"] if len(c) >= hg.MIN_POINTS]
+    """A record's circles and used tramline sets, its lens taken out, carried by g into another photo's
+    (lens-free) pixels, with the tramlines' typical error scaled to match."""
+    lens = lens_of(rec)
+    circles = [apply(g, lens_free(lens, c)).tolist() for c in rec["marks"]["circles"] if len(c) >= hg.MIN_POINTS]
     sets, even = rectify.used_tramlines(rec)
     check = rec["result"].get("tramline_check") or {}
     noise = [t for t in check.get("tramline_noise_px") or [] if t is not None]
     t_px = sorted(noise)[len(noise) // 2] if noise else None
     out_sets, out_px = [], []
     for s in sets:
-        out_sets.append([apply(g, ln).tolist() for ln in s])
+        out_sets.append([apply(g, lens_free(lens, ln)).tolist() for ln in s])
         if t_px is None:
             out_px.append(None)
         else:
@@ -350,6 +369,110 @@ def solve_pair(rec1, rec2, G):
     return result, check, unc, h_out1, h_out2 / h_out2[2, 2], out_w, out_h, merged
 
 
+def carry_points(lens2, g, lens1, pts):
+    """Photo 2's points (px) in photo 1's px: out of photo 2's lens, through G, into photo 1's lens. Points
+    past photo 1's lens's reach are left out."""
+    out = [hg.distort(lens1, q) for q in apply(g, lens_free(lens2, pts)).tolist()]
+    return [q for q in out if q is not None]
+
+
+def merge_tracks(tracks1, tracks2, to_m):
+    """Both photos' wheel tracks, all in photo 1's px, a tramline both show made one: its two tracks then hold
+    both photos' points. to_m maps photo 1's px to its own correction's metres, used only to compare.
+
+    Returns (tracks, what was matched). Photo 2's tramlines running another way than photo 1's are left out:
+    the camera takes one direction of tracks. So is a tramline the two photos put in different places."""
+    def line(pts):
+        q = np.asarray([to_m(p) for p in pts])
+        c = q.mean(0)
+        return c, np.linalg.svd(q - c, full_matrices=False)[2][0]
+    u = line(max((t for tr in tracks1 for t in tr), key=len))[1]
+    n = np.array([-u[1], u[0]])
+
+    def ordered(tr):
+        """(midline offset, the pair with the lower offset first)"""
+        o = [float(line(t)[0] @ n) for t in tr]
+        return sum(o) / 2, (tr if o[0] <= o[1] else (tr[1], tr[0]))
+    out = [ordered(tr) for tr in tracks1]
+    info = {"same": [], "added": 0, "other_direction": 0, "disputed": []}
+    drop = set()
+    for tr in tracks2:
+        d = line(max(tr, key=len))[1]
+        if abs(d @ n) > math.sin(math.radians(SAME_SET_DEG)):
+            info["other_direction"] += 1
+            continue
+        o, tr = ordered(tr)
+        j = min(range(len(out)), key=lambda k: abs(out[k][0] - o))
+        if SAME_TRAM_M <= abs(out[j][0] - o) < DISPUTED_M:
+            info["disputed"].append(round(o - out[j][0], 3))
+            drop.add(j)
+            continue
+        if abs(out[j][0] - o) < SAME_TRAM_M:
+            info["same"].append(round(o - out[j][0], 3))
+            out[j] = (out[j][0], tuple(list(a) + list(b) for a, b in zip(out[j][1], tr)))
+        else:
+            out.append((o, tr))
+            info["added"] += 1
+    return [tr for j, (_, tr) in enumerate(out) if j not in drop], info
+
+
+def solve_pair_camera(rec1, tracks1, rec2, tracks2, G):
+    """One camera from both photos' wheel tracks and ring marks, in photo 1's px, photo 1's lens held.
+
+    tracks1, tracks2: each photo's own wheel tracks (px), the ones its camera was fitted to. Returns a dict:
+    lens and record of photo 1's camera, h_out1 and h_out2 (lens-free px of each photo into one corrected
+    frame), the frame's size, and what was merged."""
+    from geometry import camera
+    lens1, lens2 = lens_of(rec1), lens_of(rec2)
+    w, h = rec1["photo_size"]
+    centre, R = camera.frame(w, h)
+    frame_lens = lens1 or {"k": 0.0, "centre": centre.tolist(), "R": float(R)}
+    ppm = (rec1["result"].get("camera") or {}).get("px_per_m")
+    if not ppm or not tracks1:
+        raise ValueError(f"{rec1['formation_id']}: photo 1 was not corrected by the camera, so its scale and tracks "
+                         "cannot carry photo 2's")
+
+    def to_m(p):
+        x, y = rectify.to_corrected(rec1, p)
+        return x / ppm, y / ppm
+    moved = [tuple(carry_points(lens2, G, lens1, t) for t in tr) for tr in tracks2]
+    moved = [tr for tr in moved if min(len(t) for t in tr) >= 3]
+    tracks, merged = merge_tracks(tracks1, moved, to_m)
+    if not tracks:
+        raise ValueError("the two photos agree on no tramline, so there is no scale to solve for")
+    big1 = max((c for c in rec1["marks"]["circles"] if len(c) >= hg.MIN_POINTS), key=len)
+    f1 = hg.fit_circle([to_m(p) for p in big1])
+    ring = [list(p) for p in big1]
+    merged["ring"] = "photo 1's marks only"
+    for c in rec2["marks"]["circles"]:
+        c = carry_points(lens2, G, lens1, c) if len(c) >= hg.MIN_POINTS else []
+        f2 = hg.fit_circle([to_m(p) for p in c]) if len(c) >= hg.MIN_POINTS else None
+        if f1 and f2 and math.dist(f1[:2], f2[:2]) < SAME_CIRCLE * f1[2] and abs(f1[2] - f2[2]) < SAME_CIRCLE * f1[2]:
+            ring += [list(p) for p in c]
+            merged["ring"] = "both photos' marks"
+            break
+    even = len(tracks) >= 3 and all(any(rectify.used_tramlines(r)[1]) for r in (rec1, rec2))
+    sol = camera.solve(tracks, ring, w, h, even=even, hold_k=frame_lens["k"])
+    f = sol["ring_assumed"]
+    lens, Hm = camera.lens_and_homography(f)
+    if lens1:
+        lens = dict(lens1)                    # held: the photo's own, not the fit's copy of it
+    circles = [c for c in rec1["marks"]["circles"] if len(c) >= hg.MIN_POINTS]
+    t, out_w, out_h = rectify.output_frame(Hm.tolist(), w, h, circles, lens1)
+    h1 = to_np(hg.mat_mul(t, Hm.tolist()))
+    h2 = h1 @ G
+    d = camera.describe(sol)
+    why = camera.doubts(sol)
+    record = {"used": True, "pair": True, "even": sol["even"], "fit_for_image": "ring_assumed", "px_per_m": t[0][0],
+              "tracks_only": d["tracks_only"], "ring_assumed": d["ring_assumed"], "ring_pull": d.get("ring_pull"),
+              "gauges_m": d["gauges_m"], "kept": [k + 1 for k in sol["kept"]], "notes": d["notes"] + ["how well the two photos were lined up is not in these numbers either"] + ([
+                  f"{len(merged['disputed'])} tramline(s) left out: the two photos put them "
+                  + ", ".join(f"{abs(v):.2f} m" for v in merged["disputed"]) + " apart"] if merged["disputed"] else []),
+              "assumptions": sol["assumptions"] + ["both photos show the same flat ground"]}
+    return {"doubts": why, "lens1": lens1, "lens2": lens2, "camera": rectify._plain(record), "merged": merged, "h_out1": h1 / h1[2, 2],
+            "h_out2": h2 / h2[2, 2], "out_size": [out_w, out_h]}
+
+
 def tramline_frame(rec):
     """Photo's main tramline set (the one with most lines) in its corrected image: lines as point pairs."""
     sets, _ = rectify.used_tramlines(rec)
@@ -357,7 +480,7 @@ def tramline_frame(rec):
     if not sets:
         return None
     g = max(sets, key=len)
-    return [[hg.apply(rec["result"]["H"], p) for p in ln] for ln in g]
+    return [[rectify.to_corrected(rec, p) for p in ln] for ln in g]
 
 
 def _angle(lines):
@@ -420,18 +543,20 @@ def best_registration(img1, ring1, rec1, img2, ring2, rec2):
     return R, reg
 
 
-def correct_pair(rec1, img1, rec2, img2):
+def correct_pair(rec1, img1, rec2, img2, tracks1=None, tracks2=None):
     """Register two photos' own corrections and solve them together.
 
-    rec1, rec2  rectify records of the two photos, each solved on its own
-    img1, img2  their corrected images (BGR arrays), as rectify rendered them
-    Returns a report dict, with numpy h_out1/h_out2 for rendering.
-
-    Works in photo pixels through homographies only: a record corrected with a lens (camera.py) is
-    refused, not mixed in as if it had none."""
-    if any((r["result"].get("lens") or {}).get("k") for r in (rec1, rec2)):
-        raise ValueError("pair correction does not model the lens yet: a record corrected with the camera "
-                         "(src/geometry/camera.py) keeps its own correction")
+    rec1, rec2        rectify records of the two photos, each solved on its own
+    img1, img2        their corrected images (BGR arrays), as rectify rendered them
+    tracks1, tracks2  each photo's wheel tracks (rectify.camera_tracks), needed when either has a lens
+    Returns a report dict, with numpy h_out1/h_out2 for rendering. G and h_out1/h_out2 map lens-free photo px
+    (lens1, lens2 in the report: homography.undistort first); without a lens those are the photos' own px."""
+    lensed = bool(lens_of(rec1) or lens_of(rec2))
+    if lensed and not lens_of(rec1) and not (rec1["result"].get("camera") or {}).get("used"):
+        raise ValueError("photo 1 was not corrected by the camera: pass the photo that was as photo 1")
+    if lensed and (tracks1 is None or tracks2 is None):
+        raise ValueError("a photo corrected with a lens is paired through the wheel tracks: pass both photos' "
+                         "tracks (rectify.camera_tracks)")
     ring1, ring2 = outer_ring(rec1), outer_ring(rec2)
     R, reg = best_registration(img1, ring1, rec1, img2, ring2, rec2)
     if not reg["ok"]:
@@ -440,16 +565,26 @@ def correct_pair(rec1, img1, rec2, img2):
     H1, H2 = to_np(rec1["result"]["H"]), to_np(rec2["result"]["H"])
     G = np.linalg.inv(H1) @ R @ H2
     G = G / G[2, 2]
+    rep = {"registration": reg, "own_corrections_disagree_pct": own if reg["ok"] else None, "G": to_list(G),
+           "lens1": lens_of(rec1), "lens2": lens_of(rec2), "joint": bool(reg["ok"])}
     if not reg["ok"]:
-        return {"registration": reg, "own_corrections_disagree_pct": None, "G": to_list(G), "joint": False}
-    result, check, unc, h_out1, h_out2, out_w, out_h, merged = solve_pair(rec1, rec2, G)
+        return rep
+    if lensed:
+        got = solve_pair_camera(rec1, tracks1, rec2, tracks2, G)
+        doubts = got.pop("doubts")
+        if doubts:
+            return dict(rep, joint=False, why="; ".join(doubts))
+        rep.update(got, distance_error_pct=got["camera"]["ring_assumed"].get("scale_sd_pct"))
+    else:
+        result, check, unc, h_out1, h_out2, out_w, out_h, merged = solve_pair(rec1, rec2, G)
+        rep.update({"merged": merged, "projective": result["projective"], "constraints": result["constraints"],
+                    "tramline_check": check, "after": result["after"], "noise_px": unc["noise_px"],
+                    "distance_error_pct": unc["distance_error_pct"], "out_size": [out_w, out_h],
+                    "h_out1": h_out1, "h_out2": h_out2})
     # how far the joint correction moved each photo from its own, across its outer ring
     moved = []
-    for rec, h_new in ((rec1, h_out1), (rec2, h_out2)):
+    for rec, h_new in ((rec1, rep["h_out1"]), (rec2, rep["h_out2"])):
         big = max((c for c in rec["marks"]["circles"] if len(c) >= hg.MIN_POINTS), key=len)
-        moved.append(round(100 * hg.distortion(rec["result"]["H"], to_list(h_new), [tuple(p) for p in big]), 2))
-    return {"registration": reg, "own_corrections_disagree_pct": own, "G": to_list(G), "joint": True,
-            "merged": merged, "projective": result["projective"], "constraints": result["constraints"],
-            "tramline_check": check, "after": result["after"], "noise_px": unc["noise_px"],
-            "distance_error_pct": unc["distance_error_pct"], "moved_from_own_pct": moved,
-            "out_size": [out_w, out_h], "h_out1": h_out1, "h_out2": h_out2}
+        moved.append(round(100 * hg.distortion(rec["result"]["H"], to_list(h_new),
+                                               [tuple(p) for p in lens_free(lens_of(rec), big)]), 2))
+    return dict(rep, moved_from_own_pct=moved)

@@ -641,7 +641,8 @@ Two kinds of vectors, for two jobs.
      traced, comes out 0.6-3.5% out of round after it (0.6-4.7% before),
      and on CC-2020-GB-0005 and CC-2021-GB-0004 a tramline both photos show
      lands up to 0.9 m apart from the two photos, which suggests ground
-     that is not one flat plane over the tramlines' length. Not yet wired into rectify.py's
+     that is not one flat plane over the tramlines' length. (These figures predate the lens;
+     docs/benchmark.md, "Pair correction with the lens", has the later ones.) Not yet wired into rectify.py's
      records or marking page: the pairs here were run from scratch records.
    - *Near-parallel line pairs*: of 29, the other photo showed 2 as two
      lines and 9 as one line (the rest fell where the photos disagree). So
