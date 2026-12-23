@@ -1448,6 +1448,33 @@ local is better / worse by over 0.1 points:
 **Recommendation: local.** The default is still `field`; the choice is
 James's, and the real photos should be part of it.
 
+### On the newer pipeline
+
+All of the above was scored before "The outer ring's edge" and "The tramline
+finder" were merged, which correct photos differently. The map now takes its
+ring from the circles the trace uses (`rectify.formation_circles`: the edge
+found in the photo, else the marks). Scored again on that pipeline, `main`
+(`b87476a`) → version 2, whole pipeline only, 60 runs (hard seeds 1–2,
+typical seed 1; `maps-merged-base-…`, `maps-merged-v2-…`):
+
+| Condition | Light | Wrong % | ECE | Area read / true | Better / worse |
+|---|---|---|---|---|---|
+| typical | field | 0.37 → 0.24 | 0.0031 → 0.0006 | 1.001 → 0.998 | 20 / 0 |
+| typical | local | 0.30 → 0.24 | 0.0025 → 0.0006 | 1.004 → 0.998 | 20 / 0 |
+| hard | field | 1.31 → 0.72 | 0.0098 → 0.0021 | 1.036 → 0.999 | 39 / 0 |
+| hard | local | 1.33 → 0.74 | 0.0107 → 0.0023 | 1.052 → 1.004 | 39 / 0 |
+
+- The better correction helps `main`'s map most, so the gain is smaller than
+  above. Version 2 reads about the same as before.
+- concentric_rings/hard: area 1.20–1.31 → 0.98–1.03. spokes/hard: 1.14–1.22 →
+  0.98–1.01.
+- thin_outer_ring/hard/1 no longer loses 16% to false low contrast.
+- `main` still fails on pictogram/hard/2; version 2 maps it (0.7% wrong).
+- The lights are still level here: local better by over 0.1 points on 3 hard
+  runs, worse on 1.
+- Overhead runs do not use the correction, so they were not repeated. Nor
+  were seeds 3–6 or the shadow scenes.
+
 ### Tried and rejected
 
 - Edge odds from pixel noise alone: too sure of itself at edges.
