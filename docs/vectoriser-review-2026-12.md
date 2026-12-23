@@ -640,13 +640,24 @@ overlap rose in 349 of 400 runs; median radius error is now 0.07–0.29%.
 See `docs/benchmark.md` ("The colour-mix fix"). Thin rings, about 0.5–0.8 m,
 remain a coin toss in the circle search; that was already so.
 
+Thin-ring split (2026-12-23): each edge point records which way the crop
+changes across it, and a circle down the middle of a thin ring, which takes
+points of both kinds, is fitted again as the ring's two edges
+(`vectorise.two_edges`). The search no longer depends on its seed for this:
+9 of 400 benchmark runs changed, overlap rising in all; thin_outer_ring is
+found in 14 of 20 runs (11 before), every clean run included. See
+`docs/benchmark.md` ("The thin-ring split").
+
 Not done yet:
 - pair correction with the lens;
 - re-solving the saved corrections in `data/geometry/rectify`;
 - the map reading the same edges as the trace (brightness placing the
   learnt mix's edges); then the choice of light;
-- thin rings in the circle search: a ring up to about 0.5–0.8 m wide is
-  found as a ring or traced as straight pieces by chance;
+- thin rings that are not round after correction, or broken in the map:
+  the search finds both edges, but a 0.5 m ring leaves no room for the
+  correction's leftover error, so they are dropped and traced as straight
+  pieces (six synthetic runs, CC-2021-GB-0010's second photo). How to trace
+  them (arcs, or a circle allowed to follow that error) is to be agreed;
 - low contrast per area, not only for the whole map;
 - the map reading the whole design, not only the largest ring's area;
 - the evidence record per formation (the map stored with its hash).

@@ -815,27 +815,40 @@ def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=Non
 
 # ---------------------------------------------------------------- circles
 
-def edge_out(mask):
-    """Pixel centres along a mask's edge (a contour's points, or its edge pixels) lie half a pixel inside
-    it: a circle or outline fitted to them is half a pixel too small all round (a disc 25 px across loses
-    4% of its area, a ring 6 px wide 17%). Returns a function moving such points half a pixel out of the
-    mask, along its normal there, onto the edge between its pixels and the others."""
+def mask_normals(mask):
+    """A function giving, at points on a mask's edge, the unit normal pointing into the mask (towards
+    flattened crop): the gradient of the mask blurred by a pixel."""
     g = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.0)
     gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3)
     gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
     h, w = mask.shape
 
-    def move(P):
+    def normals(P):
         P = np.asarray(P, np.float64)
         if not len(P):
-            return P
+            return np.zeros((0, 2))
         xi = np.clip(np.round(P[:, 0]).astype(int), 0, w - 1)
         yi = np.clip(np.round(P[:, 1]).astype(int), 0, h - 1)
         n = np.stack([gx[yi, xi], gy[yi, xi]], 1).astype(np.float64)
         L = np.linalg.norm(n, axis=1)
         n[L > 1e-6] /= L[L > 1e-6, None]
         n[L <= 1e-6] = 0
-        return P - 0.5 * n          # the gradient points into the mask
+        return n
+    return normals
+
+
+def edge_out(mask):
+    """Pixel centres along a mask's edge (a contour's points, or its edge pixels) lie half a pixel inside
+    it: a circle or outline fitted to them is half a pixel too small all round (a disc 25 px across loses
+    4% of its area, a ring 6 px wide 17%). Returns a function moving such points half a pixel out of the
+    mask, along its normal there, onto the edge between its pixels and the others."""
+    normals = mask_normals(mask)
+
+    def move(P):
+        P = np.asarray(P, np.float64)
+        if not len(P):
+            return P
+        return P - 0.5 * normals(P)     # the normal points into the mask
     return move
 
 
@@ -855,6 +868,7 @@ def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16):
     if not contours:
         return []
     pts = np.concatenate(contours)
+    nrm = mask_normals(flat)(pts)
     alive = np.ones(len(pts), bool)
     # leftover distortion grows with the radius; capped below half a thin ring's width, or one circle,
     # its centre shifted, can run along the inner edge on one side and the outer edge on the other
@@ -878,25 +892,16 @@ def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16):
             inl = alive & (np.abs(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy) - r) < tol(r))
             cx, cy, r = fit_circle(pts[inl])
         cands = [(cx, cy, r, inl)]
-        if mid_of_ring(flat, cx, cy, r, ppm):
-            # no change of crop across it: it runs down the middle of a thin ring and took both its edges;
-            # each edge on its own
-            res = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy) - r
-            cands = []
-            for side in (inl & (res < 0), inl & (res >= 0)):
-                if side.sum() < 20:
-                    continue
-                ex, ey, er = fit_circle(pts[side])
-                for _ in range(3):
-                    side = alive & (np.abs(np.hypot(pts[:, 0] - ex, pts[:, 1] - ey) - er) < max(1.2, 0.1 * ppm))
-                    if side.sum() < 20:
-                        break
-                    ex, ey, er = fit_circle(pts[side])
-                cands.append((ex, ey, er, side | (inl & ((res < 0) == (er < r)))))
+        two = two_edges(pts, nrm, alive, inl, cx, cy, r, ppm)
+        if two and all(_cover(pts, *c[3:], *c[:3]) for c in two):
+            # its points are of two edges, the crop flattened inside one and outside the other: a thin
+            # ring's two edges, which one circle, its centre a little off, took both of; each on its own
+            alive &= ~inl
+            cands = two
         for cx, cy, r, inl in cands:
             alive &= ~inl
-            cover = len(np.unique(np.floor(np.degrees(np.arctan2(pts[inl, 1] - cy, pts[inl, 0] - cx)) / 5))) * 5
-            if cover >= 200 and inl.sum() / (2 * math.pi * r) >= 0.45:
+            cover = _cover(pts, inl, cx, cy, r)
+            if cover:
                 found.append((cx, cy, r, cover))
     return found + concentric_edges(flat, found, ppm, rmax, pts, tol)
 
@@ -979,19 +984,49 @@ def concentric_edges(flat, found, ppm, rmax, pts, tol):
     return out
 
 
-def mid_of_ring(flat, cx, cy, r, ppm, out_m=0.7):
-    """Whether a circle runs down the middle of a thin ring: flattened along nearly all of it, and
-    standing a little way out (or in) along most of it. (An edge circle has flattened crop along
-    about half of it.)"""
-    a = np.linspace(0, 2 * np.pi, 720, endpoint=False)
-    h, w = flat.shape
+def _cover(pts, inl, cx, cy, r):
+    """Degrees of a circle its points cover (5-degree bins), if they cover at least 200 and lie at least
+    0.45 per pixel along it; else 0."""
+    cover = len(np.unique(np.floor(np.degrees(np.arctan2(pts[inl, 1] - cy, pts[inl, 0] - cx)) / 5))) * 5
+    return cover if cover >= 200 and inl.sum() / (2 * math.pi * r) >= 0.45 else 0
 
-    def at(rr):
-        x = np.clip(np.round(cx + rr * np.cos(a)).astype(int), 0, w - 1)
-        y = np.clip(np.round(cy + rr * np.sin(a)).astype(int), 0, h - 1)
-        return flat[y, x]
-    on, lo, hi = at(r), at(r - out_m * ppm), at(r + out_m * ppm)
-    return on.mean() > 0.8 and max((lo == 0).mean(), (hi == 0).mean()) > 0.7
+
+EDGE_SIDE = 0.15        # a found circle's points are two edges if each way the crop can change across them has
+                        # this share of them, ...
+
+
+def _edge_side(pts, nrm, cx, cy):
+    """For each point, which way the crop changes across it going out from (cx, cy): -1 flattened
+    inside, standing outside (a disc's or a ring's outer edge); +1 the other way (a ring's inner edge)."""
+    d = pts - [cx, cy]
+    return np.sign((nrm * d).sum(1))
+
+
+def two_edges(pts, nrm, alive, inl, cx, cy, r, ppm):
+    """A circle found from edge points can run down the middle of a ring narrower than twice its
+    tolerance, its centre shifted a little, along the inner edge on one side and the outer edge on the
+    other. Its points are then of two kinds: crop flattened inside them, and crop flattened outside.
+    Fitted each on its own (points of that kind only, within a pixel or so), they are the ring's two
+    edges: [(cx, cy, r, points)] for both, or None where the points are one edge (one kind, or both
+    kinds on one circle, the crop changing one way along part of it and the other way along the rest)."""
+    tol = max(1.2, 0.1 * ppm)
+    out = []
+    for side in (-1, 1):
+        sel = inl & (_edge_side(pts, nrm, cx, cy) == side)
+        if sel.sum() < max(20, EDGE_SIDE * inl.sum()):
+            return None
+        ex, ey, er = fit_circle(pts[sel])
+        for _ in range(4):
+            sel = (alive & (_edge_side(pts, nrm, ex, ey) == side)
+                   & (np.abs(np.hypot(pts[:, 0] - ex, pts[:, 1] - ey) - er) < tol))
+            if sel.sum() < 20:
+                return None
+            ex, ey, er = fit_circle(pts[sel])
+        out.append((ex, ey, er, sel))
+    (ax, ay, ar, _), (bx, by, br, _) = out
+    if abs(ar - br) + math.hypot(ax - bx, ay - by) < tol:
+        return None
+    return out
 
 
 def paint_circles(flat, circles):

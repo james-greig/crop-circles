@@ -739,8 +739,81 @@ photo's own trace from the saved marks:
 **Still open:**
 - Thin rings: a ring up to about twice the circle search's tolerance wide
   (0.25 m each side, so about 0.5 m; 0.8 m on CC-2021-GB-0010) is found as
-  a ring or traced as straight pieces by chance.
+  a ring or traced as straight pieces by chance. The search's part of this
+  is fixed in "The thin-ring split" below.
 - The probability map still reads the learnt mix without edge placement.
+
+## The thin-ring split (2026-12-23)
+
+**The fault.** The circle search takes edge points within a tolerance of a
+circle (up to 0.25 m). On a ring about 0.5 m wide, one circle laid down the
+middle, its centre a little off, runs along the inner edge on one side and
+the outer edge on the other, and takes both. The old test for this
+(`mid_of_ring`) needed the crop flattened along 80% of that middle circle.
+On a ragged map it seldom was, so whether the ring was split into its two
+edges, or dropped and traced as about 20 straight pieces, depended on the
+search's random seed.
+
+**The fix** (`vectorise.two_edges`, replacing `mid_of_ring`). Each edge
+point records which way the crop changes across it: flattened inside
+(a disc's or a ring's outer edge) or flattened outside (a ring's inner
+edge), from the map's gradient (`vectorise.mask_normals`). A found circle
+whose points include at least 15% of each kind is fitted again as two
+circles, each from points of one kind only. They replace it only if they
+are more than about a pixel apart and each goes round like a found circle
+(at least 200 degrees, as every circle must). Otherwise the search goes on
+exactly as before. Where the crop changes one way along part of one circle
+and the other way along the rest, both kinds lie on the same circle and it
+is kept whole.
+
+**Tests.** `tests/test_vectorise.py`, class `ThinRings`:
+- a circle down the middle of a 0.5 m ring, centre 0.2 m off, is split
+  into edges at 20.0 and 20.5 m;
+- a disc's edge, and a circle with the crop changing both ways along it,
+  are not split;
+- a 0.5 m ring with edges ragged by about a pixel and broken in twelve
+  places is found on 4 rings × 3 seeds. The old search found both edges in
+  2 of these 12; this test fails on it.
+
+**Results** (`data/benchmark/thinring-2026-12-23.{csv,md}`, against
+`halfpixel-2026-12-22`; 400 runs, none failed):
+- 9 runs changed (11 rows, measured and idealised). Overlap rose in every
+  one and fell in none. Two idealised rows moved further from the true
+  area while their overlap rose: thin_outer_ring typical/A/1 +2.4 → −2.6%
+  and typical/B/4 +0.1 → −3.3%. Medians are unchanged except stage B clean
+  (overlap 0.978 → 0.979) and the idealised layer (stage B clean
+  0.849 → 0.860).
+- thin_outer_ring, ring found (overlap above 0.95): 11 → 14 of 20. All
+  clean runs now find it:
+  - clean/B/1 0.899 → 0.982 (area +7.1 → +0.6%);
+  - clean/B/4 0.895 → 0.980 (+8.2 → +0.8%);
+  - clean/A/2 0.894 → 0.984 (+6.3 → +1.2%).
+- concentric_rings, hard: seed 3 0.702 → 0.759 (+25.2 → +13.5%), seed 2
+  0.796 → 0.820 (+13.4 → +12.2%).
+- Real photos (`repeat-thinring-2026-12-23`): 1 of 124 rows changed,
+  CC-2020-GB-0007 try 2, idealised layer: overlap 0.890 → 0.900, outer
+  diameter change −10.2 → 0.0%. Two-photo agreement is unchanged.
+
+**Still open: the six thin_outer_ring runs that still fail** (typical/B/3
+and /4, hard/B/1 to /4) fail after the search. Followed on typical/B/3 and
+hard/B/1:
+- The search now finds both edges (typical/B/3: 29.40 and 29.89 m).
+- The step that keeps only circles explaining enough of the map
+  (`choose_circles`, 0.3 m band per circle) drops them. On typical/B/3 the
+  ring between them is flattened along 79%, so it explains a band 0.29 m
+  wide. The ring in the map is nearly whole, but after correction it is
+  not quite a circle, and a 0.5 m ring leaves no room for that. On
+  hard/B/1 the ring is also broken in the map (48% flattened between the
+  edges) and the circles drift off it at one side.
+- Fitting each edge with the search's own tolerance, not about a pixel,
+  found the hard run's edges too (it had found them but they went round
+  too little), but neither run was kept, so it was reverted.
+- What remains is a ring that is not round after correction, or is broken
+  in the map. Forcing it to a circle would add geometry the photo does not
+  show; how to trace it (as arcs, or by letting the circle follow the
+  correction's leftover error) is a design question, not done here.
+- CC-2021-GB-0010's second photo still traces its 0.8 m ring as straight
+  pieces; the same question.
 
 ## History
 

@@ -219,6 +219,75 @@ class ThinRings(unittest.TestCase):
         kept = vz.choose_circles(flat, both, np.ones_like(flat), ppm)
         self.assertEqual(len(kept), 2)
 
+    def _ring(self, r_in, r_out):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        flat = np.zeros((N, N), np.uint8)
+        c = (int(round(C[0])), int(round(C[1])))
+        cv2.circle(flat, c, int(round(r_out * ppm)), 1, -1)
+        if r_in:
+            cv2.circle(flat, c, int(round(r_in * ppm)), 0, -1)
+        return flat, ppm, C
+
+    def _points(self, flat):
+        cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        pts = vz.edge_out(flat)(np.concatenate([q[:, 0, :] for q in cs]))
+        return pts, vz.mask_normals(flat)(pts)
+
+    def test_a_circle_down_the_middle_is_split(self):
+        """A circle down the middle of a ring 0.5 m wide, its centre 0.2 m off, takes the inner edge on
+        one side and the outer on the other: its points are split into the ring's two edges."""
+        flat, ppm, C = self._ring(20.0, 20.5)
+        pts, nrm = self._points(flat)
+        cx, cy, r = C[0] + 0.2 * ppm, C[1], 20.25 * ppm
+        inl = np.abs(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy) - r) < 0.25 * ppm
+        two = vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, cx, cy, r, ppm)
+        self.assertIsNotNone(two)
+        radii = sorted(e[2] / ppm for e in two)
+        self.assertAlmostEqual(radii[0], 20.0, delta=0.1)
+        self.assertAlmostEqual(radii[1], 20.5, delta=0.1)
+        for ex, ey, _, _ in two:
+            self.assertLess(math.hypot(ex - C[0], ey - C[1]), 0.1 * ppm)
+
+    def test_one_edge_is_not_split(self):
+        flat, ppm, C = self._ring(0, 20.0)
+        pts, nrm = self._points(flat)
+        inl = np.abs(np.hypot(pts[:, 0] - C[0], pts[:, 1] - C[1]) - 20.0 * ppm) < 0.25 * ppm
+        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm))
+
+    def test_crop_changing_both_ways_on_one_circle_is_not_split(self):
+        """Flattened inside the circle along half of it and outside along the other half: one circle."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        yy, xx = np.mgrid[:N, :N]
+        d = np.hypot(xx - C[0], yy - C[1])
+        flat = (((d < 20.0 * ppm) & (yy < C[1])) | ((d >= 20.0 * ppm) & (d < 23.0 * ppm) & (yy >= C[1]))).astype(np.uint8)
+        pts, nrm = self._points(flat)
+        inl = np.abs(d[np.clip(np.round(pts[:, 1]).astype(int), 0, N - 1),
+                       np.clip(np.round(pts[:, 0]).astype(int), 0, N - 1)] - 20.0 * ppm) < 0.25 * ppm
+        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm))
+
+    def test_ragged_broken_thin_ring_found(self):
+        """Both edges of a ring 0.5 m wide (5 px), its edges ragged by about a pixel and broken in twelve
+        places, as a map of real crop is: on every ring drawn and every seed of the search. (The search
+        before the edges were told apart found both in 2 of these 12.)"""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        yy, xx = np.mgrid[:N, :N]
+        d, a = np.hypot(xx - C[0], yy - C[1]), np.arctan2(yy - C[1], xx - C[0])
+        k = np.arange(1, 25)
+        for ring in range(4):
+            rng = np.random.default_rng(ring)
+            ph = rng.uniform(0, 2 * np.pi, (2, 24))
+            amp = 0.06 * ppm / np.sqrt(k)
+            wob = [(amp[:, None, None] * np.cos(k[:, None, None] * a[None] + ph[j][:, None, None])).sum(0) for j in (0, 1)]
+            m = (d > 20.0 * ppm + wob[0]) & (d < 20.5 * ppm + wob[1])
+            for g in range(12):
+                a0 = 2 * np.pi * g / 12 + rng.uniform(0, 0.1)
+                m &= np.abs(np.angle(np.exp(1j * (a - a0)))) >= 0.03
+            flat = m.astype(np.uint8)
+            for seed in range(3):
+                radii = [r / ppm for _, _, r, _ in vz.find_circles(flat, ppm, 25 * ppm, seed=seed)]
+                self.assertTrue(any(abs(r - 20.0) < 0.15 for r in radii), (ring, seed, radii))
+                self.assertTrue(any(abs(r - 20.5) < 0.15 for r in radii), (ring, seed, radii))
+
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
