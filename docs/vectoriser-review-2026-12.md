@@ -629,11 +629,43 @@ flattened features by about a pixel each side on hard photos (traces of
 concentric rings and spokes up to 40% too large), and that it nearly hides
 CC-2020-GB-0023.
 
+Colour-mix fix (2026-12-22): JPEG keeps colour at half resolution, so the
+learnt mix's edges are soft. The trace now lets the mix decide which crop a
+pixel is and brightness place the edges, within 2 px of them
+(`vectorise.place_edges`). A second bias found on the way is also fixed:
+circles and outlines were fitted to points half a pixel inside the edge
+(`vectorise.edge_out`). Choosing brightness for the whole formation was
+tried and rejected, because it loses crop in shadow. Across stages A and B,
+overlap rose in 349 of 400 runs; median radius error is now 0.07–0.29%.
+See `docs/benchmark.md` ("The colour-mix fix"). Thin rings, about 0.5–0.8 m,
+remain a coin toss in the circle search; that was already so.
+
+Thin-ring split (2026-12-23): each edge point records which way the crop
+changes across it, and a circle down the middle of a thin ring, which takes
+points of both kinds, is fitted again as the ring's two edges
+(`vectorise.two_edges`). The search no longer depends on its seed for this:
+9 of 400 benchmark runs changed, overlap rising in all; thin_outer_ring is
+found in 14 of 20 runs (11 before), every clean run included. See
+`docs/benchmark.md` ("The thin-ring split").
+
+Ring arcs (2026-12-23, agreed with James): a thin ring whose two edges were
+found but which two circles cannot explain, because it is not round after
+correction or is broken in the map, is traced as arcs of at most 15
+degrees, each with radii measured on its own stretch, and left open where
+the map shows a gap (`vectorise.ring_arcs`). thin_outer_ring is found in 16
+of 20 runs (14 before), and CC-2021-GB-0010's second photo now traces its
+outer ring. See `docs/benchmark.md` ("Ring arcs").
+
 Not done yet:
 - pair correction with the lens;
 - re-solving the saved corrections in `data/geometry/rectify`;
-- the colour mix the map and the trace read (brightness or a learnt mix),
-  judged on edges as well as separation; then the choice of light;
+- the map reading the same edges as the trace (brightness placing the
+  learnt mix's edges); then the choice of light;
+- thin rings too far from round after correction for the search to find
+  half of either edge (thin_outer_ring hard seeds 3 and 4): the camera
+  fit's leftover error, which ring arcs cannot fix;
+- thin curves that are not rings are still turned into metres by fitting a
+  circle through their own points, which fails on a very short curve;
 - low contrast per area, not only for the whole map;
 - the map reading the whole design, not only the largest ring's area;
 - the evidence record per formation (the map stored with its hash).

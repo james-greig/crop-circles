@@ -31,7 +31,8 @@ N, K = 800, 10.0                       # photo px, px per metre
 F = {"cx": 400.0 * 8 / K, "cy": 400.0 * 8 / K, "s": 8 / K, "work": 8.0, "A": None, "Ainv": None}
 RING = (24.0, 25.0)
 KEY = [(15.5, -2.0), (19.5, -2.0), (19.5, 2.0), (15.5, 2.0)]        # outer square of the key path
-KEY_IN = [(16.7, -0.8), (18.3, -0.8), (18.3, 0.8), (16.7, 0.8)]
+KEY_IN = [(17.0, -0.5), (18.0, -0.5), (18.0, 0.5), (17.0, 0.5)]  # bars 1.5 m wide: clearly wider than a path
+                                        # (vectorise.THIN_M, 1.3 m), so the outline's corners are what is tested
 TRACK_Y = -5.0                          # the tramline's midline; tracks 0.9 m either side
 TRAM = [{"id": "tramline1", "type": "path", "points": [[-40.0, TRACK_Y], [40.0, TRACK_Y]], "width": 0.25}]
 
@@ -218,6 +219,197 @@ class ThinRings(unittest.TestCase):
         kept = vz.choose_circles(flat, both, np.ones_like(flat), ppm)
         self.assertEqual(len(kept), 2)
 
+    @staticmethod
+    def TOL(ppm):
+        return lambda r: max(1.2, min(0.012 * r, 0.25 * ppm))  # find_circles' own
+
+    def _ring(self, r_in, r_out):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        flat = np.zeros((N, N), np.uint8)
+        c = (int(round(C[0])), int(round(C[1])))
+        cv2.circle(flat, c, int(round(r_out * ppm)), 1, -1)
+        if r_in:
+            cv2.circle(flat, c, int(round(r_in * ppm)), 0, -1)
+        return flat, ppm, C
+
+    def _points(self, flat):
+        cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        pts = vz.edge_out(flat)(np.concatenate([q[:, 0, :] for q in cs]))
+        return pts, vz.mask_normals(flat)(pts)
+
+    def test_a_circle_down_the_middle_is_split(self):
+        """A circle down the middle of a ring 0.5 m wide, its centre 0.2 m off, takes the inner edge on
+        one side and the outer on the other: its points are split into the ring's two edges."""
+        flat, ppm, C = self._ring(20.0, 20.5)
+        pts, nrm = self._points(flat)
+        cx, cy, r = C[0] + 0.2 * ppm, C[1], 20.25 * ppm
+        inl = np.abs(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy) - r) < 0.25 * ppm
+        two = vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, cx, cy, r, ppm, self.TOL(ppm))
+        self.assertIsNotNone(two)
+        radii = sorted(e[2] / ppm for e in two)
+        self.assertAlmostEqual(radii[0], 20.0, delta=0.1)
+        self.assertAlmostEqual(radii[1], 20.5, delta=0.1)
+        for ex, ey, _, _ in two:
+            self.assertLess(math.hypot(ex - C[0], ey - C[1]), 0.1 * ppm)
+
+    def test_one_edge_is_not_split(self):
+        flat, ppm, C = self._ring(0, 20.0)
+        pts, nrm = self._points(flat)
+        inl = np.abs(np.hypot(pts[:, 0] - C[0], pts[:, 1] - C[1]) - 20.0 * ppm) < 0.25 * ppm
+        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm, self.TOL(ppm)))
+
+    def test_crop_changing_both_ways_on_one_circle_is_not_split(self):
+        """Flattened inside the circle along half of it and outside along the other half: one circle."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        yy, xx = np.mgrid[:N, :N]
+        d = np.hypot(xx - C[0], yy - C[1])
+        flat = (((d < 20.0 * ppm) & (yy < C[1])) | ((d >= 20.0 * ppm) & (d < 23.0 * ppm) & (yy >= C[1]))).astype(np.uint8)
+        pts, nrm = self._points(flat)
+        inl = np.abs(d[np.clip(np.round(pts[:, 1]).astype(int), 0, N - 1),
+                       np.clip(np.round(pts[:, 0]).astype(int), 0, N - 1)] - 20.0 * ppm) < 0.25 * ppm
+        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm, self.TOL(ppm)))
+
+    def _oval(self, e, gap_deg=0.0):
+        """A ring 0.5 m wide about an oval 20.25 m across on average, its radius 20.25 (1 + (e - 1) cos 2t):
+        a thin ring as a correction a little off leaves it. A gap gap_deg wide about t = 1 rad."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        yy, xx = np.mgrid[:N, :N]
+        t = np.arctan2(yy - C[1], xx - C[0])
+        mid = lambda a: 20.25 * (1 + (e - 1) * np.cos(2 * a))  # noqa: E731
+        flat = (np.abs(np.hypot(xx - C[0], yy - C[1]) / ppm - mid(t)) < 0.25).astype(np.uint8)
+        if gap_deg:
+            flat[np.abs(np.angle(np.exp(1j * (t - 1.0)))) < math.radians(gap_deg / 2)] = 0
+        rings = []
+        found = vz.find_circles(flat, ppm, 25 * ppm, rings=rings)
+        kept = vz.choose_circles(flat, found, np.ones_like(flat), ppm)
+        pairs = vz.thin_ring_pairs(flat, found, kept, ppm, rings)
+        return flat, ppm, C, mid, kept, pairs
+
+    def test_round_thin_ring_kept_as_circles(self):
+        flat, ppm, C, mid, kept, pairs = self._oval(1.0)
+        self.assertEqual(sorted(round(k[2] / ppm, 1) for k in kept), [20.0, 20.5])
+        self.assertEqual(pairs, [])
+
+    def test_oval_thin_ring_traced_as_arcs(self):
+        """1% out of round: two circles do not explain it and are dropped; it is traced as arcs all the
+        way round, each on the ring where it lies."""
+        flat, ppm, C, mid, kept, pairs = self._oval(1.01)
+        self.assertFalse([k for k in kept if k[2] > 15 * ppm])
+        self.assertEqual(len(pairs), 1)
+        cx, cy = pairs[0][:2]
+        self.assertLess(math.hypot(cx - C[0], cy - C[1]), 0.1 * ppm)
+        arcs = vz.ring_arcs(flat, pairs[0], ppm)
+        self.assertAlmostEqual(sum(math.degrees(a[5] - a[4]) for a in arcs), 360, delta=1)
+        for _, _, ri, ro, t0, t1 in arcs:
+            self.assertLessEqual(math.degrees(t1 - t0), vz.RING_ARC_DEG + 0.5)
+            m = mid((t0 + t1) / 2)
+            self.assertAlmostEqual(ri / ppm, m - 0.25, delta=0.1)
+            self.assertAlmostEqual(ro / ppm, m + 0.25, delta=0.1)
+
+    def test_arcs_leave_a_gap_open(self):
+        """A 20-degree gap in the ring is left open: no arc runs across it."""
+        flat, ppm, C, mid, kept, pairs = self._oval(1.006, gap_deg=20)
+        self.assertEqual(len(pairs), 1)
+        arcs = vz.ring_arcs(flat, pairs[0], ppm)
+        self.assertTrue(arcs)
+        cx, cy = pairs[0][:2]
+        g = math.atan2(C[1] + 20 * ppm * math.sin(1.0) - cy, C[0] + 20 * ppm * math.cos(1.0) - cx)
+        for a in arcs:
+            self.assertFalse((g - a[4]) % (2 * math.pi) < a[5] - a[4], a)
+        self.assertAlmostEqual(sum(math.degrees(a[5] - a[4]) for a in arcs), 340, delta=4)
+
+    def test_ring_arc_pieces_keep_the_rings_radius(self):
+        """A ring piece in metres is about the ring's centre with the ring's radii, however short it is:
+        a piece a ray long (a fraction of a degree) included, which has no circle of its own to fit."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        M = lambda q: trace.to_m(F, q)  # noqa: E731
+        for t0, t1 in ((0.2, 0.2 + math.radians(15)), (2.0, 2.0 + math.radians(0.3)), (4.0, 4.001)):
+            s = vz.ring_arc_shape((C[0], C[1], 20.0 * ppm, 20.5 * ppm, t0, t1), M, ppm)
+            self.assertAlmostEqual(s["cx"], 0, delta=0.01)
+            self.assertAlmostEqual(s["cy"], 0, delta=0.01)
+            self.assertAlmostEqual(s["r_in"], 20.0, delta=0.002)
+            self.assertAlmostEqual(s["r_out"], 20.5, delta=0.002)
+            self.assertAlmostEqual(s["a1"] - s["a0"], math.degrees(t1 - t0), delta=0.02)
+            # y is up in metres: the piece's px angles t0..t1 are -t1..-t0 there
+            self.assertAlmostEqual((s["a0"] + math.degrees(t1) + 180) % 360, 180, delta=0.05)
+
+    def test_ragged_broken_thin_ring_found(self):
+        """Both edges of a ring 0.5 m wide (5 px), its edges ragged by about a pixel and broken in twelve
+        places, as a map of real crop is: on every ring drawn and every seed of the search. (The search
+        before the edges were told apart found both in 2 of these 12.)"""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        yy, xx = np.mgrid[:N, :N]
+        d, a = np.hypot(xx - C[0], yy - C[1]), np.arctan2(yy - C[1], xx - C[0])
+        k = np.arange(1, 25)
+        for ring in range(4):
+            rng = np.random.default_rng(ring)
+            ph = rng.uniform(0, 2 * np.pi, (2, 24))
+            amp = 0.06 * ppm / np.sqrt(k)
+            wob = [(amp[:, None, None] * np.cos(k[:, None, None] * a[None] + ph[j][:, None, None])).sum(0) for j in (0, 1)]
+            m = (d > 20.0 * ppm + wob[0]) & (d < 20.5 * ppm + wob[1])
+            for g in range(12):
+                a0 = 2 * np.pi * g / 12 + rng.uniform(0, 0.1)
+                m &= np.abs(np.angle(np.exp(1j * (a - a0)))) >= 0.03
+            flat = m.astype(np.uint8)
+            for seed in range(3):
+                radii = [r / ppm for _, _, r, _ in vz.find_circles(flat, ppm, 25 * ppm, seed=seed)]
+                self.assertTrue(any(abs(r - 20.0) < 0.15 for r in radii), (ring, seed, radii))
+                self.assertTrue(any(abs(r - 20.5) < 0.15 for r in radii), (ring, seed, radii))
+
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class PlaceEdges(unittest.TestCase):
+    """Colour decides the crop, brightness places the edge: a colour map a pixel too wide all round (as
+    JPEG's half-resolution colour makes it) is brought back to the true edges, under uneven light too, and
+    nothing changes where brightness can't tell the crops apart or away from the colour map's edges."""
+
+    def setUp(self):
+        self.ppm = 10.0
+        t = np.zeros((300, 300), np.uint8)
+        cv2.circle(t, (150, 150), 120, 1, -1)
+        cv2.circle(t, (150, 150), 114, 0, -1)          # a ring 0.6 m wide
+        cv2.circle(t, (150, 150), 40, 1, -1)           # a disc
+        cv2.line(t, (40, 150), (100, 150), 1, 4)       # a thin path
+        self.truth = t
+        self.wide = cv2.dilate(t, np.ones((3, 3), np.uint8))   # one pixel too wide all round
+        self.inside = np.ones_like(t, bool)
+        rng = np.random.default_rng(3)
+        self.noise = rng.normal(0, 4, t.shape).astype(np.float32)
+
+    def wrong(self, m):
+        return int((m != self.truth).sum())
+
+    def test_wide_map_brought_back(self):
+        bright = 90 + 60 * self.truth.astype(np.float32) + self.noise
+        out, info = vz.place_edges(self.wide, bright, self.inside, self.ppm)
+        self.assertLess(self.wrong(out), 0.15 * self.wrong(self.wide), info)
+        self.assertLess(info["net_px"], 0)
+
+    def test_under_a_shadow(self):
+        light = np.linspace(0.35, 1.0, 300, dtype=np.float32)[None, :]   # dark on the left, bright on the right
+        bright = (90 + 60 * self.truth.astype(np.float32)) * light + self.noise
+        out, _ = vz.place_edges(self.wide, bright, self.inside, self.ppm)
+        self.assertLess(self.wrong(out), 0.15 * self.wrong(self.wide))
+        self.assertEqual(out[150, 45], 1)              # the thin path in the shadow is kept
+
+    def test_unchanged_where_brightness_cannot_tell(self):
+        bright = 120 + self.noise                      # the crops equally bright (they differ only in hue)
+        out, info = vz.place_edges(self.wide, bright, self.inside, self.ppm)
+        self.assertEqual(self.wrong(out), self.wrong(self.wide))
+        self.assertEqual(info["moved_px"], 0)
+
+    def test_only_near_edges(self):
+        m = self.wide.copy()
+        m[150, 250] = 1 - m[150, 250]                   # a stray pixel the colour map got wrong, an edge of its own
+        m[60:63, 150] = 1 - m[60:63, 150]
+        bright = 90 + 60 * self.truth.astype(np.float32) + self.noise
+        far = np.zeros_like(m, bool)
+        far[self.truth == 0] = True
+        far &= cv2.dilate(self.wide, np.ones((7, 7), np.uint8)) == 0
+        far &= cv2.dilate((m != self.wide).astype(np.uint8), np.ones((7, 7), np.uint8)) == 0
+        out, _ = vz.place_edges(m, bright, self.inside, self.ppm)
+        self.assertTrue((out[far] == m[far]).all())
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
