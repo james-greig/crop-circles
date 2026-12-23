@@ -362,6 +362,39 @@ scale (about 30 km, three-hourly), there is none. The test cannot see
 weather finer than that, such as a local gust or a vortex smaller than a
 grid cell.
 
+### Archive check of H0008
+
+**Status: run on exploration data only (2026-12-24). The holdout check is
+written and tested, not run; it needs James Greig's approval.** The frozen
+rules ask that a confirmed result point the same way in every archive that
+holds at least 30 of the formations tested. `src/analysis/archive_check.py`
+runs the frozen H0008 script, unchanged, on each archive's formations alone.
+"Same way" means the real count is above the random baseline (ratio over 1)
+in every such archive, a reading fixed before any per-archive number was
+seen. The effect threshold and p are reported but do not decide.
+
+| Archive (exploration) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 214 | 252,021 / 216,334 | 1.17× | 0.0001 |
+| Crop Decoder | 108 | 161,979 / 138,692 | 1.17× | 0.0001 |
+| Connector | 86 | 121,756 / 102,697 | 1.19× | 0.0001 |
+| cropcirclesonline | 30 | 54,405 / 45,583 | 1.19× | 0.0004 |
+| Whole sample, today's index | 222 | 255,952 / 220,665 | 1.16× | 0.0001 |
+
+On exploration it points the same way in all four (idea I0027). The archives
+are not independent: 106 of Crop Decoder's 108 formations are also in Vigay,
+so this mostly shows that no one archive's choice of formations makes the
+effect. It says nothing about why formations and monuments sit together.
+
+**The proposed holdout look.** On the holdout two archives qualify, Vigay
+(81 of 82) and Crop Decoder (40). It would run once, with
+`python3 src/analysis/archive_check.py H0008 --holdout`, and keep only the
+numbers per archive (`data/analysis/archive_checks.csv`). It refuses if
+H0008's 82 formations can no longer be matched in number, or if the check
+was already done. It is a look outside `confirm.py run`, so it goes in the
+seal log. H0008 already scores at half weight, and reading R7 does not halve
+it twice, so the outcome changes how the result is reported, not a score.
+
 ## T-D2: do physical anomalies hold up?
 
 **Status: run 2026-12-21, per item. No anomaly claim holds up, so no item
@@ -929,6 +962,7 @@ python3 src/geometry/shapes.py data/geometry/<id>.json   # writes <id>.svg besid
 python3 src/analysis/split.py          # assign the split, rebuild data/analysis/explore/
 python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
 python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
+python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
