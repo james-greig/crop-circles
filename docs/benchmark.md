@@ -15,6 +15,29 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/map_bench.py report <dir> --csv <file> --md <file>
 ```
 
+## On another machine (a cloud session)
+
+The benchmark needs four packages (not torch or transformers) and no private data except, for
+`repeat.py`, 22 photos. The photos are never committed; they are fetched
+again from their original addresses.
+
+```bash
+python3.11 -m venv ~/research/crop-circles-env
+~/research/crop-circles-env/bin/pip install numpy==2.4.6 opencv-python-headless==5.1.0.95 scipy==1.17.1 scikit-image==0.26.0
+python3 src/benchmark/fetch_photos.py    # repeat.py only: 22 photos, 40 MB, about 5 minutes
+```
+
+- `CC_CACHE` sets where the cache goes (default
+  `~/research/crop-circles-cache`).
+- `fetch_photos.py` takes only the photos `repeat.py` reads, all of
+  exploration formations, and refuses a holdout one. It obeys robots.txt,
+  waits between requests, and checks each photo against the SHA-256 its
+  record was solved on. Fetch once per machine, not once per run.
+- The machine must be allowed to reach the site the photos come from.
+- **Compare like with like.** Other processors and OpenCV builds can round
+  differently. Before judging a change there, run `main` and the change on
+  the same machine; do not compare with the reports in `data/benchmark/`.
+
 ## What it is
 
 - **True designs** (`src/benchmark/designs.py`): 20 designs, each known
