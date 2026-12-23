@@ -1022,8 +1022,11 @@ replaced):
 
 Three changes to `src/geometry/cropmap.py`, scored one at a time, and the
 two lights scored again on the result. The map is still evidence only: the
-trace does not read it. **The real-photo check has not been run.** It needs
-photos that are not on this machine.
+trace does not read it.
+
+**The real-photo check found a fault in change 2, put right the next day:** see
+"Corrected after the real photos" below. The figures up to there are version
+2's, as first scored.
 
 **How it was scored.** Both versions ran on one cloud machine, against
 unchanged `main` (`f98621e`, before the pair correction was merged):
@@ -1105,7 +1108,8 @@ The two designs to watch, hard, version 2, area read / true, seeds 1–6:
 
 ### 2. Low contrast per area
 
-An area is marked low contrast when, in the light found near by, either crop
+(As first written; the rule now also looks at the light itself, below.) An
+area is marked low contrast when, in the light found near by, either crop
 would lie less than 1.1 noise sd on its own side of the midway line
 (`contrast`, `MIN_MARGIN`). It must fail both on the levels the marked ring
 shows and on the map's own. The crops' levels are then taken from readable
@@ -1225,8 +1229,93 @@ local is better / worse by over 0.1 points:
 - In shadow scenes local reads the sunlit part slightly better (0.33 against
   0.49%), and both fail alike on standing_islands.
 
-**Recommendation: local.** The default is still `field`; the choice is
-James's, and the real photos should be part of it.
+**From these runs alone: local.** The real photos change that, below.
+
+### Corrected after the real photos (2026-12-24, map version 3)
+
+**The fault.** On 20 real formations, version 2 blanked 16–97% of seven of
+them with field light, 93% of CC-2021-GB-0007 among them. Their light was
+even: 0.9–1.1 of the field's on the four looked at. The rule fired because
+single pixels are grainy or faint, which `p_flat` already says.
+
+**The fix** (`poor_light`). A patch that fails the contrast test is marked
+only when at least a tenth of it (`LIGHT_CORE`) is lit at under 0.75 or over
+1.33 of the field's light (`LIGHT_OFF`). The whole patch is then marked, its
+soft edge too. Marking only the dark pixels was tried first: it let the
+shade's edges back in (flower in a 40% shadow, 0.6 → 4.6% wrong). Following
+flattened crop outwards keeps the old, stricter test.
+
+The map also starts from the ring's edge as found in the photo, where the
+correction has it, not from the marked circle.
+
+**Real photos** (`maps-real-2026-12-24.csv`), low contrast, field light:
+
+| Formation | Version 2 | Version 3 |
+|---|---|---|
+| CC-2021-GB-0007 | 93% | 0% |
+| CC-2021-GB-0001 | 28% | 0% |
+| CC-2021-GB-0021 | 26% | 0% |
+| CC-2023-GB-0005 | 18% | 0% |
+| CC-2022-GB-0012 | 18% | 0% |
+| CC-2023-XX-0002 | 16% | 0% |
+| CC-2022-GB-0007 | 97% | 97% |
+
+- CC-2022-GB-0007's saved correction is known to be badly wrong.
+- CC-2020-GB-0007 keeps 3.7%, on a dark strip. The other 12 have none.
+- There is no known truth here. By eye the maps now show these designs.
+
+**Synthetic photos.** All 389 overhead runs where version 2 marked any low
+contrast, scored again (`maps-v3-overhead-2026-12-24`; the others cannot
+change). Medians over all runs, version 2 → 3:
+
+| Condition | Seeds | Light | Wrong % | ECE | Better / worse |
+|---|---|---|---|---|---|
+| hard | 1–4 | field | 1.83 → 1.84 | 0.0150 → 0.0150 | 13 / 25 |
+| hard | 1–4 | local | 1.32 → 1.29 | 0.0108 → 0.0106 | 21 / 16 |
+| hard | 5–6 | field | 2.30 → 2.51 | 0.0196 → 0.0209 | 11 / 28 |
+| hard | 5–6 | local | 1.89 → 1.77 | 0.0153 → 0.0143 | 33 / 5 |
+| shadow_60 | 1–4 | field | 0.89 → 0.89 | 0.0075 → 0.0074 | 20 / 6 |
+| shadow_60 | 1–4 | local | 0.71 → 0.71 | 0.0058 → 0.0058 | 10 / 15 |
+| shadow_40 | 1–4 | field | 0.58 → 0.58 | 0.0050 → 0.0049 | 20 / 3 |
+| shadow_40 | 1–4 | local | 0.38 → 0.38 | 0.0032 → 0.0031 | 9 / 5 |
+| shadow_15 | 1–4 | field | 0.51 → 0.51 | 0.0044 → 0.0044 | 1 / 4 |
+| shadow_15 | 1–4 | local | 0.34 → 0.34 | 0.0028 → 0.0028 | 1 / 4 |
+
+- **Shadows are still caught:** no run has over 5% of its sunlit part wrong,
+  before or after. Seeds 5–6 agree.
+- **Hard photos** no longer lose the median 2–5% (field) and 1–3% (local) to
+  low contrast. What is read again is harder to read, so with field light
+  wrong % rises a little; with local light it falls.
+- **Whole pipeline**, hard, seeds 1–4, both rules on the same traces
+  (`maps-v3-pipeline-2026-12-24`, where `old_` is version 2's rule): medians
+  do not change (0.72% field, 0.71% local), and no map loses anything to low
+  contrast. thin_outer_ring/1 reads the 11% it had lost, and is 0.6–0.7
+  points more wrong for it.
+
+**What this costs:** pictogram in shadow is worse on seeds 2 and 3, by up to
+2.5 points (`shadow_15`/3, field: 1.1 → 3.6%), and better on one run. Part of
+its shade is no longer marked. standing_islands in a 60% shadow is still
+badly wrong (20–33% with local light).
+
+These runs are on the Mac, with the ring edges and the tramline finder merged
+in. The Mac repeated the cloud machine's overhead scores exactly.
+`LIGHT_OFF` and `LIGHT_CORE` were chosen on the real photos and a few runs on
+seeds 1 and 3. Seeds 5–6 were looked at only afterwards. The whole-pipeline
+runs came before the short-curves change was merged.
+
+**Field or local, on the real photos.** Local is as sure of its pixels as
+field, or surer, on most of the 20:
+- better by eye on CC-2023-GB-0005 (uncertain pixels 33 → 25%),
+  CC-2023-XX-0002 (13 → 10%) and CC-2021-GB-0001 (20 → 18%);
+- **clearly worse on CC-2021-GB-0017** (9 → 24%): past the thin outer ring it
+  reads open field as flattened. Field light reads it cleanly.
+
+**Recommendation: keep `field` as the default until local stops taking open
+field for flattened crop, then change to local.**
+
+**Still open:** on CC-2020-GB-0007 the map follows tramlines the trace did not
+mark, out into the field (36% of what it finds is beyond the ring). On
+CC-2020-GB-0024 it takes in the photo's watermark.
 
 ### Tried and rejected
 
@@ -1249,7 +1338,7 @@ resolution (4:4:4): with 4:2:0 `main` read hard concentric_rings at 1.44 of
 its true area on seed 2, against 1.28 with 4:4:4 and 1.31 on the Mac.
 
 Tests: `tests/test_cropmap.py`, classes `Edges`, `Shadow`, `WholeDesign` and
-`Report`.
+`Report`. `test_grainy_crop_in_good_light_is_read` holds the corrected rule.
 
 ## Short curves, and the pictogram's centre (2026-12-23)
 
