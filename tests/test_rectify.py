@@ -130,5 +130,37 @@ class Marks(unittest.TestCase):
             self.assertLess(min(math.dist(p, q) for q in line), 3)
 
 
+class CameraTramlines(unittest.TestCase):
+    """What a camera correction passes on to the tracing: the tramlines the camera was fitted to."""
+    H = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+
+    @staticmethod
+    def entry(y, ok=True):
+        return {"ok": ok, "line": [[0.0, y], [500.0, y]], "tracks_px": [[[0.0, y - 5]], [[0.0, y + 5]]]}
+
+    def test_all_the_camera_used_though_the_homography_check_kept_none(self):
+        snapped = [[self.entry(y) for y in (100.0, 200.0, 400.0)]]
+        sets, even, spacing = rf.camera_tramlines({"set": 1, "kept": [1, 2, 3], "even": True}, None, self.H, snapped,
+                                                  [], [], None)
+        self.assertEqual([ln[0][1] for ln in sets[0]], [100.0, 200.0, 400.0])
+        self.assertEqual(even, [True])
+        self.assertEqual(spacing[0][1], [1, 2])                      # one tramline missing between the last two
+
+    def test_kept_counts_the_tramlines_that_snapped(self):
+        snapped = [[self.entry(100.0), self.entry(150.0, ok=False), self.entry(200.0), self.entry(300.0)]]
+        sets, even, _ = rf.camera_tramlines({"set": 1, "kept": [1, 3], "even": True}, None, self.H, snapped, [], [], None)
+        self.assertEqual([ln[0][1] for ln in sets[0]], [100.0, 300.0])
+        self.assertEqual(even, [False])                              # two lines cannot show an even spacing
+
+    def test_another_set_is_kept_and_the_camera_s_own_not_repeated(self):
+        across = [[(100.0, 0.0), (100.0, 500.0)], [(300.0, 0.0), (300.0, 500.0)]]
+        own = [[tuple(map(tuple, self.entry(y)["line"])) for y in (100.0, 200.0)], across]
+        snapped = [[self.entry(y) for y in (100.0, 200.0, 300.0)], [dict(self.entry(0.0), line=ln) for ln in across]]
+        sets, even, _ = rf.camera_tramlines({"set": 1, "kept": [1, 2, 3], "even": False}, None, self.H, snapped,
+                                            own, [False, False], None)
+        self.assertEqual([len(g) for g in sets], [3, 2])
+        self.assertEqual(sets[1], across)
+
+
 if __name__ == "__main__":
     unittest.main()
