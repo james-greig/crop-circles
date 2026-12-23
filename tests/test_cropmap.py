@@ -301,12 +301,12 @@ class WholeDesign(unittest.TestCase):
             self.assertAlmostEqual(r_out, 20.0, places=2)
             self.assertAlmostEqual(r_in, 20.0 - cropmap.MARKED_BAND_M, places=2)
             self.assertLess(math.hypot(*centre), 0.01)
-
-        # the ring's edge as found in the photo, where the record has it, not the marks
-        rec["result"]["circles"] = [[[400.0 + 164 * math.cos(a), 300.0 + 164 * math.sin(a)]
-                                     for a in np.arange(12) * math.pi / 6]]
-        (r_in, r_out), centre = cropmap.formation_ring(rec, {"design": {"shapes": [disc]}}, f)
-        self.assertAlmostEqual(r_out, 20.5, places=2)
+        # rough marks, and the ring's edge found in the photo: the edge counts, as in the trace
+        rough = [[x * 0.8, y * 0.8] for x, y in circle]
+        rec["marks"]["circles"] = [rough]
+        rec["result"].update(ring={"found": True, "outline": circle}, circles=[circle[:7]])
+        (_, r_out), _ = cropmap.formation_ring(rec, {"design": {"shapes": [disc]}}, f)
+        self.assertAlmostEqual(r_out, 20.0, places=2)
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")

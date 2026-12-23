@@ -531,13 +531,13 @@ def picture(m, bgr=None):
 
 def formation_ring(rec, draft, f):
     """The outermost ring to start from, (r_in, r_out) and its centre in the draft's frame (metres): the
-    draft's, or, where the draft has none within RING_AGREE of the circle the correction used (the ring's edge
-    found in the photo, else as marked), because the trace lost it or took a smaller one, that circle, its last
-    MARKED_BAND_M taken as the flattened band."""
+    draft's, or, where the draft has none within RING_AGREE of the circle marked on the photo (the trace lost
+    it, or took a smaller one), the marked circle, its last MARKED_BAND_M taken as the flattened band. The
+    circles are the trace's own (rectify.formation_circles): the ring's edge as found in the photo, else the marks."""
     from geometry import rectify
     ring = vz.outer_ring(draft["design"])
     fits = [hg.fit_circle([trace._tc(rec, rec["result"]["H"], p) for p in c])
-            for c in rectify.used_circles(rec) if len(c) >= hg.MIN_POINTS]
+            for c in rectify.formation_circles(rec) if len(c) >= hg.MIN_POINTS]
     if not fits:
         return ring, (0.0, 0.0)
     cx, cy, R = max(fits, key=lambda q: q[2])
