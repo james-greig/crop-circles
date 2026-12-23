@@ -5,6 +5,7 @@ Needs numpy and OpenCV (the tracing environment, README.md); skipped otherwise:
     ~/research/crop-circles-env/bin/python -m unittest tests.test_cropmap
 """
 
+import functools
 import math
 import sys
 import tempfile
@@ -17,7 +18,8 @@ try:
     import numpy as np
     import cv2
     from geometry import cropmap, homography as hg
-    from benchmark import designs, render
+    from geometry import vectorise as vz
+    from benchmark import designs, map_bench, render
 except ImportError:
     np = cv2 = cropmap = None
 
@@ -26,6 +28,13 @@ def star_ring():
     case = designs.by_name()["star"]
     s = next(s for s in case["design"]["shapes"] if s["type"] == "ring")
     return case, (s["r_in"], s["r_out"])
+
+
+@functools.lru_cache(maxsize=1)
+def star_photo():
+    """The clean overhead star: its scene and image (drawn once: it takes seconds)."""
+    sc = render.scene(star_ring()[0], "clean", 1)
+    return sc, render.overhead(sc)
 
 
 def truth(sc, ov):
@@ -45,8 +54,7 @@ class CropMapSynthetic(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         case, cls.ring = star_ring()
-        cls.sc = render.scene(case, "clean", 1)
-        cls.ov = render.overhead(cls.sc)
+        cls.sc, cls.ov = star_photo()
         cls.m = cropmap.crop_map(cls.ov["image"], cls.ov["frame"], None, cls.ring, cls.ov["tramlines"])
         cls.flat, cls.tracks = truth(cls.sc, cls.ov)
         cls.known = np.isfinite(cls.m["p_flat"])
@@ -107,7 +115,7 @@ class CropMapSynthetic(unittest.TestCase):
 class LowContrast(unittest.TestCase):
     def test_one_crop_only_is_low_contrast(self):
         case, ring = star_ring()
-        ov = render.overhead(render.scene(case, "clean", 1))
+        ov = star_photo()[1]
         rng = np.random.default_rng(0)
         noise = cv2.GaussianBlur(np.clip(rng.normal(120, 20, ov["image"].shape), 0, 255).astype(np.uint8), (0, 0), 1.5)
         m = cropmap.crop_map(noise, ov["frame"], None, ring, [])
@@ -122,6 +130,199 @@ class LowContrast(unittest.TestCase):
         self.assertAlmostEqual(cropmap.two_crops_gain(two, 6.0, 0.0, 1.0, 0.5), math.log(10) / 2 - math.log(2), delta=0.03)
         one = rng.normal(0, 1, 10000)
         self.assertLess(cropmap.two_crops_gain(one, 0.8, -0.8, 0.36, 0.5), 0.0)
+
+
+def ece(p, t):
+    """Calibration error over ten bins, as the map benchmark counts it."""
+    b = np.minimum((p * 10).astype(int), 9)
+    return sum((b == k).mean() * abs(p[b == k].mean() - t[b == k].mean()) for k in range(10) if (b == k).any())
+
+
+def jpeg(img, quality=75):
+    return cv2.imdecode(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])[1], cv2.IMREAD_COLOR)
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class Edges(unittest.TestCase):
+    """The map reads a colour mix's edges where the trace does (vectorise.place_edges)."""
+    MIX = (0.8, -0.6, 0.0)          # what the tracer learns on hard photos: red less green, soft after JPEG
+    PPM = 7.0
+
+    @classmethod
+    def setUpClass(cls):
+        # five rings 0.6 m wide inside a 1 m one, 7 px a metre, half-resolution colour (JPEG's own)
+        cls.f = render.overhead_frame(cls.PPM, (560, 560))
+        big, k = np.zeros((2240, 2240), np.uint8), 4
+        for r, wide in ((30.0, 1.0), (25.0, 0.6), (20.0, 0.6), (15.0, 0.6), (10.0, 0.6), (5.0, 0.6)):
+            for q, v in ((r, 1), (r - wide, 0)):
+                cv2.circle(big, (1120, 1120), int(round(q * cls.PPM * k)), v, -1)
+        share = cv2.resize(big.astype(np.float32), (560, 560), interpolation=cv2.INTER_AREA)
+        img = render.STANDING_BGR + share[..., None] * (render.FLAT_BGR - render.STANDING_BGR)
+        cls.img = jpeg(np.clip(img + np.random.default_rng(3).normal(0, 8, img.shape), 0, 255).astype(np.uint8))
+        cls.flat = share > 0.5
+        cls.m = cropmap.crop_map(cls.img, cls.f, cls.MIX, (29.0, 30.0), [])
+
+    def test_thin_features_are_not_widened(self):
+        known = np.isfinite(self.m["p_flat"])
+        ratio = (self.m["p_flat"][known] > 0.5).sum() / self.flat[known].sum()
+        self.assertLess(abs(ratio - 1), 0.1)           # 1.07 here; 1.24 with the mix read as it is
+        # the mix read as it is: the fault this mends
+        c = vz.colour_image(self.img, self.MIX)
+        soft = vz.threshold(c, known)
+        self.assertGreater(soft[known].sum() / self.flat[known].sum(), 1.15)
+
+    def test_same_edges_as_the_trace(self):
+        c = vz.colour_image(self.img, self.MIX)
+        fit = np.isfinite(self.m["p_flat"])
+        flat, bright = vz.threshold(c, fit), self.img.astype(np.float32).mean(axis=2)
+        placed, _ = vz.place_edges(flat, bright, fit, self.PPM)
+        lo, at, info = cropmap.edge_odds(flat, bright, fit, self.PPM)
+        self.assertTrue((np.where(at, lo > 0, flat.astype(bool)) == placed.astype(bool)).all())
+        self.assertEqual(info["moved_px"], int((placed != flat).sum()))
+
+    def test_edge_probabilities_are_honest(self):
+        known = np.isfinite(self.m["p_flat"])
+        self.assertLess(ece(self.m["p_flat"][known], self.flat[known]), 0.02)
+        near = cv2.dilate(self.flat.astype(np.uint8), np.ones((3, 3))) != cv2.erode(self.flat.astype(np.uint8), np.ones((3, 3)))
+        self.assertLess(ece(self.m["p_flat"][known & near], self.flat[known & near]), 0.1)     # 0.07; 0.23 as it is
+
+    def test_brightness_alone_needs_no_placing(self):
+        m = cropmap.crop_map(self.img, self.f, None, (29.0, 30.0), [])
+        self.assertEqual(m["info"]["edges"], {"placed_by": "the map's own values"})
+        self.assertIn("brightness", self.m["info"]["edges"]["placed_by"])
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class Shadow(unittest.TestCase):
+    """Low contrast is decided per area: a deep shadow is unknown, the rest of the design is read as before."""
+    @classmethod
+    def setUpClass(cls):
+        case, cls.ring = star_ring()
+        cls.maps = {}
+        for cond in ("typical", "shadow_40"):
+            sc = map_bench.scene(case, cond, 1)
+            ov = render.overhead(sc)
+            h, w = ov["image"].shape[:2]
+            X, Y = render.frame_to_ground(ov["frame"], *np.meshgrid(np.arange(w, dtype=float), np.arange(h, dtype=float)))
+            t = map_bench._ground_truth(sc, X, Y, np.ones((h, w), bool))
+            for light in map_bench.LIGHTS:
+                m = cropmap.crop_map(ov["image"], ov["frame"], None, cls.ring, ov["tramlines"], light=light)
+                cls.maps[cond, light] = map_bench.score(m, t)
+
+    def test_the_shadow_is_unknown_and_the_rest_is_read(self):
+        for light in map_bench.LIGHTS:
+            s = self.maps["shadow_40", light]
+            with self.subTest(light=light):
+                self.assertGreater(s["shade_low_pct"], 95)
+                self.assertLess(s["lit_low_pct"], 10)
+                self.assertLess(s["lit_err_pct"], 1)           # 80-90% before: light and shade were the "crops"
+
+    def test_grainy_crop_in_good_light_is_read(self):
+        """Two crops 1.6 noise sd apart, so a pixel is often misread, but in the field's own light: how unsure
+        each pixel is belongs in p_flat. The first version blanked 93% of CC-2021-GB-0007 for this. The same
+        crops at 40% of the light are still unknown."""
+        rnd = np.random.default_rng(1)
+        flat = np.zeros((240, 240), np.float32)
+        flat[60:180, 60:180] = 1
+        whole = np.ones(flat.shape, bool)
+        levels = (34.0, 20.0, 130.0, 100.0)
+
+        def look(light, sd):
+            c = light * (20 + 14 * flat) + rnd.normal(0, sd, flat.shape).astype(np.float32)
+            a = (c, flat, light * (100 + 30 * flat), whole)
+            return (*cropmap.contrast(*a, whole, 34.0, 20.0, 20.0, levels=levels),
+                    cropmap.poor_light(whole, *a, 34.0, 20.0, 20.0, levels=levels))
+        for light in (1.0, 0.9, 0.4):
+            margin, seen, poor = look(light, 14 / 1.6)
+            with self.subTest(light=light):
+                self.assertAlmostEqual(float(np.median(seen)), light, delta=0.02)
+                self.assertLess(float(np.median(margin)), cropmap.MIN_MARGIN)
+                self.assertEqual(poor.mean(), 1.0 if light == 0.4 else 0.0)
+        # a shadow's soft edge goes with it, though the light there is not far off; the lit side is read
+        x = np.arange(240, dtype=np.float32)
+        margin, seen, poor = look(1 - 0.6 / (1 + np.exp((120 - x) / 12))[None, :], 2.0)
+        edge = (margin < cropmap.MIN_MARGIN) & (seen > cropmap.LIGHT_OFF)
+        self.assertGreater(edge.sum(), 100)
+        self.assertTrue(poor[edge].all())
+        self.assertFalse(poor[:, :60].any())
+
+    def test_nothing_is_low_contrast_without_a_shadow(self):
+        for light in map_bench.LIGHTS:
+            self.assertEqual(self.maps["typical", light]["unknown_pct"]["low contrast"], 0.0)
+            self.assertNotIn("shade_read_pct", self.maps["typical", light])
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class WholeDesign(unittest.TestCase):
+    def test_a_design_with_no_outer_ring_is_covered(self):
+        case = designs.by_name()["pictogram"]
+        sc = map_bench.scene(case, "clean", 1)
+        maps, t = map_bench.stage_a(sc)
+        for light, m in maps.items():
+            s = map_bench.score(m, t)
+            self.assertGreater(s["design_cover_pct"], 99, light)
+            self.assertLess(s["err_pct"], 1, light)
+            self.assertLess(m["roi"].mean(), 0.5, light)         # the design's surroundings, not the whole photo
+
+    def test_a_sunlit_field_is_not_followed_from_a_disc_in_shade(self):
+        """At 60% light, flattened crop in shade looks like standing crop in sun: the map must not spread over it."""
+        maps, t = map_bench.stage_a(map_bench.scene(designs.by_name()["pictogram"], "shadow_60", 1))
+        for light, m in maps.items():
+            self.assertTrue(m["info"]["field_reads_flat"], light)
+            self.assertTrue((m["roi"] == m["core"]).all(), light)
+            self.assertLess(map_bench.score(m, t)["err_pct"], 3, light)     # 87 when it was followed
+
+    def test_a_ringed_design_keeps_its_area(self):
+        case, ring = star_ring()
+        ov = star_photo()[1]
+        m = cropmap.crop_map(ov["image"], ov["frame"], None, ring, ov["tramlines"])
+        self.assertTrue((m["roi"] == m["core"]).all())
+
+    def test_unmarked_wheel_tracks(self):
+        flat, ppm = np.zeros((400, 400), np.uint8), 10.0
+        marked = [((50.0, 0.0), (50.0, 399.0)), ((69.0, 0.0), (69.0, 399.0))]
+        flat[:, 200:205] = flat[:, 219:224] = 1                  # an unmarked pair, 1.9 m apart, along the marked one
+        flat[:, 320:325] = 1                                     # a line on its own: it may be the design's
+        flat[100:105, :] = 1                                     # and one across
+        got = cropmap.unmarked_tracks(flat, marked, ppm)
+        self.assertGreater(got[150:250, 200:224].sum(), 0.9 * flat[150:250, 200:224].sum())
+        self.assertFalse(got[:, 300:].any())
+        self.assertFalse(got[:, :150].any())
+
+    def test_the_marked_circle_stands_in_for_a_lost_ring(self):
+        f = {"cx": 400.0, "cy": 300.0, "s": 1.0, "work": 8.0, "A": None, "Ainv": None}
+        circle = [[400.0 + 160 * math.cos(a), 300.0 + 160 * math.sin(a)] for a in np.arange(12) * math.pi / 6]
+        rec = {"marks": {"circles": [circle]}, "result": {"H": np.eye(3).tolist(), "lens": None}}
+        ring = {"type": "ring", "cx": 0.0, "cy": 0.0, "r_in": 19.0, "r_out": 20.1}
+        disc = {"type": "circle", "cx": 0.0, "cy": 0.0, "r": 4.0}
+        self.assertEqual(cropmap.formation_ring(rec, {"design": {"shapes": [disc, ring]}}, f)[0], (19.0, 20.1))
+        for shapes in ([disc], []):
+            (r_in, r_out), centre = cropmap.formation_ring(rec, {"design": {"shapes": shapes}}, f)
+            self.assertAlmostEqual(r_out, 20.0, places=2)
+            self.assertAlmostEqual(r_in, 20.0 - cropmap.MARKED_BAND_M, places=2)
+            self.assertLess(math.hypot(*centre), 0.01)
+        # rough marks, and the ring's edge found in the photo: the edge counts, as in the trace
+        rough = [[x * 0.8, y * 0.8] for x, y in circle]
+        rec["marks"]["circles"] = [rough]
+        rec["result"].update(ring={"found": True, "outline": circle}, circles=[circle[:7]])
+        (_, r_out), _ = cropmap.formation_ring(rec, {"design": {"shapes": [disc]}}, f)
+        self.assertAlmostEqual(r_out, 20.0, places=2)
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class Report(unittest.TestCase):
+    def test_shadows_unscored_and_failed_runs(self):
+        base = {"case": "star", "stage": "A", "light": "field", "ok": True, "design_cover_pct": 100.0}
+        read = {k: 1.0 for k in ("err_pct", "threshold_err_pct", "confident_wrong_pct", "ece", "area_ratio",
+                                 "track_cover_pct")}
+        shade = {"shade_read_pct": 97.0, "shade_err_pct": 60.0, "lit_read_pct": 98.0, "lit_err_pct": 0.5}
+        md = map_bench.summary_md([
+            dict(base, condition="clean", seed=1, **read), dict(base, condition="shadow_40", seed=1, **read, **shade),
+            dict(base, condition="shadow_40", seed=2, unknown_low_contrast_pct=95.0),       # nothing left to score
+            {"case": "star", "stage": "B", "condition": "hard", "seed": 1, "ok": False, "error": "no ring"}])
+        self.assertIn("| A | shadow_40 | field | 2 | 97.0 | 60.00 (1 of 1) | 98.0 | 0.50 (0 of 1) |", md)
+        self.assertIn("47.5 / 95.0", md)
+        self.assertIn("star/hard/B/1: no ring", md)
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")

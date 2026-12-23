@@ -16,8 +16,16 @@ Measures, on the pixels the map reads (inside the map, not unknown):
   track_cover_pct  share of true wheel-track pixels in the map marked unknown (wheel track)
   unknown_pct      share of the map unknown, by reason
 
+  core_err_pct     err_pct within ROI_R ring radii only, so that maps of different extent compare
+  design_cover_pct share of the design's flattened crop (damage left out) that the photo shows and the map covers
+  low_wrong_pct    of the pixels marked low contrast, the share the reading would have got wrong
+Under a shadow (conditions shadow_60, _40 and _15: the typical field with part of the design at 60, 40 or 15%
+of its brightness), clear of the shadow's edge by SHADOW_CLEAR_M:
+  shade_read_pct, shade_err_pct   share of the shaded map read (not unknown), and wrong of that
+  lit_low_pct, lit_err_pct        share of the lit map marked low contrast, and wrong of what is read there
+
     python src/benchmark/map_bench.py one star hard A --seed 2
-    python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>      # B runs use seeds 1-2 only
+    python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>
     python src/benchmark/map_bench.py report <dir> --csv x.csv --md x.md
 Needs the tracing environment (README.md).
 """
@@ -45,11 +53,32 @@ from geometry import cropmap, rectify, trace  # noqa: E402
 import photo_fetch  # noqa: E402
 
 LIGHTS = ("field", "local")
-STAGES = {"A": ("clean", "typical", "hard"), "B": ("clean", "typical", "hard")}
-B_SEEDS = (1, 2)
+SHADOWS = {"shadow_60": 0.6, "shadow_40": 0.4, "shadow_15": 0.15}     # brightness left under the shadow
+SHADOW_EDGE_M = 1.0     # the shadow's edge is this soft (Gaussian sd)
+SHADOW_CLEAR_M = 2.0    # shade and light are scored this far clear of it
+STAGES = {"A": ("clean", "typical", "hard") + tuple(SHADOWS), "B": ("clean", "typical", "hard", "shadow_40")}
+SEEDS = {("B", "shadow_40"): (1, 2)}           # seeds a stage and condition is limited to
+
+
+def scene(case, cond, seed):
+    """render.scene, or for a shadow condition the typical field with a straight-edged shadow over part of the
+    design (its edge up to 12 m from the centre, any direction). sc["shade"]: how far into the shadow a point
+    (x, y) metres lies, or None."""
+    if cond not in SHADOWS:
+        return dict(render.scene(case, cond, seed), shade=None)
+    sc = render.scene(case, "typical", seed)
+    rng = np.random.default_rng([seed, 77])
+    a, off = rng.uniform(0, 2 * np.pi), rng.uniform(0, 12)
+    into = lambda x, y: x * np.cos(a) + y * np.sin(a) - off  # noqa: E731
+    X, Y = render.ground_xy(sc["gppm"], sc["half"])
+    dark = cv2.GaussianBlur((into(X, Y) > 0).astype(np.float32), (0, 0), SHADOW_EDGE_M * sc["gppm"])
+    sc["ground"] = sc["ground"] * (1 - (1 - SHADOWS[cond]) * dark)[..., None]
+    return dict(sc, shade=into)
 
 
 def _ground_truth(sc, X, Y, ok):
+    """The truth at ground points X, Y (metres): flattened crop, wheel tracks, whether the photo shows it, the
+    design alone, and metres into the shadow (None without one)."""
     g, half = sc["gppm"], sc["half"]
     n = sc["observed_mask"].shape[0]
     gx = np.round((X + half) * g - 0.5)
@@ -58,7 +87,9 @@ def _ground_truth(sc, X, Y, ok):
     gx = np.where(ok, gx, 0).astype(int)
     gy = np.where(ok, gy, 0).astype(int)
     tracks = render.track_mask(sc["tramlines"], g, half)
-    return sc["observed_mask"][gy, gx].astype(bool) & ok, tracks[gy, gx] & ok, ok
+    return {"flat": sc["observed_mask"][gy, gx].astype(bool) & ok, "tracks": tracks[gy, gx] & ok, "shown": ok,
+            "design": sc["design_mask"][gy, gx].astype(bool) & ok,
+            "shade": sc["shade"](X, Y) if sc["shade"] else None}
 
 
 def ring_of(case):
@@ -79,6 +110,21 @@ def stage_a(sc):
     maps = {light: cropmap.crop_map(ov["image"], ov["frame"], None, ring, ov["tramlines"], light=light,
                                     centre_m=centre) for light in LIGHTS}
     return maps, truth
+
+
+def _in_image(sc, cam, res, out_wh):
+    """The share (%) of the design that lies inside the corrected image: what no map of it can cover."""
+    gy, gx = np.nonzero(sc["design_mask"])
+    g, half = sc["gppm"], sc["half"]
+    u, v = render.ground_to_photo(cam, (gx + 0.5) / g - half, half - (gy + 0.5) / g)
+    lens, H = res.get("lens"), np.asarray(res["H"], float)
+    if lens and lens.get("k"):                      # homography.undistort, on arrays
+        (cx, cy), R, k = lens["centre"], lens["R"], lens["k"]
+        s = 1 + k * ((u - cx) ** 2 + (v - cy) ** 2) / R ** 2
+        u, v = cx + (u - cx) / s, cy + (v - cy) / s
+    q = H @ np.vstack([u, v, np.ones_like(u)])
+    x, y = q[0] / q[2], q[1] / q[2]
+    return 100 * float(((q[2] > 0) & (x >= 0) & (y >= 0) & (x < out_wh[0]) & (y < out_wh[1])).mean())
 
 
 def stage_b(sc, work, fid):
@@ -105,12 +151,13 @@ def stage_b(sc, work, fid):
     ok &= (px >= 0) & (py >= 0) & (px < w - 1) & (py < h - 1)
     X, Y = render.photo_to_ground(ph["camera"], np.where(ok, px, w / 2), np.where(ok, py, h / 2))
     truth = _ground_truth(sc, X, Y, ok)
-    info = {"lens": bool(res.get("lens")), "camera_used": (res.get("camera") or {}).get("used")}
+    info = {"lens": bool(res.get("lens")), "camera_used": (res.get("camera") or {}).get("used"),
+            "design_in_image_pct": round(_in_image(sc, ph["camera"], res, (bgr.shape[1], bgr.shape[0])), 1)}
     return maps, truth, info
 
 
 def score(m, truth):
-    flat, tracks, shown = truth
+    flat, tracks, shown = truth["flat"], truth["tracks"], truth["shown"]
     p = m["p_flat"]
     read = np.isfinite(p) & shown
     out = {k: v for k, v in m["info"].items() if k in ("two_crops_gain", "separation", "uncertain_pct", "flat_pct")}
@@ -118,15 +165,32 @@ def score(m, truth):
     on_tracks = m["roi"] & tracks
     out["track_cover_pct"] = (round(100 * float((m["unknown"][on_tracks] == cropmap.TRACK).mean()), 1)
                               if on_tracks.any() else None)
+    design = truth["design"]
+    out["design_cover_pct"] = round(100 * float(m["roi"][design].mean()), 1) if design.any() else None
+    low = (m["unknown"] == cropmap.LOW_CONTRAST) & shown
+    if "reading" in m and low.any():
+        out["low_wrong_pct"] = round(100 * float(((m["reading"][low] > 0.5) != flat[low]).mean()), 1)
+    if truth["shade"] is not None:
+        there = m["roi"] & shown & ~tracks
+        for name, part in (("shade", truth["shade"] > SHADOW_CLEAR_M), ("lit", truth["shade"] < -SHADOW_CLEAR_M)):
+            part = part & there
+            if part.any():
+                out[f"{name}_low_pct"] = round(100 * float(low[part].mean()), 2)
+                out[f"{name}_read_pct"] = round(100 * float(read[part].mean()), 2)
+            part = part & read
+            if part.any():
+                out[f"{name}_err_pct"] = round(100 * float(((p[part] > 0.5) != flat[part]).mean()), 3)
     if not read.any():
         out["read_px"] = 0
         return out
     q, t = p[read].astype(np.float64), flat[read]
     wrong = (q > 0.5) != t
+    core = m.get("core", m["roi"])[read]
     bins = np.minimum((q * 10).astype(int), 9)
     out.update({
         "read_px": int(read.sum()),
         "err_pct": round(100 * float(wrong.mean()), 3),
+        "core_err_pct": round(100 * float(wrong[core].mean()), 3) if core.any() else None,
         "threshold_err_pct": round(100 * float((m["threshold"][read].astype(bool) != t).mean()), 3),
         "confident_wrong_pct": round(100 * float((wrong & ((q < 0.1) | (q > 0.9))).mean()), 3),
         "ece": round(float(sum((bins == b).mean() * abs(q[bins == b].mean() - t[bins == b].mean())
@@ -143,7 +207,7 @@ def run_one(name, cond, stage, seed, out_dir):
     t0 = time.time()
     result = {"case": name, "condition": cond, "stage": stage, "seed": seed}
     try:
-        sc = render.scene(case, cond, seed)
+        sc = scene(case, cond, seed)
         if stage == "A":
             maps, truth = stage_a(sc)
             info = {}
@@ -166,7 +230,7 @@ def run_one(name, cond, stage, seed, out_dir):
 
 def suite(seeds):
     return [(c["name"], cond, stage, s) for stage, conds in STAGES.items() for s in seeds
-            if stage == "A" or s in B_SEEDS for c in designs.library() for cond in conds]
+            for c in designs.library() for cond in conds if s in SEEDS.get((stage, cond), seeds)]
 
 
 def run_all(out_dir, jobs, seeds):
@@ -187,9 +251,11 @@ def run_all(out_dir, jobs, seeds):
     print()
 
 
-COLUMNS = ["case", "condition", "stage", "seed", "light", "ok", "read_px", "err_pct", "threshold_err_pct",
-           "confident_wrong_pct", "ece", "brier", "area_ratio", "track_cover_pct", "unknown_outside_pct",
-           "unknown_track_pct", "unknown_low_contrast_pct", "uncertain_pct", "two_crops_gain", "error"]
+COLUMNS = ["case", "condition", "stage", "seed", "light", "ok", "read_px", "err_pct", "core_err_pct",
+           "threshold_err_pct", "confident_wrong_pct", "ece", "brier", "area_ratio", "track_cover_pct",
+           "unknown_outside_pct", "unknown_track_pct", "unknown_low_contrast_pct", "uncertain_pct", "two_crops_gain",
+           "design_cover_pct", "design_in_image_pct", "low_wrong_pct", "shade_read_pct", "shade_low_pct",
+           "shade_err_pct", "lit_read_pct", "lit_low_pct", "lit_err_pct", "error"]
 
 
 def rows(out_dir):
@@ -203,6 +269,7 @@ def rows(out_dir):
         for light, s in r["lights"].items():
             u = s.get("unknown_pct", {})
             out.append(dict(base, light=light, unknown_outside_pct=u.get("outside the photo"),
+                            design_in_image_pct=(r.get("info") or {}).get("design_in_image_pct"),
                             unknown_track_pct=u.get("wheel track"), unknown_low_contrast_pct=u.get("low contrast"),
                             **{k: s.get(k) for k in COLUMNS if k in s}))
     return out
@@ -236,20 +303,52 @@ def summary_md(rs):
                              f"{_med(r['confident_wrong_pct'] for r in g):.2f} | {_med(r['ece'] for r in g):.4f} | "
                              f"{_med(r['area_ratio'] for r in g):.4f} | {_fmt(_med(r['track_cover_pct'] for r in g))} | "
                              f"{worst['err_pct']:.2f} ({worst['case']}/{worst['seed']}) |")
+    lines += ["", "What the map leaves out: median and worst share of the map called low contrast; how much of what "
+              "was called low contrast would have been read wrongly; and the least of a design covered (flattened crop "
+              "in the image, damage included).", "",
+              "| Stage | Condition | Light | Low contrast %, median / worst | Of it wrong % | Least covered % (run) |",
+              "|---|---|---|---|---|---|"]
+    for stage in STAGES:
+        for cond in STAGES[stage]:
+            for light in LIGHTS:
+                g = [r for r in rs if r["stage"] == stage and r["condition"] == cond and r.get("light") == light]
+                if not g:
+                    continue
+                low = [r.get("unknown_low_contrast_pct") or 0 for r in g]
+                seen = [r for r in g if r.get("design_cover_pct") is not None]
+                least = min(seen, key=lambda r: r["design_cover_pct"]) if seen else None
+                lines.append(f"| {stage} | {cond} | {light} | {_med(low):.1f} / {max(low):.1f} | "
+                             f"{_fmt(_med(r.get('low_wrong_pct') for r in g))} | "
+                             + (f"{least['design_cover_pct']:.1f} ({least['case']}/{least['seed']}) |" if least else "– |"))
+    if any(r["condition"] in SHADOWS and r["ok"] for r in rs):
+        lines += ["", f"Under a shadow, {SHADOW_CLEAR_M:g} m clear of its edge (medians; in brackets the runs with more "
+                  "than 5% wrong, of those where at least 5% was read).", "",
+                  "| Stage | Shadow | Light | Runs | Shade: read % | Shade: wrong % | In the light: read % | "
+                  "In the light: wrong % |", "|---|---|---|---|---|---|---|---|"]
+        for stage in STAGES:
+            for cond in (c for c in STAGES[stage] if c in SHADOWS):
+                for light in LIGHTS:
+                    g = [r for r in rs if r["stage"] == stage and r["condition"] == cond and r.get("light") == light]
+                    if not g:
+                        continue
+                    cells = []
+                    for part in ("shade", "lit"):
+                        had = [r for r in g if (r.get(f"{part}_read_pct") or 0) >= 5]
+                        bad = sum((r.get(f"{part}_err_pct") or 0) > 5 for r in had)
+                        cells += [_fmt(_med(r.get(f"{part}_read_pct") for r in g)),
+                                  f"{_fmt(_med(r.get(f'{part}_err_pct') for r in had), 2)} ({bad} of {len(had)})"]
+                    lines.append(f"| {stage} | {cond} | {light} | {len(g)} | " + " | ".join(cells) + " |")
     failed = [r for r in rs if not r["ok"]]
-    low = [r for r in rs if r.get("unknown_low_contrast_pct")]
     lines += ["", f"Failed runs: {len(failed)}" + "".join(f"\n- {r['case']}/{r['condition']}/{r['stage']}/{r['seed']}: "
-                                                         f"{r.get('error', '')[:120]}" for r in failed),
-              f"Maps called low contrast: {len(low)}" + "".join(f"\n- {r['case']}/{r['condition']}/{r['stage']}/"
-                                                               f"{r['seed']} ({r['light']})" for r in low)]
+                                                         f"{r.get('error', '')[:120]}" for r in failed)]
     # per design, local against field: where local light helps and where it hurts
     lines += ["", "Local light against field, per design (median err %, all stages and conditions):", "",
               "| Design | Field | Local |", "|---|---|---|"]
     for c in designs.library():
-        f = _med(r["err_pct"] for r in rs if r["case"] == c["name"] and r.get("light") == "field")
-        lo = _med(r["err_pct"] for r in rs if r["case"] == c["name"] and r.get("light") == "local")
+        f = _med(r.get("err_pct") for r in rs if r["case"] == c["name"] and r.get("light") == "field")
+        lo = _med(r.get("err_pct") for r in rs if r["case"] == c["name"] and r.get("light") == "local")
         if f is not None:
-            lines.append(f"| {c['name']} | {f:.2f} | {lo:.2f} |")
+            lines.append(f"| {c['name']} | {_fmt(f, 2)} | {_fmt(lo, 2)} |")
     return "\n".join(lines) + "\n"
 
 
@@ -258,7 +357,7 @@ def main():
     sub = ap.add_subparsers(dest="command", required=True)
     one = sub.add_parser("one")
     one.add_argument("case")
-    one.add_argument("condition", choices=list(render.CONDITIONS))
+    one.add_argument("condition", choices=list(render.CONDITIONS) + list(SHADOWS))
     one.add_argument("stage", choices=list(STAGES))
     one.add_argument("--seed", type=int, default=1)
     one.add_argument("--out", default=str(bench.BENCH_ROOT / "maps"))

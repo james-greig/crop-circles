@@ -1363,6 +1363,353 @@ small** on hard photos: within 2 sd in 31 of 36 camera runs (was 28) and 34 of
   them averages out what is random and keeps that lean, while the stated
   uncertainty shrinks to 0.2–0.5%. The lean must be found first. Until then a
   joint size from poor photos should not be trusted to its stated error.
+## The probability map, version 2 (2026-12-23)
+
+Three changes to `src/geometry/cropmap.py`, scored one at a time, and the
+two lights scored again on the result. The map is still evidence only: the
+trace does not read it.
+
+**The real-photo check found a fault in change 2, put right the next day:** see
+"Corrected after the real photos" below. The figures up to there are version
+2's, as first scored.
+
+**How it was scored.** Both versions ran on one cloud machine, against
+unchanged `main` (`f98621e`, before the pair correction was merged):
+- stages A and B, clean, typical and hard, seeds 1–4 (480 runs);
+- new shadow scenes: the typical field with part of the design at 60, 40 or
+  15% of its brightness (`shadow_60`, `_40`, `_15`; 280 runs, seeds 1–4, the
+  whole pipeline at 40% on seeds 1–2 only);
+- **a check on seeds 5 and 6**: hard, both stages, and `shadow_60` and `_40`
+  overhead (160 runs). Settings were chosen on seeds 1–2, and seeds 3–4
+  shaped the last fix, so only 5 and 6 are untouched. Nothing was changed
+  after they were seen.
+
+Each photo was corrected and traced once, by `main`, and every version of
+the map read those same inputs. Eight runs done directly with the final code
+gave the same scores: seven exactly, one within 0.005 points.
+
+Reports in `data/benchmark/`: `maps-base-2026-12-23` (main),
+`maps-edges-…` (change 1), `maps-area-…` (1 and 2), `maps-v2-…` (all three),
+and for seeds 5–6 `maps-check-base-…` and `maps-check-v2-…`.
+
+### Result
+
+Medians, `main` → version 2. ECE is the calibration error. Better / worse
+counts runs by wrong %:
+
+| Stage | Condition | Light | Wrong % | ECE | Area read / true | Better / worse |
+|---|---|---|---|---|---|---|
+| A | clean | field | 0.24 → 0.23 | 0.0021 → 0.0021 | 1.005 → 1.005 | 4 / 0 |
+| A | clean | local | 0.23 → 0.23 | 0.0021 → 0.0020 | 1.006 → 1.006 | 4 / 0 |
+| A | typical | field | 0.53 → 0.50 | 0.0044 → 0.0042 | 0.997 → 0.997 | 4 / 0 |
+| A | typical | local | 0.33 → 0.33 | 0.0028 → 0.0028 | 1.002 → 1.002 | 4 / 0 |
+| A | hard | field | 1.82 → 1.83 | 0.0150 → 0.0150 | 0.969 → 0.973 | 26 / 48 |
+| A | hard | local | 1.26 → 1.32 | 0.0106 → 0.0108 | 0.992 → 0.995 | 22 / 50 |
+| B | clean | field | 0.28 → 0.19 | 0.0024 → 0.0006 | 1.008 → 0.999 | 80 / 0 |
+| B | clean | local | 0.29 → 0.19 | 0.0025 → 0.0006 | 1.010 → 0.999 | 80 / 0 |
+| B | typical | field | 0.46 → 0.23 | 0.0039 → 0.0007 | 1.001 → 0.998 | 80 / 0 |
+| B | typical | local | 0.34 → 0.23 | 0.0028 → 0.0006 | 1.005 → 0.998 | 80 / 0 |
+| B | hard | field | 1.72 → 0.75 | 0.0126 → 0.0025 | 1.042 → 0.999 | 78 / 0 |
+| B | hard | local | 1.70 → 0.75 | 0.0139 → 0.0025 | 1.067 → 1.004 | 78 / 0 |
+
+Seeds 5–6, hard:
+
+| Stage | Light | Wrong % | ECE | Area read / true | Better / worse |
+|---|---|---|---|---|---|
+| A | field | 2.50 → 2.30 | 0.0208 → 0.0196 | 0.927 → 0.936 | 29 / 11 |
+| A | local | 1.76 → 1.89 | 0.0142 → 0.0153 | 0.967 → 0.968 | 8 / 32 |
+| B | field | 1.93 → 0.86 | 0.0143 → 0.0034 | 1.044 → 0.988 | 39 / 0 |
+| B | local | 1.95 → 0.80 | 0.0153 → 0.0026 | 1.067 → 1.009 | 38 / 1 |
+
+- **Whole-pipeline photos are better on every run but one**
+  (standing_islands/hard/6, local: 0.80 → 0.82%, its ECE 0.006 → 0.002).
+- **Hard overhead photos are slightly worse with local light**, in wrong %
+  and in calibration, on both sets of seeds; with field light they are level
+  on seeds 1–4 and better on 5–6. See changes 2 and 3 for why.
+- Worst rises on seeds 1–4: standing_islands/hard overhead, seeds 3 and 4
+  (field 12.0 → 12.7 and 4.3 → 5.4%; local 0.9 → 1.4 and 1.2 → 1.4%).
+
+### 1. The trace's edges
+
+In a learnt colour mix, brightness now decides within 2 px of the edges, as
+in `vectorise.place_edges`. The map keeps a probability there, not a yes or
+no: each crop's brightness and spread are measured near by, and the edge's
+odds follow from them (`edge_odds`). Overhead runs learn no mix, so they are
+unchanged.
+
+On its own (stage B, 238 runs that `main` maps), better on every run in both
+lights: hard, field 1.72 → 0.74% wrong, ECE 0.0126 → 0.0023; local 1.70 →
+0.72%, ECE 0.0139 → 0.0022. More pixels are now called uncertain (hard,
+field 1.5 → 1.8%), and far fewer are confidently wrong (1.05 → 0.20%).
+
+The two designs to watch, hard, version 2, area read / true, seeds 1–6:
+
+| Design | Light | `main` | Version 2 |
+|---|---|---|---|
+| concentric_rings | field | 1.22–1.38 | 0.99–1.06 |
+| concentric_rings | local | 1.26–1.45 | 1.00–1.12 |
+| spokes | field | 1.13–1.27 | 0.94–1.01 |
+| spokes | local | 1.13–1.30 | 0.93–1.01 |
+
+### 2. Low contrast per area
+
+(As first written; the rule now also looks at the light itself, below.) An
+area is marked low contrast when, in the light found near by, either crop
+would lie less than 1.1 noise sd on its own side of the midway line
+(`contrast`, `MIN_MARGIN`). It must fail both on the levels the marked ring
+shows and on the map's own. The crops' levels are then taken from readable
+areas only. The whole-map test (`MIN_GAIN`) stays, over what can be read.
+
+On its own (added to change 1), clean and typical photos do not change at
+all. Hard ones barely do (medians; better / worse in runs):
+
+| Stage, hard | Light | Wrong % | ECE | Better / worse |
+|---|---|---|---|---|
+| A | field | 1.82 → 1.81 | 0.0150 → 0.0151 | 24 / 14 |
+| A | local | 1.26 → 1.30 | 0.0106 → 0.0106 | 17 / 20 |
+| B | field | 0.74 → 0.74 | 0.0023 → 0.0023 | 13 / 4 |
+| B | local | 0.72 → 0.72 | 0.0022 → 0.0022 | 1 / 11 |
+
+Its gain is in shadow, and nearly all of that gain is this change's: with
+changes 1 and 2 alone the figures below are within 0.02 points of version
+2's.
+
+Shadow scenes, overhead, seeds 1–4, version 2 (medians). "Failed" counts
+runs with over 5% of the sunlit part wrong, of the runs that read it:
+
+| Shadow | Light | Sunlit part wrong % | Failed | Whole map unknown | Shaded part read, `main` | Shaded part read, version 2 |
+|---|---|---|---|---|---|---|
+| 60% | field | 0.63 → 0.48 | 0 of 44 → 0 of 78 | 34 → 0 | 97%, 13.1% wrong | 0% |
+| 60% | local | 0.81 → 0.33 | 33 of 78 → 0 of 78 | 0 → 0 | 98%, 1.9% wrong | 0% |
+| 40% | field | 88 → 0.49 | 18 of 26 → 0 of 78 | 52 → 0 | 0% | 0% |
+| 40% | local | 15.4 → 0.33 | 64 of 78 → 0 of 78 | 0 → 0 | 98%, 7.6% wrong | 0% |
+| 15% | field | 86 → 0.49 | 75 of 77 → 0 of 78 | 1 → 0 | 98%, 13.0% wrong | 0% |
+| 15% | local | 30 → 0.33 | 72 of 78 → 0 of 78 | 0 → 0 | 98%, 13.0% wrong | 0% |
+
+Whole-pipeline photos with a shadow at 40% (seeds 1–2): wrong 1.32 → 0.59%
+field, 1.40 → 0.58% local. The learnt mix holds up there, so the shade is
+still read, 0.9% of it wrongly. Seeds 5–6 agree: no sunlit part failed.
+
+**What this costs:**
+- **A 60% shadow that `main` could often read with local light is now
+  unknown.**
+- **standing_islands in a 60% shadow is still badly wrong and not flagged:**
+  20–33% on all six seeds, and with local light worse than on `main` (9–26%).
+  flower (3–13%) and star (up to 6%) fail the same way: their flattened
+  crop in shade passes for standing crop. In the 11 runs of 80 that still
+  read over 5% of the shade, 9 read most of it wrongly.
+- **Hard photos lose a little.** Their cloud shadows are now marked: median
+  2–5% of the map with field light and 1–3% with local on seeds 3–6
+  overhead, none on seeds 1–2 or on clean or typical photos. Most of those pixels would have been read rightly (5–7% of
+  them wrong), but flattened crop there would have been missed 24–100% of
+  the time in the four runs looked at.
+- **Two whole-pipeline maps lose 16–18%** (thin_outer_ring/hard/1 and 4). A
+  thin ring blurred by the correction sets the flattened level too low, so
+  discs look too bright; only 1.5–2% of what is marked would have been
+  wrong. `main` mapped about 2% of that area, having started from a disc.
+
+### 3. The whole design
+
+The map starts at the ring marked on the photo and follows flattened crop
+joined to it, reaching 4 m past it (`grow`, `GROW_M`). A piece counts as
+joined within 10 m (`JOIN_M`). Wheel tracks and lines under 0.8 m are not
+followed. If the field itself reads as flattened, nothing is followed and
+the record says so (`field_reads_flat`): without that rule a marked disc
+wholly in shade turned the map inside out, 87% wrong.
+
+- **Pictogram, overhead, seeds 1–4:** design covered 40% → 100% on clean,
+  typical and hard photos. Hard: 20–27% wrong → 1.7–2.9% (field), 22–29% →
+  1.6–2.8% (local).
+- **Pictogram, hard whole-pipeline:** `main` fails on seeds 2, 3 and 5 ("no
+  ring in the draft"). The marked circle is now used where the draft has no
+  outer ring that matches it, and all three map (0.4–0.9% wrong). The
+  version 2 reports include them; the tables here compare only runs `main`
+  could map.
+- **Pictogram, clean and typical whole-pipeline:** 89–93% → 100% of what the
+  corrected image shows.
+- Designs with a ring were covered already.
+
+**What this costs:**
+- **Hard photos read a little worse.** The map now follows damage paths out
+  of the ring, where reading is poorer. On its own (added to changes 1 and
+  2): overhead, field 1.81 → 1.83%, local 1.30 → 1.32%; whole pipeline,
+  field 0.741 → 0.747%, local 0.72 → 0.75% (18 runs better, 58 worse), ECE
+  0.0022 → 0.0025. Within the old area the medians are 1.83, 1.30, 0.74 and
+  0.72%, so with local light the loss is in the ground added; overhead with
+  field light it is not.
+- **The map can stop short.** pictogram/hard/6 overhead covers 41% of the
+  design: the 1 m path between two discs cannot be read for over 10 m. In
+  shadow scenes 40–44% is covered on some seeds, where the marked disc or
+  what lies next to it is in the shade. The record does not say that flattened crop was seen farther out.
+- Pictogram in shadow is worse on some seeds (`shadow_40`/1: 1.2 → 4.1%
+  overhead, 1.5 → 4.3% whole pipeline), over a larger area.
+- **In the whole pipeline only 43–44% of the hard pictogram is inside the
+  corrected image**, because `rectify.py` crops round the marked circle. The
+  map covers all that the image shows.
+
+### 4. Field or local light
+
+Version 2, wrong %, median (mean) [worst]. The last column counts runs where
+local is better / worse by over 0.1 points:
+
+| Stage | Condition | Seeds | Field | Local | Local better / worse |
+|---|---|---|---|---|---|
+| A | clean | 1–4 | 0.23 (0.26) [0.45] | 0.23 (0.26) [0.45] | 0 / 0 |
+| A | typical | 1–4 | 0.50 (0.55) [0.92] | 0.33 (0.36) [0.66] | 72 / 0 |
+| A | hard | 1–4 | 1.83 (2.37) [17.3] | 1.32 (1.54) [4.8] | 74 / 4 |
+| B | clean | 1–4 | 0.19 (0.21) [0.32] | 0.19 (0.20) [0.32] | 0 / 0 |
+| B | typical | 1–4 | 0.23 (0.26) [0.51] | 0.23 (0.25) [0.46] | 3 / 0 |
+| B | hard | 1–4 | 0.75 (0.87) [1.74] | 0.75 (0.89) [2.17] | 11 / 10 |
+| A | hard | 5–6 | 2.30 (3.33) [17.0] | 1.89 (2.40) [7.6] | 38 / 2 |
+| B | hard | 5–6 | 0.86 (0.98) [1.71] | 0.80 (0.92) [1.63] | 15 / 1 |
+
+- **Local is better overhead and level on whole-pipeline photos.**
+- **Field fails** on standing_islands, hard overhead: 5–17% wrong, against
+  1.4–7.6% with local.
+- **Local fails** on flower, hard overhead: 3.2–4.6% against 1.8–2.7% on
+  seeds 1–4. Its petals fill the 6 m the light is measured over. On a few
+  hard whole-pipeline photos (ring_5_discs/3, extra_disc/3, out_of_round/6)
+  it reads 1.4–1.6% wrong against 0.7–0.9%, mostly by taking more damage
+  outside the ring for flattened crop.
+- In shadow scenes local reads the sunlit part slightly better (0.33 against
+  0.49%), and both fail alike on standing_islands.
+
+**From these runs alone: local.** The real photos change that, below.
+
+### On the newer pipeline
+
+All of the above was scored before "The outer ring's edge" and "The tramline
+finder" were merged, which correct photos differently. The map now takes its
+ring from the circles the trace uses (`rectify.formation_circles`: the edge
+found in the photo, else the marks). Scored again on that pipeline, `main`
+(`b87476a`) → version 2, whole pipeline only, 60 runs (hard seeds 1–2,
+typical seed 1; `maps-merged-base-…`, `maps-merged-v2-…`):
+
+| Condition | Light | Wrong % | ECE | Area read / true | Better / worse |
+|---|---|---|---|---|---|
+| typical | field | 0.37 → 0.24 | 0.0031 → 0.0006 | 1.001 → 0.998 | 20 / 0 |
+| typical | local | 0.30 → 0.24 | 0.0025 → 0.0006 | 1.004 → 0.998 | 20 / 0 |
+| hard | field | 1.31 → 0.72 | 0.0098 → 0.0021 | 1.036 → 0.999 | 39 / 0 |
+| hard | local | 1.33 → 0.74 | 0.0107 → 0.0023 | 1.052 → 1.004 | 39 / 0 |
+
+- The better correction helps `main`'s map most, so the gain is smaller than
+  above. Version 2 reads about the same as before.
+- concentric_rings/hard: area 1.20–1.31 → 0.98–1.03. spokes/hard: 1.14–1.22 →
+  0.98–1.01.
+- thin_outer_ring/hard/1 no longer loses 16% to false low contrast.
+- `main` still fails on pictogram/hard/2; version 2 maps it (0.7% wrong).
+- The lights are still level here: local better by over 0.1 points on 3 hard
+  runs, worse on 1.
+- Overhead runs do not use the correction, so they were not repeated. Nor
+  were seeds 3–6 or the shadow scenes.
+
+### Corrected after the real photos (2026-12-24, map version 3)
+
+**The fault.** On 20 real formations, version 2 blanked 16–97% of seven of
+them with field light, 93% of CC-2021-GB-0007 among them. Their light was
+even: 0.9–1.1 of the field's on the four looked at. The rule fired because
+single pixels are grainy or faint, which `p_flat` already says.
+
+**The fix** (`poor_light`). A patch that fails the contrast test is marked
+only when at least a tenth of it (`LIGHT_CORE`) is lit at under 0.75 or over
+1.33 of the field's light (`LIGHT_OFF`). The whole patch is then marked, its
+soft edge too. Marking only the dark pixels was tried first: it let the
+shade's edges back in (flower in a 40% shadow, 0.6 → 4.6% wrong). Following
+flattened crop outwards keeps the old, stricter test.
+
+**Real photos** (`maps-real-2026-12-24.csv`), low contrast, field light:
+
+| Formation | Version 2 | Version 3 |
+|---|---|---|
+| CC-2021-GB-0007 | 93% | 0% |
+| CC-2021-GB-0001 | 28% | 0% |
+| CC-2021-GB-0021 | 26% | 0% |
+| CC-2023-GB-0005 | 18% | 0% |
+| CC-2022-GB-0012 | 18% | 0% |
+| CC-2023-XX-0002 | 16% | 0% |
+| CC-2022-GB-0007 | 97% | 97% |
+
+- CC-2022-GB-0007's saved correction is known to be badly wrong.
+- CC-2020-GB-0007 keeps 3.7%, on a dark strip. The other 12 have none.
+- There is no known truth here. By eye the maps now show these designs.
+
+**Synthetic photos.** All 389 overhead runs where version 2 marked any low
+contrast, scored again (`maps-v3-overhead-2026-12-24`; the others cannot
+change). Medians over all runs, version 2 → 3:
+
+| Condition | Seeds | Light | Wrong % | ECE | Better / worse |
+|---|---|---|---|---|---|
+| hard | 1–4 | field | 1.83 → 1.84 | 0.0150 → 0.0150 | 13 / 25 |
+| hard | 1–4 | local | 1.32 → 1.29 | 0.0108 → 0.0106 | 21 / 16 |
+| hard | 5–6 | field | 2.30 → 2.51 | 0.0196 → 0.0209 | 11 / 28 |
+| hard | 5–6 | local | 1.89 → 1.77 | 0.0153 → 0.0143 | 33 / 5 |
+| shadow_60 | 1–4 | field | 0.89 → 0.89 | 0.0075 → 0.0074 | 20 / 6 |
+| shadow_60 | 1–4 | local | 0.71 → 0.71 | 0.0058 → 0.0058 | 10 / 15 |
+| shadow_40 | 1–4 | field | 0.58 → 0.58 | 0.0050 → 0.0049 | 20 / 3 |
+| shadow_40 | 1–4 | local | 0.38 → 0.38 | 0.0032 → 0.0031 | 9 / 5 |
+| shadow_15 | 1–4 | field | 0.51 → 0.51 | 0.0044 → 0.0044 | 1 / 4 |
+| shadow_15 | 1–4 | local | 0.34 → 0.34 | 0.0028 → 0.0028 | 1 / 4 |
+
+- **Shadows are still caught:** no run has over 5% of its sunlit part wrong,
+  before or after. Seeds 5–6 agree.
+- **Hard photos** no longer lose the median 2–5% (field) and 1–3% (local) to
+  low contrast. What is read again is harder to read, so with field light
+  wrong % rises a little; with local light it falls.
+- **Whole pipeline**, hard, seeds 1–4, both rules on the same traces
+  (`maps-v3-pipeline-2026-12-24`, where `old_` is version 2's rule): medians
+  do not change (0.72% field, 0.71% local), and no map loses anything to low
+  contrast. thin_outer_ring/1, which still lost 11% on the Mac, now reads it,
+  and is 0.6–0.7 points more wrong for it.
+
+**What this costs:** pictogram in shadow is worse on seeds 2 and 3, by up to
+2.5 points (`shadow_15`/3, field: 1.1 → 3.6%), and better on one run. Part of
+its shade is no longer marked. A shadow that leaves over 75% of the light is
+now never marked on its own; no scene here tests one. standing_islands in a 60% shadow is still
+badly wrong (20–33% with local light).
+
+These runs are on the Mac, with the ring edges and the tramline finder merged
+in. The Mac repeated the cloud machine's overhead scores exactly.
+`LIGHT_OFF` and `LIGHT_CORE` were chosen on the real photos and a few runs on
+seeds 1 and 3. Seeds 5–6 were looked at only afterwards. The whole-pipeline
+runs came before the short-curves change was merged.
+
+**Field or local, on the real photos.** Local is as sure of its pixels as
+field, or surer, on most of the 20:
+- better by eye on CC-2023-GB-0005 (uncertain pixels 33 → 25%),
+  CC-2023-XX-0002 (13 → 10%) and CC-2021-GB-0001 (20 → 18%);
+- **clearly worse on CC-2021-GB-0017** (9 → 24%): past the thin outer ring it
+  reads open field as flattened. Field light reads it cleanly.
+
+**Recommendation: keep `field` as the default until local stops taking open
+field for flattened crop, then change to local.**
+
+**Still open:** on CC-2020-GB-0007 the map follows tramlines the trace did not
+mark, out into the field (36% of the area it maps is beyond the ring). On
+CC-2020-GB-0024 it takes in the photo's watermark.
+
+### Tried and rejected
+
+- Edge odds from pixel noise alone: too sure of itself at edges.
+- Area contrast from the map's overall spread, or by the map's own levels
+  alone. The second lost 2–5% of standing_islands/hard to false low contrast
+  (15.6 → 18.8% wrong on seed 2).
+- Reaching 5 m past flattened crop, not 4, and joining at 5 m, not 10.
+- Following flattened crop without the wheel-track rules.
+- For the shaded marked disc: dropping only the pieces that touch the
+  photo's edge. 35–55% was still wrong.
+- For the thin ring: ignoring ring levels that fail their own contrast test.
+  It made no difference.
+
+### Running it on Linux
+
+The whole pipeline calls `sips`, which only a Mac has. Here a small stand-in
+outside the repository did its work. It must save JPEGs with full colour
+resolution (4:4:4): with 4:2:0 `main` read hard concentric_rings at 1.44 of
+its true area on seed 2, against 1.28 with 4:4:4 and 1.31 on the Mac.
+
+Tests: `tests/test_cropmap.py`, classes `Edges`, `Shadow`, `WholeDesign` and
+`Report`. `test_grainy_crop_in_good_light_is_read` holds the corrected rule.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
