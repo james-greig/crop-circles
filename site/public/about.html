@@ -145,6 +145,10 @@
   .finding .verdict { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; display: block; margin-bottom: 4px; }
   .finding .verdict.yes { color: var(--red); }
   .finding p { font-size: .98rem; }
+  .finding h3 a { text-decoration: none; }
+  .finding h3 a:hover { text-decoration: underline; color: var(--red); }
+  .finding .more { display: inline-block; margin-left: 4px; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--red); white-space: nowrap; }
+  .finding .more::after { content: " →"; }
 
   /* ---------- envelope ---------- */
   .envelope { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 44px; align-items: center; padding: clamp(24px, 4vw, 44px); }
@@ -487,43 +491,43 @@
     <div class="sheet findings">
       <div class="finding">
         <span class="mark no" aria-hidden="true">✕</span>
-        <div><span class="verdict">Not confirmed</span><h3>Do they appear on special dates?</h3><span class="ref">4 tests · solstices, full moons, new moons, eclipses</span></div>
-        <p>No. Formations turn up on solstices, equinoxes, full and new moons, and eclipses about as often as chance predicts. A first hint of a solstice link faded on the sealed data.</p>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/dates">Do they appear on special dates?</a></h3><span class="ref">4 tests · solstices, full moons, new moons, eclipses</span></div>
+        <p>No. Formations turn up on solstices, equinoxes, full and new moons, and eclipses about as often as chance predicts. A first hint of a solstice link faded on the sealed data. <a class="more" href="/results/dates">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark hint" aria-hidden="true">~</span>
-        <div><span class="verdict">Not confirmed</span><h3>Are they near roads?</h3><span class="ref">1 test · distance to the nearest public road</span></div>
-        <p>A hint. In the first look they sat clearly nearer roads than random fields do. On the sealed data the gap was smaller and just missed the bar.</p>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/roads">Are they near roads?</a></h3><span class="ref">1 test · distance to the nearest public road</span></div>
+        <p>A hint. In the first look they sat clearly nearer roads than random fields do. On the sealed data the gap was smaller and just missed the bar. <a class="more" href="/results/roads">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark no" aria-hidden="true">✕</span>
-        <div><span class="verdict">Not confirmed</span><h3>Are they near military or research sites?</h3><span class="ref">1 test · 2,189 sites in Britain</span></div>
-        <p>No. They are no nearer these sites than random fields are.</p>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/military-sites">Are they near military or research sites?</a></h3><span class="ref">1 test · 2,189 sites in Britain</span></div>
+        <p>No. They are no nearer these sites than random fields are. <a class="more" href="/results/military-sites">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark hint" aria-hidden="true">~</span>
-        <div><span class="verdict">Not confirmed</span><h3>Do they line up with each other?</h3><span class="ref">1 test · three in a row, within a 50 m strip</span></div>
-        <p>A hint. More straight lines of three formations than chance gives, but the sealed sample was too small to be sure.</p>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/alignments">Do they line up with each other?</a></h3><span class="ref">1 test · three in a row, within a 50 m strip</span></div>
+        <p>A hint. More straight lines of three formations than chance gives, but the sealed sample was too small to be sure. <a class="more" href="/results/alignments">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark yes" aria-hidden="true">✓</span>
-        <div><span class="verdict yes">Confirmed, with a catch</span><h3>Do they line up with ancient monuments?</h3><span class="ref">1 test · 20,006 scheduled monuments in England</span></div>
-        <p>Yes, about a quarter more often than chance. But formations also simply sit in landscapes full of monuments, which may be all this shows. People choosing famous countryside fits it as well as a hidden message does, so on its own it settles nothing.</p>
+        <div><span class="verdict yes">Confirmed, with a catch</span><h3><a href="/results/monuments">Do they line up with ancient monuments?</a></h3><span class="ref">1 test · 20,006 scheduled monuments in England</span></div>
+        <p>Yes, about a quarter more often than chance. But formations also simply sit in landscapes full of monuments, which may be all this shows. People choosing famous countryside fits it as well as a hidden message does, so on its own it settles nothing. <a class="more" href="/results/monuments">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark no" aria-hidden="true">✕</span>
-        <div><span class="verdict">Not confirmed</span><h3>Do nearby formations point in meaningful directions?</h3><span class="ref">1 test · compass and sunrise bearings, special number ratios</span></div>
-        <p>No. Bearings and distances between neighbours look like chance.</p>
+        <div><span class="verdict">Not confirmed</span><h3><a href="/results/directions">Do nearby formations point in meaningful directions?</a></h3><span class="ref">1 test · compass and sunrise bearings, special number ratios</span></div>
+        <p>No. Bearings and distances between neighbours look like chance. <a class="more" href="/results/directions">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark no" aria-hidden="true">✕</span>
-        <div><span class="verdict">None held up</span><h3>Do the reported physical oddities stand up?</h3><span class="ref">77 reports · bent nodes, magnetism, radiation and more</span></div>
-        <p>So far, no. None of the 77 reported oddities we checked has been repeated by someone with no stake in the result.</p>
+        <div><span class="verdict">None held up</span><h3><a href="/results/physical-traces">Do the reported physical oddities stand up?</a></h3><span class="ref">77 reports · bent nodes, magnetism, radiation and more</span></div>
+        <p>So far, no. None of the 77 reported oddities we checked has been repeated by someone with no stake in the result. <a class="more" href="/results/physical-traces">See the result</a></p>
       </div>
       <div class="finding">
         <span class="mark wait" aria-hidden="true">…</span>
-        <div><span class="verdict">Waiting</span><h3>Could people make them in one night?</h3><span class="ref">needs 10 timed builds by known teams</span></div>
-        <p>Not answered yet. We compare the work each design needs with the hours of darkness that night, and need one more timed build before the test can run.</p>
+        <div><span class="verdict">Waiting</span><h3><a href="/results/one-night">Could people make them in one night?</a></h3><span class="ref">needs 10 timed builds by known teams</span></div>
+        <p>Not answered yet. We compare the work each design needs with the hours of darkness that night, and need one more timed build before the test can run. <a class="more" href="/results/one-night">See the result</a></p>
       </div>
     </div>
   </section>
