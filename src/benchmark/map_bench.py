@@ -24,19 +24,22 @@ of its brightness), clear of the shadow's edge by SHADOW_CLEAR_M:
   shade_read_pct, shade_err_pct   share of the shaded map read (not unknown), and wrong of that
   lit_low_pct, lit_err_pct        share of the lit map marked low contrast, and wrong of what is read there
 
-Three more conditions (stage A only), for the faults real photos showed. Each is the typical field, changed:
+Four more conditions (stage A only), for the faults real photos showed. Each is the typical field, changed:
   faint         the two crops FAINT["contrast"] as far apart, with coarser grain and no tramlines, in light that
                 changes gently: open field past a ring must not be read as flattened (light "local")
   pale_tracks   tramlines nobody marked, each wheel track pale and PALE_TRACK_M wide
   pale_strips   the same, each tramline one pale strip PALE_STRIP_M wide (its two tracks run together)
+  watermark     a photographer's white lettering over the photo, across the ring's lower edge
 And, for all conditions:
   open_err_pct  of the standing crop read that is over OPEN_M from any flattened crop, the share read as flattened
   astray_pct    share of the map past ROI_R ring radii and over GROW_M + 1 m from any flattened crop: field it was
                 led into by something else
+  text_flat_pct share of a watermark's pixels in the map that are read as flattened
 
     python src/benchmark/map_bench.py one star hard A --seed 2
     python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>
     python src/benchmark/map_bench.py report <dir> --csv x.csv --md x.md
+    python src/benchmark/map_bench.py text --md x.md      # can lettering be told from crop? (text_rules)
 Needs the tracing environment (README.md).
 """
 
@@ -70,7 +73,8 @@ FAINT = {"contrast": 0.5, "grain": 0.08, "grain_m": 0.12, "gradient": 0.05}     
 PALE_TRACK_M, PALE_STRIP_M = 0.9, 2.6
 PALE = 0.9              # a pale track's colour, this far from standing to flattened crop's
 UNMARKED = ("pale_tracks", "pale_strips")
-FIELDS = ("faint",) + UNMARKED
+FIELDS = ("faint",) + UNMARKED + ("watermark",)
+WATERMARK, TEXT_PX, TEXT_OPAQUE = "PHOTO A N OTHER 2020", 30, 0.7       # its words, height and strength
 OPEN_M = 3.0
 STAGES = {"A": ("clean", "typical", "hard") + tuple(SHADOWS) + FIELDS, "B": ("clean", "typical", "hard", "shadow_40")}
 SEEDS = {("B", "shadow_40"): (1, 2)}           # seeds a stage and condition is limited to
@@ -98,6 +102,8 @@ def _changed_field(sc, cond, seed):
     """The typical field sc as the conditions FIELDS have it."""
     img, g, half, flat = sc["ground"], sc["gppm"], sc["half"], sc["observed_mask"].astype(bool)
     tracks = render.track_mask(sc["tramlines"], g, half) & ~flat
+    if cond == "watermark":
+        return dict(sc, shade=None, marked=True, text=True)
     towards = lambda k: render.STANDING_BGR + k * (render.FLAT_BGR - render.STANDING_BGR)  # noqa: E731
     img[tracks] *= (render.STANDING_BGR / render.SOIL_BGR).astype(np.float32)               # the wheel tracks taken out
     X, Y = render.ground_xy(g, half)
@@ -115,6 +121,23 @@ def _changed_field(sc, cond, seed):
         pale |= d < PALE_STRIP_M / 2 if cond == "pale_strips" else np.abs(d - render.GAUGE_M / 2) < PALE_TRACK_M / 2
     img[pale & ~flat] *= (towards(PALE) / render.STANDING_BGR).astype(np.float32)
     return dict(sc, ground=img, shade=None, marked=False)
+
+
+def _letters(shape, words, high, middle):
+    """How much of each pixel (0 to 1) white lettering high px tall covers, its middle at (x, y)."""
+    font, thick = cv2.FONT_HERSHEY_SIMPLEX, max(1, round(high / 10))
+    k = cv2.getFontScaleFromHeight(font, int(high), thick)
+    (w, h), _ = cv2.getTextSize(words, font, k, thick)
+    m = np.zeros(shape, np.uint8)
+    cv2.putText(m, words, (int(middle[0] - w / 2), int(middle[1] + h / 2)), font, k, 255, thick, cv2.LINE_AA)
+    return m.astype(np.float32) / 255
+
+
+def _printed(img, cover, opaque, quality):
+    """img with white lettering over it (cover: _letters), saved as a JPEG again."""
+    a = (cover * opaque)[..., None]
+    out = np.clip(img * (1 - a) + 255 * a, 0, 255).astype(np.uint8)
+    return cv2.imdecode(cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, quality])[1], cv2.IMREAD_COLOR)
 
 
 def _ground_truth(sc, X, Y, ok):
@@ -148,6 +171,11 @@ def stage_a(sc):
     X, Y = render.frame_to_ground(ov["frame"], u, v)
     truth = _ground_truth(sc, X, Y, np.ones((h, w), bool))
     ring, centre = ring_of(sc["case"])
+    if sc.get("text"):
+        low = trace.to_px(ov["frame"], (centre[0], centre[1] - ring[1]))
+        cover = _letters((h, w), WATERMARK, TEXT_PX, low)
+        ov["image"] = _printed(ov["image"], cover, TEXT_OPAQUE, render.CONDITIONS["typical"]["jpeg"])
+        truth["text"] = cover > 0.5
     trams = ov["tramlines"] if sc["marked"] else []
     maps = {light: cropmap.crop_map(ov["image"], ov["frame"], None, ring, trams, light=light,
                                     centre_m=centre) for light in LIGHTS}
@@ -220,6 +248,10 @@ def score(m, truth):
     open_field = read & ~tracks & (off > OPEN_M)
     if open_field.any():
         out["open_err_pct"] = round(100 * float((p[open_field] > 0.5).mean()), 3)
+    if truth.get("text") is not None:
+        on = truth["text"] & read
+        there = int((truth["text"] & m["roi"]).sum())
+        out["text_flat_pct"] = round(100 * float((p[on] > 0.5).sum()) / max(1, there), 1)
     if truth["shade"] is not None:
         there = m["roi"] & shown & ~tracks
         for name, part in (("shade", truth["shade"] > SHADOW_CLEAR_M), ("lit", truth["shade"] < -SHADOW_CLEAR_M)):
@@ -278,6 +310,78 @@ def run_one(name, cond, stage, seed, out_dir):
     return result
 
 
+def _even(img):
+    """Where the photo is pale and has no grain, as opaque lettering has none."""
+    g = img.astype(np.float32).mean(axis=2)
+    sd = np.sqrt(np.maximum(cv2.blur(g * g, (3, 3)) - cv2.blur(g, (3, 3)) ** 2, 0))
+    return cv2.dilate(((sd < 1.5) & (img.min(axis=2) > 200)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+
+
+def _whiteness(img):
+    """How near white a pixel is: its least channel over its greatest, where it is not dark."""
+    f = cv2.GaussianBlur(img.astype(np.float32), (0, 0), 0.7)
+    return f.min(axis=2) / np.maximum(f.max(axis=2), 1) * (f.max(axis=2) > 110)
+
+
+def _row_of_letters(flat):
+    """Pieces of flat shaped and set like lettering: small, thin, of one height, six or more in a straight row."""
+    _, lab, st, ce = cv2.connectedComponentsWithStats(flat.astype(np.uint8), connectivity=8)
+    small = [(i, *ce[i], st[i][3]) for i in range(1, len(st))
+             if 8 <= st[i][3] <= 60 and st[i][2] <= 2 * st[i][3] and 0.08 < st[i][4] / (st[i][2] * st[i][3]) < 0.75]
+    keep = set()
+    for _, _, y, h in small:
+        run = []
+        for x, j in sorted((x, j) for j, x, Y, H in small if abs(Y - y) < 0.3 * h and 0.7 < H / h < 1.4) + [(np.inf, 0)]:
+            if run and x - run[-1][0] > 3 * h:
+                keep |= {q for _, q in run} if len(run) >= 6 else set()
+                run = []
+            run.append((x, j))
+    return np.isin(lab, sorted(keep)) if keep else np.zeros(lab.shape, bool)
+
+
+def text_rules():
+    """Can lettering printed over a photo be told from crop, from the photo alone? A table (Markdown) of what
+    three rules would mark: whiter than any crop of the plain scenes (_whiteness); without grain (_even); small
+    pieces in a row (_row_of_letters); and the first and last together. On lettering printed over the star, and on
+    the same words laid in the crop, its flattened crop bleached part of the way to white, as straw is in strong
+    sun."""
+    case, seed = designs.by_name()["star"], 1
+    lines = ["| Scene | White | No grain | In a row | White and in a row | Read as flattened |",
+             "|---|---|---|---|---|---|"]
+    ring, _ = ring_of(case)
+    plain = {cond: render.scene(case, cond, seed) for cond in ("typical", "hard")}
+    seen = {cond: render.overhead(dict(sc, rng=np.random.default_rng(5))) for cond, sc in plain.items()}
+    white = max(float(_whiteness(ov["image"]).max()) for ov in seen.values())
+
+    def row(name, img, ov, at):
+        m = cropmap.crop_map(img, ov["frame"], None, ring, ov["tramlines"])
+        flat = m["reading"] > 0.5
+        w, r = _whiteness(img) > white, _row_of_letters(flat)
+        lines.append(f"| {name} | " + " | ".join(f"{100 * float(v[at].mean()):.0f}%"
+                                                  for v in (w, _even(img), r, w & r, flat)) + " |")
+    for cond, ov in seen.items():
+        for high in (15, 30):
+            for opaque in (0.3, 0.5, 0.7, 1.0):
+                cover = _letters(ov["image"].shape[:2], WATERMARK, high, (600, 840))
+                row(f"printed, {high} px, {100 * opaque:.0f}% opaque ({cond})",
+                    _printed(ov["image"], cover, opaque, render.CONDITIONS[cond]["jpeg"]), ov, cover > 0.5)
+    sc = plain["typical"]
+    g, half = sc["gppm"], sc["half"]
+    laid = _letters(sc["observed_mask"].shape, "WE ARE HERE TO STAY", 2.7 * g, (half * g, (half + 35.5) * g)) > 0.5
+    for bleach in (0.0, 0.3, 0.6, 0.9):
+        img = sc["ground"].copy()
+        img[laid] *= (render.FLAT_BGR / render.STANDING_BGR).astype(np.float32)
+        flat = laid | sc["observed_mask"].astype(bool)
+        light = img[flat] / render.FLAT_BGR.astype(np.float32)
+        img[flat] = img[flat] * (1 - bleach) + 255 * bleach * light.mean(axis=1, keepdims=True)
+        ov = render.overhead(dict(sc, ground=img, rng=np.random.default_rng(5)))
+        h, w = ov["image"].shape[:2]
+        X, Y = render.frame_to_ground(ov["frame"], *np.meshgrid(np.arange(w, dtype=float), np.arange(h, dtype=float)))
+        at = _ground_truth(dict(sc, observed_mask=laid, shade=None), X, Y, np.ones((h, w), bool))["flat"]
+        row(f"**laid in the crop**, bleached {100 * bleach:.0f}%", ov["image"], ov, at)
+    return "\n".join(lines) + "\n"
+
+
 def suite(seeds):
     return [(c["name"], cond, stage, s) for stage, conds in STAGES.items() for s in seeds
             for c in designs.library() for cond in conds if s in SEEDS.get((stage, cond), seeds)]
@@ -306,7 +410,7 @@ COLUMNS = ["case", "condition", "stage", "seed", "light", "ok", "read_px", "err_
            "unknown_outside_pct", "unknown_track_pct", "unknown_low_contrast_pct", "uncertain_pct", "two_crops_gain",
            "design_cover_pct", "design_in_image_pct", "low_wrong_pct", "shade_read_pct", "shade_low_pct",
            "shade_err_pct", "lit_read_pct", "lit_low_pct", "lit_err_pct", "open_err_pct", "beyond_ring_pct", "astray_pct",
-           "error"]
+           "text_flat_pct", "error"]
 
 
 def rows(out_dir):
@@ -390,14 +494,16 @@ def summary_md(rs):
                                   f"{_fmt(_med(r.get(f'{part}_err_pct') for r in had), 2)} ({bad} of {len(had)})"]
                     lines.append(f"| {stage} | {cond} | {light} | {len(g)} | " + " | ".join(cells) + " |")
     lines += ["", f"Field taken for the design (median / worst): standing crop over {OPEN_M:g} m from any flattened crop read as "
-              "flattened; the share of the map that strayed into the field; and uncertain pixels (p 0.1 to 0.9).", "",
-              "| Stage | Condition | Light | Open field wrong % | Map astray % | Uncertain % |", "|---|---|---|---|---|---|"]
+              "flattened; the share of the map that strayed into the field; uncertain pixels (p 0.1 to 0.9); and, "
+              "under a watermark, the share of its lettering read as flattened.", "",
+              "| Stage | Condition | Light | Open field wrong % | Map astray % | Uncertain % | Lettering read as flattened % |",
+              "|---|---|---|---|---|---|---|"]
     for stage in STAGES:
         for cond in STAGES[stage]:
             for light in LIGHTS:
                 g = [r for r in rs if r["stage"] == stage and r["condition"] == cond and r.get("light") == light]
                 cells = []
-                for key, nd in (("open_err_pct", 2), ("astray_pct", 1), ("uncertain_pct", 1)):
+                for key, nd in (("open_err_pct", 2), ("astray_pct", 1), ("uncertain_pct", 1), ("text_flat_pct", 0)):
                     v = [r[key] for r in g if r.get(key) is not None]
                     cells.append(f"{_fmt(_med(v), nd)} / {_fmt(max(v), nd)}" if v else "–")
                 if g:
@@ -433,12 +539,19 @@ def main():
     rp.add_argument("dir")
     rp.add_argument("--csv")
     rp.add_argument("--md")
+    tx = sub.add_parser("text")
+    tx.add_argument("--md")
     a = ap.parse_args()
     if a.command == "one":
         r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out))
         print(json.dumps({k: v for k, v in r.items() if k != "traceback"}, indent=1)[:3000])
     elif a.command == "all":
         run_all(Path(a.out), a.jobs, a.seeds)
+    elif a.command == "text":
+        md = text_rules()
+        if a.md:
+            Path(a.md).write_text(md)
+        print(md)
     else:
         rs = rows(a.dir)
         if a.csv:
