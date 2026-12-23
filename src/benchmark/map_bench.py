@@ -24,9 +24,11 @@ of its brightness), clear of the shadow's edge by SHADOW_CLEAR_M:
   shade_read_pct, shade_err_pct   share of the shaded map read (not unknown), and wrong of that
   lit_low_pct, lit_err_pct        share of the lit map marked low contrast, and wrong of what is read there
 
-One more condition (stage A only), for a fault real photos showed. It is the typical field, changed:
+Three more conditions (stage A only), for the faults real photos showed. Each is the typical field, changed:
   faint         the two crops FAINT["contrast"] as far apart, with coarser grain and no tramlines, in light that
                 changes gently: open field past a ring must not be read as flattened (light "local")
+  pale_tracks   tramlines nobody marked, each wheel track pale and PALE_TRACK_M wide
+  pale_strips   the same, each tramline one pale strip PALE_STRIP_M wide (its two tracks run together)
 And, for all conditions:
   open_err_pct  of the standing crop read that is over OPEN_M from any flattened crop, the share read as flattened
   astray_pct    share of the map past ROI_R ring radii and over GROW_M + 1 m from any flattened crop: field it was
@@ -65,7 +67,10 @@ SHADOWS = {"shadow_60": 0.6, "shadow_40": 0.4, "shadow_15": 0.15}     # brightne
 SHADOW_EDGE_M = 1.0     # the shadow's edge is this soft (Gaussian sd)
 SHADOW_CLEAR_M = 2.0    # shade and light are scored this far clear of it
 FAINT = {"contrast": 0.5, "grain": 0.08, "grain_m": 0.12, "gradient": 0.05}     # grain: sd; gradient: over 30 m
-FIELDS = ("faint",)
+PALE_TRACK_M, PALE_STRIP_M = 0.9, 2.6
+PALE = 0.9              # a pale track's colour, this far from standing to flattened crop's
+UNMARKED = ("pale_tracks", "pale_strips")
+FIELDS = ("faint",) + UNMARKED
 OPEN_M = 3.0
 STAGES = {"A": ("clean", "typical", "hard") + tuple(SHADOWS) + FIELDS, "B": ("clean", "typical", "hard", "shadow_40")}
 SEEDS = {("B", "shadow_40"): (1, 2)}           # seeds a stage and condition is limited to
@@ -104,6 +109,12 @@ def _changed_field(sc, cond, seed):
         light = 1 + FAINT["gradient"] * (X * np.cos(a) + Y * np.sin(a)) / 30
         img *= ((1 + FAINT["grain"] * grain / grain.std()) * light)[..., None].astype(np.float32)
         return dict(sc, ground=img, tramlines=[], shade=None, marked=True)
+    pale = np.zeros(flat.shape, bool)
+    for p, u in sc["tramlines"]:
+        d = np.abs((X - p[0]) * -u[1] + (Y - p[1]) * u[0])
+        pale |= d < PALE_STRIP_M / 2 if cond == "pale_strips" else np.abs(d - render.GAUGE_M / 2) < PALE_TRACK_M / 2
+    img[pale & ~flat] *= (towards(PALE) / render.STANDING_BGR).astype(np.float32)
+    return dict(sc, ground=img, shade=None, marked=False)
 
 
 def _ground_truth(sc, X, Y, ok):
