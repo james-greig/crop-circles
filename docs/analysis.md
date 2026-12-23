@@ -832,8 +832,9 @@ nothing for or against it.**
 **The order things happened in.** The eleven readings were adopted after the
 first verdict counts had been seen (2 fit A, 8 unexplained, 5,521 with no
 evidence), and before anyone had worked out what they would do to a verdict.
-They changed no fit. The readings the scorer needed beyond the frozen text
-and the change log are in `score.py` (`READINGS`, R1–R12).
+They changed no fit. The twelve further readings the scorer needs (R1–R12,
+`READINGS` in `score.py`) were confirmed the same day, also after the counts
+had been seen, and are in the change log.
 
 **Who or what made it** (5,531 formations):
 
