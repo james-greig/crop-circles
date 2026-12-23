@@ -12,11 +12,12 @@ On the page, for the photo picked for a formation (src/geometry/pick.py):
     ground (a set); if they are tramlines of the field, laid at the
     sprayer's width, mark the set evenly spaced (key e): most designs' rings
     are nearly concentric, which leaves a tilt across the tramlines that
-    only their spacing pins down. Rough clicks are enough: each line is
-    snapped to the middle of its pair of wheel tracks in the photo, the
-    field is searched for the set's other tramlines, and the set is checked
-    for agreement, with any line that disagrees dropped
-    (src/geometry/tramlines.py; see solve_checked);
+    only their spacing pins down. Rough clicks are enough: all the field's
+    tramlines are found together from the photo (src/geometry/wheeltracks.py),
+    each mark is matched to the one it was put on, and the set is checked for
+    agreement, with any line that disagrees dropped (see solve_checked).
+    Without numpy each mark is snapped by itself instead
+    (src/geometry/tramlines.py); result.tramline_finder says which;
   - solve: src/geometry/homography.py finds the correction that makes the
     circles round and the tramlines parallel, and the page shows the
     corrected image, how round the circles came out, and the likely error
@@ -32,9 +33,16 @@ measure, its notes and assumptions saved under result.camera, and the scale
 the trace uses (result.camera.px_per_m). The homography solve still runs: its
 checks are kept, and it is the correction wherever the camera cannot run
 (result.camera.why says why). A photo marked with circles but no tramline
-gets tramline seeds found automatically (src/geometry/automark.py), saved
-under result.auto_tramlines and labelled "automark", never written into the
-marks.
+gets the field's tramlines found the same way, saved under
+result.auto_tramlines and labelled "automark", never written into the marks.
+
+The outer ring's marks need only be rough: its edge is looked for in the
+photo (src/geometry/ringedge.py), and where it is found the correction uses
+the points where it was seen (the first of result.circles) instead of the
+marks, which stay as they were. result.ring says how much of the ring was
+seen, how far the marks were off and how firmly the edge was placed, and has
+the closed outline used only to say where the formation lies. Where it is not
+found, the marks are used and result.ring.why says why.
 
 Saved per formation in data/geometry/rectify/<formation id>.json: the
 marks (photo pixels), the lens (result.lens, or none), the correction H
@@ -339,11 +347,73 @@ def same_gauge(entries):
                                         f"others {2 * m:.0f} px: not one of its tramlines")
 
 
-def snap_tramlines(photo, width, height, circles, sets, even, find=True):
-    """Snap each marked tramline to its wheel tracks, and find the others of each evenly spaced set.
+FIELD_FINDER = True     # the field's tramlines found all together (wheeltracks.py), where numpy and OpenCV are
+FIELD_NAME = "whole field"
+MARK_OFF = 0.025        # a mark is the found tramline's within this share of the photo's longer side
 
+
+def field_finder():
+    """The whole-field tramline finder, or None where it cannot run or is turned off."""
+    if not FIELD_FINDER:
+        return None
+    try:
+        from geometry import wheeltracks
+    except ImportError:
+        return None
+    return wheeltracks
+
+
+def _off(line, mark):
+    """How far, in px, a mark's middle lies off a line."""
+    (a1, b1), (a2, b2) = line
+    d = (a2 - a1, b2 - b1)
+    m = [(p + q) / 2 for p, q in zip(*mark)]
+    return abs((m[0] - a1) * d[1] - (m[1] - b1) * d[0]) / math.hypot(*d)
+
+
+def field_tramlines(photo, width, height, circles, sets, find=True):
+    """snap_tramlines by the whole-field finder: every tramline of the field measured from the photo alone, then
+    each mark matched to the one it was put on. A mark on no found tramline is reported (ok false) and not used."""
+    import cv2
+    wt = field_finder()
+    img = cv2.imread(str(photo), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)     # as read_image does
+    if img is None:
+        raise ValueError(f"cannot read {photo}")
+    kx, ky = img.shape[1] / width, img.shape[0] / height
+    if (kx, ky) != (1.0, 1.0):
+        raise ValueError(f"{photo}: {img.shape[1]} x {img.shape[0]} px, recorded as {width} x {height}")
+    out = []
+    for marked in sets or [[]]:
+        got = wt.find(img, circles, marked)
+        lines = [dict(e, source="found") for e in got["tramlines"]]
+        entries = []
+        for mark in marked:
+            near = min((e for e in lines if e["ok"]), key=lambda e: _off(e["line"], mark), default=None)
+            off = _off(near["line"], mark) if near else None
+            if near is None or off > MARK_OFF * max(width, height):
+                why = got["why"] or "no pair of wheel tracks found at this mark"
+                entries.append({"line": [list(p) for p in mark], "source": "marked", "ok": False, "why": why})
+            elif near["source"] == "marked":
+                entries.append({"line": [list(p) for p in mark], "source": "marked", "ok": False,
+                                "why": "the same tramline as another mark"})
+            else:
+                near.update(source="marked", mark=[list(p) for p in mark], mark_off_px=round(float(off), 1))
+                entries.append(near)
+        out.append(entries + [e for e in lines if e["source"] == "found" and (find or not e["ok"])])
+    return out
+
+
+def snap_tramlines(photo, width, height, circles, sets, even, find=True, field=None):
+    """The wheel tracks of each marked tramline, and the field's other tramlines.
+
+    field: with the whole-field finder (field_tramlines) or, without it, each mark snapped by itself and the
+    others of an evenly spaced set looked for from the best of them; None: the finder where it can run.
     Returns per set a list of entries {line, source: marked | found, ...snap figures}; marks that could
     not be snapped come back with ok false and their reason, and are not used."""
+    if field is None:
+        field = field_finder() is not None
+    if field:
+        return field_tramlines(photo, width, height, circles, sets, find)
     from geometry import tramlines as tl
     read = READ_MAX if max(width, height) > READ_MAX else None
     w, h, bpp, rows = read_image(photo, read)
@@ -517,7 +587,7 @@ def camera_correction(circles, snapped, even, width, height):
     i = max(range(len(ok)), key=lambda j: len(ok[j]))
     tracks = [e["tracks_px"] for e in ok[i]]
     ev = bool(even[i]) and len(tracks) >= 3 if i < len(even) else False
-    sol = camera.solve(tracks, max(circles, key=len), width, height, even=ev)
+    sol = camera.solve(tracks, outermost(circles), width, height, even=ev)
     kept = {"set": i + 1, "kept": [k + 1 for k in sol["kept"]]}
     why = camera.doubts(sol)
     if why:
@@ -534,6 +604,90 @@ def camera_correction(circles, snapped, even, width, height):
            "gauges_m": d["gauges_m"], "notes": notes,
            "assumptions": sol["assumptions"]}
     return {"lens": lens, "H_m": Hm.tolist(), "record": _plain(rec)}, None
+
+
+def camera_tramlines(cam, lens, h_out, snapped, own, own_even, own_spacing):
+    """(sets, even, spacing) of the tramlines a camera correction used: those the camera was fitted to, then
+    what the homography solve kept of any other set (own, own_even, own_spacing: its sets).
+
+    The homography solve's agreement check knows no lens, so on a photo with one it can drop tramlines that
+    are there, or all of them. The tracing takes wheel tracks out of the crop by this list: a track left off
+    it is drawn as part of the design."""
+    i = cam["set"] - 1
+    ok = [e for e in snapped[i] if e.get("ok") and e.get("tracks_px")]
+    mine = [[tuple(p) for p in ok[k - 1]["line"]] for k in cam["kept"]]
+    here = {tuple(map(tuple, e["line"])) for e in snapped[i]}
+    sets, even, spacing = [mine], [bool(cam["even"]) and len(mine) >= 3], [None]
+    if even[0]:
+        flat = [tuple(hg.apply(h_out, hg.undistort(lens, p)) for p in ln) for ln in mine]
+        order = hg.offsets(flat)[1]
+        spacing = [[list(order), hg.multiples(flat, order)]]
+    for g, ev, sp in zip(own, own_even, list(own_spacing or []) + [None] * len(own)):
+        if not any(tuple(map(tuple, ln)) in here for ln in g):
+            sets.append(g)
+            even.append(ev)
+            spacing.append(sp)
+    return sets, even, spacing if any(spacing) else None
+
+
+SNAP_RING = True        # the outer ring's marks moved onto the edge the photo shows (ringedge.py), where it is found
+SAME_RING = 0.15        # a marked circle whose radius is within this share of the outer ring's is the same ring's
+
+
+def outermost(circles):
+    """The largest of the circles, by how far its points reach."""
+    return max(circles, key=lambda c: max(math.dist(p, q) for p in c[::max(1, len(c) // 24)] for q in c))
+
+
+def snap_ring(path, circles):
+    """The outer ring's edge found in the photo, starting from its marks: (record, circles to use).
+
+    The marks are not changed: the record says what was found and how far off they were, and the circles to use
+    have the ring's marks (on either of its edges) replaced by the points where its outer edge was seen. Where
+    it is not found the marks are used, and the record says why."""
+    try:
+        import cv2
+        import numpy as np
+        from geometry import ringedge
+    except ImportError:
+        return {"found": False, "why": "needs numpy and OpenCV (the tracing environment)"}, circles
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)       # as read_image does
+    if img is None:
+        return {"found": False, "why": "the photo could not be read"}, circles
+    marks = outermost(circles)
+    if len(marks) < 6:
+        return {"found": False, "why": "fewer than 6 marks on the ring"}, circles
+    got = ringedge.find(img, marks)
+    points = got.pop("points", None)                         # kept as the first of the circles used
+    rec = {"found": got.pop("ok"), **got}
+    if not rec["found"]:
+        return rec, circles
+    ring = np.array(rec["outline"])
+    c0 = ring.mean(0)
+    r0 = float(np.linalg.norm(ring - c0, axis=1).mean())
+
+    def same(c):
+        c = np.array(c)
+        return (np.linalg.norm(c.mean(0) - c0) < SAME_RING * r0
+                and abs(float(np.linalg.norm(c - c.mean(0), axis=1).mean()) / r0 - 1) < SAME_RING)
+    return rec, [points] + [c for c in circles if c is not marks and not same(c)]
+
+
+def used_circles(rec):
+    """The circles the correction used: with the outer ring's edge as found in the photo where the record has
+    it, else as marked."""
+    return (rec.get("result") or {}).get("circles") or rec["marks"]["circles"]
+
+
+def with_outline(ring, circles):
+    return [ring["outline"]] + circles[1:] if ring.get("found") else circles
+
+
+def formation_circles(rec):
+    """The circles as whole closed outlines, for saying where the formation lies (what the tramline finder must
+    not read, the picture's frame): the found edge has gaps where nothing showed, and its smooth curve has not.
+    Never for measuring: that is used_circles."""
+    return with_outline((rec.get("result") or {}).get("ring") or {}, used_circles(rec))
 
 
 def auto_tramlines(path, circles):
@@ -558,12 +712,13 @@ def camera_tracks(rec, path):
     if not cam.get("kept"):
         return None
     marks, auto = rec["marks"], res.get("auto_tramlines") or {}
-    circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
+    circles = [c for c in formation_circles(rec) if len(c) >= hg.MIN_POINTS]
     lines, even = marks["tramlines"], marks["even"]
-    if auto.get("found"):
+    field = res.get("tramline_finder") == FIELD_NAME                # an older record's own way, to number them alike
+    if auto.get("found") and not field:
         lines, even = auto["tramlines"], [True] * len(auto["tramlines"])       # as automark.marks says
     w, h = rec["photo_size"]
-    snapped = snap_tramlines(path, w, h, circles, lines, even)
+    snapped = snap_tramlines(path, w, h, circles, lines, even, field=field)
     ok = [e["tracks_px"] for e in snapped[cam["set"] - 1] if e.get("ok") and e.get("tracks_px")]
     return [tuple(ok[i - 1]) for i in cam["kept"] if i <= len(ok)]
 
@@ -591,22 +746,32 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
     snap = marks.get("snap", True) if isinstance(marks, dict) else True
     marks = clean_marks(marks, width, height)
     circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
+    ring = {"found": False, "why": "turned off"}
+    if SNAP_RING and snap and circles:
+        ring, circles = snap_ring(path, circles)
+    area = with_outline(ring, circles)
     auto = None
     lines, even0 = marks["tramlines"], marks["even"]
-    if USE_CAMERA and snap and not lines and circles:
-        # no tramline marked: seeds found automatically, kept apart from the marks and said so
-        seeds, why = auto_tramlines(path, circles)
-        auto = {"found": bool(seeds), "why": why}
-        if seeds:
-            lines, even0 = clean_marks(dict(marks, tramlines=seeds["tramlines"], even=seeds["even"]),
-                                       width, height)["tramlines"], seeds["even"]
-            auto["tramlines"] = lines
-    if snap and lines and circles:
-        snapped = snap_tramlines(path, width, height, circles, lines, even0)
+    by_itself = USE_CAMERA and snap and not lines and circles       # no tramline marked: found, and said so
+    field = bool(snap and circles and field_finder())
+    if by_itself and field:
+        snapped, even0 = snap_tramlines(path, width, height, area, [], [], field=True), [True]
+        ok = [e["line"] for e in snapped[0] if e["ok"]]
+        auto = {"found": bool(ok), "why": None if ok else "none found", **({"tramlines": [ok]} if ok else {})}
     else:
-        snapped = [[{"line": ln, "source": "marked", "ok": True} for ln in g] for g in lines]
+        if by_itself:
+            seeds, why = auto_tramlines(path, area)
+            auto = {"found": bool(seeds), "why": why}
+            if seeds:
+                lines, even0 = clean_marks(dict(marks, tramlines=seeds["tramlines"], even=seeds["even"]),
+                                           width, height)["tramlines"], seeds["even"]
+                auto["tramlines"] = lines
+        if snap and lines and circles:
+            snapped = snap_tramlines(path, width, height, area, lines, even0, field=field)
+        else:
+            snapped = [[{"line": ln, "source": "marked", "ok": True} for ln in g] for g in lines]
     if auto and auto.get("found"):
-        snapped = [[dict(e, source="automark" if e["source"] == "marked" else e["source"]) for e in g]
+        snapped = [[dict(e, source="automark" if field or e["source"] == "marked" else e["source"]) for e in g]
                    for g in snapped]
     sets, uses, noise = [], [], []
     for i, entries in enumerate(snapped):
@@ -616,7 +781,7 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
         rms = sorted(max(e["rms_px"]) for e in used if e.get("rms_px"))
         noise.append(rms[len(rms) // 2] if rms else None)
     result, check, sets, even, weights, tram_px = solve_checked(
-        marks["circles"], sets, even0, width, height, noise, uses)
+        circles, sets, even0, width, height, noise, uses)
     kept = [g for g in sets if len(g) >= 2]
     unc = hg.uncertainty(circles, kept, width, height, result, even=[e for g, e in zip(sets, even) if len(g) >= 2],
                          tram_px=tram_px, weights=weights)
@@ -627,13 +792,18 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
         refused, cam = (cam or {}).get("refused") or {}, None
     lens = cam["lens"] if cam else None
     h_sol = cam["H_m"] if cam else result["H"]
-    t, out_w, out_h = output_frame(h_sol, width, height, circles, lens)
+    t, out_w, out_h = output_frame(h_sol, width, height, area, lens)
     h_out = hg.mat_mul(t, h_sol)
     render(path, h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg", lens)
+    kept_even = [bool(e) and len(g) >= 3 for g, e in zip(sets, even) if len(g) >= 2]
+    spacing = result["spacing"]
     if cam:
         camera_rec = dict(cam["record"], px_per_m=t[0][0])
         # the homography solve's own likely distance error, kept for comparison: the camera replaces it
-        lens_free = {"projective": result["projective"], "distance_error_pct": unc["distance_error_pct"]}
+        lens_free = {"projective": result["projective"], "distance_error_pct": unc["distance_error_pct"],
+                     "tramlines_kept": sum(map(len, kept))}
+        kept, kept_even, spacing = camera_tramlines(cam["record"], lens, h_out, snapped, kept, kept_even,
+                                                    spacing)
         ra = camera_rec.get("ring_assumed") or {}
         distance_error_pct = ra.get("scale_sd_pct")
     else:
@@ -643,10 +813,12 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
         "marks": marks,
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],
+            "ring": ring, "circles": [[list(p) for p in c] for c in circles] if ring["found"] else None,
             "lens": lens, "camera": camera_rec, "lens_free_solve": lens_free, "auto_tramlines": auto,
-            "projective": result["projective"], "constraints": result["constraints"], "spacing": result["spacing"],
+            "tramline_finder": FIELD_NAME if field else "one at a time" if snap else None,
+            "projective": result["projective"], "constraints": result["constraints"], "spacing": spacing,
             "tramlines": [[[[round(v, 2) for v in p] for p in ln] for ln in g] for g in kept],
-            "tramline_even": [bool(e) and len(g) >= 3 for g, e in zip(sets, even) if len(g) >= 2],
+            "tramline_even": kept_even,
             "tramline_check": check,
             "snapped": [[{k: v for k, v in e.items() if k != "tracks_px"} for e in g] for g in snapped],  # points: camera.py
             "before": result["before"], "after": result["after"],
@@ -670,9 +842,9 @@ def used_tramlines(rec):
 
 
 def outlines(rec, n=96):
-    """Each marked circle's best-fit circle, drawn back onto the photo: lists of [x, y] in photo pixels."""
+    """Each circle used's best-fit circle, drawn back onto the photo: lists of [x, y] in photo pixels."""
     out = []
-    for c in rec["marks"]["circles"]:
+    for c in used_circles(rec):
         if len(c) < hg.MIN_POINTS:
             continue
         fit = hg.fit_circle([to_corrected(rec, p) for p in c])

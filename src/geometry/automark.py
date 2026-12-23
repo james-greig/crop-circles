@@ -5,9 +5,11 @@
 
 Takes the circle marks of the formation's saved correction (src/geometry/rectify.py), finds the
 field's tramlines in the photo, and solves the correction again with them as an evenly spaced set
-in place of any marked ones. The rest is rectify's: each seed is snapped to the middle of its pair
-of wheel tracks, the field is searched for the set's other tramlines, and lines that disagree are
-dropped. The record is saved as solved; accept it on the rectify page as usual.
+in place of any marked ones. The rest is rectify's. Where the whole-field finder can run
+(wheeltracks.py: numpy, OpenCV and SciPy) the seeds only say which of the field's directions is
+meant, and the finder places the tramlines. Without it, and when an older record is worked through
+again, each seed is snapped to the middle of its pair of wheel tracks, the field is searched for the
+set's other tramlines, and lines that disagree are dropped. The record is saved as solved; accept it on the rectify page as usual.
 
 The scale (scale(), and trace.py's default) is from the wheel gauge, not the tramline spacing.
 Tramlines are as far apart as the sprayer is wide, 12 to 36 m or more, so assuming 24 m is out by
@@ -201,11 +203,12 @@ def scale(rec):
     circle, from the wheel gauge (trace.GAUGE_M); lines: how many tramlines it was measured on;
     spacing_m: the tramlines' spacing at that gauge, where there is an evenly spaced set (a check: it
     should be a sprayer's width), else None}. None without a snapped tramline."""
+    from geometry import rectify
     g, n = trace.wheel_gauge(rec)
     if not g:
         return None
     h = rec["result"]["H"]
-    r = trace.marked_circle([[trace._tc(rec, h, p) for p in c] for c in rec["marks"]["circles"] if c])[2]
+    r = trace.marked_circle([[trace._tc(rec, h, p) for p in c] for c in rectify.formation_circles(rec) if c])[2]
     spacing = trace.tramline_scale(rec, h)
     return {"diameter_m": 2 * r / g * trace.GAUGE_M, "lines": n,
             "spacing_m": spacing / g * trace.GAUGE_M if spacing else None}
