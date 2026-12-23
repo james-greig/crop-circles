@@ -763,6 +763,35 @@ class ThinCurves(unittest.TestCase):
                 self.assertLess(abs(math.hypot(p[0] - cx, p[1] - cy) - r) / self.ppm, 0.05)
             self.assertLess(abs(sw - math.degrees(a[4] - a[3])), 0.5)
 
+    def test_short_curve_stays_where_it_was_seen(self):
+        """However short, a curve keeps its ends, middle and width in metres. (Refitted through nine points
+        of itself, a 0.3 degree piece of a 20 m ring had a radius of about a metre, and shorter ones an
+        inner radius below zero.)"""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (3.0, -2.0))
+        M = lambda q: trace.to_m(F, q)  # noqa: E731
+        for r, w in ((20.0, 0.5), (3.0, 1.3)):
+            for t0 in (0.2, 2.0, 4.0, 6.2):
+                for deg in (0.06, 0.1, 0.3, 1.0, 15.0, 200.0):
+                    t1 = t0 + math.radians(deg)
+                    s = vz.curve_shape((C[0], C[1], r * ppm, t0, t1, w * ppm), M, ppm)
+                    shp.validate({"shapes": [s]})
+                    self.assertAlmostEqual(s["r_out"] - s["r_in"], w, delta=0.002)
+                    rm = 0.5 * (s["r_in"] + s["r_out"])
+                    # y is up in metres, so the arc runs from the curve's t1 end to its t0 end
+                    for share, t in ((0, t1), (0.5, 0.5 * (t0 + t1)), (1, t0)):
+                        a = math.radians(s["a0"] + share * shp.sweep(s))
+                        got = (s["cx"] + rm * math.cos(a), s["cy"] + rm * math.sin(a))
+                        want = (3.0 + r * math.cos(t), -2.0 - r * math.sin(t))
+                        self.assertLess(math.dist(got, want), 0.006, (r, t0, deg))
+
+    def test_curve_whose_ends_pass_each_other(self):
+        """A curve carried on past its own start is the whole circle, not the few degrees it overlaps by."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        s = vz.curve_shape((C[0], C[1], 20.0 * ppm, 0.3, 0.3 + math.radians(365), 0.5 * ppm),
+                           lambda q: trace.to_m(F, q), ppm)
+        self.assertEqual(shp.sweep(s), 360)
+        self.assertNotEqual(s["a0"], s["a1"])
+
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class ExactArcs(unittest.TestCase):
@@ -782,6 +811,52 @@ class ExactArcs(unittest.TestCase):
             for key in ("cx", "cy", "r_in", "r_out"):
                 self.assertAlmostEqual(back[key], arcs[0][key], delta=0.01)
             self.assertAlmostEqual(back["a0"] % 360, arcs[0]["a0"] % 360, delta=0.05)
+
+    # Short pieces of a ring 20 m in radius and 0.5 m wide, given by their middles and lengths in degrees
+    def _pieces(self, *mid_len, r=20.0):
+        return [{"type": "arc", "cx": 0.0, "cy": 0.0, "r_in": r - 0.25, "r_out": r + 0.25, "a0": m - d / 2,
+                 "a1": m + d / 2, "fill": "flat"} for m, d in mid_len]
+
+    def _middle(self, s):
+        return (s["a0"] + shp.sweep(s) / 2) % 360
+
+    def test_short_arcs_either_side_of_a_mirror_line(self):
+        """A mirror image runs the other way round: averaged end to start, two short arcs' chords cancelled,
+        leaving a circle of almost no radius and an inner radius below zero."""
+        arcs = self._pieces((40, 1.0), (320, 0.8), (160, 1.0), (280, 0.8), (200, 1.0), (80, 0.8))
+        self.assertEqual(vz.exact_arcs(arcs, (0.0, 0.0), 3, (1.0, 0.0)), 6)
+        shp.validate({"shapes": arcs})
+        for s, m in zip(arcs, (40, 320, 160, 280, 200, 80)):
+            self.assertAlmostEqual(s["r_in"], 19.75, delta=0.002)
+            self.assertAlmostEqual(s["r_out"], 20.25, delta=0.002)
+            self.assertAlmostEqual(self._middle(s), m, delta=0.02)
+            self.assertAlmostEqual(shp.sweep(s), 0.9, delta=0.02)
+
+    def test_short_arcs_of_different_lengths_keep_their_radius(self):
+        """The circle through the averaged ends and middle of a 1.7 m piece and two of 0.03 m has a radius
+        of 7.2 m; the arcs were all measured at 20 m."""
+        arcs = self._pieces((40, 5.0), (160, 0.1), (280, 0.1))
+        self.assertEqual(vz.exact_arcs(arcs, (0.0, 0.0), 3), 3)
+        for s, m in zip(arcs, (40, 160, 280)):
+            self.assertAlmostEqual(s["r_in"], 19.75, delta=0.002)
+            self.assertAlmostEqual(self._middle(s), m, delta=0.02)
+            self.assertAlmostEqual(shp.sweep(s), 5.2 / 3, delta=0.02)
+
+    def test_two_short_arcs_side_by_side_stay_two(self):
+        """Pieces either side of a short gap, nearer each other than copies need be, are not copies of each
+        other: they were averaged into one place, losing one and closing the gap."""
+        mids = (39, 41, 161, 159, 279, 281)
+        arcs = self._pieces(*((m, 1.0) for m in mids))
+        self.assertEqual(vz.exact_arcs(arcs, (0.0, 0.0), 3), 6)
+        for s, m in zip(arcs, mids):
+            self.assertAlmostEqual(self._middle(s), m, delta=0.02)
+            self.assertAlmostEqual(shp.sweep(s), 1.0, delta=0.02)
+
+    def test_an_arc_with_no_copy_is_left_alone(self):
+        arcs = self._pieces((40, 0.1), (100, 30.0)) + [dict(self._pieces((0, 1))[0], a0=0.0, a1=360.0)]
+        was = [dict(s) for s in arcs]
+        self.assertEqual(vz.exact_arcs(arcs, (0.0, 0.0), 3), 0)
+        self.assertEqual(arcs, was)
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
