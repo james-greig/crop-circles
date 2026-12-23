@@ -297,23 +297,26 @@ def track_mask(tracks, shape, ppm, half_m=TRACK_HALF_M):
 
 def _read(c, bright, fit, ref, light, ppm):
     """The two crops read over the pixels fit, and where among them the reading cannot be trusted (low
-    contrast, per area). ref: lit_levels' answer. Returns {"p" (over the whole image), "m1", "m0", "v", "low",
-    "lit" (the pixels the crops' levels come from), "start", "gain"}."""
+    contrast, per area). ref: lit_levels' answer. An area is low contrast when it fails (contrast) both against
+    the levels the marked ring and its field show in the light and against the map's own: the map's levels
+    drift where flattened crop of many brightnesses fills it, and then fail areas that can be read (tried:
+    standing_islands, hard, lost 2-5% of its map that way, nearly all of it read right). Returns {"p" (over the
+    whole image), "m1", "m0", "v", "low", "lit" (the pixels the crops' levels come from), "start", "gain"}."""
     low = np.zeros(fit.shape, bool)
     if ref is not None:
-        # first with the levels the marked ring and the field beyond it show in the light: a deep shadow left
-        # in the fit makes the two "crops" light and shade
+        # first against the ring's levels: a deep shadow left in the fit makes the two "crops" light and shade
         p = (c > (ref["flat"] + ref["standing"]) / 2).astype(np.float32)
         low = fit & (contrast(c, p, bright, fit, fit, ref["flat"], ref["standing"], AREA_M * ppm,
                               levels=(ref["flat"], ref["standing"], ref["bright_flat"], ref["bright_standing"]))
                      < MIN_MARGIN)
+    first = low if ref is not None else fit
     for _ in range(2):
         lit = fit & ~low
         if lit.sum() < 100:
             lit = fit
         start = vz.threshold(c, lit)
         p, m1, m0, v = _em(c, start, lit, light, LOCAL_M * ppm)
-        was, low = low, fit & (contrast(c, p, bright, lit, fit, m1, m0, AREA_M * ppm) < MIN_MARGIN)
+        was, low = low, first & (contrast(c, p, bright, lit, fit, m1, m0, AREA_M * ppm) < MIN_MARGIN)
         if (was == low).all():
             break
     on = [np.broadcast_to(a, c.shape)[lit] for a in (m1, m0, v)]
