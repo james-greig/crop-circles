@@ -648,16 +648,24 @@ points of both kinds, is fitted again as the ring's two edges
 found in 14 of 20 runs (11 before), every clean run included. See
 `docs/benchmark.md` ("The thin-ring split").
 
+Ring arcs (2026-12-23, agreed with James): a thin ring whose two edges were
+found but which two circles cannot explain, because it is not round after
+correction or is broken in the map, is traced as arcs of at most 15
+degrees, each with radii measured on its own stretch, and left open where
+the map shows a gap (`vectorise.ring_arcs`). thin_outer_ring is found in 16
+of 20 runs (14 before), and CC-2021-GB-0010's second photo now traces its
+outer ring. See `docs/benchmark.md` ("Ring arcs").
+
 Not done yet:
 - pair correction with the lens;
 - re-solving the saved corrections in `data/geometry/rectify`;
 - the map reading the same edges as the trace (brightness placing the
   learnt mix's edges); then the choice of light;
-- thin rings that are not round after correction, or broken in the map:
-  the search finds both edges, but a 0.5 m ring leaves no room for the
-  correction's leftover error, so they are dropped and traced as straight
-  pieces (six synthetic runs, CC-2021-GB-0010's second photo). How to trace
-  them (arcs, or a circle allowed to follow that error) is to be agreed;
+- thin rings too far from round after correction for the search to find
+  half of either edge (thin_outer_ring hard seeds 3 and 4): the camera
+  fit's leftover error, which ring arcs cannot fix;
+- thin curves that are not rings are still turned into metres by fitting a
+  circle through their own points, which fails on a very short curve;
 - low contrast per area, not only for the whole map;
 - the map reading the whole design, not only the largest ring's area;
 - the evidence record per formation (the map stored with its hash).

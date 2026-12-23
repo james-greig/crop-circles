@@ -219,6 +219,10 @@ class ThinRings(unittest.TestCase):
         kept = vz.choose_circles(flat, both, np.ones_like(flat), ppm)
         self.assertEqual(len(kept), 2)
 
+    @staticmethod
+    def TOL(ppm):
+        return lambda r: max(1.2, min(0.012 * r, 0.25 * ppm))  # find_circles' own
+
     def _ring(self, r_in, r_out):
         ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
         flat = np.zeros((N, N), np.uint8)
@@ -240,7 +244,7 @@ class ThinRings(unittest.TestCase):
         pts, nrm = self._points(flat)
         cx, cy, r = C[0] + 0.2 * ppm, C[1], 20.25 * ppm
         inl = np.abs(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy) - r) < 0.25 * ppm
-        two = vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, cx, cy, r, ppm)
+        two = vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, cx, cy, r, ppm, self.TOL(ppm))
         self.assertIsNotNone(two)
         radii = sorted(e[2] / ppm for e in two)
         self.assertAlmostEqual(radii[0], 20.0, delta=0.1)
@@ -252,7 +256,7 @@ class ThinRings(unittest.TestCase):
         flat, ppm, C = self._ring(0, 20.0)
         pts, nrm = self._points(flat)
         inl = np.abs(np.hypot(pts[:, 0] - C[0], pts[:, 1] - C[1]) - 20.0 * ppm) < 0.25 * ppm
-        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm))
+        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm, self.TOL(ppm)))
 
     def test_crop_changing_both_ways_on_one_circle_is_not_split(self):
         """Flattened inside the circle along half of it and outside along the other half: one circle."""
@@ -263,7 +267,71 @@ class ThinRings(unittest.TestCase):
         pts, nrm = self._points(flat)
         inl = np.abs(d[np.clip(np.round(pts[:, 1]).astype(int), 0, N - 1),
                        np.clip(np.round(pts[:, 0]).astype(int), 0, N - 1)] - 20.0 * ppm) < 0.25 * ppm
-        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm))
+        self.assertIsNone(vz.two_edges(pts, nrm, np.ones(len(pts), bool), inl, C[0], C[1], 20.0 * ppm, ppm, self.TOL(ppm)))
+
+    def _oval(self, e, gap_deg=0.0):
+        """A ring 0.5 m wide about an oval 20.25 m across on average, its radius 20.25 (1 + (e - 1) cos 2t):
+        a thin ring as a correction a little off leaves it. A gap gap_deg wide about t = 1 rad."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        yy, xx = np.mgrid[:N, :N]
+        t = np.arctan2(yy - C[1], xx - C[0])
+        mid = lambda a: 20.25 * (1 + (e - 1) * np.cos(2 * a))  # noqa: E731
+        flat = (np.abs(np.hypot(xx - C[0], yy - C[1]) / ppm - mid(t)) < 0.25).astype(np.uint8)
+        if gap_deg:
+            flat[np.abs(np.angle(np.exp(1j * (t - 1.0)))) < math.radians(gap_deg / 2)] = 0
+        rings = []
+        found = vz.find_circles(flat, ppm, 25 * ppm, rings=rings)
+        kept = vz.choose_circles(flat, found, np.ones_like(flat), ppm)
+        pairs = vz.thin_ring_pairs(flat, found, kept, ppm, rings)
+        return flat, ppm, C, mid, kept, pairs
+
+    def test_round_thin_ring_kept_as_circles(self):
+        flat, ppm, C, mid, kept, pairs = self._oval(1.0)
+        self.assertEqual(sorted(round(k[2] / ppm, 1) for k in kept), [20.0, 20.5])
+        self.assertEqual(pairs, [])
+
+    def test_oval_thin_ring_traced_as_arcs(self):
+        """1% out of round: two circles do not explain it and are dropped; it is traced as arcs all the
+        way round, each on the ring where it lies."""
+        flat, ppm, C, mid, kept, pairs = self._oval(1.01)
+        self.assertFalse([k for k in kept if k[2] > 15 * ppm])
+        self.assertEqual(len(pairs), 1)
+        cx, cy = pairs[0][:2]
+        self.assertLess(math.hypot(cx - C[0], cy - C[1]), 0.1 * ppm)
+        arcs = vz.ring_arcs(flat, pairs[0], ppm)
+        self.assertAlmostEqual(sum(math.degrees(a[5] - a[4]) for a in arcs), 360, delta=1)
+        for _, _, ri, ro, t0, t1 in arcs:
+            self.assertLessEqual(math.degrees(t1 - t0), vz.RING_ARC_DEG + 0.5)
+            m = mid((t0 + t1) / 2)
+            self.assertAlmostEqual(ri / ppm, m - 0.25, delta=0.1)
+            self.assertAlmostEqual(ro / ppm, m + 0.25, delta=0.1)
+
+    def test_arcs_leave_a_gap_open(self):
+        """A 20-degree gap in the ring is left open: no arc runs across it."""
+        flat, ppm, C, mid, kept, pairs = self._oval(1.006, gap_deg=20)
+        self.assertEqual(len(pairs), 1)
+        arcs = vz.ring_arcs(flat, pairs[0], ppm)
+        self.assertTrue(arcs)
+        cx, cy = pairs[0][:2]
+        g = math.atan2(C[1] + 20 * ppm * math.sin(1.0) - cy, C[0] + 20 * ppm * math.cos(1.0) - cx)
+        for a in arcs:
+            self.assertFalse((g - a[4]) % (2 * math.pi) < a[5] - a[4], a)
+        self.assertAlmostEqual(sum(math.degrees(a[5] - a[4]) for a in arcs), 340, delta=4)
+
+    def test_ring_arc_pieces_keep_the_rings_radius(self):
+        """A ring piece in metres is about the ring's centre with the ring's radii, however short it is:
+        a piece a ray long (a fraction of a degree) included, which has no circle of its own to fit."""
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        M = lambda q: trace.to_m(F, q)  # noqa: E731
+        for t0, t1 in ((0.2, 0.2 + math.radians(15)), (2.0, 2.0 + math.radians(0.3)), (4.0, 4.001)):
+            s = vz.ring_arc_shape((C[0], C[1], 20.0 * ppm, 20.5 * ppm, t0, t1), M, ppm)
+            self.assertAlmostEqual(s["cx"], 0, delta=0.01)
+            self.assertAlmostEqual(s["cy"], 0, delta=0.01)
+            self.assertAlmostEqual(s["r_in"], 20.0, delta=0.002)
+            self.assertAlmostEqual(s["r_out"], 20.5, delta=0.002)
+            self.assertAlmostEqual(s["a1"] - s["a0"], math.degrees(t1 - t0), delta=0.02)
+            # y is up in metres: the piece's px angles t0..t1 are -t1..-t0 there
+            self.assertAlmostEqual((s["a0"] + math.degrees(t1) + 180) % 360, 180, delta=0.05)
 
     def test_ragged_broken_thin_ring_found(self):
         """Both edges of a ring 0.5 m wide (5 px), its edges ragged by about a pixel and broken in twelve

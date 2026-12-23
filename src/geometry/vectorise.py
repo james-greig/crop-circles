@@ -859,8 +859,11 @@ def fit_circle(p):
     return sol[0], sol[1], math.sqrt(max(sol[2] + sol[0] ** 2 + sol[1] ** 2, 0))
 
 
-def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16):
-    """[(cx, cy, r, degrees covered)] of circles many edge points lie on."""
+def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16, rings=None):
+    """[(cx, cy, r, degrees covered)] of circles many edge points lie on. A thin ring's two edges found
+    by two_edges that go too little of the way round to be circles (the ring not round after
+    correction, or broken) are added to rings, if given, as (cx, cy, r_in, r_out): candidates for
+    ring_arcs, where each edge goes RING_ARC_REACH degrees round at least."""
     rng = np.random.default_rng(seed)
     cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
     out = edge_out(flat)
@@ -892,7 +895,11 @@ def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16):
             inl = alive & (np.abs(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy) - r) < tol(r))
             cx, cy, r = fit_circle(pts[inl])
         cands = [(cx, cy, r, inl)]
-        two = two_edges(pts, nrm, alive, inl, cx, cy, r, ppm)
+        two = two_edges(pts, nrm, alive, inl, cx, cy, r, ppm, tol)
+        if two and rings is not None and not all(_cover(pts, *c[3:], *c[:3]) for c in two) and all(
+                _degrees(pts, c[3], c[0], c[1]) >= RING_ARC_REACH for c in two):
+            (ax, ay, ar, _), (bx, by, br, _) = two
+            rings.append(((ax + bx) / 2, (ay + by) / 2, min(ar, br), max(ar, br)))
         if two and all(_cover(pts, *c[3:], *c[:3]) for c in two):
             # its points are of two edges, the crop flattened inside one and outside the other: a thin
             # ring's two edges, which one circle, its centre a little off, took both of; each on its own
@@ -984,10 +991,15 @@ def concentric_edges(flat, found, ppm, rmax, pts, tol):
     return out
 
 
+def _degrees(pts, inl, cx, cy):
+    """Degrees of a circle about (cx, cy) its points cover, in 5-degree bins."""
+    return len(np.unique(np.floor(np.degrees(np.arctan2(pts[inl, 1] - cy, pts[inl, 0] - cx)) / 5))) * 5
+
+
 def _cover(pts, inl, cx, cy, r):
     """Degrees of a circle its points cover (5-degree bins), if they cover at least 200 and lie at least
     0.45 per pixel along it; else 0."""
-    cover = len(np.unique(np.floor(np.degrees(np.arctan2(pts[inl, 1] - cy, pts[inl, 0] - cx)) / 5))) * 5
+    cover = _degrees(pts, inl, cx, cy)
     return cover if cover >= 200 and inl.sum() / (2 * math.pi * r) >= 0.45 else 0
 
 
@@ -1002,14 +1014,15 @@ def _edge_side(pts, nrm, cx, cy):
     return np.sign((nrm * d).sum(1))
 
 
-def two_edges(pts, nrm, alive, inl, cx, cy, r, ppm):
+def two_edges(pts, nrm, alive, inl, cx, cy, r, ppm, tol):
     """A circle found from edge points can run down the middle of a ring narrower than twice its
     tolerance, its centre shifted a little, along the inner edge on one side and the outer edge on the
     other. Its points are then of two kinds: crop flattened inside them, and crop flattened outside.
-    Fitted each on its own (points of that kind only, within a pixel or so), they are the ring's two
-    edges: [(cx, cy, r, points)] for both, or None where the points are one edge (one kind, or both
-    kinds on one circle, the crop changing one way along part of it and the other way along the rest)."""
-    tol = max(1.2, 0.1 * ppm)
+    Fitted each on its own (points of that kind only, within the search's tolerance tol(r): the other
+    edge's points are of the other kind, so cannot be taken), they are the ring's two edges:
+    [(cx, cy, r, points)] for both, or None where the points are one edge (one kind, or both kinds on
+    one circle, the crop changing one way along part of it and the other way along the rest)."""
+    apart = max(1.2, 0.1 * ppm)
     out = []
     for side in (-1, 1):
         sel = inl & (_edge_side(pts, nrm, cx, cy) == side)
@@ -1018,13 +1031,13 @@ def two_edges(pts, nrm, alive, inl, cx, cy, r, ppm):
         ex, ey, er = fit_circle(pts[sel])
         for _ in range(4):
             sel = (alive & (_edge_side(pts, nrm, ex, ey) == side)
-                   & (np.abs(np.hypot(pts[:, 0] - ex, pts[:, 1] - ey) - er) < tol))
+                   & (np.abs(np.hypot(pts[:, 0] - ex, pts[:, 1] - ey) - er) < tol(er)))
             if sel.sum() < 20:
                 return None
             ex, ey, er = fit_circle(pts[sel])
         out.append((ex, ey, er, sel))
     (ax, ay, ar, _), (bx, by, br, _) = out
-    if abs(ar - br) + math.hypot(ax - bx, ay - by) < tol:
+    if abs(ar - br) + math.hypot(ax - bx, ay - by) < apart:
         return None
     return out
 
@@ -1059,6 +1072,141 @@ def choose_circles(flat, circles, inside, ppm, cost_m=CIRCLE_COST_M):
             break
         keep.pop(i)
     return keep
+
+
+RING_ARC_REACH = 120.0   # a thin ring's two edges, too little of the way round for circles, are a candidate for
+                         # arcs if each goes this far round (find_circles)
+RING_ARC_DEG = 15.0      # a thin ring the circle choice dropped is traced as arcs at most this long, each with
+                         # its own radii: after correction such a ring is seldom quite round, and two circles
+                         # leave no room for that on a ring 0.5 m wide (CIRCLE_COST_M)
+RING_ARC_GAP_M = 0.3     # ... broken where no flattened crop shows across it for this long at least
+RING_ARC_SLACK_M = 0.4   # ... its crop and edges read this far beyond the two circles found for it
+RING_ARC_MIN_PTS = 5     # ... each radius the median of its edge points there, if this many; else of where
+                         # the crop changes along rays across it
+RING_SIDE_FLAT = 0.3     # a pair of circles is a thin ring if the crop is flattened across it (RING_ARC_SLACK_M
+                         # either side) along half of it at least, and along at most this share of circles
+                         # 0.5 m outside and inside it
+
+
+def thin_ring_pairs(flat, found, kept, ppm, rings=()):
+    """Thin rings among the circles find_circles found and choose_circles dropped, and among the
+    candidates it gave (rings): [(cx, cy, r_in, r_out)] (px) for each pair of dropped circles about one
+    centre (0.5 m), between a pixel and a path's width (THIN_M) apart, and each candidate, with
+    flattened crop between its edges and standing crop either side. Not where a kept circle already
+    runs within the ring's band, nor twice for one ring."""
+    dropped = sorted((c for c in found if not any(c is k for k in kept)), key=lambda c: -c[3])
+    a = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    h, w = flat.shape
+
+    def at(cx, cy, rr):
+        x = np.clip(np.round(cx + rr * np.cos(a)).astype(int), 0, w - 1)
+        y = np.clip(np.round(cy + rr * np.sin(a)).astype(int), 0, h - 1)
+        return flat[y, x].mean()
+    def across(cx, cy, ri, ro):
+        # share of rays across the band ring_arcs reads (RING_ARC_SLACK_M either side) with flattened crop
+        rr = np.arange(max(ri - RING_ARC_SLACK_M * ppm, 1.0), ro + RING_ARC_SLACK_M * ppm, 0.5)
+        x = np.clip(np.round(cx + rr[None] * np.cos(a)[:, None]).astype(int), 0, w - 1)
+        y = np.clip(np.round(cy + rr[None] * np.sin(a)[:, None]).astype(int), 0, h - 1)
+        return (flat[y, x] > 0).any(1).mean()
+
+    def ring_ok(cx, cy, ri, ro):
+        return (1.0 < ro - ri < THIN_M * ppm
+                and not any(math.hypot(k[0] - cx, k[1] - cy) < 0.5 * ppm and ri - ppm < k[2] < ro + ppm for k in kept)
+                and not any(math.hypot(o[0] - cx, o[1] - cy) < 0.5 * ppm and o[2] < ro and ri < o[3] for o in out)
+                and across(cx, cy, ri, ro) >= 0.5 and at(cx, cy, ro + 0.5 * ppm) <= RING_SIDE_FLAT
+                and at(cx, cy, ri - 0.5 * ppm) <= RING_SIDE_FLAT)
+    used, out = set(), []
+    for i, p in enumerate(dropped):
+        for j, q in enumerate(dropped):
+            if j <= i or i in used or j in used or math.hypot(p[0] - q[0], p[1] - q[1]) > 0.5 * ppm:
+                continue
+            ri, ro = sorted((p[2], q[2]))
+            cx, cy = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+            if ring_ok(cx, cy, ri, ro):
+                used |= {i, j}
+                out.append((cx, cy, ri, ro))
+    for ring in rings:
+        if ring_ok(*ring):
+            out.append(tuple(ring))
+    return out
+
+
+def ring_arcs(flat, ring, ppm):
+    """A thin ring (cx, cy, r_in, r_out px, from thin_ring_pairs) as the arcs the map shows of it:
+    [(cx, cy, r_in, r_out, t0, t1)] (px, radians, anticlockwise in the px frame from t0 to t1). Rays
+    across the ring (about a pixel apart along it) show where it is flattened; it is broken where it is
+    not for RING_ARC_GAP_M or more, and each stretch is cut into pieces of RING_ARC_DEG at most. Each
+    piece's radii are measured on its own: the median of its inner and outer edge points (edge_out,
+    the crop changing the right way across them, mask_normals) about the ring's centre."""
+    cx, cy, ri, ro = ring
+    h, w = flat.shape
+    slack = RING_ARC_SLACK_M * ppm
+    lo, hi = max(ri - slack, 1.0), ro + slack
+    n = max(360, int(2 * math.pi * (ri + ro) / 2))
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    rr = np.arange(lo, hi, 0.5)
+    X = np.clip(np.round(cx + rr[None] * np.cos(t)[:, None]).astype(int), 0, w - 1)
+    Y = np.clip(np.round(cy + rr[None] * np.sin(t)[:, None]).astype(int), 0, h - 1)
+    on = flat[Y, X] > 0                                 # rays x radii
+    present = on.any(1)
+    if present.all() or not present.any():
+        runs = [(0, n)] if present.all() else []
+    else:
+        # runs of present rays; a run of absent rays shorter than RING_ARC_GAP_M (a pixel or two at 10 px
+        # per metre: the map's own noise across a ring a few pixels wide) does not break the ring
+        gap = max(1, int(math.ceil(RING_ARC_GAP_M * ppm / (2 * math.pi * (ri + ro) / 2 / n))))
+        k0 = int(np.argmin(present))                    # start the walk on an absent ray
+        runs, start, absent = [], None, 0
+        for m in range(n + 1):
+            k = (k0 + m) % n
+            if m < n and present[k]:
+                if start is None:
+                    start = k0 + m
+                absent = 0
+            else:
+                absent += 1
+                if start is not None and (absent >= gap or m == n):
+                    runs.append((start, k0 + m - absent + 1))
+                    start = None
+    cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    pts = np.concatenate([c[:, 0, :] for c in cs]).astype(np.float64) if cs else np.zeros((0, 2))
+    pts = edge_out(flat)(pts)
+    side = _edge_side(pts, mask_normals(flat)(pts), cx, cy)
+    d = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy)
+    ang = np.arctan2(pts[:, 1] - cy, pts[:, 0] - cx) % (2 * np.pi)
+    near = (d > lo) & (d < hi)
+    out = []
+    for a, b in runs:
+        pieces = max(1, int(math.ceil((b - a) / n * 360 / RING_ARC_DEG)))
+        for e in range(pieces):
+            k1, k2 = a + (b - a) * e // pieces, a + (b - a) * (e + 1) // pieces
+            if k2 <= k1:
+                continue
+            t0, t1 = 2 * np.pi * k1 / n, 2 * np.pi * k2 / n
+            inside_piece = near & ((ang - t0) % (2 * np.pi) < (t1 - t0))
+            radii = []
+            for sd, end in ((1, 0), (-1, -1)):          # inner edge: flattened outside; outer: inside
+                sel = inside_piece & (side == sd)
+                if sel.sum() >= RING_ARC_MIN_PTS:
+                    radii.append(float(np.median(d[sel])))
+                else:
+                    ks = np.arange(k1, k2) % n
+                    ends = [rr[np.nonzero(on[k])[0][end]] for k in ks if on[k].any()]
+                    radii.append(float(np.median(ends)) + (-0.5 if end == 0 else 0.5) if ends else None)
+            if None in radii or radii[1] - radii[0] < 1.0:
+                continue
+            out.append((cx, cy, radii[0], radii[1], t0, t1))
+    return out
+
+
+def paint_arcs(shape, arcs):
+    """The arcs (px, from ring_arcs) painted flattened on an empty map of this shape."""
+    m = np.zeros(shape, np.uint8)
+    for cx, cy, ri, ro, t0, t1 in arcs:
+        t = np.linspace(t0, t1, max(8, int(math.degrees(t1 - t0))))
+        P = [(cx + r * math.cos(a), cy + r * math.sin(a)) for r, ts in ((ro, t), (ri, t[::-1])) for a in ts]
+        cv2.fillPoly(m, [np.round(np.array(P) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+    return m
 
 
 # ---------------------------------------------------------------- small discs
@@ -1885,6 +2033,21 @@ def curve_shape(arc, M, ppm):
             "a0": round(a0, 2), "a1": round(a0 + sw, 2), "fill": "flat"}
 
 
+def ring_arc_shape(arc, M, ppm):
+    """A piece of a thin ring (px, from ring_arcs) as an "arc" shape in metres, about the ring's own
+    centre, the way circles are (M of the centre, radii over ppm). Not refitted through the piece's own
+    points as curve_shape does: a piece a ray or two long has no circle of its own to fit. The px frame's
+    anticlockwise is clockwise in metres (y up), so the piece starts at its t1 end."""
+    cx, cy, ri, ro, t0, t1 = arc
+    x, y = M((cx, cy))
+    mid = (ri + ro) / 2
+    ex, ey = M((cx + mid * math.cos(t1), cy + mid * math.sin(t1)))
+    a0 = math.degrees(math.atan2(ey - y, ex - x)) % 360
+    r_in, r_out = round(ri / ppm, 3), round(ro / ppm, 3)
+    return {"type": "arc", "cx": x, "cy": y, "r_in": r_in, "r_out": max(r_out, r_in + 0.001),
+            "a0": round(a0, 2), "a1": round(a0 + math.degrees(t1 - t0), 2), "fill": "flat"}
+
+
 EXACT_ARC_M = 1.0       # arcs whose ends and middles fall within this of one another's copies are copies
 
 
@@ -2392,8 +2555,16 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         c = symmetrise_bands(c, P, sym, bands_c, ppm)
         flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
         info["symmetry"]["applied"] = True
-    circles = choose_circles(flat, find_circles(flat, ppm, R * 1.1, seed), inside, ppm)
+    ring_cands = []
+    found = find_circles(flat, ppm, R * 1.1, seed, rings=ring_cands)
+    circles = choose_circles(flat, found, inside, ppm)
     painted, bands = paint_circles(flat, circles)
+    # a thin ring whose edges were found but not kept: not round enough after correction for two circles
+    # to explain it, or broken; traced as the arcs the map shows of it
+    arcs = [a for ring in thin_ring_pairs(flat, found, circles, ppm, ring_cands) for a in ring_arcs(flat, ring, ppm)]
+    if arcs:
+        painted = np.maximum(painted, paint_arcs(flat.shape, arcs))
+        info["ring_arcs"] = len(arcs)
     on_circles = painted.copy()
     def disc_paint(ds):
         m = np.zeros_like(painted)
@@ -2430,6 +2601,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     for cx, cy, r in discs:
         x, y = M((cx, cy))
         shapes.append({"type": "circle", "cx": x, "cy": y, "r": round(r / ppm, 3), "fill": "flat"})
+    shapes += [ring_arc_shape(a, M, ppm) for a in arcs]
     for p, q, w in paths:
         shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3)})
     for p, q, w in walls:
