@@ -594,7 +594,8 @@ through clustering. The clustering check stays exploratory.
 
 ## T-C1: exploration
 
-**Status: not registered; all definitions adopted.** Definitions 3 and 4
+**Status: registered as H0010 on 2026-12-23 (UTC); not yet run on the
+holdout.** All definitions adopted. Definitions 3 and 4
 below (three-hourly times, the 10 years either side) were chosen by James
 Greig on 2026-12-22, before any ERA5 value was compared with a formation.
 He adopted the rest unchanged on 2026-12-24, after the exploration result
@@ -755,24 +756,26 @@ or the exploration bundle. The manifest's sha256 is
 registered script should pin this. Nothing about the holdout's weather is
 decoded until `confirm.py run`.
 
-**Registration (draft, for review; not registered).** Script:
-`src/analysis/drafts/tc1_weather.py`. It pins by sha256 `weather.py`,
-`sky.py`, `era5.py`, the two modules `era5.py` imports, and the
-location-error list. It also pins the ERA5 manifest (`7efa10f9…`) and checks
-every raw file against the manifest before it decodes anything. It returns
-the primary result and the wind report, 11 numbers, and prints nothing.
-Run through `confirm.py`'s own loader on the exploration bundle, it gives the
-result above (mean rank 0.4934, p 0.8316, 1,842 groups) in about 8 minutes. Proposed wording:
+**Registration.** Registered as **H0010** on 2026-12-23 at 23:10 UTC,
+approved by James Greig ("Merged, register it"), after #55 and #59 were
+merged and the index and exploration bundle rebuilt from `main` (no new
+split rows). Frozen script: `src/analysis/registered/H0010.py` (sha256
+`9f1fde3c…`), a byte-for-byte copy of the reviewed draft. Its docstring still
+carries the draft's line "DRAFT for review: not registered"; it cannot be
+edited without breaking the frozen hash, so this note stands in for it. It pins by sha256
+`weather.py`, `sky.py`, `era5.py`, the two modules `era5.py` imports, the
+location-error list, and the ERA5 manifest (`7efa10f9…`). It checks every
+raw file against the manifest before it decodes anything, returns 11
+numbers and prints nothing. `confirm.py register` ran it on the exploration
+bundle and got the result above (mean rank 0.4934, p 0.8316, 1,842
+groups). Alpha 0.05. Idea and null model, as registered:
 
-- `--idea` "T-C1: formations fall on convectively unstable nights: the night's mean ERA5 CAPE ranks in the top third of the same place's baseline nights (mean rank at least 2/3) (C)"
-- `--null` "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
-- `--alpha` 0.05
+- *Idea:* "T-C1: formations fall on convectively unstable nights: the night's mean ERA5 CAPE ranks in the top third of the same place's baseline nights (mean rank at least 2/3) (C)"
+- *Null:* "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
 
-To register, after #55 is merged and with James's approval: rebuild the
-index and the exploration bundle (`python3 src/db/build.py`,
-`python3 src/analysis/split.py`), then
-`python3 src/analysis/confirm.py register src/analysis/drafts/tc1_weather.py --idea … --null … --alpha 0.05`,
-and delete the draft once the frozen copy is committed.
+It counts only if the holdout mean rank is at least 2/3, and only after
+Benjamini–Hochberg across every holdout result. `confirm.py run H0010`
+needs James's go-ahead. It runs once, and takes about 10 minutes.
 
 ## Scoring (Phase 4)
 
