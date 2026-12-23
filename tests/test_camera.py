@@ -3,6 +3,7 @@
 import math
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -102,6 +103,51 @@ class Fit(unittest.TestCase):
         self.assertEqual(sol["kept"], [0, 1, 3, 4, 5])
         self.assertIn("left out", sol["notes"][0])
 
+    def test_a_held_lens_stays_where_it_is(self):
+        tracks = tracks_through(self.cam, [-12, 0, 12])
+        sol = self.solve(tracks, ring_through(self.cam), hold_k=self.cam["k"] + 0.01, samples=2)
+        for name in ("tracks_only", "ring_assumed"):
+            self.assertAlmostEqual(sol[name]["p"][0], self.cam["k"] + 0.01, places=3)
+            self.assertTrue(sol[name]["lens_held"])
+        self.assertIn("lens is held", " ".join(sol["notes"]))
+
+    def test_missing_tramlines_are_counted_on_the_ground(self):
+        # seen from the side, the gaps in the photo shrink with distance: a gap of 2 there can look like 3
+        steep = render.camera(dict(render.CONDITIONS["hard"], tilt=45), np.random.default_rng(4))
+        mids = [-48, 0, 24, 48, 72]
+        for angle in (0.0, math.pi):              # the missing one on the far side, then on the near side
+            sol = self.solve(tracks_through(steep, mids, angle=angle), ring_through(steep), even=True, samples=2)
+            f = sol["ring_assumed"]
+            self.assertTrue(f["even"])
+            steps = np.abs(np.diff(np.sort(f["mult"])))
+            self.assertEqual(sorted(steps.tolist()), [1, 1, 1, 2])
+            self.assertAlmostEqual(f["p"][0], steep["k"], delta=0.01)
+            g = [x["gauge_units"] for x in sol["gauges"]]
+            self.assertLess(max(g) / min(g), 1.05)
+
+    def test_uneven_tramlines_are_not_forced_even(self):
+        tracks = tracks_through(self.cam, [-24, 0, 33])
+        sol = self.solve(tracks, ring_through(self.cam), even=True, samples=2)
+        self.assertFalse(sol["ring_assumed"]["even"])
+        self.assertIn("even spacing not used", " ".join(sol["notes"]))
+
+    def test_two_gauges_that_cannot_both_be_right_are_refused(self):
+        sol = self.solve(tracks_through(self.cam, [-12, 12]), ring_through(self.cam), samples=2)
+        self.assertEqual(camera.doubts(sol), [])
+        sol["gauges"][0]["gauge_units"] *= 1.38          # as on CC-2020-GB-0005's second photo: 2.62 and 1.90 m
+        self.assertIn("gauges disagree", " ".join(camera.doubts(sol)))
+
+    def test_a_lens_at_its_limit_is_refused(self):
+        sol = self.solve(tracks_through(self.cam, [-12, 0, 12]), ring_through(self.cam), samples=2)
+        sol["ring_assumed"]["p"][0] = -camera.BOUNDS["k"]
+        self.assertIn("limit", " ".join(camera.doubts(sol)))
+
+    def test_ring_marks_off_any_circle_are_said(self):
+        ring = ring_through(self.cam)
+        ring[::3] += 25
+        self.assertIn("off any circle", " ".join(self.solve(tracks_through(self.cam, [-12, 0, 12]), ring,
+                                                            samples=2)["notes"]))
+
     def test_no_majority_means_nothing_dropped(self):
         gs = [{"gauge_units": g, "se_units": 1e-4} for g in (1.0, 1.3, 1.7)]
         self.assertEqual(camera.odd_gauges(gs), [])
@@ -199,10 +245,24 @@ class Wired(unittest.TestCase):
         self.assertIn("automark", sources)
         self.assertTrue(res["camera"]["used"])
 
-    def test_pair_refuses_a_record_with_a_lens(self):
-        from geometry import pair
-        with self.assertRaises(ValueError):
-            pair.correct_pair(self.rec, None, self.rec, None)
+    def test_a_refused_camera_falls_back_and_says_why(self):
+        w, h = self.size
+        with unittest.mock.patch.object(camera, "doubts", lambda sol: ["the gauges disagree"]):
+            rec = self.rectify.solve_photo("CC-0000-BM-0004", "synthetic", "", self.path, w, h, self.marks)
+        cam = rec["result"]["camera"]
+        self.assertFalse(cam["used"])
+        self.assertIn("the gauges disagree", cam["why"])
+        self.assertIsNone(rec["result"]["lens"])
+        self.assertEqual(len(self.rectify.camera_tracks(rec, self.path)), len(cam["kept"]))
+
+    def test_the_wheel_tracks_are_found_again_from_the_record(self):
+        # the record keeps no points; the same photo and marks must give the camera's own tracks back
+        tracks = self.rectify.camera_tracks(self.rec, self.path)
+        kept = self.rec["result"]["camera"]["kept"]
+        self.assertEqual(len(tracks), len(kept))
+        w, h = self.size
+        sol = camera.solve(tracks, self.marks["circles"][0], w, h, even=self.rec["result"]["camera"]["even"], samples=2)
+        self.assertAlmostEqual(sol["ring_assumed"]["p"][0], self.rec["result"]["lens"]["k"], places=6)
 
 
 @unittest.skipIf(camera is None, "needs numpy, SciPy and OpenCV (the tracing environment)")

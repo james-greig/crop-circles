@@ -10,6 +10,7 @@ Needs numpy and OpenCV (the tracing environment, README.md); skipped otherwise:
 import math
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -19,9 +20,11 @@ from geometry import homography as hg  # noqa: E402
 try:
     import numpy as np
     import cv2
-    from geometry import pair
+    import scipy  # noqa: F401
+    from benchmark import render, repeat
+    from geometry import camera, pair, rectify
 except ImportError:
-    np = cv2 = pair = None
+    np = cv2 = pair = render = repeat = camera = rectify = None
 
 N = 900
 C = (450.0, 450.0)
@@ -138,6 +141,123 @@ class TestPair(unittest.TestCase):
         b = pair.apply(rep["h_out2"], pair.apply(self.h2, pts))
         self.assertLess(float(np.max(np.linalg.norm(a - b, axis=1))), 1.5)
         self.assertLess(rep["after"]["roundness_pct"][0], 0.2)
+
+
+ANGLE = 0.3
+TRAMS = [-24.0, 0.0, 24.0]
+
+
+def tracks_through(cam, mids, seed, shift=None):
+    """Wheel tracks (1.9 m apart) on the ground at the midlines mids (m), seen through cam. shift: {index: m}
+    moves a tramline sideways, as when its finder settled on the wrong pair of lines."""
+    rng = np.random.default_rng(seed)
+    u = np.array([math.cos(ANGLE), math.sin(ANGLE)])
+    n = np.array([-u[1], u[0]])
+    out = []
+    for j, m in enumerate(mids):
+        m = m + (shift or {}).get(j, 0.0)
+        two = []
+        for side in (-0.95, 0.95):
+            g = np.linspace(-32, 32, 200)[:, None] * u + (m + side) * n
+            p = np.column_stack(render.ground_to_photo(cam, g[:, 0], g[:, 1]))
+            two.append(p + rng.normal(0, 0.3, p.shape))
+        out.append(tuple(two))
+    return out
+
+
+@unittest.skipIf(np is None, "needs numpy, SciPy and OpenCV (the tracing environment)")
+class LensPair(unittest.TestCase):
+    """Two photos through cameras with different lenses, and the true map between them (no images needed)."""
+
+    @classmethod
+    def setUpClass(cls):
+        hard = render.CONDITIONS["hard"]
+        cls.cams = [render.camera(dict(hard, lens=k), np.random.default_rng(s)) for k, s in ((-0.06, 4), (-0.02, 9))]
+        g = cls.cams[0]["H"] @ np.linalg.inv(cls.cams[1]["H"])      # lens-free photo 2 px -> lens-free photo 1 px
+        cls.G = g / g[2, 2]
+        cls.tracks = [tracks_through(c, TRAMS, i) for i, c in enumerate(cls.cams)]
+        cls.recs = [cls.record(c, t, i) for i, (c, t) in enumerate(zip(cls.cams, cls.tracks))]
+
+    @staticmethod
+    def record(cam, tracks, seed):
+        """A rectify record as solve_photo leaves it, from the tracks and a clicked 30 m ring."""
+        th = np.linspace(0, 2 * math.pi, 12, endpoint=False)
+        ring = np.column_stack(render.ground_to_photo(cam, 30 * np.cos(th), 30 * np.sin(th)))
+        ring = (ring + np.random.default_rng(seed).normal(0, 1.0, ring.shape)).tolist()
+        w, h = cam["size"]
+        snapped = [[{"ok": True, "tracks_px": t} for t in tracks]]
+        got, why = rectify.camera_correction([ring], snapped, [True], w, h)
+        assert got, why
+        t, _, _ = rectify.output_frame(got["H_m"], w, h, [ring], got["lens"])
+        lines = [[tuple((a[i] + b[i]) / 2) for i in (0, -1)] for a, b in tracks]
+        return {"formation_id": "CC-2000-XX-0000", "photo_size": [w, h], "marks": {"circles": [ring]},
+                "result": {"H": hg.mat_mul(t, got["H_m"]), "lens": got["lens"], "tramlines": [lines],
+                           "tramline_even": [True], "camera": dict(got["record"], px_per_m=t[0][0])}}
+
+    def ground_error(self, rep, i):
+        """Metres left between the joint correction of photo i and the ground, turn and shift aside."""
+        X, Y = [v.ravel() for v in np.meshgrid(np.linspace(-25, 25, 7), np.linspace(-25, 25, 7))]
+        px = np.column_stack(render.ground_to_photo(self.cams[i], X, Y))
+        q = pair.apply(rep[f"h_out{i + 1}"], pair.lens_free(rep[f"lens{i + 1}"], px)) / rep["camera"]["px_per_m"]
+        a, b = q - q.mean(0), np.column_stack([X, -Y])
+        b = b - b.mean(0)
+        best = np.inf
+        for m in (b, b * [1, -1]):
+            u, _, vt = np.linalg.svd(a.T @ m)
+            best = min(best, float(np.sqrt(((a @ u @ vt - m) ** 2).sum(1).mean())))
+        return best
+
+    def test_points_go_from_photo_to_photo_through_both_lenses(self):
+        X, Y = np.array([-20.0, 5.0, 75.0]), np.array([10.0, -25.0, 50.0])     # the last near the photo's edge
+        one = np.column_stack(render.ground_to_photo(self.cams[0], X, Y))
+        two = np.column_stack(render.ground_to_photo(self.cams[1], X, Y))
+        lens = [{"k": c["k"], "centre": c["centre"].tolist(), "R": c["diag"]} for c in self.cams]
+        got = np.array(pair.carry_points(lens[1], self.G, lens[0], two))
+        self.assertLess(float(np.abs(got - one).max()), 0.02)
+        self.assertGreater(float(np.abs(pair.apply(self.G, two) - one).max()), 2.0)   # the lens matters there
+
+    def test_the_joint_camera_fits_both_photos(self):
+        rep = pair.solve_pair_camera(self.recs[0], self.tracks[0], self.recs[1], self.tracks[1], self.G)
+        self.assertEqual((len(rep["merged"]["same"]), rep["merged"]["added"], rep["merged"]["disputed"]), (3, 0, []))
+        self.assertEqual(rep["merged"]["ring"], "both photos' marks")
+        self.assertEqual(rep["lens1"], self.recs[0]["result"]["lens"])
+        self.assertEqual(rep["lens2"], self.recs[1]["result"]["lens"])
+        for i in (0, 1):
+            self.assertLess(self.ground_error(rep, i), 0.25)
+        self.assertIn("lens is held", " ".join(rep["camera"]["notes"]))
+
+    def test_a_tramline_the_photos_disagree_on_is_left_out_and_said(self):
+        moved = tracks_through(self.cams[1], TRAMS, 1, shift={2: 0.95})
+        rep = pair.solve_pair_camera(self.recs[0], self.tracks[0], self.recs[1], moved, self.G)
+        self.assertEqual(len(rep["merged"]["disputed"]), 1)
+        self.assertAlmostEqual(abs(rep["merged"]["disputed"][0]), 0.95, delta=0.15)
+        self.assertEqual(len(rep["camera"]["kept"]), 2)
+        self.assertIn("left out", " ".join(rep["camera"]["notes"]))
+        for i in (0, 1):
+            self.assertLess(self.ground_error(rep, i), 0.4)
+
+    def test_a_tramline_only_photo_2_shows_is_added(self):
+        rep = pair.solve_pair_camera(self.recs[0], self.tracks[0][:2], self.recs[1], self.tracks[1], self.G)
+        self.assertEqual((len(rep["merged"]["same"]), rep["merged"]["added"]), (2, 1))
+        for i in (0, 1):
+            self.assertLess(self.ground_error(rep, i), 0.25)
+
+    def test_a_lens_without_its_tracks_is_refused(self):
+        with self.assertRaises(ValueError):
+            pair.correct_pair(self.recs[0], None, self.recs[1], None)
+
+    def test_repeat_carries_a_trace_between_the_photos(self):
+        # traces in metres of each photo's own correction: a ground point must land on itself
+        X, Y = np.array([-20.0, 5.0, 25.0]), np.array([10.0, -25.0, 3.0])
+        lens = [{"k": c["k"], "centre": c["centre"].tolist(), "R": c["diag"]} for c in self.cams]
+        runs = [{"H": np.linalg.inv(c["H"]).tolist(), "lens": ln, "A": None, "frame": {"cx": 0.0, "cy": 0.0,
+                 "ppm": 1.0}} for c, ln in zip(self.cams, lens)]
+        runs[1].update(G=self.G.tolist(), G_lenses=lens)
+        two = repeat.carry(runs[0], runs[1])
+        with unittest.mock.patch.object(repeat.trace, "to_px", lambda f, p: p), \
+                unittest.mock.patch.object(repeat.render, "frame_to_ground", lambda f, u, v: (u, v)):
+            x, y = two(X, Y)
+        self.assertLess(float(np.abs(np.r_[x - X, y - Y]).max()), 0.005)
 
 
 if __name__ == "__main__":
