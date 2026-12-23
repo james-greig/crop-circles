@@ -51,6 +51,13 @@ GAUGE_OUT = 0.05         # a tramline's gauge more than this share from the rest
 SAMPLES = 30
 BOUNDS = {"k": 0.5, "a": 1.5, "b": 1.5, "l1": 0.9, "l2": 0.9}  # |l| < 1 keeps the horizon outside the photo
 NAMES = ("k", "a", "b", "l1", "l2")
+GAUGE_WILD = 0.15        # gauges further apart than this with no majority to settle it: the fit is refused (one
+                         # tractor has one gauge; sound fits spread up to 8%, on real and synthetic photos)
+LENS_LIMIT = 0.95        # a lens past this share of its bound was stopped by the bound, not measured: refused
+RING_OFF_PX = 4.5        # ring marks this far (rms) off any circle the tracks allow: three times a click's error
+EVEN_OFF = 0.15          # tramlines count as evenly spaced when each gap is within this share of a spacing from a
+                         # whole number of spacings (some may be missing between two that were found)
+HELD_SD = 1e-5           # a lens held at a known value (hold_k): the prior's sd about it
 
 
 # ---------------------------------------------------------------- the map
@@ -139,7 +146,7 @@ def _ground_and_grads(p, centre, R, pts, h=1.0):
     return G, (to_ground(p, centre, R, pts + [h, 0]) - G) / h, (to_ground(p, centre, R, pts + [0, h]) - G) / h
 
 
-def _residuals(x, data, even, ring, mult):
+def _residuals(x, data, even, ring, mult, hold_k=None):
     """Every residual in photo px (a ground distance divided by how fast it changes per photo px in its own
     direction, so no stretch of the ground can shrink it), then divided by that point's noise."""
     tracks, ring_pts, centre, R, sd, tw = data
@@ -160,18 +167,45 @@ def _residuals(x, data, even, ring, mult):
         e = e / rad[:, None]
         grad = np.hypot((Gx * e).sum(1), (Gy * e).sum(1))
         out.append((rad - np.exp(min(rc[2], 50.0))) / grad / RING_PX)
-    out.append(np.array([p[i] / PRIOR[nm] for i, nm in enumerate(NAMES)]))
+    out.append(np.array([(p[0] - hold_k) / HELD_SD if nm == "k" and hold_k is not None else p[i] / PRIOR[nm]
+                         for i, nm in enumerate(NAMES)]))
     return np.concatenate(out)
 
 
-def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=None):
+def spacings(mids):
+    """Which tramline of an evenly spaced set each midline is: whole numbers from the lowest one's 0, or None
+    where the gaps are not whole numbers of one spacing. mids must be on the ground, tilt already taken out:
+    perspective shrinks far gaps, and a missing tramline would be miscounted."""
+    mids = np.asarray(mids, float)
+    order = np.argsort(mids)
+    gaps = np.diff(mids[order])
+    if not len(gaps) or gaps.min() <= 0:
+        return None
+    for parts in (1, 2):             # the smallest gap found is one spacing, or two where none are neighbours
+        n = gaps * parts / gaps.min()
+        if np.abs(n - np.round(n)).max() <= EVEN_OFF:
+            out = np.zeros(len(mids))
+            out[order] = np.concatenate([[0], np.cumsum(np.round(n))])
+            return out
+    return None
+
+
+def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=None, hold_k=None):
     """One fit. tracks: [(points of track 1, points of track 2)] per tramline, photo px; ring_pts: outer
-    ring marks, photo px. sd: per tramline, each track's noise (px). Returns a dict (see describe)."""
+    ring marks, photo px. sd: per tramline, each track's noise (px). hold_k: the lens held at this value,
+    not fitted (points carried in from another photo say nothing about this one's lens: pair.py).
+    even: the tramlines evenly spaced, some perhaps missing; which are missing is counted after a first fit
+    that does not assume it, and where the gaps do not bear it out it is not used ("even" in the result).
+    Returns a dict (see describe)."""
     centre, R = frame(width, height)
     tracks = [(np.asarray(a, float), np.asarray(b, float)) for a, b in tracks]
     ring_pts = None if ring_pts is None else np.asarray(ring_pts, float)
     sd = sd or [(1.0, 1.0)] * len(tracks)
+    if even and start is None:
+        start = fit(tracks, ring_pts, width, height, sd=sd, hold_k=hold_k)
     p0 = np.zeros(5) if start is None else np.asarray(start["p"], float)
+    if hold_k is not None:
+        p0 = np.concatenate([[hold_k], p0[1:]])
     G = [(to_ground(p0, centre, R, a), to_ground(p0, centre, R, b)) for a, b in tracks]
     theta = _direction([g for pair in G for g in pair])     # the tracks' direction; n is across them
     n = np.array([-math.sin(theta), math.cos(theta)])
@@ -185,15 +219,11 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
     mult = None
     x0 = list(p0) + [theta, math.log(g0)]
     if even:
-        order = np.argsort(mids0)
-        gaps = np.diff(mids0[order])
-        S0 = float(np.min(gaps)) if len(gaps) else 1.0
-        mult = np.zeros(len(tracks))
-        mult[order] = np.concatenate([[0], np.cumsum(np.maximum(1, np.round(gaps / S0)))])
-        S0 = float(np.polyfit(mult, mids0, 1)[0]) if len(tracks) > 1 else 1.0
-        x0 += [float(mids0[order[0]]), math.log(abs(S0))]
-        if S0 < 0:
-            mult = -mult
+        mult = spacings(mids0)
+        even = mult is not None
+    if even:
+        S0, m0 = np.polyfit(mult, mids0, 1)
+        x0 += [float(m0), math.log(S0)]
     else:
         x0 += list(mids0)
     if ring:
@@ -209,11 +239,11 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
     tw = [[np.ones(len(a)), np.ones(len(b))] for a, b in tracks]
     for _ in range(ROUNDS):        # stray track points weighted down (Cauchy), ring marks and priors left as they are
         data = (tracks, ring_pts, centre, R, sd, tw)
-        r = least_squares(_residuals, x0, args=(data, even, ring, mult), x_scale="jac", max_nfev=600,
+        r = least_squares(_residuals, x0, args=(data, even, ring, mult, hold_k), x_scale="jac", max_nfev=600,
                           bounds=(lo, hi))
         x0 = r.x
         res = _residuals(r.x, (tracks, ring_pts, centre, R, sd, [[np.ones(len(a)), np.ones(len(b))]
-                                                                   for a, b in tracks]), even, ring, mult)
+                                                                   for a, b in tracks]), even, ring, mult, hold_k)
         k = 0
         for j, (a, b) in enumerate(tracks):
             for i, t in enumerate((a, b)):
@@ -221,10 +251,10 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
                 tw[j][i] = 1 / np.sqrt(1 + (z / LOSS) ** 2)
                 k += len(t)
     data = (tracks, ring_pts, centre, R, sd, tw)
-    res = _residuals(r.x, data, even, ring, mult)
+    res = _residuals(r.x, data, even, ring, mult, hold_k)
     J = r.jac
     raw = _residuals(r.x, (tracks, ring_pts, centre, R, sd, [[np.ones(len(a)), np.ones(len(b))]
-                                                             for a, b in tracks]), even, ring, mult)
+                                                             for a, b in tracks]), even, ring, mult, hold_k)
     down = sum(float((w < 0.5).sum()) for pair in tw for w in pair)
     try:
         cov = np.linalg.inv(J.T @ J)
@@ -241,7 +271,8 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
             "ring_rms_px": (float(np.sqrt(np.mean((res[ntr:ntr + len(ring_pts)] * RING_PX) ** 2)))
                             if ring else None),
             "ring": None if not ring else {"centre": rc[:2].tolist(), "r_units": math.exp(rc[2])},
-            "even": even, "ring_assumed": ring, "mult": None if mult is None else mult.tolist(),
+            "even": bool(even), "lens_held": hold_k is not None, "ring_assumed": ring,
+            "mult": None if mult is None else mult.tolist(),
             "centre": centre.tolist(), "R": R, "cost": float(r.cost)}
 
 
@@ -279,6 +310,22 @@ def odd_gauges(gs):
         out.append(j)
         left.remove(j)
     return sorted(out)
+
+
+def doubts(sol):
+    """Why a fit cannot be used, in words; empty when nothing says so. A fit can be precise and still wrong,
+    and its spread does not show these."""
+    out = []
+    g = [x["gauge_units"] for x in sol["gauges"]]
+    if g and max(g) / min(g) - 1 > GAUGE_WILD:
+        m = metres_per_unit(sol["tracks_only"])
+        out.append("the tramlines' wheel gauges disagree (" + ", ".join(f"{v * m:.2f}" for v in g) + " m) and no "
+                   "majority settles which is right")
+    for f in (sol["tracks_only"], sol["ring_assumed"]):
+        if f and not f["lens_held"] and abs(f["p"][0]) >= LENS_LIMIT * BOUNDS["k"]:
+            out.append(f"the lens ran to its limit (k {f['p'][0]:+.2f}), so it is not measured")
+            break
+    return out
 
 
 # ---------------------------------------------------------------- the whole thing
@@ -338,16 +385,19 @@ def _numbers(f, pt):
     return {"k": f["p"][0], "across": sc["across"], "overall": sc["overall"]}
 
 
-def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0):
+def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0, hold_k=None):
     """Fit with and without the ring assumed round; check each tramline's gauge; then the spread, two ways:
     redrawing every point within its noise (samples), and leaving out one tramline at a time (which shows
     when the tramlines disagree with each other more than their noise says). Returns the record for the
-    evidence layer (see describe)."""
+    evidence layer (see describe). hold_k: the lens held, not fitted (fit); its own uncertainty is then not
+    in the spread, and the notes say so."""
     tracks = orient(tracks)
     sd = track_noise(tracks)
-    notes = []
+    notes = [] if hold_k is None else ["the lens is held at the photo's own measured value: its uncertainty is "
+                                       "not in these numbers"]
     keep = list(range(len(tracks)))
-    base = fit(tracks, ring_pts, width, height, even=even, sd=sd)
+    base = fit(tracks, ring_pts, width, height, even=even, sd=sd, hold_k=hold_k)
+    asked, even = even, base["even"]
     gs = gauges(base, tracks, sd)
     odd = odd_gauges(gs)
     if odd:
@@ -357,10 +407,18 @@ def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0):
                                  for j in odd) + " of the others'")
         tracks = [tracks[j] for j in keep]
         sd = [sd[j] for j in keep]
-        base = fit(tracks, ring_pts, width, height, even=even, sd=sd)
+        base = fit(tracks, ring_pts, width, height, even=asked, sd=sd, hold_k=hold_k)
+        even = base["even"]
         gs = gauges(base, tracks, sd)
+    if asked and not even:
+        notes.append("even spacing not used: the gaps between the tramlines are not whole numbers of one spacing")
     has_ring = ring_pts is not None and len(ring_pts) >= 5
-    ringed = fit(tracks, ring_pts, width, height, even=even, ring=True, sd=sd, start=base) if has_ring else None
+    ringed = fit(tracks, ring_pts, width, height, even=even, ring=True, sd=sd, start=base,
+                 hold_k=hold_k) if has_ring else None
+    if ringed and ringed["ring_rms_px"] > RING_OFF_PX:
+        notes.append(f"the outer ring's marks are {ringed['ring_rms_px']:.0f} px (rms) off any circle the tracks allow: "
+                     "the marks are misplaced, the outline is not round or the ground not flat; the uncertainty does "
+                     "not count it")
     pt = np.asarray(ring_pts, float).mean(0) if has_ring else np.array([width / 2, height / 2])
     fits = {"tracks": base, "ring": ringed}
     rng = np.random.default_rng(seed)
@@ -368,14 +426,15 @@ def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0):
     for _ in range(samples):
         tr = [(a + rng.normal(0, s[0], a.shape), b + rng.normal(0, s[1], b.shape)) for (a, b), s in zip(tracks, sd)]
         rp = None if ring_pts is None else np.asarray(ring_pts, float) + rng.normal(0, RING_PX, np.shape(ring_pts))
-        draws.append({name: _numbers(fit(tr, rp, width, height, even=even, ring=name == "ring", sd=sd, start=f0), pt)
+        draws.append({name: _numbers(fit(tr, rp, width, height, even=even, ring=name == "ring", sd=sd, start=f0,
+                                        hold_k=hold_k), pt)
                       for name, f0 in fits.items() if f0})
     jack = []
     if len(tracks) >= 3:
         for j in range(len(tracks)):
             tr, s_ = [t for i, t in enumerate(tracks) if i != j], [x for i, x in enumerate(sd) if i != j]
             jack.append({name: _numbers(fit(tr, ring_pts, width, height, even=even, ring=name == "ring", sd=s_,
-                                            start=f0), pt) for name, f0 in fits.items() if f0})
+                                            start=f0, hold_k=hold_k), pt) for name, f0 in fits.items() if f0})
     else:
         notes.append("fewer than three tramlines: disagreement between tramlines cannot be counted in the "
                      "uncertainty")
@@ -409,6 +468,16 @@ def ledger(even, ring):
 
 def metres_per_unit(f):
     return GAUGE_M / f["gauge_units"]
+
+
+def lens_and_homography(f):
+    """A fit as the two steps a correction is applied in: the lens (homography.undistort's record), and the
+    homography from lens-free photo px to ground metres."""
+    c, R = f["centre"], f["R"]
+    N = np.array([[1 / R, 0, -c[0] / R], [0, 1 / R, -c[1] / R], [0, 0, 1.0]])
+    m = metres_per_unit(f)
+    H = np.diag([m, m, 1.0]) @ homography(f["p"]) @ N
+    return {"k": float(f["p"][0]), "centre": [float(c[0]), float(c[1])], "R": float(R)}, H / H[2, 2]
 
 
 def describe(sol):

@@ -137,6 +137,8 @@ def run_second(fid, out_dir):
         result.update(_trace(fid, sec["photo_url"], sec["photo_sha256"], photo_fetch.DIR / m["path"], w, h,
                              sec["marks"]))
         result["G"] = pair["joint"]["G"]
+        # the lenses G was made with; pairs solved before the lens have none, and G there maps photo px as they are
+        result["G_lenses"] = [pair["joint"].get("lens1"), pair["joint"].get("lens2")]
         result["registration"] = {k: pair["joint"]["registration"].get(k) for k in ("ok", "residual", "turn_by")}
     except (Exception, SystemExit) as e:
         result.update({"ok": False, "error": f"{type(e).__name__}: {e}"[:300], "traceback": traceback.format_exc()[-1500:]})
@@ -216,12 +218,14 @@ def from_photo(r):
 
 def carry(base, other):
     """base trace metres -> other trace metres, through the photo (or, for a second photo, through
-    the pair's map G from photo 2 to photo 1)."""
+    the pair's map G from photo 2 to photo 1, which is between their lens-free px where the pair was made
+    with lenses)."""
     a, b = to_photo(base), from_photo(other)
     if other.get("G") is None:
         return lambda X, Y: b(*a(X, Y))
     Gi = np.linalg.inv(np.array(other["G"], float))
-    return lambda X, Y: b(*_apply_h(Gi, *a(X, Y)))
+    lens1, lens2 = other.get("G_lenses") or (None, None)
+    return lambda X, Y: b(*_distort(lens2, *_apply_h(Gi, *_undistort(lens1, *a(X, Y)))))
 
 
 def _circles(shapes):
