@@ -1,7 +1,8 @@
 # Phase 3 plan: the evidence record and the fitted layer
 
-Proposal, 2026-12-23. For James to agree before anything is built. It follows
-sections 6–12 of `vectoriser-review-2026-12.md`.
+Proposed 2026-12-23. **James agreed all eight decisions below, as recommended, on
+2026-12-23.** Nothing is built yet. It follows sections 6–12 of
+`vectoriser-review-2026-12.md`.
 
 ## The plan in one page
 
@@ -37,9 +38,9 @@ would want to study was gone. It also gives no margin of error for a shape.
   stay quoted at 10%. Ratios do not depend on it.
 - Whether a flattened patch is design or damage, or what the maker intended.
 
-**Decisions for you**
+**Decisions (all agreed as recommended)**
 
-| | Question | My recommendation |
+| | Question | Recommendation, agreed |
 |---|---|---|
 | 1 | Keep evidence records for good, adding a new one each time a photo is solved again? | Yes. Numbers in the repository; photos, corrected images and maps in the private cache, identified by hash. |
 | 2 | Put the measured edges (numbers, not pictures) in the repository? | Yes, about 35–70 KB a formation. Without them nobody can check the shapes. |
@@ -48,7 +49,7 @@ would want to study was gone. It also gives no margin of error for a shape.
 | 5 | How are shapes chosen? | Every shape pays the same price per number it needs. No credit for symmetry, shared centres or equal sizes. Near ties are kept and shown. |
 | 6 | What happens to damage? | Keep it, labelled "flattened, origin unknown". The software does not judge. |
 | 7 | How cautious should the margins be? | Slightly too wide rather than too narrow. No new sizes in metres are published until the wheel-track fault below is fixed. |
-| 8 | Are the pass marks and stop rules in section 2.7 right? | Agree them now, before building. Today's tracer stays until the new one passes, and the site's drawings do not change in this phase. |
+| 8 | Are the pass marks and stop rules in section 2.7 right? | Yes, fixed before building starts. Today's tracer stays until the new one passes, and the site's drawings do not change in this phase. |
 
 ---
 
