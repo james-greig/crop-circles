@@ -348,7 +348,7 @@ def summary_md(rs):
         f = _med(r.get("err_pct") for r in rs if r["case"] == c["name"] and r.get("light") == "field")
         lo = _med(r.get("err_pct") for r in rs if r["case"] == c["name"] and r.get("light") == "local")
         if f is not None:
-            lines.append(f"| {c['name']} | {f:.2f} | {lo:.2f} |")
+            lines.append(f"| {c['name']} | {_fmt(f, 2)} | {_fmt(lo, 2)} |")
     return "\n".join(lines) + "\n"
 
 

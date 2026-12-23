@@ -278,7 +278,8 @@ class WholeDesign(unittest.TestCase):
 class Report(unittest.TestCase):
     def test_shadows_unscored_and_failed_runs(self):
         base = {"case": "star", "stage": "A", "light": "field", "ok": True, "design_cover_pct": 100.0}
-        read = {k: 1.0 for k in ("err_pct", "threshold_err_pct", "confident_wrong_pct", "ece", "area_ratio")}
+        read = {k: 1.0 for k in ("err_pct", "threshold_err_pct", "confident_wrong_pct", "ece", "area_ratio",
+                                 "track_cover_pct")}
         shade = {"shade_read_pct": 97.0, "shade_err_pct": 60.0, "lit_read_pct": 98.0, "lit_err_pct": 0.5}
         md = map_bench.summary_md([
             dict(base, condition="clean", seed=1, **read), dict(base, condition="shadow_40", seed=1, **read, **shade),
