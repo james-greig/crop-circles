@@ -28,9 +28,10 @@ The model (docs/vectoriser-review-2026-12.md, "Probability map plan"):
   - the crops' levels are taken from readable areas only: crop in a deep shadow would otherwise be read as
     one "crop" and crop in the light as the other (_read);
   - light: "field" (one brightness per crop over the whole map) or "local" (each crop's brightness
-    estimated within about LOCAL_M, falling back to the whole field's where little of it is near). The
-    local version handles gradients and cloud shadow, and fails where laid crop changes brightness with
-    the direction it was laid (it then calls dark petals standing). "field" is the default; "local" is
+    estimated within about LOCAL_M, falling back to the whole field's, in the light found there, where little
+    of it is near: _em_local). The local version handles gradients and cloud shadow, and is weakest where
+    broad laid crop changes brightness with the direction it was laid (it can call dark petals standing) and
+    in faint, grainy crop far from anything flattened. "field" is the default; "local" is
     scored beside it on the benchmark (src/benchmark/map_bench.py).
 
 Visitors' damage is flattened crop and the map says so: whether a flattened patch belongs to the design
@@ -60,6 +61,9 @@ ROI_R = 1.15            # the map covers this many outer radii about the design'
 ITERATIONS = 6          # EM rounds from the threshold
 LOCAL_M = 6.0           # local light: each crop's brightness estimated over this scale (Gaussian sd, metres) ...
 LOCAL_PRIOR = 0.02      # ... weighed against the whole field's as if this share of the window were that crop
+MIN_SHARE = 1e-3        # ... of each crop is allowed for everywhere, so that neither can be ruled out
+ONE_LIGHT = 4           # local light's first rounds, with both crops held to one light (_em_local)
+SETTLE = 2              # local light's last rounds, which place the levels without pushing edges (_em_local)
 MIN_GAIN = 0.02         # two crops must explain the readable map better than one by this much (mean log likelihood
                         # a pixel), else the whole map is low contrast. Measured: pure noise -0.002 to -0.004; the
                         # faintest real formations so far 0.058-0.062 (CC-2021-GB-0007, -2022-GB-0012, -2020-GB-0024);
@@ -92,8 +96,9 @@ TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
 MIN_VAR = 1.0
 EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two crops' difference in brightness (edge_odds)
-VERSION = 3             # 2: brightness places the edges, low contrast per area, the whole design covered
+VERSION = 4             # 2: brightness places the edges, low contrast per area, the whole design covered
                         # 3: low contrast only where the light is far from the field's
+                        # 4: local light no longer follows the crop
 
 ASSUMPTIONS = [
     "flattened and standing crop each have one brightness distribution (normal), with a shared spread",
@@ -272,26 +277,75 @@ def poor_light(over, *a, **kw):
     return keep[lab]
 
 
-def _em(c, start, fit, light, S):
+def _em(c, bright, start, fit, light, S):
     """Two crops, one spread, even odds, from the reading start: (p over the image, m1, m0, v)."""
+    if light == "local":
+        return _em_local(c, bright, start, fit, S)
     p = start.astype(np.float32)
     for _ in range(ITERATIONS):
         w1, w0 = p * fit, (1 - p) * fit
-        n1, n0 = float(w1.sum()), float(w0.sum())
-        if n1 < 1 or n0 < 1:
-            raise ValueError("the map reads one crop only: flattened and standing cannot be told apart")
-        g1, g0 = float((c * w1).sum() / n1), float((c * w0).sum() / n0)
-        if light == "local":
-            m1 = (_blur(c * w1, S) + LOCAL_PRIOR * g1) / (_blur(w1, S) + LOCAL_PRIOR)
-            m0 = (_blur(c * w0, S) + LOCAL_PRIOR * g0) / (_blur(w0, S) + LOCAL_PRIOR)
-            vg = float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0))
-            v = (_blur(w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2, S) + LOCAL_PRIOR * vg) / (_blur(fit, S) + LOCAL_PRIOR)
-        else:
-            m1, m0 = g1, g0
-            v = float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0))
-        v = np.maximum(v, MIN_VAR)
+        n1, n0 = _both(w1, w0)
+        m1, m0 = float((c * w1).sum() / n1), float((c * w0).sum() / n0)
+        v = max(float((w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2).sum() / (n1 + n0)), MIN_VAR)
         # even odds and one spread: the log odds are linear in c, zero midway between the means
         p = _odds(((c - m0) ** 2 - (c - m1) ** 2) / (2 * v))
+    return p, m1, m0, v
+
+
+def _both(w1, w0):
+    n1, n0 = float(w1.sum()), float(w0.sum())
+    if n1 < 1 or n0 < 1:
+        raise ValueError("the map reads one crop only: flattened and standing cannot be told apart")
+    return n1, n0
+
+
+def _em_local(c, bright, start, fit, S):
+    """_em in local light: each crop's level, and the spread, estimated within about S px (Gaussian) of each pixel.
+
+    How much a pixel counts towards a crop's level depends on how much of that crop there is near by (share), not
+    on even odds. At even odds the grain of open field alone counts as a few % of flattened crop there; with no
+    real flattened crop near to outweigh it, the flattened level sinks to the grain's, more field passes for
+    flattened crop, and round after round the light follows the crop (CC-2021-GB-0017). The reading itself
+    stays at even odds.
+
+    Where there is little of a crop near by, its level is the whole field's (as if LOCAL_PRIOR of the window were
+    that crop there) in the light found near by, and the light is the brightness there over what the crops read
+    there would show in the field's.
+
+    For the first ONE_LIGHT rounds the shares are judged with both crops at the field's levels in that one light, and
+    so as far apart as they are in the field: two levels free to move can split the grain of a single crop
+    between them. After that each crop's own level counts, as crop laid another way is brighter or darker in the
+    same light (one light throughout read 11% of standing_islands wrongly).
+
+    The last SETTLE rounds count a pixel towards the crops by the reading (even odds), scaled so that each crop
+    keeps the total its share gives it: a crop's own share alone gives a mixed edge pixel to whichever crop there
+    is more of, which pushes the edges of thin flattened crop inwards."""
+    blur = lambda a: _wide_blur(a, S)  # noqa: E731
+    p = r = start.astype(np.float32)
+    near, share = np.maximum(blur(fit), 1e-6), None
+    rounds = ONE_LIGHT + ITERATIONS
+    for k in range(rounds + SETTLE):
+        w1, w0 = r * fit, (1 - r) * fit
+        if k >= rounds:
+            e1, e0 = p * fit, (1 - p) * fit
+            w1 = e1 * np.minimum(blur(w1) / np.maximum(blur(e1), 1e-6), 1)
+            w0 = e0 * np.minimum(blur(w0) / np.maximum(blur(e0), 1e-6), 1)
+        n1, n0 = _both(w1, w0)
+        g1, g0 = float((c * w1).sum() / n1), float((c * w0).sum() / n0)
+        b1, b0 = float((bright * w1).sum() / n1), float((bright * w0).sum() / n0)
+        here = ((blur(bright * fit) + LOCAL_PRIOR * b0) / (blur((r * b1 + (1 - r) * b0) * fit) + LOCAL_PRIOR * b0))
+        m1 = (blur(c * w1) + LOCAL_PRIOR * g1 * here) / (blur(w1) + LOCAL_PRIOR)
+        m0 = (blur(c * w0) + LOCAL_PRIOR * g0 * here) / (blur(w0) + LOCAL_PRIOR)
+        off = w1 * (c - m1) ** 2 + w0 * (c - m0) ** 2
+        v_all = float(off.sum() / (n1 + n0))
+        v = np.maximum((blur(off) + LOCAL_PRIOR * v_all) / (blur(fit) + LOCAL_PRIOR), MIN_VAR)
+        odds = ((c - m0) ** 2 - (c - m1) ** 2) / (2 * v)
+        p = _odds(odds)                                     # at even odds
+        if k < ONE_LIGHT:
+            odds = ((c - g0 * here) ** 2 - (c - g1 * here) ** 2) / (2 * max(v_all, MIN_VAR))
+        now = p if share is None else _odds(odds + np.log((share + MIN_SHARE) / (1 - share + MIN_SHARE)))
+        share = blur(now * fit) / near
+        r = _odds(odds + np.log((share + MIN_SHARE) / (1 - share + MIN_SHARE)))
     return p, m1, m0, v
 
 
@@ -342,8 +396,12 @@ def _read(c, bright, fit, ref, light, ppm):
         lit = fit & ~low
         if lit.sum() < 100:
             lit = fit
-        start = vz.threshold(c, lit)
-        p, m1, m0, v = _em(c, start, lit, light, LOCAL_M * ppm)
+        start = begin = vz.threshold(c, lit)
+        if light == "local" and ref is not None:
+            # where little is flattened the threshold splits the field's own grain, and local light, unlike the
+            # field's, can settle on that: it starts from the ring's levels instead
+            begin = ((c > (ref["flat"] + ref["standing"]) / 2) & lit).astype(np.uint8)
+        p, m1, m0, v = _em(c, bright, begin, lit, light, LOCAL_M * ppm)
         was, low = low, first & poor_light(fit, c, p, bright, lit, m1, m0, AREA_M * ppm)
         if (was == low).all():
             break
