@@ -208,7 +208,7 @@ def page_dates():
     body = f"""
   <section class="sheet">
     <h2>Why the time of year matters</h2>
-    <p class="lead">Most formations are found in June, July and August, while the crops stand tall. The summer solstice falls in the busiest weeks, so a pile of solstice formations proves nothing by itself. Chance has to be worked out from each country's own season.</p>
+    <p class="lead">Most formations are found in June, July and August, while the crops stand tall. The summer solstice falls in the busiest weeks, so a pile of solstice formations proves nothing by itself. So "chance" isn't spread evenly across the year: it is worked out from each country's own formations, from the dates they are actually found on. That pattern already follows the local crops, oilseed rape in spring and wheat and barley in summer, in the mix each country grows.</p>
     {season}
     <p class="caption">Formations found in each month, worldwide: {n(total)} formations dated to the day or month. June, the solstice month, is in red.</p>
   </section>
@@ -230,7 +230,13 @@ def page_dates():
       <p>"Not confirmed" isn't "disproved". The sealed part is smaller, so a real but weak effect could hide in it. But both estimates fall short of the {e1["min_ratio"]}× we said in advance a date pattern would need to reach to matter.</p>
       <p>Full moons, new moons and eclipses look like chance in both parts.</p>
       <h3>How we tested it</h3>
-      <p>For each formation we took the date it was found. To work out chance, we gave every formation a random date in the same year, drawn from its own country's season and from the days of the week formations tend to be found on, and counted how many land within a day of each event. Eclipses are every solar and lunar eclipse NASA lists. Reports of the same formation, or of formations found close together in the same year, count once.</p>
+      <p>For each formation we took the date it was found, using formations in the Northern Hemisphere so that southern seasons don't mix in. To work out chance, we gave every formation a random date in the same year, drawn from its own country's pattern of formation dates (smoothed over about two weeks) and from the days of the week formations tend to be found on. Then we counted how many land within a day of each event. Eclipses are every solar and lunar eclipse NASA lists. Reports of the same formation, or of formations found close together in the same year, count once.</p>
+      <h3>Why not match the season more closely?</h3>
+      <p>The season is matched country by country. It doesn't separate regions within a country, different crops, or early and late years. We chose that on purpose, for two reasons:</p>
+      <ul>
+        <li>The closer "chance" follows the real dates, the more it absorbs the thing being tested. Matched day by day, a real solstice spike would simply become part of "the season". Smoothing over about two weeks keeps the season but leaves room to see a spike.</li>
+        <li>These tests were written down and published before the sealed check, and each was run once. Changing how chance is worked out now, after seeing the results, would be choosing the method to suit the answer. A finer check could still be run on the first-look data, but it would count only as exploration.</li>
+      </ul>
     </div>
     {tech_block(ids)}
   </section>"""
