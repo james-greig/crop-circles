@@ -594,11 +594,11 @@ through clustering. The clustering check stays exploratory.
 
 ## T-C1: exploration
 
-**Status: not registered.** Definitions 3 and 4 below (three-hourly times,
-the 10 years either side) were chosen by James Greig on 2026-12-22, before
-any ERA5 value was compared with a formation, and are in the
-[change log](hypotheses.md#change-log). The rest are proposals for him to
-adopt or change there before `confirm.py register`. The exploration result
+**Status: not registered; all definitions adopted.** Definitions 3 and 4
+below (three-hourly times, the 10 years either side) were chosen by James
+Greig on 2026-12-22, before any ERA5 value was compared with a formation.
+He adopted the rest unchanged on 2026-12-24, after the exploration result
+below. Both are in the [change log](hypotheses.md#change-log). The exploration result
 is null (below). Nothing has been run on the holdout. Its weather has
 been fetched (see "Holdout data" below) but not decoded. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
@@ -653,7 +653,7 @@ retried after the network dropped. The cache holds 91 raw GRIB files
 `311de5c8e40834c892a668e76622ce41cfe75521ace51780f4076da203614358`.
 `era5.py plan` on the exploration bundle now needs 0 further requests.
 
-**Proposed definitions** (what the frozen text leaves open):
+**Definitions** (what the frozen text leaves open; all adopted, see Status):
 1. **Sample.** The night's morning is the date appeared if a source gives it
    to the day, else the date found (as `sky.py`); location precision at
    most 5,000 m; the morning from 1940-01-02 to 2026-11-30 (the last whole
@@ -703,7 +703,7 @@ retried after the network dropped. The cache holds 91 raw GRIB files
    names CAPE only, and C makes no single prediction about wind (a vortex
    theory needs some wind; convection does not).
 
-**Exploration result (2026-12-23).** Under the proposed definitions,
+**Exploration result (2026-12-23).** Under these definitions,
 formation nights are ordinary nights. The mean rank of the formation
 night's CAPE among its own baseline nights is **0.493** (no effect: 0.500;
 a result: at least 0.667), p 0.83 from 10,000 draws, over 1,842 groups. Every
@@ -731,8 +731,8 @@ just as ordinary: mean rank 0.493, two-sided p 0.34. Logged as I0011.
 All logged as I0012–I0025 and dropped. No variant comes near the 2/3
 threshold; the largest mean rank, 0.511 outside Great Britain, is within
 chance (p 0.19). The variants are the reasonable alternatives to each
-proposed definition. None of them was chosen after seeing a result, so the
-proposals stand as written.
+proposed definition. None of them was chosen after seeing a result, and
+the proposals were adopted as written.
 
 *The literal reading* (I0026): the formations' mean night CAPE is
 45.6 J/kg. The top-third point of all baseline nights pooled is 10.1 J/kg,

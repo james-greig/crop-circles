@@ -6,8 +6,9 @@ baseline, nights from the same place and the same weeks of other years;
 counts as a result, mean CAPE in the top third of the baseline nights.
 Primary, one-sided (hypothesis C predicts convectively unstable nights).
 
-What the frozen text leaves open is settled here as proposed in
-docs/analysis.md (T-C1: exploration), not yet adopted:
+What the frozen text leaves open is settled here as defined in
+docs/analysis.md (T-C1: exploration) and adopted in the change log of
+docs/hypotheses.md (2026-12-22 and 2026-12-24):
 1. Sample. Date appeared if a source gives it to the day, else date found
    (as sky.py); location_precision_m <= 5,000; the night's morning from
    1940-01-02 to the last ERA5 month fetched. Each split group once, at its
