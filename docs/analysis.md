@@ -588,8 +588,9 @@ through clustering. The clustering check stays exploratory.
 the 10 years either side) were chosen by James Greig on 2026-12-22, before
 any ERA5 value was compared with a formation, and are in the
 [change log](hypotheses.md#change-log). The rest are proposals for him to
-adopt or change there before `confirm.py register`. Nothing has been run on
-the holdout. Code: `src/analysis/weather.py`
+adopt or change there before `confirm.py register`. The exploration result
+is null (below). Nothing has been run on the holdout, and no holdout
+weather has been fetched. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
 `tests/test_weather.py` (synthetic weather only); ideas in
 `data/analysis/ideas.csv`.
@@ -634,6 +635,13 @@ hour of every night in every year, would take 3–8 days of CDS time for the
 exploration sample alone, which is why definitions 3 and 4 thin it. The
 three-hourly times for the 10 years either side came to 90 requests,
 999,135 fields and about 2.4 GB.
+
+*What was fetched.* 2026-12-21 to 2026-12-23: 90 requests, two of them
+retried after the network dropped. The cache holds 91 raw GRIB files
+(2.3 GB; the extra one is the one-year timing request for England described above), all matching
+`manifest.jsonl` (`python3 src/geo/era5.py check`). The manifest's sha256 is
+`311de5c8e40834c892a668e76622ce41cfe75521ace51780f4076da203614358`.
+`era5.py plan` on the exploration bundle now needs 0 further requests.
 
 **Proposed definitions** (what the frozen text leaves open):
 1. **Sample.** The night's morning is the date appeared if a source gives it
@@ -684,6 +692,43 @@ three-hourly times for the 10 years either side came to 90 requests,
    speed, two-sided) but does not enter the decision: the frozen criterion
    names CAPE only, and C makes no single prediction about wind (a vortex
    theory needs some wind; convection does not).
+
+**Exploration result (2026-12-23).** Under the proposed definitions,
+formation nights are ordinary nights. The mean rank of the formation
+night's CAPE among its own baseline nights is **0.493** (no effect: 0.500;
+a result: at least 0.667), p 0.83 from 10,000 draws, over 1,842 groups. Every
+group had its night and a median of 300 baseline nights. 31.7% of
+formation nights fall in their own top third (no effect: 33.3%). Wind is
+just as ordinary: mean rank 0.493, two-sided p 0.34. Logged as I0011.
+
+| Variant (1,000 draws each) | Groups | Mean rank | p | Top third |
+|---|---|---|---|---|
+| Night maximum CAPE instead of the mean | 1,842 | 0.494 | 0.80 | 32.1% |
+| Baseline 3 days either side, not 7 | 1,842 | 0.494 | 0.79 | 32.5% |
+| Baseline 5 years either side, not 10 | 1,842 | 0.493 | 0.84 | 31.8% |
+| The night before (formation a day older) | 1,842 | 0.497 | 0.68 | 33.1% |
+| Great Britain only | 1,366 | 0.487 | 0.95 | 30.3% |
+| Outside Great Britain | 476 | 0.511 | 0.19 | 35.5% |
+| Date appeared given by a source | 219 | 0.489 | 0.70 | 29.2% |
+| Found by 1989 | 76 | 0.502 | 0.47 | 32.9% |
+| Archive: connector | 1,053 | 0.497 | 0.62 | 32.1% |
+| Archive: crop_decoder | 1,088 | 0.497 | 0.64 | 32.2% |
+| Archive: cropcirclesonline | 442 | 0.504 | 0.37 | 31.9% |
+| Archive: iccra | 125 | 0.466 | 0.92 | 26.4% |
+| Archive: vigay_iccdb | 645 | 0.490 | 0.78 | 29.5% |
+| Wind speed (two-sided) | 1,842 | 0.493 | 0.35 | 31.9% |
+
+All logged as I0012–I0025 and dropped. No variant comes near the 2/3
+threshold; the largest mean rank, 0.511 outside Great Britain, is within
+chance (p 0.19). The variants are the reasonable alternatives to each
+proposed definition. None of them was chosen after seeing a result, so the
+proposals stand as written.
+
+*The literal reading* (I0026): the formations' mean night CAPE is
+45.6 J/kg. The top-third point of all baseline nights pooled is 10.1 J/kg,
+and their mean is 48.9 J/kg. Random baseline nights clear that bar in 100%
+of draws. That is why definition 6 ranks each night at its own place and
+season instead.
 
 **Holdout data (needs a decision before registration).** The registered
 script reads ERA5 only from the cache, pinned by the manifest's sha256, so

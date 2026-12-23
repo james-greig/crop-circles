@@ -137,6 +137,7 @@ def sample(bundle, errors=None, max_precision=MAX_PRECISION_M, last=LAST_MORNING
 # --- nights ---------------------------------------------------------------------------
 
 _SUN = {}
+SUN_CACHE_MAX = 2_000_000
 
 
 def window(point, morning):
@@ -145,9 +146,9 @@ def window(point, morning):
     if key not in _SUN:
         lat, lon = point
         ev, dw = sky.sun(morning - timedelta(days=1), lat, lon), sky.sun(morning, lat, lon)
+        if len(_SUN) >= SUN_CACHE_MAX:
+            _SUN.clear()  # before storing, so the value just worked out is kept
         _SUN[key] = (ev[1], dw[0]) if isinstance(ev, tuple) and isinstance(dw, tuple) else None
-        if len(_SUN) > 2_000_000:
-            _SUN.clear()
     return _SUN[key]
 
 

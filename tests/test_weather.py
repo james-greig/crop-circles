@@ -118,6 +118,20 @@ class Grid(unittest.TestCase):
 
 
 class Nights(unittest.TestCase):
+    def test_full_sun_cache_keeps_the_new_value(self):
+        saved = weather.SUN_CACHE_MAX
+        weather.SUN_CACHE_MAX = 1
+        try:
+            weather._SUN.clear()
+            first = weather.window(AVEBURY, date(2000, 6, 22))
+            second = weather.window(AVEBURY, date(2000, 6, 23))   # cache full: cleared, then stored
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+            self.assertEqual(len(weather._SUN), 1)
+        finally:
+            weather.SUN_CACHE_MAX = saved
+            weather._SUN.clear()
+
     def test_midsummer_night_in_wiltshire(self):
         hours = weather.night_hours(AVEBURY, date(2000, 6, 22), step=1)
         self.assertEqual(hours[0], datetime(2000, 6, 21, 21))      # sunset about 20:30 UTC
