@@ -852,6 +852,23 @@ class ExactArcs(unittest.TestCase):
             self.assertAlmostEqual(self._middle(s), m, delta=0.02)
             self.assertAlmostEqual(shp.sweep(s), 1.0, delta=0.02)
 
+    def test_arcs_bending_opposite_ways_are_not_averaged(self):
+        """Arcs of 74 and 79 m radius with much the same ends, one bending out and one in, averaged to an all
+        but straight one of over 1000 m, a bend neither has (star, typical, overhead seed 3)."""
+        def arc(r, way, turn):                              # 17 m from end to end, its ends 20 m out
+            half = math.degrees(math.asin(8.5 / r))
+            mid = 0 if way > 0 else 180
+            s = {"type": "arc", "cx": 20 - way * r * math.cos(math.radians(half)), "cy": 0.0, "r_in": r - 0.35,
+                 "r_out": r + 0.35, "a0": mid - half, "a1": mid + half, "fill": "flat"}
+            s = shp.transform(s, shp.rotation(turn), (0.0, 0.0))
+            return dict(s, a1=s["a0"] + 2 * half)
+        arcs = [arc(74.0, 1, 0), arc(79.0, -1, 120)]
+        was = [dict(s) for s in arcs]
+        made = vz.exact_arcs(arcs, (0.0, 0.0), 3)
+        self.assertLess(max(s["r_out"] for s in arcs), 80)
+        self.assertEqual(made, 0)
+        self.assertEqual(arcs, was)
+
     def test_an_arc_with_no_copy_is_left_alone(self):
         arcs = self._pieces((40, 0.1), (100, 30.0)) + [dict(self._pieces((0, 1))[0], a0=0.0, a1=360.0)]
         was = [dict(s) for s in arcs]
