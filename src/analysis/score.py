@@ -122,9 +122,8 @@ READINGS = {
           "one of them, or one that is pending or waits, is not evidence).",
     "R6": "A confirmed dataset result includes the formations of its holdout sample: for T-M2a(ii), "
           "each split group's best-located member, as the test counted them.",
-    "R7": "H0008 scores at half weight because no copying baseline exists. Its archive check was not "
-          "run (it needs per-archive counts from the single holdout run); the two halvings are not "
-          "stacked until James decides.",
+    "R7": "H0008 scores at half weight because no copying baseline exists. Its archive check found the "
+          "same way in every archive it applies to (archive_checks.csv), so it is not halved for that.",
     "R8": "A weakening item 'of weight 2 or more' is judged on the item's own weight, before the "
           "per-source cap.",
     "R9": "A maker's dated evidence is marked -1 for B, whose text counts claims that 'routinely' come with "
@@ -363,7 +362,7 @@ RESULTS = {
     "H0010": ("T-C1", {"C": +1}),            # C predicts links to weather
 }
 COPYING_BASELINE = set()     # M tests with a copying baseline available (none: fewer than 30 known-team formations)
-ARCHIVE_CHECK = {}           # test -> "same way" | "depends on the archive"; not run for any test yet (R7)
+ARCHIVE_CHECK = {"H0008": "same way"}     # test -> "same way" | "depends on the archive" (archive_checks.csv, R7)
 
 
 def confirmed_results(layout):
