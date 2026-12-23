@@ -2014,38 +2014,30 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0):
 
 
 def curve_shape(arc, M, ppm):
-    """A thin curve (px, from thin_curves) as an "arc" shape in metres (y up: the px frame's anticlockwise
-    is clockwise there, so the ends swap)."""
+    """A thin curve (px, from thin_curves) as an "arc" shape in metres, on the circle it was found on: its
+    ends, middle and width stay where they were seen, however short it is. (A circle fitted again through
+    points of the curve itself, each rounded to the millimetre, has nothing to go on when the curve is
+    short: a 0.3 degree piece of a 20 m ring came out with a radius of about a metre.)"""
     cx, cy, r, t0, t1, width = arc
-    pt = lambda t: M((cx + r * math.cos(t), cy + r * math.sin(t)))  # noqa: E731
-    P = [np.asarray(pt(t), float) for t in np.linspace(t0, t1, 9)]
-    ccx, ccy, rm = fit_circle(np.asarray(P))
-    ang = lambda q: math.degrees(math.atan2(q[1] - ccy, q[0] - ccx)) % 360  # noqa: E731
-    a_start, a_mid, a_end = ang(P[0]), ang(P[4]), ang(P[-1])
-    # the way round from P[0] to P[-1] that passes P[4]
-    if (a_mid - a_start) % 360 <= (a_end - a_start) % 360:
-        a0, sw = a_start, (a_end - a_start) % 360
-    else:
-        a0, sw = a_end, (a_start - a_end) % 360
-    wm = width / ppm
-    return {"type": "arc", "cx": round(float(ccx), 3), "cy": round(float(ccy), 3),
-            "r_in": round(float(rm) - wm / 2, 3), "r_out": round(float(rm) + wm / 2, 3),
-            "a0": round(a0, 2), "a1": round(a0 + sw, 2), "fill": "flat"}
+    return ring_arc_shape((cx, cy, r - width / 2, r + width / 2, t0, t1), M, ppm)
 
 
 def ring_arc_shape(arc, M, ppm):
-    """A piece of a thin ring (px, from ring_arcs) as an "arc" shape in metres, about the ring's own
-    centre, the way circles are (M of the centre, radii over ppm). Not refitted through the piece's own
-    points as curve_shape does: a piece a ray or two long has no circle of its own to fit. The px frame's
-    anticlockwise is clockwise in metres (y up), so the piece starts at its t1 end."""
+    """An arc about a known centre (px: a piece of a thin ring, from ring_arcs, or a thin curve) as an
+    "arc" shape in metres, the way circles are: M of the centre, radii over ppm. M must be a plain scale
+    of ppm, y turned over, as it is in vectorise(): the affine that makes the ring round (round_up) is
+    applied to the map before anything is traced, and is not in M. The px frame's anticlockwise is
+    clockwise in metres (y up), so the piece starts at its t1 end."""
     cx, cy, ri, ro, t0, t1 = arc
     x, y = M((cx, cy))
     mid = (ri + ro) / 2
     ex, ey = M((cx + mid * math.cos(t1), cy + mid * math.sin(t1)))
-    a0 = math.degrees(math.atan2(ey - y, ex - x)) % 360
+    a0, sw = math.degrees(math.atan2(ey - y, ex - x)) % 360, math.degrees(t1 - t0)
+    if sw >= 359.995:           # all the way round (a curve's ends can run past each other): 0 to 360 exactly
+        a0, sw = 0.0, 360.0
     r_in, r_out = round(ri / ppm, 3), round(ro / ppm, 3)
     return {"type": "arc", "cx": x, "cy": y, "r_in": r_in, "r_out": max(r_out, r_in + 0.001),
-            "a0": round(a0, 2), "a1": round(a0 + math.degrees(t1 - t0), 2), "fill": "flat"}
+            "a0": round(a0, 2), "a1": round(a0 + sw, 2), "fill": "flat"}
 
 
 EXACT_ARC_M = 1.0       # arcs whose ends and middles fall within this of one another's copies are copies
@@ -2053,47 +2045,64 @@ EXACT_ARC_M = 1.0       # arcs whose ends and middles fall within this of one an
 
 def exact_arcs(shapes, centre, n, mirror_dir=None, tol=EXACT_ARC_M, only=None):
     """Arcs that are copies of one another under the symmetry made exact copies of their mean: each arc
-    is taken as three points (its ends and middle) and a width; an arc's copies under the group's maps
-    whose points fall within tol of another's are one set, averaged in one repeat and copied back round.
+    is taken as three points (its ends and middle, anticlockwise) and a width; an arc's copies under the
+    group's maps whose points fall within tol of another's are one set, averaged in one repeat and copied
+    back round. Each repeat gives a set one arc at most, so two short arcs side by side stay two. The
+    mean's radius is that of the circle through its three points, but never outside its copies' own: on
+    arcs a few pixels long the averaged points do not determine a circle, and it can come out near zero.
     Returns how many arcs were made exact."""
     O = np.asarray(centre, float)
     G = _group(n, mirror_dir)
-    idx = [i for i, s in enumerate(shapes) if s["type"] == "arc" and (only is None or i in only)]
+    # (an arc all the way round has no ends to average: left as it was traced)
+    idx = [i for i, s in enumerate(shapes) if s["type"] == "arc" and (only is None or i in only) and shp.sweep(s) < 359.99]
+    radius = lambda s: 0.5 * (s["r_in"] + s["r_out"])  # noqa: E731
 
     def three(s):
-        rm = 0.5 * (s["r_in"] + s["r_out"])
-        return np.array([[s["cx"] + rm * math.cos(math.radians(a)), s["cy"] + rm * math.sin(math.radians(a))]
+        return np.array([[s["cx"] + radius(s) * math.cos(math.radians(a)), s["cy"] + radius(s) * math.sin(math.radians(a))]
                          for a in (s["a0"], 0.5 * (s["a0"] + s["a1"]), s["a1"])])
-    sets = []           # [[(shape index, map g, points under g)]]
+    sets = []           # [[(shape index, map's index in G, points under it, unit vector outward at the middle)]]
     for i in idx:
         P = three(shapes[i]) - O
+        u = (P[1] + O - (shapes[i]["cx"], shapes[i]["cy"])) / radius(shapes[i])
         hit = None
-        for st in sets:
-            ref = st[0][2]
-            for g in G:
-                Q = (g @ P.T).T
-                for Qo in (Q, Q[::-1]):                 # a mirror image runs the other way
-                    if np.hypot(*(Qo - ref).T).max() < tol and hit is None:
-                        hit = (st, g, Qo)
+        for st in sets:                                 # the set it lies nearest, by the first map that fits
+            fits, taken = [], {m[1] for m in st}
+            for k, g in enumerate(G):
+                if k in taken:
+                    continue
+                Q, v = P @ g.T, g @ u
+                if np.linalg.det(g) < 0:                # a mirror image runs the other way
+                    Q = Q[::-1]
+                far = np.hypot(*(Q - st[0][2]).T).max()
+                if far < tol and v @ st[0][3] > 0:
+                    fits.append((far, st, k, Q, v))
+            if fits and (hit is None or min(f[0] for f in fits) < near):
+                hit, near = fits[0], min(f[0] for f in fits)
         if hit is None:
-            sets.append([(i, np.eye(2), P)])
+            sets.append([(i, 0, P, u)])
         else:
-            hit[0].append((i, hit[1], hit[2]))
+            hit[1].append((i, *hit[2:]))
     made = 0
     for st in sets:
-        mean = np.mean([q for _, _, q in st], 0)
-        wm = float(np.mean([shapes[i]["r_out"] - shapes[i]["r_in"] for i, _, _ in st]))
-        for i, g, _ in st:
-            Q = (g.T @ mean.T).T + O
-            cx, cy, r = _circ3(*Q)
+        if len(st) < 2:                                 # no copy of it: left as it was traced
+            continue
+        mean, out = np.mean([m[2] for m in st], 0), np.mean([m[3] for m in st], 0)
+        rs = [radius(shapes[m[0]]) for m in st]
+        wm = float(np.mean([shapes[m[0]]["r_out"] - shapes[m[0]]["r_in"] for m in st]))
+        circle = _circ3(*mean)
+        r = float(np.clip(circle[2], max(min(rs), wm / 2), max(rs))) if circle else float(np.mean(rs))
+        if circle is None or r != circle[2]:            # through the mean middle, curving as the copies do
+            circle = (*(mean[1] - r * out / np.hypot(*out)), r)
+        for i, k, _, _ in st:
+            Q = mean @ G[k] + O
+            cx, cy = np.asarray(circle[:2]) @ G[k] + O
             ang = [math.degrees(math.atan2(q[1] - cy, q[0] - cx)) % 360 for q in Q]
-            if (ang[1] - ang[0]) % 360 <= (ang[2] - ang[0]) % 360:
-                a0, sw = ang[0], (ang[2] - ang[0]) % 360
-            else:
-                a0, sw = ang[2], (ang[0] - ang[2]) % 360
-            shapes[i].update(cx=round(cx, 3), cy=round(cy, 3), r_in=round(r - wm / 2, 3), r_out=round(r + wm / 2, 3),
-                             a0=round(a0, 2), a1=round(a0 + sw, 2))
-            made += len(st) > 1
+            if np.linalg.det(G[k]) < 0:
+                ang.reverse()
+            a0, sw = ang[0], (ang[2] - ang[0]) % 360
+            shapes[i].update(cx=round(float(cx), 3), cy=round(float(cy), 3), r_in=round(r - wm / 2, 3),
+                             r_out=round(r + wm / 2, 3), a0=round(a0, 2), a1=round(a0 + sw, 2))
+            made += 1
     return made
 
 
