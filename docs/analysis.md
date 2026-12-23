@@ -299,6 +299,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
+| H0010 T-C1 weather (CAPE on the night) | 2026-12-23 | mean rank 0.493 among own baseline nights (needs 0.667), p 0.83 (1,842 groups) | mean rank 0.477, p 0.99 (740 groups) | Not confirmed |
 | T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 63 anomaly items hold up (50 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
@@ -345,6 +346,21 @@ square using its 100 km square's pool).
   (1.52×) but not significant on the small holdout sample (32 against 21,
   p 0.060). **H0009** (bearings and distance ratios) shows nothing: 4 hits
   against 4.
+
+**What H0010 shows.** Run 2026-12-23 at 23:18 UTC (1,528 holdout
+formations; 740 groups with a day-precise date and a location to 5 km,
+every one with its night and a median of 300 baseline nights in the pinned
+ERA5 files). Formation nights are no more unstable than other nights at the
+same place and season. The mean rank of the night's CAPE among its own
+baseline nights is 0.477, below the 0.500 of no effect, p 0.99. 32.2% fall
+in their own top third, where chance gives 33.3%. Wind speed is ordinary
+too: mean rank 0.503, two-sided p 0.76. This repeats the exploration
+result (0.493, p 0.83). Across all ten holdout results the
+Benjamini–Hochberg decisions are unchanged: H0008 is the only one
+confirmed. Hypothesis C predicts links to weather; on this test, at ERA5's
+scale (about 30 km, three-hourly), there is none. The test cannot see
+weather finer than that, such as a local gust or a vortex smaller than a
+grid cell.
 
 ## T-D2: do physical anomalies hold up?
 
@@ -594,8 +610,9 @@ through clustering. The clustering check stays exploratory.
 
 ## T-C1: exploration
 
-**Status: registered as H0010 on 2026-12-23 (UTC); not yet run on the
-holdout.** All definitions adopted. Definitions 3 and 4
+**Status: registered as H0010 and run on the holdout on 2026-12-23 (UTC):
+not confirmed** (mean rank 0.477, p 0.99, 740 groups; see
+[Holdout results](#holdout-results)). All definitions adopted. Definitions 3 and 4
 below (three-hourly times, the 10 years either side) were chosen by James
 Greig on 2026-12-22, before any ERA5 value was compared with a formation.
 He adopted the rest unchanged on 2026-12-24, after the exploration result
@@ -774,8 +791,9 @@ groups). Alpha 0.05. Idea and null model, as registered:
 - *Null:* "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
 
 It counts only if the holdout mean rank is at least 2/3, and only after
-Benjamini–Hochberg across every holdout result. `confirm.py run H0010`
-needs James's go-ahead. It runs once, and takes about 10 minutes.
+Benjamini–Hochberg across every holdout result. Run once on the holdout
+on 2026-12-23 at 23:18 UTC with James's go-ahead ("Merge and run it"),
+from `main` after #60 was merged. It took 4 minutes.
 
 ## Scoring (Phase 4)
 
