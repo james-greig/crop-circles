@@ -7,9 +7,11 @@ within GROW_M of flattened crop joined to it, so a design with no outer ring is 
               1 outside the photo   the corrected image has no photo pixel behind it (exact, from the
                                     correction and the lens: rectify.warp's own rule);
               2 wheel track         within TRACK_HALF_M of a wheel track found in the field (bare soil);
-              3 low contrast        the two crops cannot be told apart there. Decided per area: in the light
-                                    found near by, one of the crops would lie too close to the midway line
-                                    between them, or past it (contrast, MIN_MARGIN), as under a deep shadow.
+              3 low contrast        the two crops cannot be told apart there. Decided per area: the light
+                                    found near by is far from the field's (LIGHT_OFF), as under a deep shadow,
+                                    and in it one of the crops would lie too close to the midway line between
+                                    them, or past it (contrast, MIN_MARGIN). In the field's own light a faint
+                                    or grainy crop is not low contrast: p_flat says how unsure each pixel is.
                                     And for the whole map, where two crops explain the photo no better than
                                     one (MIN_GAIN).
 
@@ -66,6 +68,10 @@ MIN_GAIN = 0.02         # two crops must explain the readable map better than on
 AREA_M = 3.0            # low contrast is decided at each pixel from the light within about this far (Gaussian sd, metres)
 MIN_MARGIN = 1.1        # ... and is where either crop, in that light, would lie less than this many sd on its own side
                         # of the midway line. Two crops 2.2 sd apart, 1.1 each side, are what gives MIN_GAIN.
+LIGHT_OFF = 0.75        # ... provided the light there is under this share of the field's, or over 1 / this. Without it
+                        # the test asks only how noisy a single pixel is, and grainy crop in good light fails: on real
+                        # photos it blanked 16-93% of 6 formations of 20 that can be read (light 0.9-1.1 of the field's)
+LIGHT_CORE = 0.1        # ... in at least this share of an unbroken patch that fails: then the whole patch is marked
 SECTORS = 72            # the marked ring and its field are compared in this many directions, to find the lit ones
 LIT_SHARE = 0.75        # a direction is lit when its field is at least this share of the brightest directions'
 GROW_M = 4.0            # the map reaches this far past flattened crop joined to the design ...
@@ -86,7 +92,8 @@ TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
 MIN_VAR = 1.0
 EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two crops' difference in brightness (edge_odds)
-VERSION = 2             # 2: brightness places the edges, low contrast per area, the whole design covered
+VERSION = 3             # 2: brightness places the edges, low contrast per area, the whole design covered
+                        # 3: low contrast only where the light is far from the field's
 
 ASSUMPTIONS = [
     "flattened and standing crop each have one brightness distribution (normal), with a shared spread",
@@ -219,9 +226,9 @@ def lit_levels(c, bright, d0, ang, r_in, R, shown):
 
 
 def contrast(c, p, bright, fit, over, m1, m0, s, levels=None):
-    """How surely each crop would be read as itself in the light found at each pixel, in sd: the smaller of
-    the two crops' distances from the reading's midway line, on its own side of it (below zero: the wrong
-    side).
+    """(margin, light). margin: how surely each crop would be read as itself in the light found at each pixel,
+    in sd: the smaller of the two crops' distances from the reading's midway line, on its own side of it (below
+    zero: the wrong side). light: the light there as a share of the field's.
 
     The light at a pixel is the brightness near by (Gaussian, s px) over what the crops read there would show
     in the field's light; a crop's value there is its field value in that light (the values are mixes of the
@@ -244,7 +251,25 @@ def contrast(c, p, bright, fit, over, m1, m0, s, levels=None):
     r0 = c - _wide_blur(c * w0, s) / np.maximum(n0, 1e-6)
     v = _wide_blur(w1 * r1 ** 2 + w0 * r0 ** 2, s) / np.maximum(n1 + n0, 1e-6)
     mid = (np.asarray(m1) + np.asarray(m0)) / 2
-    return np.minimum(L * g1 - mid, mid - L * g0) / np.sqrt(np.maximum(v, MIN_VAR))
+    return np.minimum(L * g1 - mid, mid - L * g0) / np.sqrt(np.maximum(v, MIN_VAR)), L
+
+
+def poor_light(over, *a, **kw):
+    """The pixels of over whose light is too far from the field's to tell the crops apart (contrast's other
+    arguments follow): the patches of failing margin with a changed light (LIGHT_OFF) in at least LIGHT_CORE
+    of them. The whole patch, not only its dark core: a shadow's soft edge fails too, and flattened crop in
+    shade passes for standing crop in good light, so the light there looks unchanged."""
+    c, p, bright, fit = a[:4]
+    margin, light = contrast(c, p, bright, fit, over, *a[4:], **kw)
+    fails = over & (margin < MIN_MARGIN)
+    off = fails & ((light < LIGHT_OFF) | (light > 1 / LIGHT_OFF))
+    if not off.any():
+        return off
+    n, lab = cv2.connectedComponents(fails.astype(np.uint8), connectivity=8)
+    size, core = np.bincount(lab.ravel(), minlength=n), np.bincount(lab[off], minlength=n)
+    keep = core >= np.maximum(1, LIGHT_CORE * size)
+    keep[0] = False
+    return keep[lab]
 
 
 def _em(c, start, fit, light, S):
@@ -310,9 +335,8 @@ def _read(c, bright, fit, ref, light, ppm):
     if ref is not None:
         # first against the ring's levels: a deep shadow left in the fit makes the two "crops" light and shade
         p = (c > (ref["flat"] + ref["standing"]) / 2).astype(np.float32)
-        low = fit & (contrast(c, p, bright, fit, fit, ref["flat"], ref["standing"], AREA_M * ppm,
-                              levels=(ref["flat"], ref["standing"], ref["bright_flat"], ref["bright_standing"]))
-                     < MIN_MARGIN)
+        low = poor_light(fit, c, p, bright, fit, ref["flat"], ref["standing"], AREA_M * ppm,
+                         levels=(ref["flat"], ref["standing"], ref["bright_flat"], ref["bright_standing"]))
     first = low if ref is not None else fit
     for _ in range(2):
         lit = fit & ~low
@@ -320,7 +344,7 @@ def _read(c, bright, fit, ref, light, ppm):
             lit = fit
         start = vz.threshold(c, lit)
         p, m1, m0, v = _em(c, start, lit, light, LOCAL_M * ppm)
-        was, low = low, first & (contrast(c, p, bright, lit, fit, m1, m0, AREA_M * ppm) < MIN_MARGIN)
+        was, low = low, first & poor_light(fit, c, p, bright, lit, m1, m0, AREA_M * ppm)
         if (was == low).all():
             break
     on = [np.broadcast_to(a, c.shape)[lit] for a in (m1, m0, v)]
@@ -364,13 +388,14 @@ def unmarked_tracks(flat, tracks, ppm):
 def grow(got, c, bright, roi, known, shown, tracks, ppm):
     """The area to map: roi, and everything within GROW_M of flattened crop that is joined to it, a piece
     being joined when it lies within JOIN_M of flattened crop already in. What does not count: pieces narrower
-    than GROW_THIN_M, what is read in light too poor to tell, and, outside roi, anything within GROW_TRACK_M of
-    a wheel track, marked or not (unmarked_tracks): bare soil can read like flattened crop, and a track can
-    stray from the straight line it is masked along. A path across a tramline is still followed, the gap being
-    under JOIN_M. shown: the pixels with the photo behind them.
+    than GROW_THIN_M, what is too faint or grainy to be sure of (MIN_MARGIN, whatever the light), and, outside
+    roi, anything within GROW_TRACK_M of a wheel track, marked or not (unmarked_tracks): bare soil can read
+    like flattened crop, and a track can stray from the straight line it is masked along. A path across a
+    tramline is still followed, the gap being under JOIN_M. shown: the pixels with the photo behind them.
     Returns (area, field_flat); field_flat True: the field itself reads as flattened (FIELD_SHARE), and the
     area is roi alone."""
-    sure = known & (contrast(c, got["p"], bright, got["lit"], known, got["m1"], got["m0"], AREA_M * ppm) >= MIN_MARGIN)
+    # stricter than what is marked unknown: grainy crop is mapped where the design is, and not followed out of it
+    sure = known & (contrast(c, got["p"], bright, got["lit"], known, got["m1"], got["m0"], AREA_M * ppm)[0] >= MIN_MARGIN)
     flat = ((got["p"] > 0.5) & sure).astype(np.uint8)
     within = lambda m, d: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) <= d * ppm  # noqa: E731
     trams = track_mask(tracks, flat.shape, ppm, GROW_TRACK_M)
@@ -506,11 +531,13 @@ def picture(m, bgr=None):
 
 def formation_ring(rec, draft, f):
     """The outermost ring to start from, (r_in, r_out) and its centre in the draft's frame (metres): the
-    draft's, or, where the draft has none within RING_AGREE of the circle marked on the photo (the trace lost
-    it, or took a smaller one), the marked circle, its last MARKED_BAND_M taken as the flattened band."""
+    draft's, or, where the draft has none within RING_AGREE of the circle the correction used (the ring's edge
+    found in the photo, else as marked), because the trace lost it or took a smaller one, that circle, its last
+    MARKED_BAND_M taken as the flattened band."""
+    from geometry import rectify
     ring = vz.outer_ring(draft["design"])
     fits = [hg.fit_circle([trace._tc(rec, rec["result"]["H"], p) for p in c])
-            for c in rec["marks"]["circles"] if len(c) >= hg.MIN_POINTS]
+            for c in rectify.used_circles(rec) if len(c) >= hg.MIN_POINTS]
     if not fits:
         return ring, (0.0, 0.0)
     cx, cy, R = max(fits, key=lambda q: q[2])

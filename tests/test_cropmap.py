@@ -217,6 +217,35 @@ class Shadow(unittest.TestCase):
                 self.assertLess(s["lit_low_pct"], 10)
                 self.assertLess(s["lit_err_pct"], 1)           # 80-90% before: light and shade were the "crops"
 
+    def test_grainy_crop_in_good_light_is_read(self):
+        """Two crops 1.6 noise sd apart, so a pixel is often misread, but in the field's own light: how unsure
+        each pixel is belongs in p_flat. The first version blanked 93% of CC-2021-GB-0007 for this. The same
+        crops at 40% of the light are still unknown."""
+        rnd = np.random.default_rng(1)
+        flat = np.zeros((240, 240), np.float32)
+        flat[60:180, 60:180] = 1
+        whole = np.ones(flat.shape, bool)
+        levels = (34.0, 20.0, 130.0, 100.0)
+
+        def look(light, sd):
+            c = light * (20 + 14 * flat) + rnd.normal(0, sd, flat.shape).astype(np.float32)
+            a = (c, flat, light * (100 + 30 * flat), whole)
+            return (*cropmap.contrast(*a, whole, 34.0, 20.0, 20.0, levels=levels),
+                    cropmap.poor_light(whole, *a, 34.0, 20.0, 20.0, levels=levels))
+        for light in (1.0, 0.9, 0.4):
+            margin, seen, poor = look(light, 14 / 1.6)
+            with self.subTest(light=light):
+                self.assertAlmostEqual(float(np.median(seen)), light, delta=0.02)
+                self.assertLess(float(np.median(margin)), cropmap.MIN_MARGIN)
+                self.assertEqual(poor.mean(), 1.0 if light == 0.4 else 0.0)
+        # a shadow's soft edge goes with it, though the light there is not far off; the lit side is read
+        x = np.arange(240, dtype=np.float32)
+        margin, seen, poor = look(1 - 0.6 / (1 + np.exp((120 - x) / 12))[None, :], 2.0)
+        edge = (margin < cropmap.MIN_MARGIN) & (seen > cropmap.LIGHT_OFF)
+        self.assertGreater(edge.sum(), 100)
+        self.assertTrue(poor[edge].all())
+        self.assertFalse(poor[:, :60].any())
+
     def test_nothing_is_low_contrast_without_a_shadow(self):
         for light in map_bench.LIGHTS:
             self.assertEqual(self.maps["typical", light]["unknown_pct"]["low contrast"], 0.0)
@@ -272,6 +301,12 @@ class WholeDesign(unittest.TestCase):
             self.assertAlmostEqual(r_out, 20.0, places=2)
             self.assertAlmostEqual(r_in, 20.0 - cropmap.MARKED_BAND_M, places=2)
             self.assertLess(math.hypot(*centre), 0.01)
+
+        # the ring's edge as found in the photo, where the record has it, not the marks
+        rec["result"]["circles"] = [[[400.0 + 164 * math.cos(a), 300.0 + 164 * math.sin(a)]
+                                     for a in np.arange(12) * math.pi / 6]]
+        (r_in, r_out), centre = cropmap.formation_ring(rec, {"design": {"shapes": [disc]}}, f)
+        self.assertAlmostEqual(r_out, 20.5, places=2)
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
