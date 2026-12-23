@@ -1251,6 +1251,132 @@ its true area on seed 2, against 1.28 with 4:4:4 and 1.31 on the Mac.
 Tests: `tests/test_cropmap.py`, classes `Edges`, `Shadow`, `WholeDesign` and
 `Report`.
 
+## Short curves, and the pictogram's centre (2026-12-23)
+
+Two small faults, one in the tracer and one in this benchmark.
+
+### Short thin curves
+
+**The fault.** `curve_shape` turned a thin curve into metres by fitting a
+circle through nine points of the curve itself, each rounded to the
+millimetre. On a very short curve that fit means nothing (see "Ring arcs").
+
+**The fix** (`vectorise.curve_shape`). A curve keeps the circle it was found
+on: the centre is converted and the radii divided by the scale, as ring
+pieces already were (`ring_arc_shape`).
+- The radius carries over only if the mapping is a plain scale. It always is:
+  `vectorise` drops any affine from the frame it converts with, and the
+  affine that rounds the outer ring is applied to the map before tracing.
+- A curve whose two ends run past each other now comes out as a full circle.
+  It used to come out as a slightly shorter arc.
+
+**`exact_arcs` could still go wrong.** It averages arcs that are copies of
+one another under the symmetry, in the idealised layer only. Valid 20 m ring
+pieces 0.8–1.0 degrees long came out with an inner radius of −0.22 m. Now:
+- a mirror image is always read the other way round before averaging. The
+  old code picked whichever direction came first within 1 m, so short arcs
+  could be averaged end to start;
+- the mean's radius is never outside the range of its copies' own radii;
+- two short arcs side by side in one repeat are no longer taken for copies of
+  each other, which merged them into one place;
+- arcs that bend opposite ways are not averaged;
+- an arc with no copy, or one that goes all the way round, is left as traced.
+
+No arc is dropped or added.
+
+**Results** (`data/benchmark/short-curves-2026-12-23.{csv,md}` against
+`short-curves-base-2026-12-23`: 400 runs each, none failed). No run holds a
+very short curve: `thin_curves` keeps only curves of 10 m or more. So this
+shows what else the fix moved, not the fault being mended; the tests show
+that.
+- Stage A: no run changed, apart from the pictogram (below).
+- Stage B: 65 of 240 runs changed, by arcs only. No shape was lost or gained,
+  and no probe changed.
+- In 64 of the 65 the arcs moved by 13 mm at most (measured layer: 36 arcs,
+  median 2 mm, at most 9 mm). The circle is no longer refitted through
+  rounded points, and angles are kept to 0.01 degrees, which is 14 mm at
+  80 m.
+- The other is star typical/B/3, idealised layer. Four traced arcs of 74–79 m
+  radius, in two pairs bending opposite ways, had been averaged into four
+  nearly straight arcs of 1,207 m radius. Each pair is now averaged on its
+  own, at 74.3 and 79.3 m. The true design has none of these arcs, before or
+  after.
+- Scores moved both ways, by 0.0003 of overlap at most. Measured overlap
+  fell in 7 runs and rose in 2; idealised fell in 10 and rose in 12. The
+  star run is among those that fell (0.7683 → 0.7681, invented area
+  23.8 → 24.0 m²).
+
+### The pictogram's centre
+
+**The fault.** `vectorise` takes the ring it is given to be centred on its
+frame, and looks no further out than 1.04 times the ring's radius. Stage A
+passed the largest circle's radii with a frame centred on the design. The
+pictogram's largest circle is 20 m to one side, so it was traced around a
+point with no circle round it.
+
+**The fix** (`run.stage_a`). The frame and tramlines are now counted from the
+largest circle's centre, and the trace is carried back through the same
+frame. The tracer is unchanged. Every other design has its largest circle at
+its centre, and its stage A scores are identical.
+
+**Results**, pictogram, stage A, measured layer, medians of four seeds:
+
+| | Clean before | Clean after | Typical before | Typical after |
+|---|---|---|---|---|
+| Overlap | 0.127 | 0.397 | 0.126 | 0.226 |
+| Area error, % | −87.1 | −60.3 | −87.1 | −77.4 |
+| Missed, m² | 210.5 | 139.1 | 210.5 | 173.8 |
+| "first circle" passed | 0 of 4 | 4 of 4 | 0 of 4 | 0 of 4 |
+| "bar" passed | 4 of 4 | 0 of 4 | 3 of 4 | 0 of 4 |
+
+What got worse:
+- **The bar is no longer traced.** It lies beyond the first circle, outside
+  the area the tracer looks at. It was only seen because the frame was in the
+  wrong place. Stage B misses it too, in every run before and after.
+- Typical stage A probes, measured layer: 196 → 193 of 204, all from the bar.
+- On typical photos the first circle is found but split by its own sheen
+  (54–62% flattened, so its probe fails), its radius is 1.7–2.0% out, and
+  the design reads as 3.0–3.9% out of round.
+- An idealised layer now appears in every pictogram run (1 of 8 before),
+  because a single disc looks symmetric. It adds rows to the stage A
+  idealised totals, so those are not like for like with earlier reports.
+
+The pictogram is still not a supported design. Its stage A scores now show
+what the tracer does with it, not where the harness put the frame.
+
+### Tests
+
+- `tests/test_vectorise.py` (`ThinCurves`, `ExactArcs`): seven new tests.
+- `tests/test_benchmark_stage_a.py`: three new tests.
+- All ten fail on the old code.
+
+### How it was run
+
+Both suites ran side by side on one Linux cloud machine, from `f98621e` and
+from the two fixes on top of it. The later "Pair correction with the lens"
+work was merged in afterwards, and the suites were not run again.
+- macOS's `sips` does not exist there, so stage B used a small stand-in for
+  it, the same for both runs. It is not in the repository.
+- Compare these two reports only with each other.
+- **Real photos** (`repeat.py`, 20 formations traced five times each and two
+  second photos), run on the Mac with the ring edges and the tramline finder
+  merged in: none failed, and the report is the same, digit for digit, as
+  `repeat-field-2026-12-23.md`. Only arcs moved. In the measured layer 41 did,
+  on four formations, by 25 mm at most. In the idealised layer the largest
+  change is an outer radius of 15.1 m, now 16.1 m, on CC-2020-GB-0005's second
+  photo.
+
+### Still open
+
+- Tracing a pictogram whole needs the tracer to look beyond its largest
+  circle.
+- `exact_arcs` takes the first symmetry map that brings an arc within 1 m of
+  its copies, not the nearest one. On some designs the nearest would shift
+  idealised arcs by tens of centimetres. That moves long arcs too, so it was
+  left for its own change.
+- `ring_of` is now in both `run.py` and `map_bench.py`. `map_bench.py` was
+  being worked on elsewhere; it can import it from `run.py`.
+
 ## The outer ring's edge (2026-12-23)
 
 **What it does** (`src/geometry/ringedge.py`). The correction leans on the
