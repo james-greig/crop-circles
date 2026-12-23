@@ -15,6 +15,8 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/map_bench.py report <dir> --csv <file> --md <file>
 ~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py all --jobs 6 --seeds 1-4 --out <dir>  # two photos together
 ~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py report <dir> --csv <file> --md <file>
+~/research/crop-circles-env/bin/python src/benchmark/ring_bench.py all --jobs 6 --seeds 1-4 --out <dir>  # the outer ring's edge
+~/research/crop-circles-env/bin/python src/benchmark/track_bench.py all --jobs 6 --out <dir>  # the tramline finders
 ```
 
 ## On another machine (a cloud session)
@@ -991,7 +993,8 @@ of cameras. Medians, largest in brackets:
   held lens and how well the photos were lined up; the record says so.
 - Points land 0.02–0.19 px from where the same ground is in the other photo.
 - 5 pairs (hard, seed 3) were refused although they lined up to 0.15 px: one
-  photo shows two tramlines, too few to confirm the turn.
+  photo shows two tramlines, too few to confirm the turn. (Mended with
+  the tramline finder, below.)
 - The largest errors are the 3% out-of-round design. Two photos do not help:
   both assume its ring round.
 
@@ -1015,6 +1018,225 @@ replaced):
   CC-2020-GB-0024 miss the real outer ring, so their sizes cannot be trusted
   under either correction. Better ring marks come before replacing these.
 
+## The outer ring's edge (2026-12-23)
+
+**What it does** (`src/geometry/ringedge.py`). The correction leans on the
+outer ring's marks. On eight saved formations they came from an early
+automatic pass and are scattered over the ring, the design inside it and the
+crop outside it. The tool now starts from such marks and finds the ring's
+outer edge in the photo:
+- no colour or brightness is assumed for flattened crop; an edge is where the
+  colour changes far more than it does at random in that part of the photo;
+- a smooth closed curve says only where to look. The correction uses the
+  points where the edge was seen (at most 60), so a ring that is not round
+  stays not round, and stretches where nothing shows give no point;
+- under 60% seen, it is refused and the marks are used, with the reason;
+- the marks are never changed. `result.ring` records how much was seen, how
+  far off the marks were, and how much the ring's size depends on the width
+  the colour is compared over.
+
+**Two things kept apart.** The first version gave the tramline finder the
+points seen as the formation's outline. With gaps in them that outline cut
+corners, and marks inside the formation were read as wheel tracks. The record
+now has the points seen (for measuring) and the closed curve (only for where
+the formation lies).
+
+**Synthetic photos** (`src/benchmark/ring_bench.py`,
+`data/benchmark/ring-edge-2026-12-23.{csv,md}`). 6 designs × 2 conditions × 4
+seeds, each from careful clicks and from rough marks. The designs share
+cameras, so there are only 8 independent cameras. The edge was found in all
+96, 0.09 px (typical) and 0.12 px (hard) off the truth, 0.20 px at worst.
+Medians, largest in brackets, camera fitted to the marks → to the edge:
+
+| Ring | Condition | Marks | Scale, % | Shape, m | Within 2 stated sd |
+|---|---|---|---|---|---|
+| round | typical | clicks | 0.19 (0.4) → 0.11 (0.2) | 0.053 (0.09) → 0.001 (0.00) | 20 → 20 of 20 |
+| round | typical | rough | 0.46 (1.2) → 0.11 (0.2) | 0.172 (0.48) → 0.001 (0.00) | 6 → 20 of 20 |
+| round | hard | clicks | 0.81 (3.6) → 0.79 (2.6) | 0.047 (0.24) → 0.005 (0.21) | 16 → 15 of 20 |
+| round | hard | rough | 0.46 (1.7) → 0.81 (2.8) | 0.140 (0.51) → 0.005 (0.10) | 20 → 15 of 20 |
+| 3% out of round | typical | clicks | 1.28 (1.6) → 1.38 (1.6) | 0.312 (0.34) → 0.315 (0.32) | 1 → 1 of 4 |
+| 3% out of round | typical | rough | 0.62 (1.6) → 1.40 (1.6) | 0.254 (0.33) → 0.316 (0.32) | 1 → 1 of 4 |
+| 3% out of round | hard | clicks | 1.72 (2.3) → 2.08 (4.2) | 0.307 (0.49) → 0.306 (0.34) | 2 → 1 of 4 |
+| 3% out of round | hard | rough | 1.34 (3.2) → 2.08 (4.2) | 0.266 (0.36) → 0.306 (0.34) | 2 → 1 of 4 |
+
+- Shape is the gain: centimetres to millimetres where the ring is round.
+- Size on hard photos does not improve, and from rough marks is a little
+  worse. With the ring exact, what is left comes from the tramlines.
+- **The stated size uncertainty is too small** on hard photos (15 of 20) and
+  where the ring is not round.
+- **The camera assumes the ring round.** Where it is not, exact ring points
+  impose that more firmly. This is a limit of the correction, not of the edge.
+
+**Real photos** (each of the 20 saved formations, and two second photos,
+solved again in scratch; nothing accepted was replaced):
+- The edge is found on 20 of 22. It is not on CC-2021-GB-0001 and -0007, and
+  their marks are used.
+- Where found, the ring is left 0.04–0.16 m off a circle, against up to 1 m
+  with the old marks.
+- CC-2023-XX-0002 is still not corrected by the camera: no tramline is
+  snapped (it is with the next section's finder). CC-2020-GB-0005's second photo now is, but its size is uncertain
+  by 24%, so it is not measured.
+
+**Repeatability** (`data/benchmark/repeat-ringedge-2026-12-23.{csv,md}`,
+marks nudged as before, against the ring-arc runs). This also covers the
+pair and tramline-count changes above, not checked on real photos then.
+- 19 of 20 formations trace; three that failed before (a tramline drawn past
+  the photo's edge) now do.
+- On the 16 formations in both, medians: overlap 0.93 → 0.92, size change
+  0.18 → 0.15%, stretch 0.26 → 0.09%, edges 0.21 → 0.22 m. The traces are
+  about as steady as before, the stretch steadier.
+- **Some sizes still jump** when the marks move by a click: by more than 3%
+  on CC-2020-GB-0005 (39%), CC-2022-GB-0012, CC-2021-GB-0014, -0017 and
+  -0001. Different tramlines are snapped or kept from try to try.
+  In CC-2021-GB-0017 one is snapped half a gauge off its tracks, and a good
+  one is then left out, with a stated uncertainty of 0.5%. The next section
+  is the fix, and none of these jumps is left.
+
+**Whole pipeline** (stage B, 240 runs, none failed,
+`data/benchmark/ringedge-B-2026-12-23.{csv,md}`). Two steps, compared one at a
+time:
+- *The merged pair and tramline-count changes* (previous section), against the
+  ring-arc runs: 36 of 228 measured traces changed, none by more than 0.01 in
+  overlap (21 better, 15 worse), and the same number of probes passed.
+- *The ring edge*, against that. Medians of the measured layer:
+
+  | Condition | Size error, % | Worst size error, % | Overlap | Better / worse by 0.01 |
+  |---|---|---|---|---|
+  | clean | 0.16 → 0.06 | 1.54 → 1.59 | 0.979 → 0.979 | 7 / 0 of 80 |
+  | typical | 0.34 → 0.08 | 2.38 → 1.49 | 0.969 → 0.973 | 17 / 0 of 80 |
+  | hard | 1.01 → 0.86 | 5.12 → 3.15 | 0.884 → 0.893 | 29 / 6 of 80 |
+
+  Probes passed, measured layer: 578 → 581 of 612. The largest loss is 0.026
+  (one spoke missing, hard). The idealised layer (the drawing for the site,
+  not a measurement) moves both ways, by up to 0.25 on one hard photo, with
+  its median overlap 0.002–0.003 lower.
+
+## The tramline finder (2026-12-23)
+
+**What was wrong.** Each tramline was looked for by itself, near a mark or a
+rough seed. One real track and some texture beside it can pass for a pair, so
+a line could follow its own tracks at one end of the photo and drift half a
+gauge off at the other. Which one it took depended on where the mark was.
+
+**What it does now** (`src/geometry/wheeltracks.py`). The whole field is read
+at once:
+- *Used:* tramlines are parallel on the ground, one machine made them (one
+  gauge), and tracks are straight but for the lens. The camera assumes the
+  same. Nothing is taken from the design, and not the spacing.
+- Marks say only which of the field's directions is meant. Where the tracks
+  lie comes from the photo. A mark on no found tramline is reported and not
+  used.
+- Each pair is followed as one, so a track cannot leave its partner.
+- `result.tramline_finder` says which finder was used. The old one still runs
+  where numpy is missing, and replays older records.
+
+**Synthetic photos** (`src/benchmark/track_bench.py`,
+`data/benchmark/tracks-2026-12-23.{csv,md}`). No tramline marked, the true ring
+given. The finder's settings were chosen on seeds 1–12. Two designs share each
+camera, so each row has 6 independent cameras.
+
+| Seeds | Condition | Finder | Found | Wrong ones kept | Size error, % (worst) | Within 2 stated sd |
+|---|---|---|---|---|---|---|
+| 13–18 | typical | one at a time | 50 of 54 | 0 | 0.08 (0.14) | 12 of 12 |
+| 13–18 | typical | whole field | 54 of 54 | 0 | 0.06 (0.10) | 12 of 12 |
+| 13–18 | hard | one at a time | 38 of 98 | 16 | 0.67 (1.20) | 10 of 12 |
+| 13–18 | hard | whole field | 94 of 98 | 0 | 0.30 (0.70) | 12 of 12 |
+| 19–24 | typical | one at a time | 46 of 56 | 0 | 0.07 (0.15) | 12 of 12 |
+| 19–24 | typical | whole field | 54 of 56 | 0 | 0.04 (0.09) | 12 of 12 |
+| 19–24 | hard | one at a time | 30 of 94 | 18 | 0.80 (1.39) | 10 of 12 |
+| 19–24 | hard | whole field | 90 of 94 | 0 | 0.39 (0.63) | 10 of 12 |
+
+- **A fault seeds 13–18 showed, fixed since.** The first version found as many
+  tramlines and kept none wrong, but its size error on hard photos was 1.40%,
+  twice the old finder's, always too small. Where two tracks are close (a gauge
+  of 8 px), each was compared with crop that held the other, and placed up to
+  0.4 px too far out. Both are now fitted at once. Seeds 13–18 were therefore
+  seen before the final version; seeds 19–24 were not.
+- What is left on hard photos still leans small (11 of 12 cameras).
+
+**Real photos, size** (`repeat.py`, marks nudged by a click as before, against
+the ring-edge runs, which used the old finder). The range is the largest
+difference in size among a formation's five tries:
+
+| Formation | One at a time, % | Whole field, % |
+|---|---|---|
+| CC-2020-GB-0005 | 39.30 | 0.02 |
+| CC-2022-GB-0012 | 7.97 | 0.25 |
+| CC-2021-GB-0014 | 5.61 | 0.08 |
+| CC-2021-GB-0017 | 5.26 | 0.89 |
+| CC-2021-GB-0001 | 4.99 | 0.40 |
+| CC-2020-GB-0023 | 1.65 | 0.11 |
+| CC-2021-GB-0015 | 1.26 | 0.16 |
+| CC-2022-GB-0004 | 1.01 | 0.09 |
+| all 19 that ran before, median | 0.74 | 0.17 |
+
+- All 100 runs work, CC-2023-XX-0002 (never scaled before) among them. No
+  range reaches 1%; the largest is 0.93%, on CC-2020-GB-0014, which was 0.62%.
+- The traced shapes, medians over the 19 formations in both
+  (`data/benchmark/repeat-field-2026-12-23.{csv,md}`): overlap 0.92 → 0.94
+  (12 better, 7 worse, none by more than 0.03), edges 0.21 → 0.19 m. The
+  stretch in one direction is slightly less steady: 0.11 → 0.13%.
+- Two photos of one formation, each traced on its own: the size differs by
+  0.6% on CC-2020-GB-0005 (was 2.5%) and 1.1% on CC-2021-GB-0010 (was 1.8%).
+  The traced shapes of CC-2020-GB-0005 still differ as much as before
+  (flattened area 41% less in one). That is the tracing, not the correction.
+- **Steady is not the same as right.** A finder that took the same wrong line
+  every time would also be steady. The size itself is only checked on the
+  synthetic photos, and by second photos on two formations.
+
+**Whole pipeline** (stage B, 240 runs, none failed,
+`data/benchmark/field-B-2026-12-23.{csv,md}`), against the ring-edge runs.
+Medians of the measured layer:
+
+| Condition | Size error, % | Worst size error, % | Overlap | Better / worse by 0.01 |
+|---|---|---|---|---|
+| clean | 0.06 → 0.06 | 1.59 → 1.59 | 0.979 → 0.981 | 1 / 1 of 80 |
+| typical | 0.08 → 0.11 | 1.49 → 1.48 | 0.973 → 0.972 | 1 / 12 of 80 |
+| hard | 0.86 → 0.58 | 3.15 → 2.22 | 0.893 → 0.894 | 8 / 6 of 80 |
+
+- The gain is size on hard photos. Shapes are about as before, and the same
+  581 of 612 measured probes pass.
+- The 12 typical losses are one camera (seed 3), which all 20 designs share:
+  a short tramline in the photo's corner is no longer found. The largest loss
+  is 0.020. The largest on hard photos is 0.050 (thin outer ring, seed 2).
+- **A fault this run showed, fixed since: wheel tracks traced as design.** The
+  tramlines handed to tracing came from an older check that knows no lens. On
+  hard photos it dropped every line the camera had used, so their tracks were
+  not taken out: about 18 m² too much flattened crop, and 53 of 80 traces
+  worse. The one-at-a-time finder had the same fault, hidden because it found
+  fewer lines. Tracing now gets the tramlines the camera was fitted to. Seven
+  of the 22 real photos had been short of at least one.
+
+**The camera and ring benchmarks again**
+(`data/benchmark/{camera,ring}-field-2026-12-23.{csv,md}`). On hard photos the
+size error of the camera across the tracks falls from 0.76 to 0.51%, and with
+the ring's edge from about 0.83 to 0.39%. **The stated uncertainty is still too
+small** on hard photos: within 2 sd in 31 of 36 camera runs (was 28) and 34 of
+48 ring runs (was 32).
+
+**Two photos together** (`data/benchmark/pairs-field-2026-12-23.{csv,md}`).
+- **A second fault, fixed.** Before two photos are corrected together, their
+  tramlines must land on one another. The check took the smallest gap between
+  tramlines, usually one measured badly near the photo's edge, and repeated it
+  across the field from there. With 8 or 9 tramlines that put good pairs
+  metres out: 15 of 40 were refused (5 before), one at a wrong turn. It now
+  counts from the nearest tramline, by the middle gap, and judges only the
+  tramlines that cross the ring, where the photos were lined up. All 40 are
+  accepted, lined up to 0.03–0.17 px. The two real pairs come out the same.
+- Medians, largest in brackets, 4 independent pairs of cameras per condition:
+
+  | Condition | Correction | Size, % | Shape, m | Within 2 stated sd, round designs |
+  |---|---|---|---|---|
+  | typical | each alone | 0.11 (1.6) | 0.001 (0.32) | 32 of 32 |
+  | typical | together | 0.07 (1.5) | 0.002 (0.32) | 32 of 32 |
+  | hard | each alone | 0.44 (2.0) | 0.002 (0.31) | 24 of 32 |
+  | hard | together | 0.68 (2.1) | 0.004 (0.31) | 8 of 32 |
+
+- **On hard photos, correcting together no longer helps the size, and its
+  stated uncertainty is wrong.** Both photos read small, by 0.2–0.9%. Joining
+  them averages out what is random and keeps that lean, while the stated
+  uncertainty shrinks to 0.2–0.5%. The lean must be found first. Until then a
+  joint size from poor photos should not be trusted to its stated error.
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings

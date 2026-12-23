@@ -96,6 +96,19 @@ class TestPair(unittest.TestCase):
         self.assertLess(float(np.max(np.linalg.norm(back - np.array(pts), axis=1))), 1.5)
         self.assertLess(reg["tramlines"]["lattice_px"], 3.0)
 
+    def test_many_tramlines_are_judged_where_the_photos_were_lined_up(self):
+        # two hard synthetic photos (seed 2), rightly lined up: tramline offsets from the ring's centre, m.
+        # The outermost gap is 1.3 m short, which repeated from the far edge was a miss of 5 m
+        rows = lambda o: [[(0.0, 7 * y), (900.0, 7 * y)] for y in o]
+        one = [-66.1, -41.61, -17.07, 7.27, 31.74, 56.37, 79.91, 103.27]
+        two = [-112.88, -89.3, -65.69, -41.89, -17.25, 7.3, 31.93, 56.2, 79.41]
+        ring = (450.0, 0.0, 7 * 25.0)
+        got = pair.lattice_check(rows(one), rows(two), np.eye(3), ring)
+        self.assertLess(got["lattice_px"], pair.LATTICE * got["gap_px"] / 5)
+        # turned the other way round, the same tramlines still do not fit
+        got = pair.lattice_check(rows(one), rows([-y for y in two]), np.eye(3), ring)
+        self.assertGreater(got["lattice_px"], pair.LATTICE * got["gap_px"])
+
     def test_disagreement_is_the_perspective_left(self):
         # photo 2's "own correction" left the perspective in: the pair shows how far that is from a similarity
         R, reg = pair.best_registration(bgr(self.g), pair.outer_ring(self.rec1), self.rec1,

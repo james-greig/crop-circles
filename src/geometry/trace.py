@@ -2135,10 +2135,11 @@ def wheel_gauge(rec, h_out=None):
     the point nearest the formation's centre and carried through the correction. A set of two or
     more counts the lines the correction used (its agreement check drops the rest); a lone line,
     which it cannot check, counts as snapped. (None, 0) without any."""
+    from geometry import rectify
     res = rec["result"]
     h = h_out or res["H"]
     used = {_line_key(ln) for g in res.get("tramlines") or [] for ln in g}
-    cx, cy, _ = marked_circle(rec["marks"]["circles"])
+    cx, cy, _ = marked_circle(rectify.formation_circles(rec))
     lines = []
     for s in res.get("snapped") or []:
         ok = [e for e in s if e.get("ok") and e.get("half_width_px")]
@@ -2173,7 +2174,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
         rec = rectify.load(fid)
         h_out = rec["result"]["H"]
     marks = rec["marks"]
-    circles = [[_tc(rec, h_out, p) for p in c] for c in marks["circles"]]
+    circles = [[_tc(rec, h_out, p) for p in c] for c in rectify.formation_circles(rec)]
     rows = rectify.read_image(image)
     cmap_img, cmap = colour_map(*rows, circles)
     img, area_img, on = path_image(rows, cmap_img, cmap)
