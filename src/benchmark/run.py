@@ -136,6 +136,7 @@ def run_one(name, cond, stage, seed, out_dir):
         if stage == "A":
             layers, info = stage_a(sc)
         else:
+            BENCH_ROOT.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=str(BENCH_ROOT)) as tmp:
                 layers, info = stage_b(sc, Path(tmp), SUPPORTED_FID.format(seed % 10000))
         elems = score.elements(case, sc["gppm"], sc["half"], case["build"])

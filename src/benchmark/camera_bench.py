@@ -182,6 +182,7 @@ def real_one(fid, k, out_dir):
                              "k": d["tracks_only"]["k"], "k_sd": d["tracks_only"]["k_sd"], "kept": len(sol["kept"]),
                              "gauges_m": d["gauges_m"], "notes": d["notes"], "strays": d["tracks_only"]["strays"]}
             pt = np.array(sol["at"])
+        BENCH_ROOT.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=str(BENCH_ROOT)) as tmp:
             rectify.OUT_DIR, rectify.IMAGES, rectify.USE_CAMERA = Path(tmp), Path(tmp), False   # the old one
             rec = rectify.solve_photo(fid, url, saved["photo_sha256"], path, w, h, marks)

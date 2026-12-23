@@ -148,6 +148,7 @@ def run_one(name, cond, stage, seed, out_dir):
             maps, truth = stage_a(sc)
             info = {}
         else:
+            bench.BENCH_ROOT.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=str(bench.BENCH_ROOT)) as tmp:
                 maps, truth, info = stage_b(sc, Path(tmp), bench.SUPPORTED_FID.format(seed % 10000))
         result["info"] = info
