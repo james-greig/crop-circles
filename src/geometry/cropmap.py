@@ -73,6 +73,8 @@ JOIN_M = 10.0           # ... a piece being joined when it is this close to one 
 GROW_THIN_M = 0.8       # ... but does not follow flattened-looking lines thinner than this (wheel tracks are 0.45 m,
                         # and look wider in a learnt colour mix), nor anything this close to a known track:
 GROW_TRACK_M = 1.0      # (metres either side of its centre)
+TRACK_TURN_DEG = 2
+TRACK_SHOWN = 0.6
 TRACK_RUN_M, TRACK_WIDE_M = 12.0, 1.5   # an unmarked track is a run at least this long and under this wide
 RING_AGREE = 0.1        # the draft's outermost ring is used if its radius is within this share of the marked circle's ...
 MARKED_BAND_M = 0.5     # ... else the marked circle, the crop this far inside it being taken as flattened
@@ -320,8 +322,8 @@ def _read(c, bright, fit, ref, light, ppm):
 
 
 def unmarked_tracks(flat, tracks, ppm):
-    """Where flat holds wheel tracks nobody marked: long thin runs (TRACK_RUN_M, under TRACK_WIDE_M) along the
-    marked tramlines' direction, with another such run beside them at a wheel gauge's distance (1.2-2.6 m, as
+    """Where flat holds wheel tracks nobody marked, or marked in the wrong place: long thin runs (TRACK_RUN_M,
+    under TRACK_WIDE_M) within TRACK_TURN_DEG of the marked tramlines' direction, with another such run beside them at a wheel gauge's distance (1.2-2.6 m, as
     vectorise.find_tracks). One line alone, however straight, is not taken for a track: it may be the design's."""
     out = np.zeros(flat.shape, bool)
     disc = lambda m: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(round(m * ppm / 2)) + 1,) * 2)  # noqa: E731
@@ -329,22 +331,25 @@ def unmarked_tracks(flat, tracks, ppm):
     if not thin.any():
         return out
     h, w = flat.shape
-    for a, b in tracks[::2]:                  # one of each pair: they are parallel
-        u = np.asarray(b, float) - np.asarray(a, float)
-        u /= np.linalg.norm(u)
+    turns = {round(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180 + t)
+             for a, b in tracks for t in (-TRACK_TURN_DEG, 0, TRACK_TURN_DEG)}
+    for deg in sorted(turns):
+        u = np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
         n = np.array([-u[1], u[0]])
         half = int(round(TRACK_RUN_M * ppm / 2))
         line = np.zeros((2 * half + 1,) * 2, np.uint8)
         d = u * half
         cv2.line(line, tuple(int(v) for v in np.round(half - d)), tuple(int(v) for v in np.round(half + d)), 1, 1)
-        # a run may lose up to a quarter of its length to noise: the share of the run's length that is flat
+        # noise and shade break a run: at least TRACK_SHOWN of its length must show. The share of the run's length that is flat
         share = cv2.filter2D(cv2.dilate(thin, np.ones((3, 3), np.uint8)).astype(np.float32), -1,
                              line.astype(np.float32) / line.sum(), borderType=cv2.BORDER_CONSTANT)
-        run = ((share >= 0.75) & thin.astype(bool)).astype(np.float32)
+        run = ((share >= TRACK_SHOWN) & thin.astype(bool)).astype(np.float32)
         for side in (-1, 1):
             for g in np.arange(1.2, 2.61, 0.2) * ppm * side:
                 M = np.float32([[1, 0, g * n[0]], [0, 1, g * n[1]]])
-                out |= (run > 0) & (cv2.warpAffine(run, M, (w, h)) > 0.5)
+                pair = (run > 0) & (cv2.warpAffine(run, M, (w, h)) > 0.5)
+                if pair.any():                # and the stretches just past its ends
+                    out |= cv2.dilate(pair.astype(np.uint8), line).astype(bool) & thin.astype(bool)
     return out
 
 
@@ -359,7 +364,7 @@ def grow(got, c, bright, roi, known, tracks, ppm):
     flat = ((got["p"] > 0.5) & sure).astype(np.uint8)
     within = lambda m, d: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) <= d * ppm  # noqa: E731
     trams = track_mask(tracks, flat.shape, ppm, GROW_TRACK_M)
-    found = unmarked_tracks((flat.astype(bool) & ~trams).astype(np.uint8), tracks, ppm)
+    found = unmarked_tracks((got["p"] > 0.5).astype(np.uint8), tracks, ppm)     # masked tracks too: one of a pair may be
     if found.any():
         trams |= within(found, GROW_TRACK_M)
     flat[trams & ~roi] = 0
