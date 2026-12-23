@@ -288,6 +288,7 @@ RESULTS = {
     "H0005": ("T-A3", {"A": +1, "C": -1}),   # A predicts clustering near roads; C counts it against
     "H0006": ("T-B3", {"B": +1}),
     "H0007": ("T-M2a(i)", {"M2": +1}), "H0008": ("T-M2a(ii)", {"M2": +1}), "H0009": ("T-M2b", {"M2": +1}),
+    "H0010": ("T-C1", {"C": +1}),            # C predicts links to weather
 }
 COPYING_BASELINE = set()     # M tests with a copying baseline available (none: fewer than 30 known-team formations)
 ARCHIVE_CHECK = {}           # test -> "same way" | "depends on the archive"; not run for any test yet (R7)
