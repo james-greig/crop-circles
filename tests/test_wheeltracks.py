@@ -1,0 +1,223 @@
+"""The field's tramlines found all together: drawn fields whose tracks are known, in perspective."""
+import math
+import sys
+import tempfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+try:
+    import cv2
+    import numpy as np
+    from geometry import rectify, wheeltracks as wt
+except ImportError:
+    np = None
+
+W, H = 1200, 900
+RING = (600.0, 450.0, 230.0)
+OFFSETS = (-420.0, -210.0, 0.0, 210.0, 420.0)      # tramlines, px off the centre line at the photo's middle
+TURN = 0.25 / 1200                                 # lines meet far off: a tilted camera
+GAUGE = 20.0
+
+
+def track(offset, angle, n=400):
+    """Points of a line `offset` off the centre line at the middle, all lines meeting at one far point."""
+    t = np.linspace(-900, 900, n)
+    x = offset * (1 + TURN * t)
+    a = math.radians(angle)
+    return np.column_stack([W / 2 + t * math.cos(a) - x * math.sin(a), H / 2 + t * math.sin(a) + x * math.cos(a)])
+
+
+def field(angle=28.0, offsets=OFFSETS, extra=(), seed=0, size=1.0):
+    """Crop with tramlines (pairs GAUGE apart) at the offsets, extra lone lines [(points, darkness)], and a pale
+    round formation with dark straight paths of its own."""
+    img = np.random.default_rng(seed).normal(0, 9, (H, W, 3)).astype(np.float32)
+    img = cv2.GaussianBlur(img, (0, 0), 0.7) + np.array([60, 125, 105], np.float32)
+    m = np.zeros((H, W), np.float32)
+    for pts, dark in extra:
+        cv2.polylines(m, [np.round(np.asarray(pts) * 16).astype(np.int32)], False, float(dark), 5, cv2.LINE_AA, 4)
+    m = cv2.GaussianBlur(m, (0, 0), 0.8)
+    a = math.radians(angle)                        # the tramlines exactly, not to the nearest px as OpenCV draws
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    t = (X - W / 2) * math.cos(a) + (Y - H / 2) * math.sin(a)
+    x = ((Y - H / 2) * math.cos(a) - (X - W / 2) * math.sin(a)) / (1 + TURN * t)
+    for o in offsets:
+        for s in (-GAUGE / 2, GAUGE / 2):
+            m = np.maximum(m, np.exp(-((x - o - s) / 2.0) ** 2))
+    img -= 45 * m[..., None]
+    disc = np.zeros((H, W), np.uint8)
+    cv2.circle(disc, (int(RING[0]), int(RING[1])), int(RING[2]), 1, -1)
+    img[disc > 0] += 55
+    for k in range(-4, 5):
+        y = int(RING[1] + 45 * k)
+        half = int(math.sqrt(max(0, RING[2] ** 2 - (45 * k) ** 2)))
+        cv2.line(img, (int(RING[0]) - half, y), (int(RING[0]) + half, y), (20, 60, 50), 6)
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    return cv2.resize(img, None, fx=size, fy=size, interpolation=cv2.INTER_AREA) if size != 1 else img
+
+
+def ring(size=1.0):
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    return [[((RING[0] + RING[2] * math.cos(t)) * size, (RING[1] + RING[2] * math.sin(t)) * size) for t in a]]
+
+
+def away(points, line):
+    """How far points lie off a drawn line in the middle of their scatter, px."""
+    d = np.linalg.norm(np.asarray(points)[:, None] - line[None], axis=2)
+    j = d.argmin(1).clip(1, len(line) - 2)
+    v, d = line[j + 1] - line[j - 1], np.asarray(points) - line[j]
+    return abs(float(np.median((v[:, 0] * d[:, 1] - v[:, 1] * d[:, 0]) / np.linalg.norm(v, axis=1))))
+
+
+@unittest.skipIf(np is None, "needs numpy, OpenCV and SciPy (the tracing environment)")
+class WholeField(unittest.TestCase):
+    ANGLE = 28.0
+
+    @classmethod
+    def setUpClass(cls):
+        cls.got = wt.find(field(cls.ANGLE), ring())
+
+    def ok(self, got):
+        return [e for e in got["tramlines"] if e["ok"]]
+
+    def check(self, got, offsets, angle, size=1.0, within=0.4):
+        ok = self.ok(got)
+        left = set(offsets)
+        for e in ok:
+            pairs = {o: max(min(away(tr, track(o + s, angle) * size) for s in (-GAUGE / 2, GAUGE / 2))
+                            for tr in e["tracks_px"]) for o in offsets}
+            o = min(pairs, key=pairs.get)
+            self.assertLess(pairs[o], within, f"a tramline not on any drawn one: {e['line']}")
+            self.assertIn(o, left, "the same tramline twice")
+            left.discard(o)
+        return left
+
+    def test_every_tramline_once_on_its_own_tracks(self):
+        self.assertEqual(self.check(self.got, OFFSETS, self.ANGLE), set())
+
+    def test_the_two_tracks_are_different_ones(self):
+        for e in self.ok(self.got):
+            self.assertAlmostEqual(2 * e["half_width_px"], GAUGE, delta=0.2 * GAUGE)     # perspective: +-20%
+
+    def test_nothing_is_read_inside_the_formation(self):
+        for e in self.ok(self.got):
+            for x, y in e["tracks_px"][0] + e["tracks_px"][1]:
+                self.assertGreater(math.hypot(x - RING[0], y - RING[1]), RING[2])
+
+    def test_a_stray_line_beside_a_track_does_not_draw_it_off(self):
+        # the fault this replaces: a line half a gauge off at one end only, darker than the track there
+        a = track(210 + GAUGE / 2, self.ANGLE)
+        stray = a[250:] + np.linspace(0, 1, 150)[:, None] * np.array([-math.sin(math.radians(28)), math.cos(math.radians(28))]) * 9
+        got = wt.find(field(self.ANGLE, extra=[(stray, 0.8)]), ring())
+        self.check(got, OFFSETS, self.ANGLE, within=0.8)
+
+    def test_a_missing_tramline_is_not_made_up(self):
+        some = (-420.0, 0.0, 420.0)
+        got = wt.find(field(self.ANGLE, some), ring())
+        self.assertEqual(self.check(got, some, self.ANGLE), set())
+        self.assertEqual(len(self.ok(got)), 3)
+
+    def test_bare_crop_has_none(self):
+        got = wt.find(field(offsets=()), ring())
+        self.assertEqual(self.ok(got), [])
+        self.assertTrue(got["why"])
+
+    def test_tracks_close_together_are_not_pushed_apart(self):
+        # a high photo: with a gauge of 9 px each track lies in the strip of crop the other is compared with
+        img = np.random.default_rng(5).normal(0, 5, (H, W, 3)).astype(np.float32) + np.array([60, 125, 105], np.float32)
+        a = math.radians(self.ANGLE)
+        Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+        x = (Y - H / 2) * math.cos(a) - (X - W / 2) * math.sin(a)
+        for o in (-330, -110, 110, 330):
+            for s in (-4.5, 4.5):
+                img -= 45 * np.exp(-((x - o - s) / 1.6) ** 2)[..., None]
+        got = self.ok(wt.find(np.clip(img, 0, 255).astype(np.uint8), ring()))
+        self.assertEqual(len(got), 4)
+        for e in got:
+            self.assertAlmostEqual(2 * e["half_width_px"], 9.0, delta=0.12)
+
+    def test_the_same_again(self):
+        again = wt.find(field(self.ANGLE), ring())
+        self.assertEqual(again["tramlines"], self.got["tramlines"])
+
+    def test_a_larger_photo_is_measured_in_its_own_px(self):
+        img = cv2.resize(field(self.ANGLE), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+        got = wt.find(img, ring(2.0))
+        for e in self.ok(got):
+            self.assertAlmostEqual(e["half_width_px"], GAUGE, delta=0.2 * GAUGE)
+            x, y = np.array(e["tracks_px"][0]).max(0)
+            self.assertGreater(max(x, y), 1200)
+        self.assertGreaterEqual(len(self.ok(got)), 4)
+
+
+@unittest.skipIf(np is None, "needs numpy, OpenCV and SciPy (the tracing environment)")
+class Marks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.path = Path(cls.tmp.name) / "field.png"
+        cv2.imwrite(str(cls.path), field())
+        search, known = wt._direction, {}
+
+        def once(img, area, seed=0, hint=None):            # the same photo's directions, searched for once
+            key = hash((img.tobytes(), seed, hint))
+            if key not in known:
+                known[key] = search(img, area, seed, hint)
+            return known[key]
+        cls.patch = unittest.mock.patch.object(wt, "_direction", once)
+        cls.patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.patch.stop()
+        cls.tmp.cleanup()
+
+    def snap(self, lines, **k):
+        return rectify.snap_tramlines(self.path, W, H, ring(), [lines], [True], **k)[0]
+
+    @staticmethod
+    def mark(offset, shift=0.0):
+        p = track(offset, 28.0)
+        p = p[((p > 0) & (p < [W, H])).all(1)]
+        return [tuple(p[0] + shift), tuple(p[-1] + shift)]
+
+    def test_marks_are_matched_and_moving_them_moves_nothing(self):
+        a = self.snap([self.mark(-210), self.mark(210)])
+        b = self.snap([self.mark(-210, 6), self.mark(210, -5)])
+        self.assertEqual([e["source"] for e in a[:2]], ["marked", "marked"])
+        self.assertTrue(all(e["ok"] for e in a[:2]))
+        self.assertGreaterEqual(sum(e["ok"] and e["source"] == "found" for e in a), 2)
+        self.assertEqual([e["line"] for e in a], [e["line"] for e in b])
+        self.assertGreater(max(e["mark_off_px"] for e in b[:2]), 2)     # but it says how far off they were
+
+    def test_a_mark_on_bare_crop_is_reported_not_used(self):
+        a = self.snap([self.mark(-210), self.mark(100)])
+        self.assertFalse(a[1]["ok"])
+        self.assertEqual(a[1]["source"], "marked")
+        self.assertIn("no pair of wheel tracks", a[1]["why"])
+
+    def test_two_marks_on_one_tramline(self):
+        a = self.snap([self.mark(-210, -4), self.mark(-210, 4)])
+        self.assertEqual([e["ok"] for e in a[:2]], [True, False])
+        self.assertIn("same tramline", a[1]["why"])
+
+    def test_only_the_marked_ones_when_told_not_to_look(self):
+        a = self.snap([self.mark(-210)], find=False)
+        self.assertEqual([e["source"] for e in a if e["ok"]], ["marked"])
+
+    def test_marks_choose_between_two_directions(self):
+        # a road's pair of tracks crosses the corner, longer and darker than any one tramline
+        road = [(np.array([[700.0 + s, 899.0], [1199.0, 330.0 + s]]), 1.6) for s in (0, 26)]
+        path = Path(self.tmp.name) / "road.png"
+        cv2.imwrite(str(path), field(extra=road))
+        a = rectify.snap_tramlines(path, W, H, ring(), [[self.mark(-210)]], [True])[0]
+        for e in a:
+            if e["ok"]:
+                (x1, y1), (x2, y2) = e["line"]
+                self.assertLess(abs(math.degrees(math.atan2(y2 - y1, x2 - x1)) - 28), 12)
+        self.assertTrue(a[0]["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()
