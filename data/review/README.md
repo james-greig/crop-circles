@@ -52,6 +52,18 @@ python3 -I src/ingest/observe.py   # refresh candidates; keeps decisions
 python3 src/db/build.py            # loads confirmed decisions
 ```
 
+## Sent back by scoring (2026-12-24)
+
+Three confirmed rows need a second decision (Q9 and Q10 in the
+[change log](../../docs/hypotheses.md#change-log)). Until then the two
+observations wait and the claim is neutral:
+
+| Row | What it says | To decide |
+|---|---|---|
+| Observation 30, `CC-1964-US-0005` | three 6-inch holes evenly spaced around a centre hole | Is this a `construction_mark`? |
+| Observation 156, `CC-1989-US-0001` | investigators tried and failed to make a similar circle in the same grass | Neither `construction_mark` nor `time_window` describes it, so it may need a kind of its own |
+| Claim 44, `CC-1998-US-0012` | no formation existed: a newspaper pasted a UK photo onto a local farm | Should the formation leave the index? |
+
 ## Physical evidence audit (T-D2, 2026-12-21)
 
 Two tables audit every physical-trace observation against T-D2's frozen
