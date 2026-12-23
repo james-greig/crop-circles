@@ -16,11 +16,11 @@ once and at most 3 from any one source, and turned into verdicts:
   (score <= -3), otherwise "not settled";
 - E is assessed across subsets at the end, not per formation.
 
-Only what the frozen text states is scored. An input whose mapping the text
-does not settle (its strength, its direction, or how to grade its
-reliability) becomes a *pending* item carrying a question ID from QUESTIONS,
-and adds nothing until the question is answered and the answer is logged in
-the change log of docs/hypotheses.md. Pending items are listed in
+Only what the frozen text or its change log states is scored. The frozen text
+left eleven kinds of input open; the change-log entry of 2026-12-24 settles
+them (QUESTIONS). An input of a kind nothing covers is *pending*, and one whose
+rule needs something we do not have yet (a court record, a review decision, a
+test that is not run) *waits*. Both score nothing, and both are listed in
 data/analysis/score_items.csv so nothing is lost.
 
     python3 src/analysis/score.py members   # which formations each confirmed result includes (needs the cache)
@@ -83,58 +83,43 @@ class Settings:
 FROZEN = Settings()
 
 
-# --- questions: inputs the frozen text does not map, left unscored until answered --------------
+# --- how inputs the frozen text left open map to items (change log 2026-12-24) --------------------
 
 QUESTIONS = {
-    "Q1": "Witness accounts of lights: the strength table names them as weak items that lean one way, "
-          "but no hypothesis says which way. Proposed: +1 for C and D (each names an agent other than "
-          "people that witnesses could see as light), 0 for A and B.",
-    "Q2": "Witness sounds and animal behaviour: named nowhere in the hypotheses or the strength table. "
-          "Proposed: neutral for every hypothesis.",
-    "Q3": "Construction marks looked for and not found: C and D predict 'no construction marks', A that "
-          "marks are 'commonly found', but no strength is given for an absence. Proposed: weak (1), "
-          "+1 for C and D, -1 for A.",
-    "Q4": "Physical-trace items that fail T-D2 (and ICCRA's lab-test claims on the same traces): D lists "
-          "'physical anomalies that could not be reproduced' as counting against it, with no strength. "
-          "Proposed: weak (1), -1 for D only, Checked (the audit table is public), source 'T-D2' so at "
-          "most 3 per formation; absences and samples with no result neutral.",
-    "Q5": "Maker, commission and hoax claims without checkable evidence dated before the formation: T-B2 "
-          "says each claim is scored on its own, but Scoring gives no strength or direction. Proposed: "
-          "weak (1); +1 for A; +1 for B when the claim came after press coverage with evidence_dated_"
-          "before_formation = no (B's prediction), else 0; 0 for C and D; reliability from the claimant "
-          "(named: Reported, unnamed: Unsourced), halved for a maker or debunker.",
-    "Q6": "Formations made openly or to order, dated before the formation but with no plans or footage "
-          "offered (made for TV, for research, as an advert, as a test): is that 'a maker's plan dated "
-          "before the formation' (strong)? Proposed: strong (3), marked as the dated-plan rule, at the "
-          "reliability of whoever reports it, since the evidence itself is not offered.",
-    "Q7": "Court convictions: proposed strong (3), marked as the dated-plan rule, Checked (a court record "
-          "anyone can check), once the record is found.",
-    "Q8": "Claims that a formation is non-human, not human-made, natural or not natural: not named in the "
-          "hypotheses, though Scoring's stake rule implies they are items. Proposed: weak (1); natural +1 "
-          "C, non_human +1 D, not_human_made -1 A, not_natural -1 C; reliability from the claimant with "
-          "the stake rule.",
-    "Q9": "Observations of kind 'other' outside T-D2 (holes around a centre hole; a failed attempt to "
-          "duplicate a formation): proposed to be re-filed by the review queue as construction_mark or "
-          "time_window evidence before scoring.",
-    "Q10": "Claims of kind 'other' (makers denying involvement) and claims that the formation never "
-           "existed: proposed neutral, and the second sent to the review queue.",
-    "Q11": "T-D2 items that hold up: the per-item test has no stated strength. None passes today. "
-           "Proposed: strong (3), +1 for D, -1 for A, Checked.",
+    "Q1": "Witness accounts of lights: weak, +1 for C and D.",
+    "Q2": "Witness sounds and animal behaviour: neutral for every hypothesis.",
+    "Q3": "Construction marks looked for and not found: weak, +1 for C and D, -1 for A.",
+    "Q4": "Physical-trace anomalies that fail T-D2, and claims resting on lab tests of the same traces: "
+          "weak, -1 for D, Checked, source 'T-D2' (at most 3 per formation). Absences and samples with "
+          "no result: neutral.",
+    "Q5": "Maker, commission and hoax claims with no checkable evidence dated before the formation: weak, "
+          "+1 for A; +1 for B only when the claim came after press coverage and evidence_dated_before_"
+          "formation = no. Named claimant: Reported; unnamed: Unsourced; halved for a maker or debunker.",
+    "Q6": "Made openly or to order, dated before the formation, no plans or footage offered: strong, marked "
+          "as a maker's dated plan, at the reliability of whoever reports it.",
+    "Q7": "Court convictions: strong, marked as a maker's dated plan, Checked, once the court record is "
+          "found. Until then they wait.",
+    "Q8": "Claims about origin: weak; natural +1 C, non_human +1 D, not_human_made -1 A, not_natural -1 C; "
+          "reliability from the claimant, with the stake rule.",
+    "Q9": "Observations of kind 'other' outside T-D2: back to the review queue; they wait until re-filed.",
+    "Q10": "Claims of kind 'other', and claims that no formation existed: neutral (the second also go to "
+           "the review queue).",
+    "Q11": "A T-D2 item that holds up: strong, +1 for D, -1 for A, Checked. None does today.",
 }
 
-# Readings the scorer applies now, where the frozen text needed a reading to be computable at all.
-# Each is listed in the PR for James to confirm; none of them was chosen by looking at verdicts.
+# Readings the scorer applies where the rules needed one to be computable at all. Each is listed in the
+# PR that added it for James to confirm; none was chosen by looking at verdicts.
 READINGS = {
     "R1": "A hypothesis whose text neither predicts nor counts against an item is marked 0 for it "
           "(construction marks: B; a maker's dated evidence: C).",
     "R2": "Observation reliability from its fields: Checked if confirmed_by is filled; Unsourced if "
-          "reported_by is anonymous or generic; Reported if the method is an eyewitness account or "
+          "reported_by is unnamed (R12); Reported if the method is an eyewitness account or "
           "unknown; otherwise Documented. Observations record no stake, so none is halved.",
     "R3": "One fact: the same rule at the same formation (two reports of construction marks at one "
           "formation count once, at the better one's weight).",
     "R4": "The per-source cap of 3 applies in both directions (a source adds at most +3 or -3).",
     "R5": "'Unexplained (no evidence)' means no scored item marks any of A-D (an item neutral for every "
-          "one of them, or a pending item, is not evidence).",
+          "one of them, or one that is pending or waits, is not evidence).",
     "R6": "A confirmed dataset result includes the formations of its holdout sample: for T-M2a(ii), "
           "each split group's best-located member, as the test counted them.",
     "R7": "H0008 scores at half weight because no copying baseline exists. Its archive check was not "
@@ -142,6 +127,14 @@ READINGS = {
           "stacked until James decides.",
     "R8": "A weakening item 'of weight 2 or more' is judged on the item's own weight, before the "
           "per-source cap.",
+    "R9": "A maker's dated evidence is marked -1 for B, whose text counts claims that 'routinely' come with "
+          "it against B: one claim is read as one instance of that pattern.",
+    "R10": "Physical traces: reports of the same anomaly claim (PA01, ...) at one formation are one fact, "
+           "and different claims are different facts. An observation reporting two claims joins them. A "
+           "lab-test claim is the same fact as a node_changes anomaly there.",
+    "R11": "Every Q5 claim at one formation is one fact ('someone said people made it'), whoever says it.",
+    "R12": "'Named' means a person's name, or a named organisation, publication or public office. A role "
+           "alone ('farmer', 'police officers', 'two boys') is unnamed.",
 }
 
 
@@ -157,7 +150,7 @@ class Item:
     reliability: str = ""
     source: str = ""
     reason: str = ""
-    status: str = "scored"        # scored | neutral | pending | waits | exploratory | same_fact
+    status: str = "scored"        # scored | neutral | waits | pending | exploratory | same_fact
     question: str = ""
     test: str = ""                # the per-item or dataset test the item comes from, if any
     stake: bool = False           # its source has a stake in the item's direction
@@ -189,17 +182,34 @@ def per_item_counts(test, side):
     return rule == "both" or side == rule
 
 
-ANON = re.compile(r"unnamed|withheld|anonymous|unknown|contributor|^iccra source$|^(a )?witness(es)?\b"
-                  r"|^(field )?investigators\b|^(nearby |local )?residents$|^neighbours?$|^rumour$",
-                  re.IGNORECASE)
+# R12: who counts as unnamed. The words always mean it; the exact strings are roles without a name,
+# read from every reporter and claimant in the index on 2026-12-24.
+UNNAMED_WORDS = re.compile(r"unnamed|withheld|anonymous|unknown|unidentified|contributor|rumour|^iccra source$|"
+                           r"^(a |the |two |three |four |six |several |multiple |some )?"
+                           r"((eye)?witness(es)?|visitors?|landowners?|farmers?|residents?|neighbours?|villagers|"
+                           r"investigators|police officers?|law enforcement)\b", re.IGNORECASE)
+UNNAMED = {
+    "a local 14-year-old boy", "a local newspaper", "a local radio station",
+    "a national weather service veteran of 17 years", "caretaker (eyewitness)", "farm residents",
+    "field investigators", "four local residents (per iccra)", "german researchers (annual communication experiment)",
+    "lab (per iccra)", "lab (per project blue book)", "local government employee (eyewitness)", "local hunter",
+    "local residents", "local talk", "man walking his dog (eyewitness)", "nearby residents",
+    "neighbouring villagers", "pilot", "prominent hoaxing teams", "some local people (per the hawk eye)",
+    "students (per local newspaper)", "three hunters (eyewitnesses)", "two boys (eyewitnesses)",
+    "woman (eyewitness)", "woman driver (eyewitness)", "family of five (eyewitnesses)",
+}
+
+
+def named(who):
+    who = (who or "").strip()
+    return bool(who) and who.lower() not in UNNAMED and not UNNAMED_WORDS.search(who)
 
 
 def observation_reliability(o):
     """R2."""
     if (o.get("confirmed_by") or "").strip():
         return "checked"
-    who = (o.get("reported_by") or "").strip()
-    if not who or ANON.search(who):
+    if not named(o.get("reported_by")):
         return "unsourced"
     method = (o.get("method") or "").strip().lower()
     if not method or method == "unknown" or method.startswith("eyewitness"):
@@ -209,7 +219,11 @@ def observation_reliability(o):
 
 DATED_EVIDENCE = {"plans", "drafts", "footage"}
 MAKER_CLAIMS = {"made_by_named_team", "commissioned"}
+PEOPLE_CLAIMS = MAKER_CLAIMS | {"hoax"}
+ORIGIN_CLAIMS = {"natural": {"C": +1}, "non_human": {"D": +1}, "not_human_made": {"A": -1}, "not_natural": {"C": -1}}
+DATED_PLAN = {"A": +1, "B": -1, "D": -1}     # a maker's plan dated before the formation (R9 for B)
 PRO_HUMAN_STAKES = {"maker", "debunker"}
+PRO_NON_HUMAN_STAKES = {"believer_group"}
 TRACE_KINDS = {"magnetic", "radiation", "node_changes", "soil_sample", "equipment_failure", "stem_bending"}
 
 
@@ -220,35 +234,51 @@ def from_observation(o, audit=None, side=""):
                 split=side, reliability=observation_reliability(o))
     if audit is not None or kind in TRACE_KINDS:
         decision = (audit or {}).get("decision", "")
-        return Item(rule="physical_trace", test="T-D2", status="pending",
-                    question="Q11" if decision == "holds_up" else "Q4", **base,
-                    reason=f"T-D2: {decision or 'not audited'}")
+        trace = {**base, "source": "T-D2", "reliability": "checked"}
+        if decision == "holds_up":
+            it = Item(rule="physical_trace_holds_up", test="T-D2", question="Q11", marks={"D": +1, "A": -1},
+                      strength="strong", **trace, reason="T-D2: holds up")
+        elif decision == "does_not_hold_up":
+            it = Item(rule="physical_trace_fails", test="T-D2", question="Q4", marks={"D": -1}, strength="weak",
+                      **trace, reason=f"T-D2: does not hold up ({audit.get('claim_ids', '')}); D counts "
+                                      "anomalies that could not be reproduced against it")
+        elif decision in ("not_an_anomaly", "no_result"):
+            return Item(rule="physical_trace_none", test="T-D2", status="neutral", question="Q4", **base,
+                        reason=f"T-D2: {decision}")
+        else:
+            return Item(rule="physical_trace", test="T-D2", status="pending", **base, reason="T-D2: not audited")
+        if not per_item_counts("T-D2", side):
+            it.status = "exploratory"
+        return it
     if kind == "construction_mark" and not neg:
         return Item(rule="construction_mark", marks={"A": +1, "C": -1, "D": -1}, strength="moderate",
                     fact=f"{fid}:construction_mark", **base,
                     reason="construction marks: A predicts them commonly found; C and D predict none "
                            "(strength table: moderate)")
     if kind == "construction_mark":
-        return Item(rule="no_construction_mark", status="pending", question="Q3", **base,
-                    reason="looked for construction marks and found none")
+        return Item(rule="no_construction_mark", question="Q3", marks={"A": -1, "C": +1, "D": +1}, strength="weak",
+                    fact=f"{fid}:no_construction_mark", **base,
+                    reason="looked for construction marks and found none: C and D predict none; A predicts them "
+                           "commonly found")
     if kind == "witness_light":
-        return Item(rule="witness_light", status="pending", question="Q1", **base,
-                    reason="witness account of lights (weak; direction not stated)")
+        return Item(rule="witness_light", question="Q1", marks={"C": +1, "D": +1}, strength="weak",
+                    fact=f"{fid}:witness_light", **base, reason="witness account of lights")
     if kind in ("witness_sound", "animal_behaviour"):
-        return Item(rule=kind, status="pending", question="Q2", **base, reason="not named in any hypothesis")
+        return Item(rule=kind, status="neutral", question="Q2", **base, reason="not named in any hypothesis")
     if kind == "time_window":
         return Item(rule="time_window", status="waits", test="T-A1", **base,
                     reason="bears on A only through T-A1 (build time against the night), which is not run")
     if kind == "report_basis":
         return Item(rule="report_basis", status="neutral", **base,
                     reason="says only how the record was made; every hypothesis predicts it equally")
-    return Item(rule=f"observation_{kind}", status="pending", question="Q9", **base,
-                reason="kind 'other' outside T-D2")
+    if kind == "other":
+        return Item(rule="observation_other", status="waits", question="Q9", **base,
+                    reason="kind 'other' outside T-D2: waits for the review queue to re-file it")
+    return Item(rule=f"observation_{kind}", status="pending", **base, reason=f"no rule for kind '{kind}'")
 
 
 def claimant_reliability(c):
-    who = (c.get("claimant") or "").strip()
-    return "unsourced" if not who or ANON.search(who) else "reported"
+    return "reported" if named(c.get("claimant")) else "unsourced"
 
 
 def from_claim(c, side=""):
@@ -260,25 +290,67 @@ def from_claim(c, side=""):
                 split=side, reliability=claimant_reliability(c))
     if kind in MAKER_CLAIMS and ev in DATED_EVIDENCE and before == "yes":
         b = {**base, "reliability": "checked"}
-        return Item(rule="maker_dated_evidence", marks={"A": +1, "B": -1, "D": -1}, strength="strong",
+        return Item(rule="maker_dated_evidence", marks=dict(DATED_PLAN), strength="strong",
                     stake=stake in PRO_HUMAN_STAKES, fact=f"{fid}:maker_dated_evidence", **b,
                     reason=f"maker's {ev} dated before the formation (strength table: strong; Checked: "
                            "evidence anyone can check). A predicts it; it is the opposite of B's predicted "
                            "claims with no earlier plans or footage; D predicts no maker claim that holds up")
+    if (c.get("detail") or "").lower().startswith("no formation:"):
+        return Item(rule="no_formation_claim", status="neutral", question="Q10", **base,
+                    reason="says no formation existed; for the review queue")
     if ev == "court_conviction":
-        return Item(rule="court_conviction", status="pending", question="Q7", **base, reason="court conviction")
-    if ev == "lab_tests" or (kind == "not_human_made" and ev == "physical_traces"):
-        return Item(rule="physical_trace_claim", status="pending", question="Q4", test="T-D2", **base,
-                    reason="claim resting on physical-trace tests (T-D2 sample)")
-    if kind in MAKER_CLAIMS | {"hoax"} and before == "yes":
-        return Item(rule="made_openly", status="pending", question="Q6", **base,
-                    reason=f"{kind}, dated before the formation, evidence offered: {ev or 'none'}")
-    if kind in MAKER_CLAIMS | {"hoax"}:
-        return Item(rule=f"{kind}_claim", status="pending", question="Q5", **base,
-                    reason=f"{kind}, evidence {ev or 'none'}, dated before: {before or 'unknown'}")
-    if kind in ("non_human", "not_human_made", "natural", "not_natural", "government"):
-        return Item(rule=f"{kind}_claim", status="pending", question="Q8", **base, reason=f"{kind} claim")
-    return Item(rule=f"{kind}_claim", status="pending", question="Q10", **base, reason=f"{kind} claim")
+        return Item(rule="court_conviction", status="waits", question="Q7", **base,
+                    reason="court conviction: waits until the court record is found")
+    if ev == "lab_tests":
+        return Item(rule="physical_trace_claim", question="Q4", test="T-D2", marks={"D": -1}, strength="weak",
+                    **{**base, "source": "T-D2", "reliability": "checked"},
+                    reason="claim resting on lab tests of traces that fail T-D2")
+    if kind in PEOPLE_CLAIMS and before == "yes":
+        return Item(rule="made_openly", question="Q6", marks=dict(DATED_PLAN), strength="strong",
+                    stake=stake in PRO_HUMAN_STAKES, fact=f"{fid}:maker_dated_evidence", **base,
+                    reason=f"{kind}, made openly or to order, dated before the formation; plans or footage not "
+                           "offered, so graded by who reports it")
+    if kind in PEOPLE_CLAIMS:
+        # B would also be +1 if the claim came after press coverage with no earlier evidence; the index holds
+        # no dates of press coverage, so that condition is never shown to be met.
+        return Item(rule="people_claim", question="Q5", marks={"A": +1}, strength="weak",
+                    stake=stake in PRO_HUMAN_STAKES, fact=f"{fid}:people_claim", **base,
+                    reason=f"{kind} claim, evidence {ev or 'none'}, dated before: {before or 'unknown'}"
+                           + ("; B not marked: no press-coverage date to compare" if before == "no" else ""))
+    if kind in ORIGIN_CLAIMS:
+        marks = dict(ORIGIN_CLAIMS[kind])
+        return Item(rule=f"{kind}_claim", question="Q8", marks=marks, strength="weak",
+                    stake=kind != "natural" and stake in PRO_NON_HUMAN_STAKES, fact=f"{fid}:{kind}_claim", **base,
+                    reason=f"{kind} claim")
+    if kind == "other":
+        return Item(rule="other_claim", status="neutral", question="Q10", **base, reason="claim of kind 'other'")
+    return Item(rule=f"{kind}_claim", status="pending", **base, reason=f"no rule for claim kind '{kind}'")
+
+
+def link_traces(items, audit, kinds):
+    """R10: give one formation's failed trace items a shared fact where they report the same anomaly claim.
+
+    audit: {input: set of anomaly claim IDs}; kinds: {input: observation kind}."""
+    groups = []      # [(claim IDs, [items])], merged whenever two share a claim
+    for it in items:
+        if it.rule != "physical_trace_fails":
+            continue
+        ids, members = set(audit.get(it.input, ())), [it]
+        apart = []
+        for g_ids, g_items in groups:
+            if g_ids & ids:
+                ids, members = ids | g_ids, g_items + members
+            else:
+                apart.append((g_ids, g_items))
+        groups = apart + [(ids, members)]
+    for ids, members in groups:
+        for it in members:
+            it.fact = f"{it.formation_id}:T-D2:{'+'.join(sorted(ids)) or it.input}"
+    nodes = next((i.fact for i in items if i.rule == "physical_trace_fails" and kinds.get(i.input) == "node_changes"),
+                 None)
+    for it in items:
+        if it.rule == "physical_trace_claim":
+            it.fact = nodes or f"{it.formation_id}:T-D2:lab_tests"
 
 
 # Holdout tests: what each measures and which hypotheses a confirmed result marks.
@@ -288,6 +360,7 @@ RESULTS = {
     "H0005": ("T-A3", {"A": +1, "C": -1}),   # A predicts clustering near roads; C counts it against
     "H0006": ("T-B3", {"B": +1}),
     "H0007": ("T-M2a(i)", {"M2": +1}), "H0008": ("T-M2a(ii)", {"M2": +1}), "H0009": ("T-M2b", {"M2": +1}),
+    "H0010": ("T-C1", {"C": +1}),            # C predicts links to weather
 }
 COPYING_BASELINE = set()     # M tests with a copying baseline available (none: fewer than 30 known-team formations)
 ARCHIVE_CHECK = {}           # test -> "same way" | "depends on the archive"; not run for any test yet (R7)
@@ -423,6 +496,10 @@ def collect(index=INDEX, review=REVIEW, members_path=MEMBERS, layout=None, confi
         items[o["formation_id"]].append(from_observation(o, audit.get(o["obs_id"]), side.get(o["formation_id"], "")))
     for c in read(Path(index) / "claims.csv"):
         items[c["formation_id"]].append(from_claim(c, side.get(c["formation_id"], "")))
+    claim_ids = {f"obs:{k}": [c for c in r["claim_ids"].split(";") if c] for k, r in audit.items()}
+    kinds = {f"obs:{o['obs_id']}": o["kind"] for o in obs}
+    for its in items.values():
+        link_traces(its, claim_ids, kinds)
     confirmed = confirmed_results(layout) if confirmed is None else confirmed
     members = defaultdict(list)
     for r in read(members_path):
@@ -531,7 +608,14 @@ def _t_m2a_members(bundle):
     return [(best[g][1], g) for g in sorted(best)]
 
 
-MEMBER_SAMPLES = {"H0008": _t_m2a_members}
+def _t_c1_members(bundle):
+    """The formations T-C1 counted (members() refuses if the run left any out for want of weather)."""
+    from analysis import weather
+    rows, _ = weather.sample(bundle)
+    return [(r["id"], r["group"]) for r in rows]
+
+
+MEMBER_SAMPLES = {"H0008": _t_m2a_members, "H0010": _t_c1_members}
 
 
 def members(layout=None, path=MEMBERS):
@@ -590,17 +674,17 @@ def report(items, formations, result):
     maker, message = counts(result)
     n = len(formations)
     pending_only = sum(1 for fid in formations if result[fid][2]["A"] == "unexplained (no evidence)"
-                       and any(i.status == "pending" for i in items.get(fid, [])))
+                       and any(i.status in ("pending", "waits") for i in items.get(fid, [])))
     any_item = sum(1 for fid in formations if items.get(fid))
     status = Counter(i.status for v in items.values() for i in v)
-    by_q = Counter(i.question for v in items.values() for i in v if i.status == "pending")
+    open_ = Counter((i.rule, i.question) for v in items.values() for i in v if i.status in ("pending", "waits"))
     lines = [f"Formations: {n}. Inputs: {sum(status.values())} "
              f"({', '.join(f'{k} {v}' for k, v in sorted(status.items()))}).", "",
              "| Who or what made it | Formations |", "|---|---|"]
     for k in ("fits A", "fits B", "fits C", "fits D", "unexplained", "unexplained (no evidence)"):
         lines.append(f"| {k} | {maker.get(k, 0)} |")
-    lines += ["", f"Of the 'no evidence' formations, {pending_only} have inputs waiting on a mapping question. "
-              f"Read literally ('no items at all', counting neutral and pending inputs as items), "
+    lines += ["", f"Of the 'no evidence' formations, {pending_only} have inputs that wait or are pending. "
+              f"Read literally ('no items at all', counting neutral and waiting inputs as items), "
               f"{n - any_item} formations have no items.", "",
               "| Message | evidence of a message | evidence against | not settled | of which with no scored item |",
               "|---|---|---|---|---|"]
@@ -609,7 +693,8 @@ def report(items, formations, result):
         c = message[h]
         lines.append(f"| {h} | {c.get('evidence of a message', 0)} | {c.get('evidence against', 0)} | "
                      f"{c.get('not settled', 0)} | {empty} |")
-    lines += ["", "Pending inputs by question: " + ", ".join(f"{q} {by_q[q]}" for q in sorted(by_q, key=lambda q: int(q[1:]))),
+    lines += ["", "Waiting or pending inputs: " + (", ".join(
+                  f"{r}{f' ({q})' if q else ''} {n_}" for (r, q), n_ in sorted(open_.items())) or "none"),
               "", "| Setting | Value | fits A | fits B | fits C | fits D | unexplained | no evidence | "
               "M evidence of a message | M evidence against |", "|---|---|---|---|---|---|---|---|---|---|"]
     for name, val, mk, ms in sensitivity(items, formations):

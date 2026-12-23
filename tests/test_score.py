@@ -190,24 +190,74 @@ class Mapping(unittest.TestCase):
         self.assertEqual((it.status, it.marks, it.strength, it.reliability), ("scored", {"A": 1, "C": -1, "D": -1}, "moderate", "documented"))
         self.assertNotIn("B", it.marks)    # R1
 
-    def test_pending_observations_carry_a_question(self):
-        expect = {("construction_mark", 1): "Q3", ("witness_light", 0): "Q1", ("witness_sound", 0): "Q2",
-                  ("animal_behaviour", 0): "Q2", ("magnetic", 0): "Q4", ("other", 0): "Q9"}
-        for (kind, neg), q in expect.items():
-            it = score.from_observation(self.obs(kind, neg))
-            self.assertEqual((it.status, it.question), ("pending", q), kind)
-            self.assertEqual(it.weight, 0.0)
+    def check(self, it, rule, q, status, marks, weight):
+        self.assertEqual((it.rule, it.question, it.status, it.marks, it.weight), (rule, q, status, marks, weight))
 
-    def test_t_d2_items(self):
-        it = score.from_observation(self.obs("other"), {"decision": "does_not_hold_up"})
-        self.assertEqual((it.test, it.question), ("T-D2", "Q4"))
+    def test_q1_witness_lights(self):
+        it = score.from_observation(self.obs("witness_light", method="eyewitness"))
+        self.check(it, "witness_light", "Q1", "scored", {"C": 1, "D": 1}, 0.3)
+
+    def test_q2_sounds_and_animals_are_neutral(self):
+        for kind in ("witness_sound", "animal_behaviour"):
+            self.check(score.from_observation(self.obs(kind)), kind, "Q2", "neutral", {}, 0.0)
+
+    def test_q3_absence_of_marks(self):
+        it = score.from_observation(self.obs("construction_mark", 1))
+        self.check(it, "no_construction_mark", "Q3", "scored", {"A": -1, "C": 1, "D": 1}, 0.6)
+
+    def test_q4_failed_traces(self):
+        it = score.from_observation(self.obs("other"), {"decision": "does_not_hold_up", "claim_ids": "PA03"})
+        self.check(it, "physical_trace_fails", "Q4", "scored", {"D": -1}, 1.0)
+        self.assertEqual(it.source, "T-D2")
+        for decision in ("not_an_anomaly", "no_result"):
+            it = score.from_observation(self.obs("radiation"), {"decision": decision})
+            self.check(it, "physical_trace_none", "Q4", "neutral", {}, 0.0)
+        it = score.from_claim(self.claim("not_human_made", "lab_tests", "no", "researcher"))
+        self.check(it, "physical_trace_claim", "Q4", "scored", {"D": -1}, 1.0)
+
+    def test_q4_traces_add_at_most_3(self):
+        items = [score.from_observation({**self.obs("magnetic"), "obs_id": str(i)},
+                                        {"decision": "does_not_hold_up"}) for i in range(5)]
+        score.link_traces(items, {f"obs:{i}": [f"PA{i}"] for i in range(5)}, {})
+        self.assertEqual(judge(items)[0]["D"], -3.0)
+
+    def test_q11_a_trace_that_holds_up(self):
         it = score.from_observation(self.obs("radiation"), {"decision": "holds_up"})
-        self.assertEqual(it.question, "Q11")
+        self.check(it, "physical_trace_holds_up", "Q11", "scored", {"D": 1, "A": -1}, 3.0)
+        self.assertEqual(judge([it])[1]["D"], "fits")
+
+    def test_same_anomaly_is_one_fact(self):    # R10
+        items = [score.from_observation({**self.obs("node_changes"), "obs_id": str(i)},
+                                        {"decision": "does_not_hold_up"}) for i in range(4)]
+        lab = score.from_claim(self.claim("not_human_made", "lab_tests", "no", "researcher"))
+        # 0 and 1 are different anomalies until 2 reports both; 3 is another anomaly
+        score.link_traces(items + [lab], {"obs:0": ["PA01"], "obs:1": ["PA02"], "obs:2": ["PA01", "PA02"],
+                                          "obs:3": ["PA05"]}, {"obs:0": "node_changes"})
+        self.assertEqual(len({i.fact for i in items[:3]}), 1)
+        self.assertNotEqual(items[3].fact, items[0].fact)
+        self.assertEqual(lab.fact, items[0].fact)
+        self.assertEqual(judge(items + [lab])[0]["D"], -2.0)
+
+    def test_unaudited_trace_and_unknown_kinds_are_pending(self):
+        for it in (score.from_observation(self.obs("magnetic")), score.from_observation(self.obs("new_kind")),
+                   score.from_claim(self.claim("government"))):
+            self.assertEqual((it.status, it.weight), ("pending", 0.0))
+
+    def test_q9_other_observations_wait(self):
+        self.check(score.from_observation(self.obs("other")), "observation_other", "Q9", "waits", {}, 0.0)
 
     def test_neutral_and_waiting_observations(self):
         self.assertEqual(score.from_observation(self.obs("report_basis")).status, "neutral")
         it = score.from_observation(self.obs("time_window"))
         self.assertEqual((it.status, it.test), ("waits", "T-A1"))
+
+    def test_named(self):    # R12
+        for who in ("Jane Doe", "Mr. Keys (eyewitness)", "New York State Police", "Daily Mail", "Vigay database",
+                    "Gene Lange (landowner)", "three scouts (Ruffing, Stevens, Rowan)"):
+            self.assertTrue(score.named(who), who)
+        for who in ("", None, "farmer", "landowner's son", "police officers", "two boys (eyewitnesses)", "rumour",
+                    "ICCRA source", "Mrs. DJ (name withheld)", "a local radio station", "law enforcement"):
+            self.assertFalse(score.named(who), who)
 
     def test_observation_reliability(self):
         r = score.observation_reliability
@@ -224,14 +274,43 @@ class Mapping(unittest.TestCase):
                          ("scored", {"A": 1, "B": -1, "D": -1}, "strong", "checked", 3.0))
         self.assertTrue(it.stake)      # a maker, but Checked: not halved
 
-    def test_pending_claims(self):
-        expect = [(("hoax", "none", "unknown"), "Q5"), (("made_by_named_team", "footage", "no"), "Q5"),
-                  (("made_by_named_team", "none", "yes"), "Q6"), (("commissioned", "none", "yes"), "Q6"),
-                  (("hoax", "court_conviction", "unknown"), "Q7"), (("natural", "none", "unknown"), "Q8"),
-                  (("not_human_made", "lab_tests", "no"), "Q4"), (("other", "none", "unknown"), "Q10")]
-        for args, q in expect:
-            it = score.from_claim(self.claim(*args))
-            self.assertEqual((it.status, it.question), ("pending", q), args)
+    def test_q5_people_claims(self):
+        it = score.from_claim(self.claim("made_by_named_team"))                     # named maker: 0.3 halved
+        self.check(it, "people_claim", "Q5", "scored", {"A": 1}, 0.15)
+        self.assertEqual(score.from_claim(self.claim("hoax", stake="researcher")).weight, 0.3)
+        self.assertEqual(score.from_claim(self.claim("hoax", stake="debunker")).weight, 0.15)
+        self.assertEqual(score.from_claim(self.claim("hoax", stake="landowner", who="farmer")).weight, 0.1)
+        self.assertEqual(score.from_claim(self.claim("made_by_named_team", "footage", "no")).rule, "people_claim")
+
+    def test_q5_b_needs_a_press_date(self):
+        it = score.from_claim(self.claim("hoax", before="no"))
+        self.assertNotIn("B", it.marks)
+        self.assertIn("press-coverage date", it.reason)
+
+    def test_people_claims_at_one_formation_are_one_fact(self):    # R11
+        a = score.from_claim({**self.claim("commissioned", stake="press"), "claim_id": "1"})
+        b = score.from_claim({**self.claim("hoax", who="rumour", stake="unknown"), "claim_id": "2"})
+        self.assertEqual(judge([a, b])[0]["A"], 0.3)
+
+    def test_q6_made_openly(self):
+        it = score.from_claim(self.claim("commissioned", before="yes", stake="researcher"))
+        self.check(it, "made_openly", "Q6", "scored", {"A": 1, "B": -1, "D": -1}, 0.9)
+        self.assertEqual(judge([it])[1]["A"], "unexplained")
+
+    def test_q7_convictions_wait_for_the_record(self):
+        it = score.from_claim(self.claim("hoax", "court_conviction", stake="government"))
+        self.check(it, "court_conviction", "Q7", "waits", {}, 0.0)
+
+    def test_q8_origin_claims(self):
+        for kind, marks in (("natural", {"C": 1}), ("non_human", {"D": 1}), ("not_human_made", {"A": -1}),
+                            ("not_natural", {"C": -1})):
+            self.check(score.from_claim(self.claim(kind, stake="other")), f"{kind}_claim", "Q8", "scored", marks, 0.3)
+        self.assertEqual(score.from_claim(self.claim("non_human", stake="believer_group")).weight, 0.15)
+
+    def test_q10_neutral_claims(self):
+        self.check(score.from_claim(self.claim("other")), "other_claim", "Q10", "neutral", {}, 0.0)
+        c = {**self.claim("hoax", "photos", "no"), "detail": "no formation: a pasted photo"}
+        self.check(score.from_claim(c), "no_formation_claim", "Q10", "neutral", {}, 0.0)
 
     def test_every_question_is_written_down(self):
         for q in ("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11"):
@@ -266,6 +345,11 @@ class Holdout(unittest.TestCase):
                                           ("H0001", 0.9, {"ratio": 1.0})])
             # H0009: p 0.04 is below 0.05 but above BH's 0.05 * 3/4; H0005: real but too small to matter
             self.assertEqual([t for t, _ in score.confirmed_results(lay)], ["H0008"])
+
+    def test_every_registered_test_is_known(self):
+        """A registered test missing from RESULTS would stop scoring as soon as it has a holdout result."""
+        registered = {r["test_id"] for r in ledger.read(split.Layout().registry)}
+        self.assertLessEqual(registered, set(score.RESULTS))
 
     def test_unknown_test_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -460,9 +460,8 @@ Hypothesis D lists, as counting against it, "physical anomalies that could
 not be reproduced, or that also show up in known man-made formations".
 The audit records which items those are. How much weight they carry is a
 question for when scoring is built.
-*Update 2026-12-21:* scoring is now built ([Scoring](#scoring-phase-4)).
-The frozen text gives these items no strength, so they wait on question Q4
-and score nothing yet.
+*Update 2026-12-24:* each item that fails T-D2 now counts weakly against D
+([Scoring](#scoring-phase-4), Q4 in the change log).
 
 **Curation from the audit** (data/review/decisions.csv, 2026-12-21). The
 first review's keyword cues missed four physical findings in the cache.
@@ -779,67 +778,62 @@ needs James's go-ahead. It runs once, and takes about 10 minutes.
 
 ## Scoring (Phase 4)
 
-**Status: built 2026-12-21, with eleven open mapping questions.**
+**Status: built 2026-12-21; the eleven mapping questions answered and all
+formations rescored 2026-12-24.**
 `src/analysis/score.py` turns claims, observations and confirmed dataset
 results into items and verdicts as the frozen
-[Scoring](hypotheses.md#scoring) section says, and writes
+[Scoring](hypotheses.md#scoring) section and its
+[change log](hypotheses.md#change-log) say, and writes
 `data/index/hypothesis_scores.csv` (one row per formation and hypothesis,
 with its score, verdict and the items behind it). Every input, scored or
 not, is listed in `data/analysis/score_items.csv` with its rule, status,
 weight and reason. Tests: `tests/test_score.py`.
 
-**What scores today.** Only inputs whose mapping the frozen text states:
-- **A maker's footage or plans dated before the formation** (strong,
-  Checked: 3). It supports A, and weakens B (it is the opposite of B's
-  predicted claims with no earlier evidence) and D (no maker claim that
-  holds up). Two claims: Bower and Chorley's demonstration in 1991, made
-  in front of the press (`CC-1991-GB-0039`), and the MIT students' formation
-  filmed by the Discovery Channel in 2002 (`CC-2002-US-0026`).
-- **Construction marks found** (moderate, 2 × reliability). They support
-  A and weaken C and D, which both predict none. 8 observations at 8
-  formations, 7 at Documented (1.2) and 1 Unsourced (0.2).
-- **H0008**, the one confirmed dataset result: a moderate item for M2 at
-  half weight (no copying baseline), 1.0, for each of the 82 holdout
-  formations the test counted. It is neutral for A–D: a message counts
-  towards a maker only through the tests that say so.
-- Report-basis observations (269) are neutral for every hypothesis. The 4
-  `time_window` observations wait on T-A1, which is not run.
+**What scores.** 683 inputs: 320 score, 13 repeat a fact already counted, 342
+are neutral and 8 wait. Weight is strength × reliability.
 
-Everything else, 314 inputs, is **pending**: the frozen text names no
-strength, no direction or no way to grade it. Each carries a question, and
-scores nothing until James answers it in a change-log entry. The questions
-are listed in `score.py` (`QUESTIONS`) and in the PR that built this. The
-readings applied so far, where the text needed one to be computable at
-all, are in `score.py` (`READINGS`). No question or reading was decided by
-looking at verdicts. Pending inputs by question:
+| Input | Items | Marks | Rule |
+|---|---|---|---|
+| Maker's footage or plans dated before the formation | 2 | A+ B− D− | strong, Checked: 3 |
+| Made openly or to order, no plans or footage offered | 7 | A+ B− D− | strong, by who reports it (Q6) |
+| Maker, commission and hoax claims without such evidence | 89 | A+ | weak, by claimant, halved for a stake (Q5) |
+| Construction marks found | 8 | A+ C− D− | moderate |
+| Construction marks looked for, none found | 19 | A− C+ D+ | weak (Q3) |
+| Witness accounts of lights | 35 | C+ D+ | weak (Q1) |
+| Physical anomalies that fail T-D2, and lab-test claims on them | 79 | D− | weak, Checked, at most 3 per formation (Q4) |
+| Claims that it was natural, non-human, not human-made or not natural | 12 | C+, D+, A− or C− | weak (Q8) |
+| H0008, for the 82 holdout formations it counted | 82 | M2+ | moderate at half weight: 1 |
+| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 342 | none | neutral (Q2, Q4, Q10) |
+| Time windows; court convictions; `other` observations | 8 | none | wait: on T-A1 (4), on the court records (2, Q7), on the review queue (2, Q9) |
 
-| Question | Inputs | What waits |
-|---|---|---|
-| Q1 | 35 | witness accounts of lights (weak, direction not stated) |
-| Q2 | 28 | witness sounds, animal behaviour |
-| Q3 | 19 | construction marks looked for and not found |
-| Q4 | 118 | physical-trace items, all failing T-D2, and the claims resting on them |
-| Q5 | 90 | maker, commission and hoax claims with no checkable earlier evidence |
-| Q6 | 7 | formations made openly or to order, dated before, no plans or footage offered |
-| Q7 | 2 | court convictions |
-| Q8 | 12 | claims that a formation is non-human, natural, or not |
-| Q9 | 2 | observations of kind `other` outside T-D2 |
-| Q10 | 1 | claims of kind `other` |
+The B part of Q5 (a claim made after press coverage, with no earlier
+evidence) is not scored for any formation, because the index holds no dates
+of press coverage. **So no input can support B today, and "fits B: 0" says
+nothing for or against it.**
+
+**The order things happened in.** The eleven readings were adopted after the
+first verdict counts had been seen (2 fit A, 8 unexplained, 5,521 with no
+evidence), and before anyone had worked out what they would do to a verdict.
+They changed no fit. The readings the scorer needed beyond the frozen text
+and the change log are in `score.py` (`READINGS`, R1–R12).
 
 **Who or what made it** (5,531 formations):
 
-| Verdict | Formations |
-|---|---|
-| fits A | 2 |
-| fits B, C or D | 0 |
-| unexplained | 8 |
-| unexplained (no evidence) | 5,521 |
+| Verdict | Formations | Before the readings |
+|---|---|---|
+| fits A | 2 | 2 |
+| fits B, C or D | 0 | 0 |
+| unexplained | 194 | 8 |
+| unexplained (no evidence) | 5,335 | 5,521 |
 
-The two that fit A are the two filmed builds above (A 3, B −3, D −3). The 8
-unexplained are the construction-mark formations: a mark weighs at most 2,
-under the 3 needed to fit. Of the 5,521 with no evidence, 224 have inputs
-waiting on a question. Read literally ("no items at all", counting neutral
-and pending inputs as items), 4,987 formations have none.
+The two that fit A are filmed builds (A 3, B −3, D −3): Bower and Chorley's
+demonstration in front of the press in 1991 (`CC-1991-GB-0039`), and the MIT
+students' formation filmed by the Discovery Channel in 2002
+(`CC-2002-US-0026`). For the 194 unexplained, the evidence is too weak to
+settle anything: the highest score is 1.5 for A, 0.6 for C and 0.6 for D,
+against the 3 needed to fit. Of the 5,335 with no evidence, 5 have an input
+that waits. Read literally ("no items at all", counting neutral and waiting
+inputs as items), 4,987 formations have none.
 
 **Does it carry a message**: M1–M4 are **not settled** for all 5,531
 formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
@@ -849,20 +843,17 @@ M4 wait on vector geometry.
 **E** is assessed across subsets at the end, not per formation. With 2
 formations fitting anything, there are no subsets to compare.
 
-**Sensitivity** (each frozen number halved and doubled, one at a time; the
-counts not listed are unchanged):
+**Sensitivity** (each frozen number halved and doubled, one at a time):
 
 | Setting | Halved | Frozen | Doubled |
 |---|---|---|---|
-| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
-| Lead (2) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
+| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
+| Lead (2) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
 | Weakening item that blocks (2) | 2 fit A | 2 fit A | 2 fit A |
-| Per-source cap (3) | 0 fit A (10 unexplained) | 2 fit A | 2 fit A |
+| Per-source cap (3) | 0 fit A (196 unexplained) | 2 fit A | 2 fit A |
 | Message threshold (±3) | all M not settled | all M not settled | all M not settled |
 
-Halving the threshold to fit does not let a construction mark (1.2) fit A
-on its own. No setting gives any formation evidence of a message, or a fit
-to B, C or D.
+No setting gives any formation evidence of a message, or a fit to B, C or D.
 
 ## Geometry file format
 
