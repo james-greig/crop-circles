@@ -89,7 +89,7 @@ def lens_free(lens, pts):
 def outer_ring(rec):
     """(cx, cy, r) of the largest marked circle, in the record's corrected image."""
     best = None
-    for c in rec["marks"]["circles"]:
+    for c in rectify.used_circles(rec):
         if len(c) < hg.MIN_POINTS:
             continue
         f = hg.fit_circle([rectify.to_corrected(rec, p) for p in c])
@@ -251,7 +251,7 @@ def carried_marks(rec, g):
     """A record's circles and used tramline sets, its lens taken out, carried by g into another photo's
     (lens-free) pixels, with the tramlines' typical error scaled to match."""
     lens = lens_of(rec)
-    circles = [apply(g, lens_free(lens, c)).tolist() for c in rec["marks"]["circles"] if len(c) >= hg.MIN_POINTS]
+    circles = [apply(g, lens_free(lens, c)).tolist() for c in rectify.used_circles(rec) if len(c) >= hg.MIN_POINTS]
     sets, even = rectify.used_tramlines(rec)
     check = rec["result"].get("tramline_check") or {}
     noise = [t for t in check.get("tramline_noise_px") or [] if t is not None]
@@ -440,11 +440,11 @@ def solve_pair_camera(rec1, tracks1, rec2, tracks2, G):
     tracks, merged = merge_tracks(tracks1, moved, to_m)
     if not tracks:
         raise ValueError("the two photos agree on no tramline, so there is no scale to solve for")
-    big1 = max((c for c in rec1["marks"]["circles"] if len(c) >= hg.MIN_POINTS), key=len)
+    big1 = rectify.outermost([c for c in rectify.used_circles(rec1) if len(c) >= hg.MIN_POINTS])
     f1 = hg.fit_circle([to_m(p) for p in big1])
     ring = [list(p) for p in big1]
     merged["ring"] = "photo 1's marks only"
-    for c in rec2["marks"]["circles"]:
+    for c in rectify.used_circles(rec2):
         c = carry_points(lens2, G, lens1, c) if len(c) >= hg.MIN_POINTS else []
         f2 = hg.fit_circle([to_m(p) for p in c]) if len(c) >= hg.MIN_POINTS else None
         if f1 and f2 and math.dist(f1[:2], f2[:2]) < SAME_CIRCLE * f1[2] and abs(f1[2] - f2[2]) < SAME_CIRCLE * f1[2]:
@@ -457,7 +457,7 @@ def solve_pair_camera(rec1, tracks1, rec2, tracks2, G):
     lens, Hm = camera.lens_and_homography(f)
     if lens1:
         lens = dict(lens1)                    # held: the photo's own, not the fit's copy of it
-    circles = [c for c in rec1["marks"]["circles"] if len(c) >= hg.MIN_POINTS]
+    circles = [c for c in rectify.formation_circles(rec1) if len(c) >= hg.MIN_POINTS]
     t, out_w, out_h = rectify.output_frame(Hm.tolist(), w, h, circles, lens1)
     h1 = to_np(hg.mat_mul(t, Hm.tolist()))
     h2 = h1 @ G
@@ -489,28 +489,37 @@ def _angle(lines):
     return (ref + sum(((a - ref + math.pi / 2) % math.pi) - math.pi / 2 for a in angs) / len(angs)) % math.pi
 
 
-def lattice_check(t1, t2, R):
+def lattice_check(t1, t2, R, ring1=None):
     """How well photo 2's tramlines (t2, its corrected image), carried by R, land on photo 1's (t1): the
-    largest angle between them (deg), and how far each lands from photo 1's lines or the even spacing
-    they repeat at (corrected pixels of photo 1; None if photo 1 shows one line)."""
+    largest angle between them (deg), and how far each lands from a tramline of photo 1, or from a place a
+    whole number of spacings from the nearest one (corrected pixels of photo 1; None if photo 1 shows one
+    line). The spacing is the middle gap, and only ever counted from the nearest line: the smallest gap, as
+    likely as not the worst measured, repeated across a whole field put good pairs metres out.
+
+    ring1  photo 1's outer ring (cx, cy, r). With it, only the tramlines that cross the ring are judged (the
+           two nearest its centre if fewer do): R was measured on the design and is a guess far outside it."""
     t2 = [apply(R, ln).tolist() for ln in t2]
     a1 = _angle(t1)
-    deg = max(abs(math.degrees(((_angle([ln]) - a1 + math.pi / 2) % math.pi) - math.pi / 2)) for ln in t2)
     n = (-math.sin(a1), math.cos(a1))
 
     def off(ln):
         (x1, y1), (x2, y2) = ln
         return (x1 + x2) / 2 * n[0] + (y1 + y2) / 2 * n[1]
+    if ring1:
+        c = ring1[0] * n[0] + ring1[1] * n[1]
+        t2 = sorted(t2, key=lambda ln: abs(off(ln) - c))
+        t2 = t2[:max(2, sum(abs(off(ln) - c) <= ring1[2] for ln in t2))]
+    deg = max(abs(math.degrees(((_angle([ln]) - a1 + math.pi / 2) % math.pi) - math.pi / 2)) for ln in t2)
     o1 = sorted(off(ln) for ln in t1)
     gaps = [b - a for a, b in zip(o1, o1[1:]) if b - a > 1e-6]
     if not gaps:
-        return {"deg": round(deg, 3), "lattice_px": None, "gap_px": None}
-    gap = min(gaps)
+        return {"deg": round(deg, 3), "lattice_px": None, "gap_px": None, "judged": len(t2)}
+    gap = float(np.median(gaps))
     miss = []
     for ln in t2:
-        d = (off(ln) - o1[0]) / gap
-        miss.append(abs(d - round(d)) * gap)
-    return {"deg": round(deg, 3), "lattice_px": round(max(miss), 2), "gap_px": round(gap, 2)}
+        d = min((off(ln) - o for o in o1), key=abs)
+        miss.append(abs(d - round(d / gap) * gap))
+    return {"deg": round(deg, 3), "lattice_px": round(max(miss), 2), "gap_px": round(gap, 2), "judged": len(t2)}
 
 
 def best_registration(img1, ring1, rec1, img2, ring2, rec2):
@@ -523,7 +532,7 @@ def best_registration(img1, ring1, rec1, img2, ring2, rec2):
         tried = []
         for turn in (base, base + 180):
             R, reg = register(img1, ring1, img2, ring2, turns=[turn])
-            lat = lattice_check(t1, t2, R)
+            lat = lattice_check(t1, t2, R, ring1)
             fit = lat["deg"] / SAME_SET_DEG + (lat["lattice_px"] / (LATTICE * lat["gap_px"])
                                                if lat["lattice_px"] is not None else 0.0)
             tried.append((fit, R, dict(reg, tramlines=lat)))
@@ -584,7 +593,7 @@ def correct_pair(rec1, img1, rec2, img2, tracks1=None, tracks2=None):
     # how far the joint correction moved each photo from its own, across its outer ring
     moved = []
     for rec, h_new in ((rec1, rep["h_out1"]), (rec2, rep["h_out2"])):
-        big = max((c for c in rec["marks"]["circles"] if len(c) >= hg.MIN_POINTS), key=len)
+        big = rectify.outermost([c for c in rectify.used_circles(rec) if len(c) >= hg.MIN_POINTS])
         moved.append(round(100 * hg.distortion(rec["result"]["H"], to_list(h_new),
                                                [tuple(p) for p in lens_free(lens_of(rec), big)]), 2))
     return dict(rep, moved_from_own_pct=moved)
