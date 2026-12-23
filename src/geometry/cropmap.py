@@ -58,6 +58,7 @@ MIN_GAIN = 0.02         # two crops must explain the map better than one by this
 TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
 MIN_VAR = 1.0
+EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two crops' difference in brightness (edge_odds)
 VERSION = 1
 
 ASSUMPTIONS = [
@@ -118,6 +119,41 @@ def two_crops_gain(c, m1, m0, v, share):
 
 def _blur(a, s):
     return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
+
+
+def edge_odds(flat, bright, fit, ppm):
+    """The log odds of flattened crop at the reading's edges, from brightness: vectorise.place_edges with
+    probabilities.
+
+    flat: the colour mix's reading (1 flattened) over the whole image; bright: the photo's brightness,
+    unblurred; fit: the pixels that show crop. The same rule as the trace's: only pixels within
+    vz.EDGE_BAND_PX of an edge of flat, each crop's brightness from its own pixels clear of the edge and
+    near by, and only where the two differ by vz.EDGE_MIN_SD noise sd. So the 50% line is the trace's edge;
+    the odds are as the map's elsewhere (normal, one spread, even odds), the spread being the noise the clear
+    pixels near by show about their own crop's brightness, and with it EDGE_SPREAD of the crops' difference: an
+    edge pixel holds some of each crop, so how sure it is depends on where in the pixel the edge falls, not only
+    on noise (noise alone made edge pixels far too sure). Returns (log odds, where they apply, info)."""
+    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * vz.EDGE_BAND_PX + 1,) * 2)
+    near = (cv2.dilate(flat, band) != cv2.erode(flat, band)) & fit
+    clear = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * (vz.EDGE_BAND_PX + 1) + 1,) * 2)
+    own_f = cv2.erode(flat, clear).astype(bool) & fit
+    own_s = cv2.erode((1 - flat).astype(np.uint8), clear).astype(bool) & fit
+    if not own_f.any() or not own_s.any():
+        return np.zeros(flat.shape, np.float32), np.zeros(flat.shape, bool), {"placed_px": 0, "moved_px": 0}
+    s = vz.EDGE_LOCAL_M * ppm
+    wf, ws = _blur(own_f, s), _blur(own_s, s)
+    mf = _blur(bright * own_f, s) / np.maximum(wf, 1e-6)
+    ms = _blur(bright * own_s, s) / np.maximum(ws, 1e-6)
+    noise = 1.4826 * float(np.median(np.abs(bright[own_s] - ms[own_s])))
+    at = near & (wf > 1e-3) & (ws > 1e-3) & (np.abs(mf - ms) > vz.EDGE_MIN_SD * noise)
+    v = (_blur(own_f * (bright - mf) ** 2 + own_s * (bright - ms) ** 2, s) / np.maximum(wf + ws, 1e-6)) + (EDGE_SPREAD * (mf - ms)) ** 2
+    lo = (mf - ms) * (bright - (mf + ms) / 2) / np.maximum(v, MIN_VAR)
+    moved = (lo > 0) != flat.astype(bool)
+    return lo, at, {"edge_px": int(near.sum()), "placed_px": int(at.sum()), "moved_px": int((moved & at).sum())}
+
+
+def _odds(lo):
+    return (1 / (1 + np.exp(-np.clip(lo, -50, 50)))).astype(np.float32)
 
 
 def _tracks(c, f, tramlines, C, R, ppm):
@@ -200,12 +236,17 @@ def crop_map(bgr, f, weights_rgb, ring_m, tramlines, seen_mask=None, light="fiel
         v = np.maximum(v, MIN_VAR)
         # even odds and one spread: the log odds are linear in c, zero midway between the means
         lo = ((c - m0) ** 2 - (c - m1) ** 2) / (2 * v)
-        p = (1 / (1 + np.exp(-np.clip(lo, -50, 50)))).astype(np.float32)
+        p = _odds(lo)
     sep = np.abs(np.asarray(m1) - np.asarray(m0)) / np.sqrt(v)
     gain = two_crops_gain(c[fit], np.broadcast_to(m1, (h, w))[fit], np.broadcast_to(m0, (h, w))[fit],
                           np.broadcast_to(v, (h, w))[fit], float(p[fit].mean()))
     if gain < MIN_GAIN:
         unknown[roi & (unknown == KNOWN)] = LOW_CONTRAST
+    edges = {"placed_by": "the map's own values"}
+    if weights_rgb is not None:         # a colour mix: brightness places its edges, as in the trace
+        elo, at, edges = edge_odds((p > 0.5).astype(np.uint8), bgr.astype(np.float32).mean(axis=2), fit, ppm)
+        p = np.where(at, _odds(elo), p)
+        edges = dict({"placed_by": f"brightness, within {vz.EDGE_BAND_PX} px of the colour mix's edges"}, **edges)
     p_flat = np.where(roi & (unknown == KNOWN), p, np.nan).astype(np.float32)
     n_roi = int(roi.sum())
     info = {
@@ -217,7 +258,7 @@ def crop_map(bgr, f, weights_rgb, ring_m, tramlines, seen_mask=None, light="fiel
         "uncertain_pct": round(100 * float(((p_flat > 0.1) & (p_flat < 0.9)).sum()) / n_roi, 2),
         "flat_pct": (round(100 * float(np.nansum(p_flat)) / int(np.isfinite(p_flat).sum()), 2)
                      if np.isfinite(p_flat).any() else None),
-        "tracks_not_found": missing,
+        "edges": edges, "tracks_not_found": missing,
         "assumptions": ASSUMPTIONS,
     }
     return {"p_flat": p_flat, "unknown": unknown, "roi": roi, "tracks": tracks, "threshold": start, "info": info}
