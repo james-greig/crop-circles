@@ -280,6 +280,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 | 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
 | 2026-12-23 | To fetch ERA5 for T-C1's holdout before registration (approved by James Greig: "Approve the fetch"), `era5.py plan data/index` read the date, coordinates and location precision of every formation in the full index, both splits, without reading `split.csv` or the groups. Every formation with a day-precise date and a location to 5 km was planned as its own group: 2,989 formations at 631 grid points. Nights already cached for exploration were skipped, leaving 54 requests (369,999 fields, about 0.30 GB). Those counts, set against the exploration's 1,842 groups at 490 points, hint at the size of the holdout's T-C1 sample | Data fetching, applied the same way to every formation; nothing was counted or compared by split. The downloaded files are only stored and checksummed: no holdout weather is decoded or compared with a formation until `confirm.py run`. T-C1 is not yet registered |
+| 2026-12-24 | The T-D2 paper check read published studies and BLT lab reports that give results for named formations on both sides of the split, among them the man-made 1992 West Wycombe contest formation (`CC-1992-GB-0104`), a holdout formation | Curation of T-D2's sources only; no index record was read or changed, nothing was counted or compared by split, and `confirm.py` was not called. No T-D2 decision changed |
 
 ## Holdout results
 
@@ -370,6 +371,23 @@ all, including four added during the audit (see below):
 | Looked for, not found (`negated`) | 20 | 8 |
 | Samples taken, no result reported | 13 | 2 |
 
+**Checked against the papers, 2026-12-24.** The audit first cited most of
+the published studies from summaries. They have now been read where an open
+copy exists ([Sources](#t-d2-sources) says which). No decision changed. Four
+things did:
+- **BLT's own tests on man-made circles were missing.** They show longer
+  or thicker nodes, bent nodes, a few split nodes and cavities, and larger
+  cell-wall pits, though less than BLT reports from formations. So PA01 and
+  PA03 now fail the second condition as well, at least in part.
+- **The windfall finding at Ehlen 1998 is BLT's, not Hoos's.** BLT measured
+  a larger node increase in chaotically flattened crop than in the formation
+  beside it.
+- **The gravitropism figures had the wrong source.** They come from planked
+  circles in Levengood & Talbott 1999. Levengood 1994, which Haselhoff et
+  al. cite for them, does not contain them.
+- **The count of radiation checks that found nothing was wrong:** it is 15,
+  not 16.
+
 **How the frozen criterion was read.** The criterion has two conditions,
 and they are judged for each anomaly claim. An item counts only if its claim
 meets both.
@@ -390,42 +408,71 @@ meets both.
 
 | Claim | Items (explore / holdout) | Reproduced without a stake? | Man-made formations tested the same way | Decision |
 |---|---|---|---|---|
-| PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood or ICCRA. Tolleson AZ 2005 sent samples to two labs, but both have a stake | Results conflict, and all come from teams with a stake: Haselhoff et al. 2014 found 11% in a man-made control against 71% at Hoeven; ICCRA found none at Trevor WI 2005; Hoos 2004 reports node changes in FGK's man-made formations. Both sides of the published dispute accept that ordinary flattening gives elongation (gravitropism), and ICCRA's own pages report it in weather-flattened crop | Does not hold up |
-| PA02 expulsion cavities, bent nodes | 13 / 2 | Not shown. At Limerick PA 1992 Bruce Rideout (Ursinus College) and Levengood both saw node splitting and bending, the only repeat by someone outside BLT and ICCRA; Rideout's stake is unknown | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
-| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 5 / 2 | No: Levengood only | Not tested | Does not hold up |
-| PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations | Not tested | Does not hold up |
-| PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 16 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
+| PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood, ICCRA or Haselhoff's team. Tolleson AZ 2005 and Hoeven NL 1999 were each measured by two labs, but both labs have a stake | Present, but smaller. BLT's planked wheat circles (1997) had nodes about 16–21% longer after 6 days, 21–44% after 10 and 50% after 22; its rolled circles (1994) had nodes up to 8.6% thicker. Haselhoff et al. 2014 found 11% in one man-made circle against 71% at Hoeven. ICCRA found none at Trevor WI 2005. Nodes also lengthen in weather-flattened crop, by BLT's and ICCRA's own reports | Does not hold up |
+| PA02 expulsion cavities, bent nodes | 13 / 2 | Not shown. At Limerick PA 1992 Bruce Rideout (Ursinus College) and Levengood both saw node splitting and bending, the only repeat by someone outside BLT and ICCRA; Rideout's stake is unknown | Present. BLT's rolled circles (1994) had bent nodes, and split nodes and cavities in 6% of plants each, which Levengood judged to look different and to be much rarer than in formations. ICCRA found cavities in naturally flattened crop beside the commissioned New Park PA 2004 formation | Does not hold up |
+| PA03 other lab plant changes (cell-wall pits, seed weight, germination, bract conductivity) | 5 / 2 | No: Levengood's lab, with germination tests by two of his sample collectors mentioned but not shown. In a blind trial he placed 5 of 10 samples correctly, which he called chance | Partly, by Levengood only. Pits were 36% larger in the 1992 West Wycombe contest formation. Seed weight, seedling growth and conductivity did not change in man-made samples | Does not hold up |
+| PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations. At Ehlen 1998 BLT found less inside the flattened crop than in control soil | Not tested | Does not hold up |
+| PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 15 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
 | PA06 electric and magnetic fields, compass deviations | 7 / 2 | No: all single readings, two of them beside power lines or a nuclear plant | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
-| PA07 equipment failure | 4 / 1 | No: anecdotes, nothing measured | Visitors reported "energy" effects at a formation planted for Stern TV (2002) | Does not hold up |
-| PA08 stems bent, not broken | 2 / 0 | No: field impressions | Reproduced in man-made formations (FGK 1997–98; Kutzer & Kleinferchner 1999) | Does not hold up |
-| PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed several times, but our sources do not name the labs or their stakes. Budinger (1999) found a humic-type coating, 27 years after sampling | Not tested | Does not hold up |
+| PA07 equipment failure | 4 / 1 | No: anecdotes, nothing measured | Similar claims: at a formation planted for Stern TV (2002), visitors reported strong energies and a phone battery that recharged itself | Does not hold up |
+| PA08 stems bent, not broken | 2 / 0 | No: field impressions | Present in FGK's man-made formations of 1997–98, though Hoos, who proposed them, calls the work unscientific and rests this on his own photos; Kutzer & Kleinferchner also report it | Does not hold up |
+| PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed by Faruk (1970s), Oak Ridge National Laboratory (1975) and Budinger (1999, for a UFO trace researcher). Budinger says Oak Ridge also saw signs of a surface coating, but gives only a footnote | Not tested | Does not hold up |
 | PA10 burns to a witness | 1 / 0 | No: one medical report | Not applicable | Does not hold up |
 | PA11 heat damage to roots | 1 / 0 | No: one lab (Battelle, for Project Blue Book), no stake, one set of samples | Not tested, but the same lab charred grass roots by heating them in sandy soil to about 300 °F | Does not hold up |
 
-No claim meets the first condition. PA02, PA07 and PA08 also fail the
-second, because the same traces turn up in man-made or wind-flattened
-crop, and ordinary heat gives PA11's charred roots. PA01's man-made tests disagree with each other, and every one of
-them comes from a team with a stake. The two items closest to passing
-were Tolleson 2005, where two labs found the same thing but both have a
-stake, and Limerick 1992, where an academic of unknown stake saw the same
-node changes as Levengood in crop flattened by wind and rain. The readings
-by officials have no stake but were never repeated.
+No claim is shown to meet the first condition. PA01, PA02 and PA08 also
+fail the second, because the same traces turn up in man-made circles, and
+so do PA03's larger cell-wall pits. Ordinary heat gives PA11's charred
+roots.
 
+What is left of the node claim is about size and pattern. BLT and Haselhoff
+answer that formations show larger increases, falling off from the centre,
+and longer nodes in plants still standing, which flattening would not
+explain. That is a fair point, but every measurement behind it comes from
+people with a stake, and BLT's largest increase at Ehlen was in chaotically
+flattened crop.
+
+The items closest to passing were Tolleson 2005, where two labs found the
+same thing but both have a stake; Limerick 1992, where an academic of
+unknown stake saw the same node changes as Levengood in crop flattened by
+wind and rain; and Delphos 1971, if the Oak Ridge analysis can be found and
+shows the coating. Even then Delphos would need a test on man-made
+formations. The readings by officials have no stake but were never repeated.
+
+<a id="t-d2-sources"></a>
 **Sources.** Each claim's row in `physical_claims.csv` lists its sources,
-and each item links its archive page. The published work:
-- Levengood 1994, *Physiologia Plantarum* 92:356–363.
-- Levengood & Burke 1995, *JSE* 9(2):191–199.
-- Levengood & Talbott 1999, *Physiol. Plant.* 105:615–624.
-- Grassi, Cocheo & Russo 2005, *JSE* 19(2), and their 2007 reply, *JSE* 21(3):576–582.
+and each item links its archive page.
+
+*Read (2026-12-24).* Several are scans, read by text recognition, with the
+tables quoted here checked against the page images where they decide a point
+(1999 Fig. 2; Reports 27 and 114):
+- Levengood 1994, *Physiologia Plantarum* 92:356–363; Levengood & Burke
+  1995, *JSE* 9(2):191–199; Levengood & Talbott 1999, *Physiol. Plant.*
+  105:615–624; and Levengood's or BLT's Reports 9 (1992), 15 and 18 (1993),
+  27 (1994), 114 (Ehlen 1998) and 123 (Hoeven 1999). All are on
+  [ICCRA's site](https://iccra.org/levengood/ccpub.htm).
 - Haselhoff, Boerman & Bobbink 2014, *JSE* 28(1):17–33
   ([abstract](https://journalofscientificexploration.org/index.php/jse/article/view/701)).
-- Nickell 1996, *Skeptical Briefs* 6(2).
+- Hoos 2004, *Zeitschrift für Anomalistik* 4:102–144, with commentaries
+  ([PDF](https://www.anomalistik.de/images/pdf/zfa/zfa2004_123_102_hoos.pdf)):
+  the parts on physical traces, UNION and Stern TV.
 - Budinger 1999, Delphos soil analysis
   ([PDF](https://documents.theblackvault.com/budinger/UT001.pdf)).
-- Hoos 2004, Kutzer & Kleinferchner 1999 and the Stern TV formation are
-  cited as summarised in the prior-work survey (PR #20, `docs/prior-work.md`).
-  Hoos's PDF would not give up its text here, so its details were not
-  re-checked.
+- Nickell 1996, *Skeptical Briefs* 6(2)
+  ([page](https://skepticalinquirer.org/newsletter/levengoods-crop-circle-plant-research/)):
+  through a summary with quotations, not the full text.
+
+*Not read:*
+- Grassi, Cocheo & Russo 2005, *JSE* 19(2), and their 2007 reply, *JSE*
+  21(3):576–582. The journal's archive starts later and CICAP's site refuses
+  automated requests, so their argument is taken from CICAP's press release
+  and Haselhoff et al. 2014.
+- Kutzer & Kleinferchner 1999, from the [prior-work survey](prior-work.md).
+- Faruk 1989 and the 1975 Oak Ridge analysis, both cited by Budinger.
+- BLT Lab Report 86, "Control Study" (1997). Andreas Müller cites it in his
+  commentary on Hoos as BLT checking itself; it may be the 1997 Maryland
+  study published in 1999. He also says independent studies support BLT, but
+  the two he names are Haselhoff 2001 and a page on BLT's own site.
 
 ### T-D2 and the holdout
 
