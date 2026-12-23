@@ -11,6 +11,11 @@ A case is {name, family, design, probes, build, tags}:
                 measured so
   build   a 2x2 matrix applied to the laid-out design on the ground (an out-of-round build), or None
   tags    what the case tests: "symmetric", "asymmetric", "encoded", "imperfect", "unsupported", ...
+  thin    thin_widths() only: the thin features measured one by one (run.thin_features), each {"shape": its
+          place in the design's shapes, "width": metres as laid out, "line": a straight path's two ends}
+
+library() is the suite. thin_widths() is a ladder kept apart from it (run.py all --set thin), so that the
+suite's cases, medians and seeds, and the other benches that read library(), stay as they were.
 
 Every design is made here, from fixed numbers: no photo or trace of a real formation is used, so the
 benchmark cannot weaken the sealed holdout (docs/analysis.md).
@@ -183,5 +188,44 @@ def library():
     return cases
 
 
+THIN_LADDER = (0.8, 0.6, 0.5, 0.4, 0.3, 0.2)      # metres: 8.8 to 2.2 px at 11 px/m, 5.6 to 1.4 at 7 px/m
+
+
+def thin_widths():
+    """How thin a feature can be and still be traced: rings, straight paths and curved paths, each at every
+    width of THIN_LADDER, in designs otherwise plain. Not part of library(). In each, neighbours differ in
+    width, so nothing about one feature can be read off the next."""
+    cases = []
+
+    def add(name, family, shapes, first):
+        cases.append(dict(case(name, family, shapes, tags=["thin", "ladder"]),
+                          thin=[{"shape": i, "width": w} for i, w in first]))
+    # rings about one centre, 3.6 m apart, the widths out of order so that thin is not also small
+    order = (0.4, 0.2, 0.6, 0.3, 0.8, 0.5)
+    shapes = [ring(*OUTER)] + [ring(round(25.5 - 3.6 * k - w, 3), round(25.5 - 3.6 * k, 3)) for k, w in enumerate(order)]
+    add("thin_rings", "rings", shapes, [(k + 1, w) for k, w in enumerate(order)])
+    # straight paths from the disc to the ring, each width twice, in directions 90 degrees apart or more
+    # (drawn as outlines: a "path" is painted a whole number of ground pixels wide, too coarse for this)
+    turns = (0.4, 0.2, 0.6, 0.3, 0.8, 0.5, 0.3, 0.8, 0.5, 0.4, 0.2, 0.6)
+    lines = [(polar(4.9, 30 * k + 7), polar(29.1, 30 * k + 7)) for k in range(12)]
+    shapes = [ring(*OUTER), circle(0, 0, 5.0)]
+    for k, w in enumerate(turns):
+        nx, ny = polar(w / 2, 30 * k + 97)
+        (x0, y0), (x1, y1) = lines[k]
+        shapes.append(polygon([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]))
+    add("thin_paths", "paths", shapes, [(k + 2, w) for k, w in enumerate(turns)])
+    for t, ln in zip(cases[-1]["thin"], lines):
+        t["line"] = [[round(v, 4) for v in q] for q in ln]
+    # curved paths of 20 m radius from the disc to the ring, all bending one way
+    shapes = [ring(*OUTER), circle(0, 0, 5.0)]
+    for k, w in enumerate(turns):
+        d = 17.0                                  # the curve's centre is this far from the design's
+        c = polar(d, 30 * k)
+        reach = [math.degrees(math.acos((r * r - d * d - 400.0) / (2 * d * 20.0))) for r in (29.0, 5.0)]
+        shapes.append(arc(round(20 - w / 2, 3), round(20 + w / 2, 3), 30 * k + reach[0], 30 * k + reach[1], *c))
+    add("thin_curves", "arcs", shapes, [(k + 2, w) for k, w in enumerate(turns)])
+    return cases
+
+
 def by_name():
-    return {c["name"]: c for c in library()}
+    return {c["name"]: c for c in library() + thin_widths()}

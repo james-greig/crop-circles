@@ -16,6 +16,11 @@ flattened and standing crop and explains it:
    since a marked tramline can be a metre off. Along a thin corridor on each track, the crop is
    what lies just beyond it on both sides where they agree; where they differ (an edge crosses, or
    the track runs along a path) it is left alone.
+   Thin crop. Cleaning the map takes out what is only a few pixels wide in the photo, noise and
+   design alike. Lines the photo's brightness shows there, standing out from the crop on both sides,
+   are put back where they are seen (thin_crop): each on its own evidence, none joined to another,
+   and only if stronger than the lines the crop's grain makes, not wandering as a trampled path does,
+   and not along a wheel track.
 4. Circles. Circles many edge points lie on are found from triples of points along one edge
    (RANSAC) and refined; each must run round at least 200 degrees and along 45% of its length.
    Then the fewest are kept: one goes while dropping it costs less than a band 0.3 m wide along it.
@@ -25,6 +30,9 @@ flattened and standing crop and explains it:
    refitted to its outline points and corners put where neighbouring edges meet, an edge along a
    kept circle made a curved edge on it, holes as shapes of the other fill. Pieces under 0.4 m^2 or
    thinner than 0.3 m (slivers along a circle) are dropped.
+6. Widths. A path's, a thin curve's and a thin ring's width is read from the brightness across it, the
+   photo's blur taken off (measure_widths). Where the photo cannot tell it, the shape carries
+   "width_uncertain": true and its width is the most it can be, not a measurement.
 
 Shapes come out in painting order (the format's rule: a standing shape cuts out what is under it).
 
@@ -240,6 +248,510 @@ def clean(flat, ppm, min_m2=MIN_AREA_M2):
         if len(small):
             flat[np.isin(lab, small)] = 1 - val
     return flat
+
+
+# ---------------------------------------------------------------- thin crop
+
+THIN_CROP_PX = 5.0      # flattened crop narrower than about this in the photo is looked for as lines (thin_crop): the
+                        # map's cleaning opens it by 3 px or more and drops pieces under MIN_AREA_M2, which takes
+                        # out what is thin and really there along with the noise
+THIN_LINE_M = 2.0       # ... a line being read over this length, at every angle, ...
+THIN_STEP = 0.25        # ... where it stands out from the crop on both sides by this share of the difference
+                        # between flattened and standing crop in the photo, ...
+THIN_Z = 6.0            # ... and by this many times the spread the standing crop's own grain gives, somewhere on
+THIN_Z_LOW = 3.0        # it, and by this all along it
+THIN_MIN_M = 4.0        # ... in stretches at least this long, ...
+THIN_RUN_M = 6.0        # ... every part this long (or the whole of a shorter one) keeping ...
+THIN_WANDER_M = 0.06    # ... within this (rms) of a smooth curve: a trampled path wanders, a made line doesn't
+THIN_CROSS_PX = 8.0     # (a line another crosses is one line: its two parts end within this of each other, ...
+THIN_CROSS_DEG = 15.0   # ... in line within this, the photo showing a line between them)
+THIN_STEP_M = 0.2       # ... its place read from the brightness averaged only this far either way along it, ...
+THIN_READ = 0.7         # ... and readable along this share of the stretch
+THIN_TRACK_DEG = 12.0   # ... and not running along a wheel track (within this angle of it, and in the corridor
+                        # remove_tracks cleans, or where the tracks weren't found, ...
+THIN_LOOSE_M = 2.6      # ... this far from where they usually are)
+THIN_FALSE = 0.05       # lines are taken only from the strength at which lines standing out the other way (which
+                        # grain makes as many of, and flattened crop none) come to no more than this share of them,
+                        # those along the tramlines and the rest each by their own kind
+THIN_STEADY = 2 / 3     # ... and this share of the whole line doing so, not a straight bit here and there, ...
+THIN_ARC_M = 0.12       # a thin line is one arc if all of it lies within this (rms) of a circle
+THIN_MARGIN = 1.25      # ... and this many times stronger than that
+THIN_SIDE_M = 0.5       # a width is read from the brightness averaged this far either way along the line
+WIDTH_BLUR = 1.25       # a width is measured where the line, half way up, is this many times wider than the photo
+                        # would show a hair; nearer to that than this, it only says how wide it can be at most
+
+
+def crop_levels(flat, bright, inside, ppm):
+    """(standing crop's brightness near each pixel, the step from it to flattened crop's, own standing pixels,
+    noise sd) in the photo's brightness, or None where the map has too little clear crop of either kind or
+    brightness does not tell them apart (EDGE_MIN_SD). The step is the same share of the standing crop's
+    brightness everywhere (the photo's median), so light across the field is followed; negative where
+    flattened crop is the darker."""
+    clear = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * (EDGE_BAND_PX + 1) + 1,) * 2)
+    own_f = cv2.erode(flat, clear).astype(bool) & inside
+    own_s = cv2.erode((1 - flat).astype(np.uint8), clear).astype(bool) & inside
+    if not own_f.any() or not own_s.any():
+        return None
+    g = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), EDGE_LOCAL_M * ppm)  # noqa: E731
+    wf, ws = g(own_f), g(own_s)
+    mf = g(bright * own_f) / np.maximum(wf, 1e-6)
+    ms = np.where(ws > 1e-3, g(bright * own_s) / np.maximum(ws, 1e-6), np.float32(np.median(bright[own_s])))
+    both = inside & (wf > 1e-2) & (ws > 1e-2)
+    if not both.any():
+        return None
+    noise = 1.4826 * float(np.median(np.abs(bright[own_s] - ms[own_s])))
+    share = float(np.median(mf[both] / np.maximum(ms[both], 1e-6))) - 1
+    if abs(share) * float(np.median(ms[own_s])) < EDGE_MIN_SD * noise:
+        return None
+    return ms.astype(np.float32), (share * np.maximum(ms, 1.0)).astype(np.float32), own_s, noise
+
+
+def line_strength(rel, ppm, angles=24):
+    """How far each pixel's surroundings stand out as a thin line: the mean along THIN_LINE_M through it less
+    the higher of the means along lines THIN_CROP_PX / 2 + 2 px to either side, at the best of the angles.
+    An edge, or a line along one, scores nothing. Returns (strength, the higher side, the lower side, the
+    line's angle)."""
+    L, d = THIN_LINE_M * ppm, THIN_CROP_PX / 2 + 2
+    k = int(math.ceil(L / 2 + d)) * 2 + 1
+    yy, xx = np.mgrid[:k, :k] - k // 2
+    best = np.full(rel.shape, -np.inf, np.float32)
+    high, low, angle = (np.zeros(rel.shape, np.float32) for _ in range(3))
+    for th in np.arange(angles) * math.pi / angles:
+        along, across = xx * math.cos(th) + yy * math.sin(th), yy * math.cos(th) - xx * math.sin(th)
+
+        def mean(off):
+            K = np.clip(1 - np.abs(across - off), 0, 1) * np.clip(L / 2 + 0.5 - np.abs(along), 0, 1)
+            return cv2.filter2D(rel, -1, (K / K.sum()).astype(np.float32), borderType=cv2.BORDER_REPLICATE)
+        a, b = mean(d), mean(-d)
+        r = mean(0) - np.maximum(a, b)
+        up = r > best
+        best[up], high[up], low[up], angle[up] = r[up], np.maximum(a, b)[up], np.minimum(a, b)[up], th
+    return best, high, low, angle
+
+
+def _chains(sk):
+    """The pixels of a one-pixel-wide map as chains, in order: [(n, 2) x, y], cut where lines meet."""
+    sk = sk.astype(np.uint8)
+    nb = cv2.filter2D(sk, -1, np.ones((3, 3), np.float32), borderType=cv2.BORDER_CONSTANT) - sk
+    todo = {(int(x), int(y)) for y, x in zip(*np.nonzero((sk > 0) & (nb < 3)))}
+    steps = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)]
+    out = []
+
+    def walk(q):
+        chain = []
+        while q is not None:
+            chain.append(q)
+            todo.discard(q)
+            q = next(((q[0] + a, q[1] + b) for a, b in steps if (q[0] + a, q[1] + b) in todo), None)
+        return chain
+    for q in sorted(todo):
+        if q in todo:
+            one = walk(q)
+            back = walk(next(((q[0] + a, q[1] + b) for a, b in steps if (q[0] + a, q[1] + b) in todo), None))
+            out.append(np.array(back[::-1] + one, float))
+    return out
+
+
+def _through(chains, line):
+    """Chains that run straight on into each other where a crossing line cut them, as one: ends within
+    THIN_CROSS_PX of each other, in line within THIN_CROSS_DEG, with line (the map they came from) shown all the
+    way between. Not across a gap."""
+    ends = []
+    for i, c in enumerate(chains):
+        if len(c) >= 8:
+            k = min(12, len(c) - 1)
+            for e, (a, b) in enumerate(((c[0], c[k]), (c[-1], c[-1 - k]))):
+                ends.append((i, e, a, (a - b) / np.hypot(*(a - b))))       # pointing out of the chain
+    pairs = []
+    for n, (i, ei, a, u) in enumerate(ends):
+        for j, ej, b, v in ends[n + 1:]:
+            gap = b - a
+            far = float(np.hypot(*gap))
+            if i == j or far > THIN_CROSS_PX:
+                continue
+            turn = max(math.acos(np.clip(-(u @ v), -1, 1)),
+                       math.asin(min(1.0, abs(u[0] * gap[1] - u[1] * gap[0]) / max(far, 4.0))))
+            x, y = np.round(a + np.linspace(0, 1, 9)[:, None] * gap).astype(int).T
+            if turn <= math.radians(THIN_CROSS_DEG) and line[y, x].all():
+                pairs.append((turn, (i, ei), (j, ej)))
+    mate = {}
+    for _, a, b in sorted(pairs):
+        if a not in mate and b not in mate:
+            mate[a], mate[b] = b, a
+    out, used = [], set()
+    # from a free end first; what is left then closes on itself
+    for i, e in sorted(((i, e) for i in range(len(chains)) for e in (0, 1)), key=lambda q: (q in mate, q)):
+        if i in used:
+            continue
+        parts = []
+        while i not in used:
+            used.add(i)
+            c = chains[i] if e == 0 else chains[i][::-1]
+            if parts:                                      # the points between, about 1 px apart
+                a, n = parts[-1][-1], max(2, int(round(np.hypot(*(c[0] - parts[-1][-1])))))
+                parts.append(a + np.arange(1, n)[:, None] / n * (c[0] - a))
+            parts.append(c)
+            if (i, 1 - e) not in mate:
+                break
+            i, e = mate[(i, 1 - e)]
+        out.append(np.concatenate(parts))
+    return out
+
+
+def _smooth_runs(P, seen, ppm):
+    """Which points of a chain lie on a stretch THIN_RUN_M long (or the whole chain, if
+    shorter; none under THIN_MIN_M) that keeps within THIN_WANDER_M (rms) of a
+    smooth curve (x and y each a quadratic along it), and those points moved onto the curve. seen: the points
+    whose place was read from the photo; a stretch needs most of its points read."""
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    run = min(THIN_RUN_M * ppm, s[-1])
+    good, Q, w = np.zeros(len(P), bool), np.zeros_like(P), np.zeros(len(P))
+    if s[-1] < 0.95 * THIN_MIN_M * ppm:
+        return good, P
+    for a in np.r_[np.arange(0, s[-1] - run, run / 8), s[-1] - run]:
+        k = np.nonzero((s >= a) & (s <= a + run))[0]
+        if seen[k].mean() < THIN_READ:
+            continue
+        t = (s[k] - a) / run - 0.5
+        X = np.stack([np.ones_like(t), t, t * t], 1)
+        fit = X @ np.linalg.lstsq(X[seen[k]], P[k][seen[k]], rcond=None)[0]
+        if math.sqrt(((fit - P[k])[seen[k]] ** 2).sum(1).mean()) <= max(THIN_WANDER_M * ppm, 0.6):
+            h = 1.01 - 2 * np.abs(t)                       # the middle of a stretch counts most
+            good[k] = True
+            Q[k] += fit * h[:, None]
+            w[k] += h
+    Q[good] /= w[good, None]
+    Q[~good] = P[~good]
+    return good, Q
+
+
+def line_profile(bright, P, ppm, wide=THIN_CROP_PX, either=THIN_SIDE_M):
+    """Across a thin line, wide px at most, at each of its points P (px, in order): (offset of its middle, width
+    half way up, unit normals), px. The brightness across is averaged this far (either, m) either way along it; half way up is
+    between the crop beside it (each side's own) and its brightest, or darkest. NaN where it has no half
+    height within reach."""
+    n = len(P)
+    T = np.gradient(P, axis=0)
+    k = max(1, int(round(THIN_SIDE_M * ppm / max(float(np.median(np.hypot(*T.T))), 1e-6))))
+    m = max(1, int(round(k * either / THIN_SIDE_M)))
+    box = lambda a, k: cv2.blur(np.asarray(a, np.float64), (1, 2 * min(k, max(1, n // 2)) + 1),  # noqa: E731
+                                borderType=cv2.BORDER_REPLICATE)
+    T = box(T, k)
+    T /= np.maximum(np.hypot(*T.T), 1e-9)[:, None]
+    N = np.stack([-T[:, 1], T[:, 0]], 1)
+    reach = wide / 2 + 3
+    off = np.arange(-reach, reach + 1e-9, 0.25)
+    X = (P[:, :1] + off[None] * N[:, :1]).astype(np.float32)
+    Y = (P[:, 1:] + off[None] * N[:, 1:]).astype(np.float32)
+    prof = box(cv2.remap(bright.astype(np.float32), X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), m)
+    left, right = prof[:, off < -reach + 1.1].mean(1), prof[:, off > reach - 1.1].mean(1)
+    prof = prof - (left[:, None] + (right - left)[:, None] * ((off + reach) / (2 * reach))[None])
+    core = np.abs(off) <= wide / 2
+    turn = np.sign(prof[:, core].mean(1))
+    prof = prof * turn[:, None]
+    middle, width = np.full(n, np.nan), np.full(n, np.nan)
+    for i, v in enumerate(prof):
+        m = int(np.argmax(np.where(core, v, -np.inf)))
+        half = v[m] / 2
+        if half <= 0:
+            continue
+        a, b = m, m
+        while a > 0 and v[a] > half:
+            a -= 1
+        while b < len(v) - 1 and v[b] > half:
+            b += 1
+        if v[a] > half or v[b] > half:
+            continue
+        lo = off[a] + 0.25 * (half - v[a]) / (v[a + 1] - v[a])
+        hi = off[b] - 0.25 * (half - v[b]) / (v[b - 1] - v[b])
+        middle[i], width[i] = (lo + hi) / 2, hi - lo
+    return middle, width, N
+
+
+def photo_blur(flat, bright, ppm):
+    """How wide (px, half way up) the photo shows a hair: from how gradually its brightness changes across
+    the edges of flattened crop 6 px wide or more (their median: a ragged edge changes slower, so on ragged
+    crop fewer widths can be told). None where there are too few such edges."""
+    deep = cv2.distanceTransform(flat, cv2.DIST_L2, 5), cv2.distanceTransform(1 - flat, cv2.DIST_L2, 5)
+    cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    normals = mask_normals(cv2.GaussianBlur(flat.astype(np.float32), (0, 0), 1.5))
+    off = np.arange(-3, 3.01, 0.25)
+    run = max(8, int(round(2 * THIN_SIDE_M * ppm)))
+    h, w = flat.shape
+    at = lambda d, q: d[int(np.clip(round(q[1]), 0, h - 1)), int(np.clip(round(q[0]), 0, w - 1))]  # noqa: E731
+    out = []
+    for c in cs:
+        P = c[:, 0, :].astype(np.float64)
+        for i in range(0, len(P) - run + 1, run):
+            q = P[i:i + run]
+            n = normals(q)
+            m, u = q[run // 2], n[run // 2]
+            if not n.any(1).all() or at(deep[0], m + 2.5 * u) < 2.5 or at(deep[1], m - 3.5 * u) < 2.5:
+                continue
+            q = q - 0.5 * n                                # onto the edge (edge_out)
+            v = cv2.remap(bright.astype(np.float32), (q[:, :1] + off[None] * n[:, :1]).astype(np.float32),
+                          (q[:, 1:] + off[None] * n[:, 1:]).astype(np.float32), cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REPLICATE).mean(0)
+            lo, hi = v[:3].mean(), v[-3:].mean()
+            if abs(hi - lo) < 1e-3:
+                continue
+            v = (v - lo) / (hi - lo)
+            a, b = (float(np.interp(q_, np.maximum.accumulate(v), off)) for q_ in (0.2, 0.8))
+            out.append(b - a)
+    # from 20% to 80% of the way up a Gaussian blur's step is 1.68 sd; a hair shows 2.35 sd wide half way up
+    return 2.355 / 1.683 * float(np.median(out)) if len(out) >= 8 else None
+
+
+def unblurred(seen, blur):
+    """The width (px) of a line that shows seen px wide, half way up, in a photo that shows a hair blur px
+    wide (Gaussian). None where the line shows less than WIDTH_BLUR times the hair: many widths, down to
+    nothing, would look the same there."""
+    if blur is None or seen < WIDTH_BLUR * blur:
+        return None
+    sd = blur / 2.355
+    lo, hi = 0.0, seen
+    up = lambda x, w: math.erf((x + w / 2) / (sd * 2 ** 0.5)) - math.erf((x - w / 2) / (sd * 2 ** 0.5))  # noqa: E731
+    for _ in range(30):                                    # half way up a line w wide: narrower than seen, or wider
+        w = (lo + hi) / 2
+        lo, hi = (w, hi) if up(seen / 2, w) < up(0, w) / 2 else (lo, w)
+    return (lo + hi) / 2
+
+
+def measure_widths(shapes, f, bright, blur, ppm):
+    """Thin shapes' widths, read from the photo's brightness across them, in place. A straight or curved path
+    gets the width measured (its median along it). Where the photo cannot tell the width (unblurred), the
+    shape says so: "width_uncertain": true, its width then being the most it can be, not a measurement. A
+    ring or ring piece up to THIN_CROP_PX + 1 px wide gets its width measured too, about the middle it had; a
+    wider one keeps the radii of the map's edges. blur None: no width under THIN_CROP_PX + 1 can be told. Returns {measured, uncertain}."""
+    n = {"measured": 0, "uncertain": 0}
+    for s in shapes:
+        if s.get("fill", "flat") != "flat" or s["type"] not in ("path", "arc", "ring"):
+            continue
+        w0 = (s["width"] if s["type"] == "path" else s["r_out"] - s["r_in"]) * ppm
+        if w0 > THIN_M * ppm:
+            continue
+        if s["type"] == "path":
+            (x0, y0), (x1, y1) = s["points"][0], s["points"][-1]
+            t = np.linspace(0, 1, max(4, int(math.hypot(x1 - x0, y1 - y0) * ppm)))
+            P = np.stack([x0 + t * (x1 - x0), y0 + t * (y1 - y0)], 1)
+        else:
+            r, a0, sw = (s["r_in"] + s["r_out"]) / 2, s.get("a0", 0.0), shp.sweep(s) if s["type"] == "arc" else 360.0
+            t = np.radians(a0 + sw * np.linspace(0, 1, max(4, int(math.radians(sw) * r * ppm))))
+            P = np.stack([s["cx"] + r * np.cos(t), s["cy"] + r * np.sin(t)], 1)
+        P = np.array([trace.to_px(f, q) for q in P])
+        _, width, _ = line_profile(bright, P, ppm, wide=max(w0, 2.0) + 2)
+        width = width[np.isfinite(width)]
+        seen = float(np.median(width)) if len(width) >= 0.3 * len(P) else None
+        told = None if seen is None else unblurred(seen, blur)
+        if blur is None and seen is not None and seen >= THIN_CROP_PX + 1:
+            told = seen
+        if told is None:
+            s["width_uncertain"] = True
+            n["uncertain"] += 1
+        # wider rings keep the map's edges, which place_edges measured: here they have crop of their own to go by
+        if s["type"] == "path" or s.get("curve") or w0 <= THIN_CROP_PX + 1:
+            new = told or seen
+            if new is not None:
+                n["measured"] += told is not None
+                if s["type"] == "path":
+                    s["width"] = round(new / ppm, 3)
+                else:
+                    r = (s["r_in"] + s["r_out"]) / 2
+                    s["r_in"], s["r_out"] = round(r - new / ppm / 2, 3), round(r + new / ppm / 2, 3)
+    return n
+
+
+def _thin_lines(rel, strength, angle, where, grain, tracks, loose, ppm):
+    """(stretches of thin line [(points px, how strongly it stands out in units of the grain)], metres dropped
+    because they wander). where: the pixels a line may be on; grain: clear standing crop, for the grain's own
+    spread. Not along a wheel track."""
+    from skimage.filters import apply_hysteresis_threshold
+    med = float(np.median(strength[grain]))
+    sd = 1.4826 * float(np.median(np.abs(strength[grain] - med))) or 1e-6
+    line = apply_hysteresis_threshold(np.where(where, strength, -1.0), max(THIN_STEP, med + THIN_Z_LOW * sd),
+                                      max(THIN_STEP, med + THIN_Z * sd))
+    h, w = strength.shape
+    yy, xx = np.mgrid[:h, :w].astype(np.float32)
+    turn = lambda a, b: np.abs((angle - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi / 2)  # noqa: E731
+                               % math.pi - math.pi / 2)
+    for group, reach in ((tracks, TRACK_HALF_M * ppm + 2), (loose, THIN_LOOSE_M * ppm)):
+        for a, b in group:
+            u = (np.asarray(b, float) - a) / np.linalg.norm(np.asarray(b, float) - a)
+            line &= ~((np.abs((yy - a[1]) * u[0] - (xx - a[0]) * u[1]) < reach)
+                      & (turn(a, b) < math.radians(THIN_TRACK_DEG)))
+    dirs = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in tracks]
+    wide = cv2.dilate(line.astype(np.uint8), np.ones((3, 3), np.uint8))
+
+    def like_tracks(Q):
+        """Straight, parallel to the marked tramlines, with another line a wheel gauge to one side: the
+        tracks of a tramline nobody marked."""
+        d = Q[-1] - Q[0]
+        off = min((abs((math.atan2(d[1], d[0]) - t + math.pi / 2) % math.pi - math.pi / 2) for t in dirs), default=9.0)
+        if off > math.radians(THIN_TRACK_DEG / 2):
+            return False
+        n = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
+        for o in np.r_[np.arange(1.2, 2.61, 0.1), -np.arange(1.2, 2.61, 0.1)] * ppm:
+            q = np.round(Q + o * n).astype(int)
+            ok = (q[:, 0] >= 0) & (q[:, 0] < w) & (q[:, 1] >= 0) & (q[:, 1] < h)
+            if ok.any() and wide[q[ok, 1], q[ok, 0]].mean() > 0.6:
+                return True
+        return False
+    out, wandering = [], 0.0
+    for P in _through(_chains(_skeleton(line)), line):
+        if len(P) < 0.6 * THIN_MIN_M * ppm:
+            continue
+        # where the line runs, read in short steps: the strength is a mean over THIN_LINE_M and irons out a
+        # trampled path's wanderings
+        middle, _, normals = line_profile(rel, P, ppm, either=THIN_STEP_M)
+        good, Q = _smooth_runs(P + np.nan_to_num(middle)[:, None] * normals, np.isfinite(middle), ppm)
+        if good.mean() < THIN_STEADY:
+            good[:] = False
+        wandering += float((~good).sum()) / ppm
+        for k in np.split(np.arange(len(P)), np.nonzero(np.diff(good.astype(int)))[0] + 1):
+            if good[k[0]] and len(k) >= 5 and not like_tracks(Q[k]):
+                x, y = P[k].astype(int).T
+                out.append((Q[k], (float(np.median(strength[y, x])) - med) / sd))
+    return out, wandering
+
+
+def _above_chance(bright, dark):
+    """How strongly a line must stand out for no more than THIN_FALSE of the length found to be the grain's.
+    bright, dark: [(length, strength)] of the lines found standing out the way flattened crop does, and the
+    other way: grain makes as many of one as of the other, a design only the first."""
+    limit = 0.0
+    for z in sorted({z for _, z in bright + dark}, reverse=True):
+        if sum(n for n, s in dark if s >= z) > THIN_FALSE * sum(n for n, s in bright if s >= z):
+            limit = THIN_MARGIN * z
+            break
+    return limit
+
+
+def thin_crop(raw, flat, bright, inside, tracks, loose, ppm):
+    """Flattened crop too thin for the map's cleaning, put back where the photo shows it.
+
+    raw: the map before clean; flat: after; bright: the photo's brightness, unblurred; tracks: the wheel
+    tracks ((a, b) px), loose those not found in the photo (put where they usually are). Looked for in
+    brightness, which JPEG keeps at full resolution (colour is kept at half): lines standing out from the
+    crop on both sides (line_strength), in stretches of THIN_MIN_M or more, on lines that do not wander, more strongly than
+    the grain's own lines do (_above_chance), each as wide as the brightness across it is half way up
+    (line_profile). Every stretch stands on its own evidence: none is joined to another, and nothing about
+    circles, straight lines or the design's symmetry is asked. What the map already shows is left as it
+    is. Returns (map, what was added, the lines' middles [(points px, width px)], rel, info); rel: the
+    photo's brightness, 0 standing crop's and 1 flattened crop's near there (None if not looked for)."""
+    none = np.zeros_like(flat)
+    lv = crop_levels(flat, bright, inside, ppm)
+    if lv is None:
+        return flat, none, [], None, {"thin_crop": "not looked for: brightness does not tell the crops apart"}
+    standing, step, own_s, _ = lv
+    grain = own_s & inside & (cv2.dilate(raw, np.ones((5, 5), np.uint8)) == 0)
+    if grain.sum() < 100:
+        return flat, none, [], None, {"thin_crop": "not looked for: no clear standing crop"}
+    rel = (bright - standing) / step                     # 0 standing, 1 flattened
+    ys, xs = np.nonzero(inside)                          # read in the traced disc's box, for speed
+    box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    found = []
+    for sign in (1, -1):
+        strength, high, low, angle = (np.zeros(flat.shape, np.float32) for _ in range(4))
+        strength[box], high[box], low[box], angle[box] = line_strength(sign * rel[box], ppm)
+        where = inside & (high < 0.5 if sign > 0 else low > -0.5)       # standing crop on both sides
+        found.append(_thin_lines(sign * rel, strength, angle, where, grain, tracks, loose, ppm))
+    (lines, wandering), (dark, _) = found
+    # lines along the tramlines are judged by dark lines along them, the rest by the rest: the crop is drilled
+    # along them, so its streaks run that way, and so do an unmarked tramline's tracks, dark in many fields
+    ways = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in tracks]
+
+    def along(q):
+        d = q[5:] - q[:-5] if len(q) > 5 else q[-1:] - q[:1]
+        t = np.arctan2(d[:, 1], d[:, 0])
+        return any(np.mean(np.abs((t - v + math.pi / 2) % math.pi - math.pi / 2) < math.radians(THIN_TRACK_DEG)) > 0.5
+                   for v in ways)
+    lines, dark = ([(q, z, along(q)) for q, z in ls] for ls in (lines, dark))
+    limits = {g: _above_chance([(len(q), z) for q, z, k in lines if k == g],
+                               [(len(q), z) for q, z, k in dark if k == g]) for g in (False, True)}
+    kept = [q for q, z, k in lines if z > limits[k]]
+    h, w = flat.shape
+    added, length, middles = none.copy(), 0.0, []
+    for Q in kept:
+        middle, width, N = line_profile(bright, Q, ppm)
+        ok = np.isfinite(width)
+        c = Q + np.nan_to_num(middle)[:, None] * N
+        if ok.any():
+            middles.append((c[ok], float(np.median(width[ok]))))
+        j = np.clip(np.round(c).astype(int), 0, [w - 1, h - 1])
+        ok &= flat[j[:, 1], j[:, 0]] == 0
+        if not ok.any():
+            continue
+        x0, y0 = np.maximum(np.floor(c.min(0)).astype(int) - 6, 0)
+        x1, y1 = np.minimum(np.ceil(c.max(0)).astype(int) + 7, [w, h])
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        near = cv2.dilate(_dots(c, (y1 - y0, x1 - x0), (x0, y0)), np.ones((9, 9), np.uint8)) > 0
+        q = np.stack([gx[near], gy[near]], 1).astype(np.float64)
+        i = _nearest(q, c)
+        d = q - c[i]
+        on = ok[i] & (np.abs((d * N[i]).sum(1)) <= width[i] / 2) & (np.abs(d[:, 0] * N[i][:, 1] - d[:, 1] * N[i][:, 0]) <= 1)
+        added[q[on, 1].astype(int), q[on, 0].astype(int)] = 1
+        length += float(ok.sum()) / ppm
+    added &= inside.astype(np.uint8) & (1 - flat)
+    m = lambda ls: round(float(sum(len(q) for q in ls)) / ppm, 1)  # noqa: E731
+    return flat | added, added, middles, rel, {"thin_crop": {
+        "length_m": round(length, 1), "added_px": int(added.sum()), "lines_m": m(kept),
+        "dark_lines_m": m([q for q, z, k in dark if z > limits[k]]),
+        "as_weak_as_grain_m": round(m([q for q, _, _ in lines]) - m(kept), 1),
+        "wandering_m": round(wandering, 1)}}
+
+
+def thin_arcs(lines, rel, flat, painted, ppm):
+    """The thin lines (thin_crop) that bend, each as an arc on the circle its own points lie on: [(cx, cy, r_in,
+    r_out, t0, t1)] (px, as ring_arcs gives them). A line bending less than CURVE_SAG_M is a straight path
+    (thin_paths); one that is no single arc (THIN_ARC_M), or that lies on a circle or ring already
+    painted, is left to the other steps. Its ends are carried on, CURVE_EXTEND_M at most, to flattened crop
+    they run into, where the photo shows the line all the way there."""
+    h, w = flat.shape
+    out = []
+    near = None if rel is None else cv2.blur(rel, (3, 3))
+    at = lambda m, x, y: m[int(np.clip(round(y), 0, h - 1)), int(np.clip(round(x), 0, w - 1))]  # noqa: E731
+    for P, width in sorted(lines, key=lambda ln: -len(ln[0])):
+        cx, cy, r = fit_circle(P)
+        d = P - [cx, cy]
+        if not CURVE_R_M[0] * ppm <= r <= CURVE_R_M[1] * ppm \
+                or math.sqrt(((np.hypot(*d.T) - r) ** 2).mean()) > max(THIN_ARC_M * ppm, 0.6):
+            continue
+        t = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
+        t0, t1 = sorted((float(t[0]), float(t[-1])))
+        if r * (1 - math.cos(min(math.pi, (t1 - t0) / 2))) < CURVE_SAG_M * ppm \
+                or np.mean([at(painted, *q) for q in P]) > 0.3:
+            continue
+        shows = 0.5 * float(np.median([at(near, *q) for q in P]))
+        ends = [t0, t1]
+        for e, sgn in ((0, -1), (1, 1)):
+            for k in range(1, int(CURVE_EXTEND_M * ppm) + 1):
+                a = ends[e] + sgn * k / r
+                x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+                if not (0 <= x < w - 1 and 0 <= y < h - 1):
+                    break
+                n = (THIN_CROP_PX / 2 + 2) * np.array([math.cos(a), math.sin(a)])
+                if at(flat, x, y) and (at(flat, x + n[0], y + n[1]) or at(flat, x - n[0], y - n[1])):
+                    ends[e] = a                     # flattened crop wider than the line: what it runs into
+                    break
+                if at(near, x, y) < shows:
+                    break
+        arc = (cx, cy, r - width / 2, r + width / 2, ends[0], min(ends[1], ends[0] + 2 * math.pi))
+        out.append(arc)
+        painted = np.maximum(painted, paint_arcs(flat.shape, [arc]))
+    return out
+
+
+def _dots(P, hw, origin):
+    m = np.zeros(hw, np.uint8)
+    q = np.round(P - np.asarray(origin)).astype(int)
+    ok = (q[:, 0] >= 0) & (q[:, 0] < hw[1]) & (q[:, 1] >= 0) & (q[:, 1] < hw[0])
+    m[q[ok, 1], q[ok, 0]] = 1
+    return m
+
+
+def _nearest(q, P):
+    from scipy.spatial import cKDTree
+    return cKDTree(P).query(q)[1]
 
 
 # ---------------------------------------------------------------- symmetry
@@ -2532,13 +3044,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         flat = threshold(c, inside)
+    bright = bgr.astype(np.float32).mean(axis=2)
+    if A is not None:
+        bright = cv2.warpAffine(bright, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if weights_rgb is not None:         # a colour mix: brightness places its edges (with brightness alone, no need)
-        bright = bgr.astype(np.float32).mean(axis=2)
-        if A is not None:
-            bright = cv2.warpAffine(bright, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         flat, info["edges"] = place_edges(flat, bright, inside, ppm)
     tram = [dict(t, points=[trace.to_m(f, to_round(trace.to_px(f, p))) for p in t["points"]]) for t in tramlines]
-    tracks, missing = [], []
+    tracks, missing, loose = [], [], []
     for t in tram:
         line = (trace.to_px(f, t["points"][0]), trace.to_px(f, t["points"][-1]))
         tr = find_tracks(c, line, C, R, ppm)
@@ -2548,9 +3060,14 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             n = np.array([-u[1], u[0]])
             tr = [(a + n * s * 0.9 * ppm, b + n * s * 0.9 * ppm) for s in (-1, 1)]
             missing.append(t.get("id", "?"))
+            loose += tr
         tracks += tr
     info["tracks_not_found"] = missing
-    flat = clean(remove_tracks(flat, tracks, ppm), ppm) & inside.astype(np.uint8)
+    raw = remove_tracks(flat, tracks, ppm)
+    flat = clean(raw.copy(), ppm) & inside.astype(np.uint8)
+    flat, thin, lines, rel, info_thin = thin_crop(raw, flat, bright, inside, tracks, loose, ppm)
+    info.update(info_thin)
+    blur = photo_blur(flat, bright, ppm)
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
     info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
@@ -2563,9 +3080,15 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
                                                  [round(v, 3) for v in trace.to_m(f, Q)]] for lo, hi, Q in bands_c]
         c = symmetrise_bands(c, P, sym, bands_c, ppm)
         flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
+        if thin.any():                  # the cleaning would take the thin crop out again
+            thin = (symmetrise_bands(thin, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
+            flat |= thin
         info["symmetry"]["applied"] = True
     ring_cands = []
     found = find_circles(flat, ppm, R * 1.1, seed, rings=ring_cands)
+    if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
+        found += [q for q in find_circles(flat & (1 - thin), ppm, R * 1.1, seed)
+                  if not any(math.dist(q[:3], k[:3]) < max(2.0, 0.2 * ppm) for k in found)]
     circles = choose_circles(flat, found, inside, ppm)
     painted, bands = paint_circles(flat, circles)
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
@@ -2574,6 +3097,12 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if arcs:
         painted = np.maximum(painted, paint_arcs(flat.shape, arcs))
         info["ring_arcs"] = len(arcs)
+    # thin lines that bend, each on its own circle (the ones a ring or circle does not explain). Not on a map
+    # averaged over the symmetry: they are where the photo shows them, not where the average puts them
+    bent = thin_arcs(lines, rel, flat, painted, ppm) if not info["symmetry"]["applied"] else []
+    if bent:
+        painted = np.maximum(painted, paint_arcs(flat.shape, bent))
+        info["thin_arcs"] = len(bent)
     on_circles = painted.copy()
     def disc_paint(ds):
         m = np.zeros_like(painted)
@@ -2611,6 +3140,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         x, y = M((cx, cy))
         shapes.append({"type": "circle", "cx": x, "cy": y, "r": round(r / ppm, 3), "fill": "flat"})
     shapes += [ring_arc_shape(a, M, ppm) for a in arcs]
+    shapes += [dict(ring_arc_shape(a, M, ppm), curve=True) for a in bent]
     for p, q, w in paths:
         shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3)})
     for p, q, w in walls:
@@ -2666,7 +3196,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # on a map averaged over the symmetry the tracks are smeared out with the rest, and the ridge under
     # them is read from the other repeats
     curves = thin_curves(c, flat, painted, ppm, inside, [] if info["symmetry"]["applied"] else tracks, seed=seed)
-    shapes += [curve_shape(a, M, ppm) for a in curves]
+    shapes += [dict(curve_shape(a, M, ppm), curve=True) for a in curves]
+    info["widths"] = dict(measure_widths(shapes, f, bright, blur, ppm), blur_px=None if blur is None else round(blur, 2))
+    for s in shapes:
+        s.pop("curve", None)
     info["curves"] = len(curves)
     if info["symmetry"]["applied"]:
         before = disagreement(shapes, f, flat_seen, C, R)
