@@ -841,6 +841,74 @@ Benjamini–Hochberg across every holdout result. Run once on the holdout
 on 2026-12-23 at 23:18 UTC with James's go-ahead ("Merge and run it"),
 from `main` after #60 was merged. It took 4 minutes.
 
+## T-M4a: exploration
+
+**Status: proposed, not adopted and not registered.** Definitions and checks written on
+2026-12-25, before any similarity between two formations was computed. Code:
+`src/analysis/series.py` (the test, standard library), `src/analysis/embed.py` (embeddings) and
+`src/analysis/embed_checks.py` (photo kinds and the checks), the last two in the separate
+environment; tests in `tests/test_series.py`.
+
+**Frozen setting.** Formations with an image embedding or vector geometry; pairs within 14 days
+and 100 km whose similarity is in the top 5% of all pairs; designs shuffled among formations of
+the same year and country; a result at 1.5 times the shuffled count and above the copying
+baseline. Primary, one-sided.
+
+**Proposed definitions** (what the frozen text leaves open):
+1. **Model.** DINOv2-base (Meta, Apache 2.0), `facebook/dinov2-base` at revision `f9e44c81`,
+   weights sha256 `d73036b5…`, half precision. An embedding is the model's image token, 768
+   numbers scaled to length 1. The whole photo is padded to a square, never cropped or stretched,
+   at 224 pixels.
+2. **Photos.** Files listed for one formation only, at least 200 pixels on the shorter side; at
+   most 12 per formation, photographers in turn, each one's best first by `pick.py`'s score from
+   filename, credit and size.
+3. **Which photos show the design.** 480 random exploration photos, one per formation, were
+   labelled by eye (by the model running this session) as *design* (a real photo from the air with
+   the whole design in view, filling a good part of the frame, nothing drawn on it), *drawing* (one
+   plain drawing of the design) or *other* (ground shots, close-ups, distant views, collages,
+   annotated pictures): `data/analysis/photo_kind_labels.csv`. A linear classifier on the
+   embeddings is fitted on 360 and checked on the other 120. A photo counts as *design* at the
+   lowest of the probabilities 0.5, 0.6, 0.7, 0.8, 0.9 that gives at least 90% precision on the 120.
+4. **The same picture under two formations.** Photos of different formations whose average hashes
+   differ by at most 6 of 64 bits and whose similarity is at least 0.95 are taken as one picture
+   filed twice, and both are dropped.
+5. **One vector per formation.** The mean of each photographer's design photos, then the mean over
+   photographers (uncredited photos count as one), scaled to length 1. Similarity is the dot product.
+6. **Sample.** Date appeared if a source gives it to the day, else date found, to the day; location
+   precision at most 5,000 m; country known; each split group once, at its member with the finest
+   location precision (ties: lowest ID). Location errors (`data/geo/disagreements.csv`) and records
+   marked as not crop formations are left out.
+7. **Close and alike.** Close: dates at most 14 days apart, across a new year too, and at most
+   100 km apart. Alike: similarity in the top 5% of all pairs of the sample, whatever their dates
+   and places.
+8. **Shuffle.** Design vectors shuffled among the sample's formations of the same calendar year and
+   country, 10,000 draws with `confirm.py`'s seed; the baseline is the median count; p is one-sided.
+9. **Copying baseline.** Known teams' formations with plans or footage dated before: 2 in the
+   index, 30 needed, so "not available"; a result could score at half weight at most.
+
+**Does an embedding follow the design, or the photo?** The shuffle does not protect against this.
+Formations close in time and place share the photographer, the flight, the crop's ripeness and the
+light, and the shuffle breaks those links along with the designs'. So before T-M4a is computed the
+embeddings must pass three checks, fixed here:
+- **Check 1, made-up photos** (`src/benchmark/render.py`): 8 designs, each in 8 fields (crop colour,
+  light, tramlines, camera). How often is the same design in another field more alike than another
+  design in the same field? Pass: at least 80% (50% means design and field pull equally).
+- **Check 2, real photos:** how often are two photos of one formation by different photographers more
+  alike than two photos by one photographer of different formations within 14 days? Pass: at least
+  80%. The two photos of one formation also share the field, which flatters the embedding, so the
+  same figure is given for the photos' **corners** alone, which hold field and hardly any design.
+- **Check 3, drawings:** for formations with both a design photo and a plain drawing, how much of the
+  photos' similarity between two formations is explained by their drawings' similarity, and how much
+  by the circumstances (likeness of the corners, a shared photographer, the gap in day of the year,
+  the same crop, the same year)? Pass: the drawings add more to the explained variance of the ranks
+  than the circumstances do. Differences in drawing style blur this check, against the embedding.
+
+The checks are run on the whole photo, on the photo without colour and at 448 pixels. If the
+whole photo fails and another view passes all three, that view is proposed instead, a choice made
+by the checks and not by T-M4a's result. If no view passes, the finding is that embeddings follow
+the photo rather than the design, and T-M4a is not computed from them. If T-M4a is computed, the same
+test on the corners alone is its control.
+
 ## Scoring (Phase 4)
 
 **Status: built 2026-12-21; the eleven mapping questions answered and all
