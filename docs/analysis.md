@@ -959,16 +959,17 @@ the photo rather than the design, and T-M4a is not computed from them. If T-M4a 
 test on the corners alone is its control.
 
 **Sample on the exploration split.** Of 4,003 formations, 1,465 with a day-precise date, a location to
-5 km and a usable photo were shortlisted (10,145 photos). The classifier reached 95% precision and 82%
-recall on the 120 check photos for *design* (at probability 0.7), and 90% and 90% for *drawing* (0.5; only
-10 true drawings, so a rough figure). 1,131 formations have at least one design photo (3,511 photos) and 591 a
-plain drawing (1,157); 40 photos were dropped as filed under two formations. Under the sample rules
-that leaves **958 groups** (808 in Great Britain, 1984 to 2026) with 2,329 close pairs: ample for the test. The
-holdout count was not looked at. Left out beforehand: 41 formations that are location errors or marked as
-not crop formations. The second list (`scope.csv`, 50 records, 32 of them in this split, sha256 `3c9bd4f5…`) comes from a review not
-yet merged; it was read as it stood on 2026-12-24.
+5 km and a usable photo were shortlisted (10,145 photos). The classifier reached
+95% precision and 82% recall on the 120 check photos for *design* (at probability 0.7), and 90% and
+90% for *drawing* (0.5; only 10 true drawings, so a rough figure). 1,131 formations have at least one
+design photo (3,511 photos) and 591 a plain drawing (1,157); 40 photos were dropped as filed under two
+formations. Under the sample rules that leaves **958 groups** (808 in Great Britain, 1984 to 2026)
+with 2,329 close pairs: ample for the test. The holdout count was not looked at. Left out beforehand:
+41 formations that are location errors or marked as not crop formations. The second list (`scope.csv`,
+50 records, 32 of them in this split, sha256 `3c9bd4f5…`) comes from a review not yet merged; it was
+read as it stood on 2026-12-24.
 
-**Result of the checks (2026-12-25).** No view passes all three. Logged as I0027 to I0029.
+**Result of the checks (2026-12-25).** No view passes all three. Logged as I0028 to I0030.
 
 | View | 1. Same design beats same field (needs 80%) | 2. Same formation beats same photographer (needs 80%) | 3. Drawings add / circumstances add (drawings must add more) | Passes |
 |---|---|---|---|---|
@@ -990,7 +991,7 @@ intervals of the drawings' lead in check 3, resampling formations, are −0.163 
   circumstances' share comes from the corners (0.09 to 0.15); a shared photographer, season, crop and
   year add under 0.01 each once the corners are known. Without the corners in the comparison the drawings add more
   (0.09 to 0.13 against 0.03), so check 3 turns on how alike the photos' surroundings, light and framing are.
-- *And that look would pass for a series.* Added after the checks were read (I0030): T-M4a's sums on
+- *And that look would pass for a series.* Added after the checks were read (I0031): T-M4a's sums on
   the **corners alone** give 429 alike close pairs against 241 shuffled, **1.78 times, p 0.0001**, over the
   1.5 threshold with hardly any design in view. Formations close in time and place share a photographer in 70% of
   pairs, others of the same year and country in 44%, and the shuffle breaks that link. A high T-M4a
@@ -1144,6 +1145,8 @@ python3 src/analysis/split.py          # assign the split, rebuild data/analysis
 python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
 python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
 python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
+$PY src/analysis/embed.py <bundle>     # photo embeddings -> $CC_CACHE/embeddings/ ($PY: the separate environment)
+$PY src/analysis/embed_checks.py <bundle> real --view whole   # do they follow the design? (T-M4a)
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
