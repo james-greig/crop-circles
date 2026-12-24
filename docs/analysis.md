@@ -280,6 +280,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 | 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
 | 2026-12-23 | To fetch ERA5 for T-C1's holdout before registration (approved by James Greig: "Approve the fetch"), `era5.py plan data/index` read the date, coordinates and location precision of every formation in the full index, both splits, without reading `split.csv` or the groups. Every formation with a day-precise date and a location to 5 km was planned as its own group: 2,989 formations at 631 grid points. Nights already cached for exploration were skipped, leaving 54 requests (369,999 fields, about 0.30 GB). Those counts, set against the exploration's 1,842 groups at 490 points, hint at the size of the holdout's T-C1 sample | Data fetching, applied the same way to every formation; nothing was counted or compared by split. The downloaded files are only stored and checksummed: no holdout weather is decoded or compared with a formation until `confirm.py run`. T-C1 is not yet registered |
+| 2026-12-23 | The archive check of H0008 (`archive_check.py H0008 --holdout`, approved by James Greig: "Run it once") rebuilt the holdout bundle in a temporary folder and ran the frozen H0008 script once on the formations of each archive holding at least 30 of the 82 tested: Vigay (81) and Crop Decoder (40). Only the numbers per archive were kept | The frozen rules require this check of a confirmed result. The rule for "same way" (ratio over 1) was fixed before any per-archive number was seen. H0008 had already had its single run; no other test on this sample is waiting |
 | 2026-12-24 | The T-D2 paper check read published studies and BLT lab reports that give results for named formations on both sides of the split, among them the man-made 1992 West Wycombe contest formation (`CC-1992-GB-0104`), a holdout formation | Curation of T-D2's sources only; no index record was read or changed, nothing was counted or compared by split, and `confirm.py` was not called. No T-D2 decision changed |
 | 2026-12-25 | Collecting dated origin claims and press reports ([evidence-collection.md](evidence-collection.md)) searched the cached text of every formation, both sides of the split, for claim words and press names, and reads cached and public pages one at a time against rules committed beforehand. `split.csv` is not read, every origin claim on a page is entered whatever it favours, and nothing is counted or compared by split. Neither T-B1 nor `confirm.py` is run | Data curation, applied the same way to every formation. T-B1 has no registered test yet. The new claims change formation scores, which are recomputed for all formations by the frozen rules |
 
@@ -363,6 +364,51 @@ confirmed. Hypothesis C predicts links to weather; on this test, at ERA5's
 scale (about 30 km, three-hourly), there is none. The test cannot see
 weather finer than that, such as a local gust or a vortex smaller than a
 grid cell.
+
+### Archive check of H0008
+
+**Status: done. H0008 points the same way in both archives that qualify on
+the holdout, so it does not "depend on the archive".** Run once on the
+holdout on 2026-12-23 at 23:50 UTC, approved by James Greig ("Run it once"),
+after the same check on exploration data. The frozen rules ask that a
+confirmed result point the same way in every archive that holds at least 30
+of the formations tested. `src/analysis/archive_check.py` runs the frozen
+H0008 script, unchanged, on each archive's formations alone.
+"Same way" means the real count is above the random baseline (ratio over 1)
+in every such archive, a reading fixed before any per-archive number was
+seen. The effect threshold and p are reported but do not decide.
+
+| Archive (exploration) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 214 | 252,021 / 216,334 | 1.17× | 0.0001 |
+| Crop Decoder | 108 | 161,979 / 138,692 | 1.17× | 0.0001 |
+| Connector | 86 | 121,756 / 102,697 | 1.19× | 0.0001 |
+| cropcirclesonline | 30 | 54,405 / 45,583 | 1.19× | 0.0004 |
+| Whole sample, today's index | 222 | 255,952 / 220,665 | 1.16× | 0.0001 |
+
+On exploration it points the same way in all four (idea I0027). The archives
+are not independent: 106 of Crop Decoder's 108 formations are also in Vigay,
+so this mostly shows that no one archive's choice of formations makes the
+effect. It says nothing about why formations and monuments sit together.
+
+**On the holdout** two archives hold at least 30 of the 82 formations:
+
+| Archive (holdout) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 81 | 90,789 / 72,377 | 1.25× | 0.0001 |
+| Crop Decoder | 40 | 55,311 / 43,150 | 1.28× | 0.0001 |
+| Whole sample (H0008's run) | 82 | 91,322 / 72,846 | 1.25× | 0.0001 |
+
+Vigay holds all but one of the 82, so its figure is nearly the whole result
+again. Crop Decoder's 40 are the real test, and at least 39 of them are also
+in Vigay, so this is a check on the choice of formations, not a second
+confirmation. The likeliest reading of H0008 does not change: formations sit
+in monument-rich parts of their squares (above).
+
+The look ran outside `confirm.py run` and is in the seal log. The numbers
+are in `data/analysis/archive_checks.csv` (hash-chained; a second run is
+refused). H0008 still scores at half weight, because no copying baseline
+exists.
 
 ## T-D2: do physical anomalies hold up?
 
@@ -978,6 +1024,7 @@ python3 src/geometry/shapes.py data/geometry/<id>.json   # writes <id>.svg besid
 python3 src/analysis/split.py          # assign the split, rebuild data/analysis/explore/
 python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
 python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
+python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001

@@ -3326,7 +3326,7 @@ CC-1990-GB-0002,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0002,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0002,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1990-GB-0002,M1,0.0,not settled,,,2026-12-24
-CC-1990-GB-0002,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1990-GB-0002,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1990-GB-0002,M3,0.0,not settled,,,2026-12-24
 CC-1990-GB-0002,M4,0.0,not settled,,,2026-12-24
 CC-1990-GB-0003,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -3425,7 +3425,7 @@ CC-1990-GB-0013,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0013,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0013,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1990-GB-0013,M1,0.0,not settled,,,2026-12-24
-CC-1990-GB-0013,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1990-GB-0013,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1990-GB-0013,M3,0.0,not settled,,,2026-12-24
 CC-1990-GB-0013,M4,0.0,not settled,,,2026-12-24
 CC-1990-GB-0014,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -3515,7 +3515,7 @@ CC-1990-GB-0023,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0023,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0023,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1990-GB-0023,M1,0.0,not settled,,,2026-12-24
-CC-1990-GB-0023,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1990-GB-0023,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1990-GB-0023,M3,0.0,not settled,,,2026-12-24
 CC-1990-GB-0023,M4,0.0,not settled,,,2026-12-24
 CC-1990-GB-0024,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -3524,7 +3524,7 @@ CC-1990-GB-0024,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0024,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0024,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1990-GB-0024,M1,0.0,not settled,,,2026-12-24
-CC-1990-GB-0024,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1990-GB-0024,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1990-GB-0024,M3,0.0,not settled,,,2026-12-24
 CC-1990-GB-0024,M4,0.0,not settled,,,2026-12-24
 CC-1990-GB-0025,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -3596,7 +3596,7 @@ CC-1990-GB-0032,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0032,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1990-GB-0032,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1990-GB-0032,M1,0.0,not settled,,,2026-12-24
-CC-1990-GB-0032,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1990-GB-0032,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1990-GB-0032,M3,0.0,not settled,,,2026-12-24
 CC-1990-GB-0032,M4,0.0,not settled,,,2026-12-24
 CC-1990-GB-0033,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -4361,7 +4361,7 @@ CC-1991-GB-0006,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0006,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0006,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1991-GB-0006,M1,0.0,not settled,,,2026-12-24
-CC-1991-GB-0006,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1991-GB-0006,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1991-GB-0006,M3,0.0,not settled,,,2026-12-24
 CC-1991-GB-0006,M4,0.0,not settled,,,2026-12-24
 CC-1991-GB-0007,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -4406,7 +4406,7 @@ CC-1991-GB-0011,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0011,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0011,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1991-GB-0011,M1,0.0,not settled,,,2026-12-24
-CC-1991-GB-0011,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1991-GB-0011,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1991-GB-0011,M3,0.0,not settled,,,2026-12-24
 CC-1991-GB-0011,M4,0.0,not settled,,,2026-12-24
 CC-1991-GB-0012,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -4487,7 +4487,7 @@ CC-1991-GB-0020,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0020,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0020,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1991-GB-0020,M1,0.0,not settled,,,2026-12-24
-CC-1991-GB-0020,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1991-GB-0020,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1991-GB-0020,M3,0.0,not settled,,,2026-12-24
 CC-1991-GB-0020,M4,0.0,not settled,,,2026-12-24
 CC-1991-GB-0021,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -4523,7 +4523,7 @@ CC-1991-GB-0024,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0024,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0024,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1991-GB-0024,M1,0.0,not settled,,,2026-12-24
-CC-1991-GB-0024,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1991-GB-0024,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1991-GB-0024,M3,0.0,not settled,,,2026-12-24
 CC-1991-GB-0024,M4,0.0,not settled,,,2026-12-24
 CC-1991-GB-0025,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -4685,7 +4685,7 @@ CC-1991-GB-0043,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0043,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1991-GB-0043,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1991-GB-0043,M1,0.0,not settled,,,2026-12-24
-CC-1991-GB-0043,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1991-GB-0043,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1991-GB-0043,M3,0.0,not settled,,,2026-12-24
 CC-1991-GB-0043,M4,0.0,not settled,,,2026-12-24
 CC-1991-GB-0044,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -5459,7 +5459,7 @@ CC-1992-GB-0001,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0001,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0001,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0001,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0001,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0001,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0001,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0001,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0002,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -5486,7 +5486,7 @@ CC-1992-GB-0004,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0004,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0004,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0004,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0004,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0004,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0005,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -5549,7 +5549,7 @@ CC-1992-GB-0011,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0011,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0011,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0011,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0011,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0011,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0011,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0011,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0012,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -5621,7 +5621,7 @@ CC-1992-GB-0019,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0019,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0019,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0019,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0019,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0019,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0019,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0019,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0020,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -5639,7 +5639,7 @@ CC-1992-GB-0021,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0021,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0021,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0021,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0021,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0021,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0021,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0021,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0022,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -5693,7 +5693,7 @@ CC-1992-GB-0027,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0027,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0027,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0027,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0027,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0027,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0027,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0027,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0028,A,0.0,unexplained,,,2026-12-24
@@ -5774,7 +5774,7 @@ CC-1992-GB-0036,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0036,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1992-GB-0036,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1992-GB-0036,M1,0.0,not settled,,,2026-12-24
-CC-1992-GB-0036,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1992-GB-0036,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1992-GB-0036,M3,0.0,not settled,,,2026-12-24
 CC-1992-GB-0036,M4,0.0,not settled,,,2026-12-24
 CC-1992-GB-0037,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -6800,7 +6800,7 @@ CC-1993-GB-0014,C,0.0,unexplained,,,2026-12-24
 CC-1993-GB-0014,D,0.0,unexplained,,,2026-12-24
 CC-1993-GB-0014,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1993-GB-0014,M1,0.0,not settled,,,2026-12-24
-CC-1993-GB-0014,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1993-GB-0014,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1993-GB-0014,M3,0.0,not settled,,,2026-12-24
 CC-1993-GB-0014,M4,0.0,not settled,,,2026-12-24
 CC-1993-GB-0015,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -6908,7 +6908,7 @@ CC-1993-GB-0026,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1993-GB-0026,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1993-GB-0026,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1993-GB-0026,M1,0.0,not settled,,,2026-12-24
-CC-1993-GB-0026,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1993-GB-0026,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1993-GB-0026,M3,0.0,not settled,,,2026-12-24
 CC-1993-GB-0026,M4,0.0,not settled,,,2026-12-24
 CC-1993-GB-0027,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -7034,7 +7034,7 @@ CC-1993-GB-0040,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1993-GB-0040,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1993-GB-0040,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1993-GB-0040,M1,0.0,not settled,,,2026-12-24
-CC-1993-GB-0040,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1993-GB-0040,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1993-GB-0040,M3,0.0,not settled,,,2026-12-24
 CC-1993-GB-0040,M4,0.0,not settled,,,2026-12-24
 CC-1993-GB-0041,A,0.3,unexplained,"[{""item"": ""claim:15"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""hoax claim, evidence none, dated before: unknown""}]",,2026-12-24
@@ -7169,7 +7169,7 @@ CC-1993-GB-0055,C,0.0,unexplained,,,2026-12-24
 CC-1993-GB-0055,D,0.0,unexplained,,,2026-12-24
 CC-1993-GB-0055,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1993-GB-0055,M1,0.0,not settled,,,2026-12-24
-CC-1993-GB-0055,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1993-GB-0055,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1993-GB-0055,M3,0.0,not settled,,,2026-12-24
 CC-1993-GB-0055,M4,0.0,not settled,,,2026-12-24
 CC-1993-GB-0056,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -8078,7 +8078,7 @@ CC-1994-GB-0042,C,0.0,unexplained,,,2026-12-24
 CC-1994-GB-0042,D,-1.0,unexplained,,"[{""item"": ""obs:244"", ""rule"": ""physical_trace_fails"", ""weight"": 1.0, ""source"": ""T-D2"", ""reason"": ""T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it""}]",2026-12-24
 CC-1994-GB-0042,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1994-GB-0042,M1,0.0,not settled,,,2026-12-24
-CC-1994-GB-0042,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1994-GB-0042,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1994-GB-0042,M3,0.0,not settled,,,2026-12-24
 CC-1994-GB-0042,M4,0.0,not settled,,,2026-12-24
 CC-1994-GB-0043,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9320,7 +9320,7 @@ CC-1995-GB-0018,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0018,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0018,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0018,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0018,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0018,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0018,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0018,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0019,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9356,7 +9356,7 @@ CC-1995-GB-0022,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0022,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0022,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0022,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0022,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0022,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0022,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0022,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0023,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9365,7 +9365,7 @@ CC-1995-GB-0023,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0023,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0023,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0023,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0023,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0023,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0023,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0023,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0024,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9383,7 +9383,7 @@ CC-1995-GB-0025,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0025,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0025,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0025,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0025,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0025,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0025,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0025,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0026,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9392,7 +9392,7 @@ CC-1995-GB-0026,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0026,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0026,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0026,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0026,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0026,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0026,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0026,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0027,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9446,7 +9446,7 @@ CC-1995-GB-0032,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0032,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0032,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0032,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0032,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0032,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0032,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0032,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0033,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9455,7 +9455,7 @@ CC-1995-GB-0033,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0033,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0033,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0033,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0033,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0033,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0033,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0033,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0034,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9608,7 +9608,7 @@ CC-1995-GB-0050,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0050,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0050,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0050,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0050,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0050,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0050,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0050,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0051,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9716,7 +9716,7 @@ CC-1995-GB-0062,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0062,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0062,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0062,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0062,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0062,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0062,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0062,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0063,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9734,7 +9734,7 @@ CC-1995-GB-0064,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0064,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0064,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0064,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0064,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0064,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0064,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0064,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0065,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9743,7 +9743,7 @@ CC-1995-GB-0065,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0065,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0065,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0065,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0065,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0065,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0065,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0065,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0066,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9752,7 +9752,7 @@ CC-1995-GB-0066,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0066,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0066,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0066,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0066,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0066,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0066,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0066,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0067,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9761,7 +9761,7 @@ CC-1995-GB-0067,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0067,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0067,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0067,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0067,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0067,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0067,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0067,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0068,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9788,7 +9788,7 @@ CC-1995-GB-0070,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0070,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0070,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0070,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0070,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0070,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0070,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0070,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0071,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9842,7 +9842,7 @@ CC-1995-GB-0076,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0076,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0076,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0076,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0076,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0076,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0076,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0076,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0077,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -9941,7 +9941,7 @@ CC-1995-GB-0087,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0087,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0087,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0087,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0087,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0087,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0087,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0087,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0088,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -10004,7 +10004,7 @@ CC-1995-GB-0094,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0094,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0094,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0094,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0094,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0094,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0094,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0094,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0095,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -10085,7 +10085,7 @@ CC-1995-GB-0103,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0103,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0103,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0103,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0103,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0103,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0103,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0103,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0104,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -10121,7 +10121,7 @@ CC-1995-GB-0107,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0107,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0107,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0107,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0107,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0107,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0107,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0107,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0108,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -10139,7 +10139,7 @@ CC-1995-GB-0109,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0109,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1995-GB-0109,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1995-GB-0109,M1,0.0,not settled,,,2026-12-24
-CC-1995-GB-0109,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1995-GB-0109,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1995-GB-0109,M3,0.0,not settled,,,2026-12-24
 CC-1995-GB-0109,M4,0.0,not settled,,,2026-12-24
 CC-1995-GB-0110,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -11057,7 +11057,7 @@ CC-1996-GB-0006,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1996-GB-0006,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1996-GB-0006,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1996-GB-0006,M1,0.0,not settled,,,2026-12-24
-CC-1996-GB-0006,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1996-GB-0006,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1996-GB-0006,M3,0.0,not settled,,,2026-12-24
 CC-1996-GB-0006,M4,0.0,not settled,,,2026-12-24
 CC-1996-GB-0007,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -12740,7 +12740,7 @@ CC-1997-GB-0004,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1997-GB-0004,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1997-GB-0004,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1997-GB-0004,M1,0.0,not settled,,,2026-12-24
-CC-1997-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1997-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1997-GB-0004,M3,0.0,not settled,,,2026-12-24
 CC-1997-GB-0004,M4,0.0,not settled,,,2026-12-24
 CC-1997-GB-0005,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -13325,7 +13325,7 @@ CC-1997-GB-0069,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1997-GB-0069,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1997-GB-0069,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1997-GB-0069,M1,0.0,not settled,,,2026-12-24
-CC-1997-GB-0069,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1997-GB-0069,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1997-GB-0069,M3,0.0,not settled,,,2026-12-24
 CC-1997-GB-0069,M4,0.0,not settled,,,2026-12-24
 CC-1997-GB-0070,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -13496,7 +13496,7 @@ CC-1997-GB-0088,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1997-GB-0088,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1997-GB-0088,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1997-GB-0088,M1,0.0,not settled,,,2026-12-24
-CC-1997-GB-0088,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1997-GB-0088,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1997-GB-0088,M3,0.0,not settled,,,2026-12-24
 CC-1997-GB-0088,M4,0.0,not settled,,,2026-12-24
 CC-1997-GB-0089,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -15134,7 +15134,7 @@ CC-1998-GB-0035,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1998-GB-0035,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1998-GB-0035,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1998-GB-0035,M1,0.0,not settled,,,2026-12-24
-CC-1998-GB-0035,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1998-GB-0035,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1998-GB-0035,M3,0.0,not settled,,,2026-12-24
 CC-1998-GB-0035,M4,0.0,not settled,,,2026-12-24
 CC-1998-GB-0036,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -15170,7 +15170,7 @@ CC-1998-GB-0039,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1998-GB-0039,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1998-GB-0039,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1998-GB-0039,M1,0.0,not settled,,,2026-12-24
-CC-1998-GB-0039,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1998-GB-0039,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1998-GB-0039,M3,0.0,not settled,,,2026-12-24
 CC-1998-GB-0039,M4,0.0,not settled,,,2026-12-24
 CC-1998-GB-0040,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -16961,7 +16961,7 @@ CC-1999-GB-0005,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1999-GB-0005,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1999-GB-0005,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1999-GB-0005,M1,0.0,not settled,,,2026-12-24
-CC-1999-GB-0005,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1999-GB-0005,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1999-GB-0005,M3,0.0,not settled,,,2026-12-24
 CC-1999-GB-0005,M4,0.0,not settled,,,2026-12-24
 CC-1999-GB-0006,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -17519,7 +17519,7 @@ CC-1999-GB-0067,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-1999-GB-0067,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-1999-GB-0067,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-1999-GB-0067,M1,0.0,not settled,,,2026-12-24
-CC-1999-GB-0067,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-1999-GB-0067,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-1999-GB-0067,M3,0.0,not settled,,,2026-12-24
 CC-1999-GB-0067,M4,0.0,not settled,,,2026-12-24
 CC-1999-GB-0068,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -19571,7 +19571,7 @@ CC-2000-GB-0002,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0002,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0002,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0002,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0002,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0002,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0002,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0002,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0003,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -19580,7 +19580,7 @@ CC-2000-GB-0003,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0003,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0003,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0003,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0003,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0003,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0003,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0003,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0004,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -19616,7 +19616,7 @@ CC-2000-GB-0007,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0007,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0007,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0007,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0007,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0007,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0007,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0007,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0008,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -19688,7 +19688,7 @@ CC-2000-GB-0015,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0015,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0015,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0015,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0015,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0015,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0015,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0015,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0016,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -19949,7 +19949,7 @@ CC-2000-GB-0044,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0044,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0044,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0044,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0044,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0044,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0044,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0044,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0045,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -20066,7 +20066,7 @@ CC-2000-GB-0058,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0058,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0058,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0058,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0058,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0058,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0058,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0058,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0059,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -20291,7 +20291,7 @@ CC-2000-GB-0083,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0083,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2000-GB-0083,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2000-GB-0083,M1,0.0,not settled,,,2026-12-24
-CC-2000-GB-0083,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2000-GB-0083,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2000-GB-0083,M3,0.0,not settled,,,2026-12-24
 CC-2000-GB-0083,M4,0.0,not settled,,,2026-12-24
 CC-2000-GB-0084,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -22487,7 +22487,7 @@ CC-2001-GB-0015,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0015,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0015,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0015,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0015,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0015,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0015,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0015,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0016,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -22739,7 +22739,7 @@ CC-2001-GB-0043,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0043,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0043,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0043,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0043,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0043,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0043,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0043,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0044,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -22793,7 +22793,7 @@ CC-2001-GB-0049,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0049,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0049,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0049,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0049,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0049,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0049,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0049,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0050,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -22937,7 +22937,7 @@ CC-2001-GB-0065,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0065,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0065,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0065,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0065,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0065,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0065,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0065,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0066,A,0.9,unexplained,"[{""item"": ""claim:63"", ""rule"": ""made_openly"", ""weight"": 0.9, ""source"": ""Hans Kyborg and Joachim Koch (German researchers)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]",,2026-12-24
@@ -22973,7 +22973,7 @@ CC-2001-GB-0069,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0069,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0069,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0069,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0069,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0069,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0069,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0069,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0070,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -23261,7 +23261,7 @@ CC-2001-GB-0101,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0101,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0101,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0101,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0101,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0101,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0101,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0101,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0102,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -23270,7 +23270,7 @@ CC-2001-GB-0102,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0102,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2001-GB-0102,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2001-GB-0102,M1,0.0,not settled,,,2026-12-24
-CC-2001-GB-0102,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2001-GB-0102,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2001-GB-0102,M3,0.0,not settled,,,2026-12-24
 CC-2001-GB-0102,M4,0.0,not settled,,,2026-12-24
 CC-2001-GB-0105,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -24422,7 +24422,7 @@ CC-2002-GB-0001,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0001,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0001,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0001,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0001,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0001,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0001,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0001,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0002,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -24485,7 +24485,7 @@ CC-2002-GB-0008,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0008,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0008,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0008,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0008,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0008,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0008,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0008,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0009,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -24494,7 +24494,7 @@ CC-2002-GB-0009,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0009,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0009,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0009,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0009,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0009,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0009,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0009,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0010,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -24656,7 +24656,7 @@ CC-2002-GB-0027,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0027,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0027,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0027,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0027,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0027,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0027,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0027,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0028,A,0.3,unexplained,"[{""item"": ""claim:76"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""commissioned claim, evidence none, dated before: unknown""}]",,2026-12-24
@@ -24683,7 +24683,7 @@ CC-2002-GB-0030,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0030,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0030,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0030,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0030,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0030,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0030,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0030,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0031,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -24809,7 +24809,7 @@ CC-2002-GB-0044,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0044,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0044,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0044,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0044,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0044,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0044,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0044,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0045,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -24953,7 +24953,7 @@ CC-2002-GB-0060,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0060,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0060,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0060,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0060,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0060,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0060,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0060,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0061,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -25052,7 +25052,7 @@ CC-2002-GB-0071,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0071,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0071,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0071,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0071,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0071,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0071,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0071,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0072,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -25151,7 +25151,7 @@ CC-2002-GB-0082,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0082,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2002-GB-0082,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2002-GB-0082,M1,0.0,not settled,,,2026-12-24
-CC-2002-GB-0082,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2002-GB-0082,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2002-GB-0082,M3,0.0,not settled,,,2026-12-24
 CC-2002-GB-0082,M4,0.0,not settled,,,2026-12-24
 CC-2002-GB-0083,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -26231,7 +26231,7 @@ CC-2003-GB-0004,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2003-GB-0004,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2003-GB-0004,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2003-GB-0004,M1,0.0,not settled,,,2026-12-24
-CC-2003-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2003-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2003-GB-0004,M3,0.0,not settled,,,2026-12-24
 CC-2003-GB-0004,M4,0.0,not settled,,,2026-12-24
 CC-2003-GB-0005,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -28544,7 +28544,7 @@ CC-2004-GB-0003,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0003,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0003,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2004-GB-0003,M1,0.0,not settled,,,2026-12-24
-CC-2004-GB-0003,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2004-GB-0003,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2004-GB-0003,M3,0.0,not settled,,,2026-12-24
 CC-2004-GB-0003,M4,0.0,not settled,,,2026-12-24
 CC-2004-GB-0004,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -28553,7 +28553,7 @@ CC-2004-GB-0004,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0004,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0004,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2004-GB-0004,M1,0.0,not settled,,,2026-12-24
-CC-2004-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2004-GB-0004,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2004-GB-0004,M3,0.0,not settled,,,2026-12-24
 CC-2004-GB-0004,M4,0.0,not settled,,,2026-12-24
 CC-2004-GB-0005,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -28688,7 +28688,7 @@ CC-2004-GB-0019,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0019,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0019,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2004-GB-0019,M1,0.0,not settled,,,2026-12-24
-CC-2004-GB-0019,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2004-GB-0019,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2004-GB-0019,M3,0.0,not settled,,,2026-12-24
 CC-2004-GB-0019,M4,0.0,not settled,,,2026-12-24
 CC-2004-GB-0020,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -28715,7 +28715,7 @@ CC-2004-GB-0022,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0022,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0022,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2004-GB-0022,M1,0.0,not settled,,,2026-12-24
-CC-2004-GB-0022,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2004-GB-0022,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2004-GB-0022,M3,0.0,not settled,,,2026-12-24
 CC-2004-GB-0022,M4,0.0,not settled,,,2026-12-24
 CC-2004-GB-0023,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -28760,7 +28760,7 @@ CC-2004-GB-0027,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0027,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0027,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2004-GB-0027,M1,0.0,not settled,,,2026-12-24
-CC-2004-GB-0027,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2004-GB-0027,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2004-GB-0027,M3,0.0,not settled,,,2026-12-24
 CC-2004-GB-0027,M4,0.0,not settled,,,2026-12-24
 CC-2004-GB-0028,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -28895,7 +28895,7 @@ CC-2004-GB-0043,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0043,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2004-GB-0043,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2004-GB-0043,M1,0.0,not settled,,,2026-12-24
-CC-2004-GB-0043,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2004-GB-0043,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2004-GB-0043,M3,0.0,not settled,,,2026-12-24
 CC-2004-GB-0043,M4,0.0,not settled,,,2026-12-24
 CC-2004-GB-0044,A,0.0,unexplained (no evidence),,,2026-12-24
@@ -34637,7 +34637,7 @@ CC-2007-GB-0025,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2007-GB-0025,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2007-GB-0025,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2007-GB-0025,M1,0.0,not settled,,,2026-12-24
-CC-2007-GB-0025,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2007-GB-0025,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2007-GB-0025,M3,0.0,not settled,,,2026-12-24
 CC-2007-GB-0025,M4,0.0,not settled,,,2026-12-24
 CC-2007-GB-0026,A,0.3,unexplained,"[{""item"": ""claim:115"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""commissioned claim, evidence none, dated before: unknown""}]",,2026-12-24
@@ -36860,7 +36860,7 @@ CC-2008-GB-0055,C,0.0,unexplained (no evidence),,,2026-12-24
 CC-2008-GB-0055,D,0.0,unexplained (no evidence),,,2026-12-24
 CC-2008-GB-0055,E,,"assessed across subsets, not per formation",,,2026-12-24
 CC-2008-GB-0055,M1,0.0,not settled,,,2026-12-24
-CC-2008-GB-0055,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)""}]",,2026-12-24
+CC-2008-GB-0055,M2,1.0,not settled,"[{""item"": ""H0008"", ""rule"": ""dataset_result"", ""weight"": 1.0, ""source"": ""H0008"", ""reason"": ""H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight""}]",,2026-12-24
 CC-2008-GB-0055,M3,0.0,not settled,,,2026-12-24
 CC-2008-GB-0055,M4,0.0,not settled,,,2026-12-24
 CC-2008-GB-0056,A,0.0,unexplained (no evidence),,,2026-12-24
