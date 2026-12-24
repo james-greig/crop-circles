@@ -96,3 +96,40 @@ No archive prose is stored; `source_url` leads to the page. Like the review
 above, this is a model's reading: edit a row to change a decision.
 `tests/test_physical_evidence.py` checks that every trace observation has a
 row and that the rows agree with `observations.csv` and `split.csv`.
+
+## Out of scope (`scope.csv`)
+
+Records an archive lists as a formation that are not one, loaded into the
+`scope` table (`verdict = not_crop_formation`). They stay in the index;
+analyses leave them out by joining on `scope`. The rule and the `kind` values
+are in [data-model.md](../../docs/data-model.md#scope).
+
+On 2026-12-24 all 5,531 formations were screened: page text by keyword, with
+hits read in context, and up to two photos each of the 3,675 with photos, by
+eye. Candidates were then checked against their full text and more photos.
+
+| Kind | Records |
+|---|---|
+| `not_in_plants` | 26 |
+| `no_formation_pictured` | 17 |
+| `commentary_page` | 4 |
+| `mistaken_report` | 3 |
+
+What this could not see: an odd photo beyond the first two of a record, and
+anything wrong with a record that has no photo and no cached page.
+
+**Left in, for James to decide:**
+
+| Formation | Question |
+|---|---|
+| `CC-2006-GB-0028` Little Frith | The source titles it "NOT a Crop Circle": a design in wheat beside a sculpture show. It is a mark in a crop |
+| `CC-2013-GB-0009` Silbury Hill | The only photo is a close-up of barley ears |
+| `CC-1994-GB-0014` Kent | The whole entry reads "Not necessarily a formation" |
+| `CC-2001-US-0001` Churchville | Joins an ice ring (Vigay) with flattened patches (ICCRA); needs splitting, then the ice ring marked |
+| `CC-1996-US-0016` Delta | Ring in "nearly bare, dry soil", crop "Dirt & Weeds" |
+| `CC-1974-US-0003` Meeker County | Circles in pasture amid melted snow |
+| `CC-2000-MY-0001` Kampung Gobek | Y-shaped depression in a marsh |
+| `CC-1965-US-0001`, `CC-1965-US-0004`, `CC-1969-CA-0002` | Scorched or marked ground; plants not mentioned |
+| `CC-1991-US-0012`, `CC-2000-CA-0001`, `CC-2001-US-0002`, `CC-2001-US-0015`, `CC-2004-US-0004`, `CC-2004-US-0026` | Discoloured rings in grass that the source says are, or may be, fungus rings |
+| `CC-1847-US-0001` | A Native American legend, not a dated report |
+

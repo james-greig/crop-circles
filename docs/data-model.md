@@ -144,6 +144,27 @@ number of `shapes` and the design's width (`across_m`). `design` and `svg` are
 left out of the CSV export, which would otherwise repeat the JSON files. See
 [vectorisation.md](vectorisation.md).
 
+### `scope`
+Formations reviewed by hand as outside the study, from
+`data/review/scope.csv`. A formation with no row here is in scope. Rows are
+kept rather than deleted, so each judgement and its evidence stay visible,
+and an analysis that wants only crop formations leaves these out by name.
+
+| Field | Notes |
+|---|---|
+| `formation_id` | |
+| `verdict` | `not_crop_formation` |
+| `kind` | `not_in_plants` (ice, snow, sand, bare ground), `no_formation_pictured` (a landscape or monument photo filed as a formation), `commentary_page` (an article, not a report), `mistaken_report` (the source says there was no formation) |
+| `reason` | in our own words |
+| `evidence` | what was looked at: source and reference |
+| `reviewed_by`, `reviewed_at` | |
+
+The rule: a crop formation is a mark in growing plants of any sort (crops,
+grass, reeds, trees). Who or what made it is never a reason to leave it out, so
+hoaxes, adverts, commissions, mazes and suspected fungus rings stay in: that is
+what the study tests. `crop_raw` alone is not enough either: Crop Decoder
+says ice, snow or sand for British formations whose photos show ordinary crops.
+
 ### `hypothesis_scores`
 Filled in Phase 4 only, by `src/analysis/score.py`, which writes the CSV;
 `build.py` loads it back. One row per formation and hypothesis, with each
