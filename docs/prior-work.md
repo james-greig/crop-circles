@@ -355,11 +355,18 @@ same way. What the search found, beyond the papers in `sources.md`:
     kinked as stalks rose again over the following days (Hoos,
     *Zeitschrift für Anomalistik* 4:102–144, 2004,
     [PDF](https://www.anomalistik.de/images/pdf/zfa/zfa2004_123_102_hoos.pdf)).
+    Hoos, who proposed the project, calls the work half-hearted and
+    unscientific; the support is his own photos, with no measurements given.
+  - BLT's own man-made circles: rolled wheat in Michigan (1994, Report 27)
+    and planked wheat in Maryland (1997, in Levengood & Talbott 1999) had
+    longer or thicker, bent nodes, though less than BLT reports from
+    formations. See [T-D2](analysis.md#t-d2-do-physical-anomalies-hold-up).
   - Kutzer & Kleinferchner, *Skeptiker* 3/1999: flattening experiments
     reproduced the stalk lays, twists and weaves believers cite (seen
     only described).
-  - Hoos reports that windfall reference samples showed the same changes
-    BLT reported at Ehlen 1998.
+  - At Ehlen 1998 BLT itself found a larger node increase in chaotically
+    flattened crop (107%) than in the formation (32%; Lab Report 114). Hoos
+    cites this against BLT; BLT read it as the same unknown energy.
   - A formation planted by a TV production firm for *Stern TV* (RTL, 9 Oct
     2002), seeded with industrial slag, drew reports of "energy" effects
     from visitors.
@@ -383,9 +390,9 @@ same way. What the search found, beyond the papers in `sources.md`:
   Deardorff, *Physiologia Plantarum* 111:125, 2001: a comment arguing the
   cause cannot be natural vortices.
 - **What it means for us.** Under T-D2 an anomaly scores only if it is
-  reproduced without a stake and absent from man-made formations. So far
-  the Hoeven comparison is the only test of the second condition, and the
-  first is not met for any trace.
+  reproduced without a stake and absent from man-made formations. The first
+  is not shown for any trace, and BLT's and Haselhoff's own man-made
+  circles show the node changes, at a lower level.
 
 ## How: makers, build times and crews
 

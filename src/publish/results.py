@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "site" / "public" / "results"
 GITHUB = "https://github.com/james-greig/crop-circles/blob/main/"
 OSF = "https://osf.io/bgkd8/"
-AS_OF = "22 December 2026"
+AS_OF = "24 December 2026"
 
 
 def read(path):
@@ -422,6 +422,50 @@ def page_directions():
         body=body)
 
 
+# The Copernicus licence asks for this wherever something made from ERA5 is published.
+WEATHER_CREDIT = """
+        <p>Weather data: generated using Copernicus Climate Change Service information 2026 (Hersbach et al., ERA5 hourly data on single levels, <a href="https://doi.org/10.24381/cds.adbb2d47">doi:10.24381/cds.adbb2d47</a>). Neither the European Commission nor ECMWF is responsible for any use made of it here.</p>"""
+
+
+def page_weather():
+    t = "H0010"
+    assert not confirmed(t)
+    e, h = REGISTRY[t]["values"], HOLDOUT[t]["values"]
+    pct = lambda x: f"{100 * x:.0f}%"  # noqa: E731
+    pct1 = lambda x: f"{100 * x:.1f}%"  # noqa: E731
+    body = f"""
+  <section class="sheet">
+    <h2>What we found</h2>
+    <p class="lead">How ready the air was for a thunderstorm on the night a formation appeared, ranked against ordinary nights at the same place and time of year. On average, a formation's night was stormier than this share of them. Chance gives half.</p>
+    <div class="chart">
+    {found_vs_chance(t, "mean_rank", "null_median", pct, "chance")}
+    </div>
+    {KEY}
+    {HOW_IT_COUNTS}
+  </section>
+
+  <section class="sheet">
+    <div class="prose">
+      <h2>What it means</h2>
+      <p>One natural explanation is that formations are made by the weather, such as a whirlwind of charged air. If so, they should fall on nights when the air is unstable, the kind that builds thunderstorms. They don't. Their nights look like any other night at that place and season.</p>
+      <p>We said in advance that the average would need to reach {pct(h["min_mean_rank"])} to count. It was {pct(e["mean_rank"])} in the first look and {pct(h["mean_rank"])} on the sealed check. Put another way, {pct1(h["top_third_share"])} of the sealed formations fell on nights in the stormiest third for their place and season, where chance gives {pct1(1 / 3)}.</p>
+      <p>Wind was ordinary too, in both parts. We looked at it alongside, but it didn't decide the result.</p>
+      <h3>What this can't rule out</h3>
+      <p>The weather record we used describes areas about 30 km across, every three hours. It can't see one gust, or a whirlwind the size of a field. So this finds no link with stormy conditions in the area. It doesn't show that no small, local wind ever flattened a crop.</p>
+      <h3>How we tested it</h3>
+      <p>We used formations from anywhere in the world with an exact date and a position known to within 5 km, and counted reports of the same formation, or of formations found close together in the same year, once. The weather comes from ERA5, a reconstruction of past weather by Europe's weather centre that goes back to 1940. The measure is CAPE, the energy the air holds for building storms, averaged from sunset to sunrise.</p>
+      <p>Each night was compared with about {n(h["median_baseline_nights"])} others at the same place: the same two weeks of the year, in the 10 years before and after. Comparing like with like matters, because summer nights are stormier than spring ones and some places are stormier than others. To work out chance, we swapped each formation's night for one of its comparison nights at random, 10,000 times.</p>
+      <p>Most dates are when a formation was found, not when it was made, so some may be a day or more late. In the first look we also tried the night before, and that looked like chance too.</p>
+    </div>
+    {tech_block([t], WEATHER_CREDIT)}
+  </section>"""
+    return dict(
+        slug="weather", mark="no", verdict="Not confirmed",
+        title="Do they appear on stormy nights?",
+        answer="No. The nights formations appear are no stormier than other nights at the same place and time of year.",
+        body=body)
+
+
 def page_physical():
     total, split, nclaims, chart = physical()
     body = f"""
@@ -441,8 +485,8 @@ def page_physical():
         <li><b>Known man-made formations don't show it.</b> The same test, done on a formation that people are known to have made, finds nothing.</li>
       </ul>
       <h2 style="margin-top:28px">What it means</h2>
-      <p>None of the {nclaims} kinds of claim meets the first condition. Most positive results come from a few teams with a stake in the answer, and readings by neutral people, such as officials and rangers, were single readings that nobody repeated.</p>
-      <p>Several also fail the second condition. Bent stems, burst growth nodes and reports of strange "energy" also turn up in man-made or wind-flattened crop.</p>
+      <p>None of the {nclaims} kinds of claim has been shown to meet the first condition. Most positive results come from a few teams with a stake in the answer, and readings by neutral people, such as officials and rangers, were single readings that nobody repeated.</p>
+      <p>Several also fail the second condition. Growth nodes that are longer, bent or burst, stems that bend without breaking, and reports of strange "energy" also turn up in man-made or wind-flattened crop.</p>
       <p>This doesn't show every report was wrong. It means that none has yet been confirmed the way we said we'd need, so none counts as evidence for any explanation.</p>
     </div>
     <details class="tech">
@@ -456,7 +500,7 @@ def page_physical():
     return dict(
         slug="physical-traces", mark="no", verdict="None held up",
         title="Do the reported physical oddities stand up?",
-        answer=f"So far, no. None of the {total} reported oddities we checked has been repeated by someone with no stake in the result.",
+        answer=f"So far, no. None of the {total} reported oddities we checked has been shown to be repeated by someone with no stake in the result.",
         body=body)
 
 
@@ -499,7 +543,7 @@ def page_one_night():
 
 
 PAGES = [page_dates, page_roads, page_military, page_alignments, page_monuments,
-         page_directions, page_physical, page_one_night]
+         page_directions, page_weather, page_physical, page_one_night]
 
 MARK = {"no": "✕", "hint": "~", "yes": "✓", "wait": "…"}
 

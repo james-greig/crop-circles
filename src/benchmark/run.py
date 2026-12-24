@@ -2,6 +2,7 @@
 
     python src/benchmark/run.py one <case> <condition> <stage> [--seed N] [--out DIR]
     python src/benchmark/run.py all [--jobs 6] [--seeds 1-4] [--conditions typical,hard] [--out DIR]
+    python src/benchmark/run.py all --set thin [--seeds 1-4] ...  # the ladder of thin features instead
     python src/benchmark/run.py report DIR                        # tables from a run's results
 
 Two stages:
@@ -95,11 +96,13 @@ def stage_a(sc):
         ideal = vz.vectorise(ov["image"], f, None, ring_m, tramlines, idealise=True)
         layers["idealised"] = (ideal["shapes"], ideal["round_affine"])
     corrected = lambda X, Y: trace.to_px(ov["frame"], (X, Y))  # noqa: E731
+    sc["to_photo"] = corrected
     return {k: (sh, _to_trace(corrected, f, A)) for k, (sh, A) in layers.items()}, info
 
 
 def stage_b(sc, work, fid):
     ph = render.photo(sc)
+    sc["to_photo"] = lambda X, Y: render.ground_to_photo(ph["camera"], X, Y)
     for sub in ("rectify", "rectified", "drafts", "final", "photos"):
         (work / sub).mkdir(parents=True, exist_ok=True)
     rectify.OUT_DIR, rectify.IMAGES = work / "rectify", work / "rectified"
@@ -140,6 +143,117 @@ def stage_b(sc, work, fid):
     return {k: (sh, _to_trace(corrected, f, A)) for k, sh in _layers(d["design"]).items()}, info
 
 
+THIN_REACH_M = 0.35       # a thin feature is shown at a station where flattened crop is traced across it with its
+                          # middle this close to the true middle ...
+THIN_SWELL_M = 0.8        # ... and not much wider: a trace this much too wide has painted the crop round it too
+THIN_PIECE_M2 = 0.25      # stray trace is counted in pieces from this size (score.py: 1 m2, and only what lies
+                          # 0.3 m inside a piece, so nothing narrower than 0.6 m can count as invented there)
+THIN_FOUND = 0.8          # a feature is found when it is shown along this share of itself
+
+
+def _flat_at(shapes, to_trace, ppm=40.0, half=45.0):
+    """A function of ground points (m): 1 where the trace is flattened."""
+    n = int(round(2 * half * ppm))
+    m = vz.paint(shapes, {"cx": half * ppm - 0.5, "cy": half * ppm - 0.5, "s": 1.0, "work": ppm}, (n, n))
+
+    def at(X, Y):
+        x, y = to_trace(X, Y)
+        j, i = np.round((x + half) * ppm - 0.5).astype(int), np.round((half - y) * ppm - 0.5).astype(int)
+        ok = (i >= 0) & (i < n) & (j >= 0) & (j < n)
+        return np.where(ok, m[np.clip(i, 0, n - 1), np.clip(j, 0, n - 1)], 0)
+    return at
+
+
+def _stations(s, line=None, step=0.25):
+    """Points along a thin shape's middle line (m) and the unit normals there. line: a straight path's ends."""
+    if line:
+        (x0, y0), (x1, y1) = line
+        L = math.hypot(x1 - x0, y1 - y0)
+        t = np.arange(step, L - step / 2, step)
+        u = ((x1 - x0) / L, (y1 - y0) / L)
+        return np.stack([x0 + t * u[0], y0 + t * u[1]], 1), np.tile([-u[1], u[0]], (len(t), 1))
+    r = (s["r_in"] + s["r_out"]) / 2
+    a0 = s.get("a0", 0.0)
+    sw = 360.0 if s["type"] == "ring" else (s["a1"] - a0) % 360
+    a = np.radians(a0 + np.arange(step, r * math.radians(sw) - step / 2, step) / r * 180 / math.pi)
+    n = np.stack([np.cos(a), np.sin(a)], 1)
+    return np.array([s["cx"], s["cy"]]) + r * n, n
+
+
+def thin_features(sc, shapes, to_trace):
+    """How much of each thin feature of a ladder case (designs.thin_widths) the trace shows, and how wide:
+    [{shape, type, width, true_m, photo_px, shown, width_m, width_known, off_m, gap_m}]. width: as laid out;
+    true_m: as painted on the ground, measured the same way as the trace's (the ground's pixels make a narrow
+    outline up to 0.07 m wider); photo_px: true_m in the photo's pixels, narrowest and widest; shown: the
+    share of stations along it with a trace across them (THIN_REACH_M, THIN_SWELL_M); width_m: the trace's median width there; width_known: the share of those
+    stations whose traced shape does not say its width is uncertain; off_m: how far its middle is off."""
+    out = []
+    at = _flat_at(shapes, to_trace)
+    unsure = [s for s in shapes if s.get("width_uncertain")]
+    unsure_at = _flat_at(unsure, to_trace) if unsure else None
+    true = sc["case"]["design"]["shapes"]
+    for f in sc["case"].get("thin", []):
+        s, w = true[f["shape"]], f["width"]
+        P, n = _stations(s, f.get("line"))
+        covered = np.zeros(len(P), bool)                   # under a shape drawn over it, or the ring at its end
+        others = [t for i, t in enumerate(true) if i != f["shape"] and t.get("fill", "flat") == "flat"
+                  and (i == 0 or i > f["shape"] or t["type"] == "circle")]
+        near = _flat_at([dict(t) for t in others], lambda X, Y: (X, Y), ppm=20.0)
+        for k in (-0.6, 0.0, 0.6):
+            covered |= near(P[:, 0] + k * n[:, 0], P[:, 1] + k * n[:, 1]) > 0
+        P, n = P[~covered], n[~covered]
+        off = np.arange(-(w / 2 + 1.0), w / 2 + 1.0 + 1e-9, 0.02)
+        X, Y = P[:, :1] + off[None] * n[:, :1], P[:, 1:] + off[None] * n[:, 1:]
+        gi = np.clip(np.floor((sc["half"] - Y) * sc["gppm"]).astype(int), 0, sc["design_mask"].shape[0] - 1)
+        gj = np.clip(np.floor((X + sc["half"]) * sc["gppm"]).astype(int), 0, sc["design_mask"].shape[1] - 1)
+        w_true = float((sc["design_mask"][gi, gj] > 0).sum(1).mean()) * 0.02
+        ends = [sc["to_photo"](*(P + k * w_true / 2 * n).T) for k in (-1, 1)]
+        px = np.hypot(ends[0][0] - ends[1][0], ends[0][1] - ends[1][1])
+        on = at(X, Y) > 0
+        shown, width, middle = np.zeros(len(P), bool), np.zeros(len(P)), np.zeros(len(P))
+        for i, row in enumerate(on):
+            d = np.diff(np.r_[0, row.astype(np.int8), 0])
+            runs = [((off[a] + off[b - 1]) / 2, (b - a) * 0.02) for a, b in zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0])]
+            if runs:
+                middle[i], width[i] = min(runs, key=lambda r: abs(r[0]))
+                shown[i] = abs(middle[i]) <= THIN_REACH_M and width[i] <= w + THIN_SWELL_M
+        known = np.ones(len(P), bool) if unsure_at is None else unsure_at(P[:, 0] + middle * n[:, 0],
+                                                                          P[:, 1] + middle * n[:, 1]) == 0
+        gap = max((len(g) for g in "".join("x" if v else "." for v in shown).split("x")), default=0) * 0.25
+        out.append({"shape": f["shape"], "type": "path" if f.get("line") else s["type"], "width": w,
+                    "true_m": round(w_true, 3), "photo_px": [round(float(px.min()), 1), round(float(px.max()), 1)],
+                    "shown": round(float(shown.mean()), 3),
+                    "width_m": round(float(np.median(width[shown])), 3) if shown.any() else None,
+                    "width_known": round(float(known[shown].mean()), 2) if shown.any() else None,
+                    "off_m": round(float(np.median(np.abs(middle[shown]))), 3) if shown.any() else None,
+                    "gap_m": gap})
+    return out
+
+
+def stray(sc, shapes, to_trace):
+    """Trace that lies on no flattened crop, thin pieces included, and design the trace has nothing near:
+    whole pieces of THIN_PIECE_M2 or more further than score.TOL_M from the other. Of the stray trace,
+    how much lies on wheel tracks; and trace on visitors' damage away from the design, which is
+    flattened crop but not design."""
+    gppm, half = sc["gppm"], sc["half"]
+    X, Y = render.ground_xy(gppm, half)
+    inside = np.hypot(X, Y) <= score.shapes_extent(sc["case"]) + 3.0
+    t = score.trace_mask(shapes, X, Y, to_trace).astype(bool) & inside
+    seen, design = sc["observed_mask"].astype(bool), sc["design_mask"].astype(bool)
+    away = lambda m: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) > score.TOL_M * gppm  # noqa: E731
+
+    def pieces(m):
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+        big = np.nonzero(st[:, cv2.CC_STAT_AREA] >= THIN_PIECE_M2 * gppm ** 2)[0]
+        return np.isin(lab, big[big > 0])
+    out = pieces(t & away(seen))
+    track = render.track_mask(sc["tramlines"], gppm, half)
+    area = lambda m: round(float(m.sum()) / gppm ** 2, 2)  # noqa: E731
+    return {"stray_m2": area(out), "stray_on_tracks_m2": area(out & track),
+            "damage_m2": area(t & sc["damage_mask"].astype(bool) & away(design)),
+            "lost_m2": area(pieces(design & inside & (away(t) if t.any() else np.ones_like(t))))}
+
+
 def run_one(name, cond, stage, seed, out_dir):
     case = designs.by_name()[name]
     key = f"{name}.{cond}.{stage}.{seed}"
@@ -157,6 +271,10 @@ def run_one(name, cond, stage, seed, out_dir):
         elems = score.elements(case, sc["gppm"], sc["half"], case["build"])
         result["info"] = score.plain(info)
         result["layers"] = {k: score.score(sc, sh, to, elems) for k, (sh, to) in layers.items()}
+        for k, (sh, to) in layers.items():
+            result["layers"][k].update(score.plain(stray(sc, sh, to)))
+            if case.get("thin"):
+                result["layers"][k]["thin"] = score.plain(thin_features(sc, sh, to))
         result["ok"] = True
     except (Exception, SystemExit) as e:   # a run that fails is a result too
         result["ok"] = False
@@ -177,14 +295,17 @@ def seeds_arg(text):
     return out
 
 
-def suite(seeds=(1,), conditions=None):
-    return [(c["name"], cond, stage, seed) for seed in seeds for c in designs.library()
+CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths}
+
+
+def suite(seeds=(1,), conditions=None, cases="suite"):
+    return [(c["name"], cond, stage, seed) for seed in seeds for c in CASE_SETS[cases]()
             for stage, conds in STAGES.items() for cond in conds if not conditions or cond in conditions]
 
 
-def run_all(out_dir, jobs=6, seeds=(1,), conditions=None):
+def run_all(out_dir, jobs=6, seeds=(1,), conditions=None, cases="suite"):
     BENCH_ROOT.mkdir(parents=True, exist_ok=True)
-    todo = [r for r in suite(seeds, conditions) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
+    todo = [r for r in suite(seeds, conditions, cases) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
     procs, done = [], 0
     while todo or procs:
         while todo and len(procs) < jobs:
@@ -205,7 +326,7 @@ def run_all(out_dir, jobs=6, seeds=(1,), conditions=None):
 COLUMNS = ["case", "condition", "stage", "seed", "layer", "ok", "shapes", "recall", "precision", "missed_m2", "invented_m2",
            "damage_traced_m2", "area_err_pct", "iou", "edge_med_m", "edge_p90_m", "radius_err_med_pct",
            "radius_err_max_pct", "roundness_pct", "scale_err_pct", "anisotropy_pct", "probes_passed",
-           "probes", "symmetry_order", "error"]
+           "probes", "symmetry_order", "error", "stray_m2", "stray_on_tracks_m2", "damage_m2", "lost_m2"]
 
 
 def rows(out_dir):
@@ -251,6 +372,55 @@ def _range(vals, nd=1):
     return "–" if not vals else (f"{min(vals):.{nd}f}" if len(vals) == 1 else f"{min(vals):.{nd}f} to {max(vals):.{nd}f}")
 
 
+def stray_md(results):
+    """Table: what was traced where nothing is, and what was lost, by stage and condition (stray), m2 over all runs."""
+    lines = ["Totals, thin pieces included (`stray` in run.py; precision and invented m² above cannot see a line "
+             "narrower than 0.6 m). Stray: traced where no crop is flattened. Lost: design with nothing traced near it. "
+             "Damage: visitors' damage traced as design.", "",
+             "| Stage | Condition | Layer | Runs | Stray m² | of it on wheel tracks | Worst run's stray | Damage m² | Lost m² |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for st, cond in [(st, c) for st, cs in STAGES.items() for c in cs]:
+        for layer in ("measured", "idealised"):
+            ls = [(r["layers"][layer], r) for r in results if r["stage"] == st and r["condition"] == cond and r["ok"]
+                  and "stray_m2" in r["layers"].get(layer, {})]
+            if not ls:
+                continue
+            total = lambda k: f"{sum(x[k] for x, _ in ls):.1f}"  # noqa: E731
+            worst, w = max(ls, key=lambda q: q[0]["stray_m2"])
+            lines.append(f"| {st} | {cond} | {layer} | {len(ls)} | {total('stray_m2')} | {total('stray_on_tracks_m2')} | "
+                         + (f"{worst['stray_m2']:.1f} ({w['case']}, seed {w['seed']})" if worst["stray_m2"] else "0")
+                         + f" | {total('damage_m2')} | {total('lost_m2')} |")
+    return lines + [""] if len(lines) > 4 else []
+
+
+def thin_md(results):
+    """Tables for the ladder of thin features (designs.thin_widths), one per case: features found by width."""
+    lines = []
+    for name in dict.fromkeys(r["case"] for r in results):
+        got = [(r, t) for r in results if r["case"] == name and r["ok"]
+               for t in r["layers"]["measured"].get("thin", [])]
+        if not got:
+            continue
+        lines += [f"**{name}**: found is shown along {100 * THIN_FOUND:.0f}% of itself or more; shown is the mean over the "
+                  "features; width error is the median of those whose width the trace says it knows, and unknown "
+                  "how many say they don't.", "",
+                  "| Stage | Condition | Width m | In the photo px | Found | Shown | Longest gap m | Width error m | Width unknown |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for st, cond in [(st, c) for st, cs in STAGES.items() for c in cs]:
+            for w in designs.THIN_LADDER:
+                ts = [t for r, t in got if r["stage"] == st and r["condition"] == cond and t["width"] == w]
+                if not ts:
+                    continue
+                seen = [t for t in ts if t["width_m"] is not None]
+                sure = [t["width_m"] - t["true_m"] for t in seen if t["width_known"] >= 0.5]
+                lines.append(f"| {st} | {cond} | {w} | {min(t['photo_px'][0] for t in ts)} to {max(t['photo_px'][1] for t in ts)}"
+                             f" | {sum(t['shown'] >= THIN_FOUND for t in ts)} of {len(ts)}"
+                             f" | {100 * sum(t['shown'] for t in ts) / len(ts):.0f}% | {max(t['gap_m'] for t in ts):.1f}"
+                             f" | {f'{_med(sure):+.2f}' if sure else '–'} | {len(seen) - len(sure)} of {len(seen)} |")
+        lines.append("")
+    return lines
+
+
 def summary_md(out_dir):
     """Markdown tables: scores by stage, condition and layer; their spread over seeds; probes by case; failed runs."""
     results = [json.loads(p.read_text()) for p in sorted(Path(out_dir).glob("*.json"))]
@@ -276,6 +446,7 @@ def summary_md(out_dir):
                 + f" | {_fmt(_med([x['radius_err_med_pct'] for x in ls]))} | {_fmt(_med([x['roundness_pct'] for x in ls]))}"
                 + f" | {_fmt(_med([x['scale_err_pct'] for x in ls]), 1)} | {pp} of {pt} |")
     lines += ["", "Medians over every run (designs and seeds). Probes passed are totals.", ""]
+    lines += stray_md(results) + thin_md(results)
     seeds = sorted({r["seed"] for r in results})
     if len(seeds) > 1:
         lines += ["Spread over seeds, measured layer: each seed's median over the designs, lowest to highest. "
@@ -345,6 +516,7 @@ def main():
     al.add_argument("--jobs", type=int, default=6)
     al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
     al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
+    al.add_argument("--set", choices=list(CASE_SETS), default="suite", help="thin: the ladder of thin features")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
     rp = sub.add_parser("report")
     rp.add_argument("dir")
@@ -355,7 +527,7 @@ def main():
         r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out))
         print(json.dumps({k: v for k, v in r.items() if k not in ("traceback",)})[:2000])
     elif a.command == "all":
-        run_all(Path(a.out), a.jobs, a.seeds, a.conditions)
+        run_all(Path(a.out), a.jobs, a.seeds, a.conditions, a.set)
     else:
         rs = report(a.dir, a.csv)
         md = summary_md(a.dir)

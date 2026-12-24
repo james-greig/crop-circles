@@ -280,6 +280,8 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 | 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
 | 2026-12-23 | To fetch ERA5 for T-C1's holdout before registration (approved by James Greig: "Approve the fetch"), `era5.py plan data/index` read the date, coordinates and location precision of every formation in the full index, both splits, without reading `split.csv` or the groups. Every formation with a day-precise date and a location to 5 km was planned as its own group: 2,989 formations at 631 grid points. Nights already cached for exploration were skipped, leaving 54 requests (369,999 fields, about 0.30 GB). Those counts, set against the exploration's 1,842 groups at 490 points, hint at the size of the holdout's T-C1 sample | Data fetching, applied the same way to every formation; nothing was counted or compared by split. The downloaded files are only stored and checksummed: no holdout weather is decoded or compared with a formation until `confirm.py run`. T-C1 is not yet registered |
+| 2026-12-23 | The archive check of H0008 (`archive_check.py H0008 --holdout`, approved by James Greig: "Run it once") rebuilt the holdout bundle in a temporary folder and ran the frozen H0008 script once on the formations of each archive holding at least 30 of the 82 tested: Vigay (81) and Crop Decoder (40). Only the numbers per archive were kept | The frozen rules require this check of a confirmed result. The rule for "same way" (ratio over 1) was fixed before any per-archive number was seen. H0008 had already had its single run; no other test on this sample is waiting |
+| 2026-12-24 | The T-D2 paper check read published studies and BLT lab reports that give results for named formations on both sides of the split, among them the man-made 1992 West Wycombe contest formation (`CC-1992-GB-0104`), a holdout formation | Curation of T-D2's sources only; no index record was read or changed, nothing was counted or compared by split, and `confirm.py` was not called. No T-D2 decision changed |
 | 2026-12-24 | The scope review (data/review/scope.csv) screened page text and photos for every formation, both sides of the split, for records that are not marks in growing plants or not formations at all. One rule was applied to all, and who or what made a formation was never a reason. 50 records marked. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation. No registered result changes: analyses do not read `scope` yet |
 
 ## Holdout results
@@ -300,6 +302,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0007 T-M2a(i) alignments among formations | 2026-12-21 | 929 vs 631, 1.47×, p 0.0001 (222 groups) | 32 vs 21, 1.52×, p 0.060 (82 groups) | Not confirmed |
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
+| H0010 T-C1 weather (CAPE on the night) | 2026-12-23 | mean rank 0.493 among own baseline nights (needs 0.667), p 0.83 (1,842 groups) | mean rank 0.477, p 0.99 (740 groups) | Not confirmed |
 | T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 63 anomaly items hold up (50 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
@@ -347,6 +350,66 @@ square using its 100 km square's pool).
   p 0.060). **H0009** (bearings and distance ratios) shows nothing: 4 hits
   against 4.
 
+**What H0010 shows.** Run 2026-12-23 at 23:18 UTC (1,528 holdout
+formations; 740 groups with a day-precise date and a location to 5 km,
+every one with its night and a median of 300 baseline nights in the pinned
+ERA5 files). Formation nights are no more unstable than other nights at the
+same place and season. The mean rank of the night's CAPE among its own
+baseline nights is 0.477, below the 0.500 of no effect, p 0.99. 32.2% fall
+in their own top third, where chance gives 33.3%. Wind speed is ordinary
+too: mean rank 0.503, two-sided p 0.76. This repeats the exploration
+result (0.493, p 0.83). Across all ten holdout results the
+Benjamini–Hochberg decisions are unchanged: H0008 is the only one
+confirmed. Hypothesis C predicts links to weather; on this test, at ERA5's
+scale (about 30 km, three-hourly), there is none. The test cannot see
+weather finer than that, such as a local gust or a vortex smaller than a
+grid cell.
+
+### Archive check of H0008
+
+**Status: done. H0008 points the same way in both archives that qualify on
+the holdout, so it does not "depend on the archive".** Run once on the
+holdout on 2026-12-23 at 23:50 UTC, approved by James Greig ("Run it once"),
+after the same check on exploration data. The frozen rules ask that a
+confirmed result point the same way in every archive that holds at least 30
+of the formations tested. `src/analysis/archive_check.py` runs the frozen
+H0008 script, unchanged, on each archive's formations alone.
+"Same way" means the real count is above the random baseline (ratio over 1)
+in every such archive, a reading fixed before any per-archive number was
+seen. The effect threshold and p are reported but do not decide.
+
+| Archive (exploration) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 214 | 252,021 / 216,334 | 1.17× | 0.0001 |
+| Crop Decoder | 108 | 161,979 / 138,692 | 1.17× | 0.0001 |
+| Connector | 86 | 121,756 / 102,697 | 1.19× | 0.0001 |
+| cropcirclesonline | 30 | 54,405 / 45,583 | 1.19× | 0.0004 |
+| Whole sample, today's index | 222 | 255,952 / 220,665 | 1.16× | 0.0001 |
+
+On exploration it points the same way in all four (idea I0027). The archives
+are not independent: 106 of Crop Decoder's 108 formations are also in Vigay,
+so this mostly shows that no one archive's choice of formations makes the
+effect. It says nothing about why formations and monuments sit together.
+
+**On the holdout** two archives hold at least 30 of the 82 formations:
+
+| Archive (holdout) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 81 | 90,789 / 72,377 | 1.25× | 0.0001 |
+| Crop Decoder | 40 | 55,311 / 43,150 | 1.28× | 0.0001 |
+| Whole sample (H0008's run) | 82 | 91,322 / 72,846 | 1.25× | 0.0001 |
+
+Vigay holds all but one of the 82, so its figure is nearly the whole result
+again. Crop Decoder's 40 are the real test, and at least 39 of them are also
+in Vigay, so this is a check on the choice of formations, not a second
+confirmation. The likeliest reading of H0008 does not change: formations sit
+in monument-rich parts of their squares (above).
+
+The look ran outside `confirm.py run` and is in the seal log. The numbers
+are in `data/analysis/archive_checks.csv` (hash-chained; a second run is
+refused). H0008 still scores at half weight, because no copying baseline
+exists.
+
 ## T-D2: do physical anomalies hold up?
 
 **Status: run 2026-12-21, per item. No anomaly claim holds up, so no item
@@ -371,6 +434,23 @@ all, including four added during the audit (see below):
 | Looked for, not found (`negated`) | 20 | 8 |
 | Samples taken, no result reported | 13 | 2 |
 
+**Checked against the papers, 2026-12-24.** The audit first cited most of
+the published studies from summaries. They have now been read where an open
+copy exists ([Sources](#t-d2-sources) says which). No decision changed. Four
+things did:
+- **BLT's own tests on man-made circles were missing.** They show longer
+  or thicker nodes, bent nodes, a few split nodes and cavities, and larger
+  cell-wall pits, though less than BLT reports from formations. So PA01 and
+  PA03 now fail the second condition as well, at least in part.
+- **The windfall finding at Ehlen 1998 is BLT's, not Hoos's.** BLT measured
+  a larger node increase in chaotically flattened crop than in the formation
+  beside it.
+- **The gravitropism figures had the wrong source.** They come from planked
+  circles in Levengood & Talbott 1999. Levengood 1994, which Haselhoff et
+  al. cite for them, does not contain them.
+- **The count of radiation checks that found nothing was wrong:** it is 15,
+  not 16.
+
 **How the frozen criterion was read.** The criterion has two conditions,
 and they are judged for each anomaly claim. An item counts only if its claim
 meets both.
@@ -391,42 +471,71 @@ meets both.
 
 | Claim | Items (explore / holdout) | Reproduced without a stake? | Man-made formations tested the same way | Decision |
 |---|---|---|---|---|
-| PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood or ICCRA. Tolleson AZ 2005 sent samples to two labs, but both have a stake | Results conflict, and all come from teams with a stake: Haselhoff et al. 2014 found 11% in a man-made control against 71% at Hoeven; ICCRA found none at Trevor WI 2005; Hoos 2004 reports node changes in FGK's man-made formations. Both sides of the published dispute accept that ordinary flattening gives elongation (gravitropism), and ICCRA's own pages report it in weather-flattened crop | Does not hold up |
-| PA02 expulsion cavities, bent nodes | 13 / 2 | Not shown. At Limerick PA 1992 Bruce Rideout (Ursinus College) and Levengood both saw node splitting and bending, the only repeat by someone outside BLT and ICCRA; Rideout's stake is unknown | Found in naturally flattened crop: ICCRA's samples beside the commissioned New Park PA 2004 formation, and Hoos's windfall reference samples | Does not hold up |
-| PA03 other lab plant changes (cell-wall pits, seed weight, germination) | 5 / 2 | No: Levengood only | Not tested | Does not hold up |
-| PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations | Not tested | Does not hold up |
-| PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 16 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
+| PA01 node elongation | 15 / 3 | No. Every positive result is from BLT/Levengood, ICCRA or Haselhoff's team. Tolleson AZ 2005 and Hoeven NL 1999 were each measured by two labs, but both labs have a stake | Present, but smaller. BLT's planked wheat circles (1997) had nodes about 16–21% longer after 6 days, 21–44% after 10 and 50% after 22; its rolled circles (1994) had nodes up to 8.6% thicker. Haselhoff et al. 2014 found 11% in one man-made circle against 71% at Hoeven. ICCRA found none at Trevor WI 2005. Nodes also lengthen in weather-flattened crop, by BLT's and ICCRA's own reports | Does not hold up |
+| PA02 expulsion cavities, bent nodes | 13 / 2 | Not shown. At Limerick PA 1992 Bruce Rideout (Ursinus College) and Levengood both saw node splitting and bending, the only repeat by someone outside BLT and ICCRA; Rideout's stake is unknown | Present. BLT's rolled circles (1994) had bent nodes, and split nodes and cavities in 6% of plants each, which Levengood judged to look different and to be much rarer than in formations. ICCRA found cavities in naturally flattened crop beside the commissioned New Park PA 2004 formation | Does not hold up |
+| PA03 other lab plant changes (cell-wall pits, seed weight, germination, bract conductivity) | 5 / 2 | No: Levengood's lab, with germination tests by two of his sample collectors mentioned but not shown. In a blind trial he placed 5 of 10 samples correctly, which he called chance | Partly, by Levengood only. Pits were 36% larger in the 1992 West Wycombe contest formation. Seed weight, seedling growth and conductivity did not change in man-made samples | Does not hold up |
+| PA04 magnetic particles in soil | 9 / 5 | No: BLT/Levengood or unnamed sources only. Magnet drags found nothing at two formations. At Ehlen 1998 BLT found less inside the flattened crop than in control soil | Not tested | Does not hold up |
+| PA05 raised radioactivity | 13 / 2 | No. Readings by people without a stake (a ranger, a sheriff, Civil Defense, a national lab) are single readings. They are small (0.5% above background) or have another explanation (a radioactive object; a nuclear site). 15 items looked and found nothing | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
 | PA06 electric and magnetic fields, compass deviations | 7 / 2 | No: all single readings, two of them beside power lines or a nuclear plant | ICCRA found no difference at Trevor WI 2005 | Does not hold up |
-| PA07 equipment failure | 4 / 1 | No: anecdotes, nothing measured | Visitors reported "energy" effects at a formation planted for Stern TV (2002) | Does not hold up |
-| PA08 stems bent, not broken | 2 / 0 | No: field impressions | Reproduced in man-made formations (FGK 1997–98; Kutzer & Kleinferchner 1999) | Does not hold up |
-| PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed several times, but our sources do not name the labs or their stakes. Budinger (1999) found a humic-type coating, 27 years after sampling | Not tested | Does not hold up |
+| PA07 equipment failure | 4 / 1 | No: anecdotes, nothing measured | Similar claims: at a formation planted for Stern TV (2002), visitors reported strong energies and a phone battery that recharged itself | Does not hold up |
+| PA08 stems bent, not broken | 2 / 0 | No: field impressions | Present in FGK's man-made formations of 1997–98, though Hoos, who proposed them, calls the work unscientific and rests this on his own photos; Kutzer & Kleinferchner also report it | Does not hold up |
+| PA09 soil changes (water-repellent coating, burnt organic matter) | 2 / 1 | Unclear. Delphos KS 1971 soil was analysed by Faruk (1970s), Oak Ridge National Laboratory (1975) and Budinger (1999, for a UFO trace researcher). Budinger says Oak Ridge also saw signs of a surface coating, but gives only a footnote | Not tested | Does not hold up |
 | PA10 burns to a witness | 1 / 0 | No: one medical report | Not applicable | Does not hold up |
 | PA11 heat damage to roots | 1 / 0 | No: one lab (Battelle, for Project Blue Book), no stake, one set of samples | Not tested, but the same lab charred grass roots by heating them in sandy soil to about 300 °F | Does not hold up |
 
-No claim meets the first condition. PA02, PA07 and PA08 also fail the
-second, because the same traces turn up in man-made or wind-flattened
-crop, and ordinary heat gives PA11's charred roots. PA01's man-made tests disagree with each other, and every one of
-them comes from a team with a stake. The two items closest to passing
-were Tolleson 2005, where two labs found the same thing but both have a
-stake, and Limerick 1992, where an academic of unknown stake saw the same
-node changes as Levengood in crop flattened by wind and rain. The readings
-by officials have no stake but were never repeated.
+No claim is shown to meet the first condition. PA01, PA02 and PA08 also
+fail the second, because the same traces turn up in man-made circles, and
+so do PA03's larger cell-wall pits. Ordinary heat gives PA11's charred
+roots.
 
+What is left of the node claim is about size and pattern. BLT and Haselhoff
+answer that formations show larger increases, falling off from the centre,
+and longer nodes in plants still standing, which flattening would not
+explain. That is a fair point, but every measurement behind it comes from
+people with a stake, and BLT's largest increase at Ehlen was in chaotically
+flattened crop.
+
+The items closest to passing were Tolleson 2005, where two labs found the
+same thing but both have a stake; Limerick 1992, where an academic of
+unknown stake saw the same node changes as Levengood in crop flattened by
+wind and rain; and Delphos 1971, if the Oak Ridge analysis can be found and
+shows the coating. Even then Delphos would need a test on man-made
+formations. The readings by officials have no stake but were never repeated.
+
+<a id="t-d2-sources"></a>
 **Sources.** Each claim's row in `physical_claims.csv` lists its sources,
-and each item links its archive page. The published work:
-- Levengood 1994, *Physiologia Plantarum* 92:356–363.
-- Levengood & Burke 1995, *JSE* 9(2):191–199.
-- Levengood & Talbott 1999, *Physiol. Plant.* 105:615–624.
-- Grassi, Cocheo & Russo 2005, *JSE* 19(2), and their 2007 reply, *JSE* 21(3):576–582.
+and each item links its archive page.
+
+*Read (2026-12-24).* Several are scans, read by text recognition, with the
+tables quoted here checked against the page images where they decide a point
+(1999 Fig. 2; Reports 27 and 114):
+- Levengood 1994, *Physiologia Plantarum* 92:356–363; Levengood & Burke
+  1995, *JSE* 9(2):191–199; Levengood & Talbott 1999, *Physiol. Plant.*
+  105:615–624; and Levengood's or BLT's Reports 9 (1992), 15 and 18 (1993),
+  27 (1994), 114 (Ehlen 1998) and 123 (Hoeven 1999). All are on
+  [ICCRA's site](https://iccra.org/levengood/ccpub.htm).
 - Haselhoff, Boerman & Bobbink 2014, *JSE* 28(1):17–33
   ([abstract](https://journalofscientificexploration.org/index.php/jse/article/view/701)).
-- Nickell 1996, *Skeptical Briefs* 6(2).
+- Hoos 2004, *Zeitschrift für Anomalistik* 4:102–144, with commentaries
+  ([PDF](https://www.anomalistik.de/images/pdf/zfa/zfa2004_123_102_hoos.pdf)):
+  the parts on physical traces, UNION and Stern TV.
 - Budinger 1999, Delphos soil analysis
   ([PDF](https://documents.theblackvault.com/budinger/UT001.pdf)).
-- Hoos 2004, Kutzer & Kleinferchner 1999 and the Stern TV formation are
-  cited as summarised in the prior-work survey (PR #20, `docs/prior-work.md`).
-  Hoos's PDF would not give up its text here, so its details were not
-  re-checked.
+- Nickell 1996, *Skeptical Briefs* 6(2)
+  ([page](https://skepticalinquirer.org/newsletter/levengoods-crop-circle-plant-research/)):
+  through a summary with quotations, not the full text.
+
+*Not read:*
+- Grassi, Cocheo & Russo 2005, *JSE* 19(2), and their 2007 reply, *JSE*
+  21(3):576–582. The journal's archive starts later and CICAP's site refuses
+  automated requests, so their argument is taken from CICAP's press release
+  and Haselhoff et al. 2014.
+- Kutzer & Kleinferchner 1999, from the [prior-work survey](prior-work.md).
+- Faruk 1989 and the 1975 Oak Ridge analysis, both cited by Budinger.
+- BLT Lab Report 86, "Control Study" (1997). Andreas Müller cites it in his
+  commentary on Hoos as BLT checking itself; it may be the 1997 Maryland
+  study published in 1999. He also says independent studies support BLT, but
+  the two he names are Haselhoff 2001 and a page on BLT's own site.
 
 ### T-D2 and the holdout
 
@@ -461,9 +570,8 @@ Hypothesis D lists, as counting against it, "physical anomalies that could
 not be reproduced, or that also show up in known man-made formations".
 The audit records which items those are. How much weight they carry is a
 question for when scoring is built.
-*Update 2026-12-21:* scoring is now built ([Scoring](#scoring-phase-4)).
-The frozen text gives these items no strength, so they wait on question Q4
-and score nothing yet.
+*Update 2026-12-24:* each item that fails T-D2 now counts weakly against D
+([Scoring](#scoring-phase-4), Q4 in the change log).
 
 **Curation from the audit** (data/review/decisions.csv, 2026-12-21). The
 first review's keyword cues missed four physical findings in the cache.
@@ -595,13 +703,15 @@ through clustering. The clustering check stays exploratory.
 
 ## T-C1: exploration
 
-**Status: not registered; all definitions adopted.** Definitions 3 and 4
+**Status: registered as H0010 and run on the holdout on 2026-12-23 (UTC):
+not confirmed** (mean rank 0.477, p 0.99, 740 groups; see
+[Holdout results](#holdout-results)). All definitions adopted. Definitions 3 and 4
 below (three-hourly times, the 10 years either side) were chosen by James
 Greig on 2026-12-22, before any ERA5 value was compared with a formation.
 He adopted the rest unchanged on 2026-12-24, after the exploration result
 below. Both are in the [change log](hypotheses.md#change-log). The exploration result
-is null (below). Nothing has been run on the holdout. Its weather has
-been fetched (see "Holdout data" below) but not decoded. Code: `src/analysis/weather.py`
+is null (below). The holdout's weather was fetched before registration (see
+"Holdout data" below) and first decoded by the registered run. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
 `tests/test_weather.py` (synthetic weather only); ideas in
 `data/analysis/ideas.csv`.
@@ -756,88 +866,87 @@ or the exploration bundle. The manifest's sha256 is
 registered script should pin this. Nothing about the holdout's weather is
 decoded until `confirm.py run`.
 
-**Registration (draft, for review; not registered).** Script:
-`src/analysis/drafts/tc1_weather.py`. It pins by sha256 `weather.py`,
-`sky.py`, `era5.py`, the two modules `era5.py` imports, and the
-location-error list. It also pins the ERA5 manifest (`7efa10f9…`) and checks
-every raw file against the manifest before it decodes anything. It returns
-the primary result and the wind report, 11 numbers, and prints nothing.
-Run through `confirm.py`'s own loader on the exploration bundle, it gives the
-result above (mean rank 0.4934, p 0.8316, 1,842 groups) in about 8 minutes. Proposed wording:
+**Registration.** Registered as **H0010** on 2026-12-23 at 23:10 UTC,
+approved by James Greig ("Merged, register it"), after #55 and #59 were
+merged and the index and exploration bundle rebuilt from `main` (no new
+split rows). Frozen script: `src/analysis/registered/H0010.py` (sha256
+`9f1fde3c…`), a byte-for-byte copy of the reviewed draft. Its docstring still
+carries the draft's line "DRAFT for review: not registered"; it cannot be
+edited without breaking the frozen hash, so this note stands in for it. It pins by sha256
+`weather.py`, `sky.py`, `era5.py`, the two modules `era5.py` imports, the
+location-error list, and the ERA5 manifest (`7efa10f9…`). It checks every
+raw file against the manifest before it decodes anything, returns 11
+numbers and prints nothing. `confirm.py register` ran it on the exploration
+bundle and got the result above (mean rank 0.4934, p 0.8316, 1,842
+groups). Alpha 0.05. Idea and null model, as registered:
 
-- `--idea` "T-C1: formations fall on convectively unstable nights: the night's mean ERA5 CAPE ranks in the top third of the same place's baseline nights (mean rank at least 2/3) (C)"
-- `--null` "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
-- `--alpha` 0.05
+- *Idea:* "T-C1: formations fall on convectively unstable nights: the night's mean ERA5 CAPE ranks in the top third of the same place's baseline nights (mean rank at least 2/3) (C)"
+- *Null:* "Each group's formation night is exchangeable with its own baseline nights: the same ERA5 grid point, mornings from 7 days before to 7 days after the same calendar day, in the 10 years either side of its year, not its own; 10,000 draws, each replacing every group's night with one of its baseline nights at random; one formation per split group at its finest-located member; location errors left out; one-sided p = share of draws with a mean rank at least the real one"
 
-To register, after #55 is merged and with James's approval: rebuild the
-index and the exploration bundle (`python3 src/db/build.py`,
-`python3 src/analysis/split.py`), then
-`python3 src/analysis/confirm.py register src/analysis/drafts/tc1_weather.py --idea … --null … --alpha 0.05`,
-and delete the draft once the frozen copy is committed.
+It counts only if the holdout mean rank is at least 2/3, and only after
+Benjamini–Hochberg across every holdout result. Run once on the holdout
+on 2026-12-23 at 23:18 UTC with James's go-ahead ("Merge and run it"),
+from `main` after #60 was merged. It took 4 minutes.
 
 ## Scoring (Phase 4)
 
-**Status: built 2026-12-21, with eleven open mapping questions.**
+**Status: built 2026-12-21; the eleven mapping questions answered and all
+formations rescored 2026-12-24.**
 `src/analysis/score.py` turns claims, observations and confirmed dataset
 results into items and verdicts as the frozen
-[Scoring](hypotheses.md#scoring) section says, and writes
+[Scoring](hypotheses.md#scoring) section and its
+[change log](hypotheses.md#change-log) say, and writes
 `data/index/hypothesis_scores.csv` (one row per formation and hypothesis,
 with its score, verdict and the items behind it). Every input, scored or
 not, is listed in `data/analysis/score_items.csv` with its rule, status,
 weight and reason. Tests: `tests/test_score.py`.
 
-**What scores today.** Only inputs whose mapping the frozen text states:
-- **A maker's footage or plans dated before the formation** (strong,
-  Checked: 3). It supports A, and weakens B (it is the opposite of B's
-  predicted claims with no earlier evidence) and D (no maker claim that
-  holds up). Two claims: Bower and Chorley's demonstration in 1991, made
-  in front of the press (`CC-1991-GB-0039`), and the MIT students' formation
-  filmed by the Discovery Channel in 2002 (`CC-2002-US-0026`).
-- **Construction marks found** (moderate, 2 × reliability). They support
-  A and weaken C and D, which both predict none. 8 observations at 8
-  formations, 7 at Documented (1.2) and 1 Unsourced (0.2).
-- **H0008**, the one confirmed dataset result: a moderate item for M2 at
-  half weight (no copying baseline), 1.0, for each of the 82 holdout
-  formations the test counted. It is neutral for A–D: a message counts
-  towards a maker only through the tests that say so.
-- Report-basis observations (269) are neutral for every hypothesis. The 4
-  `time_window` observations wait on T-A1, which is not run.
+**What scores.** 683 inputs: 320 score, 13 repeat a fact already counted, 342
+are neutral and 8 wait. Weight is strength × reliability.
 
-Everything else, 314 inputs, is **pending**: the frozen text names no
-strength, no direction or no way to grade it. Each carries a question, and
-scores nothing until James answers it in a change-log entry. The questions
-are listed in `score.py` (`QUESTIONS`) and in the PR that built this. The
-readings applied so far, where the text needed one to be computable at
-all, are in `score.py` (`READINGS`). No question or reading was decided by
-looking at verdicts. Pending inputs by question:
+| Input | Items | Marks | Rule |
+|---|---|---|---|
+| Maker's footage or plans dated before the formation | 2 | A+ B− D− | strong, Checked: 3 |
+| Made openly or to order, no plans or footage offered | 7 | A+ B− D− | strong, by who reports it (Q6) |
+| Maker, commission and hoax claims without such evidence | 89 | A+ | weak, by claimant, halved for a stake (Q5) |
+| Construction marks found | 8 | A+ C− D− | moderate |
+| Construction marks looked for, none found | 19 | A− C+ D+ | weak (Q3) |
+| Witness accounts of lights | 35 | C+ D+ | weak (Q1) |
+| Physical anomalies that fail T-D2, and lab-test claims on them | 79 | D− | weak, Checked, at most 3 per formation (Q4) |
+| Claims that it was natural, non-human, not human-made or not natural | 12 | C+, D+, A− or C− | weak (Q8) |
+| H0008, for the 82 holdout formations it counted | 82 | M2+ | moderate at half weight: 1 |
+| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 342 | none | neutral (Q2, Q4, Q10) |
+| Time windows; court convictions; `other` observations | 8 | none | wait: on T-A1 (4), on the court records (2, Q7), on the review queue (2, Q9) |
 
-| Question | Inputs | What waits |
-|---|---|---|
-| Q1 | 35 | witness accounts of lights (weak, direction not stated) |
-| Q2 | 28 | witness sounds, animal behaviour |
-| Q3 | 19 | construction marks looked for and not found |
-| Q4 | 118 | physical-trace items, all failing T-D2, and the claims resting on them |
-| Q5 | 90 | maker, commission and hoax claims with no checkable earlier evidence |
-| Q6 | 7 | formations made openly or to order, dated before, no plans or footage offered |
-| Q7 | 2 | court convictions |
-| Q8 | 12 | claims that a formation is non-human, natural, or not |
-| Q9 | 2 | observations of kind `other` outside T-D2 |
-| Q10 | 1 | claims of kind `other` |
+The B part of Q5 (a claim made after press coverage, with no earlier
+evidence) is not scored for any formation, because the index holds no dates
+of press coverage. **So no input can support B today, and "fits B: 0" says
+nothing for or against it.**
+
+**The order things happened in.** The eleven readings were adopted after the
+first verdict counts had been seen (2 fit A, 8 unexplained, 5,521 with no
+evidence), and before anyone had worked out what they would do to a verdict.
+They changed no fit. The twelve further readings the scorer needs (R1–R12,
+`READINGS` in `score.py`) were confirmed the same day, also after the counts
+had been seen, and are in the change log.
 
 **Who or what made it** (5,531 formations):
 
-| Verdict | Formations |
-|---|---|
-| fits A | 2 |
-| fits B, C or D | 0 |
-| unexplained | 8 |
-| unexplained (no evidence) | 5,521 |
+| Verdict | Formations | Before the readings |
+|---|---|---|
+| fits A | 2 | 2 |
+| fits B, C or D | 0 | 0 |
+| unexplained | 194 | 8 |
+| unexplained (no evidence) | 5,335 | 5,521 |
 
-The two that fit A are the two filmed builds above (A 3, B −3, D −3). The 8
-unexplained are the construction-mark formations: a mark weighs at most 2,
-under the 3 needed to fit. Of the 5,521 with no evidence, 224 have inputs
-waiting on a question. Read literally ("no items at all", counting neutral
-and pending inputs as items), 4,987 formations have none.
+The two that fit A are filmed builds (A 3, B −3, D −3): Bower and Chorley's
+demonstration in front of the press in 1991 (`CC-1991-GB-0039`), and the MIT
+students' formation filmed by the Discovery Channel in 2002
+(`CC-2002-US-0026`). For the 194 unexplained, the evidence is too weak to
+settle anything: the highest score is 1.5 for A, 0.6 for C and 0.6 for D,
+against the 3 needed to fit. Of the 5,335 with no evidence, 5 have an input
+that waits. Read literally ("no items at all", counting neutral and waiting
+inputs as items), 4,987 formations have none.
 
 **Does it carry a message**: M1–M4 are **not settled** for all 5,531
 formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
@@ -847,20 +956,17 @@ M4 wait on vector geometry.
 **E** is assessed across subsets at the end, not per formation. With 2
 formations fitting anything, there are no subsets to compare.
 
-**Sensitivity** (each frozen number halved and doubled, one at a time; the
-counts not listed are unchanged):
+**Sensitivity** (each frozen number halved and doubled, one at a time):
 
 | Setting | Halved | Frozen | Doubled |
 |---|---|---|---|
-| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
-| Lead (2) | 2 fit A | 2 fit A | 0 fit A (10 unexplained) |
+| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
+| Lead (2) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
 | Weakening item that blocks (2) | 2 fit A | 2 fit A | 2 fit A |
-| Per-source cap (3) | 0 fit A (10 unexplained) | 2 fit A | 2 fit A |
+| Per-source cap (3) | 0 fit A (196 unexplained) | 2 fit A | 2 fit A |
 | Message threshold (±3) | all M not settled | all M not settled | all M not settled |
 
-Halving the threshold to fit does not let a construction mark (1.2) fit A
-on its own. No setting gives any formation evidence of a message, or a fit
-to B, C or D.
+No setting gives any formation evidence of a message, or a fit to B, C or D.
 
 ## Geometry file format
 
@@ -918,6 +1024,7 @@ python3 src/geometry/shapes.py data/geometry/<id>.json   # writes <id>.svg besid
 python3 src/analysis/split.py          # assign the split, rebuild data/analysis/explore/
 python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
 python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
+python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001

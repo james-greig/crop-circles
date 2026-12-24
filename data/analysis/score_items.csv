@@ -3,91 +3,92 @@ CC-1909-US-0001,explore,obs:1,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,
 CC-1919-US-0001,explore,obs:2,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1920-US-0001,explore,obs:3,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1932-US-0001,explore,obs:4,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1932-US-0001,explore,obs:5,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,ICCRA source,,witness account of lights (weak; direction not stated)
+CC-1932-US-0001,explore,obs:5,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1932-US-0001:witness_light,witness account of lights
 CC-1935-US-0001,holdout,obs:6,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1941-US-0001,explore,obs:7,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1945-US-0001,holdout,obs:8,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1952-US-0001,explore,obs:9,witness_light,,pending,Q1,,,reported,0,1.0,0.0,"three scouts (Ruffing, Stevens, Rowan)",,witness account of lights (weak; direction not stated)
-CC-1952-US-0001,explore,obs:10,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,USAF doctors (per Project Blue Book),,T-D2: does_not_hold_up
-CC-1952-US-0001,explore,obs:11,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,lab (per Project Blue Book),,T-D2: not_an_anomaly
-CC-1952-US-0001,explore,obs:12,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Lyman Bradford (retrospective),,witness account of lights (weak; direction not stated)
-CC-1952-US-0001,explore,claim:1,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,critics and skeptics (unnamed),,"hoax, evidence none, dated before: unknown"
+CC-1952-US-0001,explore,obs:9,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,"three scouts (Ruffing, Stevens, Rowan)",CC-1952-US-0001:witness_light,witness account of lights
+CC-1952-US-0001,explore,obs:10,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1952-US-0001:T-D2:PA10,T-D2: does not hold up (PA10); D counts anomalies that could not be reproduced against it
+CC-1952-US-0001,explore,obs:11,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,lab (per Project Blue Book),,T-D2: not_an_anomaly
+CC-1952-US-0001,explore,obs:12,witness_light,,same_fact,Q1,C+ D+,weak,reported,0,1.0,0.0,Lyman Bradford (retrospective),CC-1952-US-0001:witness_light,witness account of lights
+CC-1952-US-0001,explore,obs:482,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1952-US-0001:T-D2:PA11,T-D2: does not hold up (PA11); D counts anomalies that could not be reproduced against it
+CC-1952-US-0001,explore,claim:1,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,critics and skeptics (unnamed),CC-1952-US-0001:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-1952-US-0002,holdout,obs:13,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1952-US-0002,holdout,obs:14,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,William Squyres (eyewitness),,not named in any hypothesis
+CC-1952-US-0002,holdout,obs:14,witness_sound,,neutral,Q2,,,reported,0,1.0,0.0,William Squyres (eyewitness),,not named in any hypothesis
 CC-1952-US-0003,holdout,obs:15,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1952-US-0004,explore,obs:16,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1952-US-0004,explore,obs:17,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,witnesses,,witness account of lights (weak; direction not stated)
+CC-1952-US-0004,explore,obs:17,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,witnesses,CC-1952-US-0004:witness_light,witness account of lights
 CC-1953-US-0001,holdout,obs:18,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1955-US-0001,explore,obs:19,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1955-US-0002,holdout,obs:20,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1956-US-0001,explore,obs:21,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1957-US-0003,explore,obs:22,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1959-US-0001,explore,obs:23,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1959-US-0001,explore,obs:24,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,woman (eyewitness),,not named in any hypothesis
+CC-1959-US-0001,explore,obs:24,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,woman (eyewitness),,not named in any hypothesis
 CC-1964-US-0001,explore,obs:25,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1964-US-0001,explore,obs:26,witness_light,,pending,Q1,,,reported,0,1.0,0.0,farmer and Marion County deputy sheriff,,witness account of lights (weak; direction not stated)
+CC-1964-US-0001,explore,obs:26,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,farmer and Marion County deputy sheriff,CC-1964-US-0001:witness_light,witness account of lights
 CC-1964-US-0002,explore,obs:27,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1964-US-0005,holdout,obs:28,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1964-US-0005,holdout,obs:29,witness_light,,pending,Q1,,,reported,0,1.0,0.0,two boys (eyewitnesses),,witness account of lights (weak; direction not stated)
-CC-1964-US-0005,holdout,obs:30,observation_other,,pending,Q9,,,unsourced,0,1.0,0.0,ICCRA source,,kind 'other' outside T-D2
+CC-1964-US-0005,holdout,obs:29,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,two boys (eyewitnesses),CC-1964-US-0005:witness_light,witness account of lights
+CC-1964-US-0005,holdout,obs:30,observation_other,,waits,Q9,,,unsourced,0,1.0,0.0,ICCRA source,,kind 'other' outside T-D2: waits for the review queue to re-file it
 CC-1964-US-0008,holdout,obs:31,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1964-US-0008,holdout,obs:32,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,W.D. Hawkes and family,,not named in any hypothesis
+CC-1964-US-0008,holdout,obs:32,animal_behaviour,,neutral,Q2,,,reported,0,1.0,0.0,W.D. Hawkes and family,,not named in any hypothesis
 CC-1965-US-0001,holdout,obs:33,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1965-US-0002,explore,obs:34,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1965-US-0002,explore,obs:35,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,James Flynn (eyewitness),,not named in any hypothesis
-CC-1965-US-0002,explore,obs:36,witness_light,,pending,Q1,,,reported,0,1.0,0.0,James Flynn (eyewitness),,witness account of lights (weak; direction not stated)
-CC-1965-US-0002,explore,obs:37,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,James Flynn (eyewitness),,not named in any hypothesis
+CC-1965-US-0002,explore,obs:35,animal_behaviour,,neutral,Q2,,,reported,0,1.0,0.0,James Flynn (eyewitness),,not named in any hypothesis
+CC-1965-US-0002,explore,obs:36,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,James Flynn (eyewitness),CC-1965-US-0002:witness_light,witness account of lights
+CC-1965-US-0002,explore,obs:37,witness_sound,,neutral,Q2,,,reported,0,1.0,0.0,James Flynn (eyewitness),,not named in any hypothesis
 CC-1965-US-0004,explore,obs:38,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1965-US-0004,explore,obs:39,witness_light,,pending,Q1,,,reported,0,1.0,0.0,farmer (eyewitness),,witness account of lights (weak; direction not stated)
+CC-1965-US-0004,explore,obs:39,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,farmer (eyewitness),CC-1965-US-0004:witness_light,witness account of lights
 CC-1965-US-0006,explore,obs:40,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1965-US-0009,holdout,obs:41,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1965-US-0009,holdout,obs:42,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,investigators (per ICCRA),,T-D2: does_not_hold_up
+CC-1965-US-0009,holdout,obs:42,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1965-US-0009:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1965-US-0010,explore,obs:43,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1965-US-0012,explore,obs:44,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Ohio MUFON investigators,,T-D2: no_result
+CC-1965-US-0012,explore,obs:44,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Ohio MUFON investigators,,T-D2: no_result
 CC-1966-US-0001,explore,obs:45,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1966-US-0002,holdout,obs:46,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1966-US-0003,holdout,obs:47,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1966-US-0005,explore,obs:48,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1966-US-0006,explore,obs:49,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1966-US-0007,explore,obs:50,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1966-US-0007,explore,obs:51,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Al Wiselka and Leonard Kaiser (eyewitnesses),,witness account of lights (weak; direction not stated)
-CC-1967-FR-0001,explore,obs:52,witness_light,,pending,Q1,,,reported,0,1.0,0.0,three witnesses,,witness account of lights (weak; direction not stated)
+CC-1966-US-0007,explore,obs:51,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Al Wiselka and Leonard Kaiser (eyewitnesses),CC-1966-US-0007:witness_light,witness account of lights
+CC-1967-FR-0001,explore,obs:52,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,three witnesses,CC-1967-FR-0001:witness_light,witness account of lights
 CC-1967-US-0001,explore,obs:53,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1967-US-0001,explore,obs:54,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,US Forest Service ranger,,T-D2: does_not_hold_up
+CC-1967-US-0001,explore,obs:54,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1967-US-0001:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1967-US-0002,explore,obs:55,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1967-US-0003,explore,obs:56,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1967-US-0004,explore,obs:57,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1967-US-0005,explore,obs:58,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1967-US-0006,holdout,obs:59,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1967-US-0007,explore,obs:60,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1967-US-0007,explore,obs:61,witness_light,,pending,Q1,,,reported,0,1.0,0.0,local government employee (eyewitness),,witness account of lights (weak; direction not stated)
-CC-1967-US-0008,explore,obs:62,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Cook (eyewitness),,T-D2: does_not_hold_up
-CC-1968-US-0001,explore,obs:63,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,three hunters (eyewitnesses),,not named in any hypothesis
-CC-1968-US-0002,holdout,obs:64,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,family of five (eyewitnesses),,not named in any hypothesis
+CC-1967-US-0007,explore,obs:61,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,local government employee (eyewitness),CC-1967-US-0007:witness_light,witness account of lights
+CC-1967-US-0008,explore,obs:62,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1967-US-0008:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
+CC-1968-US-0001,explore,obs:63,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,three hunters (eyewitnesses),,not named in any hypothesis
+CC-1968-US-0002,holdout,obs:64,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,family of five (eyewitnesses),,not named in any hypothesis
 CC-1968-US-0003,explore,obs:65,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1968-US-0004,explore,obs:66,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1968-US-0006,holdout,obs:67,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,USAF,,T-D2: no_result
-CC-1969-US-0001,explore,obs:68,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,Patti Bahr and Kathy Mahr (eyewitnesses),,not named in any hypothesis
+CC-1968-US-0006,holdout,obs:67,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,USAF,,T-D2: no_result
+CC-1969-US-0001,explore,obs:68,witness_sound,,neutral,Q2,,,reported,0,1.0,0.0,Patti Bahr and Kathy Mahr (eyewitnesses),,not named in any hypothesis
 CC-1969-US-0002,explore,obs:69,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1969-US-0003,explore,obs:70,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1969-US-0004,holdout,obs:71,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1969-US-0004,holdout,obs:72,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,resident (eyewitness),,not named in any hypothesis
+CC-1969-US-0004,holdout,obs:72,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,resident (eyewitness),,not named in any hypothesis
 CC-1969-US-0006,explore,obs:73,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1970-US-0001,explore,obs:74,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1970-US-0002,explore,obs:75,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,Mrs. DJ (name withheld),,witness account of lights (weak; direction not stated)
-CC-1971-US-0002,explore,obs:76,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,lab (per ICCRA),,T-D2: does_not_hold_up
+CC-1970-US-0002,explore,obs:75,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,Mrs. DJ (name withheld),CC-1970-US-0002:witness_light,witness account of lights
+CC-1971-US-0002,explore,obs:76,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1971-US-0002:T-D2:PA09,T-D2: does not hold up (PA09); D counts anomalies that could not be reproduced against it
 CC-1971-US-0003,holdout,obs:77,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1971-US-0003,holdout,obs:78,witness_light,,pending,Q1,,,reported,0,1.0,0.0,several unidentified witnesses,,witness account of lights (weak; direction not stated)
+CC-1971-US-0003,holdout,obs:78,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,several unidentified witnesses,CC-1971-US-0003:witness_light,witness account of lights
 CC-1972-US-0002,explore,obs:79,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1972-US-0003,explore,obs:80,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1972-US-0004,explore,obs:81,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,lab (per ICCRA),,T-D2: does_not_hold_up
+CC-1972-US-0004,explore,obs:81,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1972-US-0004:T-D2:PA09,T-D2: does not hold up (PA09); D counts anomalies that could not be reproduced against it
 CC-1972-US-0005,explore,obs:82,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1972-US-0006,explore,obs:83,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1972-US-0007,holdout,obs:84,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1972-US-0007,holdout,obs:85,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,nearby residents,,witness account of lights (weak; direction not stated)
+CC-1972-US-0007,holdout,obs:85,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,nearby residents,CC-1972-US-0007:witness_light,witness account of lights
 CC-1972-US-0008,explore,obs:86,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1972-US-0009,explore,obs:87,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1972-US-0009,explore,obs:88,witness_light,,pending,Q1,,,reported,0,1.0,0.0,"Pam Krehbiel Schnuelle (2010, via AP)",,witness account of lights (weak; direction not stated)
+CC-1972-US-0009,explore,obs:88,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,"Pam Krehbiel Schnuelle (2010, via AP)",CC-1972-US-0009:witness_light,witness account of lights
 CC-1972-US-0011,holdout,obs:89,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1972-US-0012,explore,obs:90,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1973-US-0001,holdout,obs:91,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
@@ -95,43 +96,43 @@ CC-1973-US-0002,explore,obs:92,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA
 CC-1973-US-0003,holdout,obs:93,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1973-US-0004,explore,obs:94,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1973-US-0006,explore,obs:95,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1973-US-0007,holdout,obs:96,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Wright County farm agent,,T-D2: not_an_anomaly
-CC-1973-US-0008,explore,claim:2,non_human_claim,,pending,Q8,,,reported,0,1.0,0.0,some local people (per The Hawk Eye),,non_human claim
+CC-1973-US-0007,holdout,obs:96,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Wright County farm agent,,T-D2: not_an_anomaly
+CC-1973-US-0008,explore,claim:2,non_human_claim,,scored,Q8,D+,weak,unsourced,0,1.0,0.1,some local people (per The Hawk Eye),CC-1973-US-0008:non_human_claim,non_human claim
 CC-1973-US-0010,explore,obs:97,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1973-US-0011,holdout,obs:98,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1973-US-0013,explore,obs:99,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1973-US-0014,explore,obs:100,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1974-US-0003,explore,obs:101,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,police officers,,looked for construction marks and found none
+CC-1974-US-0003,explore,obs:101,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,police officers,CC-1974-US-0003:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-1974-US-0004,explore,obs:102,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1975-US-0001,explore,obs:103,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1975-US-0003,explore,obs:104,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1975-US-0004,explore,obs:105,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1975-US-0006,explore,obs:106,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1975-US-0008,holdout,obs:107,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,man walking his dog (eyewitness),,not named in any hypothesis
+CC-1975-US-0008,holdout,obs:107,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,man walking his dog (eyewitness),,not named in any hypothesis
 CC-1975-US-0009,explore,obs:108,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1975-US-0009,explore,obs:109,witness_sound,,pending,Q2,,,unsourced,0,1.0,0.0,witnesses,,not named in any hypothesis
-CC-1975-US-0011,holdout,obs:110,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,local residents,,witness account of lights (weak; direction not stated)
-CC-1975-US-0012,explore,obs:111,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,sheriff's department,,T-D2: does_not_hold_up
+CC-1975-US-0009,explore,obs:109,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,witnesses,,not named in any hypothesis
+CC-1975-US-0011,holdout,obs:110,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,local residents,CC-1975-US-0011:witness_light,witness account of lights
+CC-1975-US-0012,explore,obs:111,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1975-US-0012:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1975-US-0013,holdout,obs:112,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1976-GB-0002,explore,claim:3,not_human_made_claim,,pending,Q8,,,reported,0,1.0,0.0,farmer at Patcham Court Farm,,not_human_made claim
+CC-1976-GB-0002,explore,claim:3,not_human_made_claim,,scored,Q8,A-,weak,unsourced,0,1.0,0.1,farmer at Patcham Court Farm,CC-1976-GB-0002:not_human_made_claim,not_human_made claim
 CC-1976-US-0001,explore,obs:113,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1976-US-0002,explore,obs:114,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,David Thomas (Webster Parish Emergency Preparedness Office),,T-D2: not_an_anomaly
+CC-1976-US-0002,explore,obs:114,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,David Thomas (Webster Parish Emergency Preparedness Office),,T-D2: not_an_anomaly
 CC-1976-US-0003,holdout,obs:115,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1977-FR-0001,explore,claim:4,natural_claim,,pending,Q8,,,reported,0,1.0,0.0,Vigay database,,natural claim
-CC-1977-US-0001,explore,obs:116,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Jack Friedman (eyewitness),,witness account of lights (weak; direction not stated)
+CC-1977-FR-0001,explore,claim:4,natural_claim,,scored,Q8,C+,weak,reported,0,1.0,0.3,Vigay database,CC-1977-FR-0001:natural_claim,natural claim
+CC-1977-US-0001,explore,obs:116,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Jack Friedman (eyewitness),CC-1977-US-0001:witness_light,witness account of lights
 CC-1977-US-0002,explore,obs:117,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1977-US-0002,explore,obs:118,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
-CC-1977-US-0003,explore,obs:119,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,local Civil Defense deputy director,,T-D2: does_not_hold_up
+CC-1977-US-0002,explore,obs:118,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1977-US-0002:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-1977-US-0003,explore,obs:119,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1977-US-0003:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1977-US-0004,explore,obs:120,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1977-US-0005,explore,obs:121,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1978-US-0001,explore,obs:122,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1978-US-0002,holdout,obs:123,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1978-US-0003,holdout,obs:124,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1978-US-0004,explore,obs:125,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1978-US-0005,explore,obs:126,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Ted Phillips (Center for UFO Studies),,T-D2: no_result
+CC-1978-US-0005,explore,obs:126,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Ted Phillips (Center for UFO Studies),,T-D2: no_result
 CC-1979-US-0001,explore,obs:127,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1979-US-0001,explore,obs:128,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,ICCRA source,,witness account of lights (weak; direction not stated)
-CC-1979-US-0001,explore,claim:5,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,David Olsen (the farmer's brother),,"made_by_named_team, evidence none, dated before: no"
+CC-1979-US-0001,explore,obs:128,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1979-US-0001:witness_light,witness account of lights
+CC-1979-US-0001,explore,claim:5,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,David Olsen (the farmer's brother),CC-1979-US-0001:people_claim,"made_by_named_team claim, evidence none, dated before: no; B not marked: no press-coverage date to compare"
 CC-1979-US-0002,explore,obs:129,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1979-US-0003,explore,obs:130,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1979-US-0004,holdout,obs:131,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
@@ -141,17 +142,17 @@ CC-1981-US-0001,explore,obs:134,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCR
 CC-1981-US-0002,explore,obs:135,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1983-US-0001,explore,obs:136,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1984-US-0001,explore,obs:137,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1985-GB-0003,explore,obs:138,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Pat and Jack Collins (eyewitnesses),,witness account of lights (weak; direction not stated)
+CC-1985-GB-0003,explore,obs:138,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Pat and Jack Collins (eyewitnesses),CC-1985-GB-0003:witness_light,witness account of lights
 CC-1985-US-0002,explore,obs:139,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1985-US-0003,explore,obs:140,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1985-US-0004,explore,obs:141,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1985-US-0005,explore,obs:142,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1986-GB-0004,holdout,obs:143,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Colin Andrews,,T-D2: does_not_hold_up
+CC-1986-GB-0004,holdout,obs:143,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1986-GB-0004:T-D2:PA07,T-D2: does not hold up (PA07); D counts anomalies that could not be reproduced against it
 CC-1986-US-0001,holdout,obs:144,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1986-US-0002,explore,obs:145,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1986-US-0003,holdout,obs:146,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1987-GB-0003,explore,obs:147,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,Colin Andrews,,not named in any hypothesis
-CC-1987-GB-0004,explore,obs:148,witness_sound,,pending,Q2,,,unsourced,0,1.0,0.0,witness (unnamed),,not named in any hypothesis
+CC-1987-GB-0003,explore,obs:147,witness_sound,,neutral,Q2,,,reported,0,1.0,0.0,Colin Andrews,,not named in any hypothesis
+CC-1987-GB-0004,explore,obs:148,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,witness (unnamed),,not named in any hypothesis
 CC-1987-US-0001,explore,obs:149,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1987-US-0002,explore,obs:150,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1987-US-0003,explore,obs:151,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
@@ -159,29 +160,29 @@ CC-1987-US-0004,explore,obs:152,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCR
 CC-1987-US-0005,explore,obs:153,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1988-US-0003,explore,obs:154,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1988-US-0005,holdout,obs:155,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1989-US-0001,explore,obs:156,observation_other,,pending,Q9,,,unsourced,0,1.0,0.0,investigators (per ICCRA),,kind 'other' outside T-D2
+CC-1989-US-0001,explore,obs:156,observation_other,,waits,Q9,,,unsourced,0,1.0,0.0,investigators (per ICCRA),,kind 'other' outside T-D2: waits for the review queue to re-file it
 CC-1989-US-0002,explore,obs:157,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0003,holdout,obs:158,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0004,explore,obs:159,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0005,explore,obs:160,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0006,holdout,obs:161,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0007,explore,obs:162,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1989-US-0008,explore,obs:163,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,investigators (per ICCRA),,T-D2: does_not_hold_up
+CC-1989-US-0008,explore,obs:163,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1989-US-0008:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
 CC-1989-US-0009,explore,obs:164,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1989-US-0009,explore,obs:165,animal_behaviour,,pending,Q2,,,unsourced,0,1.0,0.0,ICCRA source,,not named in any hypothesis
+CC-1989-US-0009,explore,obs:165,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,ICCRA source,,not named in any hypothesis
 CC-1989-US-0010,explore,obs:166,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0011,explore,obs:167,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1989-US-0012,explore,obs:168,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1990-GB-0002,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0002:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1990-GB-0013,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0013:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1990-GB-0023,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0023:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1990-GB-0024,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0024:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1990-GB-0032,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0032:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-1990-GB-0002,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0002:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1990-GB-0013,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0013:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1990-GB-0023,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0023:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1990-GB-0024,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0024:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1990-GB-0032,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1990-GB-0032:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-1990-US-0003,explore,obs:169,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0005,explore,obs:170,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0006,holdout,obs:171,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0007,explore,obs:172,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1990-US-0008,explore,claim:6,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,a local 14-year-old boy,,"made_by_named_team, evidence none, dated before: unknown"
+CC-1990-US-0008,explore,claim:6,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,a local 14-year-old boy,CC-1990-US-0008:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
 CC-1990-US-0009,explore,obs:173,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0010,explore,obs:174,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0011,explore,obs:175,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
@@ -194,74 +195,77 @@ CC-1990-US-0018,explore,obs:181,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCR
 CC-1990-US-0019,holdout,obs:182,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0020,holdout,obs:183,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1990-US-0021,explore,obs:184,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1990-US-0021,explore,obs:185,witness_light,,pending,Q1,,,reported,0,1.0,0.0,local hunter,,witness account of lights (weak; direction not stated)
-CC-1990-US-0024,holdout,obs:186,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
+CC-1990-US-0021,explore,obs:185,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,local hunter,CC-1990-US-0021:witness_light,witness account of lights
+CC-1990-US-0024,holdout,obs:186,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1990-US-0024:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-1990-US-0025,holdout,obs:187,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1991-GB-0006,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0006:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1991-GB-0011,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0011:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-1991-GB-0006,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0006:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1991-GB-0011,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0011:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-1991-GB-0017,explore,obs:188,time_window,T-A1,waits,,,,reported,0,1.0,0.0,Poad (vouches for the time); GB and HM from the air,,"bears on A only through T-A1 (build time against the night), which is not run"
-CC-1991-GB-0020,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0020:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1991-GB-0024,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0024:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-1991-GB-0020,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0020:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1991-GB-0024,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0024:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-1991-GB-0039,explore,claim:7,maker_dated_evidence,,scored,,A+ B- D-,strong,checked,1,1.0,3.0,Doug Bower and Dave Chorley,CC-1991-GB-0039:maker_dated_evidence,maker's footage dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up
-CC-1991-GB-0040,explore,claim:8,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,students (per local newspaper),,"hoax, evidence none, dated before: unknown"
-CC-1991-GB-0043,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0043:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1991-US-0001,explore,claim:9,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,Georgia Skeptics,,"made_by_named_team, evidence photos, dated before: unknown"
+CC-1991-GB-0040,explore,claim:8,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,students (per local newspaper),CC-1991-GB-0040:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1991-GB-0043,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1991-GB-0043:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1991-US-0001,explore,claim:9,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,Georgia Skeptics,CC-1991-US-0001:people_claim,"made_by_named_team claim, evidence photos, dated before: unknown"
 CC-1991-US-0002,explore,obs:189,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1991-US-0003,explore,obs:190,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1991-US-0003,explore,obs:191,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,national radiation lab (per ICCRA),,T-D2: does_not_hold_up
+CC-1991-US-0003,explore,obs:191,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1991-US-0003:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1991-US-0004,explore,obs:192,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1991-US-0005,explore,obs:193,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1991-US-0005,explore,obs:194,witness_light,,pending,Q1,,,reported,0,1.0,0.0,woman driver (eyewitness),,witness account of lights (weak; direction not stated)
+CC-1991-US-0005,explore,obs:194,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,woman driver (eyewitness),CC-1991-US-0005:witness_light,witness account of lights
 CC-1991-US-0008,explore,obs:195,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1991-US-0009,explore,claim:10,not_natural_claim,,pending,Q8,,,reported,0,1.0,0.0,a National Weather Service veteran of 17 years,,not_natural claim
+CC-1991-US-0009,explore,claim:10,not_natural_claim,,scored,Q8,C-,weak,unsourced,0,1.0,0.1,a National Weather Service veteran of 17 years,CC-1991-US-0009:not_natural_claim,not_natural claim
 CC-1991-US-0012,holdout,obs:196,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1991-US-0013,holdout,obs:197,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1991-US-0015,explore,obs:198,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1991-US-0015,explore,obs:199,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
+CC-1991-US-0015,explore,obs:199,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1991-US-0015:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1991-US-0016,explore,obs:200,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1992-GB-0001,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0001:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0009,explore,claim:11,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence eyewitness, dated before: unknown"
-CC-1992-GB-0011,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0011:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0017,holdout,obs:201,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Vigay database,,witness account of lights (weak; direction not stated)
-CC-1992-GB-0019,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0019:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0021,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0021:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0027,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0027:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0028,explore,obs:202,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Vigay database,,T-D2: does_not_hold_up
-CC-1992-GB-0036,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0036:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1992-GB-0039,holdout,claim:12,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,unknown,,"hoax, evidence none, dated before: unknown"
+CC-1992-GB-0001,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0001:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0009,explore,claim:11,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1992-GB-0009:people_claim,"hoax claim, evidence eyewitness, dated before: unknown"
+CC-1992-GB-0011,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0011:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0017,holdout,obs:201,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Vigay database,CC-1992-GB-0017:witness_light,witness account of lights
+CC-1992-GB-0019,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0019:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0021,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0021:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0027,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0027:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0028,explore,obs:202,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1992-GB-0028:T-D2:PA08,T-D2: does not hold up (PA08); D counts anomalies that could not be reproduced against it
+CC-1992-GB-0036,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1992-GB-0036:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1992-GB-0039,holdout,claim:12,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,unknown,CC-1992-GB-0039:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-1992-US-0003,explore,obs:203,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0004,explore,obs:204,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0005,explore,obs:205,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0006,explore,obs:206,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0007,explore,obs:207,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0008,holdout,obs:208,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1992-US-0008,holdout,obs:209,animal_behaviour,,pending,Q2,,,unsourced,0,1.0,0.0,ICCRA source,,not named in any hypothesis
+CC-1992-US-0008,holdout,obs:209,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,ICCRA source,,not named in any hypothesis
 CC-1992-US-0009,explore,obs:210,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0010,explore,obs:211,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0011,explore,obs:212,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0012,explore,obs:213,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0016,holdout,obs:214,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0017,explore,obs:215,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1992-US-0017,explore,obs:216,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,police officer,,looked for construction marks and found none
-CC-1992-US-0017,explore,obs:217,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: not_an_anomaly
+CC-1992-US-0017,explore,obs:216,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,police officer,CC-1992-US-0017:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-1992-US-0017,explore,obs:217,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: not_an_anomaly
+CC-1992-US-0017,explore,obs:483,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1992-US-0017:T-D2:PA02+PA03,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
+CC-1992-US-0017,explore,obs:484,physical_trace_fails,T-D2,same_fact,Q4,D-,weak,checked,0,1.0,0.0,T-D2,CC-1992-US-0017:T-D2:PA02+PA03,T-D2: does not hold up (PA02;PA03); D counts anomalies that could not be reproduced against it
+CC-1992-US-0017,explore,obs:485,physical_trace_fails,T-D2,same_fact,Q4,D-,weak,checked,0,1.0,0.0,T-D2,CC-1992-US-0017:T-D2:PA02+PA03,T-D2: does not hold up (PA03); D counts anomalies that could not be reproduced against it
 CC-1992-US-0019,explore,obs:218,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0020,holdout,obs:219,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1992-US-0021,explore,obs:220,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1993-GB-0001,explore,claim:13,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence physical_traces, dated before: unknown"
-CC-1993-GB-0014,holdout,claim:14,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence physical_traces, dated before: unknown"
-CC-1993-GB-0014,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0014:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1993-GB-0018,explore,obs:221,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,Vigay database,,not named in any hypothesis
-CC-1993-GB-0018,explore,obs:222,physical_trace,T-D2,pending,Q4,,,reported,0,1.0,0.0,Vigay database,,T-D2: does_not_hold_up
-CC-1993-GB-0026,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0026:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1993-GB-0040,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0040:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1993-GB-0041,explore,claim:15,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-1993-GB-0042,explore,claim:16,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-1993-GB-0047,explore,claim:17,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-1993-GB-0052,explore,obs:223,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Michael Hesseman,,T-D2: does_not_hold_up
-CC-1993-GB-0052,explore,claim:18,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,unknown,,"hoax, evidence none, dated before: unknown"
-CC-1993-GB-0055,holdout,claim:19,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,a hoaxer (unnamed),,"hoax, evidence none, dated before: unknown"
-CC-1993-GB-0055,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0055:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-1993-GB-0001,explore,claim:13,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1993-GB-0001:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1993-GB-0014,holdout,claim:14,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1993-GB-0014:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1993-GB-0014,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0014:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1993-GB-0018,explore,obs:221,witness_sound,,neutral,Q2,,,reported,0,1.0,0.0,Vigay database,,not named in any hypothesis
+CC-1993-GB-0018,explore,obs:222,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1993-GB-0018:T-D2:PA07,T-D2: does not hold up (PA07); D counts anomalies that could not be reproduced against it
+CC-1993-GB-0026,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0026:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1993-GB-0040,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0040:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1993-GB-0041,explore,claim:15,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1993-GB-0041:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1993-GB-0042,explore,claim:16,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1993-GB-0042:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1993-GB-0047,explore,claim:17,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1993-GB-0047:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1993-GB-0052,explore,obs:223,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1993-GB-0052:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
+CC-1993-GB-0052,explore,claim:18,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,unknown,CC-1993-GB-0052:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1993-GB-0055,holdout,claim:19,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,a hoaxer (unnamed),CC-1993-GB-0055:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1993-GB-0055,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1993-GB-0055:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-1993-US-0001,explore,obs:224,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0002,explore,obs:225,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0003,explore,obs:226,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
@@ -272,102 +276,102 @@ CC-1993-US-0007,holdout,obs:230,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCR
 CC-1993-US-0009,holdout,obs:231,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0010,explore,obs:232,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0011,explore,obs:233,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1993-US-0013,explore,obs:234,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1993-US-0013,explore,obs:235,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,New York State Police,,looked for construction marks and found none
+CC-1993-US-0013,explore,obs:234,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1993-US-0013:T-D2:PA01+PA02+PA03,T-D2: does not hold up (PA01;PA02;PA03); D counts anomalies that could not be reproduced against it
+CC-1993-US-0013,explore,obs:235,no_construction_mark,,scored,Q3,A- C+ D+,weak,documented,0,1.0,0.6,New York State Police,CC-1993-US-0013:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-1993-US-0014,explore,obs:236,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0015,explore,obs:237,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0016,holdout,obs:238,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1993-US-0018,explore,obs:239,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1994-GB-0011,explore,obs:240,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Vigay database,,T-D2: does_not_hold_up
-CC-1994-GB-0016,holdout,obs:241,animal_behaviour,,pending,Q2,,,unsourced,0,1.0,0.0,neighbour,,not named in any hypothesis
+CC-1994-GB-0011,explore,obs:240,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1994-GB-0011:T-D2:PA08,T-D2: does not hold up (PA08); D counts anomalies that could not be reproduced against it
+CC-1994-GB-0016,holdout,obs:241,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,neighbour,,not named in any hypothesis
 CC-1994-GB-0016,holdout,obs:242,time_window,T-A1,waits,,,,unsourced,0,1.0,0.0,neighbour,,"bears on A only through T-A1 (build time against the night), which is not run"
-CC-1994-GB-0016,holdout,obs:243,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Christine Green (eyewitness),,witness account of lights (weak; direction not stated)
-CC-1994-GB-0022,explore,claim:20,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,rumour,,"hoax, evidence none, dated before: unknown"
-CC-1994-GB-0042,holdout,obs:244,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Vigay database,,T-D2: does_not_hold_up
-CC-1994-GB-0042,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1994-GB-0042:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-1994-GB-0016,holdout,obs:243,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Christine Green (eyewitness),CC-1994-GB-0016:witness_light,witness account of lights
+CC-1994-GB-0022,explore,claim:20,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,rumour,CC-1994-GB-0022:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1994-GB-0042,holdout,obs:244,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1994-GB-0042:T-D2:PA02,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
+CC-1994-GB-0042,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1994-GB-0042:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-1994-GB-0049,explore,obs:245,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,Vigay database,CC-1994-GB-0049:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-1994-US-0001,explore,obs:246,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Vigay database,,witness account of lights (weak; direction not stated)
+CC-1994-US-0001,explore,obs:246,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Vigay database,CC-1994-US-0001:witness_light,witness account of lights
 CC-1994-US-0004,explore,obs:247,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1994-US-0005,explore,obs:248,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1994-US-0006,explore,obs:249,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,field investigators,,T-D2: not_an_anomaly
-CC-1994-US-0006,explore,obs:250,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,field investigators,,T-D2: not_an_anomaly
+CC-1994-US-0006,explore,obs:249,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,field investigators,,T-D2: not_an_anomaly
+CC-1994-US-0006,explore,obs:250,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,field investigators,,T-D2: not_an_anomaly
 CC-1994-US-0007,explore,obs:251,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1994-US-0008,explore,obs:252,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1994-US-0009,explore,obs:253,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
+CC-1994-US-0009,explore,obs:253,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1994-US-0009:T-D2:PA01+PA02,T-D2: does not hold up (PA01;PA02); D counts anomalies that could not be reproduced against it
 CC-1994-US-0010,explore,obs:254,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1994-US-0012,explore,obs:255,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
-CC-1994-US-0012,explore,obs:256,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Shirley Anderson and her husband,,witness account of lights (weak; direction not stated)
-CC-1994-US-0012,explore,obs:257,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Minnesota MUFON,,T-D2: does_not_hold_up
+CC-1994-US-0012,explore,obs:255,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1994-US-0012:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-1994-US-0012,explore,obs:256,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Shirley Anderson and her husband,CC-1994-US-0012:witness_light,witness account of lights
+CC-1994-US-0012,explore,obs:257,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1994-US-0012:T-D2:PA03,T-D2: does not hold up (PA03); D counts anomalies that could not be reproduced against it
 CC-1994-US-0014,holdout,obs:258,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1994-US-0019,holdout,obs:259,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
-CC-1994-US-0021,holdout,obs:260,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
+CC-1994-US-0019,holdout,obs:259,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1994-US-0019:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-1994-US-0021,holdout,obs:260,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1994-US-0021:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
 CC-1994-US-0022,holdout,obs:261,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1994-US-0024,explore,obs:262,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1994-US-0025,holdout,obs:263,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1994-US-0027,holdout,obs:264,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1994-US-0029,holdout,obs:265,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-GB-0017,explore,obs:266,construction_mark,,scored,,A+ C- D-,moderate,unsourced,0,1.0,0.2,database contributor (among the first in),CC-1995-GB-0017:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-1995-GB-0017,explore,claim:21,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,database contributor (among the first in),,"hoax, evidence physical_traces, dated before: unknown"
-CC-1995-GB-0018,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0018:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0022,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0022:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0023,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0023:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0025,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0025:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0026,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0026:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0032,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0032:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0033,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0033:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0050,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0050:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0062,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0062:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0064,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0064:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0065,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0065:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0066,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0066:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0067,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0067:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0070,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0070:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0076,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0076:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0080,explore,claim:22,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence physical_traces, dated before: unknown"
-CC-1995-GB-0087,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0087:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0094,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0094:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0103,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0103:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0107,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0107:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-GB-0109,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0109:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1995-US-0002,holdout,obs:267,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
+CC-1995-GB-0017,explore,claim:21,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,database contributor (among the first in),CC-1995-GB-0017:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1995-GB-0018,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0018:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0022,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0022:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0023,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0023:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0025,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0025:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0026,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0026:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0032,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0032:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0033,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0033:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0050,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0050:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0062,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0062:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0064,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0064:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0065,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0065:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0066,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0066:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0067,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0067:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0070,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0070:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0076,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0076:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0080,explore,claim:22,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1995-GB-0080:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1995-GB-0087,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0087:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0094,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0094:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0103,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0103:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0107,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0107:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-GB-0109,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1995-GB-0109:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1995-US-0002,holdout,obs:267,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1995-US-0002:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-1995-US-0003,explore,obs:268,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0005,explore,obs:269,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0007,holdout,obs:270,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1995-US-0009,explore,obs:271,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,BLT research team,,T-D2: does_not_hold_up
+CC-1995-US-0009,explore,obs:271,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1995-US-0009:T-D2:PA02,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
 CC-1995-US-0010,explore,obs:272,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0011,explore,obs:273,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1995-US-0012,explore,claim:23,court_conviction,,pending,Q7,,,reported,0,1.0,0.0,police and court (several teenagers convicted),,court conviction
+CC-1995-US-0012,explore,claim:23,court_conviction,,waits,Q7,,,reported,0,1.0,0.0,police and court (several teenagers convicted),,court conviction: waits until the court record is found
 CC-1995-US-0015,explore,obs:274,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0016,holdout,obs:275,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0017,explore,obs:276,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0018,explore,obs:277,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0019,holdout,obs:278,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1995-US-0020,explore,claim:24,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,a local newspaper,,"hoax, evidence none, dated before: unknown"
+CC-1995-US-0020,explore,claim:24,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,a local newspaper,CC-1995-US-0020:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-1995-US-0021,holdout,obs:279,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0022,explore,obs:280,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0023,explore,obs:281,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1995-US-0024,explore,obs:282,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-GB-0001,explore,obs:283,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,Vigay database,CC-1996-GB-0001:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-1996-GB-0001,explore,claim:25,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence physical_traces, dated before: unknown"
-CC-1996-GB-0006,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1996-GB-0006:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1996-US-0001,explore,obs:284,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1996-US-0001,explore,claim:26,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,unnamed (said protesters against the toll road made it),,"hoax, evidence none, dated before: unknown"
-CC-1996-US-0008,holdout,obs:285,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood; Diane Conrad-Gleason (X-ray crystallography),,T-D2: does_not_hold_up
+CC-1996-GB-0001,explore,claim:25,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1996-GB-0001:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1996-GB-0006,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1996-GB-0006:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1996-US-0001,explore,obs:284,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0001:T-D2:PA03,T-D2: does not hold up (PA03); D counts anomalies that could not be reproduced against it
+CC-1996-US-0001,explore,claim:26,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,unnamed (said protesters against the toll road made it),CC-1996-US-0001:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1996-US-0008,holdout,obs:285,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0008:T-D2:PA01+PA02+PA03+PA09,T-D2: does not hold up (PA01;PA02;PA03;PA09); D counts anomalies that could not be reproduced against it
 CC-1996-US-0010,holdout,obs:286,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1996-US-0013,holdout,claim:27,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Jeffrey Wilson (ICCRA),,"hoax, evidence none, dated before: unknown"
+CC-1996-US-0013,holdout,claim:27,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Jeffrey Wilson (ICCRA),CC-1996-US-0013:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-1996-US-0014,explore,obs:287,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0015,explore,obs:288,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0016,explore,obs:289,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1996-US-0016,explore,obs:290,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
+CC-1996-US-0016,explore,obs:290,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0016:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
 CC-1996-US-0017,explore,obs:291,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0018,explore,obs:292,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1996-US-0019,explore,obs:293,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Michael W. Christol (UFO investigator),,T-D2: not_an_anomaly
-CC-1996-US-0019,explore,obs:294,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Michael W. Christol (UFO investigator),,T-D2: not_an_anomaly
-CC-1996-US-0019,explore,obs:295,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,Tom Theofanous (UFO investigator),,looked for construction marks and found none
-CC-1996-US-0019,explore,claim:28,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Tom Theofanous (UFO investigator),,"hoax, evidence none, dated before: unknown"
-CC-1996-US-0020,explore,obs:296,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Roger Sugden,,T-D2: does_not_hold_up
-CC-1996-US-0020,explore,obs:297,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1996-US-0020,explore,obs:298,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
+CC-1996-US-0019,explore,obs:293,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Michael W. Christol (UFO investigator),,T-D2: not_an_anomaly
+CC-1996-US-0019,explore,obs:294,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Michael W. Christol (UFO investigator),,T-D2: not_an_anomaly
+CC-1996-US-0019,explore,obs:295,no_construction_mark,,scored,Q3,A- C+ D+,weak,documented,0,1.0,0.6,Tom Theofanous (UFO investigator),CC-1996-US-0019:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-1996-US-0019,explore,claim:28,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Tom Theofanous (UFO investigator),CC-1996-US-0019:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1996-US-0020,explore,obs:296,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0020:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
+CC-1996-US-0020,explore,obs:297,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0020:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-1996-US-0020,explore,obs:298,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0020:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
 CC-1996-US-0022,holdout,obs:299,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0025,explore,obs:300,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0026,explore,obs:301,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
@@ -376,305 +380,305 @@ CC-1996-US-0028,explore,obs:303,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCR
 CC-1996-US-0029,explore,obs:304,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0030,explore,obs:305,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0031,explore,obs:306,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1996-US-0032,holdout,obs:307,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1996-US-0032,holdout,obs:308,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1996-US-0033,explore,obs:309,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-1996-US-0033,explore,claim:29,not_human_made_claim,,pending,Q8,,,reported,0,1.0,0.0,Boyd County Sheriff's Department,,not_human_made claim
+CC-1996-US-0032,holdout,obs:307,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0032:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-1996-US-0032,holdout,obs:308,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0032:T-D2:PA03,T-D2: does not hold up (PA03); D counts anomalies that could not be reproduced against it
+CC-1996-US-0033,explore,obs:309,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1996-US-0033:T-D2:PA01+PA04,T-D2: does not hold up (PA01;PA04); D counts anomalies that could not be reproduced against it
+CC-1996-US-0033,explore,claim:29,not_human_made_claim,,scored,Q8,A-,weak,reported,0,1.0,0.3,Boyd County Sheriff's Department,CC-1996-US-0033:not_human_made_claim,not_human_made claim
 CC-1996-US-0035,explore,obs:310,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1996-US-0037,explore,obs:311,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-AU-0001,holdout,claim:30,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,database contributor (unnamed),,"hoax, evidence physical_traces, dated before: unknown"
-CC-1997-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1997-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1997-GB-0064,explore,claim:31,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,Erik Beckjord and others,,"made_by_named_team, evidence none, dated before: unknown"
-CC-1997-GB-0069,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1997-GB-0069:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1997-GB-0085,explore,claim:32,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,Doug Bower,,"made_by_named_team, evidence none, dated before: unknown"
-CC-1997-GB-0086,explore,claim:33,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1997-GB-0088,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1997-GB-0088:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-1997-AU-0001,holdout,claim:30,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,database contributor (unnamed),CC-1997-AU-0001:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1997-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1997-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1997-GB-0064,explore,claim:31,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,Erik Beckjord and others,CC-1997-GB-0064:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-1997-GB-0069,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1997-GB-0069:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1997-GB-0085,explore,claim:32,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,Doug Bower,CC-1997-GB-0085:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-1997-GB-0086,explore,claim:33,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1997-GB-0086:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1997-GB-0088,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1997-GB-0088:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-1997-US-0004,holdout,obs:312,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1997-US-0005,holdout,obs:313,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1997-US-0006,explore,obs:314,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1997-US-0007,explore,obs:315,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-US-0008,explore,obs:316,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Roger Sugden,,T-D2: does_not_hold_up
+CC-1997-US-0008,explore,obs:316,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0008:T-D2:PA02,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
 CC-1997-US-0009,holdout,obs:317,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-US-0009,holdout,obs:318,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-1997-US-0009,holdout,obs:319,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
+CC-1997-US-0009,holdout,obs:318,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0009:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-1997-US-0009,holdout,obs:319,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0009:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-1997-US-0010,explore,obs:320,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-US-0010,explore,obs:321,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
+CC-1997-US-0010,explore,obs:321,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0010:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
 CC-1997-US-0011,explore,obs:322,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1997-US-0012,holdout,obs:323,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-US-0012,holdout,obs:324,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
-CC-1997-US-0013,explore,obs:325,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1997-US-0017,holdout,obs:326,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,investigators (per ICCRA),,T-D2: does_not_hold_up
-CC-1997-US-0019,holdout,obs:327,witness_sound,,pending,Q2,,,unsourced,0,1.0,0.0,witnesses (per ICCRA),,not named in any hypothesis
-CC-1997-US-0019,holdout,obs:328,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,BLT research team,,T-D2: does_not_hold_up
+CC-1997-US-0012,holdout,obs:324,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1997-US-0012:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-1997-US-0013,explore,obs:325,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0013:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-1997-US-0017,holdout,obs:326,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0017:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
+CC-1997-US-0019,holdout,obs:327,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,witnesses (per ICCRA),,not named in any hypothesis
+CC-1997-US-0019,holdout,obs:328,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0019:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
 CC-1997-US-0021,holdout,obs:329,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-US-0021,holdout,claim:34,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,farmer,,"hoax, evidence none, dated before: unknown"
+CC-1997-US-0021,holdout,claim:34,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,farmer,CC-1997-US-0021:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-1997-US-0022,explore,obs:330,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1997-US-0022,explore,obs:331,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1997-US-0024,explore,obs:332,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,farm residents,,not named in any hypothesis
+CC-1997-US-0022,explore,obs:331,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1997-US-0022:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-1997-US-0024,explore,obs:332,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,farm residents,,not named in any hypothesis
 CC-1997-US-0025,explore,obs:333,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1998-GB-0035,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1998-GB-0035:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1998-GB-0039,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1998-GB-0039:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1998-GB-0046,explore,claim:35,natural_claim,,pending,Q8,,,reported,0,1.0,0.0,Vigay database,,natural claim
-CC-1998-GB-0049,explore,claim:36,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-1998-GB-0054,explore,claim:37,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1998-GB-0067,explore,claim:38,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1998-GB-0068,explore,claim:39,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1998-GB-0069,explore,claim:40,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1998-GB-0070,explore,claim:41,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1998-GB-0089,explore,claim:42,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-1998-GB-0089,explore,claim:43,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,Team Satan (per Vigay database),,"made_by_named_team, evidence none, dated before: unknown"
-CC-1998-US-0008,explore,obs:334,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,ICCRA source,,looked for construction marks and found none
+CC-1998-GB-0035,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1998-GB-0035:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1998-GB-0039,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1998-GB-0039:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1998-GB-0046,explore,claim:35,natural_claim,,scored,Q8,C+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0046:natural_claim,natural claim
+CC-1998-GB-0049,explore,claim:36,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0049:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1998-GB-0054,explore,claim:37,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0054:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1998-GB-0067,explore,claim:38,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0067:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1998-GB-0068,explore,claim:39,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0068:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1998-GB-0069,explore,claim:40,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0069:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1998-GB-0070,explore,claim:41,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0070:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1998-GB-0089,explore,claim:42,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1998-GB-0089:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1998-GB-0089,explore,claim:43,people_claim,,same_fact,Q5,A+,weak,reported,1,1.0,0.0,Team Satan (per Vigay database),CC-1998-GB-0089:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-1998-US-0008,explore,obs:334,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,ICCRA source,CC-1998-US-0008:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-1998-US-0009,explore,obs:335,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1998-US-0010,holdout,obs:336,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1998-US-0012,holdout,claim:44,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Jeffrey Wilson (ICCRA),,"hoax, evidence photos, dated before: no"
+CC-1998-US-0010,holdout,obs:336,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1998-US-0010:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-1998-US-0012,holdout,claim:44,no_formation_claim,,neutral,Q10,,,reported,0,1.0,0.0,Jeffrey Wilson (ICCRA),,says no formation existed; for the review queue
 CC-1998-US-0014,explore,obs:337,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1998-US-0018,explore,claim:45,court_conviction,,pending,Q7,,,reported,0,1.0,0.0,"police and court (a neo-Nazi teen gang convicted, per ICCRA)",,court conviction
-CC-1998-US-0022,holdout,claim:46,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,county sheriff (via Roble),,"hoax, evidence none, dated before: unknown"
-CC-1998-US-0030,holdout,obs:338,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-1998-US-0031,explore,obs:339,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,Gene Lange (landowner),,looked for construction marks and found none
+CC-1998-US-0018,explore,claim:45,court_conviction,,waits,Q7,,,reported,0,1.0,0.0,"police and court (a neo-Nazi teen gang convicted, per ICCRA)",,court conviction: waits until the court record is found
+CC-1998-US-0022,holdout,claim:46,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,county sheriff (via Roble),CC-1998-US-0022:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1998-US-0030,holdout,obs:338,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1998-US-0030:T-D2:PA01+PA04,T-D2: does not hold up (PA04;PA01); D counts anomalies that could not be reproduced against it
+CC-1998-US-0031,explore,obs:339,no_construction_mark,,scored,Q3,A- C+ D+,weak,documented,0,1.0,0.6,Gene Lange (landowner),CC-1998-US-0031:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-1998-US-0032,explore,obs:340,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1999-GB-0003,explore,claim:47,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence physical_traces, dated before: unknown"
-CC-1999-GB-0005,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1999-GB-0005:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1999-GB-0009,holdout,claim:48,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-1999-GB-0062,explore,claim:49,made_openly,,pending,Q6,,,reported,0,1.0,0.0,German researchers (annual communication experiment),,"made_by_named_team, dated before the formation, evidence offered: none"
-CC-1999-GB-0067,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1999-GB-0067:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-1999-GB-0071,holdout,claim:50,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Daily Mail,,"commissioned, evidence none, dated before: unknown"
-CC-1999-GB-0071,holdout,claim:51,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,a different group of hoaxers (unnamed),,"hoax, evidence none, dated before: unknown"
-CC-1999-US-0002,explore,obs:341,witness_sound,,pending,Q2,,,unsourced,0,1.0,0.0,investigators,,not named in any hypothesis
+CC-1999-GB-0003,explore,claim:47,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1999-GB-0003:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-1999-GB-0005,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1999-GB-0005:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1999-GB-0009,holdout,claim:48,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-1999-GB-0009:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1999-GB-0062,explore,claim:49,made_openly,,scored,Q6,A+ B- D-,strong,unsourced,0,1.0,0.3,German researchers (annual communication experiment),CC-1999-GB-0062:maker_dated_evidence,"made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-1999-GB-0067,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-1999-GB-0067:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-1999-GB-0071,holdout,claim:50,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Daily Mail,CC-1999-GB-0071:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-1999-GB-0071,holdout,claim:51,people_claim,,same_fact,Q5,A+,weak,unsourced,1,1.0,0.0,a different group of hoaxers (unnamed),CC-1999-GB-0071:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-1999-US-0002,explore,obs:341,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,investigators,,not named in any hypothesis
 CC-1999-US-0006,explore,obs:342,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1999-US-0007,explore,obs:343,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1999-US-0009,explore,obs:344,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-1999-US-0009,explore,obs:345,witness_light,,pending,Q1,,,reported,0,1.0,0.0,caretaker (eyewitness),,witness account of lights (weak; direction not stated)
-CC-1999-US-0009,explore,obs:346,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
+CC-1999-US-0009,explore,obs:345,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,caretaker (eyewitness),CC-1999-US-0009:witness_light,witness account of lights
+CC-1999-US-0009,explore,obs:346,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-1999-US-0009:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
 CC-1999-US-0012,explore,obs:347,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-1999-US-0014,holdout,obs:348,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2000-CZ-0002,explore,obs:349,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,Czech investigators (database contributor),,T-D2: not_an_anomaly
-CC-2000-ES-0001,holdout,claim:52,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,El Periodico (newspaper),,"hoax, evidence none, dated before: unknown"
-CC-2000-GB-0002,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0002:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2000-GB-0003,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0003:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2000-GB-0007,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0007:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-2000-CZ-0002,explore,obs:349,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,Czech investigators (database contributor),,T-D2: not_an_anomaly
+CC-2000-ES-0001,holdout,claim:52,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,El Periodico (newspaper),CC-2000-ES-0001:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2000-GB-0002,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0002:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2000-GB-0003,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0003:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2000-GB-0007,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0007:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-2000-GB-0010,explore,obs:350,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,Peter Sorensen,CC-2000-GB-0010:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-2000-GB-0015,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0015:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2000-GB-0029,explore,claim:53,made_openly,,pending,Q6,,,reported,0,1.0,0.0,Vigay database,,"made_by_named_team, dated before the formation, evidence offered: none"
-CC-2000-GB-0041,explore,claim:54,natural_claim,,pending,Q8,,,reported,0,1.0,0.0,Vigay database,,natural claim
-CC-2000-GB-0042,explore,claim:55,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-2000-GB-0044,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0044:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2000-GB-0049,explore,obs:351,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,database contributor,,T-D2: does_not_hold_up
-CC-2000-GB-0058,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0058:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2000-GB-0077,explore,claim:56,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2000-GB-0083,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0083:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2000-GB-0102,holdout,claim:57,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2000-GB-0102,holdout,claim:58,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,The Circlemakers (per Vigay database),,"made_by_named_team, evidence none, dated before: unknown"
-CC-2000-GB-0125,explore,claim:59,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,hoaxers (unnamed),,"hoax, evidence none, dated before: unknown"
-CC-2000-MY-0001,explore,obs:352,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Mohamad Mat Diah and other residents (via newspaper),,witness account of lights (weak; direction not stated)
-CC-2000-RU-0001,explore,obs:353,physical_trace,T-D2,pending,Q4,,,reported,0,1.0,0.0,Stavropol security council representatives,,T-D2: not_an_anomaly
-CC-2000-RU-0001,explore,obs:354,witness_light,,pending,Q1,,,reported,0,1.0,0.0,neighbouring villagers,,witness account of lights (weak; direction not stated)
+CC-2000-GB-0015,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0015:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2000-GB-0029,explore,claim:53,made_openly,,scored,Q6,A+ B- D-,strong,reported,0,1.0,0.9,Vigay database,CC-2000-GB-0029:maker_dated_evidence,"made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-2000-GB-0041,explore,claim:54,natural_claim,,scored,Q8,C+,weak,reported,0,1.0,0.3,Vigay database,CC-2000-GB-0041:natural_claim,natural claim
+CC-2000-GB-0042,explore,claim:55,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2000-GB-0042:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2000-GB-0044,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0044:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2000-GB-0049,explore,obs:351,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2000-GB-0049:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
+CC-2000-GB-0058,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0058:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2000-GB-0077,explore,claim:56,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2000-GB-0077:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2000-GB-0083,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2000-GB-0083:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2000-GB-0102,holdout,claim:57,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2000-GB-0102:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2000-GB-0102,holdout,claim:58,people_claim,,same_fact,Q5,A+,weak,reported,1,1.0,0.0,The Circlemakers (per Vigay database),CC-2000-GB-0102:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-2000-GB-0125,explore,claim:59,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,hoaxers (unnamed),CC-2000-GB-0125:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2000-MY-0001,explore,obs:352,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Mohamad Mat Diah and other residents (via newspaper),CC-2000-MY-0001:witness_light,witness account of lights
+CC-2000-RU-0001,explore,obs:353,physical_trace_none,T-D2,neutral,Q4,,,reported,0,1.0,0.0,Stavropol security council representatives,,T-D2: not_an_anomaly
+CC-2000-RU-0001,explore,obs:354,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,neighbouring villagers,CC-2000-RU-0001:witness_light,witness account of lights
 CC-2000-US-0001,explore,obs:355,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2000-US-0001,explore,obs:356,witness_sound,,pending,Q2,,,unsourced,0,1.0,0.0,witnesses,,not named in any hypothesis
+CC-2000-US-0001,explore,obs:356,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,witnesses,,not named in any hypothesis
 CC-2000-US-0019,explore,obs:357,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2000-US-0020,explore,obs:358,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2000-US-0020,explore,obs:359,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
+CC-2000-US-0020,explore,obs:359,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2000-US-0020:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
 CC-2000-US-0022,explore,obs:360,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2000-US-0024,explore,obs:361,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,pilot,,T-D2: does_not_hold_up
+CC-2000-US-0024,explore,obs:361,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2000-US-0024:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
 CC-2000-US-0032,explore,obs:362,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2000-US-0033,explore,obs:363,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2000-US-0033,explore,obs:364,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,landowner,,not named in any hypothesis
-CC-2000-US-0033,explore,obs:365,witness_sound,,pending,Q2,,,unsourced,0,1.0,0.0,witness in the nearest house,,not named in any hypothesis
+CC-2000-US-0033,explore,obs:364,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,landowner,,not named in any hypothesis
+CC-2000-US-0033,explore,obs:365,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,witness in the nearest house,,not named in any hypothesis
 CC-2000-US-0034,holdout,obs:366,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2000-US-0036,explore,obs:367,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2001-CA-0006,holdout,obs:368,time_window,T-A1,waits,,,,reported,0,1.0,0.0,Jim Pavlin (landowner),,"bears on A only through T-A1 (build time against the night), which is not run"
-CC-2001-GB-0015,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0015:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-GB-0043,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0043:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-GB-0046,explore,claim:60,made_openly,,pending,Q6,,,unsourced,0,1.0,0.0,researchers (unnamed),,"made_by_named_team, dated before the formation, evidence offered: none"
-CC-2001-GB-0049,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0049:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-GB-0057,explore,claim:61,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2001-GB-0057,explore,claim:62,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,The Circlemakers (per Vigay database),,"made_by_named_team, evidence none, dated before: unknown"
-CC-2001-GB-0065,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0065:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-GB-0066,explore,claim:63,made_openly,,pending,Q6,,,reported,0,1.0,0.0,Hans Kyborg and Joachim Koch (German researchers),,"made_by_named_team, dated before the formation, evidence offered: none"
-CC-2001-GB-0067,explore,claim:64,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,Matthew Williams's team,,"made_by_named_team, evidence none, dated before: unknown"
-CC-2001-GB-0069,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0069:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-GB-0079,explore,claim:65,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-2001-GB-0084,holdout,obs:369,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,Vigay database,,looked for construction marks and found none
+CC-2001-GB-0015,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0015:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-GB-0043,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0043:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-GB-0046,explore,claim:60,made_openly,,scored,Q6,A+ B- D-,strong,unsourced,0,1.0,0.3,researchers (unnamed),CC-2001-GB-0046:maker_dated_evidence,"made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-2001-GB-0049,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0049:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-GB-0057,explore,claim:61,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2001-GB-0057:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2001-GB-0057,explore,claim:62,people_claim,,same_fact,Q5,A+,weak,reported,1,1.0,0.0,The Circlemakers (per Vigay database),CC-2001-GB-0057:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-2001-GB-0065,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0065:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-GB-0066,explore,claim:63,made_openly,,scored,Q6,A+ B- D-,strong,reported,0,1.0,0.9,Hans Kyborg and Joachim Koch (German researchers),CC-2001-GB-0066:maker_dated_evidence,"made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-2001-GB-0067,explore,claim:64,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,Matthew Williams's team,CC-2001-GB-0067:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-2001-GB-0069,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0069:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-GB-0079,explore,claim:65,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2001-GB-0079:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2001-GB-0084,holdout,obs:369,no_construction_mark,,scored,Q3,A- C+ D+,weak,documented,0,1.0,0.6,Vigay database,CC-2001-GB-0084:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-2001-GB-0084,holdout,obs:370,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,Vigay database,CC-2001-GB-0084:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-2001-GB-0084,holdout,claim:66,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,rumour,,"hoax, evidence none, dated before: unknown"
-CC-2001-GB-0084,holdout,claim:67,other_claim,,pending,Q10,,,reported,0,1.0,0.0,prominent hoaxing teams,,other claim
-CC-2001-GB-0093,explore,claim:68,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2001-GB-0101,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0101:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-GB-0102,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0102:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2001-PL-0001,holdout,obs:371,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,Polish investigators (database contributor),,T-D2: not_an_anomaly
-CC-2001-PL-0001,holdout,obs:372,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,Polish investigators (database contributor),,T-D2: not_an_anomaly
-CC-2001-PL-0001,holdout,claim:69,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,Polish investigators (database contributor),,"hoax, evidence physical_traces, dated before: unknown"
-CC-2001-RU-0001,holdout,claim:70,non_human_claim,,pending,Q8,,,reported,0,1.0,0.0,regional Emergency Situations officials (via Itar-Tass),,non_human claim
+CC-2001-GB-0084,holdout,claim:66,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,rumour,CC-2001-GB-0084:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2001-GB-0084,holdout,claim:67,other_claim,,neutral,Q10,,,unsourced,0,1.0,0.0,prominent hoaxing teams,,claim of kind 'other'
+CC-2001-GB-0093,explore,claim:68,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2001-GB-0093:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2001-GB-0101,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0101:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-GB-0102,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2001-GB-0102:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2001-PL-0001,holdout,obs:371,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,Polish investigators (database contributor),,T-D2: not_an_anomaly
+CC-2001-PL-0001,holdout,obs:372,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,Polish investigators (database contributor),,T-D2: not_an_anomaly
+CC-2001-PL-0001,holdout,claim:69,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,Polish investigators (database contributor),CC-2001-PL-0001:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-2001-RU-0001,holdout,claim:70,non_human_claim,,scored,Q8,D+,weak,reported,0,1.0,0.3,regional Emergency Situations officials (via Itar-Tass),CC-2001-RU-0001:non_human_claim,non_human claim
 CC-2001-US-0001,explore,obs:373,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2001-US-0004,holdout,obs:374,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,landowners,,not named in any hypothesis
-CC-2001-US-0004,holdout,obs:375,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,neighbour,,witness account of lights (weak; direction not stated)
+CC-2001-US-0004,holdout,obs:374,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,landowners,,not named in any hypothesis
+CC-2001-US-0004,holdout,obs:375,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,neighbour,CC-2001-US-0004:witness_light,witness account of lights
 CC-2001-US-0005,explore,obs:376,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2001-US-0006,explore,obs:377,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2001-US-0007,explore,obs:378,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2001-US-0009,explore,obs:379,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2001-US-0009,explore,obs:380,no_construction_mark,,pending,Q3,,,unsourced,0,1.0,0.0,witness,,looked for construction marks and found none
-CC-2001-US-0010,holdout,claim:71,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Signs film website,,"commissioned, evidence none, dated before: unknown"
-CC-2001-US-0011,explore,claim:72,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Signs film website,,"commissioned, evidence none, dated before: unknown"
+CC-2001-US-0009,explore,obs:380,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,witness,CC-2001-US-0009:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-2001-US-0010,holdout,claim:71,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Signs film website,CC-2001-US-0010:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2001-US-0011,explore,claim:72,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Signs film website,CC-2001-US-0011:people_claim,"commissioned claim, evidence none, dated before: unknown"
 CC-2001-US-0014,explore,obs:381,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2002-CA-0005,explore,claim:73,natural_claim,,pending,Q8,,,unsourced,0,1.0,0.0,witnesses (unnamed),,natural claim
-CC-2002-CA-0009,explore,obs:382,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,two visitors,,not named in any hypothesis
-CC-2002-CH-0003,holdout,claim:74,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,Swiss database contributor,,"hoax, evidence none, dated before: unknown"
-CC-2002-CZ-0001,explore,obs:383,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,Czech investigators (database contributor),,T-D2: not_an_anomaly
-CC-2002-GB-0001,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0001:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0008,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0008:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0009,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0009:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0020,holdout,claim:75,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,local talk,,"hoax, evidence none, dated before: unknown"
-CC-2002-GB-0027,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0027:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0028,explore,claim:76,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2002-GB-0030,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0030:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0035,holdout,claim:77,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-2002-GB-0044,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0044:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0060,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0060:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0062,explore,claim:78,made_openly,,pending,Q6,,,reported,0,1.0,0.0,Vigay database,,"commissioned, dated before the formation, evidence offered: none"
-CC-2002-GB-0071,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0071:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0082,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0082:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2002-GB-0085,explore,claim:79,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence eyewitness, dated before: unknown"
-CC-2002-GB-0088,explore,claim:80,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence physical_traces, dated before: unknown"
-CC-2002-GB-0088,explore,claim:81,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,The Circlemakers (per Vigay database),,"made_by_named_team, evidence none, dated before: unknown"
-CC-2002-IT-0001,holdout,claim:82,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,Antonino Soddu Pirella (artist),,"made_by_named_team, evidence none, dated before: unknown"
-CC-2002-PL-0002,explore,obs:384,witness_light,,pending,Q1,,,unsourced,0,1.0,0.0,witness,,witness account of lights (weak; direction not stated)
-CC-2002-SK-0001,holdout,obs:385,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,Slovak investigators (database contributor),,T-D2: not_an_anomaly
-CC-2002-SK-0001,holdout,obs:386,witness_light,,pending,Q1,,,reported,0,1.0,0.0,six eyewitnesses including the UFO Club of Trnava director,,witness account of lights (weak; direction not stated)
-CC-2002-SK-0001,holdout,claim:83,not_human_made_claim,,pending,Q8,,,reported,0,1.0,0.0,Miroslav Karlik (expert),,not_human_made claim
-CC-2002-US-0004,explore,obs:387,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,W.C. Levengood,,T-D2: does_not_hold_up
-CC-2002-US-0008,explore,claim:84,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Fresno State University officials,,"hoax, evidence none, dated before: unknown"
-CC-2002-US-0013,explore,obs:388,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,farmer's brother,,looked for construction marks and found none
+CC-2002-CA-0005,explore,claim:73,natural_claim,,scored,Q8,C+,weak,unsourced,0,1.0,0.1,witnesses (unnamed),CC-2002-CA-0005:natural_claim,natural claim
+CC-2002-CA-0009,explore,obs:382,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,two visitors,,not named in any hypothesis
+CC-2002-CH-0003,holdout,claim:74,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,Swiss database contributor,CC-2002-CH-0003:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2002-CZ-0001,explore,obs:383,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,Czech investigators (database contributor),,T-D2: not_an_anomaly
+CC-2002-GB-0001,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0001:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0008,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0008:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0009,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0009:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0020,holdout,claim:75,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,local talk,CC-2002-GB-0020:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2002-GB-0027,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0027:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0028,explore,claim:76,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2002-GB-0028:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2002-GB-0030,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0030:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0035,holdout,claim:77,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2002-GB-0035:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2002-GB-0044,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0044:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0060,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0060:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0062,explore,claim:78,made_openly,,scored,Q6,A+ B- D-,strong,reported,0,1.0,0.9,Vigay database,CC-2002-GB-0062:maker_dated_evidence,"commissioned, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-2002-GB-0071,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0071:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0082,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2002-GB-0082:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2002-GB-0085,explore,claim:79,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2002-GB-0085:people_claim,"hoax claim, evidence eyewitness, dated before: unknown"
+CC-2002-GB-0088,explore,claim:80,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2002-GB-0088:people_claim,"commissioned claim, evidence physical_traces, dated before: unknown"
+CC-2002-GB-0088,explore,claim:81,people_claim,,same_fact,Q5,A+,weak,reported,1,1.0,0.0,The Circlemakers (per Vigay database),CC-2002-GB-0088:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-2002-IT-0001,holdout,claim:82,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,Antonino Soddu Pirella (artist),CC-2002-IT-0001:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-2002-PL-0002,explore,obs:384,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,witness,CC-2002-PL-0002:witness_light,witness account of lights
+CC-2002-SK-0001,holdout,obs:385,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,Slovak investigators (database contributor),,T-D2: not_an_anomaly
+CC-2002-SK-0001,holdout,obs:386,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,six eyewitnesses including the UFO Club of Trnava director,CC-2002-SK-0001:witness_light,witness account of lights
+CC-2002-SK-0001,holdout,claim:83,not_human_made_claim,,scored,Q8,A-,weak,reported,0,1.0,0.3,Miroslav Karlik (expert),CC-2002-SK-0001:not_human_made_claim,not_human_made claim
+CC-2002-US-0004,explore,obs:387,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2002-US-0004:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-2002-US-0008,explore,claim:84,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Fresno State University officials,CC-2002-US-0008:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2002-US-0013,explore,obs:388,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,farmer's brother,CC-2002-US-0013:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
 CC-2002-US-0019,holdout,obs:389,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2002-US-0020,explore,obs:390,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2002-US-0021,explore,obs:391,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2002-US-0023,holdout,claim:85,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,"CSICOP (Joe Nickell, Benjamin Radford, Kevin Christopher)",,"made_by_named_team, evidence unknown, dated before: unknown"
-CC-2002-US-0024,explore,claim:86,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,CSICOP (same crew as the Amherst test),,"made_by_named_team, evidence unknown, dated before: unknown"
-CC-2002-US-0025,explore,claim:87,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,some critics (unnamed),,"hoax, evidence none, dated before: unknown"
+CC-2002-US-0023,holdout,claim:85,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,"CSICOP (Joe Nickell, Benjamin Radford, Kevin Christopher)",CC-2002-US-0023:people_claim,"made_by_named_team claim, evidence unknown, dated before: unknown"
+CC-2002-US-0024,explore,claim:86,people_claim,,scored,Q5,A+,weak,reported,1,1.0,0.15,CSICOP (same crew as the Amherst test),CC-2002-US-0024:people_claim,"made_by_named_team claim, evidence unknown, dated before: unknown"
+CC-2002-US-0025,explore,claim:87,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,some critics (unnamed),CC-2002-US-0025:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-2002-US-0026,holdout,claim:88,maker_dated_evidence,,scored,,A+ B- D-,strong,checked,1,1.0,3.0,MIT students,CC-2002-US-0026:maker_dated_evidence,maker's footage dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up
 CC-2002-US-0028,explore,obs:392,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2003-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2003-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-2003-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2003-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
 CC-2003-US-0002,holdout,obs:393,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2003-US-0003,holdout,claim:89,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,four teenagers (unnamed),,"hoax, evidence none, dated before: unknown"
-CC-2003-US-0004,explore,claim:90,physical_trace_claim,T-D2,pending,Q4,,,reported,0,1.0,0.0,ICCRA,,claim resting on physical-trace tests (T-D2 sample)
-CC-2003-US-0004,explore,claim:91,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,four teenagers (unnamed),,"hoax, evidence none, dated before: no"
-CC-2003-US-0008,explore,claim:92,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Jeffrey Wilson (ICCRA),,"hoax, evidence none, dated before: unknown"
+CC-2003-US-0003,holdout,claim:89,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,four teenagers (unnamed),CC-2003-US-0003:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2003-US-0004,explore,claim:90,physical_trace_claim,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0004:T-D2:lab_tests,claim resting on lab tests of traces that fail T-D2
+CC-2003-US-0004,explore,claim:91,people_claim,,scored,Q5,A+,weak,unsourced,1,1.0,0.05,four teenagers (unnamed),CC-2003-US-0004:people_claim,"hoax claim, evidence none, dated before: no; B not marked: no press-coverage date to compare"
+CC-2003-US-0008,explore,claim:92,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Jeffrey Wilson (ICCRA),CC-2003-US-0008:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-2003-US-0009,holdout,obs:394,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2003-US-0010,explore,obs:395,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2003-US-0013,explore,obs:396,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2003-US-0015,explore,obs:397,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2003-US-0015,explore,obs:398,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2003-US-0016,explore,obs:399,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: does_not_hold_up
-CC-2003-US-0016,explore,obs:400,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,landowner,,looked for construction marks and found none
-CC-2003-US-0016,explore,claim:93,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,a local radio station,,"made_by_named_team, evidence none, dated before: no"
-CC-2003-US-0017,explore,claim:94,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,ICCRA,,"hoax, evidence physical_traces, dated before: unknown"
+CC-2003-US-0015,explore,obs:397,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0015:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
+CC-2003-US-0015,explore,obs:398,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0015:T-D2:PA02,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
+CC-2003-US-0016,explore,obs:399,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0016:T-D2:PA01+PA02,T-D2: does not hold up (PA01;PA02); D counts anomalies that could not be reproduced against it
+CC-2003-US-0016,explore,obs:400,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,landowner,CC-2003-US-0016:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-2003-US-0016,explore,claim:93,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,a local radio station,CC-2003-US-0016:people_claim,"made_by_named_team claim, evidence none, dated before: no; B not marked: no press-coverage date to compare"
+CC-2003-US-0017,explore,claim:94,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,ICCRA,CC-2003-US-0017:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
 CC-2003-US-0021,explore,obs:401,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2003-US-0023,explore,obs:402,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2003-US-0024,holdout,obs:403,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2003-US-0024,holdout,obs:404,witness_sound,,pending,Q2,,,reported,0,1.0,0.0,neighbours (eyewitnesses),,not named in any hypothesis
-CC-2003-US-0025,explore,claim:95,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,ICCRA,,"hoax, evidence physical_traces, dated before: unknown"
-CC-2003-US-0026,explore,obs:405,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2003-US-0026,explore,obs:406,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
+CC-2003-US-0024,holdout,obs:404,witness_sound,,neutral,Q2,,,unsourced,0,1.0,0.0,neighbours (eyewitnesses),,not named in any hypothesis
+CC-2003-US-0025,explore,claim:95,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,ICCRA,CC-2003-US-0025:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-2003-US-0026,explore,obs:405,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0026:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
+CC-2003-US-0026,explore,obs:406,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0026:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-2003-US-0031,holdout,obs:407,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2003-US-0032,explore,obs:408,witness_light,,pending,Q1,,,reported,0,1.0,0.0,Mr. Keys (eyewitness),,witness account of lights (weak; direction not stated)
-CC-2003-US-0032,explore,obs:409,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Mr. Keys (amateur ghost hunter),,T-D2: does_not_hold_up
+CC-2003-US-0032,explore,obs:408,witness_light,,scored,Q1,C+ D+,weak,reported,0,1.0,0.3,Mr. Keys (eyewitness),CC-2003-US-0032:witness_light,witness account of lights
+CC-2003-US-0032,explore,obs:409,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0032:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
 CC-2003-US-0033,holdout,obs:410,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2003-US-0034,explore,obs:411,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2003-US-0035,explore,obs:412,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2003-US-0037,explore,claim:96,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,ICCRA,,"hoax, evidence physical_traces, dated before: unknown"
-CC-2003-US-0039,explore,obs:413,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2003-US-0039,explore,claim:97,physical_trace_claim,T-D2,pending,Q4,,,reported,0,1.0,0.0,ICCRA,,claim resting on physical-trace tests (T-D2 sample)
-CC-2003-US-0040,explore,claim:98,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Jeffrey Wilson (ICCRA),,"hoax, evidence physical_traces, dated before: unknown"
-CC-2004-GB-0003,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0003:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2004-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2004-GB-0009,explore,claim:99,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2004-GB-0009,explore,claim:100,made_by_named_team_claim,,pending,Q5,,,reported,0,1.0,0.0,The Circlemakers (per Vigay database),,"made_by_named_team, evidence none, dated before: unknown"
-CC-2004-GB-0017,explore,claim:101,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-2004-GB-0019,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0019:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2004-GB-0022,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0022:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2004-GB-0027,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0027:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2004-GB-0043,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0043:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2004-US-0002,explore,obs:414,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2004-US-0002,explore,obs:415,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
-CC-2004-US-0002,explore,obs:416,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,landowner's son,,looked for construction marks and found none
-CC-2004-US-0002,explore,obs:417,time_window,T-A1,waits,,,,reported,0,1.0,0.0,landowner's son,,"bears on A only through T-A1 (build time against the night), which is not run"
-CC-2004-US-0002,explore,obs:418,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: not_an_anomaly
-CC-2004-US-0002,explore,obs:419,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: no_result
-CC-2004-US-0002,explore,obs:420,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: does_not_hold_up
-CC-2004-US-0002,explore,obs:421,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: no_result
-CC-2004-US-0002,explore,obs:422,physical_trace,T-D2,pending,Q4,,,reported,0,1.0,0.0,landowner's son,,T-D2: does_not_hold_up
-CC-2004-US-0002,explore,obs:423,physical_trace,T-D2,pending,Q4,,,reported,0,1.0,0.0,BLT fieldworkers,,T-D2: does_not_hold_up
-CC-2004-US-0002,explore,claim:102,hoax_claim,,pending,Q5,,,unsourced,0,1.0,0.0,unnamed reports,,"hoax, evidence none, dated before: unknown"
+CC-2003-US-0035,explore,obs:412,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0035:T-D2:PA01+PA02,T-D2: does not hold up (PA01;PA02); D counts anomalies that could not be reproduced against it
+CC-2003-US-0037,explore,claim:96,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,ICCRA,CC-2003-US-0037:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-2003-US-0039,explore,obs:413,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2003-US-0039:T-D2:PA02,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
+CC-2003-US-0039,explore,claim:97,physical_trace_claim,T-D2,same_fact,Q4,D-,weak,checked,0,1.0,0.0,T-D2,CC-2003-US-0039:T-D2:PA02,claim resting on lab tests of traces that fail T-D2
+CC-2003-US-0040,explore,claim:98,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Jeffrey Wilson (ICCRA),CC-2003-US-0040:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-2004-GB-0003,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0003:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2004-GB-0004,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0004:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2004-GB-0009,explore,claim:99,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2004-GB-0009:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2004-GB-0009,explore,claim:100,people_claim,,same_fact,Q5,A+,weak,reported,1,1.0,0.0,The Circlemakers (per Vigay database),CC-2004-GB-0009:people_claim,"made_by_named_team claim, evidence none, dated before: unknown"
+CC-2004-GB-0017,explore,claim:101,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2004-GB-0017:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2004-GB-0019,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0019:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2004-GB-0022,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0022:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2004-GB-0027,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0027:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2004-GB-0043,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2004-GB-0043:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2004-US-0002,explore,obs:414,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2004-US-0002:T-D2:PA07,T-D2: does not hold up (PA07); D counts anomalies that could not be reproduced against it
+CC-2004-US-0002,explore,obs:415,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
+CC-2004-US-0002,explore,obs:416,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,landowner's son,CC-2004-US-0002:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-2004-US-0002,explore,obs:417,time_window,T-A1,waits,,,,unsourced,0,1.0,0.0,landowner's son,,"bears on A only through T-A1 (build time against the night), which is not run"
+CC-2004-US-0002,explore,obs:418,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: not_an_anomaly
+CC-2004-US-0002,explore,obs:419,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: no_result
+CC-2004-US-0002,explore,obs:420,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2004-US-0002:T-D2:PA04,T-D2: does not hold up (PA04); D counts anomalies that could not be reproduced against it
+CC-2004-US-0002,explore,obs:421,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,BLT fieldworkers,,T-D2: no_result
+CC-2004-US-0002,explore,obs:422,physical_trace_fails,T-D2,same_fact,Q4,D-,weak,checked,0,1.0,0.0,T-D2,CC-2004-US-0002:T-D2:PA07,T-D2: does not hold up (PA07); D counts anomalies that could not be reproduced against it
+CC-2004-US-0002,explore,obs:423,physical_trace_fails,T-D2,same_fact,Q4,D-,weak,checked,0,1.0,0.0,T-D2,CC-2004-US-0002:T-D2:PA07,T-D2: does not hold up (PA07); D counts anomalies that could not be reproduced against it
+CC-2004-US-0002,explore,claim:102,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,unnamed reports,CC-2004-US-0002:people_claim,"hoax claim, evidence none, dated before: unknown"
 CC-2004-US-0003,explore,obs:424,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2004-US-0004,explore,obs:425,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2004-US-0010,explore,obs:426,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,landowners,,not named in any hypothesis
-CC-2004-US-0014,explore,obs:427,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2004-US-0014,explore,obs:428,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2004-US-0018,explore,obs:429,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,landowner,,looked for construction marks and found none
-CC-2004-US-0018,explore,obs:430,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,JoAnne Scarpellini (researcher),,T-D2: not_an_anomaly
-CC-2004-US-0018,explore,obs:431,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: not_an_anomaly
-CC-2004-US-0018,explore,obs:432,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
-CC-2004-US-0021,holdout,obs:433,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
+CC-2004-US-0010,explore,obs:426,animal_behaviour,,neutral,Q2,,,unsourced,0,1.0,0.0,landowners,,not named in any hypothesis
+CC-2004-US-0014,explore,obs:427,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2004-US-0014:T-D2:PA06,T-D2: does not hold up (PA06); D counts anomalies that could not be reproduced against it
+CC-2004-US-0014,explore,obs:428,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2004-US-0014:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
+CC-2004-US-0018,explore,obs:429,no_construction_mark,,scored,Q3,A- C+ D+,weak,unsourced,0,1.0,0.1,landowner,CC-2004-US-0018:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-2004-US-0018,explore,obs:430,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,JoAnne Scarpellini (researcher),,T-D2: not_an_anomaly
+CC-2004-US-0018,explore,obs:431,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: not_an_anomaly
+CC-2004-US-0018,explore,obs:432,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
+CC-2004-US-0021,holdout,obs:433,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
 CC-2004-US-0025,explore,obs:434,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2004-US-0026,explore,claim:103,natural_claim,,pending,Q8,,,reported,0,1.0,0.0,ICCRA,,natural claim
-CC-2004-US-0028,explore,obs:435,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
-CC-2004-US-0029,explore,obs:436,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
+CC-2004-US-0026,explore,claim:103,natural_claim,,scored,Q8,C+,weak,reported,0,1.0,0.3,ICCRA,CC-2004-US-0026:natural_claim,natural claim
+CC-2004-US-0028,explore,obs:435,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
+CC-2004-US-0029,explore,obs:436,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,T-D2: no_result
 CC-2004-US-0030,explore,obs:437,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2004-US-0031,explore,obs:438,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2004-US-0031,explore,obs:439,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"BLT, Inc.",,T-D2: no_result
-CC-2004-US-0033,holdout,claim:104,not_natural_claim,,pending,Q8,,,reported,0,1.0,0.0,Smith (per Goldsboro News-Argus),,not_natural claim
-CC-2004-US-0033,holdout,claim:105,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Smith (per Goldsboro News-Argus),,"hoax, evidence none, dated before: unknown"
-CC-2004-US-0034,explore,obs:440,animal_behaviour,,pending,Q2,,,reported,0,1.0,0.0,Kim Guarnaccia (landowner),,not named in any hypothesis
-CC-2004-US-0035,holdout,claim:106,made_openly,,pending,Q6,,,reported,0,1.0,0.0,ICCRA members,,"made_by_named_team, dated before the formation, evidence offered: unknown"
-CC-2004-US-0037,explore,obs:441,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2004-US-0037,explore,obs:442,witness_light,,pending,Q1,,,reported,0,1.0,0.0,multiple witnesses,,witness account of lights (weak; direction not stated)
-CC-2004-US-0039,explore,claim:107,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,ICCRA,,"hoax, evidence physical_traces, dated before: unknown"
+CC-2004-US-0031,explore,obs:439,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"BLT, Inc.",,T-D2: no_result
+CC-2004-US-0033,holdout,claim:104,not_natural_claim,,scored,Q8,C-,weak,reported,0,1.0,0.3,Smith (per Goldsboro News-Argus),CC-2004-US-0033:not_natural_claim,not_natural claim
+CC-2004-US-0033,holdout,claim:105,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Smith (per Goldsboro News-Argus),CC-2004-US-0033:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2004-US-0034,explore,obs:440,animal_behaviour,,neutral,Q2,,,reported,0,1.0,0.0,Kim Guarnaccia (landowner),,not named in any hypothesis
+CC-2004-US-0035,holdout,claim:106,made_openly,,scored,Q6,A+ B- D-,strong,reported,0,1.0,0.9,ICCRA members,CC-2004-US-0035:maker_dated_evidence,"made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-2004-US-0037,explore,obs:441,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2004-US-0037:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2004-US-0037,explore,obs:442,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,multiple witnesses,CC-2004-US-0037:witness_light,witness account of lights
+CC-2004-US-0039,explore,claim:107,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,ICCRA,CC-2004-US-0039:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
 CC-2004-US-0040,explore,obs:443,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2004-US-0041,explore,obs:444,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Dr. Chuck Lietzau (ICCRA),,T-D2: does_not_hold_up
-CC-2004-US-0041,explore,claim:108,made_openly,,pending,Q6,,,reported,0,1.0,0.0,ICCRA,,"commissioned, dated before the formation, evidence offered: none"
-CC-2004-US-0044,explore,claim:109,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,farmer,,"hoax, evidence physical_traces, dated before: unknown"
-CC-2004-US-0044,explore,claim:110,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,law enforcement,,"hoax, evidence physical_traces, dated before: unknown"
+CC-2004-US-0041,explore,obs:444,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2004-US-0041:T-D2:PA02,T-D2: does not hold up (PA02); D counts anomalies that could not be reproduced against it
+CC-2004-US-0041,explore,claim:108,made_openly,,scored,Q6,A+ B- D-,strong,reported,0,1.0,0.9,ICCRA,CC-2004-US-0041:maker_dated_evidence,"commissioned, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it"
+CC-2004-US-0044,explore,claim:109,people_claim,,scored,Q5,A+,weak,unsourced,0,1.0,0.1,farmer,CC-2004-US-0044:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-2004-US-0044,explore,claim:110,people_claim,,same_fact,Q5,A+,weak,unsourced,0,1.0,0.0,law enforcement,CC-2004-US-0044:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
 CC-2004-US-0045,explore,obs:445,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
 CC-2005-US-0004,holdout,obs:446,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,ICCRA (post holes found by Delsey Knoechelman),CC-2005-US-0004:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-2005-US-0004,holdout,obs:447,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Dr. Charles Lietzau (ICCRA),,T-D2: not_an_anomaly
-CC-2005-US-0004,holdout,obs:448,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: not_an_anomaly
-CC-2005-US-0004,holdout,obs:449,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: not_an_anomaly
-CC-2005-US-0004,holdout,claim:111,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,ICCRA,,"hoax, evidence physical_traces, dated before: unknown"
-CC-2005-US-0008,explore,obs:450,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Brad Jensen (local resident),,T-D2: does_not_hold_up
-CC-2005-US-0012,explore,obs:451,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: no_result
-CC-2005-US-0012,explore,obs:452,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA; W.C. Levengood,,T-D2: does_not_hold_up
-CC-2005-US-0013,explore,claim:112,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,"BLT, Inc. (per ICCRA)",,"commissioned, evidence none, dated before: unknown"
-CC-2005-US-0014,explore,obs:453,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: does_not_hold_up
-CC-2005-US-0014,explore,obs:454,witness_light,,pending,Q1,,,reported,0,1.0,0.0,four local residents (per ICCRA),,witness account of lights (weak; direction not stated)
+CC-2005-US-0004,holdout,obs:447,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Dr. Charles Lietzau (ICCRA),,T-D2: not_an_anomaly
+CC-2005-US-0004,holdout,obs:448,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: not_an_anomaly
+CC-2005-US-0004,holdout,obs:449,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: not_an_anomaly
+CC-2005-US-0004,holdout,claim:111,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,ICCRA,CC-2005-US-0004:people_claim,"hoax claim, evidence physical_traces, dated before: unknown"
+CC-2005-US-0008,explore,obs:450,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0008:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2005-US-0012,explore,obs:451,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: no_result
+CC-2005-US-0012,explore,obs:452,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0012:T-D2:PA01+PA02,T-D2: does not hold up (PA01;PA02); D counts anomalies that could not be reproduced against it
+CC-2005-US-0013,explore,claim:112,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,"BLT, Inc. (per ICCRA)",CC-2005-US-0013:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2005-US-0014,explore,obs:453,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0014:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2005-US-0014,explore,obs:454,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,four local residents (per ICCRA),CC-2005-US-0014:witness_light,witness account of lights
 CC-2005-US-0016,holdout,obs:455,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2005-US-0017,explore,obs:456,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"Nick Reiter (Avalon Foundation, for BLT)",,T-D2: not_an_anomaly
-CC-2005-US-0017,explore,obs:457,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"Nick Reiter (Avalon Foundation, for BLT)",,T-D2: not_an_anomaly
-CC-2005-US-0017,explore,obs:458,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"Nick Reiter (Avalon Foundation, for BLT)",,T-D2: not_an_anomaly
+CC-2005-US-0017,explore,obs:456,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"Nick Reiter (Avalon Foundation, for BLT)",,T-D2: not_an_anomaly
+CC-2005-US-0017,explore,obs:457,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"Nick Reiter (Avalon Foundation, for BLT)",,T-D2: not_an_anomaly
+CC-2005-US-0017,explore,obs:458,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"Nick Reiter (Avalon Foundation, for BLT)",,T-D2: not_an_anomaly
 CC-2005-US-0018,explore,obs:459,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2005-US-0019,explore,obs:460,no_construction_mark,,pending,Q3,,,documented,0,1.0,0.0,ICCRA members,,looked for construction marks and found none
-CC-2005-US-0019,explore,obs:461,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: no_result
-CC-2005-US-0019,explore,obs:462,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: does_not_hold_up
-CC-2005-US-0019,explore,obs:463,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: does_not_hold_up
-CC-2005-US-0019,explore,obs:464,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: not_an_anomaly
+CC-2005-US-0019,explore,obs:460,no_construction_mark,,scored,Q3,A- C+ D+,weak,documented,0,1.0,0.6,ICCRA members,CC-2005-US-0019:no_construction_mark,looked for construction marks and found none: C and D predict none; A predicts them commonly found
+CC-2005-US-0019,explore,obs:461,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: no_result
+CC-2005-US-0019,explore,obs:462,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0019:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2005-US-0019,explore,obs:463,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0019:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
+CC-2005-US-0019,explore,obs:464,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: not_an_anomaly
 CC-2005-US-0021,explore,obs:465,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2005-US-0023,explore,obs:466,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Tom Ginter (Center for Paranormal Research and Investigation),,T-D2: not_an_anomaly
-CC-2005-US-0023,explore,obs:467,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,"Tom Ginter (for BLT, Inc.)",,T-D2: not_an_anomaly
+CC-2005-US-0023,explore,obs:466,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,Tom Ginter (Center for Paranormal Research and Investigation),,T-D2: not_an_anomaly
+CC-2005-US-0023,explore,obs:467,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,"Tom Ginter (for BLT, Inc.)",,T-D2: not_an_anomaly
 CC-2005-US-0023,explore,obs:468,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,Tom Ginter (Center for Paranormal Research and Investigation),CC-2005-US-0023:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-2005-US-0023,explore,obs:469,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA and NC MUFON members,,T-D2: no_result
-CC-2005-US-0023,explore,obs:470,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: not_an_anomaly
-CC-2005-US-0023,explore,obs:471,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: does_not_hold_up
-CC-2005-US-0025,explore,obs:472,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: does_not_hold_up
-CC-2005-US-0025,explore,obs:473,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: no_result
-CC-2005-US-0025,explore,obs:474,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: does_not_hold_up
-CC-2005-US-0025,explore,obs:475,witness_light,,pending,Q1,,,reported,0,1.0,0.0,landowners,,witness account of lights (weak; direction not stated)
-CC-2005-US-0030,explore,obs:476,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,Richard Chapman,,T-D2: does_not_hold_up
+CC-2005-US-0023,explore,obs:469,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA and NC MUFON members,,T-D2: no_result
+CC-2005-US-0023,explore,obs:470,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA members,,T-D2: not_an_anomaly
+CC-2005-US-0023,explore,obs:471,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0023:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2005-US-0025,explore,obs:472,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0025:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
+CC-2005-US-0025,explore,obs:473,physical_trace_none,T-D2,neutral,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: no_result
+CC-2005-US-0025,explore,obs:474,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0025:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2005-US-0025,explore,obs:475,witness_light,,scored,Q1,C+ D+,weak,unsourced,0,1.0,0.1,landowners,CC-2005-US-0025:witness_light,witness account of lights
+CC-2005-US-0030,explore,obs:476,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0030:T-D2:PA05,T-D2: does not hold up (PA05); D counts anomalies that could not be reproduced against it
 CC-2005-US-0031,holdout,obs:477,report_basis,,neutral,,,,reported,0,1.0,0.0,ICCRA,,says only how the record was made; every hypothesis predicts it equally
-CC-2005-US-0033,holdout,obs:478,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: does_not_hold_up
-CC-2005-US-0033,holdout,obs:479,physical_trace,T-D2,pending,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: not_an_anomaly
-CC-2005-US-0034,explore,obs:480,physical_trace,T-D2,pending,Q4,,,documented,0,1.0,0.0,ICCRA,,T-D2: does_not_hold_up
+CC-2005-US-0033,holdout,obs:478,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0033:T-D2:PA01,T-D2: does not hold up (PA01); D counts anomalies that could not be reproduced against it
+CC-2005-US-0033,holdout,obs:479,physical_trace_none,T-D2,neutral,Q4,,,unsourced,0,1.0,0.0,ICCRA source,,T-D2: not_an_anomaly
+CC-2005-US-0034,explore,obs:480,physical_trace_fails,T-D2,scored,Q4,D-,weak,checked,0,1.0,1.0,T-D2,CC-2005-US-0034:T-D2:PA01+PA02,T-D2: does not hold up (PA01;PA02); D counts anomalies that could not be reproduced against it
 CC-2005-US-0037,holdout,obs:481,construction_mark,,scored,,A+ C- D-,moderate,documented,0,1.0,1.2,Dodge County Sheriff's Department; confirmed by Gary Kahalimer (ICCRA),CC-2005-US-0037:construction_mark,construction marks: A predicts them commonly found; C and D predict none (strength table: moderate)
-CC-2006-GB-0022,holdout,claim:113,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2007-CA-0001,explore,claim:114,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2007-GB-0025,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2007-GB-0025:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
-CC-2007-GB-0026,explore,claim:115,commissioned_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"commissioned, evidence none, dated before: unknown"
-CC-2008-GB-0031,holdout,claim:116,hoax_claim,,pending,Q5,,,reported,0,1.0,0.0,Vigay database,,"hoax, evidence none, dated before: unknown"
-CC-2008-GB-0055,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2008-GB-0055:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight; archive check not run (R7)
+CC-2006-GB-0022,holdout,claim:113,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2006-GB-0022:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2007-CA-0001,explore,claim:114,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2007-CA-0001:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2007-GB-0025,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2007-GB-0025:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight
+CC-2007-GB-0026,explore,claim:115,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2007-GB-0026:people_claim,"commissioned claim, evidence none, dated before: unknown"
+CC-2008-GB-0031,holdout,claim:116,people_claim,,scored,Q5,A+,weak,reported,0,1.0,0.3,Vigay database,CC-2008-GB-0031:people_claim,"hoax claim, evidence none, dated before: unknown"
+CC-2008-GB-0055,holdout,H0008,dataset_result,T-M2a(ii),scored,,M2+,moderate,checked,0,0.5,1.0,H0008,CC-2008-GB-0055:H0008,H0008 (T-M2a(ii)) confirmed on the holdout and includes this formation; no copying baseline: half weight

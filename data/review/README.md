@@ -52,6 +52,18 @@ python3 -I src/ingest/observe.py   # refresh candidates; keeps decisions
 python3 src/db/build.py            # loads confirmed decisions
 ```
 
+## Sent back by scoring (2026-12-24)
+
+Three confirmed rows need a second decision (Q9 and Q10 in the
+[change log](../../docs/hypotheses.md#change-log)). Until then the two
+observations wait and the claim is neutral:
+
+| Row | What it says | To decide |
+|---|---|---|
+| Observation 30, `CC-1964-US-0005` | three 6-inch holes evenly spaced around a centre hole | Is this a `construction_mark`? |
+| Observation 156, `CC-1989-US-0001` | investigators tried and failed to make a similar circle in the same grass | Neither `construction_mark` nor `time_window` describes it, so it may need a kind of its own |
+| Claim 44, `CC-1998-US-0012` | no formation existed: a newspaper pasted a UK photo onto a local farm | Should the formation leave the index? |
+
 ## Physical evidence audit (T-D2, 2026-12-21)
 
 Two tables audit every physical-trace observation against T-D2's frozen
@@ -61,7 +73,7 @@ man-made formations tested the same way
 result and how the criterion was read are in
 [docs/analysis.md](../../docs/analysis.md#t-d2-do-physical-anomalies-hold-up).
 
-`physical_claims.csv` has one row per anomaly claim (PA01–PA10, e.g. node
+`physical_claims.csv` has one row per anomaly claim (PA01–PA11, e.g. node
 elongation, magnetic particles):
 
 | Column | Meaning |
@@ -71,7 +83,7 @@ elongation, magnetic particles):
 | `reproduced_without_stake`, `reproduction_evidence` | The first condition, and why |
 | `tested_on_man_made`, `man_made_evidence` | The second condition, and why |
 | `decision`, `reason` | `holds_up` only if both conditions are met |
-| `sources` | Papers and pages relied on, `;`-separated |
+| `sources` | Papers and pages relied on, `;`-separated, saying which papers were read and which were not |
 
 `physical_evidence.csv` has one row per observation (120: the six trace
 kinds plus four `other` rows that report a physical trace):
@@ -91,6 +103,9 @@ cues missed (West Palm Beach FL 1952; Limerick PA 1992). Their `cue_kind`
 is the kind itself, since no cue matched. They are appended at the end of
 the file, not sorted, so that existing observation IDs stay the same. It
 also corrected the detail of one row (New Park PA 2004).
+
+On 2026-12-24 the claims were checked against the published papers. Rows whose
+text changed carry that date; no decision changed.
 
 No archive prose is stored; `source_url` leads to the page. Like the review
 above, this is a model's reading: edit a row to change a decision.
