@@ -14,6 +14,10 @@ Views of a photo, each embedded separately:
   corners  the four corners only, a quarter of the width and height each (at 112 pixels), their
            embeddings averaged: mostly field, hedge and light, hardly any design. A control, not a measure
   sharp    whole, at 448 pixels instead of 224
+Two more are for drawings only (ink_only):
+  plain    only the ink, black on white: background, colour and captions removed, cropped to the
+           design, at 448 pixels
+  turned   plain at 224 pixels, turned by 0, 45, ... 315 degrees, the eight embeddings averaged
 
 Results go to the private cache (<cache>/embeddings/<revision>/<view>.npz: sha256 of each photo
 file and its vector), and only missing photos are computed. The bundle must be the exploration
@@ -40,10 +44,11 @@ MODEL = "facebook/dinov2-base"
 REVISION = "f9e44c814b77203eaa57a6bdbbd535f21ede1415"
 WEIGHTS_SHA256 = "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841"
 OUT = photo_fetch.CACHE_ROOT / "embeddings" / REVISION[:8]
-VIEWS = {"whole": 224, "grey": 224, "corners": 112, "sharp": 448}
+VIEWS = {"whole": 224, "grey": 224, "corners": 112, "sharp": 448, "plain": 448, "turned": 224}
 MAX_PRECISION_M = 5000     # as T-C1
 PER_FORMATION = 12         # photos embedded per formation
 MIN_SIDE = 200             # pixels on the shorter side
+MAX_BORDER, MAX_INK = 25, 60      # of 255: a drawing's border and ink may stray this far from one colour
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
@@ -115,11 +120,81 @@ def shortlist(photos, per_formation=PER_FORMATION):
     return out
 
 
+def ink(im):
+    """(ink 0..1, border unevenness, ink unevenness) of a drawing.
+
+    Ink is the distance from the median border colour, scaled so that a pale grey drawing and a black one
+    come out alike. The unevennesses are how far the border's and the ink's own colours stray from their
+    medians (upper quartile, 0 to 255): high for a photographed sketch, and for many-coloured artwork.
+    """
+    import numpy as np
+    from PIL import Image
+    im = im.convert("RGB")
+    im.thumbnail((900, 900), Image.BICUBIC)
+    a = np.asarray(im, np.float32)
+    b = max(2, min(a.shape[:2]) // 50)
+    edge = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
+    paper = np.median(edge, 0)
+    d = np.abs(a - paper).max(2)
+    top = np.percentile(d[d > 20], 75) if (d > 20).mean() > 0.002 else 255.0
+    out = np.clip((d / top - 0.25) / 0.4, 0, 1)
+    on = a[out > 0.9]
+    uneven = np.percentile(np.abs(on - np.median(on, 0)).max(1), 75) if len(on) else 255.0
+    return out, float(np.percentile(np.abs(edge - paper).max(1), 75)), float(uneven)
+
+
+def plain_drawing(path):
+    """Whether a drawing has an even background and one ink colour, so that ink() finds its design."""
+    from PIL import Image
+    _, border, uneven = ink(Image.open(path))
+    return border <= MAX_BORDER and uneven <= MAX_INK
+
+
+def ink_only(im, size):
+    """A drawing as black ink on white: background, colour, captions, logos and frames removed, cropped.
+
+    Removed: marks under 6% of the height wholly in the top or bottom 14% (captions); marks under 14%
+    wholly in a corner (outer 22% both ways: logos); flat lines across 70% of the width; and rectangles
+    round the whole drawing (thin, over 85% of both sides, with ink at their corners).
+    """
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    v, _, _ = ink(im)
+    marks, _ = ndimage.label(v > 0.3, structure=np.ones((3, 3)))
+    h, w = v.shape
+    for k, (ys, xs) in enumerate(ndimage.find_objects(marks), 1):
+        mine = marks[ys, xs] == k
+        mh, mw = mine.shape
+        end = ys.stop < 0.14 * h or ys.start > 0.86 * h
+        corner = (ys.stop < 0.22 * h or ys.start > 0.78 * h) and (xs.stop < 0.22 * w or xs.start > 0.78 * w)
+        c = max(2, min(mh, mw) // 50)
+        frame = (mh > 0.85 * h and mw > 0.85 * w and mine.mean() < 0.06
+                 and all(q.any() for q in (mine[:c, :c], mine[:c, -c:], mine[-c:, :c], mine[-c:, -c:])))
+        if (mh < 0.06 * h and end) or (max(mh, mw) < 0.14 * h and corner) or (mw > 0.7 * w and mh < 0.03 * h) or frame:
+            v[ys, xs][mine] = 0
+    ys, xs = np.where(v > 0.3)
+    if len(ys):
+        v = v[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    out = Image.fromarray(np.uint8(255 * (1 - v)))
+    k = int(size * 0.9) / max(out.size)
+    out = out.resize((max(1, round(out.width * k)), max(1, round(out.height * k))), Image.BICUBIC)
+    square = Image.new("L", (size, size), 255)
+    square.paste(out, ((size - out.width) // 2, (size - out.height) // 2))
+    return square.convert("RGB")
+
+
 def view_images(path, view):
     """The square RGB images (as Pillow images) a view of one photo is made of."""
     from PIL import Image, ImageStat
     size = VIEWS[view]
     im = Image.open(path)
+    if view == "plain":
+        return [ink_only(im, size)]
+    if view == "turned":
+        big = ink_only(im, size * 2)
+        return [big.rotate(t, Image.BICUBIC, fillcolor=(255, 255, 255)).resize((size, size), Image.BICUBIC)
+                for t in range(0, 360, 45)]
     im.draft("RGB", (size * (4 if view == "corners" else 1),) * 2)     # decode JPEGs near the size needed
     im = im.convert("RGB")
     if view == "grey":

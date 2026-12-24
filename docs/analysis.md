@@ -1009,6 +1009,52 @@ the plain **drawings**: 522 exploration groups have one, with 672 close pairs. T
 the illustrator's style, so they need checks of the same kind, fixed first. T-M4a has not been
 computed on the drawings either.
 
+### T-M4a on drawings
+
+**Written on 2026-12-25 before any similarity between two drawings was computed** (James asked for this
+follow-up that day); none of it is adopted. Exploration split only. Code: `src/analysis/drawing_checks.py`,
+with `series.py`, `embed.py` and `embed_checks.py`. Everything not named here is as above: model, sample,
+close, alike, shuffle and copying baseline.
+
+What was looked at first: who is credited with the drawings, how many there are, and 120 random ones by eye,
+to write the cleaning rules. One hand, Bertold Zugelder with cropcirclecenter.com, has about 30% of them.
+
+**Proposed definitions.**
+1. **Drawings.** The photos classified as *drawing* above, kept if they have an even background and one ink
+   colour (`plain_drawing`: the upper quartile of the border's distance from its median colour is at most
+   25 of 255, the ink's at most 60). This leaves out photographed sketches and coloured artwork: 865 of 1,157 stay,
+   for 531 formations. Of the 120 looked at, 89 stay, of which about five are poor (a star map, a page with two
+   figures, a photographed sketch).
+2. **Views.** *plain* (proposed): the ink alone, black on white, without captions, logos and frames, cropped to
+   the design, at 448 pixels. *turned*: the same at 224 pixels in eight directions, averaged, since which way up a
+   drawing is means little. *sharp*: the drawing as published, at 448 pixels. The first of the three, in this
+   order, that passes every check is used.
+3. **Hand.** Who drew it, from the credit, with cropcirclecenter.com joined to Zugelder and solarstar48 to maya48 (my reading of the credits and the drawing style). One vector
+   per formation: the mean of each hand's drawings, then over hands.
+
+**Checks. A view must pass all four.**
+- **Check 1, made-up drawings:** 8 designs, each in 8 styles like the archives' (black, grey on a gradient, pale
+  grey, green, white on black, outlines, with a scale bar and caption, pencil), turned and scaled. How often is
+  the same design in another style more alike than another design in the same style? Pass: at least 80%.
+- **Check 2, two hands:** how often are two drawings of one formation by different hands more alike than two
+  drawings by one hand of different formations within 14 days? Copies of one drawing under two credits (rule 4
+  above) count once. Pass: at least 80%.
+- **Check 3, photos:** for formations with a drawing and a design photo, how much of the drawings' similarity is
+  explained by the photos' similarity (without colour, the view that followed the design best), and how much by the
+  circumstances (likeness of the drawings' corners, a shared hand, season, crop, year)? Pass: the photos add more.
+- **Check 4, style alone:** T-M4a's sums on the **corners** of the drawings as published, which hold background,
+  caption and logo and little of the design. Pass: under 1.5 times the shuffled count, and p over 0.05. This is the control
+  that the photos would have failed.
+
+**If a view passes,** T-M4a is computed once on it as the primary, then as fixed variants: the other views;
+shuffled only among formations drawn by the same hand; without close pairs under 5 km apart (the location
+limit), which could be one formation recorded twice; Great Britain only; top 2.5% and 10%; 7 and 28 days; 50 km.
+The alike close pairs are then looked at by eye. **Registering is recommended only if** the primary, the same-hand
+shuffle and the version without pairs under 5 km all reach 1.5 times with p under 0.05. If no view passes, T-M4a is
+not computed on drawings.
+
+**Sample on the exploration split:** 474 groups, 552 close pairs.
+
 ## Scoring (Phase 4)
 
 **Status: built 2026-12-21; the eleven mapping questions answered and all

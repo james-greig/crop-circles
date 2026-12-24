@@ -6,7 +6,7 @@
     $PY src/analysis/embed_checks.py <explore bundle> made-up --view whole   # check 1
     $PY src/analysis/embed_checks.py <explore bundle> real --view whole      # checks 2 and 3
     $PY src/analysis/embed_checks.py <explore bundle> circumstances          # field and light alone
-    (add --scope <scope.csv> to leave out the records marked as not crop formations)
+    (records marked as not crop formations are left out: the bundle's scope.csv, or --scope)
 
 The definitions, checks and pass marks were fixed in docs/analysis.md (T-M4a) before any
 similarity between formations was computed. Exploration bundle only (embed.require_explore).
@@ -85,6 +85,11 @@ def classifier(whole, log=print):
         log(f"{kind}: probability {t}, on {len(true)} check photos precision {precision:.3f}, "
             f"recall {(said & true).sum() / true.sum():.3f} ({true.sum()} true)")
     return w, need
+
+
+def read_csv(path):
+    with Path(path).open(newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def average_hash(path):
@@ -368,7 +373,7 @@ def main():
     ap.add_argument("--scope", type=Path, help="CSV of records that are not crop formations")
     a = ap.parse_args()
     embed.require_explore(a.bundle)
-    left_out = series.ids_in(a.scope) | series.ids_in(series.DISAGREEMENTS)
+    left_out = series.ids_in(a.scope or a.bundle / "scope.csv") | series.ids_in(series.DISAGREEMENTS)
     if a.what == "label-photos":
         with LABELS.open(newline="") as f:
             wanted = {r["sha256"] for r in csv.DictReader(f)}
