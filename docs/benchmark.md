@@ -1278,7 +1278,8 @@ camera, so each row has 6 independent cameras.
   of 8 px), each was compared with crop that held the other, and placed up to
   0.4 px too far out. Both are now fitted at once. Seeds 13–18 were therefore
   seen before the final version; seeds 19–24 were not.
-- What is left on hard photos still leans small (11 of 12 cameras).
+- What is left on hard photos still leans small (11 of 12 cameras). (Mended
+  since: "Coarse colour", below.)
 
 **Real photos, size** (`repeat.py`, marks nudged by a click as before, against
 the ring-edge runs, which used the old finder). The range is the largest
@@ -1361,8 +1362,108 @@ small** on hard photos: within 2 sd in 31 of 36 camera runs (was 28) and 34 of
 - **On hard photos, correcting together no longer helps the size, and its
   stated uncertainty is wrong.** Both photos read small, by 0.2–0.9%. Joining
   them averages out what is random and keeps that lean, while the stated
-  uncertainty shrinks to 0.2–0.5%. The lean must be found first. Until then a
-  joint size from poor photos should not be trusted to its stated error.
+  uncertainty shrinks to 0.2–0.5%. (The lean was found and mended the next
+  day: "Coarse colour", below.)
+
+## Coarse colour (2026-12-24)
+
+**What was wrong.** Sizes on hard synthetic photos leaned small, by about
+0.45%. The ruler for size is the gap between a tramline's two wheel tracks,
+and it was read too wide.
+
+**Why.** Many JPEGs keep colour at half the detail of brightness (4:2:0). The
+finder placed the tracks by all three colour channels, so coarse colour moved
+them by up to about 0.25 px. Which way depends on how the gauge falls on
+colour's coarse pixels: too wide at 9–11 px, slightly too close at about 20 px.
+- *Not the cause:* the camera fit (given the true tracks it is out by 0.000%),
+  and the cut-off on points far from the first line, suspected first. Widening
+  that cut-off changed nothing on 12 whole photos (−0.45 → −0.45 and −0.47%).
+- The phase 3 plan (test 5) traced the lean to track placement separately.
+
+**What it does now** (`_place` in `src/geometry/wheeltracks.py`). The finder
+reads from the file's own header whether colour is coarse. If it is, tracks are
+placed by brightness, which has all its detail. Where brightness shows less than
+half of what all the channels show, all the channels are used, as before. Each
+tramline records which was used (`placed_by`). Photos with full colour are not
+affected.
+
+**Where it was worked out** (one design, seeds 1–12). Mean size error, with the
+scatter between cameras in brackets:
+
+| Photos | Before, % | After, % |
+|---|---|---|
+| hard, 4:2:0 | −0.45 (0.24) | −0.05 (0.07) |
+| hard, larger in the frame, 4:2:0 | +0.17 (0.23) | −0.01 (0.12) |
+| hard, larger in the frame, full colour | −0.04 (0.08) | the same |
+| typical, 4:2:0 | +0.01 (0.13) | −0.05 (0.13) |
+
+**Cameras not used before** (seeds 25–36, one design,
+`data/benchmark/tracks-luma-2026-12-24.{csv,md}`):
+
+| Photos | | Mean size error, % | Largest | Reads small | Within 2 stated sd |
+|---|---|---|---|---|---|
+| hard | before | −0.48 (0.31) | 0.99 | 11 of 12 | 7 of 12 |
+| hard | after | +0.07 (0.11) | 0.25 | 2 of 12 | 12 of 12 |
+| typical | before | −0.01 (0.10) | 0.15 | 4 of 12 | 12 of 12 |
+| typical | after | +0.02 (0.07) | 0.16 | 5 of 12 | 12 of 12 |
+
+- The same tramlines are found either way (94 of 95, and 48 of 48). One wrong
+  one is kept on a typical photo, before and after.
+- Hard photos may now read very slightly large (10 of 12, by 0.07% on average).
+  Seeds 1–12 went the other way, so this is not treated as a lean.
+
+**Two photos together** (`data/benchmark/pairs-luma-2026-12-24.{csv,md}`),
+medians, largest in brackets:
+
+| Condition | Correction | Size, % | Within 2 stated sd, round designs |
+|---|---|---|---|
+| typical | each alone | 0.11 (1.6) → 0.10 (1.5) | 32 → 32 of 32 |
+| typical | together | 0.07 (1.5) → 0.08 (1.5) | 32 → 32 of 32 |
+| hard | each alone | 0.44 (2.0) → 0.07 (1.6) | 24 → 32 of 32 |
+| hard | together | 0.68 (2.1) → 0.11 (1.6) | 8 → 32 of 32 |
+
+- The stated uncertainty of a joint size now holds on these photos. There are
+  only 4 independent pairs of cameras per condition.
+- The largest errors are still the 3% out-of-round design, which the camera
+  assumes to be round.
+
+**Whole pipeline** (stage B, hard, seeds 1–4, 80 runs each way, none failed,
+`data/benchmark/luma-B-2026-12-24.{csv,md}` against
+`luma-B-base-2026-12-24.{csv,md}`, which is `main` on the same day):
+
+| | Before | After |
+|---|---|---|
+| Size error, median | 0.58% | 0.11% |
+| Size error, mean with its sign | −0.58% | −0.01% |
+| Largest, the 18 designs with a round outer ring | 0.99% | 0.28% |
+| Largest, all 20 designs | 2.22% | 2.96% |
+| Measured layer: overlap, median | 0.894 | 0.894 |
+| Measured layer: better / worse by 0.01 | | 7 / 5 of 80 |
+| Measured layer: probes passed | 191 of 204 | 191 of 204 |
+| Idealised layer: overlap, median (mean) | 0.845 (0.799) | 0.847 (0.795) |
+| Idealised layer: better / worse by 0.01 | | 12 / 20 of 72 |
+| Idealised layer: invented area, median | 1.9 m² | 3.1 m² |
+
+- Size errors above 0.3% are left only on the two designs the camera cannot
+  handle: the pictogram, which has no outer ring (2.0 → 3.0% at worst), and the
+  3% out-of-round ring (2.2 → 1.6% at worst).
+- **The idealised layer is slightly worse, and that is not explained.** 8 of
+  the 20 losses are on one camera (seed 3), and all 20 designs share each
+  camera. In most of the cases looked at, the symmetry found is the same and the
+  measured layer hardly moves, but curls that are not in the design appear or
+  vanish. Such curls are there without this change too. The layer turns small
+  changes in the map into whole invented pieces.
+- The largest measured loss (0.885 → 0.840) is the out-of-round ring on seed 1,
+  with 11 m² invented beside the ring. On the spokes design, seed 3, the centre
+  disc comes out ragged where it was whole (0.720 → 0.703).
+
+**Real photos.** All 20 saved formations have full colour, so this fault did
+not touch them and this change does not move them: solved again from their
+saved marks, all 20 come out identical in tramlines, size and stated
+uncertainty. About 27% of the photos in the private cache (12,592 of 46,660)
+have coarse colour. A photo saved with coarse colour and later saved again with
+full colour would still carry the fault, and its file would not say so.
+
 ## The probability map, version 2 (2026-12-23)
 
 Three changes to `src/geometry/cropmap.py`, scored one at a time, and the

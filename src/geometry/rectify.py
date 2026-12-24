@@ -384,7 +384,7 @@ def field_tramlines(photo, width, height, circles, sets, find=True):
         raise ValueError(f"{photo}: {img.shape[1]} x {img.shape[0]} px, recorded as {width} x {height}")
     out = []
     for marked in sets or [[]]:
-        got = wt.find(img, circles, marked)
+        got = wt.find(img, circles, marked, coarse=wt.coarse_colour(photo))
         lines = [dict(e, source="found") for e in got["tramlines"]]
         entries = []
         for mark in marked:

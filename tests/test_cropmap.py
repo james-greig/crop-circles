@@ -253,6 +253,33 @@ class Shadow(unittest.TestCase):
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class LocalLight(unittest.TestCase):
+    """Local light follows the light, not the crop, where only one crop is near by."""
+    def test_open_field_past_a_thin_ring_is_not_read_as_flattened(self):
+        """CC-2021-GB-0017's fault: faint, grainy crop, and nothing but field past the ring."""
+        maps, t = map_bench.stage_a(map_bench.scene(designs.by_name()["thin_outer_ring"], "faint", 1))
+        s = {light: map_bench.score(m, t) for light, m in maps.items()}
+        self.assertLess(s["local"]["open_err_pct"], 1)                              # 28 before
+        self.assertLess(s["local"]["astray_pct"], 1)                                # 24 before
+        self.assertLess(s["local"]["uncertain_pct"], s["field"]["uncertain_pct"])   # 44 before, against 15
+
+    def test_grain_alone_does_not_move_the_levels(self):
+        """Two crops 4 sd apart, one patch of flattened crop: far from it the flattened level stays near the
+        field's, in the light found there. (Under 3.5 sd apart it still sinks to the grain's, as it did before.)"""
+        rnd = np.random.default_rng(2)
+        flat = np.zeros((300, 900), np.float32)
+        flat[:, 20:120] = 1
+        light = np.linspace(1.0, 1.1, 900, dtype=np.float32)[None, :]
+        c = light * (100 + 40 * flat) + rnd.normal(0, 10, flat.shape).astype(np.float32)
+        whole = np.ones(flat.shape, bool)
+        p, m1, m0, _ = cropmap._em(c, c, c > 120, whole, "local", 40.0)
+        far = np.s_[:, 500:]
+        self.assertGreater(float(np.median((m1 / light)[far])), 128)                    # 140 in truth; 106 before
+        self.assertAlmostEqual(float(np.median((m0 / light)[far])), 100, delta=2)
+        self.assertLess(float((p[far] > 0.5).mean()), 0.06)                             # 2% at best; 49% before
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
 class WholeDesign(unittest.TestCase):
     def test_a_design_with_no_outer_ring_is_covered(self):
         case = designs.by_name()["pictogram"]
@@ -288,6 +315,49 @@ class WholeDesign(unittest.TestCase):
         self.assertGreater(got[150:250, 200:224].sum(), 0.9 * flat[150:250, 200:224].sum())
         self.assertFalse(got[:, 300:].any())
         self.assertFalse(got[:, :150].any())
+
+    def test_tramlines_nobody_marked_are_not_followed(self):
+        """CC-2020-GB-0007's fault: pale tramlines, none of them in the trace, led the map out into the field."""
+        for cond in map_bench.UNMARKED:
+            maps, t = map_bench.stage_a(map_bench.scene(designs.by_name()["thin_outer_ring"], cond, 1))
+            for light, m in maps.items():
+                with self.subTest(cond=cond, light=light):
+                    s = map_bench.score(m, t)
+                    self.assertLess(s["astray_pct"], 1)                             # 17 to 18 before
+                    self.assertEqual(s["design_cover_pct"], 100)
+                    self.assertGreaterEqual(len(m["info"]["field_lines"]), 5)       # the map says what it left
+
+    def test_lines_across_the_field(self):
+        """A line right across the photo is the field's; a path that ends, or has crop beside it, is not."""
+        ppm, roi, shown = 10.0, np.zeros((600, 800), bool), np.ones((600, 800), bool)
+        roi[200:400, 100:300] = True
+
+        def lines(*boxes):
+            flat = np.zeros(roi.shape, np.uint8)
+            for y0, y1, x0, x1 in boxes:
+                flat[y0:y1, x0:x1] = 1
+            return cropmap.field_lines(flat, roi, shown, ppm)
+        across = (290, 316, 0, 800)
+        got = lines(across)
+        self.assertEqual(len(got), 1)
+        (_, ya), (_, yb) = got[0]
+        self.assertAlmostEqual(ya, 302.5, delta=4)
+        self.assertAlmostEqual(yb, 302.5, delta=4)
+        self.assertEqual(lines((290, 300, 300, 700), (240, 360, 600, 720)), [])     # out to a disc, and no farther
+        self.assertEqual(lines((290, 300, 300, 800)), [])                           # out of the photo on one side
+        self.assertEqual(lines((240, 390, 0, 800)), [])                             # broad: not a line
+        self.assertEqual(lines(), [])
+
+    def test_loose_grain_is_not_a_line(self):
+        """Grainy field read as flattened here and there, more of it towards one corner, holds no lines."""
+        ppm, roi = 10.0, np.zeros((900, 1200), bool)
+        roi[300:600, 400:800] = True
+        shown, (Y, X) = np.ones(roi.shape, bool), np.mgrid[:900, :1200]
+        for seed in range(3):
+            grain = cv2.GaussianBlur(np.random.default_rng(seed).normal(0, 1, roi.shape), (0, 0), 1.5)
+            flat = grain / grain.std() > 0.3 + np.hypot(1200 - X, Y) / 300
+            with self.subTest(seed=seed):
+                self.assertEqual(cropmap.field_lines(flat.astype(np.uint8), roi, shown, ppm), [])
 
     def test_the_marked_circle_stands_in_for_a_lost_ring(self):
         f = {"cx": 400.0, "cy": 300.0, "s": 1.0, "work": 8.0, "A": None, "Ainv": None}

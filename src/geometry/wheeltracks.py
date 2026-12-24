@@ -20,7 +20,8 @@ a gauge off them at the other. Here the whole field is read together, using only
    tracks). The tracks followed sharpen 2, and 3 and 4 are done again. A pair not seen along enough of its line
    is refused, and says so.
 5. MEASURE: the pair's two tracks are placed by fitting both to the photo at once, so that neither pushes the
-   other outwards where they are close together (_measure): the gauge is the ruler for everything after.
+   other outwards where they are close together (_measure): the gauge is the ruler for everything after. They
+   are placed by brightness alone in a photo whose file keeps colour at half the detail (_place).
 
 The strongest lines are not always tramlines (a headland, a road), so other directions are followed too, and the
 one with the most track to show for it is taken; or, where tramlines were marked by hand, the one they run in.
@@ -58,6 +59,8 @@ PATCHY = 0.8            # ... and seen along less of its line than this is not a
 MIN_SEEN = 0.35         # share of the line along which each track must be seen
 RMS_PX = 0.8            # scatter of a track about its curve at which it counts for half
 EDGE_PX = 6.0           # crop read beyond the two tracks when they are placed
+BY_BRIGHT = 0.5         # where the photo's colour is coarse, tracks are placed by brightness if it shows at least this
+                        # share of what all the channels show
 MAX_TRAMS = 14
 FAMILY_DEG = 20.0       # directions nearer than this are one family of lines
 FINAL = 3               # pencils of the best family tried on the full photo
@@ -432,6 +435,57 @@ def _measure(raw, noise, mask, pair, look):
     return out
 
 
+def coarse_colour(path):
+    """Whether a photo's file keeps colour at less detail than brightness, as many JPEGs do: from its own header."""
+    with open(path, "rb") as f:
+        if f.read(2) != b"\xff\xd8":
+            return False                                         # not a JPEG
+        while True:
+            b = f.read(1)
+            while b and b != b"\xff":
+                b = f.read(1)
+            while b == b"\xff":
+                b = f.read(1)
+            if not b or b in (b"\xd9", b"\xda"):                 # the picture itself, and no frame header before it
+                return False
+            if b[0] == 1 or 0xD0 <= b[0] <= 0xD8:
+                continue
+            body = f.read(int.from_bytes(f.read(2), "big") - 2)
+            if 0xC0 <= b[0] <= 0xCF and b[0] not in (0xC4, 0xC8, 0xCC):
+                share = [body[7 + 3 * i] for i in range(body[5])]        # each channel's detail, across and down
+                return len(share) > 1 and any(q != share[0] for q in share[1:])
+
+
+def _brightness(img):
+    """A JPEG's own brightness (luma): the one part of it kept at full detail."""
+    return img.astype(np.float32) @ np.array([0.114, 0.587, 0.299], np.float32)
+
+
+def _noise(f, mask):
+    """How much a channel changes from pixel to pixel in what is read."""
+    rough = (f - cv2.blur(f, (9, 9)))[mask > 0]
+    return np.maximum(rough.std(0), 1e-3) if len(rough) else np.ones(f.shape[2:])
+
+
+def _place(raw, luma, mask, pair, look, coarse):
+    """(a followed pair placed, by what): by all the channels or, where the photo's colour is coarse, by brightness.
+
+    Colour often shows a track best, but many JPEGs keep it at half the detail (4:2:0). Two tracks then come out
+    up to 2% too far apart or too close, by how their distance sits on colour's coarse pixels, and the formation
+    small or large with them (docs/benchmark.md). Brightness has all its detail."""
+    def least(q):
+        return min(int(k["use"].sum()) for k in q) if q else 0
+    every = _measure(raw, _noise(raw, mask), mask, pair, look)
+    if not coarse:
+        return every, "colour"
+    three = np.dstack([luma] * 3)
+    bright = max((_measure(three, _noise(three, mask), mask, pair, np.array([sign, 0.0, 0.0])) for sign in (1, -1)),
+                 key=least)                                      # tracks lighter than the crop, or darker
+    if least(bright) >= max(BY_BRIGHT * least(every), 1):
+        return bright, "brightness"
+    return every, "colour"
+
+
 def _settle(pencil, tracks):
     """The pencil refitted to tracks already followed: each should keep one offset all along."""
     from scipy.optimize import least_squares
@@ -488,19 +542,20 @@ def _agrees(pencil, lines):
     return float(np.median(off)) <= HINT_DEG
 
 
-def find(img, area_circles=None, marked=None, seed=0):
+def find(img, area_circles=None, marked=None, seed=0, coarse=False):
     """All the field's tramlines: {"tramlines": [...], "why": None or why there are none, "gauge_px", "angle_deg"}.
 
     img: the photo (BGR). area_circles: closed outlines of the formation, photo px. marked: tramlines marked by
     hand, [(p, q)], if there are: they say which of the field's directions is meant (a headland or a road may
-    show more strongly), and nothing else, so moving a mark a little moves nothing. Each tramline is as
+    show more strongly), and nothing else, so moving a mark a little moves nothing. coarse: the photo's
+    file keeps colour at half the detail (coarse_colour). Each tramline is as
     tramlines.snap gives it, in photo px: ok, line (its middle, across the photo), half_width_px, tracks_px (the
     points where each track was seen), support, rms_px, contrast, significance; ok is False, with why, for a pair
     that could not be followed. Strongest first."""
     longer = max(img.shape[:2])
     k = 1.0 if AS_IS[0] <= longer <= AS_IS[1] else WORK_PX / longer
     if k == 1:
-        return _find(img, area_circles, marked, seed)
+        return _find(img, area_circles, marked, seed, coarse)
     im = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
     kx, ky = im.shape[1] / img.shape[1], im.shape[0] / img.shape[0]
 
@@ -509,7 +564,8 @@ def find(img, area_circles=None, marked=None, seed=0):
 
     def back(pts):
         return [[round((x + 0.5) / kx - 0.5, 2), round((y + 0.5) / ky - 0.5, 2)] for x, y in pts]
-    out = _find(im, [there(c) for c in area_circles or []], [there(ln) for ln in marked or []], seed)
+    out = _find(im, [there(c) for c in area_circles or []], [there(ln) for ln in marked or []], seed,
+                coarse and k > 0.5)                                # made half as large, colour has all the detail left
     for e in out["tramlines"]:
         e["line"] = back(e["line"])
         if "tracks_px" in e:
@@ -523,7 +579,7 @@ def find(img, area_circles=None, marked=None, seed=0):
     return out
 
 
-def _find(img, area_circles, marked, seed):
+def _find(img, area_circles, marked, seed, coarse=False):
     """find() on a photo of a size the distances above are meant for."""
     from geometry import tramlines as tl
     if img.ndim == 2:
@@ -559,8 +615,7 @@ def _find(img, area_circles, marked, seed):
     _, pencil, peaks, got, tracks = best
     raw = _channels(img)
     mask = _lines(img, area, pencil.angle)[1]
-    rough = (raw - cv2.blur(raw, (9, 9)))[mask > 0]
-    noise = np.maximum(rough.std(0), 1e-3) if len(rough) else np.ones(3)
+    luma = _brightness(img)
     t = np.arange(-pencil.reach, pencil.reach + 1, 2.0)
     out = {"tramlines": [], "why": None, "angle_deg": math.degrees(pencil.angle) % 180, "gauge_px": None,
            "peaks": len(peaks), "pencil": [pencil.angle, pencil.turn, pencil.bow]}
@@ -580,13 +635,13 @@ def _find(img, area_circles, marked, seed):
             out["tramlines"].append(dict(e, ok=False, why="a wheel track could not be followed"))
             continue
         look = peaks[i][2] + peaks[j][2]
-        followed, tr = tr, _measure(raw, noise, mask, tr, look / np.linalg.norm(look))
+        followed, (tr, by) = tr, _place(raw, luma, mask, tr, look / np.linalg.norm(look), coarse)
         if tr is None:
             out["tramlines"].append(dict(e, ok=False, why="its two tracks could not be told apart"))
             continue
         seen = [float(q["use"].sum() / max(q["read"].sum(), 1)) for q in followed]
         both = tr[0]["use"] & tr[1]["use"]
-        e.update(support=[round(q, 2) for q in seen], rms_px=[round(q["rms"], 3) for q in tr],
+        e.update(placed_by=by, support=[round(q, 2) for q in seen], rms_px=[round(q["rms"], 3) for q in tr],
                  contrast=round(float(np.median([np.median(q["strength"][q["use"]]) for q in tr])), 2))
         if min(seen) < MIN_SEEN or both.sum() < 6:
             out["tramlines"].append(dict(e, ok=False, why="the tracks were not seen along enough of the line"))

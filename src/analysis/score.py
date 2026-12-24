@@ -107,8 +107,8 @@ QUESTIONS = {
     "Q11": "A T-D2 item that holds up: strong, +1 for D, -1 for A, Checked. None does today.",
 }
 
-# Readings the scorer applies where the rules needed one to be computable at all. Each is listed in the
-# PR that added it for James to confirm; none was chosen by looking at verdicts.
+# Readings the scorer applies where the rules needed one to be computable at all. None was chosen by
+# looking at verdicts. Confirmed by James Greig on 2026-12-24 (change log); a new one needs the same.
 READINGS = {
     "R1": "A hypothesis whose text neither predicts nor counts against an item is marked 0 for it "
           "(construction marks: B; a maker's dated evidence: C).",
