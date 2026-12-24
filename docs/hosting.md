@@ -39,7 +39,9 @@ free plan; two files per traced formation).
 ## What goes online
 
 - Our own records: formations, observations, claims, encoded content,
-  context and, once Phase 4 is done, hypothesis scores.
+  context and, once Phase 4 is done, hypothesis scores. The catalogue leaves
+  out records reviewed as not crop formations (the `scope` table in
+  [data-model.md](data-model.md#scope)); they stay in the index.
 - Our derived geometry (SVG and JSON).
 - For each formation, links to every archive that lists it.
 - The full dataset as versioned downloads (SQLite and CSV), each with its
