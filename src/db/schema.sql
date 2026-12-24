@@ -148,3 +148,15 @@ CREATE TABLE hypothesis_scores (
     scored_at     TEXT,
     PRIMARY KEY (formation_id, hypothesis)
 );
+
+-- Records reviewed by hand as outside the study's scope (data/review/scope.csv, src/ingest/review.py).
+-- A formation with no row here is in scope. Rows are kept, not deleted, so the judgement is visible.
+CREATE TABLE scope (
+    formation_id  TEXT PRIMARY KEY REFERENCES formations(id),
+    verdict       TEXT NOT NULL CHECK (verdict IN ('not_crop_formation')),
+    kind          TEXT NOT NULL CHECK (kind IN ('not_in_plants','no_formation_pictured','commentary_page','mistaken_report')),
+    reason        TEXT NOT NULL,             -- in our own words
+    evidence      TEXT,                      -- what was looked at (source and reference)
+    reviewed_by   TEXT,
+    reviewed_at   TEXT
+);

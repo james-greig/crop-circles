@@ -48,6 +48,7 @@ TABLES = {  # table -> sort key for export
     "geometry": "formation_id",
     "photos": "formation_id, source, source_ref, photo_url",
     "hypothesis_scores": "formation_id, hypothesis",
+    "scope": "formation_id",
 }
 
 
@@ -89,6 +90,9 @@ def build(db_path=DB_PATH, export=True):
     n_scores, scores_skipped = score.load(conn)
     print(f"scores: {n_scores} hypothesis scores loaded (src/analysis/score.py)"
           + (f" ({scores_skipped} skipped: formation no longer in the index)" if scores_skipped else ""))
+    n_scope, skipped_scope = review.load_scope(conn, resolve=registry.resolve)
+    print(f"scope: {n_scope} formation(s) reviewed as out of scope"
+          + (f" ({skipped_scope} skipped: merged or no longer in the index)" if skipped_scope else ""))
     conn.commit()
     registry.save()
 

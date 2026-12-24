@@ -11,6 +11,8 @@ Reads data/index/index.sqlite and writes (rebuilt each time, not committed):
 The home page, the catalogue (site/public/index.html), searches formations.json in
 the browser, so the site needs no database of its own. Raw archive records
 and photos never go in: only each archive's name, its ID and its page's URL.
+Records reviewed as not crop formations (the scope table) are left out; they
+stay in the index with the reason.
 """
 
 import json
@@ -95,8 +97,11 @@ def build(db_path=DB_PATH, public=PUBLIC):
         "observations": rows(conn, "observations", OBSERVATION_FIELDS, "obs_id", "formation_id"),
         "geometry": rows(conn, "geometry", GEOMETRY_FIELDS, "formation_id", "formation_id"),
     }
+    out_of_scope = {i for (i,) in conn.execute("SELECT formation_id FROM scope WHERE verdict = 'not_crop_formation'")}
     conn.close()
     check(formations, linked)
+    formations = [f for f in formations if f["id"] not in out_of_scope]
+    linked = {t: [r for r in rs if r["formation_id"] not in out_of_scope] for t, rs in linked.items()}
 
     by = defaultdict(lambda: defaultdict(list))
     for r in linked["source_records"]:
@@ -140,12 +145,13 @@ def build(db_path=DB_PATH, public=PUBLIC):
     out = Path(public) / "data" / "formations.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
-    return {"formations": len(out_rows), "traced": len(traces), "bytes": out.stat().st_size}
+    return {"formations": len(out_rows), "traced": len(traces), "left_out": len(out_of_scope),
+            "bytes": out.stat().st_size}
 
 
 if __name__ == "__main__":
     import results  # the result pages, from the committed ledgers
     results.build()
     r = build()
-    print(f"{r['formations']} formations, {r['traced']} traced; "
+    print(f"{r['formations']} formations, {r['traced']} traced, {r['left_out']} left out as not crop formations; "
           f"site/public/data/formations.json {r['bytes'] / 1e6:.1f} MB")

@@ -215,6 +215,12 @@ was not named; and 2 that are not press.
   archives happened to cite, and no formation has more than 3. Rule 21 is met for
   the pages we hold, but the archives themselves did not note the press evenly.
 
+- **A few rows are on records that are not crop formations.** The
+  [scope review](data-model.md#scope), done separately, marks 50 records. One
+  claim and four press reports sit on three of them (`CC-1998-US-0012`,
+  `CC-1977-US-0003`, `CC-1990-US-0022`). They are kept, and an analysis that
+  leaves those records out leaves these rows out too.
+
 **Duplicate records hold back the best-covered formations.** 98 of the rows left
 out (55 claims, 43 press) fit two or more index records of what looks like one
 formation, about 30 cases in all. Milk Hill 2001 (`CC-2001-GB-0084` and `-0217`)

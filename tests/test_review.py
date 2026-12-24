@@ -67,5 +67,33 @@ class Load(unittest.TestCase):
         self.assertEqual([c["status"] for c in cands], ["rejected", "unreviewed"])
 
 
+
+class Scope(unittest.TestCase):
+    def test_loads_rows_and_skips_unknown_formations(self):
+        conn = sqlite3.connect(":memory:")
+        conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())
+        conn.execute("INSERT INTO formations (id, place) VALUES ('CC-2005-AU-0001', 'Byron Bay')")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scope.csv"
+            with path.open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["formation_id", "verdict", "kind", "reason", "evidence", "reviewed_by", "reviewed_at"])
+                w.writerow(["CC-2005-AU-0001", "not_crop_formation", "not_in_plants", "drawn on a beach", "photo 701", "tester", "2026-12-20"])
+                w.writerow(["CC-1999-GB-9999", "not_crop_formation", "not_in_plants", "merged away", "", "tester", "2026-12-20"])
+            self.assertEqual(review.load_scope(conn, path), (1, 1))
+        self.assertEqual(conn.execute("SELECT formation_id, verdict FROM scope").fetchall(),
+                         [("CC-2005-AU-0001", "not_crop_formation")])
+        with self.assertRaises(sqlite3.IntegrityError):    # only known verdicts
+            conn.execute("INSERT INTO scope (formation_id, verdict, kind, reason) VALUES ('CC-2005-AU-0001', 'maybe', 'not_in_plants', 'x')")
+
+    def test_committed_list_names_known_formations(self):
+        with review.SCOPE.open(newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertEqual(r["verdict"], "not_crop_formation")
+            self.assertTrue(r["reason"] and r["evidence"] and r["reviewed_by"])
+
+
 if __name__ == "__main__":
     unittest.main()
