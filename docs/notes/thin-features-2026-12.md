@@ -4,8 +4,9 @@ Flattened features under about 4 px wide in the photo were often lost. This
 note says why, what changed, how thin a feature can now be, and what got
 worse. It is to be folded into `docs/benchmark.md` later.
 
-**The real-photo check has not been run.** Everything here is synthetic. The
-check on real photos is to be run on James's Mac before merging.
+**The real-photo check found a fault in the widths, put right on 25 December:**
+see "Widths on coarse crop". The tables after it are from before
+that change. On hard photos their stray areas are too good: see there.
 
 "Before" is `main` at `041588e`. "After" is this change. `main` has since changed
 its correction code (`94146eb`); see "How it was run". "Hard" photos are
@@ -30,6 +31,84 @@ the benchmark's hardest: 30° tilt, 7 px a metre, damage and cloud shadow.
   layer only. It is fixed; see "The untouched check".
 - **Worse:** 7 of 361 idealised traces on seeds 1–4, some thin lines on streaky crop, and
   a few hard photos, by up to 5.6 m² of stray area (seeds 7–8). See "What got worse".
+
+## Widths on coarse crop (2026-12-25)
+
+**The fault.** On two of the 20 real photos (CC-2021-GB-0001 and
+CC-2023-GB-0005) paths came out at half their width or less, and were called
+certain. The crop there is coarse: each reading across a path finds one clump of
+plants, not the path. The middle of many such readings is a clump's width.
+
+**The rule.** Readings of a real path agree. Where the middle half of the
+readings along a path spans more than 0.35 of their median (`WIDTH_SPREAD`), the
+path keeps the width the map gave it and carries `"width_uncertain": true`. The
+crop beside a path is also read further out (`WIDTH_ROOM_PX`, 6 px in all, 2
+before).
+- The span is 0.57–0.74 on the two bad photos, 0.10–0.34 on good ones and under
+  0.06 on synthetic ones. Any limit from 0.30 to 0.40 gives much the same.
+- **It was chosen on these real photos and synthetic seeds 1–2**, so they are no
+  untouched check of it. Synthetic seeds 9–10 are.
+
+**Straight paths against the crop map, all 20 real photos** (250 paths with
+standing crop either side; the map is made by separate code, but is not truth):
+
+| | `main` | Before the rule | With it |
+|---|---|---|---|
+| Under half the map's width and called certain | 8 | 41 | 5 |
+| More than 30% off and called certain | 34 | 65 | 11 |
+| Marked uncertain | – | 5 | 75 |
+
+**Overlap with the crop map, measured layer:**
+
+| | `main` | Before the rule | With it |
+|---|---|---|---|
+| CC-2021-GB-0001 | 0.642 | 0.564 | 0.639 |
+| CC-2023-GB-0005 | 0.718 | 0.713 | 0.717 |
+| CC-2020-GB-0023 | 0.780 | 0.753 | 0.761 |
+| The other 17 | | | within 0.004 of `main` |
+
+- CC-2020-GB-0023 gains thin design lines that show plainly in the photo and
+  that the map mostly reads as standing. Some wide paths there lose a little at
+  their edges. Its idealised layer covers 14% more than `main`'s, with some lines
+  running too far, and needs a look before it is accepted.
+- **Nudged marks (4 tries each) and second photos:** about level with `main`. The
+  worst overlap fell most on CC-2020-GB-0005 (0.857 → 0.829) and rose most on
+  CC-2023-XX-0002 (0.943 → 0.953).
+
+**Synthetic, hard photos.** All three versions use `main`'s newer correction code
+(`8c62b40`):
+
+| Suite, measured layer | Overlap (median) | Stray m² | Damage traced m² | Design lost m² |
+|---|---|---|---|---|
+| Seeds 9–10 (40 runs): `main` | 0.869 | 439 | 626 | 909 |
+| before the rule | 0.888 | 217 | 580 | 754 |
+| **with it** | 0.877 | 387 | 600 | 754 |
+| Seeds 1–4 (80 runs): before the rule | 0.904 | 71 | 1,125 | 937 |
+| **with it** | 0.901 | 100 | 1,150 | 936 |
+
+- **Against `main` on seeds 9–10:** 24 of 40 better by more than 0.005, none worse
+  by that much. The largest rise in stray area is `star` seed 9, 25 → 40 m².
+- **Against the version before the rule it looks worse**, and that is the rule
+  taking back a gain that was not real. Nearly all the difference is 25 arcs, 24
+  of them where nothing is flattened: standing crop and wheel tracks. They were
+  drawn at under half the map's width and called certain. Now they have the map's
+  width and say it is uncertain. That they are traced at all is a fault of the
+  older arc step, not of the widths.
+- **Where the rule applies, the map's width is nearer the truth.** Medians, on
+  the same hard photos: design paths (7) 0.64 → 1.16 m, truly 1.09 m; damage
+  paths (138) 0.58 → 0.77 m, truly 0.85 m.
+- **Idealised layer, seeds 9–10:** about level with `main` in overlap (3 of 34
+  better, 1 worse by 0.039). Stray area 994 → 1,136 m², design lost 703 →
+  467 m². Before the rule stray was 777 m². The false arcs are copied round by
+  the symmetry, so each counts many times.
+- **Idealised layer, typical photos, seeds 1–2 (B):** 10 of 36 worse than before
+  the rule, by up to 0.067 (`extra_disc` seed 1), stray 471 → 654 m², for the
+  same reason. Not compared with `main`.
+- **Clean and typical photos, measured layer:** no trace moved by more than
+  0.0004 in the suite.
+- **Ladder:** as many features found as before the rule, and their widths as
+  accurate. A few 0.2–0.3 m ones now say "unknown". Against that, 4 of 18 hard
+  runs are worse by more than 0.005, by 0.017 at most.
 
 ## The cause
 
@@ -94,7 +173,8 @@ blur (measured at the edges of wide flattened crop).
 - **Where the photo cannot tell the width, the shape carries
   `"width_uncertain": true`.** Its width is then the most it can be, not a
   measurement. This happens when the line looks less than 1.25 times as wide
-  as a hair would.
+  as a hair would. It also happens where the readings along the line disagree;
+  the width is then the map's (see "Widths on coarse crop").
 - Anything that reads widths should leave these out. No analysis does so yet.
 
 **Idealised layer:** copies of a path all take the middle of the widths the
@@ -333,7 +413,7 @@ repository. Both versions traced the same photos.
 
 Settings were chosen on seeds 1 and 2 and frozen before seeds 3–6 were run.
 The width fix came after seeds 5–6, and has no setting. Seeds 7–8 were run
-once, after it.
+once, after it. The rule for coarse crop came last; seeds 9–10 are its check.
 
 ## How it was run
 
@@ -344,9 +424,12 @@ once, after it.
   repository, that does everything before the vectoriser once and then traces
   with `main`'s `vectorise.py` and with the new one. In the 71 cases run both
   ways, `main`'s results are identical.
-- **The benchmark has not been run on this change together with `main`'s newer
-  correction code** (`94146eb`, wheel tracks placed by brightness). The branch
-  merges with it cleanly and the full tests pass on the result.
+- **Seeds 1–8 in the tables below "Widths on coarse crop" were run without
+  `main`'s newer correction code** (`94146eb`, wheel tracks placed by brightness).
+  The runs of 25 December have it (macOS): suite and ladder, hard seeds 1–4 and
+  9–10, clean and typical seeds 1–2, and ladder clean and typical seeds 1–4.
+  Seeds 5–8 were not repeated with the width rule. `main` itself was run on hard
+  seeds 9–10 only, and its stray areas were added from its saved traces.
 - Do not compare the `seconds` in these runs: the second half reuses work.
 
 Reports in `data/benchmark/`, each `.csv` and `.md`, dated `2026-12-24`:
@@ -360,9 +443,18 @@ Reports in `data/benchmark/`, each `.csv` and `.md`, dated `2026-12-24`:
 | Seeds 5–6 with the width fix | as above | `thin-features-check-fixed`, `thin-ladder-check-fixed` |
 | Fresh seeds 7–8 | `thin-features-fresh-base` | `thin-features-fresh` |
 
-The seeds 5–6 reports without "fixed" are from before the width fix. All the
-others in the last column are from the final code.
+The seeds 5–6 reports without "fixed" are from before the width fix. All of
+these are from before the rule for coarse crop. Its reports are dated
+`2026-12-25`:
 
-Tests: `tests/test_thin_crop.py`. With `main`'s `vectorise.py`, 7 of its 20
-tests fail on the result itself and 9 stop with an error, as the new functions
-or their records are not there.
+| | `main` | Before the rule | With it |
+|---|---|---|---|
+| Suite | `thin-widths-main` (hard seeds 9–10) | `thin-widths-base` | `thin-widths` |
+| Ladder | | `thin-widths-ladder-base` | `thin-widths-ladder` |
+| Real photos, nudged marks and pairs | `repeat-thin-widths-base` | | `repeat-thin-widths` |
+
+Tests: `tests/test_thin_crop.py`. Two of its 22 came with the rule for coarse
+crop, and one of those fails without it. Of the other 20, with `main`'s
+`vectorise.py`, 7 fail on the result itself and 9 stop with an error, as the
+new functions or their records are not there. All 544 tests pass on this branch
+merged with `main` at `8c62b40`.

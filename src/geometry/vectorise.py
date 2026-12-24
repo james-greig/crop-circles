@@ -32,7 +32,8 @@ flattened and standing crop and explains it:
    thinner than 0.3 m (slivers along a circle) are dropped.
 6. Widths. A path's, a thin curve's and a thin ring's width is read from the brightness across it, the
    photo's blur taken off (measure_widths). Where the photo cannot tell it, the shape carries
-   "width_uncertain": true and its width is the most it can be, not a measurement.
+   "width_uncertain": true and its width is not a measurement: the most it can be where the line is as
+   thin as the photo's blur, the map's own where the readings along it disagree.
 
 Shapes come out in painting order (the format's rule: a standing shape cuts out what is under it).
 
@@ -279,6 +280,10 @@ THIN_MARGIN = 1.25      # ... and this many times stronger than that
 THIN_SIDE_M = 0.5       # a width is read from the brightness averaged this far either way along the line
 WIDTH_BLUR = 1.25       # a width is measured where the line, half way up, is this many times wider than the photo
                         # would show a hair; nearer to that than this, it only says how wide it can be at most
+WIDTH_SPREAD = 0.35     # ... and where the middle half of the readings along it spans no more than this share of
+                        # their median. One line, one width: under 0.1 on the benchmark's photos, 0.1 to 0.35 on
+                        # most real ones, over 0.5 where the crop is so coarse that a clump passes for the path
+WIDTH_ROOM_PX = 6.0     # the crop beside a line is read this much further apart than the map shows the line wide
 
 
 def crop_levels(flat, bright, inside, ppm):
@@ -519,8 +524,10 @@ def unblurred(seen, blur):
 
 def measure_widths(shapes, f, bright, blur, ppm):
     """Thin shapes' widths, read from the photo's brightness across them, in place. A straight or curved path
-    gets the width measured (its median along it). Where the photo cannot tell the width (unblurred), the
-    shape says so: "width_uncertain": true, its width then being the most it can be, not a measurement. A
+    gets the width measured (its median along it). Where the photo cannot tell the width, the shape says so,
+    "width_uncertain": true, and its width is not a measurement: where the line is as thin as the photo's blur
+    (unblurred), it is the most it can be; where the readings along it disagree (WIDTH_SPREAD), as on coarse
+    crop, where each finds a clump and not the path, it is the one the map gave. A
     ring or ring piece up to THIN_CROP_PX + 1 px wide gets its width measured too, about the middle it had; a
     wider one keeps the radii of the map's edges. blur None: no width under THIN_CROP_PX + 1 can be told. Returns {measured, uncertain}."""
     n = {"measured": 0, "uncertain": 0}
@@ -539,9 +546,11 @@ def measure_widths(shapes, f, bright, blur, ppm):
             t = np.radians(a0 + sw * np.linspace(0, 1, max(4, int(math.radians(sw) * r * ppm))))
             P = np.stack([s["cx"] + r * np.cos(t), s["cy"] + r * np.sin(t)], 1)
         P = np.array([trace.to_px(f, q) for q in P])
-        _, width, _ = line_profile(bright, P, ppm, wide=max(w0, 2.0) + 2)
+        _, width, _ = line_profile(bright, P, ppm, wide=max(w0, 2.0) + WIDTH_ROOM_PX)
         width = width[np.isfinite(width)]
         seen = float(np.median(width)) if len(width) >= 0.3 * len(P) else None
+        if seen is not None and np.subtract(*np.percentile(width, (75, 25))) > WIDTH_SPREAD * seen:
+            seen = None                                    # no one width: the map's stays
         told = None if seen is None else unblurred(seen, blur)
         if blur is None and seen is not None and seen >= THIN_CROP_PX + 1:
             told = seen

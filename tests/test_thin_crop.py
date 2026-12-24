@@ -250,6 +250,30 @@ class Widths(unittest.TestCase):
         self.assertIsNone(vz.unblurred(1.05 * blur, blur))
         self.assertIsNone(vz.unblurred(4.0, None))
 
+    def measured(self, width, map_width, clump, seed=0):
+        """One straight path measured in a photo whose crop comes in clumps 0.3 m or so across, clump (sd, grey
+        levels) strong; the path itself is 65 levels brighter than the crop."""
+        flat = segment((-20.0, 0.0), (20.0, 0.0), width)
+        rng = np.random.default_rng(seed)
+        grain = cv2.GaussianBlur(rng.normal(0, 1, (N, N)), (0, 0), 1.2)
+        bright = (105 + 65 * flat + clump * grain / grain.std()).astype(np.float32)
+        s = {"type": "path", "points": [[-19.0, 0.0], [19.0, 0.0]], "width": map_width}
+        vz.measure_widths([s], F, bright, 2.355 * BLUR, PPM)
+        return s
+
+    def test_coarse_crop_does_not_pass_a_clump_off_as_the_path(self):
+        for seed in range(6):
+            s = self.measured(0.9, 0.8, clump=60, seed=seed)
+            self.assertTrue(s.get("width_uncertain") or abs(s["width"] - 0.9) < 0.27, s)
+            if s.get("width_uncertain"):
+                self.assertEqual(s["width"], 0.8)          # the map's own, untouched
+
+    def test_ordinary_grain_still_gives_a_width(self):
+        for seed in range(6):
+            s = self.measured(0.6, 0.85, clump=8, seed=seed)
+            self.assertNotIn("width_uncertain", s)
+            self.assertAlmostEqual(s["width"], 0.6, delta=0.06)
+
     def test_the_photos_blur(self):
         got = vz.photo_blur((base() > 0.5).astype(np.uint8), photo(base()).astype(np.float32).mean(2), PPM)
         self.assertAlmostEqual(got, 2.355 * BLUR, delta=0.5)
