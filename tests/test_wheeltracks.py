@@ -137,6 +137,44 @@ class WholeField(unittest.TestCase):
         for e in got:
             self.assertAlmostEqual(2 * e["half_width_px"], 9.0, delta=0.12)
 
+    def close(self, crop, soil, gauge, seed=5):
+        """Tramlines `gauge` px apart in a field saved as most JPEGs are, its colour at half the detail."""
+        rng = np.random.default_rng(seed)
+        a = math.radians(self.ANGLE)
+        Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+        x = (Y - H / 2) * math.cos(a) - (X - W / 2) * math.sin(a)
+        m = np.zeros((H, W), np.float32)
+        for o in (-330, -110, 110, 330):
+            for s in (-gauge / 2, gauge / 2):
+                m = np.maximum(m, np.exp(-((x - o - s) / 1.4) ** 2))
+        crop, soil = np.array(crop, np.float32), np.array(soil, np.float32)
+        img = crop + (soil - crop) * m[..., None] + rng.normal(0, 8, (H, W, 3))
+        ok, buf = cv2.imencode(".jpg", np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 75])
+        return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+
+    def test_coarse_colour_does_not_push_close_tracks_apart(self):
+        img = self.close((62, 128, 118), (70, 98, 128), 9.5)
+        got = self.ok(wt.find(img, ring(), coarse=True))
+        self.assertEqual(len(got), 4)
+        self.assertEqual({e["placed_by"] for e in got}, {"brightness"})
+        self.assertAlmostEqual(np.mean([2 * e["half_width_px"] for e in got]), 9.5, delta=0.06)
+
+    def test_tracks_brightness_does_not_show_are_placed_by_colour(self):
+        got = self.ok(wt.find(self.close((60, 120, 100), (60, 101.4, 136.5), 10.5), ring(), coarse=True))
+        self.assertGreaterEqual(len(got), 4)                                # one brightness, two colours
+        self.assertEqual({e["placed_by"] for e in got}, {"colour"})
+
+    def test_the_file_says_how_its_colour_is_kept(self):
+        img = self.close((62, 128, 118), (70, 98, 128), 20)[:64, :64]
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, sampling, coarse in (("a.jpg", cv2.IMWRITE_JPEG_SAMPLING_FACTOR_420, True),
+                                           ("b.jpg", cv2.IMWRITE_JPEG_SAMPLING_FACTOR_422, True),
+                                           ("c.jpg", cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444, False),
+                                           ("d.png", None, False)):
+                path = Path(tmp) / name
+                cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_SAMPLING_FACTOR, sampling] if sampling else [])
+                self.assertEqual(wt.coarse_colour(path), coarse, name)
+
     def test_the_same_again(self):
         again = wt.find(field(self.ANGLE), ring())
         self.assertEqual(again["tramlines"], self.got["tramlines"])
