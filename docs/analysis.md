@@ -843,11 +843,14 @@ from `main` after #60 was merged. It took 4 minutes.
 
 ## T-M4a: exploration
 
-**Status: proposed, not adopted and not registered.** Definitions and checks written on
-2026-12-25, before any similarity between two formations was computed. Code:
+**Status: stopped before the test; not registered.** Photo embeddings fail the checks set for them
+below: how alike two photos are follows the circumstances of the photo more than the design. T-M4a
+was therefore **not computed** from them, and nothing here says whether formations form series. The
+definitions and checks were written on 2026-12-25 and committed (`0a8257d`) before any similarity
+between two formations was computed; none is adopted. No holdout photo was embedded. Code:
 `src/analysis/series.py` (the test, standard library), `src/analysis/embed.py` (embeddings) and
 `src/analysis/embed_checks.py` (photo kinds and the checks), the last two in the separate
-environment; tests in `tests/test_series.py`.
+environment; tests in `tests/test_series.py` and `tests/test_embed.py` (made-up data).
 
 **Frozen setting.** Formations with an image embedding or vector geometry; pairs within 14 days
 and 100 km whose similarity is in the top 5% of all pairs; designs shuffled among formations of
@@ -884,7 +887,7 @@ baseline. Primary, one-sided.
 8. **Shuffle.** Design vectors shuffled among the sample's formations of the same calendar year and
    country, 10,000 draws with `confirm.py`'s seed; the baseline is the median count; p is one-sided.
 9. **Copying baseline.** Known teams' formations with plans or footage dated before: 2 in the
-   index, 30 needed, so "not available"; a result could score at half weight at most.
+   index (both footage), 30 needed, so "not available"; a result could score at half weight at most.
 
 **Does an embedding follow the design, or the photo?** The shuffle does not protect against this.
 Formations close in time and place share the photographer, the flight, the crop's ripeness and the
@@ -908,6 +911,55 @@ whole photo fails and another view passes all three, that view is proposed inste
 by the checks and not by T-M4a's result. If no view passes, the finding is that embeddings follow
 the photo rather than the design, and T-M4a is not computed from them. If T-M4a is computed, the same
 test on the corners alone is its control.
+
+**Sample on the exploration split.** Of 4,003 formations, 1,465 with a day-precise date, a location to
+5 km and a usable photo were shortlisted (10,145 photos). The classifier reached 95% precision and 82%
+recall on the 120 check photos for *design* (at probability 0.7), and 90% and 90% for *drawing* (0.5; only
+10 true drawings, so a rough figure). 1,131 formations have at least one design photo (3,511 photos) and 591 a
+plain drawing (1,157); 40 photos were dropped as filed under two formations. Under the sample rules
+that leaves **958 groups** (808 in Great Britain, 1984 to 2026) with 2,329 close pairs: ample for the test. The
+holdout count was not looked at. Left out beforehand: 41 formations that are location errors or marked as
+not crop formations. The second list (`scope.csv`, 50 records, 32 of them in this split, sha256 `3c9bd4f5…`) comes from a review not
+yet merged; it was read as it stood on 2026-12-24.
+
+**Result of the checks (2026-12-25).** No view passes all three. Logged as I0027 to I0029.
+
+| View | 1. Same design beats same field (needs 80%) | 2. Same formation beats same photographer (needs 80%) | 3. Drawings add / circumstances add (drawings must add more) | Passes |
+|---|---|---|---|---|
+| Whole photo, 224 px (proposed) | 60% | 86% | 0.068 / 0.167 | No |
+| Without colour | 70% | 87% | 0.106 / 0.117 | No |
+| 448 px | 92% | 88% | 0.078 / 0.173 | No |
+| Corners only (control) | 0% | 52% | — | — |
+
+Check 2 rests on 427 formations photographed by two or more named photographers and 2,351 pairs of
+formations by one photographer; check 3 on 456 formations with a photo and a drawing (103,740 pairs). The 95%
+intervals of the drawings' lead in check 3, resampling formations, are −0.163 to −0.045 (whole),
+−0.065 to 0.039 (without colour, so a tie) and −0.160 to −0.033 (448 px).
+
+**What this shows.**
+- *Embeddings do see the design.* They recognise a formation across photographers (check 2, where the
+  corners alone are at chance), and a formation's photo picks out its own drawing over another
+  formation's 93% of the time.
+- *But between different formations, likeness follows the photo's look more.* Nearly all of the
+  circumstances' share comes from the corners (0.09 to 0.15); a shared photographer, season, crop and
+  year add under 0.01 each once the corners are known. Without the corners in the comparison the drawings add more
+  (0.09 to 0.13 against 0.03), so check 3 turns on how alike the photos' surroundings, light and framing are.
+- *And that look would pass for a series.* Added after the checks were read (I0030): T-M4a's sums on
+  the **corners alone** give 429 alike close pairs against 241 shuffled, **1.78 times, p 0.0001**, over the
+  1.5 threshold with hardly any design in view. Formations close in time and place share a photographer in 70% of
+  pairs, others of the same year and country in 44%, and the shuffle breaks that link. A high T-M4a
+  count from photo embeddings could therefore not be read as a series.
+
+**Limits.** The labels are one model's reading of small pictures. The made-up photos are plainer than real
+ones, and most share an outer ring, which makes check 1 strict. Where a design fills the frame, the corners
+hold a little of it. Differences in drawing style count against the embeddings in check 3. Only one model
+was tried.
+
+**Recommendation: do not register T-M4a on photo embeddings.** The frozen text also allows vector geometry,
+which holds no field or light, but only 15 formations are traced. The nearer route is embeddings of
+the plain **drawings**: 522 exploration groups have one, with 672 close pairs. They have their own confound,
+the illustrator's style, so they need checks of the same kind, fixed first. T-M4a has not been
+computed on the drawings either.
 
 ## Scoring (Phase 4)
 

@@ -11,8 +11,8 @@ similarity of two photos is the dot product of theirs. Run at half precision (fl
 Views of a photo, each embedded separately:
   whole    the whole photo, padded to a square with its mean colour (nothing cropped or stretched)
   grey     the same without colour
-  corners  the four corners only, a quarter of the width and height each, their embeddings
-           averaged: mostly field, hedge and light, hardly any design. A control, not a measure
+  corners  the four corners only, a quarter of the width and height each (at 112 pixels), their
+           embeddings averaged: mostly field, hedge and light, hardly any design. A control, not a measure
   sharp    whole, at 448 pixels instead of 224
 
 Results go to the private cache (<cache>/embeddings/<revision>/<view>.npz: sha256 of each photo
@@ -40,7 +40,7 @@ MODEL = "facebook/dinov2-base"
 REVISION = "f9e44c814b77203eaa57a6bdbbd535f21ede1415"
 WEIGHTS_SHA256 = "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841"
 OUT = photo_fetch.CACHE_ROOT / "embeddings" / REVISION[:8]
-VIEWS = {"whole": 224, "grey": 224, "corners": 224, "sharp": 448}
+VIEWS = {"whole": 224, "grey": 224, "corners": 112, "sharp": 448}
 MAX_PRECISION_M = 5000     # as T-C1
 PER_FORMATION = 12         # photos embedded per formation
 MIN_SIDE = 200             # pixels on the shorter side
