@@ -15,7 +15,7 @@ import json
 import re
 import sys
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -178,9 +178,11 @@ def test(bundle, view, left_out, log=print):
              ("without pairs under 5 km apart", own, {"apart_km": 5.0}), ("Great Britain only", own, {"countries": {"GB"}}),
              ("top 2.5%", own, {"share": 0.025}), ("top 10%", own, {"share": 0.10}), ("7 days", own, {"days": 7}),
              ("28 days", own, {"days": 28}), ("50 km", own, {"km": 50.0})]
-    for name, v, kw in runs:
-        r = t_m4a(bundle, v, left_out, draws=series.DRAWS if name.startswith("primary") else 2000, **kw)
-        log(f"{name}: " + json.dumps(r))
+    with ProcessPoolExecutor(4) as pool:
+        jobs = [(name, pool.submit(t_m4a, bundle, v, left_out,
+                                   draws=series.DRAWS if name.startswith("primary") else 2000, **kw)) for name, v, kw in runs]
+        for name, job in jobs:
+            log(f"{name}: " + json.dumps(job.result()))
 
 
 def pair_sheets(bundle, view, left_out, out, log=print):

@@ -890,9 +890,14 @@ from `main` after #60 was merged. It took 4 minutes.
 
 ## T-M4a: exploration
 
-**Status: stopped before the test; not registered.** Photo embeddings fail the checks set for them
+**In short: not registered, and not recommended for it.** On photos the test was not computed, because photo
+embeddings follow the photo (this section). On plain **drawings** the embeddings do follow the design, and close
+formations are somewhat more alike than shuffled ones, 1.39 times (p 0.010), under the frozen 1.5
+([T-M4a on drawings](#t-m4a-on-drawings)).
+
+**Status on photos: stopped before the test.** Photo embeddings fail the checks set for them
 below: how alike two photos are follows the circumstances of the photo more than the design. T-M4a
-was therefore **not computed** from them, and nothing here says whether formations form series. The
+was therefore **not computed** from them, and nothing in this part says whether formations form series. The
 definitions and checks were written on 2026-12-25 and committed (`0a8257d`) before any similarity
 between two formations was computed; none is adopted. No holdout photo was embedded. Code:
 `src/analysis/series.py` (the test, standard library), `src/analysis/embed.py` (embeddings) and
@@ -1006,13 +1011,13 @@ was tried.
 **Recommendation: do not register T-M4a on photo embeddings.** The frozen text also allows vector geometry,
 which holds no field or light, but only 15 formations are traced. The nearer route is embeddings of
 the plain **drawings**: 522 exploration groups have one, with 672 close pairs. They have their own confound,
-the illustrator's style, so they need checks of the same kind, fixed first. T-M4a has not been
-computed on the drawings either.
+the illustrator's style, so they need checks of the same kind, fixed first (next section).
 
 ### T-M4a on drawings
 
-**Written on 2026-12-25 before any similarity between two drawings was computed** (James asked for this
-follow-up that day); none of it is adopted. Exploration split only. Code: `src/analysis/drawing_checks.py`,
+**Status: explored, not registered.** The definitions and checks were written on 2026-12-25 and committed
+(`7e7287a`) before any similarity between two drawings was computed (James asked for this follow-up that day);
+none of it is adopted. Exploration split only. Code: `src/analysis/drawing_checks.py`,
 with `series.py`, `embed.py` and `embed_checks.py`. Everything not named here is as above: model, sample,
 close, alike, shuffle and copying baseline.
 
@@ -1054,6 +1059,59 @@ shuffle and the version without pairs under 5 km all reach 1.5 times with p unde
 not computed on drawings.
 
 **Sample on the exploration split:** 474 groups, 552 close pairs.
+
+**Result of the checks.** All three views pass all four, so *plain* is used, as proposed. Logged as I0032 to I0034.
+
+| View | 1. Same design beats same style (needs 80%) | 2. Same formation beats same hand (needs 80%) | 3. Photos add / circumstances add (photos must add more) | 4. Style alone (needs under 1.5, p over 0.05) |
+|---|---|---|---|---|
+| Plain (used) | 98% | 94% | 0.117 / 0.048 | 1.14 times, p 0.09 |
+| Turned | 98% | 95% | 0.131 / 0.071 | the same |
+| As published | 97% | 92% | 0.125 / 0.065 | the same |
+
+Check 2 rests on 149 formations drawn by two or more hands and 767 pairs of formations by one hand; check 3 on 413
+formations (85,078 pairs). The 95% intervals of the photos' lead in check 3 are 0.006 to 0.128 (plain),
+−0.008 to 0.128 (turned) and 0.002 to 0.116 (as published), so that check is passed, but not by a wide margin.
+
+**Result of T-M4a on exploration.** Logged as I0035 (primary) to I0045.
+
+| | Close pairs | Alike | Shuffled (median) | Ratio | p |
+|---|---|---|---|---|---|
+| **Primary** | 552 | 46 | 33 | **1.39** | 0.010 |
+| Shuffled within the same hand too | 552 | 46 | 36 | 1.28 | 0.029 |
+| Without pairs under 5 km apart | 504 | 40 | 30 | 1.33 | 0.035 |
+| View turned | 552 | 39 | 31 | 1.26 | 0.088 |
+| View as published | 552 | 54 | 42 | 1.29 | 0.028 |
+| Great Britain only | 547 | 42 | 30 | 1.40 | 0.022 |
+| Top 2.5% | 552 | 22 | 17 | 1.29 | 0.13 |
+| Top 10% | 552 | 80 | 64 | 1.25 | 0.016 |
+| 7 days | 298 | 31 | 18 | 1.72 | 0.0015 |
+| 28 days | 1,009 | 75 | 62 | 1.21 | 0.036 |
+| 50 km | 389 | 37 | 23 | 1.61 | 0.003 |
+
+**What this shows.**
+- *A weak lean, not a result.* The primary has about 13 more alike pairs than shuffling gives, out of 552. The ratio is over 1 in every
+  variant, but the primary, the same-hand shuffle and the version without near pairs are all under the frozen 1.5.
+- *Closer pairs lean more:* 1.72 times within 7 days, 1.61 within 50 km. These are two of ten variants and were seen here, so
+  they are a reason for a new hypothesis on new data, not for changing this one's window.
+- *Style explains part of it at most.* The two drawings of an alike pair share a main hand in 39% of cases, those of any close pair in
+  36%; shuffling within hands takes the ratio from 1.39 to 1.28.
+- *By eye,* most of the 46 pairs share a type (round, many-fold, equally dense) more than a motif; a few look like families, such as three rayed
+  designs of 2001. One pair, CC-2020-GB-0003 and CC-2020-GB-0004, is the same design on the same day about 1 km apart, so probably
+  one formation recorded twice; the version without near pairs leaves it out.
+- *Alike is not a series by one maker.* Fashion within a season, or one team copying another, would give the same count, and the copying
+  baseline that should tell these apart is not available (2 formations, 30 needed).
+
+**Could the holdout settle it?** Hardly. The holdout was not looked at; if it has drawings as often as the exploration split, it
+gives about 181 groups, 80 close pairs and 5 alike pairs by shuffling. In 200 random samples of that size from the exploration
+groups, the test reached 1.5 times with p under 0.05 in 12%.
+
+**Limits.** Only formations that someone drew are in: the better known ones, mostly in Great Britain (407 of 474). Drawings are
+readings of a formation, not measurements. The drawing classifier was checked on only 10 true drawings. One model was tried.
+
+**Recommendation: do not register T-M4a on drawings now.** The rule set beforehand is not met, and the holdout is too small to
+settle an effect of this size, so a run would most likely spend it for nothing. It is worth another look once traced geometry covers
+some hundreds of formations, or once enough dated copies are known for the copying baseline. For the tracer, the plain drawings
+are a usable reference: a formation's drawing picks out its own photo over another's in 87% of comparisons.
 
 ## Scoring (Phase 4)
 
@@ -1194,6 +1252,8 @@ python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on on
 python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
 $PY src/analysis/embed.py <bundle>     # photo embeddings -> $CC_CACHE/embeddings/ ($PY: the separate environment)
 $PY src/analysis/embed_checks.py <bundle> real --view whole   # do they follow the design? (T-M4a)
+$PY src/analysis/drawing_checks.py <bundle> embed --view plain    # the same for drawings: embed, checks, test, pairs
+$PY src/analysis/drawing_checks.py <bundle> checks --view plain
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
