@@ -111,3 +111,13 @@ No archive prose is stored; `source_url` leads to the page. Like the review
 above, this is a model's reading: edit a row to change a decision.
 `tests/test_physical_evidence.py` checks that every trace observation has a
 row and that the rows agree with `observations.csv` and `split.csv`.
+
+## Dated claims and press reports
+
+`dated_claims.csv` holds origin claims collected after the first review, and
+`press_reports.csv` holds dated press reports. Both follow the rules in
+[docs/evidence-collection.md](../../docs/evidence-collection.md), one row per
+claim or report, each with its own `source_url`. `src/ingest/evidence.py` loads
+them and stops the build on a row that breaks the rules. Claims load after
+those in `decisions.csv`, so earlier claim ids stay the same. Edit a row to
+correct it. `tests/test_evidence.py` checks both files.

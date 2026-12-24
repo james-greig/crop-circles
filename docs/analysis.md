@@ -890,8 +890,9 @@ from `main` after #60 was merged. It took 4 minutes.
 
 ## Scoring (Phase 4)
 
-**Status: built 2026-12-21; the eleven mapping questions answered and all
-formations rescored 2026-12-24.**
+**Status: built 2026-12-21; the eleven mapping questions answered 2026-12-24;
+rescored 2026-12-25 on the first batch of
+[dated claims](evidence-collection.md). No rule, weight or reading changed.**
 `src/analysis/score.py` turns claims, observations and confirmed dataset
 results into items and verdicts as the frozen
 [Scoring](hypotheses.md#scoring) section and its
@@ -901,27 +902,29 @@ with its score, verdict and the items behind it). Every input, scored or
 not, is listed in `data/analysis/score_items.csv` with its rule, status,
 weight and reason. Tests: `tests/test_score.py`.
 
-**What scores.** 683 inputs: 320 score, 13 repeat a fact already counted, 342
-are neutral and 8 wait. Weight is strength × reliability.
+**What scores.** 999 inputs (683 before the new claims): 539 score, 95 repeat a
+fact already counted, 357 are neutral and 8 wait. Weight is strength × reliability.
 
 | Input | Items | Marks | Rule |
 |---|---|---|---|
-| Maker's footage or plans dated before the formation | 2 | A+ B− D− | strong, Checked: 3 |
-| Made openly or to order, no plans or footage offered | 7 | A+ B− D− | strong, by who reports it (Q6) |
-| Maker, commission and hoax claims without such evidence | 89 | A+ | weak, by claimant, halved for a stake (Q5) |
+| Maker's footage or plans dated before the formation | 32 | A+ B− D− | strong, Checked: 3 |
+| Made openly or to order, no plans or footage offered | 17 | A+ B− D− | strong, by who reports it (Q6) |
+| Maker, commission and hoax claims without such evidence | 249 | A+ | weak, by claimant, halved for a stake (Q5) |
 | Construction marks found | 8 | A+ C− D− | moderate |
 | Construction marks looked for, none found | 19 | A− C+ D+ | weak (Q3) |
 | Witness accounts of lights | 35 | C+ D+ | weak (Q1) |
-| Physical anomalies that fail T-D2, and lab-test claims on them | 79 | D− | weak, Checked, at most 3 per formation (Q4) |
-| Claims that it was natural, non-human, not human-made or not natural | 12 | C+, D+, A− or C− | weak (Q8) |
+| Physical anomalies that fail T-D2, and lab-test claims on them | 84 | D− | weak, Checked, at most 3 per formation (Q4) |
+| Claims that it was natural, non-human, not human-made or not natural | 108 | C+, D+, A− or C− | weak (Q8) |
 | H0008, for the 82 holdout formations it counted | 82 | M2+ | moderate at half weight: 1 |
-| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 342 | none | neutral (Q2, Q4, Q10) |
+| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 357 | none | neutral (Q2, Q4, Q10) |
 | Time windows; court convictions; `other` observations | 8 | none | wait: on T-A1 (4), on the court records (2, Q7), on the review queue (2, Q9) |
 
-The B part of Q5 (a claim made after press coverage, with no earlier
-evidence) is not scored for any formation, because the index holds no dates
-of press coverage. **So no input can support B today, and "fits B: 0" says
-nothing for or against it.**
+The B part of Q5 (a claim made after press coverage, with no earlier evidence)
+is still not scored for any formation. The index has held press dates since
+2026-12-25, but the scorer does not compare them yet, and no claim would qualify
+if it did: of the 6 claims whose source says there was no earlier evidence, none
+is dated after a known press report. **So no input supports B today, and "fits
+B: 0" says nothing for or against it.**
 
 **The order things happened in.** The eleven readings were adopted after the
 first verdict counts had been seen (2 fit A, 8 unexplained, 5,521 with no
@@ -932,38 +935,57 @@ had been seen, and are in the change log.
 
 **Who or what made it** (5,531 formations):
 
-| Verdict | Formations | Before the readings |
-|---|---|---|
-| fits A | 2 | 2 |
-| fits B, C or D | 0 | 0 |
-| unexplained | 194 | 8 |
-| unexplained (no evidence) | 5,335 | 5,521 |
+| Verdict | Now (2026-12-25) | Before the new claims (2026-12-24) | Before the readings |
+|---|---|---|---|
+| fits A | 15 | 2 | 2 |
+| fits B, C or D | 0 | 0 | 0 |
+| unexplained | 348 | 194 | 8 |
+| unexplained (no evidence) | 5,168 | 5,335 | 5,521 |
 
-The two that fit A are filmed builds (A 3, B −3, D −3): Bower and Chorley's
-demonstration in front of the press in 1991 (`CC-1991-GB-0039`), and the MIT
-students' formation filmed by the Discovery Channel in 2002
-(`CC-2002-US-0026`). For the 194 unexplained, the evidence is too weak to
-settle anything: the highest score is 1.5 for A, 0.6 for C and 0.6 for D,
-against the 3 needed to fit. Of the 5,335 with no evidence, 5 have an input
-that waits. Read literally ("no items at all", counting neutral and waiting
-inputs as items), 4,987 formations have none.
+All 15 fit A for the same reason: a source says that plans or filming existed
+before the formation did (A 3 or 3.3, B −3, D −3). Nobody on the project has
+seen the plans or films.
+
+| Formation | What the source says |
+|---|---|
+| `CC-1991-GB-0039` Chilgrove | Bower and Chorley's demonstration in front of the press (scored before) |
+| `CC-2002-US-0026` Careytown | MIT students, filmed by the Discovery Channel (scored before) |
+| `CC-1992-GB-0104` | The 1992 crop circle making competition, to a set design |
+| `CC-1997-NL-0014` Nieuwerkerk | A Dutch team showed its planning and had the farmer's permission |
+| `CC-1998-GB-0069`, `-0070` Milk Hill | Two demonstrations filmed for the BBC's Countryfile |
+| `CC-1998-NZ-0001` Winton | Made on camera for NBC |
+| `CC-1999-GB-0071` Avebury | Ordered by the Daily Mail; the makers show the diagrams they carried |
+| `CC-2000-GB-0102` Erddig | Made for Channel 4 and filmed; design published the day before |
+| `CC-2002-GB-0088` Poynings | Made for a Levellers video, with the band filmed helping |
+| `CC-2004-GB-0009` Yatesbury | Hello Kitty, for Sanrio; construction diagrams shown |
+| `CC-2005-US-0002` Riverside, Missouri | A design mown for the city; arguably not a crop formation |
+| `CC-2009-GB-0053` Yatesbury | Made for National Geographic; working diagram shown |
+| `CC-2010-GB-0071` Yatesbury | The QI logo, for the BBC; photographed being made |
+| `CC-2024-GB-0005` Badbury Rings | A blog says a team published the plan four months earlier; it reports two of them saying that others stole the design and made it |
+
+These are mostly open commissions, so they say little about formations nobody
+claims. For the 348 unexplained, the evidence is too weak to settle anything:
+the highest score is 1.5 for A, 0.6 for C and 0.6 for D, against the 3 needed
+to fit. Of the 5,168 with no evidence, 5 have an input that waits. Read
+literally ("no items at all", counting neutral and waiting inputs as items),
+4,818 formations have none.
 
 **Does it carry a message**: M1–M4 are **not settled** for all 5,531
 formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
 "evidence of a message" needs. M1, M3 and M4 have no items at all; M1 and
 M4 wait on vector geometry.
 
-**E** is assessed across subsets at the end, not per formation. With 2
-formations fitting anything, there are no subsets to compare.
+**E** is assessed across subsets at the end, not per formation. All 15
+formations that fit anything fit A, so there are no subsets to compare.
 
 **Sensitivity** (each frozen number halved and doubled, one at a time):
 
 | Setting | Halved | Frozen | Doubled |
 |---|---|---|---|
-| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
-| Lead (2) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
-| Weakening item that blocks (2) | 2 fit A | 2 fit A | 2 fit A |
-| Per-source cap (3) | 0 fit A (196 unexplained) | 2 fit A | 2 fit A |
+| Score to fit (3) | 15 fit A | 15 fit A | 0 fit A (363 unexplained) |
+| Lead (2) | 15 fit A | 15 fit A | 0 fit A (363 unexplained) |
+| Weakening item that blocks (2) | 15 fit A | 15 fit A | 15 fit A |
+| Per-source cap (3) | 0 fit A (363 unexplained) | 15 fit A | 15 fit A |
 | Message threshold (±3) | all M not settled | all M not settled | all M not settled |
 
 No setting gives any formation evidence of a message, or a fit to B, C or D.

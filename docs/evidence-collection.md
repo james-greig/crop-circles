@@ -158,8 +158,108 @@ whichever way the row leans.
 | **Rules 21 and 22 were added** and the storage rules after them renumbered | James Greig's two conditions for the `press_reports` table. One report found outside a whole-index search, a BBC page on `CC-2000-RU-0001`, was taken out under rule 21; the claims it dates stay |
 | **Rule 13, evidence.** A later source may also complete the evidence fields of an existing claim, under rules 14–16 | The rule covered only the date |
 
-**How the reading was done.** The Connector and Croppie pages were read by
-Claude agents working from the rules above, who had to copy the words behind
+| **Rule 23, names.** The Croppie's later posts accuse people by name of making formations. The claim is entered and the name is left out | They did not make the claim themselves. The blog is openly hostile to them |
+
+**How the reading was done.** The Connector, Croppie and makers' pages were read
+by Claude agents working from the rules above, who had to copy the words behind
 every row. A script checked each of those quotations against the page, and
 another Claude reviewed every row and decided it. The quotations stay outside
 the repo. No person has checked the rows yet.
+
+## Results of the first batch (2026-12-25)
+
+Collected from the caches of the Connector (350 pages read), Vigay, ICCRA and
+Crop Decoder, from The Croppie (all 291 posts) and from the makers' own site,
+circlemakers.org (198 archived pages, 29 of them copies of its news page), plus
+one BBC page. Every row has its source URL.
+
+| | Before | After |
+|---|---|---|
+| Origin claims | 116 | 432 |
+| Formations with an origin claim | 106 | 281 |
+| `hoax` | 55 | 168 |
+| `made_by_named_team` | 23 | 67 |
+| `commissioned` | 23 | 66 |
+| `not_human_made` | 5 | 66 |
+| `non_human` | 2 | 27 |
+| `natural` | 5 | 15 |
+| `not_natural` | 2 | 6 |
+| `other` | 1 | 17 |
+| Hoax, maker and commission claims | 101 | 301 |
+| of which dated (any precision) | 21 | 107 |
+| of which dated to the day | 6 | 83 |
+| Dated press reports | 0 | 96 |
+| Formations with a first known press date | 0 | 78 |
+
+316 claims are new, in `data/review/dated_claims.csv`. Six claims from the first
+review gained a date or evidence, and their notes name the source. The 96 press
+reports are in `data/review/press_reports.csv`.
+
+**Left out of the pages read:** 517 claims and 165 press reports that fit no
+index record, or more than one; 107 passages with no clear view on origin; 87
+press mentions with no day date; 43 repeats of a claim already held; 6 claims
+about a later addition only; 6 matches that were too weak; 3 reports whose outlet
+was not named; and 2 that are not press.
+
+**What to be careful of**
+
+- **Nobody on the project has seen the plans or films.** The sources say they
+  exist. A claim with evidence dated before the formation is only as good as that
+  statement.
+- **Two sources supply most of the dates.** Of the 57 formations with a hoax or
+  maker claim dated to the day, 28 are dated only by The Croppie, usually within
+  days of the formation being reported. Its author holds strong views on some
+  makers. Much of the rest comes from the Circlemakers, who gain from being
+  believed.
+- **Press reports are not yet a measure of press coverage.** They are what the
+  archives happened to cite, and no formation has more than 3. Rule 21 is met for
+  the pages we hold, but the archives themselves did not note the press evenly.
+
+**Duplicate records hold back the best-covered formations.** 98 of the rows left
+out (55 claims, 43 press) fit two or more index records of what looks like one
+formation, about 30 cases in all. Milk Hill 2001 (`CC-2001-GB-0084` and `-0217`)
+alone loses 25 rows and some 18 outlets. Others are West Kennett 2002
+(`CC-2002-GB-0025`/`-0026`), Stonehenge 2002 (`-0027`/`-0194`), the 1996 DNA design
+(`CC-1996-GB-0011`/`-0173`), Windmill Hill 1996 (`-0053`/`-0103`), and the
+Mitsubishi car of 1998 (`CC-1998-GB-0089`/`-0194`). They need a decision on
+merging before anyone lists the formations with the most press.
+
+## Can T-B1 reach 30 groups in each split?
+
+**Not from the sources we may collect from.** T-B1 has not been run. This counts
+only groups, and does not look at which split any of them is in.
+
+| | Groups |
+|---|---|
+| With a hoax or maker claim dated to the day, before | 3 |
+| The same, now | 57 |
+| Needed overall for about 30 in the holdout (about 28% of groups) | about 107 |
+| Expected in the holdout now | about 16 |
+| Added if the duplicate records were settled | up to 9 |
+| With a hoax or maker claim of any date, or none | 186 |
+
+- Exploration probably passes 30 already. The holdout is about half way.
+- A claim dated to the month or year is no use to a 14-day window.
+- What is left to collect automatically (Telegraph, Independent, single cited
+  pages, Trove) might add 10 to 20 groups, a guess. With the duplicates settled
+  that gives roughly 75 to 85: still short.
+- The makers' own news page is no longer a source of growth. It dates 88 more
+  hoax and maker claims, but on formations the index does not hold, or that
+  cannot be told apart.
+- **A person searching the British Newspaper Archive and the Wiltshire and
+  Hampshire papers could reach it.** 129 groups already have a hoax or maker claim
+  without a day date; about 50 of them would have to be dated.
+
+**Two problems that more data will not fix**
+
+1. **The event list cannot be drawn up yet.** It needs the 20 formations with the
+   most press, and 96 reports with at most 3 on any formation cannot rank them.
+   Under rule 22 it must be fixed before T-B1 is run.
+2. **The null model may make T-B1 pass for the wrong reason.** It shifts the
+   events by a random number of days within the year. Formations, press and hoax
+   stories all fall in summer: 42 of the 63 day-dated claims are from June to
+   August. Moving the events out of season would lower the baseline on its own,
+   with no reaction to anything. The same goes for claims that simply follow their
+   own formation by a few days. A shift kept inside the season, and leaving out
+   claims about the event formation itself, would deal with both. That changes a
+   frozen test, so it is James's decision, and it must be made before T-B1 is run.
