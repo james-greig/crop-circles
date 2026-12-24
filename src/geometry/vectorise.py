@@ -1192,7 +1192,9 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
     maps putting one's outline within MATCH_M of the other's. Each copy in turn is tried standing for
     the set (every other copy replaced by the map of it that best fits that copy's place), and so is
     each n-th of a polygon going round the centre (_one_round); the one that fits the map best
-    (score(shapes), lower better) is kept if it fits at least as well as the shapes did. only: the
+    (score(shapes), lower better) is kept if it fits at least as well as the shapes did. Copies of a path
+    first all get the set's middle width, among those the photo could tell: a copy painted in by the
+    averaging has no flattened crop of its own to read a width from. only: the
     indices of the shapes to consider (default all). Returns how many sets were made exact."""
     O = np.asarray(centre, float)
     G = _group(n, mirror_dir)
@@ -1231,6 +1233,10 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
             done[j] = True
         if len(members) < 2:
             continue
+        told = [shapes[j]["width"] for j in members if s["type"] == "path" and not shapes[j].get("width_uncertain")]
+        for j in members if told else []:
+            shapes[j]["width"] = round(float(np.median(told)), 3)
+            shapes[j].pop("width_uncertain", None)
         now = score(shapes)
         best = None
         samples = {j: _samples(shapes[j]) for j in members}
@@ -2600,7 +2606,9 @@ def exact_arcs(shapes, centre, n, mirror_dir=None, tol=EXACT_ARC_M, only=None):
             continue
         mean, out = np.mean([m[2] for m in st], 0), np.mean([m[3] for m in st], 0)
         rs = [radius(shapes[m[0]]) for m in st]
-        wm = float(np.mean([shapes[m[0]]["r_out"] - shapes[m[0]]["r_in"] for m in st]))
+        # their width: the mean of those the photo could tell, if it could tell any
+        told = [m[0] for m in st if not shapes[m[0]].get("width_uncertain")]
+        wm = float(np.mean([shapes[i]["r_out"] - shapes[i]["r_in"] for i in told or [m[0] for m in st]]))
         circle = _circ3(*mean)
         r = float(np.clip(circle[2], max(min(rs), wm / 2), max(rs))) if circle else float(np.mean(rs))
         if circle is None or r != circle[2]:            # through the mean middle, curving as the copies do
@@ -2614,6 +2622,8 @@ def exact_arcs(shapes, centre, n, mirror_dir=None, tol=EXACT_ARC_M, only=None):
             a0, sw = ang[0], (ang[2] - ang[0]) % 360
             shapes[i].update(cx=round(float(cx), 3), cy=round(float(cy), 3), r_in=round(r - wm / 2, 3),
                              r_out=round(r + wm / 2, 3), a0=round(a0, 2), a1=round(a0 + sw, 2))
+            if told:
+                shapes[i].pop("width_uncertain", None)
             made += 1
     return made
 

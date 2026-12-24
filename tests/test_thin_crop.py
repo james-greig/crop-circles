@@ -259,6 +259,43 @@ class Widths(unittest.TestCase):
         self.assertAlmostEqual(vz._above_chance([(50, 9.0), (40, 7.0)], [(45, 6.5)]), vz.THIN_MARGIN * 6.5)
 
 
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CopiesShareAMeasuredWidth(unittest.TestCase):
+    """The idealised layer paints in a spoke the design lacks; the width read there, from standing crop, must
+    not become every spoke's (found on spokes_one_missing: twelve spokes of 0.23 m for eleven of 0.6 m)."""
+
+    def spokes(self, odd):
+        out = []
+        for k in range(6):
+            c, s = math.cos(math.radians(60 * k)), math.sin(math.radians(60 * k))
+            out.append({"type": "path", "points": [[5 * c, 5 * s], [20 * c, 20 * s]], "width": 0.6 + 0.01 * (k % 3)})
+        out[4].update(odd)
+        return out
+
+    def test_the_odd_copy_does_not_stand_for_the_rest(self):
+        for odd in ({"width": 0.23, "width_uncertain": True}, {"width": 0.23}):
+            sh = self.spokes(odd)
+            # a map that would rather have them narrow
+            vz.replicate(sh, (0.0, 0.0), 6, score=lambda q: sum(s["width"] for s in q))
+            for s in sh:
+                self.assertAlmostEqual(s["width"], 0.61, delta=0.011)
+                self.assertNotIn("width_uncertain", s)
+
+    def test_no_copy_told_none_told(self):
+        sh = [dict(s, width=0.2, width_uncertain=True) for s in self.spokes({})]
+        vz.replicate(sh, (0.0, 0.0), 6)
+        self.assertTrue(all(s["width_uncertain"] and s["width"] == 0.2 for s in sh))
+
+    def test_thin_arcs(self):
+        arcs = [{"type": "arc", "cx": 0.0, "cy": 0.0, "r_in": 9.8, "r_out": 10.2, "a0": 120.0 * k, "a1": 120.0 * k + 40}
+                for k in range(3)]
+        arcs[1].update(r_in=9.95, r_out=10.05, width_uncertain=True)
+        self.assertEqual(vz.exact_arcs(arcs, (0.0, 0.0), 3), 3)
+        for s in arcs:
+            self.assertAlmostEqual(s["r_out"] - s["r_in"], 0.4, delta=0.002)
+            self.assertNotIn("width_uncertain", s)
+
+
 class Ladder(unittest.TestCase):
     def test_kept_apart_from_the_suite(self):
         names = {c["name"] for c in designs.library()}
