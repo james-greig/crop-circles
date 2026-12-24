@@ -1,15 +1,15 @@
 | Stage | Condition | Layer | Runs | Recall | Precision | Missed m² | Invented m² | Area err % | Edge median m | Radius err median % | Roundness % | Scale err % | Probes passed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | A | clean | measured | 12 | 1.00 | 1.00 | 0.0 | 0.0 | 5.2 | 0.00 | 0.08 | 0.00 | 0.0 | 0 of 0 |
-| A | clean | idealised | 8 | 0.46 | 1.00 | 0.0 | 0.0 | -2.1 | 0.07 | 0.09 | 0.02 | 0.0 | 0 of 0 |
+| A | clean | idealised | 8 | 0.86 | 1.00 | 0.0 | 0.0 | 4.4 | 0.07 | 0.08 | 0.02 | 0.0 | 0 of 0 |
 | A | typical | measured | 12 | 1.00 | 1.00 | 0.0 | 0.0 | 4.2 | 0.00 | 0.06 | 0.06 | 0.0 | 0 of 0 |
-| A | typical | idealised | 8 | 0.43 | 1.00 | 0.0 | 0.0 | -5.2 | 0.06 | 0.07 | 0.06 | 0.0 | 0 of 0 |
+| A | typical | idealised | 8 | 0.86 | 1.00 | 0.0 | 0.0 | 2.5 | 0.07 | 0.06 | 0.06 | 0.0 | 0 of 0 |
 | B | clean | measured | 12 | 1.00 | 1.00 | 0.0 | 0.0 | 2.9 | 0.00 | 0.04 | 0.01 | 0.0 | 0 of 0 |
-| B | clean | idealised | 8 | 0.36 | 1.00 | 0.0 | 0.0 | -2.9 | 0.10 | 0.05 | 0.01 | 0.0 | 0 of 0 |
+| B | clean | idealised | 8 | 0.68 | 1.00 | 0.0 | 0.0 | 3.2 | 0.10 | 0.04 | 0.01 | 0.0 | 0 of 0 |
 | B | typical | measured | 12 | 1.00 | 1.00 | 0.0 | 0.0 | 4.0 | 0.00 | 0.04 | 0.01 | -0.1 | 0 of 0 |
-| B | typical | idealised | 8 | 0.32 | 1.00 | 0.0 | 0.0 | -4.1 | 0.10 | 0.10 | 0.01 | -0.1 | 0 of 0 |
+| B | typical | idealised | 8 | 0.64 | 1.00 | 0.0 | 0.0 | 3.1 | 0.10 | 0.10 | 0.01 | -0.1 | 0 of 0 |
 | B | hard | measured | 12 | 1.00 | 1.00 | 0.0 | 0.0 | 11.4 | 0.00 | 0.06 | 0.02 | -0.6 | 0 of 0 |
-| B | hard | idealised | 8 | 0.71 | 1.00 | 0.0 | 0.0 | 3.9 | 0.07 | 0.11 | 0.01 | -0.6 | 0 of 0 |
+| B | hard | idealised | 8 | 0.86 | 1.00 | 0.0 | 0.0 | 10.7 | 0.07 | 0.11 | 0.01 | -0.6 | 0 of 0 |
 
 Medians over every run (designs and seeds). Probes passed are totals.
 
@@ -18,15 +18,15 @@ Totals, thin pieces included (`stray` in run.py; precision and invented m² abov
 | Stage | Condition | Layer | Runs | Stray m² | of it on wheel tracks | Worst run's stray | Damage m² | Lost m² |
 |---|---|---|---|---|---|---|---|---|
 | A | clean | measured | 12 | 2.0 | 0.0 | 0.9 (thin_curves, seed 4) | 0.0 | 33.7 |
-| A | clean | idealised | 8 | 8.3 | 0.2 | 3.0 (thin_curves, seed 3) | 0.0 | 58.7 |
+| A | clean | idealised | 8 | 11.4 | 0.1 | 3.6 (thin_curves, seed 1) | 0.0 | 35.3 |
 | A | typical | measured | 12 | 0.7 | 0.2 | 0.7 (thin_curves, seed 2) | 0.0 | 29.2 |
-| A | typical | idealised | 8 | 5.3 | 0.1 | 2.4 (thin_curves, seed 2) | 0.0 | 66.1 |
+| A | typical | idealised | 8 | 20.8 | 0.9 | 6.2 (thin_curves, seed 1) | 0.0 | 43.1 |
 | B | clean | measured | 12 | 2.1 | 0.0 | 0.8 (thin_curves, seed 4) | 0.0 | 54.6 |
-| B | clean | idealised | 8 | 24.6 | 1.3 | 7.3 (thin_curves, seed 4) | 0.0 | 81.2 |
+| B | clean | idealised | 8 | 33.6 | 0.9 | 9.7 (thin_curves, seed 2) | 0.0 | 50.6 |
 | B | typical | measured | 12 | 1.4 | 0.0 | 1.1 (thin_curves, seed 3) | 0.0 | 16.8 |
-| B | typical | idealised | 8 | 38.8 | 2.5 | 27.1 (thin_curves, seed 1) | 0.0 | 73.3 |
+| B | typical | idealised | 8 | 56.5 | 3.0 | 29.9 (thin_curves, seed 1) | 0.0 | 39.4 |
 | B | hard | measured | 12 | 23.9 | 7.2 | 9.7 (thin_paths, seed 1) | 176.2 | 27.5 |
-| B | hard | idealised | 8 | 122.2 | 9.5 | 66.2 (thin_curves, seed 1) | 5.4 | 27.4 |
+| B | hard | idealised | 8 | 140.5 | 10.1 | 73.7 (thin_curves, seed 1) | 5.8 | 21.2 |
 
 **thin_curves**: found is shown along 80% of itself or more; shown is the mean over the features; width error is the median of those whose width the trace says it knows, and unknown how many say they don't.
 
