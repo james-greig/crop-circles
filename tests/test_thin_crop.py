@@ -291,6 +291,21 @@ class Ladder(unittest.TestCase):
         self.assertEqual((rows[2]["shown"], rows[2]["width_m"]), (0.0, None))
         self.assertEqual(rows[3]["width_known"], 0.0)
 
+    @unittest.skipIf(run is None, "needs numpy and OpenCV (the tracing environment)")
+    def test_the_report_counts_stray_lost_and_unknown_widths(self):
+        t = {"photo_px": [1.5, 2.0], "true_m": 0.24, "gap_m": 0.5, "off_m": 0.0, "type": "path"}
+        thin = [dict(t, shape=2, width=0.2, shown=1.0, width_m=0.4, width_known=0.0),
+                dict(t, shape=3, width=0.2, shown=0.0, width_m=None, width_known=None),
+                dict(t, shape=4, width=0.3, shown=0.9, width_m=0.21, width_known=1.0)]
+        layer = {"stray_m2": 3.0, "stray_on_tracks_m2": 1.0, "damage_m2": 2.0, "lost_m2": 4.0, "thin": thin}
+        rs = [{"case": "thin_paths", "stage": "B", "condition": "hard", "seed": k, "ok": True, "layers": {"measured": layer}}
+              for k in (1, 2)]
+        self.assertIn("| B | hard | measured | 2 | 6.0 | 2.0 | 3.0 (thin_paths, seed 1) | 4.0 | 8.0 |", run.stray_md(rs))
+        got = run.thin_md(rs)
+        self.assertIn("| B | hard | 0.2 | 1.5 to 2.0 | 2 of 4 | 50% | 0.5 | – | 2 of 2 |", got)
+        self.assertIn("| B | hard | 0.3 | 1.5 to 2.0 | 2 of 2 | 90% | 0.5 | -0.03 | 0 of 2 |", got)
+        self.assertEqual(run.stray_md([dict(rs[0], layers={"measured": {}})]), [])
+
 
 if __name__ == "__main__":
     unittest.main()
