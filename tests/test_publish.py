@@ -87,6 +87,21 @@ class Publish(unittest.TestCase):
             self.assertNotIn("photo", published["source"])
             self.assertEqual(published["shapes"], DESIGN["shapes"])
 
+    def test_leaves_out_records_that_are_not_crop_formations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn, db, geo = index(tmp)
+            store.load(conn, geometry_dir=geo)
+            conn.execute("INSERT INTO claims (formation_id, claim) VALUES ('CC-2001-GB-0001', 'hoax')")
+            conn.execute("INSERT INTO scope (formation_id, verdict, kind, reason) VALUES "
+                         "('CC-2001-GB-0001', 'not_crop_formation', 'no_formation_pictured', 'a stone circle')")
+            conn.commit()
+            conn.close()
+            public = Path(tmp) / "public"
+            r = build.build(db_path=db, public=public)
+            self.assertEqual((r["formations"], r["traced"], r["left_out"]), (1, 0, 1))
+            self.assertNotIn("CC-2001-GB-0001", (public / "data" / "formations.json").read_text())
+            self.assertEqual(list((public / "geometry").iterdir()), [])
+
     def test_refuses_rows_for_unknown_formations(self):
         with tempfile.TemporaryDirectory() as tmp:
             conn, db, _ = index(tmp)

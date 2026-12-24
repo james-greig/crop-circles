@@ -11,6 +11,7 @@ import csv
 from pathlib import Path
 
 DECISIONS = Path(__file__).resolve().parents[2] / "data" / "review" / "decisions.csv"
+SCOPE = DECISIONS.parent / "scope.csv"
 
 
 def _source_url(conn, row):
@@ -54,3 +55,25 @@ def load(conn, path=DECISIONS):
                  r["evidence"] or None, before, _source_url(conn, r), r["detail"] or None, reviewed))
             n_claims += 1
     return n_obs, n_claims, skipped
+
+
+def load_scope(conn, path=SCOPE, resolve=lambda fid: fid):
+    """Load data/review/scope.csv into the scope table; returns (rows loaded, skipped)."""
+    path = Path(path)
+    if not path.exists():
+        return 0, 0
+    with path.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    known = {r[0] for r in conn.execute("SELECT id FROM formations")}
+    loaded = skipped = 0
+    for r in rows:
+        fid = resolve(r["formation_id"])
+        if fid not in known or fid != r["formation_id"]:    # merged with another record: judge the pair again
+            skipped += 1
+            continue
+        conn.execute("INSERT INTO scope (formation_id, verdict, kind, reason, evidence, reviewed_by, reviewed_at) "
+                     "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (fid, r["verdict"], r["kind"], r["reason"], r["evidence"] or None,
+                      r["reviewed_by"] or None, r["reviewed_at"] or None))
+        loaded += 1
+    return loaded, skipped
