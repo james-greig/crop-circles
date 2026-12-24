@@ -3,17 +3,75 @@
 Map version 4 (`src/geometry/cropmap.py`). The map is still evidence only: the
 trace does not read it. To be folded into `docs/benchmark.md` later.
 
-**The real-photo check has not been run.** It needs James's Mac, and comes
-before merging. Everything below is on synthetic scenes.
+**The real-photo check was run on James's Mac on 25 December 2026**, after
+merging: see "Real photos". The rest is on synthetic scenes.
 
 | Fault | Found on | Result |
 |---|---|---|
-| 1. Local light reads open field as flattened | CC-2021-GB-0017 | fixed on the synthetic scenes |
-| 2. The map follows unmarked tramlines out of the design | CC-2020-GB-0007 | fixed on the synthetic scenes |
+| 1. Local light reads open field as flattened | CC-2021-GB-0017 | fixed on the synthetic scenes; on the photo much less, but not gone |
+| 2. The map follows unmarked tramlines out of the design | CC-2020-GB-0007 | fixed on the synthetic scenes and on the photo |
 | 3. Watermark text is read as crop | CC-2020-GB-0024 | left as it was: it cannot be told apart reliably |
 
-**Recommendation on the light: change the default to `local`, if CC-2021-GB-0017
-reads cleanly on the Mac.** The default has not been changed. See "Field or local".
+**Recommendation on the light: keep `field` as the default.** The condition for
+changing to `local` was that CC-2021-GB-0017 reads cleanly with it, and it does
+not. See "Real photos".
+
+## Real photos
+
+The 20 traced formations, versions 3 (`041588e`) and 4 (`398eae9`), both lights,
+from the same saved corrections, drafts and corrected photos. Figures:
+`data/benchmark/maps-real-2026-12-25.csv`. Version 3 gave exactly the figures in
+`maps-real-2026-12-24.csv`. The photos are those from before the re-trace of 25
+December, which replaced some of them in the cache during the first try at this
+check; that try was thrown away and all 80 maps were made from the backed-up set.
+
+| Formation | Measure | Light | Version 3 | Version 4 | Expected |
+|---|---|---|---|---|---|
+| CC-2021-GB-0017 | uncertain | local | 24.4% | 13.7% | near field's 8.8%: **only part of the way** |
+| CC-2021-GB-0017 | uncertain | field | 8.8% | 8.8% | no change: yes |
+| CC-2020-GB-0007 | beyond the ring | field | 36.1% | 10.9% | a sharp fall: yes |
+| CC-2020-GB-0007 | beyond the ring | local | 37.8% | 10.7% | a sharp fall: yes |
+| CC-2020-GB-0024 | uncertain | field | 17.5% | 17.5% | little change: yes |
+| CC-2020-GB-0024 | uncertain | local | 14.4% | 13.8% | little change: yes |
+
+- **CC-2021-GB-0017, local light:** a grainy band is still there past the ring, at
+  the top, left and lower left. Just past the ring (1.04-1.13 of its radius) local
+  light reads 3.2 points more as flattened than field light does; it was 12.1.
+- **CC-2020-GB-0007:** all six wheel tracks are found and none is followed.
+- **CC-2020-GB-0024:** the watermark is still read as crop.
+- **CC-2022-GB-0007, field light:** 97% low contrast before, 20% now, so the map can
+  be read. Its saved correction is poor (the tramlines are far from parallel),
+  which is not the map's doing.
+- **Field light is otherwise as it was:** besides CC-2020-GB-0007 and
+  CC-2022-GB-0007 only CC-2021-GB-0001 moves by more than 0.05 points (beyond the
+  ring, 7.4 to 6.9%).
+
+**`field_lines`.** Lines are listed on 8 of the 20 (24 in field light, 23 in local).
+By eye, all but one lie along real tramlines. **The false one** is on CC-2020-GB-0005 in field light: it
+runs slantwise through the design, along its radial paths. It costs
+nothing there, as the map is the same as version 3's, but it is the wrong kind of
+line to list. No shape in any saved trace is left outside the map by version 4.
+
+### New faults, both in local light
+
+- **CC-2020-GB-0007 loses part of its outer ring.** At the shaded top, 5.6% of
+  the ring's line is low contrast and 3.1% (about 10 degrees) is outside the map;
+  version 3 missed 0.2%, helped by its straying over the field there. In field light
+  version 4 reads more of the ring than version 3 did (91.5%, from 85.3%). The saved trace does
+  not have this ring, so checking against the trace does not show the loss.
+- **It reads less of the design on grainy photos.** Share of the traced
+  flattened crop read as flattened, local light, version 3 to 4 (field light):
+  CC-2021-GB-0007 81.9 to 77.2% (88.0), CC-2021-GB-0001 78.5 to 74.9% (81.5),
+  CC-2020-GB-0005 78.5 to 76.7% (79.5). The synthetic `faint` scenes show the same
+  lean. The traces are not ground truth, and may favour field light.
+
+### So: keep `field`
+
+Against `local`: the three points above (the grain on CC-2021-GB-0017, the
+lost ring and the under-reading). For it: it leaves less uncertain on 18 of
+the 20 photos, and reads the standing crop inside CC-2023-GB-0005 with less
+grain. But fewer uncertain pixels are not the same as more right ones, and
+real photos have no truth to tell by.
 
 ## How it was scored
 
@@ -250,16 +308,18 @@ contrast on the other 43, so they have no field score; local read them all.
 - The one reason `docs/benchmark.md` gave for keeping `field` was that local
   took open field for flattened crop. On these scenes it no longer does.
 
-**So: change to `local`, once CC-2021-GB-0017 reads cleanly with it on the
-Mac.** If it does not, the cause there is another one, and `field` should
-stay. One caution: in poor contrast field light goes blank, where local still
+**On these scenes alone, `local` would be the better default.** That was to hold
+only if CC-2021-GB-0017 read cleanly with it on the Mac. It does not, so `field`
+stays ("Real photos"). One caution: in poor contrast field light goes blank, where local still
 gives a reading, 3–4% wrong on most `faint` scenes and up to 13%.
 
 ## Still open
 
-- **The real-photo check**, on James's Mac: all 20 photos in both lights,
-  first CC-2021-GB-0017 (uncertain with local light, 24% before, 9% with field),
-  CC-2020-GB-0007 (36% beyond the ring) and CC-2020-GB-0024 (should not change).
+- Local light on CC-2021-GB-0017 still reads some open field as flattened, so
+  there may be a second cause besides the one fixed; not looked into.
+- Local light loses the shaded top of CC-2020-GB-0007's outer ring.
+- `field_lines` can take a design's radial paths for a line across the field
+  (CC-2020-GB-0005, field light).
 - Local light still fails in very grainy crop far from anything flattened,
   where the two crops are under about 3.5 times the grain apart.
 - On a bare ring in faint crop field light calls the whole map low contrast. Local
