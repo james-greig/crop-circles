@@ -13,7 +13,7 @@ before merging. Everything below is on synthetic scenes.
 | 3. Watermark text is read as crop | CC-2020-GB-0024 | left as it was: it cannot be told apart reliably |
 
 **Recommendation on the light: change the default to `local`, if CC-2021-GB-0017
-reads cleanly on the Mac.** The default has not been changed. See "Field or local".**
+reads cleanly on the Mac.** The default has not been changed. See "Field or local".
 
 ## How it was scored
 
