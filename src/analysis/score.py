@@ -107,8 +107,8 @@ QUESTIONS = {
     "Q11": "A T-D2 item that holds up: strong, +1 for D, -1 for A, Checked. None does today.",
 }
 
-# Readings the scorer applies where the rules needed one to be computable at all. Each is listed in the
-# PR that added it for James to confirm; none was chosen by looking at verdicts.
+# Readings the scorer applies where the rules needed one to be computable at all. None was chosen by
+# looking at verdicts. Confirmed by James Greig on 2026-12-24 (change log); a new one needs the same.
 READINGS = {
     "R1": "A hypothesis whose text neither predicts nor counts against an item is marked 0 for it "
           "(construction marks: B; a maker's dated evidence: C).",
@@ -123,8 +123,8 @@ READINGS = {
     "R6": "A confirmed dataset result includes the formations of its holdout sample: for T-M2a(ii), "
           "each split group's best-located member, as the test counted them.",
     "R7": "H0008 scores at half weight because no copying baseline exists. Its archive check was not "
-          "run (it needs per-archive counts from the single holdout run); the two halvings are not "
-          "stacked until James decides.",
+          "done (it needs per-archive counts the single holdout run did not return), and no second "
+          "halving is applied for that.",
     "R8": "A weakening item 'of weight 2 or more' is judged on the item's own weight, before the "
           "per-source cap.",
     "R9": "A maker's dated evidence is marked -1 for B, whose text counts claims that 'routinely' come with "
