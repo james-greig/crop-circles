@@ -95,6 +95,17 @@ CREATE TABLE claims (
     reviewed_by   TEXT
 );
 
+CREATE TABLE press_reports (                 -- one row per report; a formation's first press date is its earliest row
+    report_id     INTEGER PRIMARY KEY,
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    publication   TEXT NOT NULL,             -- newspaper, agency, or radio or television news
+    published_at  TEXT NOT NULL,             -- the full day
+    says_origin   TEXT,                      -- what the report says about origin, in our words
+    source_url    TEXT NOT NULL,             -- where the report and its date were found
+    reviewed_by   TEXT,
+    UNIQUE (formation_id, publication, published_at)
+);
+
 CREATE TABLE encoded_content (
     content_id    INTEGER PRIMARY KEY,
     formation_id  TEXT NOT NULL REFERENCES formations(id),

@@ -115,6 +115,20 @@ Statements about origin.
 | `detail` | short note in our words |
 | `reviewed_by` | as for observations |
 
+### `press_reports`
+One row per dated press report about a formation. The first press date is the
+earliest row: the earliest report **known**, so a claim dated before it shows
+nothing. Rules: [evidence-collection.md](evidence-collection.md#press-reports).
+
+| Field | Notes |
+|---|---|
+| `formation_id` | |
+| `publication` | newspaper, magazine, agency, or radio or television news |
+| `published_at` | the full day; a report without one is not entered |
+| `says_origin` | what it says about origin, in our words; "not known" when only its date is on record |
+| `source_url` | where the report and its date were found |
+| `reviewed_by` | as for observations |
+
 ### `encoded_content`
 | Field | Notes |
 |---|---|

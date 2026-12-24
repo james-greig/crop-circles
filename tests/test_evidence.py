@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from analysis import split  # noqa: E402
 from ingest import evidence  # noqa: E402
 
 
@@ -78,6 +79,30 @@ class Load(unittest.TestCase):
 
     def test_no_file_loads_nothing(self):
         self.assertEqual(evidence.load_claims(self.conn, Path(self.tmp.name) / "none.csv"), (0, 0))
+        self.assertEqual(evidence.load_press(self.conn, Path(self.tmp.name) / "none.csv"), (0, 0))
+
+    def test_press_reports_load_and_the_earliest_is_the_first_known(self):
+        self.write(press(published_at="2000-07-09"), press(), press(formation_id="CC-1999-GB-9999"))
+        self.assertEqual(evidence.load_press(self.conn, self.path), (2, 1))
+        first = self.conn.execute("SELECT formation_id, MIN(published_at) FROM press_reports GROUP BY 1").fetchall()
+        self.assertEqual(first, [("CC-2000-GB-0001", "2000-07-02")])
+
+    def test_a_press_report_without_a_day_stops_the_build(self):
+        self.write(press(published_at="2000-07"))
+        with self.assertRaisesRegex(ValueError, "line 2: publication date must be a full day"):
+            evidence.load_press(self.conn, self.path)
+
+
+class Seal(unittest.TestCase):
+    def test_every_table_about_formations_is_split(self):
+        """A table left out of FORMATION_TABLES would put holdout rows in the exploration bundle."""
+        conn = sqlite3.connect(":memory:")
+        conn.executescript((ROOT / "src" / "db" / "schema.sql").read_text())
+        tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        about = {t for t in tables if any(c[1] == "formation_id" for c in conn.execute(f"PRAGMA table_info({t})"))}
+        conn.close()
+        self.assertIn("press_reports", about)
+        self.assertEqual(about - set(split.FORMATION_TABLES), set())
 
 
 class Files(unittest.TestCase):

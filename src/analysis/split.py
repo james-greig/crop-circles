@@ -45,8 +45,8 @@ MERGE_M = 1500
 SPLIT_FIELDS = ["formation_id", "split", "group_key", "assigned_at", "rule"]
 # tables keyed by formation, and the column holding the ID
 FORMATION_TABLES = {"formations": "id", "source_records": "formation_id", "observations": "formation_id",
-                    "claims": "formation_id", "encoded_content": "formation_id", "context": "formation_id",
-                    "geometry": "formation_id", "photos": "formation_id",
+                    "claims": "formation_id", "press_reports": "formation_id",
+                    "encoded_content": "formation_id", "context": "formation_id", "geometry": "formation_id", "photos": "formation_id",
                     "hypothesis_scores": "formation_id"}
 OTHER_TABLES = ["sources"]
 # files in data/analysis that are not per-formation data and never go in a bundle

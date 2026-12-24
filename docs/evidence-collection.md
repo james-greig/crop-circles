@@ -88,14 +88,23 @@ They exist because of what the tests need:
     nothing, because an earlier report may exist.
 20. **All reports found are entered**, not only the earliest, since T-B1's event
     list needs the formations with the most press.
+21. **Every formation is searched in the same sources in the same way.** Report
+    counts must reflect the press and not our searching. A source is therefore
+    searched for the whole index at once, with the same words and the same
+    reading, or not used for press reports at all. Nobody looks up extra reports
+    for a formation because it is famous, disputed or already has some, and a
+    report met by chance is not entered. (Condition set by James Greig, 2026-12-25.)
+22. **T-B1's list of the 20 formations with the most press is fixed before T-B1
+    is run**: written down and committed first, from the reports held then, and
+    not changed afterwards. (Condition set by James Greig, 2026-12-25.)
 
 ### What is stored
 
-21. Facts in our own words: who, what, when, where it can be read. No headlines,
+23. Facts in our own words: who, what, when, where it can be read. No headlines,
     quotations, page text or photographs. No private person's name unless they
     made the claim publicly under it, and never a name for anyone described as
     a minor.
-22. **Every row has a `source_url`**, a reviewer and a date.
+24. **Every row has a `source_url`**, a reviewer and a date.
 
 ## What the cache already held (counted before entering anything)
 
@@ -131,3 +140,26 @@ Yield is a guess made before collecting.
 | Guardian, Daily Mail, AP, New York Times; Newsquest titles (Gazette & Herald, Wiltshire Times, Swindon Advertiser, Salisbury Journal, Hampshire Chronicle) | The best local coverage of Wiltshire and Hampshire | **robots.txt shuts out Claude** | Copyright | High (100+) | Not collected. A person could read them |
 | [Weird Wiltshire](https://www.weirdwiltshire.co.uk/) | Transcribed, dated Wiltshire cuttings | **Blocks automated requests** | Not known | High for 1990–91 | Not collected. A person could read it |
 | British Newspaper Archive, Newspapers.com | Scanned local papers | Subscription; the first answers with a block page, the second shuts out Claude | Licensed | Very high (hundreds) | Not collected. Best route to T-B1's numbers, with a person searching |
+
+## Changes
+
+Made on 2026-12-25 while the first batch was being read. None of them was
+chosen for what it does to a hypothesis, and each was applied to every row,
+whichever way the row leans.
+
+| Change | Why |
+|---|---|
+| **The cache search was widened in both directions.** The counts above came from a search for hoax, maker and commission words. It missed pages that only call a formation genuine, natural or not made by people: 66 more Connector pages. All 350 Connector pages with a claim word of any kind, or a press word, were then read in full | The first search could only find claims that favour A |
+| **Rule 11, writing dates.** A report or message that states the day it was written or sent is dated to that day | The rule named dated posts and news items, but not signed letters and field reports |
+| **Rule 7, blogs that quote.** A blog post's date is used for the blog's own claim. A claim it quotes from someone else is dated only if the post says when that person made it | Otherwise a quotation would get the date of the repeat |
+| **Rule 8, two records for one formation.** The index holds some formations twice. If the source page belongs to one of the records, the claim goes there; otherwise it is left out and counted | The rule says "exactly one". Merging records is a separate job |
+| **Rule 9, additions.** A claim that people only added something to a finished formation is not a claim about its origin | It says nothing on who made the rest |
+| **Rule 10, roles.** A claimant known only by a role is written as "unnamed" | The frozen scoring gives an unnamed source less weight and reads the word |
+| **Rules 21 and 22 were added** and the storage rules after them renumbered | James Greig's two conditions for the `press_reports` table. One report found outside a whole-index search, a BBC page on `CC-2000-RU-0001`, was taken out under rule 21; the claims it dates stay |
+| **Rule 13, evidence.** A later source may also complete the evidence fields of an existing claim, under rules 14–16 | The rule covered only the date |
+
+**How the reading was done.** The Connector and Croppie pages were read by
+Claude agents working from the rules above, who had to copy the words behind
+every row. A script checked each of those quotations against the page, and
+another Claude reviewed every row and decided it. The quotations stay outside
+the repo. No person has checked the rows yet.

@@ -1,12 +1,13 @@
-"""Load dated claims collected under docs/evidence-collection.md.
+"""Load dated claims and press reports collected under docs/evidence-collection.md.
 
 data/review/dated_claims.csv holds origin claims collected after the first
 review (data/review/decisions.csv), each with its own source URL. They are
 loaded after it, so the claim ids of earlier rows, which scores cite, do not
 change. A row whose formation is no longer in the index is skipped and counted.
 
-data/review/press_reports.csv holds dated press reports in the same way. The
-index has no table for them yet, so they are checked here but not loaded.
+data/review/press_reports.csv holds dated press reports in the same way. A
+formation's first press date is its earliest row: the earliest report known,
+not the first there was.
 """
 
 import csv
@@ -70,15 +71,21 @@ def _common_problems(row):
     return out
 
 
-def load_claims(conn, path=CLAIMS):
-    """Returns (claims loaded, skipped). Raises on a row that breaks the rules."""
+def _good_rows(conn, path, check):
+    """Yields (row, whether its formation is in the index). Raises on a row that breaks the rules."""
     known = {r[0] for r in conn.execute("SELECT id FROM formations")}
-    loaded = skipped = 0
     for n, r in enumerate(read(path), 2):
-        problems = claim_problems(r)
+        problems = check(r)
         if problems:
             raise ValueError(f"{Path(path).name} line {n}: {'; '.join(problems)}")
-        if r["formation_id"] not in known:
+        yield r, r["formation_id"] in known
+
+
+def load_claims(conn, path=CLAIMS):
+    """Returns (claims loaded, skipped)."""
+    loaded = skipped = 0
+    for r, known in _good_rows(conn, path, claim_problems):
+        if not known:
             skipped += 1
             continue
         conn.execute(
@@ -86,6 +93,22 @@ def load_claims(conn, path=CLAIMS):
             "evidence_dated_before_formation, source_url, detail, reviewed_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (r["formation_id"], r["claim"], r["claimant"], r["claimant_stake"], r["claimed_at"] or None,
              r["evidence_offered"], r["evidence_dated_before_formation"], r["source_url"], r["detail"] or None,
+             f"{r['reviewed_by']} {r['reviewed_at']}"))
+        loaded += 1
+    return loaded, skipped
+
+
+def load_press(conn, path=PRESS):
+    """Returns (reports loaded, skipped)."""
+    loaded = skipped = 0
+    for r, known in _good_rows(conn, path, press_problems):
+        if not known:
+            skipped += 1
+            continue
+        conn.execute(
+            "INSERT INTO press_reports (formation_id, publication, published_at, says_origin, source_url, reviewed_by) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (r["formation_id"], r["publication"], r["published_at"], r["says_origin"] or None, r["source_url"],
              f"{r['reviewed_by']} {r['reviewed_at']}"))
         loaded += 1
     return loaded, skipped
