@@ -7,7 +7,8 @@ worse. It is to be folded into `docs/benchmark.md` later.
 **The real-photo check has not been run.** Everything here is synthetic. The
 check on real photos is to be run on James's Mac before merging.
 
-"Before" is `main` at `041588e`. "After" is this change. "Hard" photos are
+"Before" is `main` at `041588e`. "After" is this change. `main` has since changed
+its correction code (`94146eb`); see "How it was run". "Hard" photos are
 the benchmark's hardest: 30° tilt, 7 px a metre, damage and cloud shadow.
 
 ## In short
@@ -162,8 +163,8 @@ Totals over 80 runs a row, measured layer.
 - Stray area fell in 57 runs and rose in 6. Traced damage fell in 57 and rose
   in 15, by 2.2 m² at most (flower, hard seed 4).
 - Median area error on hard photos: 5.4% → 4.3%.
-- **Idealised layer, 361 runs:** 73 better and 7 worse by more than 0.005.
-  Stray area 5,380 → 3,935 m². Four probes were gained and two lost.
+- **Idealised layer, 361 runs:** 74 better and 7 worse by more than 0.005.
+  Stray area 5,380 → 3,943 m². Four probes were gained and two lost.
 
 **`thin_outer_ring`, hard photos** (the ring is 0.50 m wide):
 
@@ -213,10 +214,10 @@ of 180 runs, all `spokes_one_missing`, by up to 0.080 (typical A seed 5,
   is a rule, with no setting to choose.
 - **It makes seeds 5–6 no longer untouched for the idealised layer.** Their
   reports are kept as first run. The measured layer does not use this code:
-  its results were identical in all 258 runs repeated so far with the final version
-  (spokes, ladder and hard photos, seeds 1–6).
+  every suite and ladder run on seeds 1–6 (690) was repeated with the final
+  version, and all 690 measured results are identical.
 - With the fix, 2 of 180 are worse, by up to 0.018 (both
-  `spokes_one_missing`), 46 better; stray area 2,100 → 1,617 m². The missing
+  `spokes_one_missing`), 46 better; stray area 2,100 → 1,616 m². The missing
   spoke is still painted in.
 - On the ladder the fix cut the idealised traces that are worse than `main`'s
   from 14 to 4 of 33 (seeds 1–4) and from 9 to 2 of 16 (seeds 5–6).
@@ -343,6 +344,9 @@ once, after it.
   repository, that does everything before the vectoriser once and then traces
   with `main`'s `vectorise.py` and with the new one. In the 71 cases run both
   ways, `main`'s results are identical.
+- **The benchmark has not been run on this change together with `main`'s newer
+  correction code** (`94146eb`, wheel tracks placed by brightness). The branch
+  merges with it cleanly and the full tests pass on the result.
 - Do not compare the `seconds` in these runs: the second half reuses work.
 
 Reports in `data/benchmark/`, each `.csv` and `.md`, dated `2026-12-24`:

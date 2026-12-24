@@ -7,9 +7,9 @@
 | B | clean | measured | 80 | 1.00 | 1.00 | 0.0 | 0.0 | 0.4 | 0.00 | 0.10 | 0.01 | 0.0 | 196 of 204 |
 | B | clean | idealised | 72 | 1.00 | 1.00 | 0.0 | 0.0 | 0.4 | 0.10 | 0.09 | 0.01 | 0.0 | 85 of 180 |
 | B | typical | measured | 80 | 1.00 | 1.00 | 0.0 | 0.0 | 0.5 | 0.00 | 0.06 | 0.01 | -0.1 | 194 of 204 |
-| B | typical | idealised | 72 | 1.00 | 1.00 | 0.0 | 0.0 | 0.8 | 0.10 | 0.30 | 0.01 | -0.1 | 87 of 180 |
+| B | typical | idealised | 72 | 1.00 | 1.00 | 0.0 | 0.0 | 0.9 | 0.10 | 0.30 | 0.01 | -0.1 | 87 of 180 |
 | B | hard | measured | 80 | 1.00 | 1.00 | 0.0 | 0.0 | 3.9 | 0.00 | 0.29 | 0.02 | -0.6 | 189 of 204 |
-| B | hard | idealised | 72 | 1.00 | 1.00 | 0.0 | 0.0 | 1.8 | 0.07 | 0.52 | 0.02 | -0.6 | 97 of 180 |
+| B | hard | idealised | 72 | 1.00 | 1.00 | 0.0 | 0.0 | 1.8 | 0.07 | 0.52 | 0.02 | -0.6 | 96 of 180 |
 
 Medians over every run (designs and seeds). Probes passed are totals.
 
@@ -18,15 +18,15 @@ Totals, thin pieces included (`stray` in run.py; precision and invented m² abov
 | Stage | Condition | Layer | Runs | Stray m² | of it on wheel tracks | Worst run's stray | Damage m² | Lost m² |
 |---|---|---|---|---|---|---|---|---|
 | A | clean | measured | 80 | 0.0 | 0.0 | 0 | 0.0 | 715.5 |
-| A | clean | idealised | 72 | 413.3 | 26.9 | 50.2 (missing_disc, seed 1) | 0.0 | 756.4 |
+| A | clean | idealised | 72 | 413.8 | 26.9 | 50.2 (missing_disc, seed 1) | 0.0 | 756.4 |
 | A | typical | measured | 80 | 26.2 | 0.8 | 6.7 (flower, seed 3) | 0.0 | 944.2 |
-| A | typical | idealised | 73 | 639.3 | 34.1 | 60.3 (missing_disc, seed 3) | 0.0 | 1026.6 |
+| A | typical | idealised | 73 | 640.1 | 34.1 | 61.0 (missing_disc, seed 3) | 0.0 | 1026.6 |
 | B | clean | measured | 80 | 21.2 | 14.7 | 7.7 (spokes_one_missing, seed 1) | 0.0 | 773.8 |
 | B | clean | idealised | 72 | 397.6 | 27.8 | 49.5 (missing_disc, seed 3) | 0.0 | 764.7 |
 | B | typical | measured | 80 | 0.0 | 0.0 | 0 | 0.0 | 765.0 |
-| B | typical | idealised | 72 | 905.6 | 91.0 | 75.0 (ring_5_discs, seed 3) | 0.0 | 825.2 |
+| B | typical | idealised | 72 | 923.8 | 92.5 | 75.0 (ring_5_discs, seed 3) | 0.0 | 826.1 |
 | B | hard | measured | 80 | 58.0 | 6.0 | 12.8 (out_of_round, seed 1) | 1127.8 | 941.3 |
-| B | hard | idealised | 72 | 1548.5 | 96.0 | 121.8 (missing_disc, seed 1) | 85.8 | 931.1 |
+| B | hard | idealised | 72 | 1567.4 | 96.9 | 122.6 (missing_disc, seed 1) | 87.9 | 931.1 |
 
 Spread over seeds, measured layer: each seed's median over the designs, lowest to highest. A seed draws a new camera position, tramlines, noise and damage.
 
@@ -78,7 +78,7 @@ The pictogram (no outer ring, not supported) is left out of the spread.
 | close_rings | inner ring outer edge | M ✓ 4/4 | M ✓ 4/4 | M ✓ 4/4 | M ✓ 4/4 | M ✓ 4/4 |
 | close_rings | outer ring inner edge | M ✓ 4/4 | M ✓ 4/4 | M ✓ 4/4 | M ✓ 4/4 | M ✓ 4/4 |
 | thin_outer_ring | thin ring | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 |
-| spokes | spoke 0 midway | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 |
+| spokes | spoke 0 midway | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✗ 3/4 (75% flattened) |
 | spokes | between spokes | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 |
 | spokes_one_missing | missing spoke midway | M ✓ 4/4<br>I ✗ 0/4 (100% flattened) | M ✓ 4/4<br>I ✗ 0/4 (100% flattened) | M ✓ 4/4<br>I ✗ 0/4 (100% flattened) | M ✓ 4/4<br>I ✗ 0/4 (100% flattened) | M ✓ 4/4<br>I ✗ 0/4 (100% flattened) |
 | pinwheel | arc inner | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 | M ✓ 4/4<br>I ✓ 4/4 |
