@@ -157,7 +157,7 @@ M1–M4 (whether it carries a message); see [hypotheses.md](hypotheses.md).
 | `supporting`, `weakening` | JSON lists of the items counted: input (`claim:<id>`, `obs:<id>` or a holdout test), rule, weight, source, reason |
 | `scored_at` | date of the scoring run |
 
-Every input, including those that score nothing yet (neutral, or pending a
-mapping question), is listed in `data/analysis/score_items.csv`; the
+Every input, including those that score nothing (neutral, or waiting on
+something we do not have yet), is listed in `data/analysis/score_items.csv`; the
 formations each confirmed dataset result counted are in
 `data/analysis/result_members.csv`.
