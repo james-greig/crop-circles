@@ -106,6 +106,11 @@ involvement](#cases-with-official-involvement).
   recovered, mostly UK 2003–04. 436 have an OS grid reference. Facts only
   in `data/sources/vigay_iccdb/records.csv`; see its README.
 
+## Dated claims and press reports
+
+Makers' own sites, blogs and newspaper sites, with their access rules and likely
+yield, are surveyed in [evidence-collection.md](evidence-collection.md#sources-surveyed-2026-12-25).
+
 ## Physical-evidence research
 
 Studies of where, when and how formations appear are in
