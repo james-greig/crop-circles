@@ -441,8 +441,8 @@ def page_physical():
         <li><b>Known man-made formations don't show it.</b> The same test, done on a formation that people are known to have made, finds nothing.</li>
       </ul>
       <h2 style="margin-top:28px">What it means</h2>
-      <p>None of the {nclaims} kinds of claim meets the first condition. Most positive results come from a few teams with a stake in the answer, and readings by neutral people, such as officials and rangers, were single readings that nobody repeated.</p>
-      <p>Several also fail the second condition. Bent stems, burst growth nodes and reports of strange "energy" also turn up in man-made or wind-flattened crop.</p>
+      <p>None of the {nclaims} kinds of claim has been shown to meet the first condition. Most positive results come from a few teams with a stake in the answer, and readings by neutral people, such as officials and rangers, were single readings that nobody repeated.</p>
+      <p>Several also fail the second condition. Growth nodes that are longer, bent or burst, stems that bend without breaking, and reports of strange "energy" also turn up in man-made or wind-flattened crop.</p>
       <p>This doesn't show every report was wrong. It means that none has yet been confirmed the way we said we'd need, so none counts as evidence for any explanation.</p>
     </div>
     <details class="tech">
@@ -456,7 +456,7 @@ def page_physical():
     return dict(
         slug="physical-traces", mark="no", verdict="None held up",
         title="Do the reported physical oddities stand up?",
-        answer=f"So far, no. None of the {total} reported oddities we checked has been repeated by someone with no stake in the result.",
+        answer=f"So far, no. None of the {total} reported oddities we checked has been shown to be repeated by someone with no stake in the result.",
         body=body)
 
 

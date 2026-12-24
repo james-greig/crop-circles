@@ -73,7 +73,7 @@ man-made formations tested the same way
 result and how the criterion was read are in
 [docs/analysis.md](../../docs/analysis.md#t-d2-do-physical-anomalies-hold-up).
 
-`physical_claims.csv` has one row per anomaly claim (PA01–PA10, e.g. node
+`physical_claims.csv` has one row per anomaly claim (PA01–PA11, e.g. node
 elongation, magnetic particles):
 
 | Column | Meaning |
@@ -83,7 +83,7 @@ elongation, magnetic particles):
 | `reproduced_without_stake`, `reproduction_evidence` | The first condition, and why |
 | `tested_on_man_made`, `man_made_evidence` | The second condition, and why |
 | `decision`, `reason` | `holds_up` only if both conditions are met |
-| `sources` | Papers and pages relied on, `;`-separated |
+| `sources` | Papers and pages relied on, `;`-separated, saying which papers were read and which were not |
 
 `physical_evidence.csv` has one row per observation (120: the six trace
 kinds plus four `other` rows that report a physical trace):
@@ -103,6 +103,9 @@ cues missed (West Palm Beach FL 1952; Limerick PA 1992). Their `cue_kind`
 is the kind itself, since no cue matched. They are appended at the end of
 the file, not sorted, so that existing observation IDs stay the same. It
 also corrected the detail of one row (New Park PA 2004).
+
+On 2026-12-24 the claims were checked against the published papers. Rows whose
+text changed carry that date; no decision changed.
 
 No archive prose is stored; `source_url` leads to the page. Like the review
 above, this is a model's reading: edit a row to change a decision.
