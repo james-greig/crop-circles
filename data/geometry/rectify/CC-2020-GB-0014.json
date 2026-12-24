@@ -66,11 +66,217 @@
  },
  "result": {
   "H": [
-   [0.9969012662, 0.03067314928, 0.0],
-   [-0.002276605744, 1.049037999, 2.731926893],
-   [-4.612367638e-06, 5.028647217e-05, 0.9801887946]
+   [1.013481348, 0.02658134963, 5.154502172],
+   [-0.004693979979, 1.044085892, 9.553463452],
+   [-6.159384358e-06, 4.619393818e-05, 1.0]
   ],
-  "out_size": [1227, 924],
+  "out_size": [1236, 914],
+  "ring": {
+   "found": true,
+   "why": null,
+   "outline": [
+    [971.0, 445.5],
+    [970.4, 477.5],
+    [967.1, 509.5],
+    [961.0, 541.1],
+    [952.2, 572.2],
+    [940.6, 602.6],
+    [926.4, 632.0],
+    [909.5, 660.1],
+    [890.1, 686.8],
+    [868.2, 711.8],
+    [844.1, 734.9],
+    [817.9, 755.9],
+    [789.8, 774.4],
+    [760.0, 790.5],
+    [728.8, 803.9],
+    [696.4, 814.4],
+    [663.1, 822.0],
+    [629.2, 826.5],
+    [595.0, 828.0],
+    [560.8, 826.4],
+    [526.9, 821.7],
+    [493.7, 814.0],
+    [461.4, 803.4],
+    [430.2, 790.0],
+    [400.5, 773.9],
+    [372.4, 755.4],
+    [346.2, 734.5],
+    [322.1, 711.5],
+    [300.3, 686.6],
+    [280.8, 660.0],
+    [263.8, 631.9],
+    [249.3, 602.6],
+    [237.6, 572.3],
+    [228.5, 541.2],
+    [222.2, 509.6],
+    [218.6, 477.6],
+    [217.8, 445.5],
+    [219.7, 413.5],
+    [224.4, 381.8],
+    [231.8, 350.6],
+    [241.9, 320.2],
+    [254.5, 290.7],
+    [269.6, 262.4],
+    [287.2, 235.4],
+    [307.1, 210.0],
+    [329.2, 186.4],
+    [353.2, 164.6],
+    [379.2, 145.1],
+    [406.8, 127.7],
+    [435.9, 112.9],
+    [466.2, 100.5],
+    [497.5, 90.9],
+    [529.6, 84.0],
+    [562.2, 79.9],
+    [595.0, 78.6],
+    [627.8, 80.2],
+    [660.3, 84.7],
+    [692.2, 91.9],
+    [723.3, 101.8],
+    [753.4, 114.3],
+    [782.3, 129.3],
+    [809.7, 146.7],
+    [835.4, 166.3],
+    [859.2, 187.9],
+    [881.1, 211.5],
+    [900.9, 236.7],
+    [918.4, 263.5],
+    [933.5, 291.6],
+    [946.2, 320.9],
+    [956.3, 351.1],
+    [963.9, 382.1],
+    [968.8, 413.6]
+   ],
+   "seen": 0.983,
+   "moved_px": [3.15, 17.98],
+   "off_px": 0.94,
+   "half_px": 5.0,
+   "size_apart_pct": 0.04
+  },
+  "circles": [
+   [
+    [970.44, 463.27],
+    [967.99, 502.36],
+    [961.92, 541.31],
+    [947.34, 578.16],
+    [932.84, 614.94],
+    [915.09, 650.72],
+    [891.83, 683.55],
+    [865.76, 714.59],
+    [836.13, 742.75],
+    [802.26, 766.05],
+    [766.52, 786.61],
+    [728.95, 804.24],
+    [689.39, 817.57],
+    [648.06, 824.15],
+    [606.43, 828.31],
+    [564.51, 827.81],
+    [523.34, 820.36],
+    [482.71, 811.11],
+    [443.71, 796.69],
+    [373.53, 753.83],
+    [340.31, 729.96],
+    [311.67, 701.03],
+    [287.15, 668.9],
+    [266.28, 634.67],
+    [248.43, 599.07],
+    [234.59, 561.92],
+    [224.45, 523.74],
+    [218.85, 484.75],
+    [216.01, 445.47],
+    [220.31, 406.39],
+    [226.05, 367.57],
+    [238.64, 330.41],
+    [253.68, 294.28],
+    [272.06, 259.68],
+    [295.35, 228.11],
+    [320.27, 197.76],
+    [346.58, 167.97],
+    [378.87, 144.6],
+    [413.11, 124.17],
+    [449.01, 106.57],
+    [486.86, 93.37],
+    [525.79, 83.41],
+    [565.82, 79.54],
+    [605.93, 79.27],
+    [645.66, 83.95],
+    [685.29, 89.58],
+    [723.13, 102.36],
+    [759.63, 118.1],
+    [791.36, 135.2],
+    [821.07, 155.42],
+    [849.21, 177.68],
+    [873.86, 203.61],
+    [896.41, 231.18],
+    [916.83, 260.3],
+    [933.37, 291.7],
+    [948.3, 323.9],
+    [959.72, 357.55],
+    [966.87, 392.38],
+    [969.83, 427.78]
+   ]
+  ],
+  "lens": {
+   "k": -0.008244850897378414,
+   "centre": [600.0, 449.0],
+   "R": 749.4004270081516
+  },
+  "camera": {
+   "used": true,
+   "set": 1,
+   "kept": [1, 2, 3],
+   "even": true,
+   "fit_for_image": "ring_assumed",
+   "tracks_only": {
+    "k": -0.0082,
+    "k_sd": 0.0301,
+    "m_per_px_across": 0.08146858126539372,
+    "across_sd_pct": 3.01,
+    "not_measured": [
+     "a",
+     "b"
+    ],
+    "track_rms": 1.284,
+    "strays": 0.173,
+    "ring_rms_px": null
+   },
+   "ring_assumed": {
+    "k": -0.0082,
+    "k_sd": 0.0301,
+    "m_per_px_across": 0.08146858243215059,
+    "across_sd_pct": 3.01,
+    "not_measured": [],
+    "track_rms": 1.284,
+    "strays": 0.173,
+    "ring_rms_px": 0.92,
+    "m_per_px": 0.08120320576261765,
+    "scale_sd_pct": 3.01
+   },
+   "ring_pull": {
+    "track_rms_change": 0.0,
+    "across_shift_pct": 0.0,
+    "k_shift_sd": 0.0
+   },
+   "gauges_m": [1.93, 1.85, 1.897],
+   "notes": [],
+   "assumptions": [
+    "ground flat over the photo",
+    "wheel tracks straight and parallel, one gauge (one machine)",
+    "wheel gauge 1.9 m (sd 0.05 m)",
+    "lens: one radial term, centred",
+    "tramlines evenly spaced",
+    "outer ring a circle (fit 'ring_assumed' only): its roundness is then imposed, not measured"
+   ],
+   "px_per_m": 12.356316186371982
+  },
+  "lens_free_solve": {
+   "projective": "full",
+   "distance_error_pct": 0.2,
+   "tramlines_kept": 3
+  },
+  "auto_tramlines": null,
+  "tramline_finder": "whole field",
   "projective": "full",
   "constraints": 5,
   "spacing": [
@@ -82,16 +288,16 @@
   "tramlines": [
    [
     [
-     [0.82, 348.21],
-     [1198.35, 618.97]
+     [1.0, 348.4],
+     [1198.0, 619.42]
     ],
     [
-     [0.99, 672.61],
-     [959.89, 893.13]
+     [1.0, 672.24],
+     [969.38, 896.0]
     ],
     [
-     [0.81, 32.28],
-     [1197.98, 302.34]
+     [1.0, 31.95],
+     [1198.0, 302.39]
     ]
    ]
   ],
@@ -101,15 +307,15 @@
   "tramline_check": {
    "status": "agree",
    "steps": [],
-   "circle_noise_px": 0.5,
-   "tramline_noise_px": [0.994],
+   "circle_noise_px": 0.916,
+   "tramline_noise_px": [0.3],
    "tolerance": [
     {
-     "spread_deg": 0.397,
-     "spacing_pct": 1.795
+     "spread_deg": 0.12,
+     "spacing_pct": 1.0
     }
    ],
-   "circles_out_of_round_vs_alone": 0.03,
+   "circles_out_of_round_vs_alone": 1.01,
    "used": [
     [
      "set 1 marked line 1",
@@ -121,159 +327,130 @@
   "snapped": [
    [
     {
-     "half_width_px": 11.73,
-     "channel": "brightness",
-     "sign": 1,
-     "contrast": 22.09,
-     "significance": 4.08,
-     "support": [0.98, 0.98],
+     "significance": 9.27,
+     "line": [
+      [1.0, 348.4],
+      [1198.0, 619.42]
+     ],
+     "placed_by": "colour",
+     "support": [1.0, 1.0],
+     "rms_px": [0.298, 0.299],
+     "contrast": 10.92,
      "ok": true,
-     "line": [
-      [0.82, 348.21],
-      [1198.35, 618.97]
-     ],
-     "moved_px": 0.37,
-     "turned_deg": -0.009,
-     "rms_px": [0.994, 0.972],
-     "retried": true,
-     "source": "marked"
-    },
-    {
-     "half_width_px": 11.94,
-     "channel": "brightness",
+     "half_width_px": 11.83,
+     "channel": "lines",
      "sign": 1,
-     "contrast": 20.38,
-     "significance": 5.27,
-     "support": [1.0, 0.85],
-     "ok": true,
-     "line": [
-      [0.99, 672.61],
-      [959.89, 893.13]
-     ],
-     "moved_px": 14.35,
-     "turned_deg": -0.425,
-     "rms_px": [1.639, 1.504],
-     "retried": true,
-     "source": "marked"
-    },
-    {
-     "half_width_px": 11.27,
-     "channel": "brightness",
-     "sign": 1,
-     "contrast": 20.21,
-     "significance": 7.06,
-     "support": [0.96, 0.95],
-     "ok": true,
-     "line": [
-      [0.81, 32.28],
-      [1197.98, 302.34]
-     ],
-     "moved_px": 0.47,
-     "turned_deg": -0.038,
-     "rms_px": [0.636, 0.646],
-     "source": "marked"
-    },
-    {
-     "half_width_px": 5.99,
-     "channel": "green-red",
-     "sign": -1,
-     "contrast": 6.99,
-     "significance": 4.64,
-     "support": [0.84, 0.86],
-     "ok": false,
-     "line": [
-      [0.89, 195.65],
-      [1197.83, 482.78]
-     ],
-     "moved_px": 10.6,
-     "turned_deg": 1.013,
-     "rms_px": [0.843, 1.287],
      "source": "marked",
-     "why": "its wheel tracks are 12 px apart, the set's others 23 px: not one of its tramlines"
+     "mark": [
+      [0.0, 348.3],
+      [1199.0, 619.6]
+     ],
+     "mark_off_px": 0.0
     },
     {
-     "half_width_px": 16.0,
-     "channel": "brightness",
+     "significance": 15.97,
+     "line": [
+      [1.0, 672.24],
+      [969.38, 896.0]
+     ],
+     "placed_by": "colour",
+     "support": [1.0, 0.99],
+     "rms_px": [0.273, 0.264],
+     "contrast": 10.67,
+     "ok": true,
+     "half_width_px": 11.74,
+     "channel": "lines",
      "sign": 1,
-     "contrast": 6.19,
-     "significance": 3.56,
-     "support": [1.0, 0.76],
+     "source": "marked",
+     "mark": [
+      [0.0, 683.6],
+      [897.4, 897.0]
+     ],
+     "mark_off_px": 14.2
+    },
+    {
+     "significance": 6.02,
+     "line": [
+      [1.0, 31.95],
+      [1198.0, 302.39]
+     ],
+     "placed_by": "colour",
+     "support": [0.93, 0.98],
+     "rms_px": [0.354, 0.355],
+     "contrast": 7.54,
+     "ok": true,
+     "half_width_px": 11.23,
+     "channel": "lines",
+     "sign": 1,
+     "source": "marked",
+     "mark": [
+      [0.0, 31.2],
+      [1199.0, 302.5]
+     ],
+     "mark_off_px": 0.3
+    },
+    {
+     "line": [
+      [0.0, 195.7],
+      [1199.0, 461.0]
+     ],
+     "source": "marked",
      "ok": false,
+     "why": "no pair of wheel tracks found at this mark"
+    },
+    {
      "line": [
       [0.0, 770.4],
       [535.4, 897.0]
      ],
-     "rms_px": [2.928, 2.983],
-     "why": "the tracks are too faint or too scattered to place the line",
-     "source": "marked"
+     "source": "marked",
+     "ok": false,
+     "why": "no pair of wheel tracks found at this mark"
     },
     {
-     "half_width_px": 12.06,
-     "channel": "brightness",
-     "sign": 1,
-     "contrast": 17.68,
-     "significance": 4.58,
-     "support": [1.0, 0.85],
-     "ok": false,
      "line": [
-      [0.94, 672.67],
-      [978.66, 897.08]
+      [0.0, 644.0],
+      [1129.2, 897.0]
      ],
-     "moved_px": 30.74,
-     "turned_deg": 0.298,
-     "rms_px": [1.692, 1.529],
-     "why": "the same tramline as another mark",
-     "source": "marked"
+     "source": "marked",
+     "ok": false,
+     "why": "no pair of wheel tracks found at this mark"
     },
     {
-     "half_width_px": 3.0,
-     "channel": "brightness",
-     "sign": 1,
-     "contrast": 5.44,
-     "significance": 4.9,
-     "support": [1.0, 1.0],
-     "ok": false,
      "line": [
       [0.0, 510.7],
       [1199.0, 779.6]
      ],
-     "rms_px": [3.248, 2.877],
-     "why": "the tracks are too faint or too scattered to place the line",
-     "source": "marked"
+     "source": "marked",
+     "ok": false,
+     "why": "no pair of wheel tracks found at this mark"
     },
     {
-     "half_width_px": 11.0,
-     "channel": "brightness",
-     "sign": 1,
-     "contrast": 4.97,
-     "significance": 3.83,
-     "support": [1.0, 0.99],
-     "ok": false,
      "line": [
       [0.0, 264.0],
       [1199.0, 535.3]
      ],
-     "rms_px": [2.843, 2.887],
-     "why": "the tracks are too faint or too scattered to place the line",
-     "source": "marked"
+     "source": "marked",
+     "ok": false,
+     "why": "no pair of wheel tracks found at this mark"
     }
    ]
   ],
   "before": {
-   "roundness_pct": [0.906],
-   "tramline_spread_deg": [0.15],
-   "tramline_spacing_pct": [1.574]
+   "roundness_pct": [0.324],
+   "tramline_spread_deg": [0.178],
+   "tramline_spacing_pct": [1.479]
   },
   "after": {
-   "roundness_pct": [0.004],
-   "tramline_spread_deg": [0.061],
+   "roundness_pct": [0.246],
+   "tramline_spread_deg": [0.075],
    "tramline_spacing_pct": [0.0]
   },
-  "noise_px": 0.015,
-  "distance_error_pct": 0.46,
-  "solved_at": "2026-12-21T09:03:18+00:00"
+  "noise_px": 0.923,
+  "distance_error_pct": 3.01,
+  "solved_at": "2026-12-24T05:42:14+00:00"
  },
  "status": "accepted",
- "note": "",
- "reviewed_at": null
+ "note": "corrected again on 2026-12-24 with the camera, the found ring edge and the field's wheel tracks; James agreed it from before-and-after images",
+ "reviewed_at": "2026-12-24T20:32:18+00:00"
 }

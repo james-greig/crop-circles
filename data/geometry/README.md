@@ -61,9 +61,10 @@ stays in the private cache.
 | `result.distance_error_pct` | likely largest error in a distance across the design (cautious; sloping ground not counted) |
 | `status` | `solved`, then `accepted` or `rejected` by a person; `note` says why |
 
-The twenty records here (2026-12-21) are those every draft in `drafts/` was
-traced from, matched by homography; until then they existed only in a
-temporary folder. Each photo is in the private cache with the same sha256.
+Eleven records were replaced on 2026-12-25; see "Re-traces of 2026-12-25"
+below. What follows is about the twenty as first saved (2026-12-21): they are
+those every draft in `drafts/` was traced from, matched by homography; until
+then they existed only in a temporary folder. Each photo is in the private cache with the same sha256.
 Re-solved from their marks with the code of 2026-12-21: fifteen give the
 same correction (to 0.8 px, all but one to 0.02 px); three
 (CC-2021-GB-0001, CC-2021-GB-0014, CC-2021-GB-0015) are refused because a
@@ -104,8 +105,35 @@ the only layer the analyses read (`shapes.measured`,
 docs/vectoriser-review-2026-12.md).
 
 Accepting is paused (`trace.ACCEPT_PAUSED`) while the vectoriser is rebuilt:
-no trace is added or replaced until there is a benchmark to judge it by.
-`python3 src/db/build.py` also loads each into the index database's
-`geometry` table, with the SVG drawn from it (docs/data-model.md), and the
+no trace is added or replaced until there is a benchmark to judge it by. James
+made one exception, on 2026-12-25 (next section).
+
+## Re-traces of 2026-12-25
+
+Eighteen formations were traced again, with the tracer at `398eae9`, on
+corrections worked out on 2026-12-24 (camera fitted to the wheel tracks, the
+ring's edge found in the photo). James saw each beside its saved trace and had
+eleven replaced, corrections and traces together:
+
+- CC-2020-GB-0007, CC-2020-GB-0014
+- CC-2021-GB-0004, CC-2021-GB-0007, CC-2021-GB-0010 (joint, so its record in
+  `rectify/pairs/` too), CC-2021-GB-0014, CC-2021-GB-0015, CC-2021-GB-0021
+- CC-2022-GB-0004, CC-2022-GB-0012
+- CC-2023-XX-0002, whose earlier trace had been rejected
+
+The clicked marks are unchanged, except that in CC-2021-GB-0014 and
+CC-2021-GB-0015 the tramline marks that ran outside the photo are cut off at
+its edge.
+
+Seven were held back and keep their earlier records: in CC-2020-GB-0005,
+CC-2020-GB-0021, CC-2020-GB-0024, CC-2021-GB-0017 and CC-2022-GB-0011 the new
+idealised layer loses or merges parts, or fits worse; CC-2022-GB-0007 and
+CC-2023-GB-0005 are not good enough yet. CC-2020-GB-0023 and CC-2021-GB-0001
+were not traced again, as their corrections need a closer look.
+
+## The index and the site
+
+`python3 src/db/build.py` also loads each accepted trace into the index
+database's `geometry` table, with the SVG drawn from it (docs/data-model.md), and the
 site shows that SVG (`src/publish/build.py`).
 
