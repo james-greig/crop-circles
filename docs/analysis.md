@@ -663,8 +663,8 @@ below (three-hourly times, the 10 years either side) were chosen by James
 Greig on 2026-12-22, before any ERA5 value was compared with a formation.
 He adopted the rest unchanged on 2026-12-24, after the exploration result
 below. Both are in the [change log](hypotheses.md#change-log). The exploration result
-is null (below). Nothing has been run on the holdout. Its weather has
-been fetched (see "Holdout data" below) but not decoded. Code: `src/analysis/weather.py`
+is null (below). The holdout's weather was fetched before registration (see
+"Holdout data" below) and first decoded by the registered run. Code: `src/analysis/weather.py`
 (the test) and `src/geo/era5.py` (fetching and reading ERA5), tests in
 `tests/test_weather.py` (synthetic weather only); ideas in
 `data/analysis/ideas.csv`.
