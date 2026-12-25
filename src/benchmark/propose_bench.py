@@ -561,6 +561,16 @@ def report(out_dir, stem=None):
             if g:
                 m = lambda k: f"{np.mean([r['on'].get(k, 0) for r in g]):.1f}"  # noqa: E731
                 lines.append(f"| {q} | {c} | {len(g)} | {m('design')} | {m('damage')} | {m('wheel track')} | {m('nothing')} |")
+    lit = lambda v: "laid away from it" if v < -0.5 else "laid towards it" if v > 0.5 else "between"  # noqa: E731
+    cases = {r["case"]: run.case_named(r["case"]) for r in ok}
+    lines += ["", "Straight paths, by how they catch the light (suite, twins and thin):", "",
+              "| Condition | Path | Edges proposed | ... from the colour map alone |", "|---|---|---|---|"]
+    for c in CONDS:
+        g = [(lit(v), e) for r in ok if r["condition"] == c and unit(r) in ("suite", "twins", "thin") for e in r["edges"]
+             if (v := _sheen(cases[r["case"]], e["shape"])) is not None]
+        for name in ("laid away from it", "between", "laid towards it"):
+            es = [e for w, e in g if w == name]
+            lines.append(f"| {c} | {name} | {_pct(sum(e['proposed'] for e in es), len(es))} | {_pct(sum(e['colour_map'] for e in es), len(es))} |")
     lines += ["", "By chance: edges moved to where there is none, that a proposal lies close to all the same:", "",
               "| Set | Condition | Within the distance | Within half of it |", "|---|---|---|---|"]
     for q, c in groups:
