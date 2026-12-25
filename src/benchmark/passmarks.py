@@ -118,16 +118,19 @@ def strip_middle(m, X, Y, p, q, t0=0.0, t1=1.0, reach=1.5, step=0.1):
 
 
 def read_strip(m, X, Y, p, q, t0=0.0, t1=1.0, reach=1.5):
-    """{bow, turn, seen} of the strip along p to q: bow, how far its middle lies to the left of its chord (m, a
-    parabola's height); turn, its direction against p to q (degrees); seen, the share of the length it is shown at."""
+    """{bow, turn, stray, seen} of the strip along p to q: bow, how far its middle lies to the left of its chord (m, a
+    parabola's height); turn, its direction against p to q (degrees); stray, how far its middle typically is from that
+    parabola (m); seen, the share of the length it is shown at."""
     t, off = strip_middle(m, X, Y, p, q, t0, t1, reach)
     ok = np.isfinite(off)
     if ok.mean() < SEEN or ok.sum() < 5:
         return {"seen": round(float(ok.mean()), 2)}
     t, off, L = t[ok], off[ok], math.dist(p, q)
-    c, *_ = np.linalg.lstsq(np.stack([np.ones_like(t), t, 4 * t * (1 - t)], 1), off, rcond=None)
+    M = np.stack([np.ones_like(t), t, 4 * t * (1 - t)], 1)
+    c, *_ = np.linalg.lstsq(M, off, rcond=None)
     line = np.polyfit(t * L, off, 1)
-    return {"seen": round(float(ok.mean()), 2), "bow": float(c[2]), "turn": math.degrees(math.atan(line[0]))}
+    return {"seen": round(float(ok.mean()), 2), "bow": float(c[2]), "turn": math.degrees(math.atan(line[0])),
+            "stray": float(np.sqrt(np.mean((off - M @ c) ** 2)))}
 
 
 # ---------------------------------------------------------------- the truth's numbers
@@ -315,7 +318,8 @@ def within(q, rule):
 
 def departures(case, tm, dm, X, Y):
     """[{name, kind, true, read, err}] for each planted departure (case["planted"]), metres: read is how large it is in
-    the trace, err how far that is from the truth, direction included. None: not shown."""
+    the trace, err how far that is from the truth, direction included, and never less than how far a path strays from
+    the bow read off it (two straight pieces with a step between them are not a bow). None: not shown."""
     out = []
     for p in case.get("planted", []):
         q = {"name": p["name"], "kind": p["kind"], "true": p["amp"], "read": None, "err": None}
@@ -330,7 +334,7 @@ def departures(case, tm, dm, X, Y):
         else:
             s = read_strip(tm, X, Y, *p["line"], p["t0"], p["t1"])
             if "bow" in s:
-                q.update(read=round(s["bow"], 4), err=round(abs(s["bow"] - p["amp"]), 4))
+                q.update(read=round(s["bow"], 4), err=round(max(abs(s["bow"] - p["amp"]), s["stray"]), 4))
         out.append(q)
     return out
 

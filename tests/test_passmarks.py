@@ -183,7 +183,7 @@ class Departures(unittest.TestCase):
             q = passmarks.marks(sc, shapes, identity)["departures"]
             self.assertEqual(len(q), len(case["planted"]))
             self.assertTrue(all(5 <= round(100 * abs(p["amp"])) <= 20 for p in case["planted"]))
-            self.assertLess(max(x["err"] for x in q), 0.008, q)          # the truth, read off a 5 cm raster
+            self.assertLess(max(x["err"] for x in q), 0.010, q)          # the truth, read off a 5 cm raster
             # every disc and hole made a circle, every path straight: the whole departure is lost
             neat = [circle(p["x"], p["y"], p["r"]) for p in case["planted"] if p["kind"] == "wave" and p["r"] < 20]
             neat += [path(p["line"], 0.8) for p in case["planted"] if p["kind"] == "bow"]
@@ -191,6 +191,23 @@ class Departures(unittest.TestCase):
             self.assertGreater(len(q), 3)
             for x in q:
                 self.assertAlmostEqual(x["err"], abs(x["true"]), delta=0.01, msg=str(x))
+
+    def test_two_straight_pieces_are_not_a_bow(self):
+        case = designs.departures()[1]
+        p = next(p for p in case["planted"] if p["kind"] == "bow" and abs(p["amp"]) == 0.2)
+        a, b = (np.array(v, float) for v in p["line"])
+        n = np.array([-(b - a)[1], (b - a)[0]]) / np.hypot(*(b - a))
+        X, Y = render.ground_xy(20.0, 36.0)
+
+        def pieces(step):
+            m = render.paint_design([path([tuple(a), tuple(a + 0.7 * (b - a))], 0.8),
+                                     path([tuple(a + 0.7 * (b - a) + step * n), tuple(b + step * n)], 0.8)], 20.0, 36.0)
+            return m, passmarks.read_strip(m, X, Y, a, b, p["t0"], p["t1"])["bow"]
+        step = 0.3 * p["amp"] / pieces(0.3)[1]                            # the step whose fitted bow is the planted one
+        m, bow = pieces(step)
+        self.assertAlmostEqual(bow, p["amp"], delta=0.03)
+        q = next(x for x in passmarks.departures(case, m, scene(case)["design_mask"], X, Y) if x["name"] == p["name"])
+        self.assertGreater(q["err"], 1.5 * passmarks.DEPARTURE_TOL_M[0])
 
     def test_a_departure_turned_the_wrong_way_is_not_recovered(self):
         case = designs.departures()[0]
