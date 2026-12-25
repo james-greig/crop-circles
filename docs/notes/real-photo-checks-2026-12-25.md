@@ -213,3 +213,33 @@ formation: `data/benchmark/edges-map-error-real-2026-12-26.csv`.
   photos over 5%. So real photos have something more: ragged edges, or a fault of the map the synthetic photos lack.
   The map reading flattened crop small on 17 of 20 (section 1) points to the second for some of it; that is being
   looked into on `geometry/map-lean`.
+
+## 8. The tidied layer about its own centre, on the 18 real formations
+
+Branch `geometry/tidy-centre` at `743106c`, against `main`. The harder designs showed that the tidied layer sits off
+centre. The cause: the map's small copy was made half a pixel off the point it is turned about (`_disc_map`). On a test
+design 64 m across the centre found was 0.141 m off; it is now exact.
+
+Overlap of the tidied layer with the crop map. The measured layer is the same on all 18; four have no tidied layer.
+
+| Formation | Before | After |
+|---|---|---|
+| CC-2020-GB-0005 | 0.652 | 0.690 |
+| CC-2020-GB-0007 | 0.822 | 0.851 |
+| CC-2020-GB-0014 | 0.835 | 0.843 |
+| CC-2020-GB-0021 | 0.843 | 0.869 |
+| CC-2020-GB-0024 | 0.846 | 0.858 |
+| CC-2021-GB-0004 | 0.860 | 0.874 |
+| CC-2021-GB-0010 | 0.853 | 0.883 |
+| CC-2021-GB-0015 | 0.879 | 0.886 |
+| CC-2021-GB-0017 | 0.741 | 0.747 |
+| CC-2021-GB-0021 | 0.925 | 0.933 |
+| CC-2022-GB-0004 | 0.851 | 0.850 |
+| CC-2022-GB-0011 | 0.857 | 0.889 |
+| CC-2023-GB-0005 | 0.717 | 0.721 |
+| CC-2023-XX-0002 | 0.819 | 0.824 |
+
+- **13 of 14 fit better, by up to 0.038; the other is 0.0008 lower.**
+- **CC-2021-GB-0017:** the thin arcs that link the discs are now all drawn, as in the photo. Some were missing.
+- **CC-2021-GB-0004:** better overall, but its small triangles just right of the centre are more broken up than before.
+- The saved traces with a tidied layer were made with the old centre.
