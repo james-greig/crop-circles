@@ -343,9 +343,9 @@ above, or is still open:
   compared with OpenCV's where this was built. `rectify.py compare` does it. Until
   then a Mac keeps using `sips`, and no real record is written
   (`evidence.PAUSED`).
-- **Size** [M, synthetic]. 87 and 118 KB on two photos, before a map is added;
-  1.2 says 40–60 KB. The draws are 47 KB of it, and the wheel tracks' points 12
-  and 38 KB. For 300 formations that is about 25–35 MB [E], edges not counted.
+- **Size** [M, synthetic]. 87, 90 and 118 KB on three photos, before a map is
+  added; 1.2 says 40–60 KB. The draws are 47–49 KB of it, and the wheel tracks'
+  points 12–38 KB. For 300 formations that is about 25–35 MB [E], edges not counted.
 - **Time** [M, synthetic]. The 200 draws take about a minute a photo on a cloud
   machine. Today's correction uses 30, and still does while records are off.
 - **Two photos together.** Records cover one photo. `pair.py`'s corrections have
