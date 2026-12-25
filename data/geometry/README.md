@@ -131,10 +131,11 @@ idealised layer loses or merges parts, or fits worse; CC-2022-GB-0007 and
 CC-2023-GB-0005 are not good enough yet. CC-2020-GB-0023 and CC-2021-GB-0001
 were not traced again, as their corrections need a closer look.
 
-CC-2020-GB-0007's trace was replaced once more that day, on the same
-correction, with the tracer at `9bf5bab`: the idealised layer had lost the thin
-ring round the centre disc (docs/benchmark.md, "Parts lost by the tidying").
-Its measured layer is unchanged. The ring is drawn as 12 straight pieces.
+CC-2020-GB-0007's trace was replaced twice more that day, on the same
+correction, as the idealised layer had lost the thin ring round the centre disc
+(docs/benchmark.md, "Parts lost by the tidying"): with the tracer at `9bf5bab`
+the ring came back with 12 straight sides, and with the tracer at `c203eaa` its
+inner edge is round. The measured layer is unchanged.
 
 ## The index and the site
 
