@@ -66,6 +66,7 @@ class Shapes(unittest.TestCase):
         self.assertEqual(self.doc["coordinates"], propose.COORDINATES)
         for p in self.doc["proposals"]:
             self.assertTrue(p["detector"] and p["evidence"]["from"])
+            self.assertIn("map", p["evidence"])
             self.assertNotIn("score", p)
 
     def test_a_ring_is_two_edges_with_two_centres(self):
@@ -135,6 +136,34 @@ class Hidden(unittest.TestCase):
         self.assertGreater(lk.hidden.sum(), 0)
         for p in propose.propose(lk)["proposals"]:
             self.assertTrue(all(u["why"] in (propose.WHY_TRACK, propose.WHY_OUTSIDE, propose.WHY_NOTHING) for u in p["unseen"]))
+
+
+@unittest.skipIf(np is None, "needs the tracing environment")
+class TwoMaps(unittest.TestCase):
+    def test_a_disc_whose_rim_paths_break_up_is_found(self):
+        ends = [designs.polar(18.0, 10 + 30 * k) for k in range(12)]
+        lk = scene([designs.circle(0, 0, 5.0)] + [designs.path([(0, 0), tuple(e)], 1.0) for e in ends])
+        found = [p for p in of(propose.propose(lk), kind="circle", flattened_on="inside")]
+        self.assertLess(nearest(found, 0, 0, 5.0), 0.1)
+
+    def test_the_brightness_map_keeps_a_dim_path_the_first_map_lost(self):
+        lk = scene([designs.circle(-8, 0, 6.0)])
+        dim = render.paint_design([designs.path([(3, -8), (3, 8)], 1.0)], PPM, HALF)
+        bright = lk.bright + 40 * dim                   # half as bright as the disc, and not on the first map
+        two = propose.second_map(lk.flat, bright, lk.inside, PPM)
+        self.assertGreater((two & dim).sum(), 0.75 * dim.sum())   # a dim path loses a sliver at its edges
+        self.assertLess((two & (1 - dim) & (1 - lk.flat)).sum(), 0.2 * dim.sum())
+        lk.also = [propose.Look(two, bright, bright, lk.inside, [], lk.frame, name="brightness map")]
+        doc = propose.propose(lk)
+        got = [p for p in of(doc, kind="line") if p["evidence"]["map"] == "brightness map" and p["length_m"] > 14]
+        self.assertTrue([p for p in got if abs(p["x0"] - 2.5) < 0.2 and abs(p["x1"] - 2.5) < 0.2])
+        self.assertTrue([p for p in got if abs(p["x0"] - 3.5) < 0.2 and abs(p["x1"] - 3.5) < 0.2])
+        self.assertTrue([p for p in of(doc, kind="circle") if p["evidence"]["map"] is None])
+
+    def test_no_second_map_where_brightness_does_not_tell(self):
+        lk = scene([designs.circle(0, 0, 6.0)])
+        noise = np.random.default_rng(1).normal(100, 5, lk.flat.shape).astype(np.float32)
+        self.assertIsNone(propose.second_map(lk.flat, noise, lk.inside, PPM))
 
 
 def photo():

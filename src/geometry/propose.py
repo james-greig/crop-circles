@@ -114,9 +114,12 @@ HABITS = [
     {"detector": "thin_paths", "habit": "calls extend_ends and join_corners: carries ends on over crop not seen, and drops a "
      "path that no other shape is near", "done": "switched off while it runs"},
     {"detector": "standing_walls", "habit": "keeps a short wall only if it meets a wall already kept",
-     "done": "not used for that: every wall thin_paths finds on the map turned over is offered"},
+     "done": "the function is not called: every wall thin_paths finds on the map turned over is offered"},
     {"detector": "thin_curves", "habit": "drops a curve that meets no flattened crop, and carries ends on to it, up to 4 m",
      "done": "the ends are listed as unseen where the map does not show them; the dropping is not avoidable from outside"},
+    {"detector": "find_circles, small_discs, thin_paths (rims, behind)", "habit": "a rim broken by paths is not found; a disc on a "
+     "ring is not found unless the ring is known", "done": "looked for again with narrow crop or gaps left out, and with the crop "
+     "between two circles set aside: neither says the circles share a centre"},
     {"detector": "small_discs, large_discs", "habit": "one disc is offered for a place, the strongest first",
      "done": "not avoidable from outside; outlines there are offered as well"},
 ]
@@ -792,7 +795,7 @@ def _suggest(out, seed, look_for_rims=True):
     inside = lk.inside.astype(np.uint8)
     _paths(out, paths_found(lk.colour, lk.flat, rings, lk.ppm, inside), "thin_paths", "the map's flattened crop, thinned to its middle")
     over = ((lk.flat == 0) & lk.inside).astype(np.uint8)
-    _paths(out, paths_found(-lk.colour, over, none, lk.ppm, inside), "standing_walls",
+    _paths(out, paths_found(-lk.colour, over, none, lk.ppm, inside), "thin_paths, map turned over",
            "the map turned over: standing crop, thinned to its middle", standing=True)
     _curves(out, vz.thin_curves(lk.colour, lk.flat, none, lk.ppm, lk.inside, lk.tracks, seed=seed))
     _outlines(out)
