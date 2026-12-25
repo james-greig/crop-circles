@@ -61,3 +61,74 @@ six arcs, so they share a centre and a radius, and it misses by 1 to 4 mm. The d
 assume it. Both drawings lie equally close to the true edges (about 2 mm).
 
 I changed neither the fit nor the mark. A line for whole circles alone was added to the reports afterwards. It is not a mark.
+
+## Results of the check
+
+Seeds 7 and 8, 76 synthetic photos on map version 6: 12 clean, 26 typical, 38 hard. The settings had been frozen. Tables:
+`data/benchmark/joint-fit-check-2026-12-26.md` and `.csv`. The 88 tuning photos are apart, in `joint-fit-tuning-2026-12-26`.
+
+**Every mark passes but one: the radius error on clean photos.** Started from the nudged truth, today's tracer in brackets:
+
+| Mark | Clean | Typical | Hard | |
+|---|---|---|---|---|
+| Middle radius error, % of radius | **0.031 (0.015)** | 0.023 (0.029) | 0.027 (0.217) | **fails on clean** |
+| Circles within tolerance | 76 of 76 (75) | 160 of 160 (155) | 236 of 236 (234) | passes |
+| Planted departures recovered | 11 of 11 (0) | 11 of 11 (0) | 22 of 22 (0) | passes |
+| Round edges called not round, at most 5% | 1 of 70 | 0 of 154 | 3 of 224 | passes |
+| Twins found, neat and flawed | no twins | 11 of 11, 10 of 10 | 11 of 11, 10 of 10 | passes |
+| Flaw within two of its errors | no twins | 10 of 10 | 10 of 10 | passes |
+| Same answer from three nudges | 99.8% | 99.8% | 99.7% | passes |
+| Longest fit | 0.2 s | 0.7 s | 0.5 s | passes |
+
+Started from the proposals, nearest or furthest, the verdicts are the same and the figures almost so.
+Today's tracer brought back 5 of 10 flaws within tolerance on typical photos and 4 of 10 on hard ones. The fit brought back all 20.
+
+**Harder neutrality test.** Started from the neat twin's shapes, all 18 flaws came back within two errors, and with the
+same numbers as from the nudged truth. The nineteenth and twentieth, a spoke turned by 3 degrees, are not in this count: the neat
+spoke lies too far off to be matched to the turned one. A spoke that was not there was given to the fit, and came back "not fitted" both times.
+
+**Errors by kind.** Middle errors in mm, typical then hard, today's in brackets:
+
+| Edge | Radius, or place of a line | Drawn edge from the true edge |
+|---|---|---|
+| Discs under 10 m radius | 1.5 (2.8), 1.8 (14.9) | 2.3 (5.9), 5.6 (21.6) |
+| Rings about 1 m wide | 0.3 (3.4), 1.3 (13.7) | 0.6 (4.5), 4.0 (16.3) |
+| Sides of 0.6 m paths | 0.7 (17.1), 3.1 (23.3) | 1.4 (17.9), 5.1 (27.5) |
+| Sides of areas (one design, a star) | 0.8 (1.6), 1.6 (11.3) | 1.4 (82.8), 3.1 (82.7) |
+| Short arcs, radius 10 m or more | **62 (31)**, 116 (130) | 2.6 (11.5), 7.5 (51.0) |
+| Short arcs, radius under 10 m | **137 (17)**, **374 (63)** | 4.5 (8.4), 10.7 (31.5) |
+
+Widths of rings and 0.6 m paths are within 1 mm (today 4 to 5) on typical photos and 3 to 4 mm (today 11 to 14) on hard ones.
+A free curve lies within 8 to 9 mm of the true edge on clean and typical photos and 25 mm on hard ones.
+
+**Robustness.** Half the shapes missing, nudges three times as large, or up to 1,339 proposals given at once: the middle
+radius error stays within 1 mm of the figures above. With every photo position removed it is 1 to 3 mm, but lines on hard photos go
+from 4 to 15 mm. Sharing points between shapes made no difference anywhere, so on these photos the "joint" part is not tested.
+
+**Truth within two stated errors.** 99 to 100% for radii, centres, places, angles, widths and ratios, where 95% would be right: the
+stated errors are 1.4 to 5.7 times too wide on synthetic photos. **Radii in metres: only 67% on clean and typical photos, 76% on hard**,
+as the camera's error in the size of a metre is not in the stated errors yet (step 6).
+
+## What is wrong
+
+1. **Short arcs.** A 40 degree arc alone does not fix its radius. The fit says so (its errors cover the misses), but its middle radius
+   can be 6 to 37 cm out where the edge itself is right to about 1 cm. That fails the clean mark.
+2. **The width of a band made of arcs** is given as one radius less the other, so it is 7 to 28 cm out on a 4 m band. It should be
+   measured across the band. The fit's file should not be used for that width as it stands.
+3. **An edge built off round** has far too wide a stated error on its radius, about 4 cm against 0.5 cm for a round one on typical
+   photos, because the departure is counted as scatter.
+4. **The end of a band with fewer than six points** is not fitted: 1 of 158 edges on clean photos, 1 of 336 typical, 1 of 494 hard.
+5. **A long list is slower.** Given every proposal on a photo (up to 1,340), the fit took 10 to 60 s, and 81 s at worst. The Mac was
+   busy, and the same photo's time doubled between runs. The time mark is for the known shapes only.
+6. **Waves across a long gap** can be large and false (see the settings). The unseen stretches are listed beside them.
+
+## What is unsettled
+
+- **No real photo has been fitted.** They were held back while map version 6 is checked for coarse-grained photos. If the map
+  changes, `fit_bench.py remake` makes the edges again and all of this must be scored again.
+- **Synthetic photos are kinder than real ones.** Here the map and the photo place an edge 0.04 px apart; on real photos 0.2 to 0.8 px.
+  So the map-only figures flatter the fit.
+- **The radius mark** compares free arcs with a tracer that assumes they share a centre. Whether to judge short arcs by their
+  drawn edge instead is James's to decide. I have not changed the mark.
+- **The scorer was mended after the check was read**: it had left out nearly all widths. All 76 photos were scored again, `fit.py`
+  untouched, and no other number changed.

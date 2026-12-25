@@ -109,6 +109,16 @@ class Scorer(unittest.TestCase):
                 if t["side"] == "flawed" or not size:
                     self.assertAlmostEqual(t["value"], size, delta=0.006)
 
+    def test_widths_are_read(self):
+        tr = photo_of("spokes")
+        doc, which = self.fitted(tr)
+        got = fb.widths(tr, doc, which)
+        shapes = [s for s in tr.case["design"]["shapes"] if s["type"] in ("ring", "path")]
+        self.assertEqual(len(got), sum(1 if s["type"] == "ring" else 2 for s in shapes))
+        for off, sd in got:
+            self.assertLess(abs(off), 0.006)
+            self.assertGreater(sd, 0)
+
     def test_the_sealed_seeds_are_refused(self):
         for seed in (101, 108):
             with self.assertRaises(SystemExit):

@@ -226,14 +226,14 @@ class Truth:
                     s.update(a0=math.degrees(a0) % 360, a1=math.degrees(a0) % 360 + math.degrees(a1 - a0))
             # the two sides of a ring, a band or a path were suggested together
             k = (e["shape"], e["base"])
-            if e["type"] in ("ring", "arc", "path") or e["size"].startswith("path"):
+            if (e["type"] in ("ring", "arc") and e["base"] != "line") or e["type"] == "path" or e["size"].startswith("path"):
                 if k in first and first[k]["with"] is None:
                     s["with"], first[k]["with"] = first[k]["id"], s["id"]
                     s["part_of"] = first[k]["part_of"] = "path" if e["base"] == "line" else "ring"
                 elif k not in first:
                     first[k] = s
-            out.append({q: float(v) if isinstance(v, np.floating) else v for q, v in s.items()})
-        return out
+            out.append(s)
+        return [{q: float(v) if isinstance(v, np.floating) else v for q, v in s.items()} for s in out]
 
     def close_proposals(self):
         """{true edge: [proposals propose_bench counts as close to it, nearest first]}: those of the edge's own kind where there
@@ -741,6 +741,26 @@ def by_size(results, cond, start):
     return out
 
 
+def width_errors(results, cond, start):
+    """{size: [(error, today's error) of each width, m]}: the errors of a ring's, a band's or a path's two edges put together,
+    on the ground, for those both have."""
+    out = {}
+    for r, q in _runs(results, cond, start):
+        now = {int(k): v for k, v in r["today"]["edges"].items()}
+        two = {}
+        for row in q["rows"]:
+            if row["fitted"] and row["edge"] in now and (row["kind"] != "line" or row["size"].startswith("path")):
+                two.setdefault((row["shape"], row["kind"]), []).append(row)
+        for (_, kind), pair in two.items():
+            if len(pair) != 2:
+                continue
+            a, b = sorted(pair, key=lambda w: w["r_true"])
+            e = [(y["off"] + x["off"]) if kind == "line" else (y["dr"] - x["dr"])
+                 for x, y in ((a, b), (now[a["edge"]], now[b["edge"]]))]
+            out.setdefault(f"{kind}: {b['size'].split(', radius')[0]}", []).append(e)
+    return out
+
+
 def _cell(v, mark=None):
     if v is None or isinstance(v, (tuple, list)) and v[0] is None:
         return "–"
@@ -815,6 +835,12 @@ def report(results):
             mm = lambda v: "–" if v is None else f"{1000 * v:.1f}"  # noqa: E731
             L.append(f"| {start} | {c} | {max(q['shapes'] for _, q in runs)} | {sum(x['fitted'] for x in rows)} of {len(rows)} | {mm(_mid(dr))} | {mm(_mid(off))} "
                      f"| {mm(float(np.percentile(dr, 95)) if dr else None)} | {sum(v > 0.05 for v in dr + off)} | {max(q['seconds'] for _, q in runs):.1f} |")
+    L += ["", "## Widths, started from nudged 0", "", "Middle and 95% errors on the ground, mm, today's in brackets, where both have the two edges.", "",
+          "| Condition | Width | How many | Middle | 95% within |", "|---|---|---|---|---|"]
+    for c in conds:
+        for size, v in sorted(width_errors(results, c, "nudged 0").items()):
+            a = 1000 * np.abs(np.array(v))
+            L.append(f"| {c} | {size} | {len(a)} | " + " | ".join(f"{np.percentile(a[:, 0], p):.1f} ({np.percentile(a[:, 1], p):.1f})" for p in (50, 95)) + " |")
     L += ["", "## Free curves", "", "Each true edge given as a free curve, its points 1 m apart and moved 5 cm at random: how far the fitted curve lies "
           "from the true edge (root mean square; the middle edge, and 95% within).", "",
           "| Condition | Edges | Fitted | Round and straight, mm | Built off true, mm | Longest, s |", "|---|---|---|---|---|---|"]
@@ -891,7 +917,7 @@ def main():
         text = "\n".join(report(results)) + "\n"
         Path(a.md).write_text(text) if a.md else print(text)
         if a.csv:
-            write_csv(results, a.csv)
+            write_csv(results, a.csv, STARTS[:2])                # the furthest proposals gave what the nearest did
         return
     if a.cmd == "score":
         lo, _, hi = a.seeds.partition("-")
