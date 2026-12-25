@@ -3189,6 +3189,28 @@ def _meet(a, b, near):
     return min(pts, key=lambda q: np.hypot(*(q - near)))
 
 
+def strays(P, kind, geo, ppm):
+    """The largest piece (m2) a simplified outline (kind, geo, as smooth gives) takes in or leaves out against the
+    outline traced (P, points px): ground wider than an edge may move when put on a line or circle (SNAP_M either
+    way), so straightening does not count."""
+    if kind == "polygon":
+        pts, mids = geo
+        Q = shp.outline({"points": [tuple(map(float, q)) for q in pts], "mids": mids}, 1.0)
+    else:
+        a = np.linspace(0, 2 * math.pi, 181)[:-1]
+        Q = np.c_[geo[0] + geo[2] * np.cos(a), geo[1] + geo[2] * np.sin(a)]
+    Q, P = np.asarray(Q, float), np.asarray(P, float)
+    lo = np.floor(np.minimum(P.min(0), Q.min(0))) - 1
+    size = np.ceil(np.maximum(P.max(0), Q.max(0)) - lo).astype(int) + 2
+    a, b = np.zeros((2, size[1], size[0]), np.uint8)
+    for m, pts in ((a, P), (b, Q)):
+        cv2.fillPoly(m, [np.round((pts - lo) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+    k = int(round(2 * SNAP_M * ppm)) | 1
+    out = cv2.morphologyEx(a ^ b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    n, _, stats, _ = cv2.connectedComponentsWithStats(out)
+    return float(stats[1:, cv2.CC_STAT_AREA].max()) / ppm ** 2 if n > 1 else 0.0
+
+
 def round_outline(P, circles, ppm):
     """The circle (px) fitted to a closed outline, if the outline is one of those the search found (circles) and
     choose_circles had no use for; or None. Such a circle is dropped when the crop either side of it is mostly
@@ -3223,7 +3245,9 @@ def round_outline(P, circles, ppm):
             if len(seg) > 2:
                 sq += _line_fit(seg)[2] ** 2 * len(seg)
         sides.append(cost(math.sqrt(sq / n), 2 * len(idx)))
-    return fitted if not sides or min(sides) - cost(rms, 3) > ROUND_BETTER else None
+    if sides and min(sides) - cost(rms, 3) <= ROUND_BETTER:
+        return None
+    return fitted if strays(P, "circle", fitted, ppm) < MIN_AREA_M2 else None
 
 
 def smooth(loops, ppm, given=(), unused=()):
@@ -3338,7 +3362,8 @@ def smooth(loops, ppm, given=(), unused=()):
         P = np.vstack([e["pts"] for e in loop])
         whole = next((sups[e["sup"]]["c"] for e in merged if sups[e["sup"]]["kind"] == "circle"
                       and np.percentile(_circle_dist(P, sups[e["sup"]]["c"]), 90) < SNAP_M * ppm
-                      and _round_share(P, sups[e["sup"]]["c"]) >= ROUND_SHARE), None)
+                      and _round_share(P, sups[e["sup"]]["c"]) >= ROUND_SHARE
+                      and strays(P, "circle", sups[e["sup"]]["c"], ppm) < MIN_AREA_M2), None)
         if whole is not None:
             out.append(("circle", whole, float(np.sqrt(np.mean(_circle_dist(P, whole) ** 2)))))
             continue
@@ -3347,8 +3372,10 @@ def smooth(loops, ppm, given=(), unused=()):
             if raw is not None:
                 out.append(raw)
             continue
+        full = merged
         # drop bumps: a short straight edge whose neighbours' supports meet close by; up to FREE_GAP_M
         # when it lies on no construction line but both neighbours do (a notch where shapes touch)
+        merged = [dict(e) for e in full]
         changed = True
         while changed and len(merged) > 3:
             changed = False
@@ -3365,21 +3392,14 @@ def smooth(loops, ppm, given=(), unused=()):
                     merged.pop(i)
                     changed = True
                     break
-        k = len(merged)
-        corners = []
-        for i in range(k):
-            a, b = merged[i], merged[(i + 1) % k]
-            near = a["pts"][-1]
-            q = _meet(sups[a["sup"]], sups[b["sup"]], near)
-            corners.append(q if q is not None and np.hypot(*(q - near)) < (FREE_GAP_M + 0.5) * ppm else near)
-        pts, mids = [], []
-        for i in range(k):
-            pts.append(corners[i - 1])
-            s = sups[merged[i]["sup"]]
-            if s["kind"] == "circle":
-                mids.append(arc_mid(s["c"], corners[i - 1], corners[i], merged[i]["pts"], ppm))
-            else:
-                mids.append(None)
+        geo = _cornered(merged, sups, ppm)
+        if strays(P, "polygon", geo, ppm) >= MIN_AREA_M2:
+            # simplified, it no longer encloses what was traced: every edge kept, and its ends where they were traced
+            sups.append(dict(kind="outline", pts=[], plainer=True))
+            merged, geo = full, _cornered(full, sups, ppm, meet=False)
+            if strays(P, "polygon", geo, ppm) >= MIN_AREA_M2:
+                geo = (_as_traced(loop) or (None, geo))[1]
+        pts, mids = geo
         if len({(round(float(q[0])), round(float(q[1]))) for q in pts}) < 3:
             # the corners collapsed (fewer than three apart): the outline as traced, not a shape with no area
             raw = _as_traced(loop)
@@ -3388,6 +3408,20 @@ def smooth(loops, ppm, given=(), unused=()):
             continue
         out.append(("polygon", (pts, mids), _rms(merged, sups)))
     return out, sups
+
+
+def _cornered(edges, sups, ppm, meet=True):
+    """An outline's (corners, mids) from its edges: each corner where its two edges' supports cross, if that is near
+    where the edges were traced to end (or always there: meet=False)."""
+    k, corners = len(edges), []
+    for i in range(k):
+        a, b = edges[i], edges[(i + 1) % k]
+        near = a["pts"][-1]
+        q = _meet(sups[a["sup"]], sups[b["sup"]], near) if meet else None
+        corners.append(q if q is not None and np.hypot(*(q - near)) < (FREE_GAP_M + 0.5) * ppm else near)
+    mids = [arc_mid(sups[e["sup"]]["c"], corners[i - 1], corners[i], e["pts"], ppm)
+            if sups[e["sup"]]["kind"] == "circle" else None for i, e in enumerate(edges)]
+    return [corners[i - 1] for i in range(k)], mids
 
 
 def _round_share(pts, c, n=72):
@@ -3412,8 +3446,13 @@ def _as_traced(loop):
 
 
 def arc_mid(c, p, q, pts, ppm):
-    """The point on circle c halfway between corners p and q: the short way round, unless the edge's own
-    points run more than half way round it. None (a straight edge) when the arc bulges under 2 cm."""
+    """The point on circle c halfway between corners p and q, round the way the edge's own points go. None (a
+    straight edge) when the arc bulges under 2 cm.
+
+    The corners are where the edge's neighbours meet it, so they turn the arc a little further or less far than
+    its points: going the short way round between them took an edge 175 degrees long, its corners 181 apart, round
+    the other side, and one nearly all the way round whose corners met or crossed to nothing (a disc joined to
+    the ring by a neck, painted over)."""
     cx, cy, r = c
     wrap = lambda a: (a + math.pi) % (2 * math.pi) - math.pi  # noqa: E731
     ang = lambda v: math.atan2(v[1] - cy, v[0] - cx)  # noqa: E731
@@ -3421,8 +3460,8 @@ def arc_mid(c, p, q, pts, ppm):
     sweep = wrap(ang(q) - a0)
     k = np.unwrap(np.arctan2(pts[:, 1] - cy, pts[:, 0] - cx))
     own = float(k[-1] - k[0])
-    if abs(own) > math.pi and (own > 0) != (sweep > 0):   # the edge goes the long way round
-        sweep += 2 * math.pi if own > 0 else -2 * math.pi
+    if abs(own) > math.pi / 2:                  # (a short edge's corners can cross; it is drawn short all the same)
+        sweep = min((sweep + t for t in (-2 * math.pi, 0, 2 * math.pi)), key=lambda v: abs(v - own))
     if r * (1 - math.cos(sweep / 2)) < 0.02 * ppm:
         return None
     a = a0 + sweep / 2
@@ -3633,6 +3672,9 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     rounded = sum(bool(q.get("outline")) for q in sups)
     if rounded:
         info["outlines_round"] = rounded
+    plainer = sum(bool(q.get("plainer")) for q in sups)
+    if plainer:                     # simplified, they no longer enclosed what was traced (strays)
+        info["outlines_kept_plainer"] = plainer
     for (kind, geo, rms), val in zip(traced, fills):
         if kind == "circle":
             x, y = M(geo[:2])

@@ -265,7 +265,7 @@ def run_one(name, cond, seed, out_dir, nudges=NUDGES_CM, code=None):
 
 def run_all(out_dir, todo, nudges, code, jobs):
     todo = [t for t in todo if not (out_dir / f"{t[0]}.{t[1]}.{t[2]}.json").exists()]
-    procs, n = [], len(todo)
+    procs, n, said = [], len(todo), None
     while todo or procs:
         while todo and len(procs) < jobs:
             name, cond, seed = todo.pop(0)
@@ -273,8 +273,9 @@ def run_all(out_dir, todo, nudges, code, jobs):
                                            "--nudges=" + ",".join(f"{v:g}" for v in nudges)] + (["--code", code] if code else [])))
         time.sleep(0.5)
         procs = [p for p in procs if p.poll() is None]
-        print(f"\r{n - len(todo) - len(procs)} of {n} done", end="", flush=True)
-    print()
+        if (done := n - len(todo) - len(procs)) != said:
+            print(f"{done} of {n} done", flush=True)
+            said = done
 
 
 # ---------------------------------------------------------------- report
