@@ -1,12 +1,12 @@
 match,n,median_error_m,p90_error_m,precision_m
 city unchecked,1,4696,4696,4700
 city+near,3,7272,30601,30600
-hamlet,14,1127,20893,20900
-landform,170,563,1402,1400
+hamlet,13,1127,20893,20900
+landform,168,561,1372,1400
 landform unchecked,1,70,70,500
 landform+near,2,3240,3240,3200
 landform+near unchecked,1,54110,54110,54100
-landform+part,14,949,45609,45600
+landform+part,13,711,17170,17200
 municipality,1,1296,1296,1300
 municipality+near,1,1925,1925,1900
 municipality+part,1,2052,2052,2100
@@ -18,11 +18,11 @@ town,22,2750,7505,7500
 town unchecked,4,4455,5785,5800
 town+near,12,4194,6737,6700
 town+near unchecked,2,25733,25733,25700
-village,343,1127,2888,2900
-village unchecked,26,1474,3332,3300
-village+near,28,2130,4691,4700
+village,340,1083,2628,2600
+village unchecked,25,1474,3332,3300
+village+near,30,1934,4626,4600
 village+part,12,936,1259,1300
 village+part unchecked,1,1062,1062,1100
-wood,104,492,2288,2300
+wood,105,491,1946,1900
 wood+near,1,642,642,600
 wood+part,2,571,571,600

@@ -90,6 +90,7 @@ formation the evidence cannot explain stays **unexplained**.
 ```
 data/
   index/        merged index: one CSV per table, id_map.csv (stable IDs);
+                match_overrides.csv and source_corrections.csv (reviewed decisions);
                 index.sqlite is rebuilt, not committed
   sources/      sources.csv (archives and their stance) and one folder per
                 source with its facts-only records and a README

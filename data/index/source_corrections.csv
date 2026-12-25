@@ -1,0 +1,85 @@
+source,source_ref,field,was,value,note,reviewer,reviewed_on
+crop_decoder,1986-07-31-upper-farm-hampshire,region,Hampshire,"Headbourne Worthy, Nr Winchester, Hampshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1988-06-07-down-farm-hampshire,region,Hampshire,"Corhampton, Hampshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1996-07-24-chehailis-usa,name,"Chehailis, USA",Chehalis,Misspelt in the page title.,claude-opus-5.6,2026-12-25
+crop_decoder,1996-07-24-chehailis-usa,place,Chehailis,Chehalis,Misspelt in the page title.,claude-opus-5.6,2026-12-25
+crop_decoder,1996-07-24-chehailis-usa,region,,"Washington State, North America","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-17-watertow-usa,name,"Watertow, USA",Watertown,Misspelt in the page title.,claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-17-watertow-usa,place,Watertow,Watertown,Misspelt in the page title.,claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-17-watertow-usa,region,,"South Dakota, North America","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-20-etna-troy-township-usa,date_found,1996-08-20,1996-07-14,ICCRA and the Connector listing say 14 July; the quoted report was surveyed on 16 July.,claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-20-etna-troy-township-usa,region,,"Indiana, North America","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-23-gilroy-usa,date_found,1996-08-23,1996-08-10,"The quoted report says early August, maybe the 10th; ICCRA says 10 August.",claude-opus-5.6,2026-12-25
+crop_decoder,1996-08-23-gilroy-usa,region,,"California, North America","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-05-brummen-netherlands,date_found,1997-07-05,1997-08-05,"The quoted page's heading says 5 August, the day the photographer found it; its title says 5 July.",claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-05-brummen-netherlands,region,,The Netherlands,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-05-emmen-netherlands,date_found,1997-07-05,1997-07-15,The quoted page's heading says 15 July; its title says 5 July.,claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-05-emmen-netherlands,region,,(2) The Netherlands,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-17-a-crop-circle,name,A Crop Circle,Haselbury Pluckett,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-17-a-crop-circle,place,A Crop Circle,Haselbury Pluckett,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-17-a-crop-circle,region,,"Nr Crewkerne, Somerset","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-29-kilmeston-hampshire,date_found,1997-07-29,1997-06-11,"The quoted page's heading says 11 June, and the page was updated on 18 July, before the title's 29 July.",claude-opus-5.6,2026-12-25
+crop_decoder,1997-07-29-kilmeston-hampshire,region,Hampshire,"Nr Winchester, Hampshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1998-06-10-republic,name,Republic,Klatovy,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,1998-06-10-republic,place,Republic,Klatovy,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,1998-06-10-republic,region,,"Mochtín, Czech Republic","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1998-07-30-chiseldon-1-wiltshire,region,Wiltshire,"nr Swindon, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1998-09-17-wood-lane-estate-yorkshire,region,Yorkshire,"Nr Rothwell, Leeds, Yorkshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-04-03-over-wallop-hampshire,date_found,1999-04-03,1999-04-23,"The Connector page says 23 April in its title and heading, and the photos show rape in full flower; only the Connector's listing says 3 April.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-06-25-east-end-hampshire,date_found,1999-06-25,1999-06-21,The quoted page's heading says 21 June; its title says 25 June.,claude-opus-5.6,2026-12-25
+crop_decoder,1999-06-25-east-end-hampshire,region,Hampshire,"nr West Meon, Hampshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-01-a11-norfolk,region,Norfolk,"nr Attleborough, Norfolk","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-08-lomnice-3-czech-republic,date_found,1999-07-08,1999-07-13,The quoted report says it was probably found on 13 July; the page title is that of Lomnice (1).,claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-08-lomnice-3-czech-republic,region,,"nr Popelka, Czech Republic","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-29-junction-36-yorkshire,date_found,1999-07-29,1999-06-29,The quoted page's heading says 29 June; its title says 29 July.,claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-29-junction-36-yorkshire,region,Yorkshire,"M1, nr Hoyland, South Yorkshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-29-oakley-1-bedfordshire,date_found,1999-07-29,1999-07-24,"The report on the quoted page is dated 24/07/1999, as in the Connector's listing; the title says 29 July.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-07-29-oakley-1-bedfordshire,region,Bedfordshire,"nr Bedford, Bedfordshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,1999-it-is,name,It is,Borchen nr Paderborn,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,1999-it-is,place,It is,Borchen nr Paderborn,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,1999-it-is,region,,"Nordrhein-Westfalen, Germany","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2001-06-24-silbury-hill-3-wiltshire,date_found,2001-06-24,2001-07-24,The quoted page's heading says 24 July; its title says 24 June.,claude-opus-5.6,2026-12-25
+crop_decoder,2001-06-24-silbury-hill-3-wiltshire,region,Wiltshire,"nr Avebury, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2001-08-14-wessex-ridgeway-2-wiltshire,region,Wiltshire,"nr Avebury, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2003-07-04-a34-hampshire,region,Hampshire,"nr Litchfield, Hampshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2003-07-06-north-down-wiltshire,region,Wiltshire,"nr Beckhampton, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2003-07-24-field-barn-wiltshire,region,Wiltshire,"nr Berwick Bassett, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2004-08-08-first,name,First,Woodingdean (2),The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,2004-08-08-first,place,First,Woodingdean (2),The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,2004-08-08-first,region,,East Sussex,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2005-07-04-coombe-abbey-warwickshire,date_found,2005-07-04,2005-07-16,The quoted page's heading says 16 July; its title says 4 July.,claude-opus-5.6,2026-12-25
+crop_decoder,2005-07-04-coombe-abbey-warwickshire,region,Warwickshire,"nr Coventry, Warwickshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2006-06-08-uffington-castle-oxfordshire,date_found,2006-06-08,2006-07-08,"The Connector's listing, Vigay and Crop Circles Online say 8 July, and the page's diagram file is named 060708; 8 June is a slip in the page title.",claude-opus-5.6,2026-12-25
+crop_decoder,2006-07-04-crop-circle-at-wouldham-kent,date_found,2006-07-04,2006-07-11,"The quoted page's heading says Kits Coty, 11 July; its title is left over from the Wouldham page of 4 July.",claude-opus-5.6,2026-12-25
+crop_decoder,2006-07-04-crop-circle-at-wouldham-kent,name,"Crop Circle at Wouldham, Kent",Kits Coty,"The quoted page's heading says Kits Coty, 11 July; its title is left over from the Wouldham page of 4 July.",claude-opus-5.6,2026-12-25
+crop_decoder,2006-07-04-crop-circle-at-wouldham-kent,place,Crop Circle at Wouldham,Kits Coty,"The quoted page's heading says Kits Coty, 11 July; its title is left over from the Wouldham page of 4 July.",claude-opus-5.6,2026-12-25
+crop_decoder,2006-07-04-crop-circle-at-wouldham-kent,region,Kent,nr Burham Kent,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2007-08-19-north-down-wiltshire,region,Wiltshire,"nr Beckhampton, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2008-07-23-wilbur-washington,date_found,2008-07-23,2009-07-23,The Connector files the page under 2009 and it was updated on 30 July 2009; the title says 2008.,claude-opus-5.6,2026-12-25
+crop_decoder,2008-07-23-wilbur-washington,region,Washington,"Lincoln County, Washington","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2009-06-27-south-field-wiltshire,region,Wiltshire,"Nr Alton Priors, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2009-07-12-thurgau-switzerland,name,"Thurgau, Switzerland",Hörhausen,Thurgau is the canton; the Connector names the village.,claude-opus-5.6,2026-12-25
+crop_decoder,2009-07-12-thurgau-switzerland,place,Thurgau,Hörhausen,Thurgau is the canton; the Connector names the village.,claude-opus-5.6,2026-12-25
+crop_decoder,2009-07-12-thurgau-switzerland,region,,Thurgau,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2009-07-19-hill-wiltshire,name,"Hill, Wiltshire",Martinsell Hill,Crop Decoder's name is cut short; the Connector gives Martinsell Hill.,claude-opus-5.6,2026-12-25
+crop_decoder,2009-07-19-hill-wiltshire,place,Hill,Martinsell Hill,Crop Decoder's name is cut short; the Connector gives Martinsell Hill.,claude-opus-5.6,2026-12-25
+crop_decoder,2009-07-19-hill-wiltshire,region,Wiltshire,"nr Wootton Rivers, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2010-07-25-the-white-horse-wiltshire,region,Wiltshire,"nr Alton Barnes, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2011-04-27-white-horse-wiltshire,region,Wiltshire,"Nr Alton Barnes, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2011-06-18-kordyshevka-ukraine-vinnitsa-region,country,RU,UA,"The place is in the Vinnitsa region of Ukraine, as the page's own name says.",claude-opus-5.6,2026-12-25
+crop_decoder,2011-06-20-needlehole-gloucestershire,region,Gloucestershire,"Upper Coberley, Gloucestershire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2011-07-27-cherhill-white-horse-wiltshire,region,Wiltshire,"Nr Calne, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2014-04-05-grass-pattern-netherlands,name,"Grass Pattern, Netherlands",Bosschenhoofd,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,2014-04-05-grass-pattern-netherlands,place,Grass Pattern,Bosschenhoofd,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,2014-04-05-grass-pattern-netherlands,region,,Holland,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2019-06-14-lagnieu-france,date_found,2019-06-14,2019-07-14,"The quoted report gives the date as July 14, 2019; the page title says 14 June.",claude-opus-5.6,2026-12-25
+crop_decoder,2019-06-14-lagnieu-france,region,,"Ain, France","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+crop_decoder,2020-07-24-crop-pattern-somerset,name,"Crop pattern, Somerset?",Yeovil,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,2020-07-24-crop-pattern-somerset,place,Crop pattern,Yeovil,The page title gives no place; the quoted Connector page names it.,claude-opus-5.6,2026-12-25
+crop_decoder,2021-07-17-wrzesnia-poland,date_found,2021-07-17,2021-07-13,The quoted page's heading says 13 July; its title says 17 July.,claude-opus-5.6,2026-12-25
+crop_decoder,2021-07-17-wrzesnia-poland,region,,Poland,"The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+vigay_iccdb,uk1997au,region,Devon,"Alphington, Nr Exeter, Devon","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+vigay_iccdb,uk2003cy,region,Wiltshire,"nr Beckhampton, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25
+vigay_iccdb,uk2008bl,name,X,Martinsell Hill,Vigay gives X for the place; Crop Decoder and the Connector name it.,claude-opus-5.6,2026-12-25
+vigay_iccdb,uk2008bl,place,X,Martinsell Hill,Vigay gives X for the place; Crop Decoder and the Connector name it.,claude-opus-5.6,2026-12-25
+vigay_iccdb,uk2008bl,region,Wiltshire,"nr Oare, Wiltshire","The Connector's fuller place text for the same formation, so that the place can be located.",claude-opus-5.6,2026-12-25

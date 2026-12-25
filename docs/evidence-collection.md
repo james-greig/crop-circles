@@ -263,8 +263,13 @@ told apart gave 123:
 | Dated press reports | 96 | 100 |
 | Formations with a first known press date | 78 | 82 |
 
-Another 341 pairs of records show a similar sign of duplication and are under
-review, so the formations with the most press still cannot be listed.
+Another 344 pairs of records showed a similar sign of duplication. All were
+reviewed the same way on 2026-12-25 and 243 were merged
+([sources.md](sources.md#the-merged-index-2026-12-19)), so the formations met
+while collecting press no longer have an advantage over the rest. The counts
+above did not change: no two merged records each had a claim or a press report.
+The formations with the most press still cannot be listed, because there are too
+few reports to rank them (below).
 
 ## Can T-B1 reach 30 groups in each split?
 
