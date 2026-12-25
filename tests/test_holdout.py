@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from analysis import bundle, confirm, ledger, split  # noqa: E402
+from db.ids import IdRegistry  # noqa: E402
 
 TEST_SCRIPT = '''
 from analysis import bundle
@@ -104,6 +105,64 @@ class Split(unittest.TestCase):
             w.writerow([held, seen, 0.9, "", "ambiguous", "", ""])
         m = split.membership(self.layout)
         self.assertEqual((m[held], m[seen]), ("excluded", "explore"))
+
+    def merge(self, old, new):
+        """Retire old into new, as dedupe does: its row leaves the index and id_map.csv redirects it."""
+        conn = sqlite3.connect(self.layout.db)
+        for table in ("observations", "photos"):
+            conn.execute(f"DELETE FROM {table} WHERE formation_id = ?", (old,))
+        conn.execute("DELETE FROM formations WHERE id = ?", (old,))
+        conn.commit()
+        conn.close()
+        reg = IdRegistry(self.layout.id_map)
+        reg.merge(old, new)
+        reg.save()
+
+    def test_holdout_formation_that_absorbs_an_explored_record_is_excluded(self):
+        split.assign(self.layout)
+        sides = self.sides()
+        held, kept = [f for f, s in sides.items() if s == "holdout"][:2]
+        seen, seen2 = [f for f, s in sides.items() if s == "explore"][:2]
+        self.merge(seen, held)
+        m = split.membership(self.layout)
+        self.assertEqual((m[held], m[kept], m[seen2]), ("excluded", "holdout", "explore"))
+        self.assertNotIn(seen, m)
+        self.assertEqual(split.labels(self.layout, list(m))[held], "excluded")
+        for side in ("explore", "holdout"):
+            out = Path(self.tmp) / side
+            split.build_bundle(self.layout, side, out)
+            self.assertNotIn(held, {r["id"] for r in bundle.rows(out, "formations")})
+
+    def test_merges_that_do_not_bring_exploration_into_the_holdout_change_nothing(self):
+        split.assign(self.layout)
+        sides = self.sides()
+        held = [f for f, s in sides.items() if s == "holdout"]
+        seen = [f for f, s in sides.items() if s == "explore"]
+        self.merge(held[1], held[0])        # both sealed
+        self.merge(held[2], seen[0])        # a sealed record joins an explored formation
+        m = split.membership(self.layout)
+        self.assertEqual((m[held[0]], m[seen[0]]), ("holdout", "explore"))
+        self.assertEqual(split.labels(self.layout, list(m)), m)
+
+    def test_side_is_followed_through_two_merges(self):
+        split.assign(self.layout)
+        sides = self.sides()
+        a, b = [f for f, s in sides.items() if s == "holdout"][:2]
+        seen = next(f for f, s in sides.items() if s == "explore")
+        self.merge(seen, b)
+        self.merge(b, a)
+        self.assertEqual(split.membership(self.layout)[a], "excluded")
+
+    def test_new_neighbour_of_a_mixed_formation_goes_to_exploration(self):
+        split.assign(self.layout)
+        sides = self.sides()
+        held = next(f for f, s in sides.items() if s == "holdout")
+        self.merge(next(f for f, s in sides.items() if s == "explore"), held)
+        conn = sqlite3.connect(self.layout.db)
+        add(conn, [500], lat=50 + int(held[-4:]) * 0.1 + 0.005, lon=-1.0)
+        conn.close()
+        split.assign(self.layout)
+        self.assertEqual(self.sides()[fid(500)], "explore")
 
     def test_explore_bundle_holds_no_holdout(self):
         split.assign(self.layout)
