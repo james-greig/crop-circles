@@ -172,7 +172,7 @@ against 0.676) and has many more of the thin paths. Known faults:
 - the tracer found the outline 2.79% out of round on this correction, against
   1.24% on the earlier one, and only two tramlines were found, so the
   uncertainty in its size can be too small
-- the idealised ring is 64.6 m across; the index's 69.26 m counts the false
+- the idealised ring is 64.6 m across; the index's 67.66 m counts the false
   pieces outside it
 
 The trace on the earlier correction was not used: its idealised layer took on
