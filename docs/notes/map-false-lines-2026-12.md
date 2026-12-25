@@ -5,7 +5,8 @@ Map version 5 (`src/geometry/cropmap.py`). It follows
 fault. The map is still evidence only: the trace does not read it. The default
 light is still `field`.
 
-**Not yet run on the real photos.** See "To check on the Mac".
+**The real-photo check was run on James's Mac on 25 December 2026, and passed.** See
+"Real photos".
 
 ## The fault
 
@@ -62,9 +63,8 @@ there (seeds 4 and 6) are still found.
 ## How sure
 
 - **pictogram/hard/5:** certain, as it is that exact photo.
-- **CC-2020-GB-0005: not confirmed.** The line did not come back when the saved
-  trace was drawn in the photo's own framing, with grain added, so its angle is not
-  known here. Its tramlines are marked, so the line goes if it is more than 2° off them.
+- **CC-2020-GB-0005: confirmed on the photo.** The false line runs at 105°, the
+  marked tramlines at 99°. It is gone, and the four real wheel tracks stay.
 
 ## What it costs
 
@@ -75,13 +75,37 @@ there (seeds 4 and 6) are still found.
 - A path that happens to run within 2° of the marked tramlines, from edge to
   edge of the photo, can still be taken for one.
 
-## To check on the Mac
+## Real photos
 
-- CC-2020-GB-0005, field light: the false line gone, its tramlines still listed.
-- CC-2022-GB-0007: its low contrast must stay near 20% in field light, not go
-  back to 97%. No tramline is marked, and its poor correction leaves them far from
-  parallel, so a real one could be left out.
-- CC-2020-GB-0007: still 11% beyond the ring, with six lines listed.
+The 20 traced formations, versions 4 and 5, both lights, on two sets of
+corrections and corrected photos: those from before the re-trace of 25 December
+(the set version 4 was checked on, pull request 73), and those on `main` at
+`7557b6b`. On the earlier set version 4 gave exactly the uncertain and
+beyond-the-ring figures and line counts of that check.
+
+**All 80 maps are the same in both versions, pixel for pixel.** Only the lines listed
+differ. On the earlier set, field light:
+
+| Formation | Asked for | Version 4 | Version 5 | |
+|---|---|---|---|---|
+| CC-2020-GB-0005 | false line gone, tramlines still listed | 5 lines, one false | 4 lines, all real | pass |
+| CC-2022-GB-0007 | low contrast near 20% | 19.65% | 19.65% | pass |
+| CC-2020-GB-0007 | 11% beyond the ring, six lines | 10.88%, six | 10.88%, six | pass |
+
+On today's corrections CC-2020-GB-0005 has no false line in either version.
+
+**Three real wheel tracks are no longer listed,** all in local light, with no
+tramline marked:
+
+- **CC-2021-GB-0021** (earlier set), one line at 150°: a tramline that showed as
+  one line and runs through broad flattened crop, the first cost above. Its
+  tramlines are marked in today's correction, and there version 5 lists it.
+- **CC-2022-GB-0007** (both sets), a pair at 112° and 119°: the two tracks of one
+  tramline, which the poor correction leaves 7° apart, so neither counts as
+  beside the other.
+
+This changes no map here. On another photo the map could follow such a tramline
+out of the design.
 
 ## Tests
 
