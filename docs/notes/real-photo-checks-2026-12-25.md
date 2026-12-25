@@ -13,7 +13,24 @@ positions differ by more than their stated errors on most exploration photos.
 The test, fixed before any real photo was read with it: a photo differs when over 5% of its
 edge points are over two stated errors apart.
 
-**It differs on 8 of 20, so the rule is not met. It is close:**
+**It differs on 8 of 20, so by this test the rule is not met. But the test proved too
+lenient, and the result is not settled:**
+
+| How disagreement is counted | Photos over 5% | Stop rule |
+|---|---|---|
+| As fixed in advance: placed points only | 8 of 20 | not met |
+| Only points with room to show a disagreement | 13 of 20 | **met** |
+| Every point with no step in the photo counted too | 20 of 20 | **met** |
+
+The photo's edge is looked for no further than half the crop's width. In narrow crop that
+is often less than two stated errors, so a point there can hardly ever count as
+apart, yet it fills out the total. The second count leaves such points out. It was
+chosen after the results were seen. The third counts points that could not
+have shown a disagreement, so it is too strict. Figures:
+`data/benchmark/edges-stop-rule-real-2026-12-25.csv`. Step 4 was started on the first
+count and paused on the second, for James to decide.
+
+By the test fixed in advance it is also close:
 
 - with a limit of 4.5% instead of 5%, 10 of 20; with 4%, 12, which would meet it;
 - counting every photo with under half its points placed as failing, 10 of 20.
