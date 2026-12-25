@@ -323,3 +323,10 @@ better on the map: the overlap does not notice a thin false piece. "None worse" 
 Traced with each fix alone, all three faults come with the centre fix; the false-arc work alone has none of them. On CC-2021-GB-0017 the centre
 fix alone draws the thin arcs in all eight places between the discs, as the photo's map faintly shows; with the false-arc work added, three are
 dropped.
+
+## 11. Map version 6 on grainy photos (26 December)
+
+Section 9's 9 of 20 used map version 6, and is **not settled**. On CC-2021-GB-0017 and CC-2023-GB-0005, the two photos looked at, most of the
+flattened crop version 6 adds to version 5 (72% and 76% of the pixels) lies round specks in crop the photo shows standing. Version 5 has
+specks in the same places, but smaller and fewer. At the edges of broad flattened crop version 6 stays the better map on synthetic photos, coarse grain included.
+How many of the other 18 are affected, and whether the count of 9 changes, is not known. The synthetic grain does not reproduce the fault.
