@@ -3653,10 +3653,10 @@ CC-1990-GB-0038,M1,0.0,not settled,,,2026-12-25
 CC-1990-GB-0038,M2,0.0,not settled,,,2026-12-25
 CC-1990-GB-0038,M3,0.0,not settled,,,2026-12-25
 CC-1990-GB-0038,M4,0.0,not settled,,,2026-12-25
-CC-1990-GB-0039,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-1990-GB-0039,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-1990-GB-0039,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-1990-GB-0039,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-1990-GB-0039,A,0.35,unexplained,"[{""item"": ""claim:433"", ""rule"": ""made_openly"", ""weight"": 0.45, ""source"": ""Mike J (says he was one of the makers)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]","[{""item"": ""claim:434"", ""rule"": ""not_human_made_claim"", ""weight"": 0.1, ""source"": ""unnamed researchers who inspected it (via Mike J)"", ""reason"": ""not_human_made claim""}]",2026-12-25
+CC-1990-GB-0039,B,-0.45,unexplained,,"[{""item"": ""claim:433"", ""rule"": ""made_openly"", ""weight"": 0.45, ""source"": ""Mike J (says he was one of the makers)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]",2026-12-25
+CC-1990-GB-0039,C,0.0,unexplained,,,2026-12-25
+CC-1990-GB-0039,D,-0.45,unexplained,,"[{""item"": ""claim:433"", ""rule"": ""made_openly"", ""weight"": 0.45, ""source"": ""Mike J (says he was one of the makers)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]",2026-12-25
 CC-1990-GB-0039,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1990-GB-0039,M1,0.0,not settled,,,2026-12-25
 CC-1990-GB-0039,M2,0.0,not settled,,,2026-12-25
@@ -9584,10 +9584,10 @@ CC-1995-GB-0048,M1,0.0,not settled,,,2026-12-25
 CC-1995-GB-0048,M2,0.0,not settled,,,2026-12-25
 CC-1995-GB-0048,M3,0.0,not settled,,,2026-12-25
 CC-1995-GB-0048,M4,0.0,not settled,,,2026-12-25
-CC-1995-GB-0049,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-1995-GB-0049,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-1995-GB-0049,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-1995-GB-0049,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-1995-GB-0049,A,0.3,unexplained,"[{""item"": ""claim:435"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Freddy Silva (researcher)"", ""reason"": ""hoax claim, evidence none, dated before: unknown""}]",,2026-12-25
+CC-1995-GB-0049,B,0.0,unexplained,,,2026-12-25
+CC-1995-GB-0049,C,0.0,unexplained,,,2026-12-25
+CC-1995-GB-0049,D,0.0,unexplained,,,2026-12-25
 CC-1995-GB-0049,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1995-GB-0049,M1,0.0,not settled,,,2026-12-25
 CC-1995-GB-0049,M2,0.0,not settled,,,2026-12-25
@@ -11078,10 +11078,10 @@ CC-1996-GB-0010,M1,0.0,not settled,,,2026-12-25
 CC-1996-GB-0010,M2,0.0,not settled,,,2026-12-25
 CC-1996-GB-0010,M3,0.0,not settled,,,2026-12-25
 CC-1996-GB-0010,M4,0.0,not settled,,,2026-12-25
-CC-1996-GB-0011,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-1996-GB-0011,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-1996-GB-0011,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-1996-GB-0011,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-1996-GB-0011,A,-0.3,unexplained,,"[{""item"": ""claim:436"", ""rule"": ""not_human_made_claim"", ""weight"": 0.3, ""source"": ""Paul Vigay (researcher)"", ""reason"": ""not_human_made claim""}]",2026-12-25
+CC-1996-GB-0011,B,0.0,unexplained,,,2026-12-25
+CC-1996-GB-0011,C,0.0,unexplained,,,2026-12-25
+CC-1996-GB-0011,D,0.0,unexplained,,,2026-12-25
 CC-1996-GB-0011,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1996-GB-0011,M1,0.0,not settled,,,2026-12-25
 CC-1996-GB-0011,M2,0.0,not settled,,,2026-12-25
@@ -11456,10 +11456,10 @@ CC-1996-GB-0052,M1,0.0,not settled,,,2026-12-25
 CC-1996-GB-0052,M2,0.0,not settled,,,2026-12-25
 CC-1996-GB-0052,M3,0.0,not settled,,,2026-12-25
 CC-1996-GB-0052,M4,0.0,not settled,,,2026-12-25
-CC-1996-GB-0053,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-1996-GB-0053,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-1996-GB-0053,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-1996-GB-0053,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-1996-GB-0053,A,-0.15,unexplained,"[{""item"": ""claim:437"", ""rule"": ""people_claim"", ""weight"": 0.15, ""source"": ""Rod Dickinson (The Circlemakers)"", ""reason"": ""hoax claim, evidence none, dated before: unknown""}]","[{""item"": ""claim:438"", ""rule"": ""not_human_made_claim"", ""weight"": 0.3, ""source"": ""Freddy Silva (researcher)"", ""reason"": ""not_human_made claim""}]",2026-12-25
+CC-1996-GB-0053,B,0.0,unexplained,,,2026-12-25
+CC-1996-GB-0053,C,0.0,unexplained,,,2026-12-25
+CC-1996-GB-0053,D,0.0,unexplained,,,2026-12-25
 CC-1996-GB-0053,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1996-GB-0053,M1,0.0,not settled,,,2026-12-25
 CC-1996-GB-0053,M2,0.0,not settled,,,2026-12-25
@@ -13391,10 +13391,10 @@ CC-1997-GB-0080,M1,0.0,not settled,,,2026-12-25
 CC-1997-GB-0080,M2,0.0,not settled,,,2026-12-25
 CC-1997-GB-0080,M3,0.0,not settled,,,2026-12-25
 CC-1997-GB-0080,M4,0.0,not settled,,,2026-12-25
-CC-1997-GB-0081,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-1997-GB-0081,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-1997-GB-0081,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-1997-GB-0081,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-1997-GB-0081,A,0.1,unexplained,"[{""item"": ""claim:440"", ""rule"": ""people_claim"", ""weight"": 0.1, ""source"": ""unnamed rumour (via the Oxford CCCS)"", ""reason"": ""hoax claim, evidence none, dated before: unknown""}]",,2026-12-25
+CC-1997-GB-0081,B,0.0,unexplained,,,2026-12-25
+CC-1997-GB-0081,C,0.0,unexplained,,,2026-12-25
+CC-1997-GB-0081,D,0.0,unexplained,,,2026-12-25
 CC-1997-GB-0081,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1997-GB-0081,M1,0.0,not settled,,,2026-12-25
 CC-1997-GB-0081,M2,0.0,not settled,,,2026-12-25
@@ -14597,10 +14597,10 @@ CC-1998-BE-0005,M1,0.0,not settled,,,2026-12-25
 CC-1998-BE-0005,M2,0.0,not settled,,,2026-12-25
 CC-1998-BE-0005,M3,0.0,not settled,,,2026-12-25
 CC-1998-BE-0005,M4,0.0,not settled,,,2026-12-25
-CC-1998-BE-0006,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-1998-BE-0006,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-1998-BE-0006,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-1998-BE-0006,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-1998-BE-0006,A,3.0,fits,"[{""item"": ""claim:441"", ""rule"": ""maker_dated_evidence"", ""weight"": 3.0, ""source"": ""VRT, Flemish broadcaster (via Ludwig De Vocht)"", ""reason"": ""maker's footage dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up""}]",,2026-12-25
+CC-1998-BE-0006,B,-3.0,does not fit,,"[{""item"": ""claim:441"", ""rule"": ""maker_dated_evidence"", ""weight"": 3.0, ""source"": ""VRT, Flemish broadcaster (via Ludwig De Vocht)"", ""reason"": ""maker's footage dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up""}]",2026-12-25
+CC-1998-BE-0006,C,0.0,does not fit,,,2026-12-25
+CC-1998-BE-0006,D,-3.0,does not fit,,"[{""item"": ""claim:441"", ""rule"": ""maker_dated_evidence"", ""weight"": 3.0, ""source"": ""VRT, Flemish broadcaster (via Ludwig De Vocht)"", ""reason"": ""maker's footage dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up""}]",2026-12-25
 CC-1998-BE-0006,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1998-BE-0006,M1,0.0,not settled,,,2026-12-25
 CC-1998-BE-0006,M2,0.0,not settled,,,2026-12-25
@@ -15542,10 +15542,10 @@ CC-1998-GB-0088,M1,0.0,not settled,,,2026-12-25
 CC-1998-GB-0088,M2,0.0,not settled,,,2026-12-25
 CC-1998-GB-0088,M3,0.0,not settled,,,2026-12-25
 CC-1998-GB-0088,M4,0.0,not settled,,,2026-12-25
-CC-1998-GB-0089,A,0.3,unexplained,"[{""item"": ""claim:42"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""commissioned claim, evidence none, dated before: unknown""}]",,2026-12-25
-CC-1998-GB-0089,B,0.0,unexplained,,,2026-12-25
+CC-1998-GB-0089,A,0.75,unexplained,"[{""item"": ""claim:42"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""commissioned claim, evidence none, dated before: unknown""}, {""item"": ""claim:43"", ""rule"": ""made_openly"", ""weight"": 0.45, ""source"": ""Team Satan (per Vigay database)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]",,2026-12-25
+CC-1998-GB-0089,B,-0.45,unexplained,,"[{""item"": ""claim:43"", ""rule"": ""made_openly"", ""weight"": 0.45, ""source"": ""Team Satan (per Vigay database)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]",2026-12-25
 CC-1998-GB-0089,C,0.0,unexplained,,,2026-12-25
-CC-1998-GB-0089,D,0.0,unexplained,,,2026-12-25
+CC-1998-GB-0089,D,-0.45,unexplained,,"[{""item"": ""claim:43"", ""rule"": ""made_openly"", ""weight"": 0.45, ""source"": ""Team Satan (per Vigay database)"", ""reason"": ""made_by_named_team, made openly or to order, dated before the formation; plans or footage not offered, so graded by who reports it""}]",2026-12-25
 CC-1998-GB-0089,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-1998-GB-0089,M1,0.0,not settled,,,2026-12-25
 CC-1998-GB-0089,M2,0.0,not settled,,,2026-12-25
@@ -22733,10 +22733,10 @@ CC-2001-GB-0056,M1,0.0,not settled,,,2026-12-25
 CC-2001-GB-0056,M2,0.0,not settled,,,2026-12-25
 CC-2001-GB-0056,M3,0.0,not settled,,,2026-12-25
 CC-2001-GB-0056,M4,0.0,not settled,,,2026-12-25
-CC-2001-GB-0057,A,0.3,unexplained,"[{""item"": ""claim:61"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""commissioned claim, evidence none, dated before: unknown""}]",,2026-12-25
-CC-2001-GB-0057,B,0.0,unexplained,,,2026-12-25
-CC-2001-GB-0057,C,0.0,unexplained,,,2026-12-25
-CC-2001-GB-0057,D,0.0,unexplained,,,2026-12-25
+CC-2001-GB-0057,A,3.3,fits,"[{""item"": ""claim:61"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Vigay database"", ""reason"": ""commissioned claim, evidence none, dated before: unknown""}, {""item"": ""claim:62"", ""rule"": ""maker_dated_evidence"", ""weight"": 3.0, ""source"": ""The Circlemakers (per Vigay database)"", ""reason"": ""maker's plans dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up""}]",,2026-12-25
+CC-2001-GB-0057,B,-3.0,does not fit,,"[{""item"": ""claim:62"", ""rule"": ""maker_dated_evidence"", ""weight"": 3.0, ""source"": ""The Circlemakers (per Vigay database)"", ""reason"": ""maker's plans dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up""}]",2026-12-25
+CC-2001-GB-0057,C,0.0,does not fit,,,2026-12-25
+CC-2001-GB-0057,D,-3.0,does not fit,,"[{""item"": ""claim:62"", ""rule"": ""maker_dated_evidence"", ""weight"": 3.0, ""source"": ""The Circlemakers (per Vigay database)"", ""reason"": ""maker's plans dated before the formation (strength table: strong; Checked: evidence anyone can check). A predicts it; it is the opposite of B's predicted claims with no earlier plans or footage; D predicts no maker claim that holds up""}]",2026-12-25
 CC-2001-GB-0057,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-2001-GB-0057,M1,0.0,not settled,,,2026-12-25
 CC-2001-GB-0057,M2,0.0,not settled,,,2026-12-25
@@ -41210,10 +41210,10 @@ CC-2011-GB-0055,M1,0.0,not settled,,,2026-12-25
 CC-2011-GB-0055,M2,0.0,not settled,,,2026-12-25
 CC-2011-GB-0055,M3,0.0,not settled,,,2026-12-25
 CC-2011-GB-0055,M4,0.0,not settled,,,2026-12-25
-CC-2011-GB-0056,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-2011-GB-0056,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-2011-GB-0056,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-2011-GB-0056,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-2011-GB-0056,A,0.3,unexplained,"[{""item"": ""claim:448"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""The Croppie"", ""reason"": ""hoax claim, evidence none, dated before: unknown""}]",,2026-12-25
+CC-2011-GB-0056,B,0.0,unexplained,,,2026-12-25
+CC-2011-GB-0056,C,0.0,unexplained,,,2026-12-25
+CC-2011-GB-0056,D,0.0,unexplained,,,2026-12-25
 CC-2011-GB-0056,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-2011-GB-0056,M1,0.0,not settled,,,2026-12-25
 CC-2011-GB-0056,M2,0.0,not settled,,,2026-12-25
@@ -46952,10 +46952,10 @@ CC-2018-FR-0001,M1,0.0,not settled,,,2026-12-25
 CC-2018-FR-0001,M2,0.0,not settled,,,2026-12-25
 CC-2018-FR-0001,M3,0.0,not settled,,,2026-12-25
 CC-2018-FR-0001,M4,0.0,not settled,,,2026-12-25
-CC-2018-GB-0001,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-2018-GB-0001,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-2018-GB-0001,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-2018-GB-0001,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-2018-GB-0001,A,0.3,unexplained,"[{""item"": ""claim:449"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""The Croppie"", ""reason"": ""hoax claim, evidence photos, dated before: unknown""}]",,2026-12-25
+CC-2018-GB-0001,B,0.0,unexplained,,,2026-12-25
+CC-2018-GB-0001,C,0.0,unexplained,,,2026-12-25
+CC-2018-GB-0001,D,0.0,unexplained,,,2026-12-25
 CC-2018-GB-0001,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-2018-GB-0001,M1,0.0,not settled,,,2026-12-25
 CC-2018-GB-0001,M2,0.0,not settled,,,2026-12-25
@@ -47816,10 +47816,10 @@ CC-2020-GB-0005,M1,0.0,not settled,,,2026-12-25
 CC-2020-GB-0005,M2,0.0,not settled,,,2026-12-25
 CC-2020-GB-0005,M3,0.0,not settled,,,2026-12-25
 CC-2020-GB-0005,M4,0.0,not settled,,,2026-12-25
-CC-2020-GB-0006,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-2020-GB-0006,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-2020-GB-0006,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-2020-GB-0006,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-2020-GB-0006,A,0.15,unexplained,"[{""item"": ""claim:450"", ""rule"": ""people_claim"", ""weight"": 0.15, ""source"": ""Matthew Williams"", ""reason"": ""hoax claim, evidence none, dated before: unknown""}]",,2026-12-25
+CC-2020-GB-0006,B,0.0,unexplained,,,2026-12-25
+CC-2020-GB-0006,C,0.0,unexplained,,,2026-12-25
+CC-2020-GB-0006,D,0.0,unexplained,,,2026-12-25
 CC-2020-GB-0006,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-2020-GB-0006,M1,0.0,not settled,,,2026-12-25
 CC-2020-GB-0006,M2,0.0,not settled,,,2026-12-25
@@ -48302,10 +48302,10 @@ CC-2021-GB-0010,M1,0.0,not settled,,,2026-12-25
 CC-2021-GB-0010,M2,0.0,not settled,,,2026-12-25
 CC-2021-GB-0010,M3,0.0,not settled,,,2026-12-25
 CC-2021-GB-0010,M4,0.0,not settled,,,2026-12-25
-CC-2021-GB-0011,A,0.0,unexplained (no evidence),,,2026-12-25
-CC-2021-GB-0011,B,0.0,unexplained (no evidence),,,2026-12-25
-CC-2021-GB-0011,C,0.0,unexplained (no evidence),,,2026-12-25
-CC-2021-GB-0011,D,0.0,unexplained (no evidence),,,2026-12-25
+CC-2021-GB-0011,A,0.3,unexplained,"[{""item"": ""claim:451"", ""rule"": ""people_claim"", ""weight"": 0.3, ""source"": ""Kenneth Heck"", ""reason"": ""hoax claim, evidence photos, dated before: unknown""}]",,2026-12-25
+CC-2021-GB-0011,B,0.0,unexplained,,,2026-12-25
+CC-2021-GB-0011,C,0.0,unexplained,,,2026-12-25
+CC-2021-GB-0011,D,0.0,unexplained,,,2026-12-25
 CC-2021-GB-0011,E,,"assessed across subsets, not per formation",,,2026-12-25
 CC-2021-GB-0011,M1,0.0,not settled,,,2026-12-25
 CC-2021-GB-0011,M2,0.0,not settled,,,2026-12-25

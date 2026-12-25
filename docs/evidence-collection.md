@@ -222,18 +222,49 @@ was not named; and 2 that are not press.
   `CC-1977-US-0003`, `CC-1990-US-0022`). They are kept, and an analysis that
   leaves those records out leaves these rows out too.
 
-**Duplicate records hold back the best-covered formations.** 98 of the rows left
-out (55 claims, 43 press) fit two or more index records of what looks like one
-formation, about 30 cases in all. When this was written, Milk Hill 2001 (`CC-2001-GB-0084` and `-0217`)
-alone lost 25 rows and some 18 outlets.
+## Rows held back by duplicate records (2026-12-25)
 
-The cases were reviewed on 2026-12-25 ([sources.md](sources.md#the-merged-index-2026-12-19)):
-most were one formation and are now merged, among them Milk Hill 2001,
-Stonehenge 2002, the 1996 DNA design, Windmill Hill 1996 and the Mitsubishi car
-of 1998. Some are two formations and stay apart, such as West Kennett 2002.
-**The 98 rows have not been entered yet.** Another 341 pairs of records show a
-similar sign of duplication and have not been reviewed, so the formations with
-the most press still cannot be listed.
+The first batch left out rows that fitted two or more records of what looked
+like one formation. The duplicates were then reviewed
+([sources.md](sources.md#the-merged-index-2026-12-19)), and James asked for the
+rows to be entered. They were judged by the same rules as the first batch. This
+was first counted as 98 rows. Going through every case the review settled or
+told apart gave 123:
+
+| What became of them | Claims | Press reports |
+|---|---|---|
+| Entered | 19 | 4 |
+| No day date (rule 18) | | 39 |
+| No clear view on origin, or about circles in general (rule 9) | 30 | |
+| Repeats of a claim already held or just entered (rule 7) | 15 | |
+| Still fit no single record (West Kennett 2002) | 6 | 5 |
+| Not news, outlet not named, or only announced for the next day | | 5 |
+
+- **Most of the press could never have been entered.** Milk Hill 2001 has some 18
+  outlets named and a day for one of them.
+- **Two earlier claims gained a date and evidence** from the repeats: the
+  Mitsubishi car (`CC-1998-GB-0089`) and the HTV formation (`CC-2001-GB-0057`).
+- **Told apart by design.** The "Arecibo Reply" report goes to `CC-2001-GB-0091`,
+  which Vigay describes as the message, and the "3D towers" report to
+  `CC-2006-GB-0008`, Vigay's "sky-scraper".
+- **West Kennett 2002 stays out.** The makers call the Weetabix design 300 by
+  400 ft and their most complex. The photos of `CC-2002-GB-0025` and `-0026` show
+  two rough circles and a plain plug shape, so neither clearly fits.
+- **One date was wrong and is removed.** Rod Dickinson's claim about
+  `CC-1996-GB-0025` carried the day of the interview, 27 October 1996. Rule 11 asks
+  for the day it was made public, which the page does not give.
+
+| | First batch | Now |
+|---|---|---|
+| Origin claims | 432 | 451 |
+| Formations with an origin claim | 280 | 290 |
+| Hoax, maker and commission claims | 301 | 313 |
+| of which dated to the day | 83 | 88 |
+| Dated press reports | 96 | 100 |
+| Formations with a first known press date | 78 | 82 |
+
+Another 341 pairs of records show a similar sign of duplication and are under
+review, so the formations with the most press still cannot be listed.
 
 ## Can T-B1 reach 30 groups in each split?
 
@@ -243,31 +274,30 @@ only groups, and does not look at which split any of them is in.
 | | Groups |
 |---|---|
 | With a hoax or maker claim dated to the day, before | 3 |
-| The same, now | 57 |
+| The same, now | 59 |
 | Needed overall for about 30 in the holdout (about 28% of groups) | about 107 |
-| Expected in the holdout now | about 16 |
-| Added if the duplicate records were settled | up to 9 |
-| With a hoax or maker claim of any date, or none | 186 |
+| Expected in the holdout now | about 17 |
+| With a hoax or maker claim of any date, or none | 194 |
 
 - Exploration probably passes 30 already. The holdout is about half way.
 - A claim dated to the month or year is no use to a 14-day window.
 - What is left to collect automatically (Telegraph, Independent, single cited
-  pages, Trove) might add 10 to 20 groups, a guess. With the duplicates settled
-  that gives roughly 75 to 85: still short.
+  pages, Trove) might add 10 to 20 groups, a guess. That gives roughly 70 to 80:
+  still short. Settling the duplicates added 3 groups, not the 9 hoped for.
 - The makers' own news page is no longer a source of growth. It dates 88 more
   hoax and maker claims, but on formations the index does not hold, or that
   cannot be told apart.
 - **A person searching the British Newspaper Archive and the Wiltshire and
-  Hampshire papers could reach it.** 129 groups already have a hoax or maker claim
+  Hampshire papers could reach it.** 135 groups already have a hoax or maker claim
   without a day date; about 50 of them would have to be dated.
 
 **Two problems that more data would not fix**
 
 1. **The event list cannot be drawn up yet.** It needs the 20 formations with the
-   most press, and 96 reports with at most 3 on any formation cannot rank them.
+   most press, and 100 reports with at most 3 on any formation cannot rank them.
    Under rule 22 it must be fixed before T-B1 is run.
 2. **Settled: the null model could have made T-B1 pass for the wrong reason.** It
    shifted the events by a random number of days within the year, while
    formations, press and hoax stories all fall in summer: 42 of the 63 day-dated
-   claims are from June to August. James changed it on 2026-12-25, before any run:
+   claims then held were from June to August. James changed it on 2026-12-25, before any run:
    see [notes/t-b1-baseline.md](notes/t-b1-baseline.md).
