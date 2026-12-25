@@ -254,6 +254,15 @@ class CurveCopies(unittest.TestCase):
         got, copied = self.copies([], self.true, more=self.true[:2])
         self.assertEqual((got, copied), (self.true[:2], 0))
 
+    def test_what_the_average_gave_and_the_photo_does_not_show_is_not_drawn(self):
+        cx, cy, r, t0, t1, w = self.true[0]
+        x, y = np.array([cx, cy]) - self.C
+        a = math.radians(27)
+        between = (self.C[0] + x * math.cos(a) - y * math.sin(a), self.C[1] + x * math.sin(a) + y * math.cos(a), r, t0 + a, t1 + a, w)
+        self.assertEqual(self.copies([], self.true, more=[between, self.true[1]])[0], [self.true[1]])
+        # in one place only: one line in one copy is in the average too
+        self.assertEqual(self.copies([], self.true[:1], more=self.true[:1])[0], [])
+
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class RingsAside(unittest.TestCase):
