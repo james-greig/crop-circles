@@ -22,9 +22,9 @@ sys.path.insert(0, str(SRC / "ingest"))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from benchmark import designs, render, twins  # noqa: E402
+from benchmark import designs, render, score, twins  # noqa: E402
 from benchmark import run as bench  # noqa: E402
-from geometry import cropmap, rectify, trace  # noqa: E402
+from geometry import boundaries, cropmap, propose, trace  # noqa: E402
 from geometry import vectorise as vz  # noqa: E402
 import photo_fetch  # noqa: E402
 
@@ -40,8 +40,8 @@ def open_seed(seed):
 # ---------------------------------------------------------------- photos, maps and today's traces, made once
 
 def prepare_one(name, cond, seed, out=None):
-    """One synthetic photo taken through the whole of today's pipeline, and kept: the photo, its correction and map, what
-    the detectors are given, today's trace (measured layer) and what is needed of the truth."""
+    """One synthetic photo taken through the whole of today's pipeline, and kept: the photo, its correction, its measured
+    edges (boundaries.py), its proposals (propose.py), today's trace (measured layer) and what is needed of the truth."""
     open_seed(seed)
     cv2.setNumThreads(1)
     out = Path(out or KEPT)
@@ -72,23 +72,51 @@ def prepare_one(name, cond, seed, out=None):
         info = bench.stage_b(sc, Path(tmp), fid)[1]
         m, _ = cropmap.for_formation(fid)
         jpg = (Path(tmp) / "photos" / f"{fid}.jpg").read_bytes()
+    kept = {"photo": np.frombuffer(jpg, np.uint8), "corrected": np.frombuffer(given.pop("image"), np.uint8),
+            "damage": np.packbits(sc["damage_mask"].astype(bool))}
     cam = shot["camera"]
     about = {"case": name, "condition": cond, "seed": seed, "H": info["traced"]["H"], "lens": info["traced"]["lens"],
              "frame": {k: float(given["frame"][k]) for k in ("cx", "cy", "s", "work")},
              "camera": {"H": np.asarray(cam["H"]).tolist(), "k": float(cam["k"]), "centre": np.asarray(cam["centre"]).tolist(),
                         "diag": float(cam["diag"]), "size": [int(v) for v in cam["size"]]},
              "gppm": sc["gppm"], "half": sc["half"], "tramlines": [[p.tolist(), u.tolist()] for p, u in sc["tramlines"]],
+             "today": {"shapes": info["traced"]["layers"]["measured"], "A": info["traced"]["A"], "frame": info["traced"]["frame"]},
              "ring": given["ring"], "weights": given["weights"], "traced_tramlines": given["tramlines"],
-             "today": {"shapes": info["traced"]["layers"]["measured"], "A": info["traced"]["A"], "frame": info["traced"]["frame"],
-                       "seconds": round(spent["vectorise"], 1)},
-             "seconds": round(time.time() - t0, 1)}
-    from benchmark import score
-    tmp = out / f"{key}.tmp.npz"
-    np.savez_compressed(tmp, p_flat=m["p_flat"], unknown=m["unknown"], photo=np.frombuffer(jpg, np.uint8),
-                        corrected=np.frombuffer(given["image"], np.uint8), damage=np.packbits(sc["damage_mask"].astype(bool)),
-                        about=np.array(json.dumps(score.plain(about))))
-    tmp.rename(out / f"{key}.npz")
+             "map_inputs": {k: v for k, v in m["inputs"].items() if k != "frame"},
+             "seconds": {**{k: round(v, 1) for k, v in spent.items()}, "all": round(time.time() - t0, 1)}}
+    about = score.plain(about)
+    _keep(out / f"{key}.npz", kept, about, m)
     return key
+
+
+def _keep(path, kept, about, m):
+    """Measure the edges and make the proposals from map m, and write the photo's file."""
+    bgr, image = (cv2.imdecode(kept[k], cv2.IMREAD_COLOR) for k in ("photo", "corrected"))
+    t = [time.time()]
+    edges, found = boundaries.measure(bgr, m, about["H"], about["lens"])
+    found.pop("look", None)
+    t.append(time.time())
+    doc = propose.propose(propose.look(image, about["frame"], about["weights"], about["ring"], about["traced_tramlines"]))
+    t.append(time.time())
+    about = dict(about, map_sha256=cropmap.digest(m), map_version=cropmap.VERSION, edges_found=found,
+                 seconds=dict(about["seconds"], edges=round(t[1] - t[0], 2), propose=round(t[2] - t[1], 1)))
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez_compressed(tmp, edges=np.array(json.dumps(score.plain(edges))), proposals=np.array(json.dumps(score.plain(doc))),
+                        about=np.array(json.dumps(score.plain(about))), **kept)
+    tmp.rename(path)
+
+
+def remake(path, out=None):
+    """A prepared photo's map, edges and proposals made again with the code as it is now. The photo, its correction and
+    today's trace are kept: use this when cropmap.py, boundaries.py or propose.py has changed and nothing else has."""
+    path = Path(path)
+    cv2.setNumThreads(1)
+    z = np.load(path, allow_pickle=False)
+    kept, about = {k: z[k] for k in ("photo", "corrected", "damage")}, json.loads(str(z["about"]))
+    image = cv2.imdecode(kept["corrected"], cv2.IMREAD_COLOR)
+    sm = cropmap.seen(about["H"], about["lens"], about["camera"]["size"], (image.shape[1], image.shape[0]))
+    m = cropmap.crop_map(image, seen_mask=sm, f=about["frame"], **about["map_inputs"])
+    _keep(Path(out or path.parent) / path.name, kept, about, m)
 
 
 def main():
@@ -96,7 +124,14 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare-one")
     p.add_argument("key", nargs="+")
+    r = sub.add_parser("remake")
+    r.add_argument("file", nargs="+")
+    r.add_argument("--out")
     a = ap.parse_args()
+    if a.cmd == "remake":
+        for f in a.file:
+            remake(f, a.out)
+        return
     for k in a.key:
         name, cond, seed = k.rsplit(".", 2)
         t = time.time()
