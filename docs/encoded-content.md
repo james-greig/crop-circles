@@ -107,4 +107,18 @@ its `cells` where they can be counted (for a diagram, the marks), what was looke
 
 ## Changes
 
-None yet.
+**2026-12-25, during the photo search and before any page was searched.** The
+photos raised cases the rules did not settle. These readings were applied to
+every formation, and none adds a kind or changes a number:
+
+- `stars`: the marks must be compact. Weather-like patches do not count, nor do
+  chains of touching discs or marks joined by lines (those are `other` at
+  most). A design with some touching discs and some apart is doubtful.
+- `orbits`: one ring with marks on it is not enough, as rule 9 says.
+- `phases`: the covered share must differ. Copies of one shape turned round a
+  centre are left out.
+- `ring`: discs in a chain that grow steadily in size do not stand at equal
+  angles and are left out. So are rims of one repeated key pattern.
+- Bodies on a photo marked `poor` do not count as readable for rule 12.
+- Plain writing, numbers and sign-like marks that fit no kind wait for the
+  word search, since `other` needs a source's claim (rule 10).
