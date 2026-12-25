@@ -20,6 +20,8 @@ What is scored, for one layer of a trace (measured or idealised):
   roundness_pct     how far the outer edge is out of round in the trace's own metres
   scale_err_pct     the trace's metres against the ground's; anisotropy_pct: its stretch in one direction
   probes            the case's probes (designs.py), each pass or fail, with what was measured
+The scores behind the pass marks of phase 3 (margins of error, planted departures, empty fields ...) are in
+passmarks.py, and the neutrality test in twins.py.
 """
 
 import math
@@ -163,15 +165,24 @@ def roundness_pct(tm, X, Y, case, ppm, to_trace):
 
 def elements(case, gppm, half, build):
     """[(shape index, fill, visible-part mask)] for the design's shapes, each without what lies over it."""
-    shapes = case["design"]["shapes"]
-    out = []
-    for i, s in enumerate(shapes):
+    out, over = [], None
+    for i, s in reversed(list(enumerate(case["design"]["shapes"]))):
         own = render.paint_design([dict(s, fill="flat")], gppm, half, build).astype(bool)
-        over = render.paint_design([dict(t, fill="flat") for t in shapes[i + 1:]], gppm, half, build).astype(bool) \
-            if i + 1 < len(shapes) else np.zeros_like(own)
-        vis = own & ~over
+        vis = own if over is None else own & ~over
+        over = own if over is None else over | own
         if vis.sum() / gppm ** 2 >= PIECE_M2:
             out.append((i, s.get("fill", "flat"), vis))
+    return out[::-1]
+
+
+def found(t, elems, gppm):
+    """[(found, core mask)] for each of elements(): whether the trace t (True where flattened) has it."""
+    out = []
+    for _, fill, vis in elems:
+        core = _erode(vis, int(round(TOL_M * gppm))).astype(bool)
+        core = core if core.any() else vis
+        share = t[core].mean()
+        out.append((bool(share >= FOUND if fill == "flat" else share <= 1 - FOUND), core))
     return out
 
 
@@ -217,14 +228,10 @@ def score(sc, shapes, to_trace, elems=None):
     out.update(missed_pieces=n_miss, missed_m2=round(a_miss, 1), invented_pieces=n_inv, invented_m2=round(a_inv, 1),
                damage_traced_m2=round(float((t & damage).sum()) / px2, 1))
     elems = elements(case, gppm, half, case["build"]) if elems is None else elems
-    found = 0
-    for i, fill, vis in elems:
-        core = _erode(vis, tol).astype(bool) if _erode(vis, tol).any() else vis
-        share = t[core].mean()
-        found += (share >= FOUND) if fill == "flat" else (share <= 1 - FOUND)
+    n_found = sum(ok for ok, _ in found(t, elems, gppm))
     out["elements"] = len(elems)
-    out["recall"] = round(found / max(len(elems), 1), 3)
-    out["precision"] = round(found / max(found + n_inv, 1), 3)
+    out["recall"] = round(n_found / max(len(elems), 1), 3)
+    out["precision"] = round(n_found / max(n_found + n_inv, 1), 3)
     # radii are compared with the true map's edge measured the same way, so the measuring's own bias cancels
     dm = design.astype(np.uint8)
     errs = []

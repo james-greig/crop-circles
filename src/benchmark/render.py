@@ -352,7 +352,10 @@ def scene(case, cond_name, seed=0):
 
 
 def outer_edge(case):
-    """(cx, cy, r) of the design's largest circular outer edge, as laid out."""
+    """(cx, cy, r) of the design's largest circular outer edge, as laid out; with no formation in the field, the
+    circle that is marked all the same (case["marked"])."""
+    if case.get("marked"):
+        return tuple(case["marked"])
     s = max((s for s in case["design"]["shapes"] if s["type"] in ("ring", "circle")),
             key=lambda s: s.get("r_out", s.get("r", 0)))
     return s["cx"], s["cy"], s.get("r_out", s.get("r"))
