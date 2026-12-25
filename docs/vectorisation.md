@@ -118,6 +118,13 @@ Two kinds of vectors, for two jobs.
      lines (a step between flattened and standing crop scores nothing). Along
      each track the crop is taken from just beyond it where both sides agree,
      so a design path running along a track survives.
+     One machine makes a field's tramlines, so their tracks are turned alike
+     from the marks. A pair found over 1 degree from the turn that two or
+     more others agree on (within 0.5) is looked for again near that turn
+     (`all_tracks`, since 2026-12-25): on a benchmark design a spoke 6 degrees
+     off had been taken for the track. If nothing is there it stays as found,
+     its place in doubt, and a thin curve lying along it is not drawn
+     (`info.tracks_looked_for_again`, `info.curves_on_loose_tracks`).
    - **Symmetry (idealising)**: designs are laid out from a few repeated
      elements, so a break or a stray patch in one copy should not survive
      when the others show the copy whole. The map, inside the outer ring,
@@ -400,8 +407,25 @@ Two kinds of vectors, for two jobs.
      anywhere the curve is turned to between its copies. A curve with no copy
      in the photo is dropped as a stray; the measured trace keeps it.
      `info.curves_seen` and `info.curves_copied` count them.
+     Since 2026-12-25 two more rules keep out curves that averaging makes
+     itself (docs/notes/false-arcs-2026-12.md). The wheel tracks are painted
+     out with the crop beside them before the colour map is averaged for this
+     search (`fill_tracks`); before, each track left a faint copy at every
+     turn, and those read as curves on designs with none. And a curve found
+     on the averaged map only is drawn only where the photo bears it out: at
+     half its places round the design, the ridge must be twice what it
+     is at the places in between (`in_photo`). Mirror images do not count
+     towards that: averaging over a mirror line gives a curve that has no
+     mirror image a false one.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
+     A simplified outline must still enclose what was traced (`strays`, since
+     2026-12-25): if a piece over 6.25 m² (more than dropping a bump may) and
+     wider than the 0.8 m an edge may move is taken in or left out, the outline
+     is drawn on every edge it was traced with instead
+     (`info.outlines_kept_plainer`); from 1 m² it is not made a circle. An arc goes round its circle the way its own points go. Before,
+     a disc joined to a flattened band by a neck a few pixels wide could be
+     painted over (CC-2022-GB-0012's largest inner disc).
      Shapes are drawn in order, and a hole is drawn over its area, so a
      hole round the middle (a ring of blades about an inner ring and disc)
      painted out circles already right; a circle, ring or path that a later area
