@@ -398,7 +398,8 @@ class _Fit:
             return None
         K = self.K[on] * self.ppm[on][:, None]
         A = (K * self.w[on][:, None]).T @ K + self.hold()
-        d = -np.linalg.lstsq(A, K.T @ (self.w[on] * self.r[on]), rcond=1e-13)[0]
+        b = K.T @ (self.w[on] * self.r[on])
+        d = -(np.linalg.solve(A, b) if self.given["kind"] == "curve" else np.linalg.lstsq(A, b, rcond=1e-13)[0])
         far = float(np.abs(self.K[on] @ d).max())
         if far > START_M / 2:                                              # at most half the first look at a time
             d *= START_M / 2 / far

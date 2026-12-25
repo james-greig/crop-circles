@@ -249,10 +249,13 @@ class Truth:
 # ---------------------------------------------------------------- reading a trace against it
 
 def _errors(e, got):
-    """How far a reading (_lsq's numbers, on the ground) is from true edge e: {dr, dc} (m) or {off, off0, off1 (towards the standing
+    """How far a reading (_lsq's numbers, on the ground) is from true edge e: apart, the root mean square distance between the two along
+    what can be seen of it (m), with {dr, dc} (m) or {off, off0, off1 (towards the standing
     crop, at its middle and its ends), dangle}."""
+    P = e["P"][e["see"]]
     if e["base"] != "line":
-        return {"dr": float(got[2] - e["true"][2]), "dc": float(np.hypot(*(got[:2] - e["true"][:2])))}
+        return {"dr": float(got[2] - e["true"][2]), "dc": float(np.hypot(*(got[:2] - e["true"][:2]))),
+                "apart": float(np.sqrt(((np.hypot(*(P - got[:2]).T) - got[2]) ** 2).mean()))}
     d = _turn(got[2], e["true"][2], 180.0)
     n = -np.median(e["N"], axis=0)
     a = math.radians(got[2])
@@ -262,7 +265,7 @@ def _errors(e, got):
         t = np.linalg.solve(np.stack([u, -n], 1), p - got[:2])[1]
         base = np.linalg.solve(np.stack([_way(e["true"][2]), -n], 1), p - e["true"][:2])[1]
         ends.append(float(t - base))
-    return {"off": sum(ends) / 2, "off0": ends[0], "off1": ends[1], "dangle": float(d)}
+    return {"apart": float(np.sqrt((((P - got[:2]) @ [-u[1], u[0]]) ** 2).mean())), "off": sum(ends) / 2, "off0": ends[0], "off1": ends[1], "dangle": float(d)}
 
 
 def _way(deg):
@@ -365,7 +368,7 @@ def read_fit(tr, doc, which):
                 row["planted"] = {"name": p["name"], "size": p["amp"], "read": math.hypot(x, y), "sd": sd,
                                   "err": math.hypot(x - p["amp"] * math.cos(a), y - p["amp"] * math.sin(a))}
         if s.get("bow"):
-            row["bow"] = [s["bow"]["m"], s["bow"]["sd_m"], s["length_m"]]
+            row["bow"] = [s["bow"]["m"], s["bow"]["sd_m"], s["length_m"], s["angle_deg"] - tr.turn]
     return rows
 
 
@@ -379,8 +382,8 @@ def bows(tr, rows):
             e = tr.edges[r["edge"]]
             if r["kind"] == "line" and r.get("bow") and np.abs((e["P"] - a) @ [(a - b)[1], (b - a)[0]] / math.dist(a, b)).max() < 1.0 \
                     and ((e["P"].mean(0) - a) @ (b - a)) > 0:
-                m, sd, L = r["bow"]
-                k = (math.dist(a, b) / L) ** 2 * (1 if (e["P"][-1] - e["P"][0]) @ (b - a) > 0 else -1)
+                m, sd, L, way = r["bow"]                        # to the left of the way the fitted line itself runs
+                k = (math.dist(a, b) / L) ** 2 * (1 if _way(way) @ (b - a) > 0 else -1)
                 got.append((m * k, sd * abs(k)))
         if len(got) == 2:
             m, sd = (got[0][0] + got[1][0]) / 2, math.hypot(got[0][1], got[1][1]) / 2
@@ -474,6 +477,35 @@ def _run(tr, starts, which, name, photo=True, contested=True):
             "unexplained_m": round(sum(u["length_m"] for u in doc["unexplained"]), 2)}
 
 
+def _curves(tr, rng):
+    """Every true edge given as a free curve, its points 1 m apart and each moved by NUDGE_M: [{edge, size, off_true, fitted, apart}],
+    apart as in _errors, from the fitted curve to the true edge where both can be seen."""
+    starts = []
+    for e, s in zip(tr.edges, tr.starts()):
+        i = np.nonzero(e["see"])[0]
+        P = tr.to_frame(e["P"][i[0]:i[-1] + 1])
+        whole = e["base"] == "circle"
+        P = P[:-2] if whole else P
+        n = max(3, int(np.hypot(*np.diff(P, axis=0).T).sum()))
+        P = P[np.linspace(0, len(P) - 1, min(n, len(P))).round().astype(int)]
+        d = P[1] - P[0]
+        N = e["N"][i[0]] @ (tr.to_ground(P[0] + 0.05 * np.array([-d[1], d[0]])) - tr.to_ground(P[0]))       # flattened on the left?
+        starts.append({"id": s["id"], "kind": "curve", "points": (P + rng.normal(0, NUDGE_M, P.shape)).tolist(), "closed": whole,
+                       "flattened_on": "left" if N > 0 else "right"})
+    t = time.time()
+    doc = fit.fit(tr.kept["edges"], tr.camera, starts)
+    spent, rows = time.time() - t, []
+    for e, s, st in zip(tr.edges, doc["shapes"], starts):
+        row = {"size": e["size"], "kind": e["base"], "off_true": e["off"], "fitted": s["fitted"], "seen": s["seen"]}
+        if s["fitted"]:
+            sh = fit.shape(dict(st, points=s["curve"]))
+            off, _, along, _ = sh.at(tr.to_frame(e["P"][e["see"]]))
+            hidden = np.any([(along > u["from"]) & (along < u["to"]) for u in s["unseen"]] or [np.zeros(len(along), bool)], axis=0)
+            row["apart"] = float(np.sqrt((off[~hidden] ** 2).mean())) if (~hidden).any() else None
+        rows.append(row)
+    return {"seconds": round(spent, 3), "rows": rows}
+
+
 def _neat(tr):
     """On a flawed twin's photo, the neat twin's shapes to start from: (starts, which), or None. A turned spoke is left out where it
     is further off than the fit looks."""
@@ -527,6 +559,8 @@ def score_one(path, runs=None):
                 go(list(got.values()), {k: q["id"] for k, q in got.items()}, name)
         if want("whole list"):
             go(tr.kept["proposals"]["proposals"], {k: v[0]["id"] for k, v in close.items()}, "whole list")
+    if want("curves"):
+        out["curves"] = _curves(tr, rng(5))
     if want("neat start"):
         got = _neat(tr)
         if got:
@@ -551,7 +585,7 @@ def score_all(paths, out, jobs, runs=None):
     with ProcessPoolExecutor(jobs) as ex:
         for key, error, tb in (map(_score_file, todo) if jobs == 1 else ex.map(_score_file, todo)):
             if error:
-                print(key, error, tb, flush=True)
+                print(key, error, tb.strip().splitlines()[-4:-1], flush=True)
 
 
 # ---------------------------------------------------------------- over many photos
@@ -589,7 +623,7 @@ def marks(results, cond, start):
     runs = _runs(results, cond, start)
     out = {"photos": len(runs)}
     radii, todays, whole, whole_today = [], [], [], []
-    depart, depart_today, called, called36, no_waves = [], [], [], [], 0
+    depart, depart_today, called, called36, no_waves, told = [], [], [], [], 0, []
     tol = passmarks.DEPARTURE_TOL_M[cond == "hard"]
     for r, q in runs:
         now = {int(k): v for k, v in r["today"]["edges"].items()}
@@ -610,6 +644,7 @@ def marks(results, cond, start):
                 else:
                     no_waves += 1
         got = [row["planted"] for row in q["rows"] if row.get("planted")] + q["bows"]
+        told += [d["read"] > FALSE_WAVE * d["sd"] for d in (row["planted"] for row in q["rows"] if row.get("planted"))]
         planted = len(bench.case_named(r["case"]).get("planted", []))
         depart += [d["err"] is not None and d["err"] <= tol for d in got] + [False] * (planted - len(got))
         if planted:
@@ -617,7 +652,7 @@ def marks(results, cond, start):
     out.update(radius_pct=_mid(100 * e / t for e, t in radii), radius_pct_today=_mid(100 * e / t for e, t in todays),
                radius_mm=_mid(1000 * e for e, _ in radii), radius_mm_today=_mid(1000 * e for e, _ in todays), radii=len(radii),
                tolerance=_share(whole), tolerance_today=_share(whole_today), departures=_share(depart), departures_today=_share(depart_today),
-               called=_share(called), called_3_to_6=_share(called36), no_waves=no_waves, seconds=max((q["seconds"] for _, q in runs), default=None))
+               called=_share(called), called_3_to_6=_share(called36), told=_share(told), no_waves=no_waves, seconds=max((q["seconds"] for _, q in runs), default=None))
     tw = [dict(t, seed=r["seed"]) for r, q in runs for t in q["twins"]]
     flawed = [t for t in tw if t["side"] == "flawed" and t["flaw"] != "one spoke missing"]
     out["found_neat"] = _share(t["fitted"] for t in tw if t["side"] == "neat")
@@ -682,7 +717,7 @@ def by_size(results, cond, start):
     for (kind, size), got in sorted(rows.items()):
         line = {"kind": kind, "size": size, "edges": len(got), "fitted": sum(a["fitted"] for a, _ in got), "drawn_today": sum(b is not None for _, b in got)}
         both = [(a, b) for a, b in got if a["fitted"] and b is not None]
-        for k in ("dr", "dc") if kind != "line" else ("off", "dangle"):
+        for k in ("dr", "dc", "apart") if kind != "line" else ("off", "dangle", "apart"):
             line[k], line[f"{k}_today"] = _mid(a[k] for a, _ in both), _mid(b[k] for _, b in both)
         out.append(line)
     return out
@@ -721,6 +756,7 @@ def report(results):
         add("... today", lambda m, c: _cell(m["departures_today"]))
         add("Round edges called not round", lambda m, c: _cell(m["called"], lambda v: v <= 0.05))
         add("... by 3- to 6-fold waves alone", lambda m, c: _cell(m["called_3_to_6"]))
+        add("... edges built 5 to 20 cm off round, called so", lambda m, c: _cell(m["told"]))
         add("... too little seen to say", lambda m, c: m["no_waves"])
         add("Twins found: neat", lambda m, c: _cell(m["found_neat"]))
         add("Twins found: flawed", lambda m, c: _cell(m["found_flawed"]))
@@ -739,12 +775,14 @@ def report(results):
     L += [f"| {k} | " + " | ".join(f"{100 * cs[c][k][0]:.0f}% ({cs[c][k][1]:.1f}; {cs[c][k][2]})" if k in cs[c] else "–" for c in conds) + " |" for k in KIND_OF]
     L += ["", "## Errors by kind and size, started from nudged 0", "", "Middle errors on the edges both have, today's in brackets.", ""]
     for c in conds:
-        L += [f"### {c}", "", "| Edge | Edges | Fitted | Drawn today | Radius or place, mm | Centre, mm, or angle, degrees |", "|---|---|---|---|---|---|"]
+        L += [f"### {c}", "", "| Edge | Edges | Fitted | Drawn today | Radius or place, mm | Centre, mm, or angle, degrees | Drawn edge from true edge, mm |",
+              "|---|---|---|---|---|---|---|"]
         for q in by_size(results, c, STARTS[0]):
             a, b, k = ("dr", "dc", 1000) if q["kind"] != "line" else ("off", "dangle", 1)
             f = lambda v, k, n: "–" if v is None else f"{k * v:.{n}f}"  # noqa: E731
             L.append(f"| {q['kind']}: {q['size']} | {q['edges']} | {q['fitted']} | {q['drawn_today']} | {f(q[a], 1000, 1)} ({f(q[a + '_today'], 1000, 1)}) "
-                     f"| {f(q[b], k, 1 if k > 1 else 3)} ({f(q[b + '_today'], k, 1 if k > 1 else 3)}) |")
+                     f"| {f(q[b], k, 1 if k > 1 else 3)} ({f(q[b + '_today'], k, 1 if k > 1 else 3)}) "
+                     f"| {f(q['apart'], 1000, 1)} ({f(q['apart_today'], 1000, 1)}) |")
         L.append("")
     L += ["## Robustness", "", "| Start | Condition | Shapes given, most | Edges fitted | Middle radius error, mm | Middle place of lines, mm | 95% of radii within, mm "
           "| Off by over 5 cm | Longest, s |", "|---|---|---|---|---|---|---|---|---|"]
@@ -758,6 +796,16 @@ def report(results):
             mm = lambda v: "–" if v is None else f"{1000 * v:.1f}"  # noqa: E731
             L.append(f"| {start} | {c} | {max(q['shapes'] for _, q in runs)} | {sum(x['fitted'] for x in rows)} of {len(rows)} | {mm(_mid(dr))} | {mm(_mid(off))} "
                      f"| {mm(float(np.percentile(dr, 95)) if dr else None)} | {sum(v > 0.05 for v in dr + off)} | {max(q['seconds'] for _, q in runs):.1f} |")
+    L += ["", "## Free curves", "", "Each true edge given as a free curve, its points 1 m apart and moved 5 cm at random: how far the fitted curve lies "
+          "from the true edge (root mean square; the middle edge, and 95% within).", "",
+          "| Condition | Edges | Fitted | Round and straight, mm | Built off true, mm | Longest, s |", "|---|---|---|---|---|---|"]
+    for c in conds:
+        cs = [r["curves"] for r in results if r["condition"] == c and r.get("curves")]
+        rows = [x for q in cs for x in q["rows"]]
+        two = [[1000 * x["apart"] for x in rows if x.get("apart") is not None and x["off_true"] == o] for o in (False, True)]
+        if rows:
+            L.append(f"| {c} | {len(rows)} | {sum(x['fitted'] for x in rows)} | " + " | ".join(
+                f"{np.median(v):.1f}, {np.percentile(v, 95):.1f} ({len(v)})" if v else "–" for v in two) + f" | {max(q['seconds'] for q in cs):.1f} |")
     tw = [(r, q, t) for r in results for q in r["runs"] if q["start"] in ("nudged 0", "neat start") for t in q["twins"]]
     if tw:
         L += ["", "## Twins, flaw by flaw", "", "| Start | Condition | Flaw | Size | Read | Off by | Its stated error | Within two |", "|---|---|---|---|---|---|---|---|"]
@@ -772,7 +820,8 @@ def report(results):
 
 
 COLUMNS = ("case", "condition", "seed", "start", "edge", "shape", "kind", "size", "off_true", "fitted", "seen", "photo", "map", "left_out", "dr", "dc", "off",
-           "off0", "off1", "dangle", "scatter_px", "moved_m", "sd", "today_dr", "today_dc", "today_off", "today_dangle")
+           "off0", "off1", "dangle", "apart", "scatter_px", "moved_m", "sd", "today_dr", "today_dc", "today_off", "today_dangle",
+           "today_apart")
 
 
 def write_csv(results, path, starts=STARTS):
