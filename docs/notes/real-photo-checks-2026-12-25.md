@@ -30,6 +30,15 @@ have shown a disagreement, so it is too strict. Figures:
 `data/benchmark/edges-stop-rule-real-2026-12-25.csv`. Step 4 was started on the first
 count and paused on the second, for James to decide.
 
+The session's own version of the three counts (`c7dfd11`), run here, gives the same 8, 13 and 20.
+
+**Synthetic photos do not show it.** The session ran the second count on its first 54
+synthetic photos (not its final set): of all points with room, 0.00% are apart on clean photos,
+0.05% on typical and 1.04% on hard ones. So the stated errors are not too small in
+general; real photos have something the synthetic ones lack. Where the two do disagree
+on hard synthetic photos, the map is usually the one that is out (95% of those points,
+the photo 5%). Whether that holds on real photos is not known: they have no known truth.
+
 By the test fixed in advance it is also close:
 
 - with a limit of 4.5% instead of 5%, 10 of 20; with 4%, 12, which would meet it;
