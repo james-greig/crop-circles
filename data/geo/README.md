@@ -63,6 +63,10 @@ formations both list, they are a median 89 m and at the 90th percentile
 cropcirclesonline's coordinates (60) have no precision and no way to
 measure it, so tests that need a precision leave them out.
 
+Rerun on 2026-12-25 after the duplicate review: of 5,246 formations, 3,772 have
+coordinates (421 to 100 m or better, 1,235 to 500 m, 3,188 to 5 km, 3,715 to
+25 km). There are fewer because duplicates were merged.
+
 Place names cannot reach 500 m: a village match is good to about 3 km.
 
 ## Status
@@ -117,7 +121,9 @@ python3 -I src/geo/gridfix.py    # missed grid refs; needs geocodes.csv
 python3 src/db/build.py
 ```
 
-Running all three again changes nothing.
+Running all three again changes nothing, except that `geocode.py` rewrites
+`disagreements.csv`, which must stay as it is. Restore it after each run:
+`git checkout HEAD -- data/geo/disagreements.csv`.
 
 ## Roads and footpaths (for T-A3, T-A5, T-M2a)
 

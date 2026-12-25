@@ -287,6 +287,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-24 | The scope review (data/review/scope.csv) screened page text and photos for every formation, both sides of the split, for records that are not marks in growing plants or not formations at all. One rule was applied to all, and who or what made a formation was never a reason. 50 records marked. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation. No registered result changes: analyses do not read `scope` yet |
 | 2026-12-25 | Collecting dated origin claims and press reports ([evidence-collection.md](evidence-collection.md)) searched the cached text of every formation, both sides of the split, for claim words and press names, and reads cached and public pages one at a time against rules committed beforehand. `split.csv` is not read, every origin claim on a page is entered whatever it favours, and nothing is counted or compared by split. Neither T-B1 nor `confirm.py` is run | Data curation, applied the same way to every formation. T-B1 has no registered test yet. The new claims change formation scores, which are recomputed for all formations by the frozen rules |
 | 2026-12-25 | The second duplicate review (data/index/match_overrides.csv, 46 decisions, approved by James Greig: "Make them all") read cached archive pages and photos for formations on both sides of the split, one case at a time. The index went from 5,531 to 5,495 formations. `split.csv` was not read, and nothing was counted or compared by split. Most of the merged records were in different groups when the split was assigned, so some merges will join the two sides. How many was not looked at. `split.py` ignored merged-away records, so it would have left such a formation in the holdout; it now excludes it, as the rule above says, and `score.py` marks its items `excluded` | Data curation, applied the same way to every formation; no test was run, and recorded holdout results stand as run. The holdout for later tests is smaller. Two gaps remain, both from records leaving a group without a merge between them: `CC-2007-GB-0141` lost its link to `CC-2007-GB-0142` when that merged into `CC-2007-GB-0025`, and one page each moved from `CC-2001-GB-0080` to `CC-2001-GB-0084` and from `CC-2002-GB-0086` to `CC-2002-GB-0134`. If those sit on different sides, the rule does not exclude them |
+| 2026-12-25 | The third duplicate review (data/index/match_overrides.csv, 415 decisions, approved by James Greig: "Yes, approve all") read cached archive pages and photos for formations on both sides of the split, one case at a time. It covered all 344 pairs of records where a Crop Decoder page linked a Connector page on another record. The index went from 5,495 to 5,246 formations and the split groups from 4,802 to 4,608. `split.csv` was not read, and nothing was counted or compared by split. 207 of the merged formations join records from different groups, so some will join the two sides. How many was not looked at; `split.py` excludes such a formation from the holdout and `score.py` marks its items `excluded` | Data curation, applied the same way to every pair; no test was run, and recorded holdout results stand as run. The holdout for later tests is smaller. The gap noted in the row above also applies to the 20 records split here, each of which lost a page or photo to another formation without a merge: if the two sit on different sides, the rule does not exclude them. The page moves are the rows of `match_overrides.csv` dated 2026-12-25 that say "different", and [sources.md](sources.md#the-merged-index-2026-12-19) sums them up. Place matching was rerun, so location precision changed slightly for about 1,500 formations that were not merged |
 
 ## Holdout results
 
@@ -1164,17 +1165,17 @@ They changed no fit. The twelve further readings the scorer needs (R1–R12,
 `READINGS` in `score.py`) were confirmed the same day, also after the counts
 had been seen, and are in the change log.
 
-**Who or what made it** (5,495 formations):
+**Who or what made it** (5,246 formations):
 
 | Verdict | Now (2026-12-25) | Before the new claims (2026-12-24) | Before the readings |
 |---|---|---|---|
 | fits A | 17 | 2 | 2 |
 | fits B, C or D | 0 | 0 | 0 |
 | unexplained | 355 | 194 | 8 |
-| unexplained (no evidence) | 5,123 | 5,335 | 5,521 |
+| unexplained (no evidence) | 4,874 | 5,335 | 5,521 |
 
 The first column also follows the merges of 2026-12-25, which took the index
-from 5,531 to 5,495 formations; the other two are for 5,531.
+from 5,531 to 5,246 formations; the other two are for 5,531.
 
 All 17 fit A for the same reason: a source says that plans or filming existed
 before the formation did (A 3 or 3.3, B −3, D −3). Nobody on the project has
@@ -1202,11 +1203,11 @@ seen the plans or films.
 These are mostly open commissions, so they say little about formations nobody
 claims. For the 355 unexplained, the evidence is too weak to settle anything:
 the highest score is 1.5 for A, 0.6 for C and 0.6 for D, against the 3 needed
-to fit. Of the 5,123 with no evidence, 5 have an input that waits. Read
+to fit. Of the 4,874 with no evidence, 5 have an input that waits. Read
 literally ("no items at all", counting neutral and waiting inputs as items),
-4,773 formations have none.
+4,524 formations have none.
 
-**Does it carry a message**: M1–M4 are **not settled** for all 5,495
+**Does it carry a message**: M1–M4 are **not settled** for all 5,246
 formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
 "evidence of a message" needs. M1, M3 and M4 have no items at all; M1 and
 M4 wait on vector geometry.
