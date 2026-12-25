@@ -3462,8 +3462,9 @@ def arc_mid(c, p, q, pts, ppm):
     sweep = wrap(ang(q) - a0)
     k = np.unwrap(np.arctan2(pts[:, 1] - cy, pts[:, 0] - cx))
     own = float(k[-1] - k[0])
-    if abs(own) > math.pi / 2:                  # (a short edge's corners can cross; it is drawn short all the same)
-        sweep = min((sweep + t for t in (-2 * math.pi, 0, 2 * math.pi)), key=lambda v: abs(v - own))
+    # the long way round only where that is close to the way the points go: a speck's corners can move past each
+    # other, and then neither way is, and it is drawn short
+    sweep = next((v for v in (sweep - 2 * math.pi, sweep + 2 * math.pi) if abs(v - own) < math.pi / 2), sweep)
     if r * (1 - math.cos(sweep / 2)) < 0.02 * ppm:
         return None
     a = a0 + sweep / 2

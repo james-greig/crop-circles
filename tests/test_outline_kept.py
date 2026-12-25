@@ -68,7 +68,8 @@ class OutlineKept(unittest.TestCase):
     def test_an_arc_goes_the_way_its_points_go(self):
         """Its points cover 175 or 340 degrees; its corners, moved a little, 181 degrees or none at all."""
         c, at = (100.0, 100.0, 50.0), lambda d: (100 + 50 * math.cos(math.radians(d)), 100 + 50 * math.sin(math.radians(d)))
-        for cover, sweep in ((175, 181), (-175, -181), (340, 360), (340, 363), (-340, -362), (190, 178), (90, 95)):
+        for cover, sweep in ((175, 181), (-175, -181), (340, 360), (340, 363), (-340, -362), (190, 178), (90, 95),
+                             (100, -95), (150, -20)):    # corners past each other: the short way
             pts = np.array([at(d) for d in np.linspace(0, cover, 60)])
             mid = vz.arc_mid(c, at(0), at(sweep), pts, 10.0)
             self.assertLess(math.dist(mid, at(sweep / 2)), 0.5, (cover, sweep))
