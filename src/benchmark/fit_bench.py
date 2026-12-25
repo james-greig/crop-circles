@@ -637,7 +637,7 @@ def marks(results, cond, start):
     """Every mark of the note, for one condition and one start: {name: value}, shares with how many they are of."""
     runs = _runs(results, cond, start)
     out = {"photos": len(runs)}
-    radii, todays, whole, whole_today = [], [], [], []
+    radii, todays, whole, whole_today, round_ = [], [], [], [], []
     depart, depart_today, called, called36, no_waves, told = [], [], [], [], 0, []
     tol = passmarks.DEPARTURE_TOL_M[cond == "hard"]
     for r, q in runs:
@@ -652,6 +652,8 @@ def marks(results, cond, start):
             if row["kind"] == "circle":
                 whole.append(_in_tol(row, true, cond))
                 whole_today.append(_in_tol(now.get(row["edge"]), true, cond))
+                if "dr" in row and row["edge"] in now:
+                    round_.append((100 * row["dr"] / true, 100 * now[row["edge"]]["dr"] / true))
                 if row.get("waves"):
                     z = {int(f): math.hypot(x, y) / sd for f, (x, y, sd) in row["waves"].items()}
                     called.append(max(z.values()) > FALSE_WAVE)
@@ -666,6 +668,7 @@ def marks(results, cond, start):
             depart_today += [d["err"] is not None and d["err"] <= tol for d in r["today"]["marks"]["departures"]]
     out.update(radius_pct=_mid(100 * e / t for e, t in radii), radius_pct_today=_mid(100 * e / t for e, t in todays),
                radius_mm=_mid(1000 * e for e, _ in radii), radius_mm_today=_mid(1000 * e for e, _ in todays), radii=len(radii),
+               round_pct=_mid(a for a, _ in round_), round_pct_today=_mid(b for _, b in round_),
                tolerance=_share(whole), tolerance_today=_share(whole_today), departures=_share(depart), departures_today=_share(depart_today),
                called=_share(called), called_3_to_6=_share(called36), told=_share(told), no_waves=no_waves, seconds=max((q["seconds"] for _, q in runs), default=None))
     tw = [dict(t, seed=r["seed"]) for r, q in runs for t in q["twins"]]
@@ -765,6 +768,7 @@ def report(results):
         add("Middle radius error (today), % of radius", lambda m, c: f"{num(m['radius_pct'])} ({num(m['radius_pct_today'])})"
             + ("" if m["radius_pct"] is None else " ✓" if m["radius_pct"] <= m["radius_pct_today"] else " ✗"))
         add("... in mm (today); circles and arcs", lambda m, c: f"{num(m['radius_mm'])} ({num(m['radius_mm_today'])}); {m['radii']}")
+        add("... whole circles only, % (added after the marks, not one)", lambda m, c: f"{num(m['round_pct'])} ({num(m['round_pct_today'])})")
         add("Circles within tolerance", lambda m, c: _cell(m["tolerance"], lambda v: v >= 0.95))
         add("... today", lambda m, c: _cell(m["tolerance_today"]))
         add("Planted departures recovered", lambda m, c: _cell(m["departures"], lambda v: v >= 0.95))

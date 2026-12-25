@@ -49,3 +49,15 @@ Written on 2026-12-26 after 43 tuning photos (seeds 1 to 4, typical and hard) an
 - *A free curve can bend every 1 m.* Bends every 0.35 to 0.7 m gave the same errors.
 - *Waves are given for any circle seen for 60% of its length.* One round disc with a 65 degree gap was called not round, by waves that
   lie mostly in the gap. Refusing waves across such a gap would also drop a planted wave that is read correctly, so the rule stands.
+
+## One mark already fails on the tuning photos
+
+Found on the 12 clean tuning photos (seeds 1 to 4), before the check. The middle radius error as a share of the radius is 0.029%
+against today's 0.016%, so **that mark fails on clean photos**. In millimetres the fit is ahead (1.3 against 2.5).
+
+The cause is one design, `pinwheel`. It has two sets of six short arcs, each about 40 degrees long. The fit reads each arc by itself and
+misses its radius by about 5 cm, within its stated error of 10 to 25 cm. Today's tracer draws one whole ring through all
+six arcs, so they share a centre and a radius, and it misses by 1 to 4 mm. The design happens to be built that way. The fit may not
+assume it. Both drawings lie equally close to the true edges (about 2 mm).
+
+I changed neither the fit nor the mark. A line for whole circles alone was added to the reports afterwards. It is not a mark.
