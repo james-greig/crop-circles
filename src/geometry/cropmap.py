@@ -107,10 +107,16 @@ TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
 MIN_VAR = 1.0
 EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two crops' difference in brightness (edge_odds)
-VERSION = 5             # 2: brightness places the edges, low contrast per area, the whole design covered
+EDGE_NEAR_M = 0.7       # ... each crop's brightness beside an edge being that of its own pixels within about this far (Gaussian sd) ...
+EDGE_PRIOR = 0.05       # ... weighed against its brightness further off as if this share of the window showed that
+EDGE_PASSES = 2         # the edges are placed this many times, each time from the last
+EDGE_BLUR_PX = 1.0      # the photo's blur (Gaussian sd), for crop too narrow to have pixels clear of its edges ...
+NARROW_SHOWN = 0.5      # ... whose brightness is read only where this share of what a pixel shows is its own
+VERSION = 6             # 2: brightness places the edges, low contrast per area, the whole design covered
                         # 3: low contrast only where the light is far from the field's
                         # 4: local light no longer follows the crop; lines across the whole field are not followed
                         # 5: those lines run with the marked tramlines; a design's own path is not one of them
+                        # 6: at an edge, each crop's brightness is read beside that edge
 
 ASSUMPTIONS = [
     "flattened and standing crop each have one brightness distribution (normal), with a shared spread",
@@ -186,36 +192,78 @@ def _wide_blur(a, s):
     return cv2.resize(cv2.GaussianBlur(small, (0, 0), s / k), (w, h), interpolation=cv2.INTER_LINEAR)
 
 
+def _disc(r):
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2)
+
+
+def narrow_crop(mask):
+    """How strongly crop too narrow to have pixels clear of its edges shows at each of its pixels: the share of that
+    pixel's brightness that is its own, after the photo's blur (EDGE_BLUR_PX); 0 elsewhere, and where under
+    NARROW_SHOWN of it is (too narrow for its brightness to be told from its width)."""
+    shown = _blur(mask, EDGE_BLUR_PX)
+    broad = cv2.morphologyEx(mask, cv2.MORPH_OPEN, _disc(vz.EDGE_BAND_PX + 1)).astype(bool)
+    return np.where(mask.astype(bool) & ~broad & (shown >= NARROW_SHOWN), shown, 0).astype(np.float32)
+
+
+def edge_levels(flat, bright, fit, ppm, narrow):
+    """Each crop's brightness beside each edge: {"near": (flattened, standing), "wide": the same from further off,
+    "own": the pixels of each clear of any edge, "seen": where both crops have such pixels near enough}, or None
+    where one crop has none.
+
+    wide: the mean of a crop's own clear pixels within about vz.EDGE_LOCAL_M, as in the trace. near: the same within
+    about EDGE_NEAR_M, as laid crop's brightness turns with the direction it lies, right round a swirl; with it
+    narrow crop's own pixels (narrow_crop's answers), the other crop's share of their brightness taken off. Where
+    little of the crop is that near, near leans on wide (EDGE_PRIOR)."""
+    clear = _disc(vz.EDGE_BAND_PX + 1)
+    own = [cv2.erode(m, clear).astype(bool) & fit for m in (flat, 1 - flat)]
+    if not own[0].any() or not own[1].any():
+        return None
+    s, near = vz.EDGE_LOCAL_M * ppm, EDGE_NEAR_M * ppm
+    w = [_blur(o, s) for o in own]
+    wide = [_blur(bright * o, s) / np.maximum(k, 1e-6) for o, k in zip(own, w)]
+    out = []
+    for o, thin, mine, other in zip(own, narrow, wide, wide[::-1]):
+        c = np.where(o, 1, thin * fit)                  # the share of each pixel's brightness that is this crop's
+        step = _blur(c * (bright - other), near) + EDGE_PRIOR * (mine - other)
+        out.append(other + step / (_blur(c * c, near) + EDGE_PRIOR))
+    return {"near": out, "wide": wide, "own": own, "seen": (w[0] > 1e-3) & (w[1] > 1e-3), "weight": w}
+
+
 def edge_odds(flat, bright, fit, ppm):
-    """The log odds of flattened crop at the reading's edges, from brightness: vectorise.place_edges with
-    probabilities.
+    """The log odds of flattened crop at the reading's edges, from brightness.
 
     flat: the colour mix's reading (1 flattened) over the whole image; bright: the photo's brightness,
-    unblurred; fit: the pixels that show crop. The same rule as the trace's: only pixels within
-    vz.EDGE_BAND_PX of an edge of flat, each crop's brightness from its own pixels clear of the edge and
-    near by, and only where the two differ by vz.EDGE_MIN_SD noise sd. So the 50% line is the trace's edge;
-    the odds are as the map's elsewhere (normal, one spread, even odds), the spread being the noise the clear
+    unblurred; fit: the pixels that show crop. As in the trace (vectorise.place_edges), only pixels within
+    vz.EDGE_BAND_PX of an edge can change, each going to the crop whose brightness it is nearer, and only where the
+    two differ by vz.EDGE_MIN_SD noise sd. Two things are not as in the trace, which reads flattened crop small:
+      - each crop's brightness is read beside the edge (edge_levels), not over 3 m of it. The edge is where
+        brightness is halfway between the two, so a level wrong by the crop's own shading moves it; and it moves
+        further in where the crop is darker than thought than out where it is brighter;
+      - it is done EDGE_PASSES times, each from the last one's edges, as the colour mix's can be more than
+        vz.EDGE_BAND_PX out. Narrow crop's own pixels stay those of the first reading: taken from an edge its
+        own level had placed, they would confirm it.
+    The odds are as the map's elsewhere (normal, one spread, even odds), the spread being the noise the clear
     pixels near by show about their own crop's brightness, and with it EDGE_SPREAD of the crops' difference: an
     edge pixel holds some of each crop, so how sure it is depends on where in the pixel the edge falls, not only
     on noise (noise alone made edge pixels far too sure). Returns (log odds, where they apply, info)."""
-    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * vz.EDGE_BAND_PX + 1,) * 2)
-    near = (cv2.dilate(flat, band) != cv2.erode(flat, band)) & fit
-    clear = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * (vz.EDGE_BAND_PX + 1) + 1,) * 2)
-    own_f = cv2.erode(flat, clear).astype(bool) & fit
-    own_s = cv2.erode((1 - flat).astype(np.uint8), clear).astype(bool) & fit
-    if not own_f.any() or not own_s.any():
-        return np.zeros(flat.shape, np.float32), np.zeros(flat.shape, bool), {"placed_px": 0, "moved_px": 0}
-    s = vz.EDGE_LOCAL_M * ppm
-    wf, ws = _blur(own_f, s), _blur(own_s, s)
-    mf = _blur(bright * own_f, s) / np.maximum(wf, 1e-6)
-    ms = _blur(bright * own_s, s) / np.maximum(ws, 1e-6)
-    noise = 1.4826 * float(np.median(np.abs(bright[own_s] - ms[own_s])))
-    at = near & (wf > 1e-3) & (ws > 1e-3) & (np.abs(mf - ms) > vz.EDGE_MIN_SD * noise)
-    v = _blur(own_f * (bright - mf) ** 2 + own_s * (bright - ms) ** 2, s) / np.maximum(wf + ws, 1e-6)
-    v = v + (EDGE_SPREAD * (mf - ms)) ** 2
-    lo = (mf - ms) * (bright - (mf + ms) / 2) / np.maximum(v, MIN_VAR)
-    moved = (lo > 0) != flat.astype(bool)
-    return lo, at, {"edge_px": int(near.sum()), "placed_px": int(at.sum()), "moved_px": int((moved & at).sum())}
+    lo, at, near, now = np.zeros(flat.shape, np.float32), np.zeros(flat.shape, bool), np.zeros(flat.shape, bool), flat
+    narrow = [narrow_crop(m) for m in (flat, 1 - flat)]
+    band = _disc(vz.EDGE_BAND_PX)
+    for _ in range(EDGE_PASSES):
+        got = edge_levels(now, bright, fit, ppm, narrow)
+        if got is None:
+            break
+        edge = (cv2.dilate(now, band) != cv2.erode(now, band)) & fit
+        (mf, ms), (far_f, far_s), (own_f, own_s) = got["near"], got["wide"], got["own"]
+        noise = 1.4826 * float(np.median(np.abs(bright[own_s] - far_s[own_s])))
+        told = got["seen"] & (np.abs(mf - ms) > vz.EDGE_MIN_SD * noise) & ((mf > ms) == (far_f > far_s))
+        off = _blur(own_f * (bright - mf) ** 2 + own_s * (bright - ms) ** 2, vz.EDGE_LOCAL_M * ppm)
+        v = off / np.maximum(got["weight"][0] + got["weight"][1], 1e-6) + (EDGE_SPREAD * (mf - ms)) ** 2
+        here = edge & told
+        lo = np.where(here, (mf - ms) * (bright - (mf + ms) / 2) / np.maximum(v, MIN_VAR), lo).astype(np.float32)
+        near, at = near | edge, at | here
+        now = np.where(at, lo > 0, flat).astype(np.uint8)
+    return lo, at, {"edge_px": int(near.sum()), "placed_px": int(at.sum()), "moved_px": int((now != flat).sum())}
 
 
 def _odds(lo):
