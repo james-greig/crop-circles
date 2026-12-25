@@ -172,7 +172,30 @@ the same file, byte for byte (`suite-check-2026-12-25`). The other sets
 
 ## The twins, five seeds
 
-The runs are still going; the results will be added here.
+Eleven pairs of designs, alike but for one flaw, whole pipeline, measured layer.
+Seeds 4 and 5 are new. Seeds 1 to 3 were run again here and give all 99 pairs
+exactly as in the saved report (`twins-2026-12-25.csv`), so the five are
+comparable. That makes 55 pairs in each condition.
+
+| | Clean | Typical | Hard | All 165 |
+|---|---|---|---|---|
+| Part found in the neat twin | 100% | 100% | 98.2% | 99.4% |
+| Part found in the flawed twin | 100% | 100% | 96.4% | 98.8% |
+| Difference (pass: within 2 points) | 0.0, passes | 0.0, passes | 1.8, passes | 0.6, passes |
+| Flaw kept in the trace | 29 of 55 | 29 of 55 | 27 of 55 | 85 of 165 |
+
+- **The "within 2 points" rule is met in every condition, on hard photos only
+  just.** There one neat part and two flawed ones were missed, all spokes. One
+  more missed flawed part would make it 3.6 points and a fail. With 55 pairs the
+  rule can now be applied, but one pair still decides it.
+- **Passing it does not mean the tracer is neutral.** It keeps about half the
+  flaws. All 45 radius flaws and all 15 missing spokes are kept. None of the 30
+  ovals is, nor any of the 30 centres 10 or 20 cm apart. Of the centres 30 cm apart,
+  5 of 15 are kept, and of the spokes turned by 1 degree, 5 of 15. This is what seeds
+  1 to 3 already showed.
+- On hard photos, true shapes found over all 14 twin designs falls to 96.9%, just under
+  the 97% mark (seeds 1 to 3 alone gave 98.4%). On seeds 4 and 5 most of the disc
+  designs lose one shape.
 
 ## How it was run
 
