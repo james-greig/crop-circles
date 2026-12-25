@@ -140,3 +140,17 @@ better or worse by over 0.002 in overlap):
   to +0.097, +0.003 on average.
 
 One seed only. Figures: `data/benchmark/branches-2026-12-25.csv`.
+
+## 4. The false-arc fix, first version, on the 18 real formations
+
+Branch `claude/zen-bardeen-04srg5` at `fc08054`, on `main`, against pull request 95 alone.
+
+- **16 of 18 traces are the same.** No thin curve was lost, and no false arc was there to remove.
+- **Wheel tracks looked for again** moved on CC-2022-GB-0012 and CC-2020-GB-0024, and seen on the photos the new
+  places are right.
+- **CC-2022-GB-0012 loses a real disc**, about 74 m²: overlap with the crop map falls from 0.860 to 0.829. The
+  map still has the disc. It joins a flattened band by a thin neck, and simplifying the outline (`smooth` in
+  `vectorise.py`) cuts across the neck. That fault is older than the fix, which only brings it out.
+- **CC-2020-GB-0024's** measured layer falls from 0.879 to 0.873; not looked into.
+
+So this version should not be merged. The session has been told.
