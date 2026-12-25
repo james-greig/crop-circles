@@ -1,0 +1,292 @@
+"""Parts the tidied (idealised) layer used to lose, each on a made-up design whose right answer is known.
+
+- a disc painted over by a standing area whose outline had been made a circle (as in CC-2020-GB-0005);
+- the gap between two thin rings, filled in by an area drawn after them (CC-2020-GB-0024);
+- two triangles in the middle of a four-fold design, outvoted by the averaging (CC-2021-GB-0017);
+- thin curves whose copies lie further out of place than they are wide (CC-2020-GB-0021);
+- a thin ring about another centre than the rest of the design, broken up by the averaging (CC-2021-GB-0017).
+
+Needs numpy and OpenCV (the tracing environment, README.md); skipped otherwise.
+"""
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from geometry import trace  # noqa: E402
+
+try:
+    import numpy as np
+    import cv2
+    from geometry import vectorise as vz
+except ImportError:
+    np = cv2 = vz = None
+
+N, K = 800, 10.0                       # photo px, px per metre
+F = {"cx": 400.0 * 8 / K, "cy": 400.0 * 8 / K, "s": 8 / K, "work": 8.0, "A": None, "Ainv": None}
+
+
+def disc(r, fill="flat", x=0.0, y=0.0):
+    return {"type": "circle", "cx": x, "cy": y, "r": r, "fill": fill}
+
+
+def open_holed(shapes):
+    """The shapes drawn the way the site draws them: a ring's hole is left open, showing what is under it."""
+    m = np.zeros((N, N), np.uint8)
+    for s in shapes:
+        if s["type"] == "ring":
+            band = vz.paint([disc(s["r_out"], x=s["cx"], y=s["cy"])], F, (N, N))
+            m[(band & ~vz.paint([disc(s["r_in"], x=s["cx"], y=s["cy"])], F, (N, N)) & 1) > 0] = 1
+        else:
+            on = vz.paint([dict(s, fill="flat")], F, (N, N)) > 0
+            m[on] = 1 if s.get("fill", "flat") == "flat" else 0
+    return m
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CoveredParts(unittest.TestCase):
+    def setUp(self):
+        self.ppm, self.C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+
+    def test_disc_under_a_standing_circle_is_drawn_again(self):
+        truth = vz.paint([disc(7), disc(4.4, "standing"), disc(3.1)], F, (N, N))
+        shapes, moved = vz.repaint_covered([disc(7), disc(3.1), disc(4.4, "standing")], F, truth, self.C, 9 * self.ppm)
+        self.assertEqual(moved, 1)
+        self.assertEqual([s["r"] for s in shapes], [7, 4.4, 3.1])
+        self.assertEqual(int((vz.paint(shapes, F, (N, N)) != truth).sum()), 0)
+
+    def test_thin_ring_drawn_as_paths_under_a_standing_star(self):
+        """Twelve short paths make a ring round a disc; the standing star about them is drawn later. A stray
+        path under it that the map does not show has to stay covered (CC-2020-GB-0007)."""
+        at = lambda r, k: [r * math.cos(math.pi * k / 12), r * math.sin(math.pi * k / 12)]  # noqa: E731
+        ring = [{"type": "path", "points": [at(9.6, 2 * k), at(9.6, 2 * k + 2)], "width": 0.9, "fill": "flat"}
+                for k in range(12)]
+        star = {"type": "polygon", "fill": "standing", "points": [at(13 if k % 2 else 10.6, k) for k in range(24)]}
+        truth = vz.paint([disc(28), star, disc(7.5)] + ring, F, (N, N))
+        shapes, moved = vz.repaint_covered([disc(28)] + ring + [star, disc(7.5)], F, truth, self.C, 30 * self.ppm)
+        self.assertEqual(moved, 12)
+        self.assertEqual(int((vz.paint(shapes, F, (N, N)) != truth).sum()), 0)
+        bare = vz.paint([disc(28), star, disc(7.5)], F, (N, N))
+        self.assertEqual(vz.repaint_covered([disc(28)] + ring + [star, disc(7.5)], F, bare, self.C, 30 * self.ppm)[1], 0)
+
+    def test_an_area_the_map_shows_whole_stays_whole(self):
+        """The same shapes on a map with no disc in the standing area: nothing is brought back."""
+        truth = vz.paint([disc(7), disc(4.4, "standing")], F, (N, N))
+        _, moved = vz.repaint_covered([disc(7), disc(3.1), disc(4.4, "standing")], F, truth, self.C, 9 * self.ppm)
+        self.assertEqual(moved, 0)
+
+    def test_gap_between_two_rings_is_not_filled(self):
+        """A flattened disc whose hole holds a thin ring and a disc. The standing area round the hole is drawn
+        after them, and then the flattened collar round the hole, whose outline cuts inside the hole's edge."""
+        blades = {"type": "polygon", "fill": "standing", "points": [
+            [(24 if k % 2 else 15) * math.cos(math.pi * k / 9), (24 if k % 2 else 15) * math.sin(math.pi * k / 9)]
+            for k in range(18)]}
+        collar = {"type": "polygon", "fill": "flat", "points": [
+            [r * math.cos(math.pi * k / 9), r * math.sin(math.pi * k / 9)] for k, r in enumerate([10.55, 11.8] * 9)]}
+        inner = [disc(10.5, "standing"), disc(9.3), disc(8.4, "standing"), disc(5.3)]
+        truth = vz.paint([disc(30), blades, collar] + inner, F, (N, N))
+        shapes, moved = vz.repaint_covered([disc(30)] + inner + [blades, collar], F, truth, self.C, 31 * self.ppm)
+        self.assertEqual(moved, 4)
+        ground = lambda before, hole: not (vz.paint(before, F, (N, N)) & vz.paint([dict(hole, fill="flat")], F, (N, N))).any()  # noqa: E731
+        shapes = vz._rings(shapes, ground)
+        self.assertEqual(int((vz.paint(shapes, F, (N, N)) != truth).sum()), 0)
+        self.assertLess(float((open_holed(shapes) != truth).mean()), 1e-4)
+        self.assertTrue(any(s["type"] == "ring" and s["r_out"] == 9.3 for s in shapes))
+
+    def test_hole_over_flattened_crop_is_not_left_open(self):
+        ground = lambda before, hole: not (vz.paint(before, F, (N, N)) & vz.paint([dict(hole, fill="flat")], F, (N, N))).any()  # noqa: E731
+        square = {"type": "polygon", "points": [[-9, -9], [9, -9], [9, 9], [-9, 9]], "fill": "flat"}
+        two = [disc(8), disc(6, "standing")]
+        self.assertEqual([s["type"] for s in vz._rings([square] + two, ground)], ["polygon", "circle", "circle"])
+        self.assertEqual([s["type"] for s in vz._rings(two + [square], ground)], ["ring", "polygon"])
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class RingOrders(unittest.TestCase):
+    """A four-fold design (four discs in a ring round a large flattened disc). What stands in the large disc
+    is averaged over the repeats it has itself."""
+    SYM = {"order": 4, "mirror": 0.0}
+
+    def design(self, middle, damage=()):
+        big = [disc(36), disc(35, "standing"), disc(13)] + [
+            disc(5, x=24 * math.cos(a), y=24 * math.sin(a)) for a in (0, math.pi / 2, math.pi, 1.5 * math.pi)]
+        for a in middle:            # a triangle's three walls, standing, pointing at the centre
+            t = [(3 * math.cos(a), 3 * math.sin(a))] + [(11 * math.cos(a + d), 11 * math.sin(a + d)) for d in (-0.35, 0.35)]
+            big += [{"type": "path", "points": [list(t[i]), list(t[(i + 1) % 3])], "width": 0.8, "fill": "standing"}
+                    for i in range(3)]
+        big += [disc(r, "standing" if f else "flat", x, y) for x, y, r, f in damage]
+        return vz.paint(big, F, (N, N))
+
+    def averaged(self, flat):
+        ppm, C = trace.px_per_m(F), tuple(map(float, trace.to_px(F, (0, 0))))
+        bands = [(lo * ppm, hi * ppm, C) for lo, hi in ((0, 12), (12, 24), (24, 36))]
+        syms = vz.band_symmetries(flat, self.SYM, bands, ppm)
+        m = (vz.symmetrise_bands(flat, C, self.SYM, bands, ppm, syms) >= 0.5).astype(np.uint8)
+        yy, xx = np.mgrid[:N, :N]
+        return syms, m, np.hypot(xx - C[0], yy - C[1]) < 11.2 * ppm
+
+    def test_two_triangles_survive_in_a_four_fold_design(self):
+        flat = self.design((0, math.pi))
+        syms, m, middle = self.averaged(flat)
+        self.assertEqual([s["order"] for s in syms], [2, 4, 4])
+        self.assertIsNotNone(syms[0]["mirror"])
+        self.assertLess(float((m != flat)[middle].mean()), 0.01)
+        # averaged as four-fold, they are lost
+        whole = vz.symmetrise(flat, tuple(map(float, trace.to_px(F, (0, 0)))), self.SYM) >= 0.5
+        lost = (flat == 0) & middle
+        self.assertGreater(float(whole[lost].mean()), 0.8)
+
+    def test_two_triangles_a_quarter_turn_from_the_mirror(self):
+        """Turned 45 degrees they still have two mirror lines, of the design's other pair."""
+        flat = self.design((math.pi / 4, 1.25 * math.pi))
+        syms, m, middle = self.averaged(flat)
+        self.assertEqual(syms[0]["order"], 2)
+        self.assertEqual(round(syms[0]["mirror"]) % 90, 45)
+        self.assertLess(float((m != flat)[middle].mean()), 0.01)
+
+    def test_four_triangles_one_damaged_are_still_four(self):
+        whole = self.design([k * math.pi / 2 for k in range(4)])
+        flat = self.design([k * math.pi / 2 for k in range(4)], damage=[(8.5, 0.0, 2.5, False)])
+        syms, m, middle = self.averaged(flat)
+        self.assertEqual([s["order"] for s in syms], [4, 4, 4])
+        self.assertLess(float((m != whole)[middle].mean()), 0.01)
+
+    def test_a_ring_damaged_all_round_keeps_the_designs_order(self):
+        """Damage can leave two of the four copies alike and the rest less so: that is no two-fold ring."""
+        middle = [k * math.pi / 2 for k in range(4)]
+        whole = self.design(middle)
+        flat = self.design(middle, damage=[(1, 8.5, 2.6, False), (-1, -8.5, 2.6, False), (6, 6, 1.5, True)])
+        syms, m, inside = self.averaged(flat)
+        self.assertEqual([s["order"] for s in syms], [4, 4, 4])
+
+    def test_specks_in_a_plain_disc_get_no_order_of_their_own(self):
+        syms, m, middle = self.averaged(self.design((), damage=[(6, 2, 1.0, True), (-3, 7, 1.4, True)]))
+        self.assertEqual([s["order"] for s in syms], [4, 4, 4])
+        self.assertGreater(float(m[middle].mean()), 0.999)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CurveCopies(unittest.TestCase):
+    """Six thin curves, ring to disc, each up to half a metre out of place: too far for averaging, whose copies
+    then miss one another. The curves drawn are those the photo shows, whole, and no others."""
+
+    @classmethod
+    def setUpClass(cls):
+        rng = np.random.default_rng(5)
+        cls.ppm, cls.C = trace.px_per_m(F), np.array(trace.to_px(F, (0, 0)), float)
+        yy, xx = np.mgrid[:N, :N]
+        d = np.hypot(xx - cls.C[0], yy - cls.C[1])
+        cls.inside = (d < 33 * cls.ppm).astype(np.uint8)
+        cls.flat = ((d < 7 * cls.ppm) | ((d > 28 * cls.ppm) & (d < 32 * cls.ppm))).astype(np.uint8)
+        cls.noise = cv2.GaussianBlur(rng.normal(0, 1, (N, N)).astype(np.float32), (0, 0), 0.8) * 0.12
+        cls.true = [cls.curve(k, 0.5 * math.sin(2.1 * k + 1)) for k in range(6)]
+
+    @classmethod
+    def curve(cls, k, off=0.0):
+        """A curve from the inner disc to the outer ring, px: its centre 20 m out, moved `off` metres."""
+        a = k * math.pi / 3
+        r = 18.0
+        cx, cy = 18.0 + off, 9.0
+        t = np.radians(np.linspace(0, 360, 3601))
+        x, y = cx + r * np.cos(t), cy + r * np.sin(t)
+        q = np.hypot(x, y)
+        on = np.nonzero((q > 7) & (q < 28) & (x * 9 - y * 18 < 0))[0]        # the branch on one side of its centre
+        run = max(np.split(on, np.nonzero(np.diff(on) > 1)[0] + 1), key=len)
+        X, Y = cx * math.cos(a) - cy * math.sin(a), cx * math.sin(a) + cy * math.cos(a)
+        return (cls.C[0] + X * cls.ppm, cls.C[1] + Y * cls.ppm, r * cls.ppm, t[run[0]] + a, t[run[-1]] + a, 0.3 * cls.ppm)
+
+    def colour(self, curves):
+        m = self.flat.astype(np.float32)
+        for cx, cy, r, t0, t1, w in curves:
+            t = np.linspace(t0, t1, 300)
+            q = np.round(np.stack([cx + r * np.cos(t), cy + r * np.sin(t)], 1) * 16).astype(np.int32)
+            on = np.zeros_like(self.flat)
+            cv2.polylines(on, [q], False, 1, 3, cv2.LINE_8, 4)
+            m = np.maximum(m, on * 0.75)
+        return cv2.GaussianBlur(m, (0, 0), 0.8) + self.noise
+
+    def copies(self, seen, drawn, more=()):
+        none = np.zeros_like(self.flat)
+        sym = {"order": 6, "mirror": None}
+        return vz.curve_copies(seen, list(more), self.colour(drawn), self.flat, none, self.ppm, self.inside,
+                               tuple(self.C), lambda r: sym)
+
+    def far(self, q, others):
+        """How far q's ends and middle lie from the nearest of others, metres."""
+        three = lambda c: np.array([[c[0] + c[2] * math.cos(t), c[1] + c[2] * math.sin(t)]  # noqa: E731
+                                    for t in (c[3], 0.5 * (c[3] + c[4]), c[4])])
+        return min(float(np.hypot(*(three(q) - three(o)).T).max()) for o in others) / self.ppm
+
+    def test_every_curve_whole_from_three_seen(self):
+        got, copied = self.copies(self.true[:3], self.true)
+        self.assertEqual((len(got), copied), (6, 3))
+        for q in self.true:
+            self.assertLess(self.far(q, got), 1.2)
+        self.assertEqual(got[0], next(q for q in self.true[:3] if q == got[0]))         # seen ones as they were seen
+
+    def test_a_copy_the_photo_does_not_show_is_not_drawn(self):
+        got, copied = self.copies(self.true[:3], self.true[:5])
+        self.assertEqual((len(got), copied), (5, 2))
+        self.assertGreater(self.far(self.true[5], got), 5)
+
+    def test_a_piece_is_not_drawn_beside_the_whole(self):
+        cx, cy, r, t0, t1, w = self.true[4]
+        piece = (cx, cy, r, t0 + 0.4 * (t1 - t0), t1, w)
+        got, _ = self.copies(self.true[:3] + [piece], self.true, more=[(cx, cy, r, t0, t0 + 0.4 * (t1 - t0), w)])
+        self.assertEqual(len(got), 6)
+
+    def test_a_curve_with_no_copy_in_the_photo_is_a_stray(self):
+        cx, cy, r, t0, t1, w = self.true[0]
+        x, y = np.array([cx, cy]) - self.C
+        a = math.radians(30)                            # half way between two of them
+        stray = (self.C[0] + x * math.cos(a) - y * math.sin(a), self.C[1] + x * math.sin(a) + y * math.cos(a), r,
+                 t0 + a, t1 + a - 0.3, w)
+        got, _ = self.copies(self.true[:3] + [stray], self.true + [stray])
+        self.assertEqual(len(got), 6)
+        self.assertGreater(self.far(stray, got), 5)
+        self.assertEqual(self.copies([self.true[0]], self.true[:1])[0], [])
+        self.assertEqual(len(self.copies([self.true[0]], self.true[:2])[0]), 2)
+
+    def test_none_seen_keeps_what_the_average_gave(self):
+        got, copied = self.copies([], self.true, more=self.true[:2])
+        self.assertEqual((got, copied), (self.true[:2], 0))
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class RingsAside(unittest.TestCase):
+    """A thin ring about another centre than the rest of the design."""
+
+    def setUp(self):
+        self.ppm, self.C = trace.px_per_m(F), tuple(map(float, trace.to_px(F, (0, 0))))
+        self.sym = {"order": 4, "mirror": None}
+        self.inside = np.ones((N, N), np.uint8)
+        self.rest = [disc(5, x=22 * math.cos(a), y=22 * math.sin(a)) for a in (0, math.pi / 2, math.pi, 1.5 * math.pi)]
+
+    def found(self, flat):
+        av = vz.symmetrise(flat, self.C, self.sym) >= 0.5
+        return av, vz.rings_off_centre(flat, av, self.C, 36 * self.ppm, self.inside, self.ppm)
+
+    def test_broken_by_the_average_it_is_put_back_whole(self):
+        flat = vz.paint([disc(35, x=0.9), disc(34, "standing", x=0.9)] + self.rest, F, (N, N))
+        av, rings = self.found(flat)
+        ring = vz.paint([disc(35, x=0.9), disc(34, "standing", x=0.9)], F, (N, N)) > 0
+        self.assertLess(av[ring].mean(), 0.7)
+        self.assertEqual(len(rings), 1)
+        c, f, put_back = vz.lay_aside(flat.astype(np.float32), flat, rings, self.ppm)
+        self.assertEqual(int(f[ring].sum()), 0)
+        c, f = put_back(vz.symmetrise(c, self.C, self.sym), (vz.symmetrise(f, self.C, self.sym) >= 0.5).astype(np.uint8))
+        self.assertLess(float((f != flat).mean()), 0.002)
+
+    def test_one_the_average_keeps_is_left_with_its_discs(self):
+        """0.3 m off and 1.4 m wide, with small discs on it: it lives through the averaging, and stays in it."""
+        rim = [disc(1.8, x=33.6 * math.cos(a), y=33.6 * math.sin(a)) for a in (0.4, 0.4 + math.pi / 2, 0.4 + math.pi,
+                                                                              0.4 + 1.5 * math.pi)]
+        flat = vz.paint([disc(35, x=0.3), disc(33.6, "standing", x=0.3)] + rim + self.rest, F, (N, N))
+        self.assertEqual(self.found(flat)[1], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

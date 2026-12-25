@@ -877,6 +877,7 @@ def symmetry_scores(flat, C, R, ppm):
 
 
 SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of its best divisor
+SYM_RING_OTHERS = 0.5      # ... and one ring of the design a lower order, if the turns that lacks score under this of it
 SYM_MIRROR = 0.6           # a mirror line is taken (with a rotation) when it scores this
 
 
@@ -987,23 +988,65 @@ def band_centres(flat, P, R, ppm, sym):
         out[j] = own[j]
 
 
-def symmetrise_bands(img, P, sym, bands, ppm):
-    """symmetrise about each ring's own centre (band_centres), blended across the rings' boundaries."""
-    centres = {b[2] for b in bands}
-    if len(centres) == 1:
-        return symmetrise(img, next(iter(centres)), sym)
+def band_symmetries(flat, sym, bands, ppm):
+    """The symmetry each ring of the disc (bands, from band_centres) is averaged over: the design's own, or
+    a lower order dividing it where that ring repeats less often than the rest.
+
+    One order for the whole disc outvotes what repeats less often: two triangles in the middle of a
+    four-fold design (CC-2021-GB-0017) are in half the copies, and vanish. A ring is given the lower order
+    only where that order is plainly seen there and the design's is plainly not: it scores SYM_ACCEPT, and
+    the design's other turns under SYM_RING_OTHERS of it. (Damage lowers them too, but not to chance: 0.7 in
+    a damaged ring of a six-fold pinwheel, against -0.06 for those triangles.) A ring where no order scores (plain crop with
+    damage) keeps the design's. The overlap compared is of whichever covers less of the ring, flattened
+    or standing crop: lines standing in a flattened disc are a small part of it, but all of its pattern."""
+    n, out = sym["order"], []
+    divisors = [d for d in range(2, n + 1) if n % d == 0]
+    for lo, hi, Q in bands:
+        F, disc = _disc_map(flat, Q, hi)
+        yy, xx = np.mgrid[:SYM_PX, :SYM_PX]
+        band = disc & (np.hypot(xx - SYM_PX / 2 + 0.5, yy - SYM_PX / 2 + 0.5) >= lo / hi * SYM_PX / 2)
+        if F[band].mean() > 0.5:
+            F = 1 - F
+        sig = SYM_BLUR_M * ppm * SYM_PX / (2 * hi)
+        if sig > 0.3:
+            F = cv2.GaussianBlur(F, (0, 0), sig)
+        base = float(np.median([_agree(F, _turn(F, a), band) for a in np.arange(0.5, 360, 2.0)]))
+        scale = lambda v: (float(np.mean(v)) - base) / max(1 - base, 1e-9)  # noqa: E731
+        rot = {d: scale([_agree(F, _turn(F, 360 * k / d), band) for k in range(1, d)]) for d in divisors}
+        d = max(d for d in divisors if rot[d] >= SYM_OVER_DIVISORS * max(rot.values())) if max(rot.values()) > 0 else n
+        others = ((n - 1) * rot[n] - (d - 1) * rot[d]) / (n - d) if d < n else rot[n]   # turns d does not have
+        if d == n or rot[d] < SYM_ACCEPT or others >= SYM_RING_OTHERS * rot[d]:
+            out.append(sym)
+            continue
+        # of the design's mirror lines, the ones the ring has too: they fall in n / d sets under its turns
+        mirror = None
+        if sym["mirror"] is not None:
+            z, a = max((scale([_agree(F, _turn(F, 0, sym["mirror"] + 180 * (j / n + k / d)), band) for k in range(d)]),
+                        sym["mirror"] + 180 * j / n) for j in range(n // d))
+            mirror = a % 180 if z >= SYM_OVER_DIVISORS * rot[d] else None
+        out.append({"order": d, "mirror": mirror, "score": round(rot[d], 3), "design_order_score": round(rot[n], 3)})
+    return out
+
+
+def symmetrise_bands(img, P, sym, bands, ppm, syms=None):
+    """symmetrise about each ring's own centre (band_centres), and over its own symmetry where syms gives
+    one for each (band_symmetries), blended across the rings' boundaries."""
+    syms = syms or [sym] * len(bands)
+    keys = [(b[2], s["order"], s["mirror"]) for b, s in zip(bands, syms)]
+    if len(set(keys)) == 1:
+        return symmetrise(img, bands[0][2], syms[0])
     h, w = img.shape
     yy, xx = np.mgrid[:h, :w]
     r = np.hypot(xx - P[0], yy - P[1])
     t = SYM_BAND_BLEND_M * ppm
-    done = {Q: symmetrise(img, Q, sym) for Q in centres}
+    done = {k: symmetrise(img, k[0], {"order": k[1], "mirror": k[2]}) for k in dict.fromkeys(keys)}
     acc = np.zeros((h, w), np.float32)
     tot = np.zeros((h, w), np.float32)
-    for i, (lo, hi, Q) in enumerate(bands):
+    for i, (lo, hi, _) in enumerate(bands):
         lo_ = -1e9 if i == 0 else lo
         hi_ = 1e9 if i == len(bands) - 1 else hi
         wt = np.clip(np.minimum(r - lo_ + t / 2, hi_ - r + t / 2) / t, 0, 1).astype(np.float32)
-        acc += wt * done[Q]
+        acc += wt * done[keys[i]]
         tot += wt
     return acc / np.maximum(tot, 1e-9)
 
@@ -1026,6 +1069,58 @@ def _group(n, mirror_dir):
         Rm = np.array([[ux * ux - uy * uy, 2 * ux * uy], [2 * ux * uy, uy * uy - ux * ux]])
         G += [g @ Rm for g in G[:n]]
     return G
+
+
+RING_OFF_M = 0.25       # a thin ring whose centre is this far or more from the design's is not averaged with it
+WIDE_RING_M = 2.0       # ... if it is under this wide: a wider one still overlaps itself
+RING_BROKEN = 0.7       # ... and if the average keeps less than this share of it: one that lives through the
+                        # averaging is left in it, with whatever is joined to it (CC-2020-GB-0005's rim discs)
+RING_ASIDE_M = 0.5      # ... and the crop this far either side of it is laid aside with it: its ragged edge
+
+
+def rings_off_centre(flat, averaged, P, R, inside, ppm, seed=0):
+    """Thin rings (flattened, under WIDE_RING_M wide, standing crop either side) going right round about a
+    centre RING_OFF_M or more from P, which the averaged map breaks up: [(cx, cy, r_in, r_out)] px.
+
+    Turned about P such a ring falls beside itself, and averaging breaks it up or thins it
+    (CC-2021-GB-0017's outer ring, 0.6 m off and 1 m wide). It repeats at every turn about its own centre,
+    so there is nothing for the averaging to add."""
+    kept = choose_circles(flat, find_circles(flat, ppm, R * 1.1, seed), inside, ppm)
+    _, bands = paint_circles(flat, kept)
+    yy, xx = np.mgrid[:flat.shape[0], :flat.shape[1]]
+    out = []
+    for a, b in zip(bands, bands[1:]):
+        cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if not (a[3] == 1 and b[3] == 0 and a[2] - b[2] < WIDE_RING_M * ppm and math.dist(a[:2], b[:2]) < 0.3 * ppm
+                and math.hypot(cx - P[0], cy - P[1]) >= RING_OFF_M * ppm):
+            continue
+        d = np.hypot(xx - cx, yy - cy)
+        seen = (d > b[2]) & (d < a[2]) & (flat > 0)
+        if seen.any() and averaged[seen].mean() < RING_BROKEN:
+            out.append((cx, cy, b[2], a[2]))
+    return out
+
+
+def lay_aside(c, flat, rings, ppm):
+    """The maps with those rings filled with standing crop, and a function that puts them back as they were."""
+    if not rings:
+        return c, flat, lambda c2, flat2: (c2, flat2)
+    yy, xx = np.mgrid[:flat.shape[0], :flat.shape[1]]
+    wide, on = np.zeros(flat.shape, bool), np.zeros(flat.shape, bool)
+    for cx, cy, ri, ro in rings:
+        d = np.hypot(xx - cx, yy - cy)
+        wide |= (d > ri - RING_ASIDE_M * ppm) & (d < ro + RING_ASIDE_M * ppm)
+        on |= (d > ri) & (d < ro)
+    c1, flat1 = c.copy(), flat.copy()
+    c1[wide] = float(np.median(c[(flat == 0) & ~wide])) if ((flat == 0) & ~wide).any() else float(c.min())
+    flat1[wide] = 0
+
+    def put_back(c2, flat2):
+        c2, flat2 = c2.copy(), flat2.copy()
+        c2[wide] = np.where(on, c, np.minimum(c, c2))[wide]
+        flat2[on] = 1
+        return c2, flat2
+    return c1, flat1, put_back
 
 
 def drop_straight(shapes, tol=STRAIGHT_M):
@@ -2540,6 +2635,95 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0):
     return out
 
 
+CURVE_COPY_M = 1.0      # a curve's copy is looked for in the photo this far either side of where the symmetry puts it
+CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
+
+
+def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
+    """The thin curves of the tidied design: those the photo shows (curves, from thin_curves on the map as
+    seen), and their copies under the symmetry where the photo shows a curve there too.
+
+    Averaging cannot be used for a line narrower than the copies are out of place: CC-2020-GB-0021's
+    curves are 0.3 m wide and up to 0.6 m off one another's copies, so the average smears them, and what
+    is found on it starts and stops in the wrong places. Each copy is looked for within CURVE_COPY_M of
+    its place: a curve seen there is taken as it is; else a piece of it at least half its length must have
+    been seen, or the ridge there must stand out more than it does anywhere the same curve is turned to
+    between its copies, along CURVE_COPY_UP of its length. A copy the photo does not show is not drawn,
+    nor is a curve of which the photo shows no copy at all: a stray, as a patch in one repeat is to the
+    averaging (the measured trace keeps it). A curve lying along one already taken is a piece of it. more: the curves found on the averaged
+    map, added where none of these lies. sym_at(radius px): the symmetry there.
+    Returns (curves, how many are copies)."""
+    if not curves:
+        return list(more), 0
+    z = ridge_map(c, ppm, (flat == 0) & (inside > 0) & (painted == 0))
+    h, w = z.shape
+    offs = np.arange(-CURVE_COPY_M * ppm, CURVE_COPY_M * ppm + 0.1, 0.5)
+    k = max(3, int(round(ppm)))
+
+    def pts(q, n=40):
+        t = np.linspace(q[3], q[4], n)
+        return np.stack([q[0] + q[2] * np.cos(t), q[1] + q[2] * np.sin(t)], 1)
+
+    def shown(q):
+        """(mean ridge along q where it is strongest within reach, share of q it stands out along, offset)"""
+        t = np.linspace(q[3], q[4], max(20, int((q[4] - q[3]) * q[2])))
+        x = np.clip(np.round(q[0] + (q[2] + offs[:, None]) * np.cos(t)).astype(int), 0, w - 1)
+        y = np.clip(np.round(q[1] + (q[2] + offs[:, None]) * np.sin(t)).astype(int), 0, h - 1)
+        run = np.array([np.convolve(v, np.ones(k) / k, "same") for v in z[y, x]])
+        i = int(run.mean(1).argmax())
+        return float(run.mean(1)[i]), float((run.max(0) > CURVE_RUN_Z).mean()), float(offs[i])
+
+    def moved(q, deg, mirror=None):
+        cx, cy, r, t0, t1, width = q
+        x, y = cx - P[0], cy - P[1]
+        if mirror is not None:                      # reflected in the line at `mirror`, then turned
+            m = 2 * math.radians(mirror)
+            x, y = x * math.cos(m) + y * math.sin(m), x * math.sin(m) - y * math.cos(m)
+            t0, t1 = m - t1, m - t0
+        a = math.radians(deg)
+        return (P[0] + x * math.cos(a) - y * math.sin(a), P[1] + x * math.sin(a) + y * math.cos(a),
+                r, t0 + a, t1 + a, width)
+
+    def along(q, others, share=0.5):
+        """Whether more than `share` of q runs within CURVE_COPY_M of one of others."""
+        A = pts(q)
+        return any((np.hypot(*(A[:, None] - pts(o)[None]).transpose(2, 0, 1)).min(1) < CURVE_COPY_M * ppm).mean() > share
+                   for o in others)
+    out, copies = [], 0
+    left = sorted(curves, key=lambda q: -(q[4] - q[3]) * q[2])
+    while left:
+        q = left.pop(0)
+        if along(q, out):
+            continue
+        out.append(q)
+        mid = 0.5 * (q[3] + q[4])
+        sym = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))
+        n, mirrors = sym["order"], [None] if sym["mirror"] is None else [None, sym["mirror"]]
+        alone = True
+        between = max(shown(moved(q, 360 * (j + b) / n, m))[0] for j in range(n) for b in (0.35, 0.5, 0.65) for m in mirrors)
+        for m in mirrors:
+            for j in range(n):
+                t = moved(q, 360 * j / n, m)
+                if along(t, out):
+                    alone = alone and not along(t, [o for o in out if o is not q])
+                    continue
+                same = next((o for o in left if np.hypot(*(pts(o, 3) - pts(t, 3)).T).max() < CURVE_COPY_M * ppm), None)
+                if same is not None:                # seen there: as it was seen
+                    out.append(same)
+                    alone = False
+                    left = [o for o in left if o is not same]
+                    continue
+                top, share, off = shown(t)
+                piece = along(t, [o for o in left if along(o, [t])])
+                if piece or (top > between and top >= CURVE_RUN_Z and share >= CURVE_COPY_UP):
+                    out.append((t[0], t[1], t[2] + off, *t[3:]))
+                    copies += 1
+                    alone = False
+        if alone:
+            out = [o for o in out if o is not q]
+    return out + [q for q in more if not along(q, out, 0.25)], copies
+
+
 def curve_shape(arc, M, ppm):
     """A thin curve (px, from thin_curves) as an "arc" shape in metres, on the circle it was found on: its
     ends, middle and width stay where they were seen, however short it is. (A circle fitted again through
@@ -3090,19 +3274,30 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
     info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
-    flat_seen = flat
-    bands_c = [(0.0, float(R) * 2, tuple(P))]
+    flat_seen, c_seen, thin_seen = flat, c, thin
+    bands_c, syms = [(0.0, float(R) * 2, tuple(P))], [sym]
     if idealise and sym["order"] > 1:
         bands_c = band_centres(flat, P, R, ppm, sym)
         if len({b[2] for b in bands_c}) > 1:
             info["symmetry"]["ring_centres"] = [[round(lo / ppm, 1), round(hi / ppm, 1),
                                                  [round(v, 3) for v in trace.to_m(f, Q)]] for lo, hi, Q in bands_c]
-        c = symmetrise_bands(c, P, sym, bands_c, ppm)
-        flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
+        syms = band_symmetries(flat, sym, bands_c, ppm)
+        if any(s["order"] != sym["order"] for s in syms):
+            info["symmetry"]["ring_orders"] = [
+                dict({k: v for k, v in s.items()}, from_m=round(lo / ppm, 1), to_m=round(hi / ppm, 1))
+                for (lo, hi, _), s in zip(bands_c, syms) if s["order"] != sym["order"]]
+        # a thin ring about another centre than the design's is laid aside while the rest is averaged
+        off_centre = rings_off_centre(flat, symmetrise_bands(flat, P, sym, bands_c, ppm, syms) >= 0.5, P, R, inside,
+                                      ppm, seed)
+        c, flat, put_back = lay_aside(c, flat, off_centre, ppm)
+        c = symmetrise_bands(c, P, sym, bands_c, ppm, syms)
+        flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm, syms) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
+        c, flat = put_back(c, flat)
         if thin.any():                  # the cleaning would take the thin crop out again
-            thin = (symmetrise_bands(thin, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
+            thin = (symmetrise_bands(thin, P, sym, bands_c, ppm, syms) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
             flat |= thin
         info["symmetry"]["applied"] = True
+        info["symmetry"]["rings_as_seen"] = len(off_centre)
     ring_cands = []
     found = find_circles(flat, ppm, R * 1.1, seed, rings=ring_cands)
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
@@ -3208,13 +3403,24 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
                 s["mids"] = [M(m) if m is not None else None for m in mids]
         s["err"] = round(rms / ppm, 3)
         shapes.append(s)
-    shapes = _rings(shapes)
     shapes, moved = repaint_covered(shapes, f, flat, C, R)
+    # a ring is drawn with an open hole: two circles are one only where the hole lies on standing crop
+    shapes = _rings(shapes, lambda before, hole: not (paint(before, f, flat.shape)
+                                                        & paint([dict(hole, fill="flat")], f, flat.shape)).any())
     if moved:
         info["moved_over_areas"] = moved
     # on a map averaged over the symmetry the tracks are smeared out with the rest, and the ridge under
     # them is read from the other repeats
     curves = thin_curves(c, flat, painted, ppm, inside, [] if info["symmetry"]["applied"] else tracks, seed=seed)
+    if info["symmetry"]["applied"]:
+        # those the photo shows, thin crop on the map (thin_crop) among them
+        bare = flat_seen & (1 - thin_seen)
+        seen = thin_curves(c_seen, bare, painted & (1 - thin_seen), ppm, inside, tracks, seed=seed)
+
+        def sym_at(r):
+            return next((s for (_, hi, _), s in zip(bands_c, syms) if r < hi), syms[-1])
+        curves, copied = curve_copies(seen, curves, c_seen, bare, painted & (1 - thin_seen), ppm, inside, P, sym_at)
+        info["curves_seen"], info["curves_copied"] = len(seen), copied
     shapes += [dict(curve_shape(a, M, ppm), curve=True) for a in curves]
     info["widths"] = dict(measure_widths(shapes, f, bright, blur, ppm), blur_px=None if blur is None else round(blur, 2))
     for s in shapes:
@@ -3223,15 +3429,17 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if info["symmetry"]["applied"]:
         before = disagreement(shapes, f, flat_seen, C, R)
         Pm = np.array(trace.to_m(f, P))
-        mdir = None
-        if sym["mirror"] is not None:
-            a = math.radians(sym["mirror"])
-            q = trace.to_m(f, (P[0] + 100 * math.cos(a), P[1] + 100 * math.sin(a)))
-            v = np.array(q) - Pm
-            mdir = tuple(v / np.hypot(*v))
+
+        def mirror_dir(deg):
+            if deg is None:
+                return None
+            a = math.radians(deg)
+            v = np.array(trace.to_m(f, (P[0] + 100 * math.cos(a), P[1] + 100 * math.sin(a)))) - Pm
+            return tuple(v / np.hypot(*v))
         drop_straight(shapes)
-        # each shape is made exact about the centre of the ring it lies in
-        rings_m = [(lo / ppm, hi / ppm, tuple(trace.to_m(f, Q))) for lo, hi, Q in bands_c]
+        # each shape is made exact about the centre of the ring it lies in, and under that ring's symmetry
+        rings_m = [(lo / ppm, hi / ppm, (tuple(trace.to_m(f, Q)), s["order"], mirror_dir(s["mirror"])))
+                   for (lo, hi, Q), s in zip(bands_c, syms)]
 
         def ring_of(sh):
             if sh["type"] == "arc":
@@ -3245,13 +3453,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             return next((i for i, (lo, hi, _) in enumerate(rings_m) if q < hi), len(rings_m) - 1)
         which = [ring_of(sh) for sh in shapes]
         sets, arcs_exact, ex = 0, 0, {"points": 0, "distinct": 0}
-        for Qm in dict.fromkeys(b[2] for b in rings_m):
-            only = {i for i, w in enumerate(which) if rings_m[w][2] == Qm and shapes[i]["type"] != "arc"}
-            arcs_exact += exact_arcs(shapes, Qm, sym["order"], mdir,
-                               only={i for i, w in enumerate(which) if rings_m[w][2] == Qm and shapes[i]["type"] == "arc"})
-            sets += replicate(shapes, Qm, sym["order"], mdir, score=lambda sh: disagreement(sh, f, flat, C, R),
-                              only=only)
-            e = exact_symmetry(shapes, Qm, sym["order"], mdir, only=only)
+        for key in dict.fromkeys(b[2] for b in rings_m):
+            Qm, order, mdir = key
+            only = {i for i, w in enumerate(which) if rings_m[w][2] == key and shapes[i]["type"] != "arc"}
+            arcs_exact += exact_arcs(shapes, Qm, order, mdir,
+                               only={i for i, w in enumerate(which) if rings_m[w][2] == key and shapes[i]["type"] == "arc"})
+            sets += replicate(shapes, Qm, order, mdir, score=lambda sh: disagreement(sh, f, flat, C, R), only=only)
+            e = exact_symmetry(shapes, Qm, order, mdir, only=only)
             ex = {k: ex[k] + e[k] for k in ex}
         drop_straight(shapes)
         ex["sets_made_exact"] = sets
@@ -3358,42 +3566,69 @@ def _inside(poly, pts):
     return True
 
 
+COVER_SLACK_M = 0.25    # an area covers a circle if the circle, drawn this much smaller, lies inside it: an area
+                        # traced round a circle's edge cuts a corner here and there
+
+
 def repaint_covered(shapes, f, flat, C, R):
-    """Move circles and rings that a later area covers whole to just after it.
+    """Move circles, rings and paths that a later area covers whole to just after it.
 
     Areas are traced from what the circles leave unexplained; an area with a hole is drawn, and its hole
     drawn over it the other way, so a hole round the design's middle (a ring of blades round an inner ring
-    and disc) paints out the inner circles that were already right. Shapes are drawn in order, so those
-    circles go after the last area covering them. Kept only where the drawing then matches the flattened
-    map better. Returns (shapes, number moved)."""
-    anchor = list(range(len(shapes)))
-    for i, s in enumerate(shapes):
-        if s["type"] not in ("circle", "ring"):
+    and disc) paints out the inner circles that were already right, or a thin ring traced as short paths
+    (CC-2020-GB-0007). An area is a polygon, or a circle where
+    its outline is one. Shapes are drawn in order, so those circles go after the last area covering them.
+    Tried with and without the paths, with the covering exact and with COVER_SLACK_M of give; the drawing that matches the flattened map
+    best is kept, and only if it matches better than the shapes as they came. To be done before two circles
+    are made one ring (_rings): the standing one, the ring's hole, may be all that is covered.
+    Returns (shapes, number moved)."""
+    areas = {j: None if a["type"] == "circle" else (shp.outline(a, 0.1) if a.get("mids") else a["points"])
+             for j, a in enumerate(shapes) if a["type"] in ("polygon", "circle")}
+
+    def edge(s, slack):
+        """Points round a circle or ring, or along a path, drawn in by slack."""
+        if s["type"] != "path":
+            r = max(s.get("r", s.get("r_out")) - slack, 0.0)
+            return [(s["cx"] + r * math.cos(t), s["cy"] + r * math.sin(t))
+                    for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+        pts = np.array(s["points"], float)
+        at = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+        q = np.linspace(min(slack, at[-1] / 2), at[-1] - min(slack, at[-1] / 2), max(3, int(at[-1] / 0.5)))
+        return list(zip(np.interp(q, at, pts[:, 0]), np.interp(q, at, pts[:, 1])))
+
+    def covers(j, pts):
+        if areas[j] is None:
+            return all(math.dist(p, (shapes[j]["cx"], shapes[j]["cy"])) <= shapes[j]["r"] for p in pts)
+        return _inside(areas[j], pts)
+    best, kept, seen = None, (shapes, 0), []
+    for kinds, slack in ((k, g) for k in (("circle", "ring"), ("circle", "ring", "path")) for g in (0.0, COVER_SLACK_M)):
+        anchor = list(range(len(shapes)))
+        for i, s in enumerate(shapes):
+            if s["type"] in kinds:
+                pts = edge(s, slack)
+                anchor[i] = max([i] + [j + 0.5 for j in areas if j > i and covers(j, pts)])
+        if anchor == list(range(len(shapes))) or anchor in seen:
             continue
-        r = s.get("r", s.get("r_out"))
-        rim = [(s["cx"] + r * math.cos(t), s["cy"] + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 24,
-                                                                                         endpoint=False)]
-        for j in range(i + 1, len(shapes)):
-            a = shapes[j]
-            if a["type"] == "polygon" and _inside(shp.outline(a, 0.1) if a.get("mids") else a["points"], rim):
-                anchor[i] = j + 0.5
-    if anchor == list(range(len(shapes))):
-        return shapes, 0
-    order = sorted(range(len(shapes)), key=lambda i: (anchor[i], i))
-    moved = [shapes[i] for i in order]
-    if disagreement(moved, f, flat, C, R) < disagreement(shapes, f, flat, C, R):
-        return moved, sum(a != i for i, a in enumerate(anchor))
-    return shapes, 0
+        seen.append(anchor)
+        moved = [shapes[i] for i in sorted(range(len(shapes)), key=lambda i: (anchor[i], i))]
+        best = disagreement(shapes, f, flat, C, R) if best is None else best
+        z = disagreement(moved, f, flat, C, R)
+        if z < best:
+            best, kept = z, (moved, sum(a != i for i, a in enumerate(anchor)))
+    return kept
 
 
-def _rings(shapes):
-    """A flattened circle followed by a standing one about the same centre (within 0.3 m) is a ring."""
+def _rings(shapes, clear=None):
+    """A flattened circle followed by a standing one about the same centre (within 0.3 m) is a ring.
+    clear(shapes drawn before, the standing circle): whether the ring's hole may be left open; else the
+    two stay circles."""
     out, i = [], 0
     while i < len(shapes):
         s = shapes[i]
         nxt = shapes[i + 1] if i + 1 < len(shapes) else None
         if (s["type"] == "circle" and s["fill"] == "flat" and nxt and nxt["type"] == "circle"
-                and nxt["fill"] == "standing" and math.dist((s["cx"], s["cy"]), (nxt["cx"], nxt["cy"])) < 0.3):
+                and nxt["fill"] == "standing" and math.dist((s["cx"], s["cy"]), (nxt["cx"], nxt["cy"])) < 0.3
+                and (clear is None or clear(out, nxt))):
             out.append({"type": "ring", "cx": round((s["cx"] + nxt["cx"]) / 2, 3), "cy": round((s["cy"] + nxt["cy"]) / 2, 3),
                         "r_in": nxt["r"], "r_out": s["r"]})
             i += 2
