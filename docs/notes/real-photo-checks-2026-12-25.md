@@ -269,3 +269,29 @@ Default suite, seed 3, all on this Mac, against `main`: whole pipeline, tidied l
   `claude/zen-bardeen-04srg5` at `21b52bf` (which now holds the centre fix): tidied overlap 0.813 (`main`), 0.791 (centre
   alone), 0.945 (both) on the hard photo, and 0.785, 0.873, 0.945 on the typical one. No invented area is left on either.
   The other harder designs have not been run with both.
+
+## 9. The measured edges on the better crop map: one run
+
+Branch `claude/lucid-heisenberg-o049m1` at `a0abc2c` (code of `8486658`, called final before this run): map version 6, which
+reads each crop's brightness beside the edge, and the map's stated error set for it on synthetic photos. Run **once** on the 20
+photos, with the count agreed before section 7. Per formation: `data/benchmark/edges-map6-real-2026-12-26.csv`.
+
+**9 of 20 are over 5%. The stop rule (most of the photos) is not met, narrowly.**
+
+| Photos over 5% | Map version 4 (section 7) | Map version 6 |
+|---|---|---|
+| **Only points with room (the count agreed)** | 12 of 20 | **9 of 20** |
+| Placed points only | 3 of 20 | 3 of 20 |
+| Every point | 19 of 20 | 20 of 20 |
+
+- **It is a test of a new map, not a second try at the old one,** but it does follow a run that failed, and should be read
+  knowing that. The map was changed for a fault shown on synthetic photos, and no setting was chosen on these photos.
+- **Not from wider errors:** the stated error became smaller on 18 of 20 photos, and points with room rose from 74,870 to 77,317.
+  The middle photo went from 5.3% to 4.7%.
+- **It hangs on the mark.** At 4.5% instead of 5% it would be 11 of 20, and met. CC-2020-GB-0005 is over by 0.05 points,
+  and CC-2021-GB-0007 rests on 63 points.
+- **CC-2022-GB-0007 got worse again,** 11.2% to 14.9%. Its correction is known to be poor, and it is the one photo where map and
+  photo plainly disagree.
+- Few edges can be placed by brightness on some photos (3% on CC-2021-GB-0007), as before. A fit there has only the map.
+
+Whether step 4 starts is for James.
