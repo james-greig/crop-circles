@@ -1,6 +1,9 @@
 """Synthetic photos of a true design (designs.py), with what a real photo brings, for the benchmark.
 
-A field is drawn on the ground in metres (+x east, +y north, the design's centre at 0, 0):
+A field is drawn on the ground in metres (+x east, +y north, the design's centre at 0, 0). Shapes are drawn
+exactly as laid out (owner, below): a ground pixel an edge crosses is mixed by the share of it that is
+flattened. Until 2026-12-25 they were drawn with vectorise.paint, which fills every pixel an outline touches,
+so that circles were 5 to 34 mm too large in radius (docs/notes/new-scores-2026-12.md).
   - standing crop, textured at several scales;
   - flattened crop, its brightness depending on the direction it was laid relative to the sun
     (swirled round each circle's centre, along each path), as in real photos;
@@ -23,8 +26,8 @@ import math
 import cv2
 import numpy as np
 
+from geometry import shapes as shp
 from geometry import trace
-from geometry import vectorise as vz
 
 GAUGE_M = 1.9              # wheel-track centres
 TRACK_M = 0.45             # a wheel track's width
@@ -65,45 +68,142 @@ def ground_xy(ppm=GROUND_PPM, half=HALF_M):
     return np.meshgrid(j, -j)
 
 
-def paint_design(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
-    """1 where the design is flattened, on the ground raster; build (2x2) is applied about the centre."""
-    f, n = ground_frame(ppm, half)
-    m = vz.paint(shapes, f, (n, n))
-    if build is not None:
-        m = _apply_build(m, build, ppm, half, cv2.INTER_NEAREST)
-    return m
+SUB = 8                     # an edge pixel's share of flattened crop is counted at SUB x SUB points
 
 
-def _apply_build(img, build, ppm, half, interp):
-    """The raster as built: a point laid out at x (metres from the centre) lands at build @ x."""
-    Binv = np.linalg.inv(np.array(build, float))
-    c = half * ppm - 0.5
-    S = np.diag([1.0, -1.0])              # metres to pixels flips y
-    M = S @ Binv @ S                      # built pixel -> laid-out pixel, about the centre
-    off = np.array([c, c]) - M @ np.array([c, c])
-    return cv2.warpAffine(img, np.hstack([M, off[:, None]]), img.shape[1::-1],
-                          flags=interp | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT)
-
-
-def lay_angle(shapes, ppm=GROUND_PPM, half=HALF_M):
-    """The direction (radians) the flattened crop lies at each ground pixel; nan where standing."""
-    f, n = ground_frame(ppm, half)
-    X, Y = ground_xy(ppm, half)
-    ang = np.full((n, n), np.nan, np.float32)
-    for k, s in enumerate(shapes):
-        m = vz.paint([dict(s, fill="flat")], f, (n, n)).astype(bool)
-        if s.get("fill", "flat") == "standing":
-            ang[m] = np.nan
+def _inside(s, x, y):
+    """(in, hole): whether each point (1-D arrays, metres) lies in shape s, and in a ring's hole. Exact: no
+    raster. A path has round ends, and a polygon's curved edges are followed, as the tracer paints them."""
+    t = s["type"]
+    if t in ("circle", "ring", "arc"):
+        d = np.hypot(x - s["cx"], y - s["cy"])
+        if t == "circle":
+            return d <= s["r"], None
+        if t == "ring":
+            return d <= s["r_out"], d < s["r_in"]
+        a = (np.degrees(np.arctan2(y - s["cy"], x - s["cx"])) - s["a0"]) % 360
+        return (d <= s["r_out"]) & (d >= s["r_in"]) & (a <= shp.sweep(s)), None
+    if t == "path":
+        near = np.full(x.shape, np.inf)
+        for (x0, y0), (x1, y1) in zip(s["points"], s["points"][1:]):
+            dx, dy = x1 - x0, y1 - y0
+            k = np.clip(((x - x0) * dx + (y - y0) * dy) / max(dx * dx + dy * dy, 1e-12), 0, 1)
+            near = np.minimum(near, np.hypot(x - x0 - k * dx, y - y0 - k * dy))
+        return near <= s["width"] / 2, None
+    # a polygon, by the even-odd rule: each edge turns over the points left of it, found quickly in order of y
+    P = np.array(shp.outline(s, 0.1) if s.get("mids") else s["points"], float)
+    order = np.argsort(y, kind="stable")
+    xs, ys = x[order], y[order]
+    odd = np.zeros(x.shape, bool)
+    for (x0, y0), (x1, y1) in zip(P, np.roll(P, -1, 0)):
+        if y0 == y1:
             continue
-        if s["type"] in ("circle", "ring", "arc"):
-            a = np.arctan2(Y - s["cy"], X - s["cx"]) + math.pi / 2
-        elif s["type"] == "path":
-            (x0, y0), (x1, y1) = s["points"][0], s["points"][-1]
-            a = np.full((n, n), math.atan2(y1 - y0, x1 - x0))
-        else:
-            a = np.full((n, n), 0.7 * k)
-        ang[m] = a[m]
-    return ang
+        i, j = np.searchsorted(ys, (min(y0, y1), max(y0, y1)))
+        odd[i:j] ^= xs[i:j] < x0 + (ys[i:j] - y0) * (x1 - x0) / (y1 - y0)
+    out = np.empty(x.shape, bool)
+    out[order] = odd
+    return out, None
+
+
+def _box(s):
+    """(x0, y0, x1, y1) metres round a shape, a little to spare."""
+    if s["type"] in ("circle", "ring", "arc"):
+        r = shp.outer_radius(s)
+        return s["cx"] - r, s["cy"] - r, s["cx"] + r, s["cy"] + r
+    P = np.array(shp.outline(s, 0.1) if s.get("mids") else s["points"], float)
+    w = s.get("width", 0.0) / 2 + 1e-6
+    return P[:, 0].min() - w, P[:, 1].min() - w, P[:, 0].max() + w, P[:, 1].max() + w
+
+
+def owner(shapes, x, y):
+    """(which, flat) at points (arrays, metres): the shape on top (its place in shapes, -1 for none), and whether
+    the crop is flattened there. Shapes lie one over another in order. A ring paints its hole too, as standing crop."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    fx, fy = x.ravel(), y.ravel()
+    which, flat = np.full(fx.shape, -1, np.int16), np.zeros(fx.shape, bool)
+    for i, s in enumerate(shapes):
+        x0, y0, x1, y1 = _box(s)
+        k = np.nonzero((fx >= x0) & (fx <= x1) & (fy >= y0) & (fy <= y1))[0]
+        if not len(k):
+            continue
+        ins, hole = _inside(s, fx[k], fy[k])
+        which[k[ins]] = i
+        flat[k[ins]] = s.get("fill", "flat") == "flat"
+        if hole is not None:
+            flat[k[hole]] = False
+    return which.reshape(x.shape), flat.reshape(x.shape)
+
+
+def flat_at(shapes, x, y):
+    """Whether the crop is flattened at each point (arrays, metres)."""
+    return owner(shapes, x, y)[1]
+
+
+def _laid_out(build, X, Y):
+    """Points of the field as built -> where the design was laid out (build: designs.py)."""
+    if build is None:
+        return X, Y
+    B = np.linalg.inv(np.array(build, float))
+    return B[0, 0] * X + B[0, 1] * Y, B[1, 0] * X + B[1, 1] * Y
+
+
+def _window(shapes, ppm, half, build):
+    """The slice of the ground raster (both ways) that holds the design, with a pixel or more to spare."""
+    k = 1.0 if build is None else float(np.linalg.norm(np.array(build, float), 2))
+    reach = (shp.extent({"shapes": shapes}) if shapes else 0.0) * k + 3 / ppm
+    n = ground_frame(ppm, half)[1]
+    return slice(max(0, int((half - reach) * ppm)), min(n, int(math.ceil((half + reach) * ppm))))
+
+
+def owners(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
+    """owner() at every ground pixel's centre; build (2x2) is applied about the centre."""
+    n = ground_frame(ppm, half)[1]
+    which, flat = np.full((n, n), -1, np.int16), np.zeros((n, n), bool)
+    w = _window(shapes, ppm, half, build)
+    X, Y = ground_xy(ppm, half)
+    which[w, w], flat[w, w] = owner(shapes, *_laid_out(build, X[w, w], Y[w, w]))
+    return which, flat
+
+
+def paint_design(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
+    """1 where the design is flattened at a ground pixel's centre."""
+    return owners(shapes, ppm, half, build)[1].astype(np.uint8)
+
+
+def _lay(k, s, x, y):
+    """The direction (radians) shape k's crop was laid at points: swirled round a circle's centre (or, for a
+    polygon that stands for a circle, round s["swirl"]), along a path, one way over a polygon."""
+    if s["type"] in ("circle", "ring", "arc") or s.get("swirl"):
+        cx, cy = s["swirl"] if s.get("swirl") else (s["cx"], s["cy"])
+        return np.arctan2(y - cy, x - cx) + math.pi / 2
+    if s["type"] == "path":
+        (x0, y0), (x1, y1) = s["points"][0], s["points"][-1]
+        return np.full(np.shape(x), math.atan2(y1 - y0, x1 - x0))
+    return np.full(np.shape(x), 0.7 * k)
+
+
+def draw_design(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
+    """(mask, share, lay) on the ground raster: 1 where flattened at the pixel's centre; the share of each pixel
+    that is flattened; and the direction (radians) its crop lies, nan where none of it is flattened."""
+    which, flat = owners(shapes, ppm, half, build)
+    X, Y = ground_xy(ppm, half)
+    share, top = flat.astype(np.float32), np.where(flat, which, -1)
+    code = (2 * (which + 1) + flat).astype(np.float32)
+    k3 = np.ones((3, 3), np.uint8)
+    i, j = np.nonzero(cv2.dilate(code, k3) != cv2.erode(code, k3))          # the pixels an edge may cross
+    if len(i):
+        d = ((np.arange(SUB) + 0.5) / SUB - 0.5) / ppm
+        dx, dy = (v.ravel() for v in np.meshgrid(d, d))
+        w, f = owner(shapes, *_laid_out(build, X[i, j][:, None] + dx, Y[i, j][:, None] + dy))
+        share[i, j] = f.mean(1)
+        top[i, j] = np.where(f, w, -1).max(1)
+    lay = np.full(X.shape, np.nan, np.float32)
+    x, y = _laid_out(build, X, Y)
+    for k, s in enumerate(shapes):
+        m = top == k
+        if m.any():
+            lay[m] = _lay(k, s, x[m], y[m])
+    return flat.astype(np.uint8), share, lay
 
 
 def tramlines(rng, half=HALF_M):
@@ -154,21 +254,24 @@ def _noise_field(rng, shape, sigma_px, sd):
     return cv2.GaussianBlur(rng.normal(0, 1, shape).astype(np.float32), (0, 0), sigma_px) * sd * sigma_px * 2
 
 
-def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
-    """BGR float image of the field."""
-    n = flat.shape[0]
+def ground_image(share, lay, tracks, cond, rng, ppm=GROUND_PPM):
+    """BGR float image of the field. share: how much of each pixel is flattened, 0 to 1."""
+    n = share.shape[0]
     img = np.empty((n, n, 3), np.float32)
     tex = (_noise_field(rng, (n, n), 0.3 * ppm, 0.03) + _noise_field(rng, (n, n), 2.0 * ppm, 0.02)
            + _noise_field(rng, (n, n), 8.0 * ppm, 0.02) + rng.normal(0, 0.04, (n, n)).astype(np.float32))
     sheen = np.where(np.isnan(lay), 0.0, np.cos(2 * (np.nan_to_num(lay) - 0.6))) * cond["sheen"]
-    f = flat.astype(bool)
-    img[:] = STANDING_BGR
-    img[f] = FLAT_BGR
-    img *= (1 + tex + sheen.astype(np.float32))[..., None]
+    f, some = share >= 1, (share > 0) & (share < 1)
+    lit = (1 + tex + sheen.astype(np.float32))[..., None]
+    img[:] = STANDING_BGR * (1 + tex)[..., None]
+    img[f] = FLAT_BGR * lit[f]
     t = tracks & ~f
     img[t] = SOIL_BGR * (1 + tex[t, None])
     tf = tracks & f                                     # tracks under flattened crop show faintly
     img[tf] = img[tf] * 0.85 + SOIL_BGR * 0.15
+    laid = FLAT_BGR * lit[some]                         # an edge crosses these: part one, part the other
+    laid[tracks[some]] = laid[tracks[some]] * 0.85 + SOIL_BGR * 0.15
+    img[some] = img[some] * (1 - share[some, None]) + laid * share[some, None]
     if cond["gradient"]:
         X, Y = ground_xy(ppm, n / ppm / 2)   # noqa: N806
         a = rng.uniform(0, 2 * math.pi)
@@ -260,22 +363,22 @@ def scene(case, cond_name, seed=0):
     rng = np.random.default_rng(seed)
     shapes = case["design"]["shapes"]
     gppm, half = ground_extent(cond)
-    design = paint_design(shapes, gppm, half, build=case["build"])
-    lay = lay_angle(shapes, gppm, half)
-    if case["build"] is not None:
-        lay = _apply_build(lay, case["build"], gppm, half, cv2.INTER_NEAREST)
+    design, share, lay = draw_design(shapes, gppm, half, case["build"])
     lines = tramlines(rng, half)
     dmg = damage_mask(rng, design, cond["damage"], gppm, half) if cond["damage"] else np.zeros_like(design)
     dmg = dmg & (1 - design)
     observed = design | dmg
     lay = np.where(dmg.astype(bool), 0.3, lay)
-    img = ground_image(observed, lay, track_mask(lines, gppm, half), cond, rng, gppm)
+    img = ground_image(np.where(dmg.astype(bool), 1.0, share).astype(np.float32), lay, track_mask(lines, gppm, half), cond, rng, gppm)
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
             "damage_mask": dmg, "tramlines": lines, "ground": img, "rng": rng, "gppm": gppm, "half": half}
 
 
 def outer_edge(case):
-    """(cx, cy, r) of the design's largest circular outer edge, as laid out."""
+    """(cx, cy, r) of the design's largest circular outer edge, as laid out; in an empty field (designs.py,
+    "marked"), the circle someone marked where nothing is."""
+    if case.get("marked"):
+        return tuple(case["marked"])
     s = max((s for s in case["design"]["shapes"] if s["type"] in ("ring", "circle")),
             key=lambda s: s.get("r_out", s.get("r", 0)))
     return s["cx"], s["cy"], s.get("r_out", s.get("r"))

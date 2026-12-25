@@ -3,6 +3,7 @@
     python src/benchmark/run.py one <case> <condition> <stage> [--seed N] [--out DIR]
     python src/benchmark/run.py all [--jobs 6] [--seeds 1-4] [--conditions typical,hard] [--out DIR]
     python src/benchmark/run.py all --set thin [--seeds 1-4] ...  # the ladder of thin features instead
+    python src/benchmark/run.py all --set new [--stages B] ...    # twins, planted departures, empty fields (twins.py)
     python src/benchmark/run.py report DIR                        # tables from a run's results
 
 Two stages:
@@ -70,7 +71,10 @@ def _layers(design):
 
 def ring_of(case):
     """The largest ring or circle: (r_in, r_out) as vectorise.outer_ring gives them, and its centre, which is
-    not the design's in a pictogram (as in map_bench.py)."""
+    not the design's in a pictogram (as in map_bench.py). In an empty field, the circle marked by mistake."""
+    if case.get("marked"):
+        x, y, r = case["marked"]
+        return (0.8 * r, r), (x, y)
     s = max((s for s in case["design"]["shapes"] if s["type"] in ("ring", "circle")),
             key=lambda s: s.get("r_out", s.get("r", 0)))
     return (s.get("r_in", 0.8 * s.get("r", 0)), s.get("r_out", s.get("r"))), (s["cx"], s["cy"])
@@ -151,17 +155,9 @@ THIN_PIECE_M2 = 0.25      # stray trace is counted in pieces from this size (sco
 THIN_FOUND = 0.8          # a feature is found when it is shown along this share of itself
 
 
-def _flat_at(shapes, to_trace, ppm=40.0, half=45.0):
+def _flat_at(shapes, to_trace):
     """A function of ground points (m): 1 where the trace is flattened."""
-    n = int(round(2 * half * ppm))
-    m = vz.paint(shapes, {"cx": half * ppm - 0.5, "cy": half * ppm - 0.5, "s": 1.0, "work": ppm}, (n, n))
-
-    def at(X, Y):
-        x, y = to_trace(X, Y)
-        j, i = np.round((x + half) * ppm - 0.5).astype(int), np.round((half - y) * ppm - 0.5).astype(int)
-        ok = (i >= 0) & (i < n) & (j >= 0) & (j < n)
-        return np.where(ok, m[np.clip(i, 0, n - 1), np.clip(j, 0, n - 1)], 0)
-    return at
+    return lambda X, Y: render.flat_at(shapes, *to_trace(X, Y)).astype(np.uint8)
 
 
 def _stations(s, line=None, step=0.25):
@@ -198,7 +194,7 @@ def thin_features(sc, shapes, to_trace):
         covered = np.zeros(len(P), bool)                   # under a shape drawn over it, or the ring at its end
         others = [t for i, t in enumerate(true) if i != f["shape"] and t.get("fill", "flat") == "flat"
                   and (i == 0 or i > f["shape"] or t["type"] == "circle")]
-        near = _flat_at([dict(t) for t in others], lambda X, Y: (X, Y), ppm=20.0)
+        near = _flat_at([dict(t) for t in others], lambda X, Y: (X, Y))
         for k in (-0.6, 0.0, 0.6):
             covered |= near(P[:, 0] + k * n[:, 0], P[:, 1] + k * n[:, 1]) > 0
         P, n = P[~covered], n[~covered]
@@ -273,6 +269,8 @@ def run_one(name, cond, stage, seed, out_dir):
         result["layers"] = {k: score.score(sc, sh, to, elems) for k, (sh, to) in layers.items()}
         for k, (sh, to) in layers.items():
             result["layers"][k].update(score.plain(stray(sc, sh, to)))
+            if k == "measured":
+                result["layers"][k]["readings"] = score.readings(sc, sh, to)
             if case.get("thin"):
                 result["layers"][k]["thin"] = score.plain(thin_features(sc, sh, to))
         result["ok"] = True
@@ -295,17 +293,18 @@ def seeds_arg(text):
     return out
 
 
-CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths}
+CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths, "new": designs.new_scores}
 
 
-def suite(seeds=(1,), conditions=None, cases="suite"):
+def suite(seeds=(1,), conditions=None, cases="suite", stages=None):
     return [(c["name"], cond, stage, seed) for seed in seeds for c in CASE_SETS[cases]()
-            for stage, conds in STAGES.items() for cond in conds if not conditions or cond in conditions]
+            for stage, conds in STAGES.items() for cond in conds
+            if (not conditions or cond in conditions) and (not stages or stage in stages)]
 
 
-def run_all(out_dir, jobs=6, seeds=(1,), conditions=None, cases="suite"):
+def run_all(out_dir, jobs=6, seeds=(1,), conditions=None, cases="suite", stages=None):
     BENCH_ROOT.mkdir(parents=True, exist_ok=True)
-    todo = [r for r in suite(seeds, conditions, cases) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
+    todo = [r for r in suite(seeds, conditions, cases, stages) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
     procs, done = [], 0
     while todo or procs:
         while todo and len(procs) < jobs:
@@ -516,7 +515,9 @@ def main():
     al.add_argument("--jobs", type=int, default=6)
     al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
     al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
-    al.add_argument("--set", choices=list(CASE_SETS), default="suite", help="thin: the ladder of thin features")
+    al.add_argument("--set", choices=list(CASE_SETS), default="suite",
+                    help="thin: the ladder of thin features; new: twins, planted departures and empty fields")
+    al.add_argument("--stages", type=lambda t: t.split(","), help="A, B (default both)")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
     rp = sub.add_parser("report")
     rp.add_argument("dir")
@@ -527,7 +528,7 @@ def main():
         r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out))
         print(json.dumps({k: v for k, v in r.items() if k not in ("traceback",)})[:2000])
     elif a.command == "all":
-        run_all(Path(a.out), a.jobs, a.seeds, a.conditions, a.set)
+        run_all(Path(a.out), a.jobs, a.seeds, a.conditions, a.set, a.stages)
     else:
         rs = report(a.dir, a.csv)
         md = summary_md(a.dir)

@@ -20,6 +20,11 @@ What is scored, for one layer of a trace (measured or idealised):
   roundness_pct     how far the outer edge is out of round in the trace's own metres
   scale_err_pct     the trace's metres against the ground's; anisotropy_pct: its stretch in one direction
   probes            the case's probes (designs.py), each pass or fail, with what was measured
+
+readings() is apart from these: what the trace says of each true edge, straight path and planted flaw, as
+numbers in the trace's own terms, for the scores of phase 3's step 1 (twins.py puts them together). There the
+trace is laid over the truth by one turn, size and shift only, so a stretch or a bend the correction left in it
+counts as the instrument's own error, as it would for whoever reads the trace.
 """
 
 import math
@@ -28,28 +33,21 @@ import cv2
 import numpy as np
 
 from benchmark import render
-from geometry import vectorise as vz
 
 TOL_M = 0.3              # a band either side of a true edge where disagreement is edge error, not a missed piece
 PIECE_M2 = 1.0           # pieces smaller than this are not counted
+WAVES = (2, 3, 4, 5, 6)  # departures from round are read as this many waves round an edge
+RAYS = 180               # an edge is read along this many rays from where its centre was laid out
+SEEN = 0.5               # an edge seen over less of itself than this is not read (as measure_edge)
 FOUND = 0.8              # an element is found when the trace covers this share of it (or leaves it standing)
 RADIUS_TOL_M = 0.1       # a radius probe passes within this ...
 RADIUS_TOL_PCT = 1.5     # ... or this share of the radius, whichever is larger
 ROUND_TOL_PCT = 1.0      # a roundness probe passes within this many points
-TRACE_PPM = 20.0
-TRACE_HALF = 130.0
 
 
 def trace_mask(shapes, X, Y, to_trace):
     """1 where the trace is flattened, at ground points (X, Y), through to_trace (ground m -> trace m)."""
-    n = int(round(2 * TRACE_HALF * TRACE_PPM))
-    f = {"cx": TRACE_HALF * TRACE_PPM - 0.5, "cy": TRACE_HALF * TRACE_PPM - 0.5, "s": 1.0, "work": TRACE_PPM,
-         "A": None, "Ainv": None}
-    m = vz.paint(shapes, f, (n, n))
-    x, y = to_trace(X, Y)
-    mx = ((x + TRACE_HALF) * TRACE_PPM - 0.5).astype(np.float32)
-    my = ((TRACE_HALF - y) * TRACE_PPM - 0.5).astype(np.float32)
-    return cv2.remap(m, mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    return render.flat_at(shapes, *to_trace(X, Y)).astype(np.uint8)
 
 
 def jacobian(to_trace, x=0.0, y=0.0, h=1.0):
@@ -138,15 +136,13 @@ def roundness_pct(tm, X, Y, case, ppm, to_trace):
 
 def elements(case, gppm, half, build):
     """[(shape index, fill, visible-part mask)] for the design's shapes, each without what lies over it."""
-    shapes = case["design"]["shapes"]
     out = []
-    for i, s in enumerate(shapes):
-        own = render.paint_design([dict(s, fill="flat")], gppm, half, build).astype(bool)
-        over = render.paint_design([dict(t, fill="flat") for t in shapes[i + 1:]], gppm, half, build).astype(bool) \
-            if i + 1 < len(shapes) else np.zeros_like(own)
-        vis = own & ~over
+    which, flat = render.owners(case["design"]["shapes"], gppm, half, build)
+    for i, s in enumerate(case["design"]["shapes"]):
+        fill = s.get("fill", "flat")
+        vis = (which == i) & (flat == (fill == "flat"))               # without a ring's hole
         if vis.sum() / gppm ** 2 >= PIECE_M2:
-            out.append((i, s.get("fill", "flat"), vis))
+            out.append((i, fill, vis))
     return out
 
 
@@ -163,6 +159,9 @@ def circular_edges(case):
 def shapes_extent(case):
     """How far the design reaches from (0, 0) as built, in metres."""
     from geometry import shapes as shp
+    if not case["design"]["shapes"]:                                  # an empty field: as far as it was marked
+        x, y, r = case["marked"]
+        return math.hypot(x, y) + r
     k = 1.0 if case["build"] is None else float(np.linalg.norm(np.array(case["build"], float), 2))
     return shp.extent(case["design"]) * k
 
@@ -246,6 +245,269 @@ def score(sc, shapes, to_trace, elems=None):
     out["probes"] = probes
     out["probes_passed"] = sum(p["pass"] for p in probes)
     return plain(out)
+
+
+# ---------------------------------------------------------------- readings: what the trace says, in numbers
+
+def laid_over(case, to_trace):
+    """(ground m -> trace m, trace metres to one true metre): the turn, size and shift, and nothing else, that
+    best lays the trace over the design."""
+    R = shapes_extent(case)
+    g = np.linspace(-R, R, 41)
+    X, Y = np.meshgrid(g, g)
+    ok = np.hypot(X, Y) <= R
+    x, y = to_trace(X[ok], Y[ok])
+    z, w = X[ok] + 1j * Y[ok], np.asarray(x) + 1j * np.asarray(y)
+    a = np.vdot(z - z.mean(), w - w.mean()) / np.vdot(z - z.mean(), z - z.mean()).real
+    b = w.mean() - a * z.mean()
+
+    def go(X, Y):
+        w = a * (np.asarray(X, float) + 1j * np.asarray(Y, float)) + b
+        return w.real, w.imag
+    return go, float(abs(a))
+
+
+def edge_radii(own, cx, cy, r, band, want=None, rays=RAYS):
+    """(angles, radii, shape, side) of the edge nearest radius r about (cx, cy), one a ray: nan, -1 and 0 where
+    none lies within band. side: +1 flattened inside the edge, -1 outside. own: points -> (shape on top, flattened). want: per ray, +1 where flattened crop must lie inside
+    the edge and -1 where outside (0: neither, no reading); None: either will do. Placed to under a millimetre."""
+    a = 2 * np.pi * (np.arange(rays) + 0.5) / rays
+    ca, sa = np.cos(a), np.sin(a)
+    rs = np.arange(max(0.01, r - band), r + band + 1e-9, 0.02)
+    _, flat = own(cx + rs[:, None] * ca, cy + rs[:, None] * sa)
+    turn = flat[:-1].astype(int) - flat[1:].astype(int)               # +1: flattened inside, standing outside
+    hit = (turn != 0) if want is None else (turn == want) & (want != 0)
+    far = np.where(hit, np.abs(rs[:-1] + 0.01 - r)[:, None], np.inf)
+    k = far.argmin(0)
+    ok = np.isfinite(far.min(0))
+    lo, hi = rs[k], rs[k + 1]
+    f_lo = flat[k, np.arange(rays)]
+    for _ in range(6):
+        mid = (lo + hi) / 2
+        same = own(cx + mid * ca, cy + mid * sa)[1] == f_lo
+        lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+    # the edge is the upper shape's: of the two shapes on top either side, the later drawn
+    top = np.maximum(own(cx + (lo - 1e-4) * ca, cy + (lo - 1e-4) * sa)[0],
+                     own(cx + (hi + 1e-4) * ca, cy + (hi + 1e-4) * sa)[0])
+    return a, np.where(ok, (lo + hi) / 2, np.nan), np.where(ok, top, -1), turn[k, np.arange(rays)] * ok
+
+
+def waves(a, rr):
+    """{x, y, r, waves}: an edge's centre (from where the rays start), mean radius, and its departures from round
+    as WAVES waves, each a complex number: its size in metres, and (its angle / k) the way its first crest lies."""
+    ok = np.isfinite(rr)
+    x, y = rr[ok] * np.cos(a[ok]), rr[ok] * np.sin(a[ok])
+    cx = cy = 0.0
+    for _ in range(4):                      # about its own centre, or an edge off centre reads as an oval
+        t, d = np.arctan2(y - cy, x - cx), np.hypot(x - cx, y - cy)
+        A = np.column_stack([np.ones_like(t)] + [f(k * t) for k in (1, *WAVES) for f in (np.cos, np.sin)])
+        c, *_ = np.linalg.lstsq(A, d, rcond=None)
+        cx, cy = cx + c[1], cy + c[2]
+    return {"x": float(cx), "y": float(cy), "r": float(c[0]),
+            "waves": {k: complex(c[3 + 2 * i], c[4 + 2 * i]) for i, k in enumerate(WAVES)}}
+
+
+def _truth(case):
+    """points -> (shape on top, flattened) of the design as built."""
+    return lambda X, Y: render.owner(case["design"]["shapes"], *render._laid_out(case["build"], X, Y))
+
+
+def read_edge(case, shapes, over, x, y, r, band=1.0):
+    """What the trace says of the true edge near radius r about (x, y): {seen, called: "round" | "not round",
+    sd: the margins its shape states, inner: a ring's hole or not, true, read: as waves()}; the last two only
+    where it is seen enough. over: laid_over()'s map. None where the design itself shows under half the edge."""
+    a, tr, own_edge, side = edge_radii(_truth(case), x, y, r, band)
+    if np.isfinite(tr).any():                                         # where another shape's edge is nearer, no reading
+        tr = np.where(own_edge == np.bincount(own_edge[own_edge >= 0]).argmax(), tr, np.nan)
+    if np.isfinite(tr).mean() < SEEN:
+        return None
+    own = lambda X, Y: render.owner(shapes, *over(X, Y))  # noqa: E731
+    _, rr, top, _ = edge_radii(own, x, y, r, band, want=side)
+    rr = np.where(np.isfinite(tr), rr, np.nan)
+    seen = float(np.isfinite(rr).sum() / np.isfinite(tr).sum())
+    out = {"seen": round(seen, 3)}
+    if seen < SEEN:
+        return out
+    i = np.bincount(top[np.isfinite(rr)]).argmax()                    # the shape most of the edge belongs to
+    s = shapes[i]
+    says = s.get("round", s["type"] in ("circle", "ring", "arc"))     # what it calls itself, else what it is drawn as
+    k = np.isfinite(rr)
+    out.update(called="round" if says else "not round", sd=s.get("sd"), shape=s["type"],
+               inner=bool(s["type"] in ("ring", "arc") and np.median(side[k]) < 0),
+               true=waves(a, np.where(k, tr, np.nan)), read=waves(a, rr))
+    return out
+
+
+def read_path(shapes, over, p, q, width, reach=0.8, step=0.25):
+    """What the trace says of a straight path laid out from p to q (m): {seen, turn: degrees its middle line is
+    turned from there, off: metres it lies to the left at its middle, sd}; the last three only
+    where seen enough. reach: how far to either side of its laid-out edges to look."""
+    (x0, y0), (x1, y1) = p, q
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    t = np.arange(step, L - step / 2, step)
+    off = np.arange(-(width / 2 + reach), width / 2 + reach + 1e-9, 0.02)
+    at = lambda i, d: render.owner(shapes, *over(x0 + t[i] * ux - d * uy, y0 + t[i] * uy + d * ux))  # noqa: E731
+    everyone = np.arange(len(t))[:, None]
+    which, flat = at(everyone, np.broadcast_to(off, (len(t), len(off))))
+    rows, first, last, top = [], [], [], []
+    for i, row in enumerate(flat):
+        d = np.diff(np.r_[0, row.astype(np.int8), 0])
+        runs = [(abs(off[a] + off[b - 1]), a, b) for a, b in zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0])
+                if 0 < a and b < len(off) and 0.3 * width <= (b - a) * 0.02 <= width + 0.8]   # as wide as a path is
+        if runs:
+            _, a, b = min(runs)
+            rows.append(i), first.append(a), last.append(b), top.append(which[i, (a + b - 1) // 2])
+    mid = np.full(len(t), np.nan)
+    if rows:
+        rows, sides = np.array(rows), []
+        for out_, in_ in ((off[np.array(first) - 1], off[first]), (off[last], off[np.array(last) - 1])):
+            for _ in range(6):                                        # each side placed to under a millimetre
+                m = (out_ + in_) / 2
+                f = at(rows, m)[1]
+                out_, in_ = np.where(f, out_, m), np.where(f, m, in_)
+            sides.append((out_ + in_) / 2)
+        mid[rows] = (sides[0] + sides[1]) / 2
+    ok = np.isfinite(mid)
+    out = {"seen": round(float(ok.mean()), 3)}
+    if ok.mean() >= SEEN:
+        slope, middle = np.polyfit(t[ok] - L / 2, mid[ok], 1)
+        out.update(turn=math.degrees(math.atan(slope)), off=float(middle), sd=shapes[np.bincount(top).argmax()].get("sd"))
+    return out
+
+
+def _sd(e, kind):
+    """The margin (1 sd) the trace states for one kind of number of an edge or path, or None: its shape's
+    "sd": {"radius", "centre", "ratio", "metres", "angle", "wave"}, a ring's hole under e.g. "radius_in"."""
+    sd = e.get("sd") or {}
+    return sd.get(kind + "_in", sd.get(kind)) if e.get("inner") else sd.get(kind)
+
+
+def flaw(case, twin, shapes, over):
+    """What the trace says of the one place a pair of twins differs (designs.twins): {flaw, neat, size, unit,
+    found, true, read, error, sd}. For the neat twin the true flaw is 0. found: the shape in question is traced
+    (or, for a missing spoke, its place left standing). true and read are the flaw's size, along the way it was
+    planted, in metres (a turned spoke: how far its middle moved); error is the whole of the difference, any way."""
+    kind = twin["flaw"]
+    out = {k: twin[k] for k in ("flaw", "neat", "size", "unit")}
+
+    def edge(q):
+        return read_edge(case, shapes, over, *q)
+    if kind in ("hole off centre", "ring off centre"):
+        A, B = edge(twin["edge"]), edge(twin["from"])
+        out["found"] = min(A["seen"], B["seen"]) >= FOUND
+        if "read" in A and "read" in B:
+            u = np.exp(1j * math.radians(twin["towards"]))
+            true, read = (complex(A[k]["x"] - B[k]["x"], A[k]["y"] - B[k]["y"]) for k in ("true", "read"))
+            sd = [_sd(A, "centre"), _sd(B, "centre")]
+            out.update(true=(true / u).real, read=(read / u).real, error=abs(read - true),
+                       sd=None if None in sd else math.hypot(*sd))
+    elif kind == "one radius off":
+        A, others = edge(twin["edge"]), [edge(q) for q in twin["others"]]
+        out["found"] = A["seen"] >= FOUND
+        rest = [o for o in others if "read" in o]
+        if "read" in A and rest:
+            true, read = (A[k]["r"] - float(np.median([o[k]["r"] for o in rest])) for k in ("true", "read"))
+            out.update(true=true, read=read, error=abs(read - true), sd=_sd(A, "radius"))
+    elif kind == "one edge oval":
+        A = edge(twin["edge"])
+        out["found"] = A["seen"] >= FOUND
+        if "read" in A:
+            u = np.exp(2j * math.radians(twin["towards"]))
+            true, read = A["true"]["waves"][2], A["read"]["waves"][2]
+            out.update(true=(true / u).real, read=(read / u).real, error=abs(read - true), sd=_sd(A, "wave"))
+    else:
+        from benchmark import designs
+        ends = lambda k: (designs.polar(5.0, 360 / designs.SPOKES * k), designs.polar(29.0, 360 / designs.SPOKES * k))  # noqa: E731
+        A = read_path(shapes, over, *ends(twin["spoke"]), 0.6, 1.6)
+        if kind == "one spoke missing":
+            read = 1.0 if A["seen"] <= 1 - FOUND else 0.0 if A["seen"] >= FOUND else 1 - A["seen"]
+            out.update(true=float(twin["size"]), read=read, error=abs(read - twin["size"]), sd=None)
+            out["found"] = out["error"] == 0
+        else:
+            out["found"] = A["seen"] >= FOUND
+            rest = [q for q in (read_path(shapes, over, *ends(k), 0.6, 1.6) for k in range(designs.SPOKES)
+                                if k != twin["spoke"]) if "off" in q]
+            if "off" in A and rest:
+                true = 17.0 * math.tan(math.radians(twin["size"]))    # its middle is 17 m out
+                read = A["off"] - float(np.median([q["off"] for q in rest]))
+                sd = _sd(A, "angle")
+                out.update(true=true, read=read, error=abs(read - true), sd=None if sd is None else 17 * math.radians(sd))
+    return out
+
+
+def readings(sc, shapes, to_trace):
+    """What the trace says, set against the truth: {numbers, round, planted, flaws, invented}.
+      numbers   [{kind, true, read, sd}] for every circular edge and straight path the trace shows enough of.
+                kind: "radius", "centre" (its x and its y) in true metres with the overall size taken out;
+                "ratio" to the outer ring's radius; "metres", the radius in the trace's own; "angle" in degrees.
+                sd is the margin the trace states, None for none
+      round     truly round edges: {r, seen, called, wave: the largest departure read, m}
+      planted   edges built out of round (designs.planted): {k, h, seen, called, error: how far the wave read is
+                from the wave built, m, size and direction}
+      flaws     flaw() for a twin
+      invented  how many shapes are traced where no crop is flattened (run.stray gives the m2)"""
+    case = sc["case"]
+    over, k = laid_over(case, to_trace)
+    out = {"numbers": [], "round": [], "planted": [], "flaws": [flaw(case, t, shapes, over) for t in case.get("twin", [])]}
+    if case["build"] is None and case["design"]["shapes"]:
+        ox, oy, R = render.outer_edge(case)
+        outer = read_edge(case, shapes, over, ox, oy, R)
+        for _, x, y, r in circular_edges(case):
+            # how far to look: not as far as the next edge about the same centre
+            gaps = [abs(q - r) for _, u, v, q in circular_edges(case) if math.hypot(u - x, v - y) < 0.5 and q != r]
+            e = read_edge(case, shapes, over, x, y, r, min([1.0] + [0.9 * g for g in gaps]))
+            if e is None:
+                continue
+            row = {"r": r, "seen": e["seen"]}
+            if "read" in e:
+                a, b = e["true"], e["read"]
+                row.update(called=e["called"], wave=max(abs(w) for w in b["waves"].values()))
+                add = lambda kind, true, read: out["numbers"].append(  # noqa: E731
+                    {"kind": kind, "true": true, "read": read, "sd": _sd(e, kind), "r": r})
+                add("radius", a["r"], b["r"])
+                add("centre", a["x"], b["x"])
+                add("centre", a["y"], b["y"])
+                add("metres", a["r"], b["r"] * k)
+                if outer and "read" in outer and r != R:
+                    add("ratio", a["r"] / outer["true"]["r"], b["r"] / outer["read"]["r"])
+            out["round"].append(row)
+        for s in case["design"]["shapes"]:
+            if s["type"] == "path" and len(s["points"]) == 2:
+                q = read_path(shapes, over, *s["points"], s["width"])
+                if "turn" in q:
+                    out["numbers"].append({"kind": "angle", "true": 0.0, "read": q["turn"], "sd": _sd(q, "angle")})
+    for p in case.get("planted", []):
+        e = read_edge(case, shapes, over, p["x"], p["y"], p["r"])
+        row = {"k": p["k"], "h": p["h"], "seen": e["seen"]}
+        if "read" in e:
+            row.update(called=e["called"], error=abs(e["read"]["waves"][p["k"]] - e["true"]["waves"][p["k"]]),
+                       read=abs(e["read"]["waves"][p["k"]]))
+        out["planted"].append(row)
+    X, Y = render.ground_xy(sc["gppm"], sc["half"])
+    inside = np.hypot(X, Y) <= shapes_extent(case) + 3.0
+    x, y = to_trace(X[inside], Y[inside])
+    which, flat = render.owner(shapes, x, y)
+    seen = sc["observed_mask"][inside] > 0
+    n = 0
+    for i in np.unique(which[flat]):                                  # a shape most of which lies on standing crop
+        m = flat & (which == i)
+        n += bool((m & ~seen).sum() > 0.5 * m.sum())
+    out["invented"] = n
+    return plain(out)
+
+
+def margins(errors, sds):
+    """How good stated margins (1 sd; None for none) are against the true errors: {n, stated: how many give one,
+    within: the share of those whose error is inside 2 sd, padding: the middle margin over the spread the errors
+    really have (1 is honest, over 2.5 padded)}; the last two None where no margin is given."""
+    got = [(abs(e), s) for e, s in zip(errors, sds) if s is not None]
+    out = {"n": len(errors), "stated": len(got), "within": None, "padding": None}
+    if got:
+        real = 1.4826 * float(np.median([e for e, _ in got]))
+        out["within"] = sum(e <= 2 * s for e, s in got) / len(got)
+        out["padding"] = float(np.median([s for _, s in got])) / real if real > 0 else float("inf")
+    return out
 
 
 def plain(x):

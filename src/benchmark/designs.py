@@ -14,7 +14,13 @@ A case is {name, family, design, probes, build, tags}:
   thin    thin_widths() only: the thin features measured one by one (run.thin_features), each {"shape": its
           place in the design's shapes, "width": metres as laid out, "line": a straight path's two ends}
 
-library() is the suite. thin_widths() is a ladder kept apart from it (run.py all --set thin), so that the
+  twin    twins() only: the pair's name, and the one flaw it differs by (docs/notes/new-scores-2026-12.md)
+  planted planted() only: edges built with a known departure from round, each {"shape", "x", "y", "r", "k":
+          waves round the edge, "h": metres out and in, "phase": degrees of the first crest}
+  marked  empty_fields() only: the circle (x, y, r) a person marked where nothing is
+
+library() is the suite. twins(), planted() and empty_fields() are kept apart from it (run.py all --set new)
+for the scores of phase 3's step 1. thin_widths() is a ladder kept apart from it (run.py all --set thin), so that the
 suite's cases, medians and seeds, and the other benches that read library(), stay as they were.
 
 Every design is made here, from fixed numbers: no photo or trace of a real formation is used, so the
@@ -205,7 +211,7 @@ def thin_widths():
     shapes = [ring(*OUTER)] + [ring(round(25.5 - 3.6 * k - w, 3), round(25.5 - 3.6 * k, 3)) for k, w in enumerate(order)]
     add("thin_rings", "rings", shapes, [(k + 1, w) for k, w in enumerate(order)])
     # straight paths from the disc to the ring, each width twice, in directions 90 degrees apart or more
-    # (drawn as outlines: a "path" is painted a whole number of ground pixels wide, too coarse for this)
+    # (drawn as outlines, from when a "path" was painted a whole number of ground pixels wide)
     turns = (0.4, 0.2, 0.6, 0.3, 0.8, 0.5, 0.3, 0.8, 0.5, 0.4, 0.2, 0.6)
     lines = [(polar(4.9, 30 * k + 7), polar(29.1, 30 * k + 7)) for k in range(12)]
     shapes = [ring(*OUTER), circle(0, 0, 5.0)]
@@ -227,5 +233,109 @@ def thin_widths():
     return cases
 
 
+def wavy(x, y, r, k, h, phase=0.0, fill="flat"):
+    """A circular edge built out of true: k waves round it, h metres out and in. k = 2 is an oval. A polygon,
+    its crop swirled about (x, y) as a circle's is, so that only the edge tells it from circle(x, y, r)."""
+    pts = [polar(r + h * math.cos(math.radians(k * (a - phase))), a, (x, y)) for a in (1.5 * i for i in range(240))]
+    return dict(polygon(pts, fill), swirl=[x, y])
+
+
+SPOKES = 12
+FLAWED_SPOKE = 11             # at 330 degrees
+CENTRES_M = (0.1, 0.2, 0.3)
+RADIUS_PCT = (-5, -2, 2, 5)
+TURNED_DEG = (0.5, 1, 2)
+OVAL_M = (0.05, 0.1, 0.2)
+
+
+def twins():
+    """Pairs of designs alike but for one flaw: does the tracer find the neat one more often, and does it read
+    the flaw? Three neat designs, each the twin of several flawed ones. case["twin"] is a list (a neat design
+    answers for several flaws), each {"flaw", "neat": the neat twin's name, "size": 0 for the neat one, "unit"}
+    and what score.flaw needs to read it. The same seed gives both twins the same field, camera and noise."""
+    cases = []
+
+    def add(name, family, shapes, twin):
+        cases.append(dict(case(name, family, shapes, tags=["twin", "neat" if not any(t["size"] for t in twin) else "flawed"]),
+                          twin=twin))
+    # -- centres 10 to 30 cm apart: a ring whose hole is off its centre, and a ring off the outer ring's centre
+    hole = lambda d: {"flaw": "hole off centre", "neat": "twin_rings", "size": d, "unit": "m", "towards": 40.0,  # noqa: E731
+                      "edge": [0, 0, 8.0], "from": [0, 0, 10.0]}
+    ring_off = lambda d: {"flaw": "ring off centre", "neat": "twin_rings", "size": d, "unit": "m", "towards": 40.0,  # noqa: E731
+                          "edge": [0, 0, 10.0], "from": [0, 0, 29.0]}
+
+    def rings(outer_at=(0.0, 0.0), hole_at=(0.0, 0.0)):
+        return [ring(*OUTER), circle(*outer_at, 10.0), circle(*hole_at, 8.0, "standing"), circle(0, 0, 3.0)]
+    add("twin_rings", "rings", rings(), [hole(0), ring_off(0)])
+    for d in CENTRES_M:
+        c = polar(d, 40.0)
+        add(f"twin_hole_off_{100 * d:.0f}cm", "rings", rings(hole_at=c), [hole(d)])
+        add(f"twin_ring_off_{100 * d:.0f}cm", "rings", rings(c, c), [ring_off(d)])
+
+    # -- one disc of six 2 to 5% off in radius, or oval
+    at = [polar(18.0, 60 * k + 10) for k in range(6)]
+    radius_off = lambda pct: {"flaw": "one radius off", "neat": "twin_discs", "size": round(0.04 * pct, 3), "unit": "m",  # noqa: E731
+                              "edge": [*at[0], 4.0], "others": [[*c, 4.0] for c in at[1:]]}
+    oval = lambda h: {"flaw": "one edge oval", "neat": "twin_discs", "size": h, "unit": "m", "towards": 25.0,  # noqa: E731
+                      "edge": [*at[0], 4.0]}
+    discs = lambda first: [ring(*OUTER), first] + [circle(*c, 4.0) for c in at[1:]]  # noqa: E731
+    add("twin_discs", "ring and discs", discs(circle(*at[0], 4.0)), [radius_off(0), oval(0)])
+    for pct in RADIUS_PCT:
+        add(f"twin_radius_{'minus' if pct < 0 else 'plus'}_{abs(pct)}pct", "ring and discs",
+            discs(circle(*at[0], 4.0 + 0.04 * pct)), [radius_off(pct)])
+    for h in OVAL_M:
+        add(f"twin_oval_{100 * h:.0f}cm", "ring and discs", discs(wavy(*at[0], 4.0, 2, h, 25.0)), [oval(h)])
+
+    # -- one spoke of twelve missing or turned
+    def spokes(turn=0.0, missing=False):
+        return [ring(*OUTER), circle(0, 0, 5.0)] + [
+            path([polar(5.0, 30 * k + t), polar(29.0, 30 * k + t)], 0.6) for k in range(SPOKES)
+            for t in [turn if k == FLAWED_SPOKE else 0.0] if not (missing and k == FLAWED_SPOKE)]
+    gone = lambda n: {"flaw": "one spoke missing", "neat": "twin_spokes", "size": n, "unit": "spoke",  # noqa: E731
+                      "spoke": FLAWED_SPOKE}
+    turned = lambda deg: {"flaw": "one spoke turned", "neat": "twin_spokes", "size": deg, "unit": "deg",  # noqa: E731
+                          "spoke": FLAWED_SPOKE}
+    add("twin_spokes", "paths", spokes(), [gone(0), turned(0)])
+    add("twin_spoke_missing", "paths", spokes(missing=True), [gone(1)])
+    for deg in TURNED_DEG:
+        add(f"twin_spoke_turned_{deg:g}deg", "paths", spokes(turn=deg), [turned(deg)])
+    return cases
+
+
+PLANTED_M = (0.05, 0.1, 0.15, 0.2)
+PLANTED_WAVES = (2, 3, 4, 5, 6)
+
+
+def planted():
+    """Four designs of eight 4 m discs: five built out of true by 5 to 20 cm, in 2 to 6 waves (every size with
+    every number of waves over the four designs), and three truly round, all in an outer ring that is round."""
+    cases = []
+    for j in range(len(PLANTED_M)):
+        shapes, bent, waves = [ring(*OUTER)], [], iter(enumerate(PLANTED_WAVES))
+        for slot in range(8):
+            x, y = (round(v, 4) for v in polar(18.0, 45 * slot + 12))
+            if (slot + j) % 8 in (0, 3, 6):
+                shapes.append(circle(x, y, 4.0))
+                continue
+            i, k = next(waves)
+            h, phase = PLANTED_M[(i + j) % len(PLANTED_M)], (37.0 * (i + 1) + 53 * j) % (360 / k)
+            bent.append({"shape": len(shapes), "x": x, "y": y, "r": 4.0, "k": k, "h": h, "phase": phase})
+            shapes.append(wavy(x, y, 4.0, k, h, phase))
+        cases.append(dict(case(f"planted_{j + 1}", "ring and discs", shapes, tags=["planted"]), planted=bent))
+    return cases
+
+
+def empty_fields():
+    """Fields with no design: marked by mistake where nothing is, and with a bare outer ring only. Whatever is
+    traced in the first, or besides the ring in the second, is invented."""
+    return [dict(case("empty_field", "empty", [], tags=["empty"]), marked=[0.0, 0.0, 30.0]),
+            case("only_a_ring", "empty", [ring(*OUTER)], tags=["empty"])]
+
+
+def new_scores():
+    """The designs added for the scores of phase 3's step 1."""
+    return twins() + planted() + empty_fields()
+
+
 def by_name():
-    return {c["name"]: c for c in library() + thin_widths()}
+    return {c["name"]: c for c in library() + thin_widths() + new_scores()}
