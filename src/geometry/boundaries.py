@@ -25,9 +25,9 @@ An open edge's two ends are always marked unseen, with what hides the edge there
 
 Errors (one standard deviation, along the direction across the edge):
   photo   the crop's grain near by over how steeply brightness changes at the edge, with the levels' own error;
-  map     from how sharply the map's odds change there.
-Both were scaled on synthetic photos, seeds 1-2 (docs/notes/measured-edges-2026-12.md). The map's is too small on hard
-photos, above all in thin crop: it knows nothing of the crop's own shading.
+  map     from what can make the map wrong there: how sharply its odds change, the crop's shading and grain, how narrow it
+          is, and whether it has wide crop of its own near by to read a level from (map_causes).
+The photo's was scaled on synthetic photos, seeds 1-2, the map's on seeds 1-4 (docs/notes/measured-edges-2026-12.md).
 
 Needs the tracing environment (numpy, OpenCV, SciPy, scikit-image: README.md). The file they are kept in is
 evidence.py's (docs/data-model.md, "Measured edges"); for_record adds them to an evidence record.
@@ -61,7 +61,20 @@ PASSES = 3              # times the edge is placed, the levels being read about 
 THIN_LEAST = 0.5        # crop so narrow that its middle shows under this share of its difference is too thin to place
 MAX_SD_PX = 1.0         # a point whose error would be over this is not placed: the crops are too alike there
 FLOOR_PX = 0.05         # no position is claimed better than this (docs/phase-3-plan.md, 2.3)
-PHOTO_SD, MAP_SD = 1.15, 0.8    # what each error is multiplied by: measured on the benchmark
+PHOTO_SD = 1.15         # what the photo's error is multiplied by: measured on the benchmark
+# The map's error, in px, is the root of the squares of FLOOR_PX and of each of these times its cause (map_causes). The five
+# were fitted together on synthetic photos, seeds 1-4, and are part of what the edges say of themselves, not of where they lie.
+MAP_STEEP = 0.36        # x 1 / how much the map's log odds change in a px there: how sharp its edge is
+MAP_SHADE = 1.35        # x how far the map's edge would shift if it read the crops as bright as they are near by, not here
+MAP_GRAIN = 1.30        # x how far one point's grain would shift it
+MAP_NARROW = 2.54       # x exp(-the narrower crop's width / NARROW_PX)
+MAP_BORROWED = 1.31     # x how far it would shift with a level from elsewhere in the photo, where a crop has no level near by
+MAP_NEAR_M = 3.0        # "near by": the map reads each crop's brightness over about this far (vectorise.EDGE_LOCAL_M)
+NARROW_PX = 1.5
+OWN_M, OWN_SHARE = 1.0, 0.012   # a crop has its own level where, over about OWN_M, well over OWN_SHARE of the ground is
+                        # crop of its kind clear of any edge, as the map asks before it reads a level (cropmap.edge_odds)
+SHIFT_MAX_PX = 2.0      # no one cause is taken to shift an edge further than this, before its multiplier
+MAP_PPM = 10.0          # px a metre of a map that does not say
 COLOUR_BLUR_PX = 1.5    # the trial of placing by colour (measure's weights_rgb): a JPEG's colour is often kept at half detail,
 COLOUR_SD = 1.35        # ... so its blur starts from here and its error is multiplied by this as well
 ACROSS = 0.25           # px between readings across the edge
@@ -323,6 +336,56 @@ def photo_blur(profiles, start=PHOTO_BLUR_PX):
     return 1 / float(ndtri((1 + rise) / 2)), len(got)
 
 
+def _own(m, ppm):
+    """For each crop (flattened, standing), an image: the share of the ground within about OWN_M that is wide crop of its
+    kind, clear of any edge by as much as the map asks before it reads a level there (cropmap.edge_odds)."""
+    import cv2
+    from geometry import vectorise as vz
+    known = np.isfinite(m["p_flat"])
+    flat = (np.where(known, m["p_flat"], 0) > 0.5).astype(np.uint8)
+    clear = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * (vz.EDGE_BAND_PX + 1) + 1,) * 2)
+    return [cv2.GaussianBlur(((cv2.erode(on, clear) > 0) & known).astype(np.float32), (0, 0), OWN_M * ppm)
+            for on in (flat, 1 - flat)]
+
+
+def map_causes(m, H, lens, found, profiles, places, blur):
+    """What can make the map's position wrong at each point, in px of the photo, before MAP_...: one array (n, 5) an edge,
+    in the order steep, shade, grain, narrow, borrowed. Nothing here says which way it is wrong, or by how much it differs
+    from the photo's position. places: _place's answers."""
+    from scipy.ndimage import gaussian_filter1d
+    ppm = (m.get("info") or {}).get("px_per_m") or MAP_PPM
+    own = _own(m, ppm)
+    read = []
+    for (pr, closed), (t, _, _, step) in zip(profiles, places):
+        near = _moved(pr, np.nan_to_num(t))
+        (Lf, _, vf, _), (Ls, _, vs, _) = (_level(near, closed, side, blur) for side in (1, -1))
+        read.append((Lf, Ls, vf, vs, step))
+    every = [np.concatenate([q[k] for q in read]) for k in (0, 1)] if read else []
+    usual = [float(np.nanmedian(v)) if np.isfinite(v).any() else 0.0 for v in every]
+    # how much each crop's level varies from place to place over the whole photo, the odd few held back
+    wide = 0.0
+    for v, u in zip(every, usual):
+        d = np.abs(v[np.isfinite(v)] - u)
+        wide += float(np.mean(np.minimum(d, 3 * 1.4826 * np.median(d)) ** 2)) if len(d) else 0.0
+    out = []
+    for e, (pr, closed), (Lf, Ls, vf, vs, step) in zip(found, profiles, read):
+        slope = np.maximum(np.abs(np.nan_to_num(step)) / (math.sqrt(2 * math.pi) * blur), 1e-3)
+        Lf, Ls = (np.where(np.isfinite(v), v, np.nanmedian(v) if np.isfinite(v).any() else u) for v, u in zip((Lf, Ls), usual))
+        q = to_corrected(H, lens, e["P"])
+        px = float(np.median(np.hypot(*np.diff(q, axis=0).T))) or STEP_PX         # map px from one point to the next
+        along = lambda v: gaussian_filter1d(v, max(MAP_NEAR_M * ppm / px, 0.5), mode="wrap" if closed else "nearest",  # noqa: E731
+                                            truncate=3.0)
+        mid = (Lf + Ls) / 2
+        shift = lambda v: np.minimum(v / slope, SHIFT_MAX_PX)  # noqa: E731
+        o = np.nan_to_num(np.minimum(*(_at(a, q) for a in own)))
+        out.append(np.stack([1 / np.maximum(np.abs(np.nan_to_num(pr["steep"])), 0.3),
+                             shift(np.sqrt(along((mid - along(mid)) ** 2))),
+                             shift(np.sqrt(np.nan_to_num(vf + vs) / 2)),
+                             np.exp(-np.minimum(pr["in"], pr["out"]) / NARROW_PX),
+                             np.exp(-o / OWN_SHARE) * shift(np.full(len(o), math.sqrt(wide / 4)))], 1))
+    return out
+
+
 def _why_unknown(m, q):
     """Why the map has nothing just past an edge's end, at corrected px q: the commonest reason near by."""
     h, w = m["unknown"].shape
@@ -352,7 +415,8 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
     (cropmap.crop_map: "p_flat", "unknown"), on the corrected image that H and lens drew. Returns (edges as
     evidence.edges_document takes them, info). weights_rgb: a TRIAL, never used for a record: edges placed by this mix of
     the photo's colours and not by brightness (docs/notes/measured-edges-2026-12.md, "Colour").
-    info["look"]: for checks, each edge's points' room to move (_room, the narrower side) and photo error, placed or not."""
+    info["look"]: for checks, each edge's points' room to move (_room, the narrower side), photo error, placed or not, and
+    map_causes."""
     colour = weights_rgb is not None
     Y = bgr.astype(np.float64) @ np.asarray(weights_rgb, float)[::-1] if colour else brightness(bgr)
     lo = odds(m)
@@ -363,9 +427,11 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
     inward = 1 if found and np.nanmedian(np.sign(np.concatenate(left))) >= 0 else -1
     profiles = [(_profile(e, Y, lo, H, lens, inward, COLOUR_SD if colour else 1.0), e["closed"]) for e in found]
     blur, used = photo_blur(profiles, COLOUR_BLUR_PX if colour else PHOTO_BLUR_PX)
+    places = [_place(pr, closed, blur) for pr, closed in profiles]
+    causes = map_causes(m, H, lens, found, profiles, places, blur)
+    weights = np.array([MAP_STEEP, MAP_SHADE, MAP_GRAIN, MAP_NARROW, MAP_BORROWED])
     edges, look = [], []
-    for k, (e, (pr, closed)) in enumerate(zip(found, profiles)):
-        t, sd, why, _ = _place(pr, closed, blur)
+    for k, (e, (pr, closed), (t, sd, why, _), cause) in enumerate(zip(found, profiles, places, causes)):
         hidden = pr["gap"] < NEAR_PX
         for i in np.nonzero(hidden)[0]:
             why[i] = _why_unknown(m, to_corrected(H, lens, e["P"][i] + pr["N"][i] * _toward(pr, i)))
@@ -374,10 +440,9 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
                 why[i] = _why_unknown(m, to_corrected(H, lens, e["P"][i] + 2 * way * e["T"][i]))
         P = e["P"] + np.nan_to_num(t)[:, None] * pr["N"]
         steep = np.abs(np.nan_to_num(pr["steep"], nan=0.0))
-        msd = np.where(steep > 1e-6, np.sqrt((MAP_SD * math.pi / math.sqrt(3) / np.maximum(steep, 1e-6)) ** 2
-                                             + FLOOR_PX ** 2), np.nan)
+        msd = np.where(steep > 1e-6, np.sqrt((cause * weights) ** 2 @ np.ones(5) + FLOOR_PX ** 2), np.nan)
         seen = [not w for w in why]
-        look.append({"room": np.minimum(*_room(pr)), "sd": sd})
+        look.append({"room": np.minimum(*_room(pr)), "sd": sd, "causes": cause})
         edges.append({
             "id": f"e{k + 1}", "closed": closed, "flattened_on": "left" if inward > 0 else "right",
             "map_px": [[round(float(v), 2) for v in p] for p in e["P"]],

@@ -193,6 +193,44 @@ class Placed(unittest.TestCase):
 
 
 @unittest.skipIf(np is None, "needs the tracing environment")
+class MapError(unittest.TestCase):
+    """What the map's stated error rests on: things a point can know without the truth."""
+    size = (200, 260)
+
+    def sds(self, share, bgr=None, **settings):
+        m = dict(a_map(share, blur=0.6), info={"px_per_m": 10.0})
+        with mock.patch.multiple(bd, **{"MAP_STEEP": bd.MAP_STEEP, **settings}):
+            return bd.measure(photo(share, noise=3) if bgr is None else bgr, m, ONE)[0]
+
+    def test_it_moves_no_edge(self):
+        s = shares(lambda x, y: np.abs(y - 80.25) < 2, self.size)
+        bare = self.sds(s, MAP_STEEP=0.0, MAP_SHADE=0.0, MAP_GRAIN=0.0, MAP_NARROW=0.0, MAP_BORROWED=0.0)
+        full = self.sds(s)
+        for a, b in zip(bare, full, strict=True):
+            self.assertEqual({k: v for k, v in a.items() if k != "map_sd_px"}, {k: v for k, v in b.items() if k != "map_sd_px"})
+            self.assertEqual(set(a["map_sd_px"]), {bd.FLOOR_PX})
+            self.assertTrue((np.array(b["map_sd_px"]) > bd.FLOOR_PX).all())
+
+    def test_shading_and_narrow_crop_widen_it(self):
+        y, x = np.mgrid[:self.size[0], :self.size[1]]
+        broad = shares(lambda x, y: y > 100.25, self.size)
+        (plain,), (shaded,) = self.sds(broad), self.sds(broad, photo(broad, on=170 + 35 * np.sin(x / 8), noise=3))
+        self.assertGreater(np.median(shaded["map_sd_px"]), 1.3 * np.median(plain["map_sd_px"]))
+        thin = self.sds(shares(lambda x, y: np.abs(y - 80.25) < 1.5, self.size))
+        self.assertGreater(np.median(thin[0]["map_sd_px"]), 1.3 * np.median(plain["map_sd_px"]))
+
+    def test_a_level_is_borrowed_only_where_no_wide_crop_is_near(self):
+        both = shares(lambda x, y: (np.abs(y - 80.25) < 2) | (np.hypot(x - 40, y - 80) < 25), self.size)
+        m = dict(a_map(both, blur=0.6), info={"px_per_m": 10.0})
+        bgr = photo(both, noise=3) + (np.mgrid[:self.size[0], :self.size[1]][1][..., None] // 8).astype(np.uint8)
+        edges, info = bd.measure(bgr, m, ONE)
+        P = np.concatenate([e["map_px"] for e in edges])
+        borrowed = np.concatenate([v["causes"] for v in info["look"]])[:, 4]
+        path = np.abs(P[:, 1] - 80) < 4
+        self.assertLess(borrowed[path & (P[:, 0] < 75)].max(), 0.2 * borrowed[path & (P[:, 0] > 150)].min())
+
+
+@unittest.skipIf(np is None, "needs the tracing environment")
 class NotSeen(unittest.TestCase):
     size = (160, 200)
 

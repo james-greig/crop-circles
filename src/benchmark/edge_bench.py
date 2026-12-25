@@ -327,8 +327,10 @@ def _bows(case, P):
 
 def load(path):
     z = np.load(path, allow_pickle=False)
-    return {"map": {"p_flat": z["p_flat"], "unknown": z["unknown"]}, "photo": cv2.imdecode(z["photo"], cv2.IMREAD_COLOR),
-            "damage": z["damage"], "about": json.loads(str(z["about"]))}
+    about = json.loads(str(z["about"]))
+    return {"map": {"p_flat": z["p_flat"], "unknown": z["unknown"], "info": about["info"]},
+            "photo": cv2.imdecode(z["photo"], cv2.IMREAD_COLOR),
+            "damage": z["damage"], "about": about}
 
 
 _TRUTH = {}
