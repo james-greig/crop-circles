@@ -19,6 +19,18 @@ truth. Every later change to the tracing pipeline is judged on this score.
 ~/research/crop-circles-env/bin/python src/benchmark/track_bench.py all --jobs 6 --out <dir>  # the tramline finders
 ```
 
+**The pictures changed on 25 December 2026.** Until then they drew every shape
+7–30 mm too large. Do not set a report made before that date beside a later one; the
+baseline on the corrected pictures is `data/benchmark/new-pictures-suite-2026-12-25.md`.
+Phase 3's scores (neat and flawed twins, planted departures, margins, empty fields) are
+in `docs/notes/new-scores-2026-12.md`:
+
+```bash
+~/research/crop-circles-env/bin/python src/benchmark/run.py all --set new --stages B --seeds 1-4 --jobs 3 --out <dir>/new
+~/research/crop-circles-env/bin/python src/benchmark/run.py all --stages B --seeds 1-4 --jobs 3 --out <dir>/suite
+~/research/crop-circles-env/bin/python src/benchmark/twins.py report <dir>/new <dir>/suite --csv <file> --md <file>
+```
+
 ## On another machine (a cloud session)
 
 The benchmark needs four packages (not torch or transformers) and no private data except, for
