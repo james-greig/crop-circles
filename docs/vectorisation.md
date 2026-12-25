@@ -248,6 +248,9 @@ Two kinds of vectors, for two jobs.
      -0012's outline is one flattened circle painted whole, inside which
      every disc was otherwise out of reach. A hole a disc fills (70%) in an
      area traced round it is left to the disc, drawn after the area.
+     A small or large disc is sized from the pixels its outline runs through
+     only (`on_outline`); with the diagonal ones used to find it, it came out
+     0.14 px small (docs/benchmark.md, "Small discs read too small").
    - **Large discs** (`large_discs`, found before the small ones): a laid
      disc's edge is ragged in the map (CC-2021-GB-0007's eight: 0.17-0.20 m
      rms), more than the circle search's tolerance (about 0.12 m), and discs
@@ -837,7 +840,7 @@ vectoriser imposes the properties the research is meant to measure:
 symmetry averaging removes and invents elements, the outer ring is made
 round twice, and most analyses read the idealised trace. Until the
 vectoriser is rebuilt as a measuring instrument and benchmarked:
-- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the fifteen
+- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the sixteen
   re-traces James approved on 2026-12-25, one of them replaced again that day
   (data/geometry/README.md);
 - the analyses read the measured layer only, and leave blank what it cannot

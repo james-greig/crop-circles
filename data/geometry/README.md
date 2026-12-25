@@ -61,7 +61,7 @@ stays in the private cache.
 | `result.distance_error_pct` | likely largest error in a distance across the design (cautious; sloping ground not counted) |
 | `status` | `solved`, then `accepted` or `rejected` by a person; `note` says why |
 
-Fourteen records were replaced on 2026-12-25; see "Re-traces of 2026-12-25"
+Sixteen records were replaced on 2026-12-25; see "Re-traces of 2026-12-25"
 below. What follows is about the twenty as first saved (2026-12-21): they are
 those every draft in `drafts/` was traced from, matched by homography; until
 then they existed only in a temporary folder. Each photo is in the private cache with the same sha256.
@@ -129,7 +129,7 @@ Seven were held back at first: in CC-2020-GB-0005, CC-2020-GB-0021,
 CC-2020-GB-0024, CC-2021-GB-0017 and CC-2022-GB-0011 the new idealised layer
 lost or merged parts, or fitted worse; CC-2022-GB-0007 and CC-2023-GB-0005 were
 not good enough. CC-2020-GB-0023 and CC-2021-GB-0001
-were not traced again, as their corrections need a closer look.
+were not traced again then, as their corrections needed a closer look.
 
 CC-2020-GB-0007's trace was replaced twice more that day, on the same
 correction, as the idealised layer had lost the thin ring round the centre disc
@@ -159,7 +159,27 @@ outer ring is 72.8 m across, give or take 10%, by the wheel tracks. That does
 not agree with Crop Decoder's 200 ft (61 m), a round figure of unknown source.
 At this scale the tramlines are about 19 m apart; at 61 m they would be 16 m.
 
-The other three keep their earlier records.
+CC-2020-GB-0023 came last that day, with the tracer at `7557b6b`, on the
+correction held back on 2026-12-24. James saw it beside the saved trace, was
+told of the faults below, and had both replaced. It fits the crop map better
+than the saved trace (measured layer 0.770 against 0.672, idealised layer 0.693
+against 0.676) and has many more of the thin paths. Known faults:
+
+- the idealised layer has a ragged edge, false pieces outside the ring, and a
+  circle where the photo shows a pentagon at the centre
+- the measured layer has no outer ring, only the pieces along it, and cuts into
+  the shaded upper-left edge; 47 of its path widths are uncertain
+- the tracer found the outline 2.79% out of round on this correction, against
+  1.24% on the earlier one, and only two tramlines were found, so the
+  uncertainty in its size can be too small
+- the idealised ring is 64.6 m across; the index's 67.66 m counts the false
+  pieces outside it
+
+The trace on the earlier correction was not used: its idealised layer took on
+10-fold symmetry, lost the straight paths and gained a ring the photo doesn't
+show (0.640).
+
+The other three of the seven, and CC-2021-GB-0001, keep their earlier records.
 
 ## The index and the site
 
