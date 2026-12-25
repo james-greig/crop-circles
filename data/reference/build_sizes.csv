@@ -1,0 +1,11 @@
+build_id,area_m2,area_low,area_high,edge_m,edge_low,edge_high,measured_from,quality,method
+TB03,1850,1040,1960,1290,967,1360,aerial,poor,"central disc taken as round; 100 circles counted, sized by group; the reported spans of 150 and 200 ft set the range"
+TB04,2170,1790,2300,911,797,939,plan+aerial,fair,"photo laid over the plan and drawn by hand; the stated length sets the scale, as the stated height (110 ft) does not fit the plan's shape and only sets the low end"
+TB05,1070,973,1130,484,286,493,plan,good,"the plan's marked dimensions; narrow paths inside the letter are on the photo, their width judged"
+TB06,1680,1570,1810,704,679,755,plan,fair,the plan's marked radii (100 ft) and its shaded standing shapes
+TB08,1940,1750,2130,1650,1570,1730,aerial,fair,"square taken as square, after which the outer circle comes out round; equal flattened and standing bands, as on the plan"
+TB09,2340,2200,2480,895,854,932,aerial,fair,outer circle taken as round; rings and letters drawn by hand; the ground under the pasted newspaper logo taken as flattened
+TB19,4050,3730,4380,2200,1040,2370,plan,fair,"the plan as drawn; how finely its rows were cut in the field is not known, which matters to the edge"
+TB22,1890,1770,2140,861,787,1220,aerial,fair,"central disc taken as round; 80 small circles seen, up to 134 if the makers' 150 in all is right"
+TB33,5360,5080,5650,1610,1470,1780,plan,good,"the makers' drawing of the finished design, at the stated 300 ft"
+TB34,452,362,578,571,544,599,plan,poor,the plan at the stated 114 m; paths are under a metre wide and about 1.5 pixels on the plan

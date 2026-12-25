@@ -510,7 +510,7 @@ def page_one_night():
     body = f"""
   <section class="sheet">
     <h2>Where it stands</h2>
-    <p class="lead">We have enough timed builds. Now each one has to be measured.</p>
+    <p class="lead">We have enough timed builds, and ten of them are measured.</p>
     {chart}
     <p class="caption">{counted} timed builds count, and we needed {needed}. Eleven of them are teams from one competition night in 1992. We looked at {considered} builds; the others didn't meet the rules below.</p>
   </section>
@@ -527,7 +527,7 @@ def page_one_night():
         <li>with that build's time stated;</li>
         <li>watched or filmed by someone other than the makers, such as a broadcaster, the press or a competition organiser.</li>
       </ul>
-      <p>What's missing is how much crop each team flattened and how much edge they shaped. That has to be measured from their plans and from photos taken from the air. Until it is, we can't say how fast people work, so the test hasn't been run.</p>
+      <p>We've now measured how much crop was flattened, and how much edge was shaped, in ten of them, from their plans and from photos taken from the air. The eleven competition teams can't be measured until we find out how big their design was. We haven't yet worked out how fast people work from these, so the test hasn't been run.</p>
     </div>
     <details class="tech">
       <summary>The builds, in full</summary>
@@ -539,7 +539,7 @@ def page_one_night():
     return dict(
         slug="one-night", mark="wait", verdict="Waiting",
         title="Could people make them in one night?",
-        answer=f"Not answered yet. We now have {counted} timed builds by known teams, more than the {needed} the test needs, but they still have to be measured before it can run.",
+        answer=f"Not answered yet. We now have {counted} timed builds by known teams, and have measured ten of them. Next we have to work out from those how fast people work.",
         body=body)
 
 

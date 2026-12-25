@@ -85,7 +85,7 @@ bears on a test. Archives are in [sources.md](sources.md).
 | Designs grew more complex over time | Widely stated; Nickell; Meaden conceded it in 1991 | Descriptive only | T-A4 | Our test is the first measured one |
 | The traces believers cite can be made by people | FGK 1997–98; Kutzer & Kleinferchner 1999; Hoos; Stern TV 2002; Sarraltroff 2018 | Experimental and planted formations | T-D2 | [Physical traces](#physical-traces) |
 | Node lengthening 71% in a "genuine" circle against 11% in a man-made control | Haselhoff, Boerman & Bobbink 2014 | One formation, one control, one team | T-D2 | Not repeated |
-| A 200–300 ft design takes 3–7 people about 2.5–7 hours; some formations took several nights | Circlemakers, the 1992 competition, German and Dutch makers, Grassi (CICAP) | 21 builds that meet T-A1's counting rule, 11 of them from one night in 1992 and 9 by one team; no measured areas | T-A1 | [Build times](#how-makers-build-times-and-crews) |
+| A 200–300 ft design takes 3–7 people about 2.5–7 hours; some formations took several nights | Circlemakers, the 1992 competition, German and Dutch makers, Grassi (CICAP) | 21 builds that meet T-A1's counting rule, 11 of them from one night in 1992 and 9 by one team; area and edge measured for 10 | T-A1 | [Build times](#how-makers-build-times-and-crews) |
 | About 80% are man-made; makers known for 70% in Germany | Andrews 2000; Schwochow | No published data | Source stance | Already in `sources.md` |
 | Chilbolton 2001 is an altered Arecibo message; Barbury Castle 2008 encodes π | Enthusiasts; Mike Reed | Readings of single formations | T-M1c, T-D1 | First `encoded_content` candidates |
 
@@ -462,10 +462,10 @@ Park (videotaped only by its makers) and Nickell's circle (wild grass).
 Weaknesses for the work model: nine of those ten are by one team (the
 Circlemakers) and six were made in daylight; most times are the makers' own;
 the 11 competition times are only upper bounds, for one design on one night;
-and no source gives flattened area or edge length. The ten have plans or
-aerial photographs with a reported size, so both can be measured. The
-competition's plan has no dimensions, so its builds cannot be measured until
-its size is found. Open leads: the 1992 rules sheet; the BBC (1998–2000), NBC
+and no source states flattened area or edge length. For the ten, both are now
+measured from plans or aerial photographs, with ranges, in
+[`build_sizes.csv`](../data/reference/build_sizes.csv). The competition's plan
+has no dimensions, so its builds cannot be measured until its size is found. Open leads: the 1992 rules sheet; the BBC (1998–2000), NBC
 *Unmasked* (1998), Channel 4 *SLAM* (2000, Erddig: filmed throughout, but no
 time stated) and NDR films, to time builds independently; *Science et Vie* 878
 (Nov 1990), on a French daytime build witnessed by a bailiff; *Focus*

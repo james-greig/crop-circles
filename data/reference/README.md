@@ -7,6 +7,7 @@ only the repo.
 | File | Contents | Made by | Source |
 |---|---|---|---|
 | `eclipses.csv` | Every solar and lunar eclipse 1901–2100 (909): UTC date and time of greatest eclipse, body, type | `src/analysis/eclipses.py` | NASA eclipse catalogues, downloaded 2026-12-19 |
+| `build_sizes.csv` | Flattened area and edge length, with ranges, of the ten counting builds that have a size | `src/geometry/build_sizes.py`, in the tracing environment | The plans and photos in each build's `geometry_urls`, kept in the private cache |
 | `timed_builds.csv` | Crop circles made by known teams with a stated crew and build time, and whether each counts toward T-A1's work model | by hand, 2026-12-20; extended 2026-12-25 | Organisers', makers', broadcasters' and news accounts (one or more URLs per row) |
 
 **Eclipses.** Eclipse predictions by Fred Espenak and Jean Meeus (NASA
@@ -38,12 +39,9 @@ How far that can be leaned on:
 - **The 11 competition times are upper bounds** (the 5.5-hour window), not
   build times. The other ten are as reported, mostly by the makers.
 
-**Not enough to fit the model yet.** No counting build has its flattened area
-or edge length measured. `geometry_kind`, `geometry_scale` and `geometry_urls`
-say what each could be measured from: all ten other builds have a plan, an
-aerial photo or both, with a reported size. The competition's plan is
-published without dimensions, so its 11 builds have no scale. The rules sheet
-would give it.
+**Ten of the 21 have measured sizes** (next section). The other 11 are the
+competition teams: their plan is published without dimensions, so they have no
+scale until the rules sheet is found.
 
 Changed on 2026-12-25: Winton (TB22) and Balerno (TB19) now count, because
 other pages state their times. Careytown (TB07) no longer counts: its 4-hour
@@ -63,3 +61,38 @@ kornkreise.info, *Skepter* (1999), MIT News (2002), a review of the Discovery
 programme, and ICCRA's reports. Not read, because robots.txt excludes Claude:
 an NBC News article, *Scientific American* and BLT Research. Not reachable:
 the French VECA report on a 1990 build watched by a bailiff.
+
+**Build sizes.** Measured 2026-12-25 from the makers' plans and aerial photos.
+*Area* is crop left flattened. *Edge* is the whole line between flattened and
+standing crop, so a path has two edges. Tramlines are left out of both. The
+range is the widest given by the reported sizes and the outlines the source
+allows: a judged range, not a confidence interval.
+
+| Build | Where | Area, m² (range) | Edge, m (range) | Quality |
+|---|---|---|---|---|
+| TB03 | below Milk Hill, 1998 | 1,850 (1,040–1,960) | 1,290 (967–1,360) | poor |
+| TB04 | East Field, 1998 | 2,170 (1,790–2,300) | 911 (797–939) | fair |
+| TB05 | Beckhampton, 2002 | 1,070 (973–1,130) | 484 (286–493) | good |
+| TB06 | Poynings, 2002 | 1,680 (1,570–1,810) | 704 (679–755) | fair |
+| TB08 | opposite Silbury Hill, 2004 | 1,940 (1,750–2,130) | 1,650 (1,570–1,730) | fair |
+| TB09 | Campigneulles-les-Grandes, 2005 | 2,340 (2,200–2,480) | 895 (854–932) | fair |
+| TB19 | Balerno, 2002 | 4,050 (3,730–4,380) | 2,200 (1,040–2,370) | fair |
+| TB22 | near Winton, 1998 | 1,890 (1,770–2,140) | 861 (787–1,220) | fair |
+| TB33 | Waden Hill, 1999 | 5,360 (5,080–5,650) | 1,610 (1,470–1,780) | good |
+| TB34 | Ulsnis, 2003 | 452 (362–578) | 571 (544–599) | poor |
+
+- **The sizes all rest on reported spans or marked plans.** Nothing was
+  surveyed on the ground. An error in a reported span goes straight into the
+  edge, and doubled into the area.
+- **Milk Hill (TB03) is poor on scale.** Accounts of its span run from 150 to
+  200 ft. The best value uses the makers' 200 ft.
+- **Ulsnis (TB34) is poor on area.** Its paths are about 1.5 pixels wide on
+  the plan, and the plan may differ from what was made.
+- **Balerno (TB19) is unsure on edge.** The plan's rows are about a foot
+  apart; if some were run together in the field, the edge is about half.
+- **Three were corrected by taking a circle as round** (TB03, TB09, TB22) and
+  one by taking a square as square (TB08; its outer circle then came out
+  round). That is good enough for a size but makes these unusable for any
+  test of geometry. They are not traces and are not in `data/geometry`.
+- **"Edge" is defined here, not in the frozen plan**, which says only "per
+  metre of edge". T-A1's own formations must be measured the same way.
