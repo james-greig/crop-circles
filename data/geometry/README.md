@@ -106,7 +106,7 @@ docs/vectoriser-review-2026-12.md).
 
 Accepting is paused (`trace.ACCEPT_PAUSED`) while the vectoriser is rebuilt:
 no trace is added or replaced until there is a benchmark to judge it by. James
-made one exception, on 2026-12-25 (next section).
+made exceptions on 2026-12-25 (next section).
 
 ## Re-traces of 2026-12-25
 
@@ -130,6 +130,11 @@ CC-2020-GB-0021, CC-2020-GB-0024, CC-2021-GB-0017 and CC-2022-GB-0011 the new
 idealised layer loses or merges parts, or fits worse; CC-2022-GB-0007 and
 CC-2023-GB-0005 are not good enough yet. CC-2020-GB-0023 and CC-2021-GB-0001
 were not traced again, as their corrections need a closer look.
+
+CC-2020-GB-0007's trace was replaced once more that day, on the same
+correction, with the tracer at `9bf5bab`: the idealised layer had lost the thin
+ring round the centre disc (docs/benchmark.md, "Parts lost by the tidying").
+Its measured layer is unchanged. The ring is drawn as 12 straight pieces.
 
 ## The index and the site
 
