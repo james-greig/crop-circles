@@ -13,9 +13,9 @@ tracer does not read it, so no trace changes.
   In narrow crop it is read from the crop itself.
 - **On hard synthetic photos** (seeds 5–6, used once): discs' radii go from 24 mm small to 9 mm
   (middle disc), their false ovalness from 80 to 19 mm. All 44 photos are better.
-- **On real photos** the maps gain 0.4% of flattened crop in the middle photo. Next to
-  nothing new appears in open field. There is no known truth there, so this is a change, not
-  an improvement shown.
+- **On real photos** the maps gain 0.4% of flattened crop in the middle photo, and next to nothing new appears in
+  open field. But **on two grainy photos the gain is mostly a fault**: CC-2021-GB-0017 (+5.4%) and CC-2023-GB-0005
+  (+4.2%). Most of what version 6 adds there is standing crop, round bright specks. See "Correction" below.
 - **Not fixed:** about 29% of the edge of crop under 6.5 px wide, on the hard photos checked, is still placed by
   colour alone, 21 mm too wide on average.
 
@@ -185,6 +185,30 @@ are changes, not improvements: nobody knows the true edges.
   closer agreement is partly built in, and is no proof.
 
 So most of the real photos' lean remains: in the middle photo, about a third of it has gone.
+
+### Correction: standing crop read as flattened
+
+Added after the two photos were looked at again. The +5.4% on CC-2021-GB-0017 was first given above
+as a plain change. It is mostly a fault.
+
+| | CC-2021-GB-0017 | CC-2023-GB-0005 |
+|---|---|---|
+| Flattened crop, version 5 → 6 | +5.4% | +4.2% |
+| Of the pixels added, round specks and not at the edge of broad flattened crop | 72% | 76% |
+| Brightness round those specks (0 as standing crop, 1 as flattened) | 0.08 | 0.36 |
+
+The photos show standing crop there: the small standing windows, the triangles' borders and the ground
+between the discs on the first; the "eyes" and the bands between the curves on the second, where the two crops
+are less distinct. Version 5 has specks in the same places; version 6 makes them larger and more numerous. On
+CC-2021-GB-0017 it also loses some true flattened crop in the right-hand disc.
+
+- **Likely cause, not yet tested:** a bright grain is first misread as flattened, and is then read for its own
+  brightness, which confirms it.
+- **The synthetic photos do not show it.** With coarse grain, and coarse grain in faint crop, version 6 has fewer
+  pixels wrong than version 5 on 49 of 52 drawings (26 photos, each drawn both ways), and more on one. So the results
+  above stand for the edges of broad crop, but say nothing about this.
+- **How many of the 20 photos it touches is not known.** Only these two were looked at for it. Until it is mended, do not trust
+  small flattened pieces inside standing crop on a grainy photo.
 
 ## Not settled
 
