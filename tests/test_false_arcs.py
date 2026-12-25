@@ -103,6 +103,12 @@ class TracksInTheAverage(unittest.TestCase):
             off = min(np.abs(np.hypot(*(mid - [s["cx"], s["cy"]]).T) - (s["r_in"] + s["r_out"]) / 2).max() for s in got)
             self.assertLess(off, 0.6)
 
+    def test_faint_true_curves_are_kept_too(self):
+        # turned between its places, a curve passes the edges of the discs, and the bright spots there hid one of these
+        with unittest.mock.patch(f"{__name__}.GAIN", 0.12):
+            img = photo([curve(k) for k in range(6)], seed=1)
+        self.assertEqual(len(arcs(vz.vectorise(img, F, None, RING, tramlines(), idealise=True))), 6)
+
 
 def ridge(m, p, q, gain, wide=3):
     """Add a line from p to q (px) to the map m."""

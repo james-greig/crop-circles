@@ -2802,6 +2802,7 @@ CURVE_COPY_M = 1.0      # a curve's copy is looked for in the photo this far eit
 CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
 CURVE_BETWEEN = (0.2, 0.35, 0.5, 0.65, 0.8)    # turns between a curve's copies (shares of a repeat), for what chance gives
 CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out this many times more at its places than between
+CURVE_FAINT_Z = 2.3      # ... and this far above the noise there: false ones on hard photos reached 1.9, true faint ones 2.7
 
 
 def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
@@ -2830,13 +2831,15 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
         return np.stack([q[0] + q[2] * np.cos(t), q[1] + q[2] * np.sin(t)], 1)
 
     def shown(q):
-        """(mean ridge along q where it is strongest within reach, share of q it stands out along, offset)"""
+        """(mean ridge along q where it is strongest within reach, share of q it stands out along, offset, the middle
+        value of the ridge along q where that is highest)"""
         t = np.linspace(q[3], q[4], max(20, int((q[4] - q[3]) * q[2])))
         x = np.clip(np.round(q[0] + (q[2] + offs[:, None]) * np.cos(t)).astype(int), 0, w - 1)
         y = np.clip(np.round(q[1] + (q[2] + offs[:, None]) * np.sin(t)).astype(int), 0, h - 1)
         run = np.array([np.convolve(v, np.ones(k) / k, "same") for v in z[y, x]])
         i = int(run.mean(1).argmax())
-        return float(run.mean(1)[i]), float((run.max(0) > CURVE_RUN_Z).mean()), float(offs[i])
+        return (float(run.mean(1)[i]), float((run.max(0) > CURVE_RUN_Z).mean()), float(offs[i]),
+                float(np.median(run, 1).max()))
 
     def moved(q, deg, mirror=None):
         cx, cy, r, t0, t1, width = q
@@ -2852,12 +2855,16 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
     def in_photo(q):
         """Whether the photo shows a curve found on the averaged map only: at half its places round the design or more
         (each turn of the symmetry, mirror lines left out: a mirror image has places of its own) the ridge there is
-        CURVE_OVER times what it is at half the places the same curve is turned to between them, whichever way.
-        Half the places, not their mean: one strong line in one copy is in the average too."""
+        over CURVE_FAINT_Z, and CURVE_OVER times what it is at half the places the same curve is turned to between
+        them, whichever way.
+        Half the places, not their mean: one strong line in one copy is in the average too. And the middle value
+        along the curve, not the mean: turned, it passes the edges of discs, and a few bright spots there hid a true
+        faint curve."""
         mid = 0.5 * (q[3] + q[4])
         n = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))["order"]
-        half = lambda b: sorted((shown(moved(q, 360 * (j + b) / n))[0] for j in range(n)), reverse=True)[n // 2]  # noqa: E731
-        return half(0.0) > CURVE_OVER * max(half(b) for b in CURVE_BETWEEN)
+        half = lambda b: sorted((shown(moved(q, 360 * (j + b) / n))[3] for j in range(n)), reverse=True)[n // 2]  # noqa: E731
+        at = half(0.0)
+        return at > CURVE_FAINT_Z and at > CURVE_OVER * max(half(b) for b in CURVE_BETWEEN)
 
     def along(q, others, share=0.5):
         """Whether more than `share` of q runs within CURVE_COPY_M of one of others."""
@@ -2888,7 +2895,7 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
                     alone = False
                     left = [o for o in left if o is not same]
                     continue
-                top, share, off = shown(t)
+                top, share, off, _ = shown(t)
                 piece = along(t, [o for o in left if along(o, [t])])
                 if piece or (top > between and top >= CURVE_RUN_Z and share >= CURVE_COPY_UP):
                     out.append((t[0], t[1], t[2] + off, *t[3:]))
