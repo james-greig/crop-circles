@@ -8,7 +8,8 @@ A case is {name, family, design, probes, build, tags}:
             {"name", "kind": "radius", "x", "y", "r"}: a circular edge of radius r about (x, y) must be
                 measured at its own radius, not made equal to its neighbours';
             {"name", "kind": "round", "pct"}: the outer ring is pct% out of round as built, and must be
-                measured so
+                measured so;
+            harder() has more kinds, described in faults.py
   build   a 2x2 matrix applied to the laid-out design on the ground (an out-of-round build), or None
   tags    what the case tests: "symmetric", "asymmetric", "encoded", "imperfect", "unsupported", ...
   thin    thin_widths() only: the thin features measured one by one (run.thin_features), each {"shape": its
@@ -20,7 +21,7 @@ A case is {name, family, design, probes, build, tags}:
                 left of its chord, a parabola, read from t0 to t1 of its length
   marked  empty_fields() only: the circle (cx, cy, r) the photo is marked with, as if a formation were there
 
-library() is the suite. The rest are kept apart from it (run.py all --set thin, departures, empty), so that the
+library() is the suite. The rest are kept apart from it (run.py all --set thin, departures, empty, harder), so that the
 suite's cases, medians and seeds, and the other benches that read library(), stay as they were. The pairs of the
 neutrality test are in twins.py.
 
@@ -288,5 +289,129 @@ def empty_fields():
             case("bare_ring", "empty", [ring(*OUTER)], tags=["empty"])]
 
 
+def ragged(x, y, r, rough, seed, fill="flat"):
+    """A round disc with a ragged edge: r, wandering by rough metres (rms), independently of itself a metre or so on."""
+    n = max(48, int(round(2 * math.pi * r / 0.15)))
+    rng = random.Random(seed)
+    waves = [(k, rng.gauss(0, 1), rng.gauss(0, 1)) for k in range(4, int(2 * math.pi * r / 2.0))]
+    off = [sum(a * math.cos(2 * math.pi * k * i / n) + b * math.sin(2 * math.pi * k * i / n) for k, a, b in waves)
+           for i in range(n)]
+    sd = math.sqrt(sum(v * v for v in off) / n)
+    return polygon([polar(r + rough * v / sd, 360 * i / n, (x, y)) for i, v in enumerate(off)], fill)
+
+
+def sided(n, r, deg=0.0, fill="flat"):
+    """A regular n-sided outline about the centre, its corners at r, one of them at deg."""
+    return polygon([polar(r, deg + 360 * k / n) for k in range(n)], fill)
+
+
+def _band(name, r_in, r_out, want, x=0.0, y=0.0):
+    return {"name": name, "kind": "band", "x": x, "y": y, "r_in": r_in, "r_out": r_out, "want": want}
+
+
+def _true_circle(name, r, tol, x=0.0, y=0.0):
+    return {"name": name, "kind": "circle", "x": round(x, 4), "y": round(y, 4), "r": r, "tol": tol}
+
+
+def _curve(name, s, trim=1.0):
+    """A probe of the thin arc s, trim metres left out at each end, where it runs into something."""
+    r = (s["r_in"] + s["r_out"]) / 2
+    cut = math.degrees(trim / r)
+    return {"name": name, "kind": "curve", "x": s["cx"], "y": s["cy"], "r": r, "width": round(s["r_out"] - s["r_in"], 4),
+            "a0": round(s["a0"] + cut, 4), "a1": round(s["a1"] - cut, 4)}
+
+
+CLEAR = {"name": "nothing traced on standing crop", "kind": "clear"}
+
+
+def harder():
+    """The kinds of shape that went wrong on real photos (docs/benchmark.md, "Parts lost by the tidying") and that no design
+    of the suite has. Each is made up: the kind of fault is taken from the real ones, no size, count or place is. Not part
+    of library(). Explained one by one in docs/notes/harder-designs-2026-12.md."""
+    cases = []
+
+    def add(name, family, shapes, probes, *tags):
+        cases.append(case(name, family, shapes, probes + [CLEAR], tags=("harder",) + tags))
+
+    # -- parts a larger area could be drawn over
+    add("covered_disc", "covered parts",
+        [ring(*OUTER)] + _discs(5, 19.5, 3.5) + [circle(0, 0, 8.2), ragged(0, 0, 5.2, 0.12, 3, "standing"), circle(0, 0, 3.3)],
+        [region("centre disc", 0, 0, 3.0, "flat"), _band("standing gap round it", 3.3, 4.9, "standing"),
+         _true_circle("centre disc's edge", 3.3, 0.15)], "symmetric")
+    blades = polygon([polar(21.4 if k % 2 else 13.8, 180 * k / 7) for k in range(14)], "standing")
+    collar = polygon([polar(13.0 if k % 2 else 11.6, 180 * k / 7) for k in range(14)])
+    add("gapped_rings", "covered parts",
+        [ring(*OUTER), circle(0, 0, 23.5), blades, collar, circle(0, 0, 11.4, "standing"), ring(8.8, 9.9), ring(6.1, 7.4),
+         circle(0, 0, 3.7)],
+        [region("centre disc", 0, 0, 3.4, "flat"), _band("gap round the centre disc", 3.7, 6.1, "standing"),
+         _band("inner ring", 6.1, 7.4, "flat"), _band("gap between the inner rings", 7.4, 8.8, "standing"),
+         _band("second ring", 8.8, 9.9, "flat"), _band("gap beyond the second ring", 9.9, 11.4, "standing")], "symmetric")
+
+    # -- bands with different symmetry
+    for name, n, turn in (("two_in_six", 2, 0.0), ("three_in_six", 3, 30.0)):
+        at = [turn + 360 * k / n for k in range(n)]
+        if n == 2:      # standing triangles in a flattened disc, points inward
+            inner = [circle(0, 0, 13.0)] + [polygon([polar(3.4, a), polar(11.2, a - 21), polar(11.2, a + 21)], "standing") for a in at]
+            mid, here, else_ = 8.7, "standing", "flat"
+        else:           # flattened triangles on standing crop, points outward
+            inner = [circle(0, 0, 2.4)] + [polygon([polar(13.2, a), polar(6.6, a - 38), polar(6.6, a + 38)]) for a in at]
+            mid, here, else_ = 7.6, "flat", "standing"
+        add(name, "mixed symmetry", [ring(*OUTER)] + _discs(6, 21.5, 3.2) + inner,
+            [region(f"triangle {k}", *polar(mid, a), 1.5, here) for k, a in enumerate(at)]
+            + [region(f"no triangle at {(a + 60) % 360:.0f} degrees", *polar(mid, a + 60), 1.5, else_) for a in at], "symmetric")
+
+    # -- thin curves 0.35 m wide, each up to 0.45 m out of place at mid-length (so up to 0.9 m from its copies)
+    d, rho, w = 14.0, 18.0, 0.35
+    ends = [math.degrees(math.acos((r * r - d * d - rho * rho) / (2 * d * rho))) for r in (29.0, 5.0)]
+    out_by = (1.4, -0.9, 0.4, -1.5, 1.1, -0.6)                                    # degrees about the centre: 0.45 m at 17 m
+    curves = [arc(rho - w / 2, rho + w / 2, 60 * k + t + ends[0], 60 * k + t + ends[1], *polar(d, 60 * k + t))
+              for k, t in enumerate(out_by)]
+    q = 21.0                                                                       # discs half way between the curves
+    lie = math.degrees(math.acos((q * q + d * d - rho * rho) / (2 * q * d)))
+    add("loose_curves", "thin curves", [ring(*OUTER), circle(0, 0, 5.0)] + curves + _discs(6, q, 2.6, turn=lie + 30),
+        [_curve(f"curve {k}", s) for k, s in enumerate(curves)], "imperfect", "thin")
+
+    # -- a thin ring about another centre
+    cx, cy = (round(v, 3) for v in polar(0.8, 55))
+    add("ring_aside", "off centre", [ring(*OUTER), ring(24.1, 25.0, cx, cy)] + _discs(6, 17.0, 3.2) + [circle(0, 0, 4.5)],
+        [_band("the ring", 24.1, 25.0, "flat", cx, cy), _true_circle("its outer edge", 25.0, 0.25, cx, cy),
+         _true_circle("its inner edge", 24.1, 0.25, cx, cy)], "imperfect", "thin")
+
+    # -- a thin ring between a round standing edge and the bases of triangles
+    base, half = 11.7, 12.5
+    add("strip_ring", "strips",
+        [ring(*OUTER), circle(0, 0, 22.5)] + [polygon([polar(17.5, 36 * k), polar(base, 36 * k - half), polar(base, 36 * k + half)],
+                                                      "standing") for k in range(10)]
+        + [circle(0, 0, 10.6, "standing"), circle(0, 0, 8.7)],
+        [_band("the thin ring", 10.6, base * math.cos(math.radians(half)), "flat"),
+         _true_circle("the round standing edge", 10.6, 0.15),
+         {"name": "that edge has no corners", "kind": "uncornered", "x": 0.0, "y": 0.0, "r": 10.6},
+         region("triangle 0", *polar(13.2, 0), 1.0, "standing")], "symmetric", "thin")
+
+    # -- a ragged round ring beside a many-sided one, both standing in flattened crop
+    for n, deg in ((9, 10.0), (12, 0.0), (16, 0.0)):
+        add(f"ragged_and_{n}_sides", "round or sided",
+            [ring(*OUTER), circle(0, 0, 21.0), ragged(0, 0, 15.8, 0.10, 40 + n, "standing"), circle(0, 0, 14.1),
+             sided(n, 10.7, deg, "standing"), circle(0, 0, 8.8), circle(0, 0, 3.0, "standing")],
+            [_band("ragged ring", 14.1, 15.6, "standing"),
+             _true_circle("ragged edge's radius", 15.8, 0.15),
+             {"name": "ragged edge has no corners", "kind": "uncornered", "x": 0.0, "y": 0.0, "r": 15.8},
+             {"name": f"the {n} sides", "kind": "sided", "x": 0.0, "y": 0.0, "r": round(10.7 * (1 + math.cos(math.pi / n)) / 2, 3),
+              "n": n, "deg": deg}], "straight edges")
+
+    # -- long thin arcs from disc to disc, and the same design without them
+    far, rho, w = 21.0, 22.0, 0.45
+    chord = far * math.sin(math.radians(36))
+    c = far * math.cos(math.radians(36)) + math.sqrt(rho ** 2 - chord ** 2)
+    reach = math.degrees(math.asin(chord / rho))
+    arcs = [arc(rho - w / 2, rho + w / 2, 72 * k + 216 - reach, 72 * k + 216 + reach, *polar(c, 72 * k + 36)) for k in range(5)]
+    rest = _discs(5, far, 2.5) + [circle(0, 0, 5.5)]
+    add("linking_arcs", "thin curves", [ring(*OUTER)] + arcs + rest, [_curve(f"arc {k}", s, 3.5) for k, s in enumerate(arcs)],
+        "symmetric", "thin")
+    add("no_linking_arcs", "thin curves", [ring(*OUTER)] + rest,
+        [region("disc 0", *polar(far, 0), 2.5, "flat"), region("centre disc", 0, 0, 5.5, "flat")], "symmetric")
+    return cases
+
+
 def by_name():
-    return {c["name"]: c for c in library() + thin_widths() + departures() + empty_fields()}
+    return {c["name"]: c for c in library() + thin_widths() + departures() + empty_fields() + harder()}
