@@ -144,7 +144,7 @@ def jpeg(img, quality=75):
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
 class Edges(unittest.TestCase):
-    """The map reads a colour mix's edges where the trace does (vectorise.place_edges)."""
+    """Brightness places a colour mix's edges."""
     MIX = (0.8, -0.6, 0.0)          # what the tracer learns on hard photos: red less green, soft after JPEG
     PPM = 7.0
 
@@ -171,14 +171,18 @@ class Edges(unittest.TestCase):
         soft = vz.threshold(c, known)
         self.assertGreater(soft[known].sum() / self.flat[known].sum(), 1.15)
 
-    def test_same_edges_as_the_trace(self):
+    def test_only_edges_the_brightness_shows_are_placed(self):
         c = vz.colour_image(self.img, self.MIX)
         fit = np.isfinite(self.m["p_flat"])
         flat, bright = vz.threshold(c, fit), self.img.astype(np.float32).mean(axis=2)
-        placed, _ = vz.place_edges(flat, bright, fit, self.PPM)
         lo, at, info = cropmap.edge_odds(flat, bright, fit, self.PPM)
-        self.assertTrue((np.where(at, lo > 0, flat.astype(bool)) == placed.astype(bool)).all())
-        self.assertEqual(info["moved_px"], int((placed != flat).sum()))
+        reach = 2 * vz.EDGE_BAND_PX + 1
+        near = cv2.dilate(flat, np.ones((reach, reach))) != cv2.erode(flat, np.ones((reach, reach)))
+        self.assertFalse((at & ~(near & fit)).any())
+        self.assertEqual(info["moved_px"], int((np.where(at, lo > 0, flat) != flat).sum()))
+        # two crops equally bright: the colour mix's edges stay
+        _, at, info = cropmap.edge_odds(flat, bright * 0 + 100, fit, self.PPM)
+        self.assertEqual((int(at.sum()), info["moved_px"]), (0, 0))
 
     def test_edge_probabilities_are_honest(self):
         known = np.isfinite(self.m["p_flat"])
@@ -190,6 +194,62 @@ class Edges(unittest.TestCase):
         m = cropmap.crop_map(self.img, self.f, None, (29.0, 30.0), [])
         self.assertEqual(m["info"]["edges"], {"placed_by": "the map's own values"})
         self.assertIn("brightness", self.m["info"]["edges"]["placed_by"])
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class ShadedCrop(unittest.TestCase):
+    """Laid crop is brighter or darker with the direction it lies, so right round a swirl: its edges are not to move
+    with it. Drawn 8 times too large, blurred as a photo is, with noise; read from the true outline."""
+    PPM, N, UP = 7.0, 240, 8
+    STANDING, LAID, SHEEN = 100.0, 170.0, 0.18
+
+    def setUp(self):
+        y, x = (np.mgrid[:self.N * self.UP, :self.N * self.UP] + 0.5) / self.UP - 0.5
+        self.x, self.y = x - 119.6, y - 119.8
+
+    def read(self, inside, shade, seed=1):
+        """The odds from a picture whose crop is laid where inside, shade (-1 to 1) saying how it catches the light."""
+        small = lambda a: a.reshape(self.N, self.UP, self.N, self.UP).mean((1, 3)).astype(np.float32)  # noqa: E731
+        img = self.STANDING + inside * (self.LAID * (1 + self.SHEEN * shade) - self.STANDING)
+        bright = cv2.GaussianBlur(small(img), (0, 0), 0.9)
+        bright += np.random.default_rng(seed).normal(0, 5, bright.shape).astype(np.float32)
+        flat = (small(inside.astype(float)) > 0.5).astype(np.uint8)
+        fit = np.ones(flat.shape, bool)
+        lo, at, _ = cropmap.edge_odds(flat, bright, fit, self.PPM)
+        old, _ = vz.place_edges(flat, bright, fit, self.PPM)
+        return np.where(at, lo > 0, flat), old, small(inside.astype(float))
+
+    def test_a_swirl_reads_neither_small_nor_oval(self):
+        """Discs of 3 m: how far out the edge is read (px), from the area over it, in the dark and the bright quarters."""
+        shade = np.cos(2 * np.arctan2(self.y, self.x))
+        quarter = shade[self.UP // 2::self.UP, self.UP // 2::self.UP]
+        r = 3 * self.PPM
+        got = {"new": [], "old": []}
+        for seed in range(4):
+            new, old, true = self.read(np.hypot(self.x, self.y) < r, shade, seed)
+            for k, m in (("new", new), ("old", old)):
+                got[k].append([(m - true)[q].sum() / (math.pi * r / 2) for q in (quarter < -0.707, quarter > 0.707)])
+        (dark, light), (was_dark, was_light) = (np.mean(got[k], axis=0) for k in ("new", "old"))
+        self.assertLess(abs(dark + light) / 2, 0.1)
+        self.assertLess(light - dark, 0.6 * (was_light - was_dark))
+        self.assertLess(was_dark, -0.3)                         # the fault this mends
+
+    def test_a_narrow_path_laid_dark_keeps_its_width(self):
+        """5 px across: no pixel clear of its edges. The broad crop near by is laid bright."""
+        broad, path = np.abs(self.y + 40) < 15, np.abs(self.y - 10) < 2.5
+        new, old, true = self.read(broad | path, np.where(path, -1.0, 1.0))
+        wide = lambda m: float(m[120:140, 20:-20].sum(0).mean())  # noqa: E731
+        self.assertAlmostEqual(wide(true), 5.0, delta=0.05)
+        self.assertLess(abs(wide(new) - 5.0), 0.4)
+        self.assertLess(wide(old), 4.3)                         # the fault this mends
+
+    def test_crop_too_narrow_to_show_its_own_brightness_is_not_read_for_it(self):
+        flat = np.zeros((60, 60), np.uint8)
+        flat[10:11], flat[25:30], flat[40:55] = 1, 1, 1
+        shown = cropmap.narrow_crop(flat)
+        self.assertEqual(float(shown[10].max()), 0)             # a pixel wide: width or brightness, it cannot be told
+        self.assertGreater(float(shown[27, 30]), 0.9)
+        self.assertEqual(float(shown[44:51].max()), 0)          # broad: read from its own clear pixels instead
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
