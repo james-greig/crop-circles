@@ -1,0 +1,62 @@
+# Real-photo checks, night of 25 December 2026
+
+Run on James's Mac, which has the photos. All 20 formations with a saved
+correction; all are on the exploration side. Nothing in `data/geometry` was changed.
+
+## 1. Measured edges (phase 3, step 2), first version
+
+Code: branch `claude/lucid-heisenberg-o049m1` at `c044d8d`, not final. It must be
+run again on the final version. Figures: `data/benchmark/edges-real-2026-12-25.csv`.
+
+The plan (2.7) says to stop before step 4 if the map's and the photo's
+positions differ by more than their stated errors on most exploration photos.
+The test, fixed before any real photo was read with it: a photo differs when over 5% of its
+edge points are over two stated errors apart.
+
+**It differs on 8 of 20, so the rule is not met. It is close:**
+
+- with a limit of 4.5% instead of 5%, 10 of 20; with 4%, 12, which would meet it;
+- counting every photo with under half its points placed as failing, 10 of 20.
+
+| Formation | Points placed in the photo | Apart, middle | Over two errors apart | Differs |
+|---|---|---|---|---|
+| CC-2020-GB-0005 | 90% | 0.31 px | 5.1% | **yes** |
+| CC-2020-GB-0007 | 72% | 0.34 px | 3.8% | no |
+| CC-2020-GB-0014 | 86% | 0.21 px | 2.4% | no |
+| CC-2020-GB-0021 | 90% | 0.26 px | 3.9% | no |
+| CC-2020-GB-0023 | 86% | 0.24 px | 4.9% | no |
+| CC-2020-GB-0024 | 32% | 0.46 px | 4.7% | no |
+| CC-2021-GB-0001 | 21% | 0.83 px | 6.9% | **yes** |
+| CC-2021-GB-0004 | 81% | 0.41 px | 7.7% | **yes** |
+| CC-2021-GB-0007 | 3% | 0.61 px | 4.4% | no |
+| CC-2021-GB-0010 | 61% | 0.25 px | 3.3% | no |
+| CC-2021-GB-0014 | 87% | 0.20 px | 1.7% | no |
+| CC-2021-GB-0015 | 82% | 0.27 px | 8.2% | **yes** |
+| CC-2021-GB-0017 | 56% | 0.41 px | 4.4% | no |
+| CC-2021-GB-0021 | 50% | 0.60 px | 11.2% | **yes** |
+| CC-2022-GB-0004 | 80% | 0.33 px | 3.3% | no |
+| CC-2022-GB-0007 | 81% | 0.42 px | 5.3% | **yes** |
+| CC-2022-GB-0011 | 59% | 0.35 px | 7.8% | **yes** |
+| CC-2022-GB-0012 | 56% | 0.69 px | 10.9% | **yes** |
+| CC-2023-GB-0005 | 70% | 0.27 px | 1.0% | no |
+| CC-2023-XX-0002 | 61% | 0.26 px | 1.8% | no |
+
+**Many edges cannot be placed in the photo at all.** The share placed is 71% in
+the middle of the 20, but 3% on CC-2021-GB-0007, 21% on CC-2021-GB-0001 and 32% on
+CC-2020-GB-0024. The usual reason is that the two crops are too alike in
+brightness, though the map tells them apart by colour. There the edge has only the map's position,
+with its larger error. The synthetic photos do not show this.
+
+## 2. Pull request 95 (small discs) with today's main
+
+`main` at `5cd6a12`, with and without pull request 95, on the 18 re-traced
+formations with the corrections agreed on 24 December. Overlap with one crop map per
+formation, made on `main`; the map is not truth. Figures:
+`data/benchmark/pr95-real-2026-12-25.csv`.
+
+- Measured layer: 14 of 18 score the same, 2 higher and 2 lower, by at most 0.0009.
+- Tidied layer: 15 the same, 2 higher and 1 lower, by at most 0.0009.
+- CC-2021-GB-0017's measured layer gains one arc, and CC-2022-GB-0012's walls are
+  cut into 42 paths instead of 40. Both were seen before the ring fix (#96) too.
+
+So the two fixes work together on real photos. The benchmark of the two together is run in the cloud.
