@@ -108,3 +108,21 @@ formation, made on `main`; the map is not truth. Figures:
   cut into 42 paths instead of 40. Both were seen before the ring fix (#96) too.
 
 So the two fixes work together on real photos. The benchmark of the two together is run in the cloud.
+
+## 3. Main against the night's branches together (synthetic photos)
+
+`main` at `5cd6a12` against a trial copy of it with pull request 95, the OpenCV photo
+reader, the size fix and the new code of steps 2 and 3 and the harder designs, as they stood at 22:00.
+Default benchmark set, seed 3 only, both on the same Mac: 100 runs each, 189 layers compared.
+All 792 tests pass on the trial copy. Figures: `data/benchmark/combined-2026-12-25.csv`.
+
+- **Discs under 10 m, whole pipeline, as measured:** middle error 13.5 mm on main, 3.8 mm combined. They read
+  12.8 mm small on main and 1.6 mm small combined.
+- **Overlap with the truth, whole pipeline:** measured layer 21 of 60 better and 24 worse by over 0.002, level on average
+  (+0.0001; from -0.024 to +0.030). Idealised layer 10 of 54 better, 10 worse, +0.003 on average (-0.064 to +0.099).
+- **Vectoriser alone:** no layer worse by over 0.002.
+- **Checks of planted features:** 360 of 479 pass on main, 365 combined.
+- Worst: the idealised layer of `extra_disc` on a typical photo, which gains 14 m² of invented
+  crop. That layer was already known to swing on small changes.
+
+One seed only. Which branch causes which change is being run separately.
