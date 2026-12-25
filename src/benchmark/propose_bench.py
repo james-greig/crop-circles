@@ -17,6 +17,9 @@ run.py carries traces.
                 a line for a straight one (either for a path built bowed). Free curves are counted apart ("or a free
                 curve"): the map's outline passes near everything the map shows, so it would flatter the rest
   true shape    proposed when every edge of it that can be seen is
+  by chance     with this many proposals some lie near anything, so each true edge is also moved MOVED_M sideways, to where
+                there is none (if it lands on another true edge it is left out), and looked for there in the same way
+  not built     a spoke left out of a flawed twin is looked for where its neat twin has it: it should not be there
 
 A photo's inputs are what today's tracer would be given (capture). They are kept in the private cache, as they take most
 of the time. Seeds 101-108 are refused: they are for the final score (2.7).
@@ -57,6 +60,7 @@ EDGE_MIN_M = 1.0
 STEP_M = 0.25
 SIDE_M = 0.15              # how far either side of an edge the ground is read to say whether it can be seen
 CORNER_DEG = 20.0          # an outline turning this much at a point has a corner there
+MOVED_M = 1.5
 NEARBY_M = 0.5             # a proposal is on damage, or a wheel track, if half of it lies this close to one
 
 
@@ -359,7 +363,10 @@ def why_missed(e, k, pairs, lk, go, tracks, doc, damage, gppm, half, case, cond)
     hurt = float(near_mask(damage, gppm, NEARBY_M)[i, j].mean()) if damage.any() else 0.0
     sheen = _sheen(case, e["shape"])
     share, tr = float(shows.mean()), float(track.mean())
-    if tr >= 0.3:
+    i, j = (np.clip(np.round(Q[:, a]).astype(int), 0, lk.inside.shape[1 - a] - 1) for a in (1, 0))
+    if lk.inside[i, j].mean() < 0.5:
+        why = "outside the area looked at"
+    elif tr >= 0.3:
         why = "runs along a wheel track"
     elif hurt >= 0.3:
         why = "damage beside it"
@@ -405,6 +412,30 @@ def run_one(name, cond, seed, out_dir=None):
     return result
 
 
+def found(edges, lines, props, close=CLOSE_M):
+    """How many of the edges have a close proposal of the right kind."""
+    pairs = compare(edges, lines, close)
+    return sum(any(q == k and c >= COVER and a >= ALONG and props[j]["kind"] in RIGHT_KIND[e["kind"]]
+                   for (q, j), (c, a, _) in pairs.items()) for k, e in enumerate(edges))
+
+
+def moved(edges):
+    """Each edge MOVED_M to one side, less those that then lie along another true edge."""
+    out = [dict(e, P=e["P"] + MOVED_M * e["N"][len(e["N"]) // 2]) for e in edges]
+    on = {k for (k, _), (c, _, _) in compare(out, [(e["P"], e["N"]) for e in edges]).items() if c >= 0.5}
+    return [e for k, e in enumerate(out) if k not in on]
+
+
+def not_built(case):
+    """The edges a flawed twin lacks, where its neat twin has them, all taken as to be seen."""
+    out = []
+    for p in twins.pairs():
+        if p["flawed"]["name"] == case["name"] and not p["part_flawed"]:
+            for k in p["part_neat"]:
+                out += [dict(e, see=np.ones(len(e["P"]), bool)) for e in shape_edges(p["neat"]["design"]["shapes"][k])]
+    return out
+
+
 def judge(case, cond, lk, doc, got, go, gppm, half):
     props = doc["proposals"]
     edges = true_edges(case, got["design"], got["damage"], gppm, half)
@@ -420,13 +451,16 @@ def judge(case, cond, lk, doc, got, go, gppm, half):
         row = {k_: e[k_] for k_ in ("shape", "type", "kind", "size", "length_m", "seen_m")}
         row.update(proposed=bool(hit), close=len(hit), tight=bool(good(tight)), or_curve=bool(good(pairs, True)),
                    nearest_m=round(min(o for _, o in hit), 3) if hit else None,
+                   colour_map=any(props[j]["evidence"]["map"] == "colour map" for j, _ in hit),
                    detectors=sorted({props[j]["detector"] for j, _ in hit}))
         if not hit:
             row.update(why_missed(e, k, pairs, lk, go, got["tracks"], doc, got["damage"], gppm, half, case, cond))
         out.append(row)
     on = where(lines, edges, got["damage"], got["tracks"], gppm, half)
     count = lambda ks: {k: sum(1 for q in ks if q == k) for k in sorted(set(ks))}  # noqa: E731
-    return {"edges": out, "proposals": len(props), "on": count(on), "by_detector": count([p["detector"] for p in props]),
+    aside, lacking = moved(edges), not_built(case)
+    return {"moved": len(aside), "moved_found": found(aside, lines, props), "moved_tight": found(aside, lines, props, CLOSE_M / 2),
+            "not_built": len(lacking), "not_built_found": found(lacking, lines, props), "edges": out, "proposals": len(props), "on": count(on), "by_detector": count([p["detector"] for p in props]),
             "by_kind": count([p["kind"] for p in props]),
             "off_design": count([f"{p['detector']}: {w}" for p, w in zip(props, on) if w != "design"])}
 
@@ -497,8 +531,8 @@ def report(out_dir, stem=None):
     lines = []
     sets = {q: {c["name"] for c in CASE_SETS[q]()} for q in CASE_SETS}
     unit = lambda r: "pictogram" if r["case"] == "pictogram" else next(q for q in sets if r["case"] in sets[q])  # noqa: E731
-    lines += ["| Set | Condition | Photos | True edges proposed | ... within half the distance | ... or a free curve | True shapes proposed "
-              "| Proposals a true edge | Close ones a true edge | Seconds a photo, middle (longest) |", "|" + "---|" * 10]
+    lines += ["| Set | Condition | Photos | True edges proposed | ... within half the distance | ... or a free curve | ... from the colour map alone | True shapes proposed "
+              "| Proposals a true edge | Close ones a true edge | Seconds a photo, middle (longest) |", "|" + "---|" * 11]
     groups = [(q, c) for q in ("suite", "departures", "twins", "thin", "pictogram") for c in CONDS]
     for q, c in groups:
         g = [r for r in ok if unit(r) == q and r["condition"] == c]
@@ -508,7 +542,7 @@ def report(out_dir, stem=None):
             continue
         sec = [r["seconds"] for r in g]
         lines.append(f"| {q} | {c} | {len(g)} | {_pct(sum(e['proposed'] for e in es), len(es))} | {_pct(sum(e['tight'] for e in es), len(es))} "
-                     f"| {_pct(sum(e['or_curve'] for e in es), len(es))} | {_pct(sum(sh), len(sh))} "
+                     f"| {_pct(sum(e['or_curve'] for e in es), len(es))} | {_pct(sum(e.get('colour_map', False) for e in es), len(es))} | {_pct(sum(sh), len(sh))} "
                      f"| {sum(r['proposals'] for r in g) / len(es):.1f} | {sum(e['close'] for e in es) / len(es):.1f} "
                      f"| {np.median(sec):.1f} ({max(sec):.1f}) |")
     for q in ("suite", "thin", "departures"):
@@ -527,6 +561,18 @@ def report(out_dir, stem=None):
             if g:
                 m = lambda k: f"{np.mean([r['on'].get(k, 0) for r in g]):.1f}"  # noqa: E731
                 lines.append(f"| {q} | {c} | {len(g)} | {m('design')} | {m('damage')} | {m('wheel track')} | {m('nothing')} |")
+    lines += ["", "By chance: edges moved to where there is none, that a proposal lies close to all the same:", "",
+              "| Set | Condition | Within the distance | Within half of it |", "|---|---|---|---|"]
+    for q, c in groups:
+        g = [r for r in ok if unit(r) == q and r["condition"] == c]
+        n = sum(r["moved"] for r in g)
+        if n:
+            lines.append(f"| {q} | {c} | {_pct(sum(r['moved_found'] for r in g), n)} | {_pct(sum(r['moved_tight'] for r in g), n)} |")
+    lack = [r for r in ok if r["not_built"]]
+    if lack:
+        lines += ["", "Edges of a spoke that was not built, that a proposal lies close to all the same: " + "; ".join(
+            f"{c} {sum(r['not_built_found'] for r in lack if r['condition'] == c)} of {sum(r['not_built'] for r in lack if r['condition'] == c)}"
+            for c in CONDS)]
     tw = twin_rows(ok)
     if tw:
         lines += ["", "Twins, edges of the part that differs:", "", "| Condition | Flaw | Pairs | Neat | Flawed | Difference, points |", "|" + "---|" * 6]
@@ -538,7 +584,7 @@ def report(out_dir, stem=None):
                 a, n, b, m = (sum(r[k] for r in g) for k in ("neat_proposed", "neat_edges", "flawed_proposed", "flawed_edges"))
                 diff = f"{100 * a / n - 100 * b / m:+.1f}" if n and m else "–"
                 lines.append(f"| {c} | {flaw} | {len(g)} | {_pct(a, n)} | {_pct(b, m)} | {diff} |")
-    missed = [dict({k: r[k] for k in ("case", "condition", "seed")}, **{k: v for k, v in e.items() if k != "detectors"})
+    missed = [dict({k: r[k] for k in ("case", "condition", "seed")}, **{k: v for k, v in e.items() if k not in ("detectors", "colour_map")})
               for r in ok for e in r["edges"] if not e["proposed"]]
     lines += ["", "Why edges have no proposal:", "", "| Set | Condition | Why | Edges |", "|---|---|---|---|"]
     for q, c in groups:
@@ -555,11 +601,12 @@ def report(out_dir, stem=None):
         write("-runs", [dict({k: r.get(k) for k in ("case", "condition", "stage", "seed", "ok", "proposals", "seconds", "error")},
                              **({"edges": len(r["edges"]), "edges_proposed": sum(e["proposed"] for e in r["edges"]),
                                  "shapes": len(shapes_of(r)), "shapes_proposed": sum(shapes_of(r).values()),
-                                 "specks_left_out": r["left_out"].get("pieces"),
+                                 "moved": r["moved"], "moved_found": r["moved_found"], "not_built": r["not_built"],
+                                 "not_built_found": r["not_built_found"], "specks_left_out": r["left_out"].get("pieces"),
                                  **{f"on_{k.replace(' ', '_')}": r["on"].get(k, 0) for k in ("design", "damage", "wheel track", "nothing")}}
                                 if r["ok"] else {})) for r in rs])
         write("-edges", [dict({k: r[k] for k in ("case", "condition", "seed")}, **{k: e.get(k) for k in (
-            "shape", "type", "kind", "size", "length_m", "seen_m", "proposed", "close", "tight", "or_curve", "nearest_m")},
+            "shape", "type", "kind", "size", "length_m", "seen_m", "proposed", "close", "tight", "or_curve", "colour_map", "nearest_m")},
             detectors="; ".join(e["detectors"])) for r in ok for e in r["edges"]])
         write("-missed", missed)
         write("-twins", tw)
