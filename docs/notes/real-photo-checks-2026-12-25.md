@@ -47,6 +47,12 @@ CC-2020-GB-0024. The usual reason is that the two crops are too alike in
 brightness, though the map tells them apart by colour. There the edge has only the map's position,
 with its larger error. The synthetic photos do not show this.
 
+**Placing them by colour hardly helps.** The same session's trial (`81a51d3`) places
+edges by the map's own colour mix. On these 20 photos that adds 0.6% of the points in the
+middle and 6.3% at most (CC-2021-GB-0001), and on all but one it places fewer points than brightness does.
+On CC-2021-GB-0004 the two ways disagree on 17% of the points both place. The made pictures
+had suggested much more. Figures: `data/benchmark/edges-colour-real-2026-12-25.csv`.
+
 ## 2. Pull request 95 (small discs) with today's main
 
 `main` at `5cd6a12`, with and without pull request 95, on the 18 re-traced
