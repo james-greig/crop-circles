@@ -64,13 +64,14 @@ FLOOR_PX = 0.05         # no position is claimed better than this (docs/phase-3-
 PHOTO_SD = 1.15         # what the photo's error is multiplied by: measured on the benchmark
 # The map's error, in px, is the root of the squares of FLOOR_PX and of each of these times its cause (map_causes). The five
 # were fitted together on synthetic photos, seeds 1-4, and are part of what the edges say of themselves, not of where they lie.
-# The fit gave 0.265, 1.17, 1.01, 2.06 and 1.01; all five were then raised by the same 1.35, the least that left 94% of points
-# within two errors on clean, typical and hard photos and on the thin paths of each: big errors are commoner than a bell curve's.
-MAP_STEEP = 0.36        # x 1 / how much the map's log odds change in a px there: how sharp its edge is
-MAP_SHADE = 1.58        # x how far the map's edge would shift if it read the crops as bright as they are near by, not here
-MAP_GRAIN = 1.37        # x how far one point's grain would shift it
-MAP_NARROW = 2.77       # x exp(-the narrower crop's width / NARROW_PX)
-MAP_BORROWED = 1.37     # x how far it would shift with a level from elsewhere in the photo, where a crop has no level near by
+# The fit, on maps of version 6, gave 0.192, 0.256, 1.18, 1.61 and 0.614. All were then raised by the same 1.3, the least that
+# left 94% of points within two errors on clean, typical and hard photos and on the thin paths of each: big errors are
+# commoner than a bell curve's.
+MAP_STEEP = 0.25        # x 1 / how much the map's log odds change in a px there: how sharp its edge is
+MAP_SHADE = 0.33        # x how far the map's edge would shift if it read the crops as bright as they are near by, not here
+MAP_GRAIN = 1.53        # x how far one point's grain would shift it
+MAP_NARROW = 2.09       # x exp(-the narrower crop's width / NARROW_PX)
+MAP_BORROWED = 0.80     # x how far it would shift with a level from elsewhere in the photo, where a crop has no level near by
 MAP_NEAR_M = 3.0        # "near by" for the shading: as far as the map leans on where little of a crop is nearer (vectorise.EDGE_LOCAL_M)
 NARROW_PX = 1.5
 OWN_M, OWN_SHARE = 1.0, 0.012   # a crop has its own level where, over about OWN_M, well over OWN_SHARE of the ground is
