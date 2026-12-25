@@ -889,6 +889,231 @@ Benjamini–Hochberg across every holdout result. Run once on the holdout
 on 2026-12-23 at 23:18 UTC with James's go-ahead ("Merge and run it"),
 from `main` after #60 was merged. It took 4 minutes.
 
+## T-M4a: exploration
+
+**In short: not registered, and not recommended for it.** On photos the test was not computed, because photo
+embeddings follow the photo (this section). On plain **drawings** the embeddings do follow the design, and close
+formations are somewhat more alike than shuffled ones, 1.39 times (p 0.010), under the frozen 1.5
+([T-M4a on drawings](#t-m4a-on-drawings)).
+
+**Status on photos: stopped before the test.** Photo embeddings fail the checks set for them
+below: how alike two photos are follows the circumstances of the photo more than the design. T-M4a
+was therefore **not computed** from them, and nothing in this part says whether formations form series. The
+definitions and checks were written on 2026-12-25 and committed (`0a8257d`) before any similarity
+between two formations was computed; none is adopted. No holdout photo was embedded. Code:
+`src/analysis/series.py` (the test, standard library), `src/analysis/embed.py` (embeddings) and
+`src/analysis/embed_checks.py` (photo kinds and the checks), the last two in the separate
+environment; tests in `tests/test_series.py` and `tests/test_embed.py` (made-up data).
+
+**Frozen setting.** Formations with an image embedding or vector geometry; pairs within 14 days
+and 100 km whose similarity is in the top 5% of all pairs; designs shuffled among formations of
+the same year and country; a result at 1.5 times the shuffled count and above the copying
+baseline. Primary, one-sided.
+
+**Proposed definitions** (what the frozen text leaves open):
+1. **Model.** DINOv2-base (Meta, Apache 2.0), `facebook/dinov2-base` at revision `f9e44c81`,
+   weights sha256 `d73036b5…`, half precision. An embedding is the model's image token, 768
+   numbers scaled to length 1. The whole photo is padded to a square, never cropped or stretched,
+   at 224 pixels.
+2. **Photos.** Files listed for one formation only, at least 200 pixels on the shorter side; at
+   most 12 per formation, photographers in turn, each one's best first by `pick.py`'s score from
+   filename, credit and size.
+3. **Which photos show the design.** 480 random exploration photos, one per formation, were
+   labelled by eye (by the model running this session) as *design* (a real photo from the air with
+   the whole design in view, filling a good part of the frame, nothing drawn on it), *drawing* (one
+   plain drawing of the design) or *other* (ground shots, close-ups, distant views, collages,
+   annotated pictures): `data/analysis/photo_kind_labels.csv`. A linear classifier on the
+   embeddings is fitted on 360 and checked on the other 120. A photo counts as *design* at the
+   lowest of the probabilities 0.5, 0.6, 0.7, 0.8, 0.9 that gives at least 90% precision on the 120.
+4. **The same picture under two formations.** Photos of different formations whose average hashes
+   differ by at most 6 of 64 bits and whose similarity is at least 0.95 are taken as one picture
+   filed twice, and both are dropped.
+5. **One vector per formation.** The mean of each photographer's design photos, then the mean over
+   photographers (uncredited photos count as one), scaled to length 1. Similarity is the dot product.
+6. **Sample.** Date appeared if a source gives it to the day, else date found, to the day; location
+   precision at most 5,000 m; country known; each split group once, at its member with the finest
+   location precision (ties: lowest ID). Location errors (`data/geo/disagreements.csv`) and records
+   marked as not crop formations are left out.
+7. **Close and alike.** Close: dates at most 14 days apart, across a new year too, and at most
+   100 km apart. Alike: similarity in the top 5% of all pairs of the sample, whatever their dates
+   and places.
+8. **Shuffle.** Design vectors shuffled among the sample's formations of the same calendar year and
+   country, 10,000 draws with `confirm.py`'s seed; the baseline is the median count; p is one-sided.
+9. **Copying baseline.** Known teams' formations with plans or footage dated before: 2 in the
+   index (both footage), 30 needed, so "not available"; a result could score at half weight at most.
+
+**Does an embedding follow the design, or the photo?** The shuffle does not protect against this.
+Formations close in time and place share the photographer, the flight, the crop's ripeness and the
+light, and the shuffle breaks those links along with the designs'. So before T-M4a is computed the
+embeddings must pass three checks, fixed here:
+- **Check 1, made-up photos** (`src/benchmark/render.py`): 8 designs, each in 8 fields (crop colour,
+  light, tramlines, camera). How often is the same design in another field more alike than another
+  design in the same field? Pass: at least 80% (50% means design and field pull equally).
+- **Check 2, real photos:** how often are two photos of one formation by different photographers more
+  alike than two photos by one photographer of different formations within 14 days? Pass: at least
+  80%. The two photos of one formation also share the field, which flatters the embedding, so the
+  same figure is given for the photos' **corners** alone, which hold field and hardly any design.
+- **Check 3, drawings:** for formations with both a design photo and a plain drawing, how much of the
+  photos' similarity between two formations is explained by their drawings' similarity, and how much
+  by the circumstances (likeness of the corners, a shared photographer, the gap in day of the year,
+  the same crop, the same year)? Pass: the drawings add more to the explained variance of the ranks
+  than the circumstances do. Differences in drawing style blur this check, against the embedding.
+
+The checks are run on the whole photo, on the photo without colour and at 448 pixels. If the
+whole photo fails and another view passes all three, that view is proposed instead, a choice made
+by the checks and not by T-M4a's result. If no view passes, the finding is that embeddings follow
+the photo rather than the design, and T-M4a is not computed from them. If T-M4a is computed, the same
+test on the corners alone is its control.
+
+**Sample on the exploration split.** Of 4,003 formations, 1,465 with a day-precise date, a location to
+5 km and a usable photo were shortlisted (10,145 photos). The classifier reached
+95% precision and 82% recall on the 120 check photos for *design* (at probability 0.7), and 90% and
+90% for *drawing* (0.5; only 10 true drawings, so a rough figure). 1,131 formations have at least one
+design photo (3,511 photos) and 591 a plain drawing (1,157); 40 photos were dropped as filed under two
+formations. Under the sample rules that leaves **958 groups** (808 in Great Britain, 1984 to 2026)
+with 2,329 close pairs: ample for the test. The holdout count was not looked at. Left out beforehand:
+41 formations that are location errors or marked as not crop formations. The second list (`scope.csv`,
+50 records, 32 of them in this split, sha256 `3c9bd4f5…`) comes from a review not yet merged; it was
+read as it stood on 2026-12-24.
+
+**Result of the checks (2026-12-25).** No view passes all three. Logged as I0028 to I0030.
+
+| View | 1. Same design beats same field (needs 80%) | 2. Same formation beats same photographer (needs 80%) | 3. Drawings add / circumstances add (drawings must add more) | Passes |
+|---|---|---|---|---|
+| Whole photo, 224 px (proposed) | 60% | 86% | 0.068 / 0.167 | No |
+| Without colour | 70% | 87% | 0.106 / 0.117 | No |
+| 448 px | 92% | 88% | 0.078 / 0.173 | No |
+| Corners only (control) | 0% | 52% | — | — |
+
+Check 2 rests on 427 formations photographed by two or more named photographers and 2,351 pairs of
+formations by one photographer; check 3 on 456 formations with a photo and a drawing (103,740 pairs). The 95%
+intervals of the drawings' lead in check 3, resampling formations, are −0.163 to −0.045 (whole),
+−0.065 to 0.039 (without colour, so a tie) and −0.160 to −0.033 (448 px).
+
+**What this shows.**
+- *Embeddings do see the design.* They recognise a formation across photographers (check 2, where the
+  corners alone are at chance), and a formation's photo picks out its own drawing over another
+  formation's 93% of the time.
+- *But between different formations, likeness follows the photo's look more.* Nearly all of the
+  circumstances' share comes from the corners (0.09 to 0.15); a shared photographer, season, crop and
+  year add under 0.01 each once the corners are known. Without the corners in the comparison the drawings add more
+  (0.09 to 0.13 against 0.03), so check 3 turns on how alike the photos' surroundings, light and framing are.
+- *And that look would pass for a series.* Added after the checks were read (I0031): T-M4a's sums on
+  the **corners alone** give 429 alike close pairs against 241 shuffled, **1.78 times, p 0.0001**, over the
+  1.5 threshold with hardly any design in view. Formations close in time and place share a photographer in 70% of
+  pairs, others of the same year and country in 44%, and the shuffle breaks that link. A high T-M4a
+  count from photo embeddings could therefore not be read as a series.
+
+**Limits.** The labels are one model's reading of small pictures. The made-up photos are plainer than real
+ones, and most share an outer ring, which makes check 1 strict. Where a design fills the frame, the corners
+hold a little of it. Differences in drawing style count against the embeddings in check 3. Only one model
+was tried.
+
+**Recommendation: do not register T-M4a on photo embeddings.** The frozen text also allows vector geometry,
+which holds no field or light, but only 15 formations are traced. The nearer route is embeddings of
+the plain **drawings**: 522 exploration groups have one, with 672 close pairs. They have their own confound,
+the illustrator's style, so they need checks of the same kind, fixed first (next section).
+
+### T-M4a on drawings
+
+**Status: explored, not registered.** The definitions and checks were written on 2026-12-25 and committed
+(`7e7287a`) before any similarity between two drawings was computed (James asked for this follow-up that day);
+none of it is adopted. Exploration split only. Code: `src/analysis/drawing_checks.py`,
+with `series.py`, `embed.py` and `embed_checks.py`. Everything not named here is as above: model, sample,
+close, alike, shuffle and copying baseline.
+
+What was looked at first: who is credited with the drawings, how many there are, and 120 random ones by eye,
+to write the cleaning rules. One hand, Bertold Zugelder with cropcirclecenter.com, has about 30% of them.
+
+**Proposed definitions.**
+1. **Drawings.** The photos classified as *drawing* above, kept if they have an even background and one ink
+   colour (`plain_drawing`: the upper quartile of the border's distance from its median colour is at most
+   25 of 255, the ink's at most 60). This leaves out photographed sketches and coloured artwork: 865 of 1,157 stay,
+   for 531 formations. Of the 120 looked at, 89 stay, of which about five are poor (a star map, a page with two
+   figures, a photographed sketch).
+2. **Views.** *plain* (proposed): the ink alone, black on white, without captions, logos and frames, cropped to
+   the design, at 448 pixels. *turned*: the same at 224 pixels in eight directions, averaged, since which way up a
+   drawing is means little. *sharp*: the drawing as published, at 448 pixels. The first of the three, in this
+   order, that passes every check is used.
+3. **Hand.** Who drew it, from the credit, with cropcirclecenter.com joined to Zugelder and solarstar48 to maya48 (my reading of the credits and the drawing style). One vector
+   per formation: the mean of each hand's drawings, then over hands.
+
+**Checks. A view must pass all four.**
+- **Check 1, made-up drawings:** 8 designs, each in 8 styles like the archives' (black, grey on a gradient, pale
+  grey, green, white on black, outlines, with a scale bar and caption, pencil), turned and scaled. How often is
+  the same design in another style more alike than another design in the same style? Pass: at least 80%.
+- **Check 2, two hands:** how often are two drawings of one formation by different hands more alike than two
+  drawings by one hand of different formations within 14 days? Copies of one drawing under two credits (rule 4
+  above) count once. Pass: at least 80%.
+- **Check 3, photos:** for formations with a drawing and a design photo, how much of the drawings' similarity is
+  explained by the photos' similarity (without colour, the view that followed the design best), and how much by the
+  circumstances (likeness of the drawings' corners, a shared hand, season, crop, year)? Pass: the photos add more.
+- **Check 4, style alone:** T-M4a's sums on the **corners** of the drawings as published, which hold background,
+  caption and logo and little of the design. Pass: under 1.5 times the shuffled count, and p over 0.05. This is the control
+  that the photos would have failed.
+
+**If a view passes,** T-M4a is computed once on it as the primary, then as fixed variants: the other views;
+shuffled only among formations drawn by the same hand; without close pairs under 5 km apart (the location
+limit), which could be one formation recorded twice; Great Britain only; top 2.5% and 10%; 7 and 28 days; 50 km.
+The alike close pairs are then looked at by eye. **Registering is recommended only if** the primary, the same-hand
+shuffle and the version without pairs under 5 km all reach 1.5 times with p under 0.05. If no view passes, T-M4a is
+not computed on drawings.
+
+**Sample on the exploration split:** 474 groups, 552 close pairs.
+
+**Result of the checks.** All three views pass all four, so *plain* is used, as proposed. Logged as I0032 to I0034.
+
+| View | 1. Same design beats same style (needs 80%) | 2. Same formation beats same hand (needs 80%) | 3. Photos add / circumstances add (photos must add more) | 4. Style alone (needs under 1.5, p over 0.05) |
+|---|---|---|---|---|
+| Plain (used) | 98% | 94% | 0.117 / 0.048 | 1.14 times, p 0.09 |
+| Turned | 98% | 95% | 0.131 / 0.071 | the same |
+| As published | 97% | 92% | 0.125 / 0.065 | the same |
+
+Check 2 rests on 149 formations drawn by two or more hands and 767 pairs of formations by one hand; check 3 on 413
+formations (85,078 pairs). The 95% intervals of the photos' lead in check 3 are 0.006 to 0.128 (plain),
+−0.008 to 0.128 (turned) and 0.002 to 0.116 (as published), so that check is passed, but not by a wide margin.
+
+**Result of T-M4a on exploration.** Logged as I0035 (primary) to I0045.
+
+| | Close pairs | Alike | Shuffled (median) | Ratio | p |
+|---|---|---|---|---|---|
+| **Primary** | 552 | 46 | 33 | **1.39** | 0.010 |
+| Shuffled within the same hand too | 552 | 46 | 36 | 1.28 | 0.029 |
+| Without pairs under 5 km apart | 504 | 40 | 30 | 1.33 | 0.035 |
+| View turned | 552 | 39 | 31 | 1.26 | 0.088 |
+| View as published | 552 | 54 | 42 | 1.29 | 0.028 |
+| Great Britain only | 547 | 42 | 30 | 1.40 | 0.022 |
+| Top 2.5% | 552 | 22 | 17 | 1.29 | 0.13 |
+| Top 10% | 552 | 80 | 64 | 1.25 | 0.016 |
+| 7 days | 298 | 31 | 18 | 1.72 | 0.0015 |
+| 28 days | 1,009 | 75 | 62 | 1.21 | 0.036 |
+| 50 km | 389 | 37 | 23 | 1.61 | 0.003 |
+
+**What this shows.**
+- *A weak lean, not a result.* The primary has about 13 more alike pairs than shuffling gives, out of 552. The ratio is over 1 in every
+  variant, but the primary, the same-hand shuffle and the version without near pairs are all under the frozen 1.5.
+- *Closer pairs lean more:* 1.72 times within 7 days, 1.61 within 50 km. These are two of ten variants and were seen here, so
+  they are a reason for a new hypothesis on new data, not for changing this one's window.
+- *Style explains part of it at most.* The two drawings of an alike pair share a main hand in 39% of cases, those of any close pair in
+  36%; shuffling within hands takes the ratio from 1.39 to 1.28.
+- *By eye,* most of the 46 pairs share a type (round, many-fold, equally dense) more than a motif; a few look like families, such as three rayed
+  designs of 2001. One pair, CC-2020-GB-0003 and CC-2020-GB-0004, is the same design on the same day about 1 km apart, so probably
+  one formation recorded twice; the version without near pairs leaves it out.
+- *Alike is not a series by one maker.* Fashion within a season, or one team copying another, would give the same count, and the copying
+  baseline that should tell these apart is not available (2 formations, 30 needed).
+
+**Could the holdout settle it?** Hardly. The holdout was not looked at; if it has drawings as often as the exploration split, it
+gives about 181 groups, 80 close pairs and 5 alike pairs by shuffling. In 200 random samples of that size from the exploration
+groups, the test reached 1.5 times with p under 0.05 in 12%.
+
+**Limits.** Only formations that someone drew are in: the better known ones, mostly in Great Britain (407 of 474). Drawings are
+readings of a formation, not measurements. The drawing classifier was checked on only 10 true drawings. One model was tried.
+
+**Recommendation: do not register T-M4a on drawings now.** The rule set beforehand is not met, and the holdout is too small to
+settle an effect of this size, so a run would most likely spend it for nothing. It is worth another look once traced geometry covers
+some hundreds of formations, or once enough dated copies are known for the copying baseline. For the tracer, the plain drawings
+are a usable reference: a formation's drawing picks out its own photo over another's in 87% of comparisons.
+
 ## Scoring (Phase 4)
 
 **Status: built 2026-12-21; the eleven mapping questions answered 2026-12-24;
@@ -1048,6 +1273,10 @@ python3 src/analysis/split.py          # assign the split, rebuild data/analysis
 python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
 python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
 python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
+$PY src/analysis/embed.py <bundle>     # photo embeddings -> $CC_CACHE/embeddings/ ($PY: the separate environment)
+$PY src/analysis/embed_checks.py <bundle> real --view whole   # do they follow the design? (T-M4a)
+$PY src/analysis/drawing_checks.py <bundle> embed --view plain    # the same for drawings: embed, checks, test, pairs
+$PY src/analysis/drawing_checks.py <bundle> checks --view plain
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001
