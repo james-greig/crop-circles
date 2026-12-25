@@ -78,7 +78,7 @@ Seeds 7 and 8, 76 synthetic photos on map version 6: 12 clean, 26 typical, 38 ha
 | Twins found, neat and flawed | no twins | 11 of 11, 10 of 10 | 11 of 11, 10 of 10 | passes |
 | Flaw within two of its errors | no twins | 10 of 10 | 10 of 10 | passes |
 | Same answer from three nudges | 99.8% | 99.8% | 99.7% | passes |
-| Longest fit | 0.2 s | 0.7 s | 0.5 s | passes |
+| Longest fit | 0.3 s | 0.3 s | 0.4 s | passes |
 
 Started from the proposals, nearest or furthest, the verdicts are the same and the figures almost so.
 Today's tracer brought back 5 of 10 flaws within tolerance on typical photos and 4 of 10 on hard ones. The fit brought back all 20.
@@ -118,8 +118,8 @@ as the camera's error in the size of a metre is not in the stated errors yet (st
 3. **An edge built off round** has far too wide a stated error on its radius, about 4 cm against 0.5 cm for a round one on typical
    photos, because the departure is counted as scatter.
 4. **The end of a band with fewer than six points** is not fitted: 1 of 158 edges on clean photos, 1 of 336 typical, 1 of 494 hard.
-5. **A long list is slower.** Given every proposal on a photo (up to 1,340), the fit took 10 to 60 s, and 81 s at worst. The Mac was
-   busy, and the same photo's time doubled between runs. The time mark is for the known shapes only.
+5. **A long list is slower.** Given every proposal on a photo (up to 1,340), the fit took up to 64 s in the check and 118 s in tuning. The Mac was
+   busy, and times doubled between two runs of the same photos. The time mark is for the known shapes only.
 6. **Waves across a long gap** can be large and false (see the settings). The unseen stretches are listed beside them.
 
 ## What is unsettled
