@@ -597,8 +597,9 @@ def summary_md(out_dir):
     by = {}
     for r in results:
         by.setdefault((r["case"], r["stage"], r["condition"]), []).append(r)
+    ran = {r["case"] for r in results}
     for c in designs.library():
-        for i, p in enumerate(c["probes"]):
+        for i, p in enumerate(c["probes"] if c["name"] in ran else []):
             cells = []
             for st, cond in order:
                 rs = by.get((c["name"], st, cond), [])

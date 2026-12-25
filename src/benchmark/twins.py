@@ -111,8 +111,14 @@ def read(pair, m, X, Y):
         return {"value": float(v @ u), "off": float(np.hypot(*(v - size * u)))}
     p, q = _spoke(at["spoke"])["points"]
     if flaw == "one spoke turned":
-        s = passmarks.read_strip(m, X, Y, p, q, 0.05, 0.97, reach=2.0)
-        return None if "turn" not in s else {"value": s["turn"] * math.copysign(1, size), "off": abs(s["turn"] - size)}
+        # the turn about the centre that most of the spoke's length lies at: a line fitted through a spoke drawn in two
+        # pieces, one where the neat twin's is and one beside it, would read the step between them as a turn
+        t, off = passmarks.strip_middle(m, X, Y, p, q, 0.05, 0.97, reach=2.0)
+        ok = np.isfinite(off)
+        if ok.mean() < passmarks.SEEN:
+            return None
+        v = math.degrees(float(np.median(np.arctan2(off[ok], SPOKE[0] + t[ok] * (SPOKE[1] - SPOKE[0])))))
+        return {"value": v * math.copysign(1, size), "off": abs(v - size)}
     t, off = passmarks.strip_middle(m, X, Y, p, q, 0.05, 0.97, reach=0.6)
     gone = float(np.isnan(off).mean())
     return {"value": gone, "off": 1 - gone}
@@ -212,7 +218,7 @@ def judge(pair, cond, q):
     tolerance(); within: inside two of the margins the trace gives, or NOT_GIVEN."""
     r, s = q["read"], q["stated"]
     if pair["flaw"] == "one spoke missing":
-        return {"kept": q["found"], "close": q["found"], "within": q["found"]}
+        return {"kept": q["found"], "close": q["found"], "within": q["found"] if q["margins"] else NOT_GIVEN}
     size = abs(pair["size"])
     inside = NOT_GIVEN if not q["margins"] else bool(
         s and s["sigma"] and abs(s["value"] - size) <= passmarks.SIGMAS * s["sigma"])

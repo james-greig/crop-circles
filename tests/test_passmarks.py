@@ -269,9 +269,18 @@ class Twins(unittest.TestCase):
             self.assertEqual([twins.judge(p, "clean", perfected)[k] for k in ("kept", "close")], [False, False], p["name"])
             neat = self.marks(p, "neat", p["neat"]["design"]["shapes"])
             self.assertTrue(neat["found"], p["name"])
+            self.assertEqual(got["within"], NOT_GIVEN)                   # no margins: not a pass
             if p["flaw"] != "one spoke missing":
-                self.assertEqual(got["within"], NOT_GIVEN)               # no margins: not a pass
                 self.assertLess(abs(neat["read"]["value"]), 0.06 if "turned" in p["flaw"] else 0.008, p["name"])
+
+    def test_a_spoke_straightened_for_most_of_its_length_has_lost_its_turn(self):
+        # as today's tracer draws it: most of the spoke where its neat twin's is, and a short piece where it truly ends
+        p = self.pairs["spoke_1deg"]
+        (a, b), (c, d) = (np.array(p[side]["design"]["shapes"][9]["points"]) for side in ("neat", "flawed"))
+        shapes = list(p["flawed"]["design"]["shapes"])
+        shapes[9:10] = [path([tuple(a), tuple(a + 0.7 * (b - a))], 0.6), path([tuple(c + 0.6 * (d - c)), tuple(d)], 0.6)]
+        got = self.marks(p, "flawed", shapes)
+        self.assertEqual([twins.judge(p, "clean", got)[k] for k in ("kept", "close")], [False, False], got)
 
     def test_a_flaw_within_its_margin(self):
         def sigma(shapes, sd, **more):
