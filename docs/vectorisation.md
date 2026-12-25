@@ -829,7 +829,7 @@ vectoriser imposes the properties the research is meant to measure:
 symmetry averaging removes and invents elements, the outer ring is made
 round twice, and most analyses read the idealised trace. Until the
 vectoriser is rebuilt as a measuring instrument and benchmarked:
-- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the eleven
+- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the fourteen
   re-traces James approved on 2026-12-25, one of them replaced again that day
   (data/geometry/README.md);
 - the analyses read the measured layer only, and leave blank what it cannot
