@@ -22,6 +22,7 @@ import math
 import cv2
 import numpy as np
 
+VERSION = 1             # raised whenever the same photo and marks could give a different edge (evidence.py keeps it)
 LO, HI = 0.75, 1.30     # the strip searched, as shares of the rough ellipse's radius
 SECTORS = 72            # directions scored
 TRIES = 30000           # curves tried

@@ -36,6 +36,7 @@ import cv2
 import numpy as np
 from scipy.special import ndtr as _ndtr
 
+VERSION = 1             # raised whenever the same photo could give different tracks (evidence.py keeps it)
 WORK_PX = 1200          # the photo is read at this size (longer side) where it is not already near it ...
 AS_IS = (1000, 1400)    # ... which is in here: every distance below is in px of the photo as read
 LINE_PX = (3, 5)        # widths of track looked for, px

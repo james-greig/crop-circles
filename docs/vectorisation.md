@@ -86,7 +86,9 @@ Two kinds of vectors, for two jobs.
 
    Marks, the correction and its figures are saved per formation in
    `data/geometry/rectify/<id>.json`; the corrected image stays in the
-   private cache.
+   private cache. That file is replaced each time. The permanent record of how
+   a correction was made is its evidence record (data-model.md, "Evidence
+   records").
 3. **Set the scale**: from a surveyed diameter, the tramlines, or the
    field boundary from mapping data. `src/geometry/trace.py` takes a given
    outer diameter (`--diameter`), or the evenly spaced tramline set at a

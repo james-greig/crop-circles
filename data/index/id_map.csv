@@ -485,6 +485,8 @@ crop_decoder,1990-07-11-allington-down-wiltshire,CC-1990-GB-0036,2026-12-19
 vigay_iccdb,uk1990bk,CC-1990-GB-0036,2026-12-19
 vigay_iccdb,uk1990bl,CC-1990-GB-0037,2026-12-19
 vigay_iccdb,uk1990bm,CC-1990-GB-0038,2026-12-19
+_retired,CC-1990-GB-0075,CC-1990-GB-0039,2026-12-25
+connector,1990/Etchilhampton90,CC-1990-GB-0039,2026-12-19
 vigay_iccdb,uk1990bn,CC-1990-GB-0039,2026-12-19
 vigay_iccdb,uk1990bo,CC-1990-GB-0040,2026-12-19
 vigay_iccdb,uk1990bp,CC-1990-GB-0041,2026-12-19
@@ -541,7 +543,6 @@ crop_decoder,1990-porthole-farm-selsey-west-sussex,CC-1990-GB-0068,2026-12-19
 crop_decoder,1990-rathfinny-farm-alfriston-east-sussex,CC-1990-GB-0069,2026-12-19
 crop_decoder,1990-sessingham-farm-wickstreet-east-sussex,CC-1990-GB-0070,2026-12-19
 crop_decoder,1990-sompting-west-sussex,CC-1990-GB-0071,2026-12-19
-connector,1990/Etchilhampton90,CC-1990-GB-0075,2026-12-19
 connector,1990/Morganshill90,CC-1990-GB-0079,2026-12-19
 connector,1990/Punchbowl90,CC-1990-GB-0080,2026-12-19
 connector,1990/allington90,CC-1990-GB-0082,2026-12-19
@@ -1467,6 +1468,8 @@ vigay_iccdb,uk1995bu,CC-1995-GB-0047,2026-12-19
 _retired,CC-1995-GB-0213,CC-1995-GB-0048,2026-12-19
 connector,1995/strat95,CC-1995-GB-0048,2026-12-19
 vigay_iccdb,uk1995bv,CC-1995-GB-0048,2026-12-19
+_retired,CC-1995-GB-0129,CC-1995-GB-0049,2026-12-25
+crop_decoder,1995-07-07-whitchurch-hampshire,CC-1995-GB-0049,2026-12-19
 vigay_iccdb,uk1995bw,CC-1995-GB-0049,2026-12-19
 vigay_iccdb,uk1995bx,CC-1995-GB-0050,2026-12-19
 vigay_iccdb,uk1995by,CC-1995-GB-0051,2026-12-19
@@ -1559,7 +1562,6 @@ crop_decoder,1995-06-20-bishops-sutton-hampshire,CC-1995-GB-0125,2026-12-19
 _retired,CC-1995-GB-0206,CC-1995-GB-0127,2026-12-19
 connector,1995/oldpond95,CC-1995-GB-0127,2026-12-19
 crop_decoder,1995-07-02-old-pond-hampshire,CC-1995-GB-0127,2026-12-19
-crop_decoder,1995-07-07-whitchurch-hampshire,CC-1995-GB-0129,2026-12-19
 crop_decoder,1995-07-15-kingsclere-hampshire,CC-1995-GB-0130,2026-12-19
 _retired,CC-1995-GB-0177,CC-1995-GB-0131,2026-12-19
 connector,1995/Broombriggs%201995a,CC-1995-GB-0131,2026-12-19
@@ -1695,6 +1697,8 @@ vigay_iccdb,uk1996ah,CC-1996-GB-0008,2026-12-19
 vigay_iccdb,uk1996ai,CC-1996-GB-0009,2026-12-19
 vigay_iccdb,uk1996aj,CC-1996-GB-0010,2026-12-19
 _retired,CC-1996-GB-0137,CC-1996-GB-0011,2026-12-19
+_retired,CC-1996-GB-0173,CC-1996-GB-0011,2026-12-25
+connector,1996/east96,CC-1996-GB-0011,2026-12-19
 crop_decoder,1996-06-17-east-field-alton-barnes-wiltshire,CC-1996-GB-0011,2026-12-19
 cropcirclesonline,crop-circle-photo-151,CC-1996-GB-0011,2026-12-19
 vigay_iccdb,uk1996ak,CC-1996-GB-0011,2026-12-19
@@ -1855,7 +1859,13 @@ _retired,CC-1996-GB-0211,CC-1996-GB-0052,2026-12-19
 connector,1996/somer96,CC-1996-GB-0052,2026-12-19
 crop_decoder,1996-07-27-somerton-somerset,CC-1996-GB-0052,2026-12-19
 vigay_iccdb,uk1996ci,CC-1996-GB-0052,2026-12-19
+_retired,CC-1996-GB-0103,CC-1996-GB-0053,2026-12-25
+_retired,CC-1996-GB-0141,CC-1996-GB-0053,2026-12-19
+_retired,CC-1996-GB-0220,CC-1996-GB-0053,2026-12-19
+connector,1996/wind96,CC-1996-GB-0053,2026-12-19
+crop_decoder,1996-07-29-windmill-hill-wiltshire,CC-1996-GB-0053,2026-12-19
 crop_decoder,1996-07-30-avebury-trusloe-wiltshire,CC-1996-GB-0053,2026-12-19
+cropcirclesonline,crop-circle-photo-155,CC-1996-GB-0053,2026-12-19
 vigay_iccdb,uk1996ck,CC-1996-GB-0053,2026-12-19
 _retired,CC-1996-GB-0219,CC-1996-GB-0054,2026-12-19
 connector,1996/willy96,CC-1996-GB-0054,2026-12-19
@@ -1930,11 +1940,6 @@ crop_decoder,1996-07-26-longparish-hampshire,CC-1996-GB-0100,2026-12-19
 _retired,CC-1996-GB-0214,CC-1996-GB-0102,2026-12-19
 connector,1996/suss96a,CC-1996-GB-0102,2026-12-19
 crop_decoder,1996-07-27-ovingdean-sussex,CC-1996-GB-0102,2026-12-19
-_retired,CC-1996-GB-0141,CC-1996-GB-0103,2026-12-19
-_retired,CC-1996-GB-0220,CC-1996-GB-0103,2026-12-19
-connector,1996/wind96,CC-1996-GB-0103,2026-12-19
-crop_decoder,1996-07-29-windmill-hill-wiltshire,CC-1996-GB-0103,2026-12-19
-cropcirclesonline,crop-circle-photo-155,CC-1996-GB-0103,2026-12-19
 _retired,CC-1996-GB-0176,CC-1996-GB-0104,2026-12-19
 connector,1996/etch96,CC-1996-GB-0104,2026-12-19
 crop_decoder,1996-07-30-etchilhampton-wiltshire,CC-1996-GB-0104,2026-12-19
@@ -2000,7 +2005,6 @@ connector,1996/aynho96,CC-1996-GB-0149,2026-12-19
 connector,1996/baya96,CC-1996-GB-0152,2026-12-19
 connector,1996/bristol96,CC-1996-GB-0156,2026-12-19
 connector,1996/butter96,CC-1996-GB-0159,2026-12-19
-connector,1996/east96,CC-1996-GB-0173,2026-12-19
 connector,1996/end96,CC-1996-GB-0174,2026-12-19
 connector,1996/end96a,CC-1996-GB-0175,2026-12-19
 connector,1996/m696,CC-1996-GB-0189,2026-12-19
@@ -2346,6 +2350,8 @@ crop_decoder,1997-08-05-fosbury-fort-wiltshire,CC-1997-GB-0079,2026-12-19
 crop_decoder,1997-08-05-vernham-dean-hampshire,CC-1997-GB-0079,2026-12-19
 vigay_iccdb,uk1997da,CC-1997-GB-0079,2026-12-19
 vigay_iccdb,uk1997db,CC-1997-GB-0080,2026-12-19
+_retired,CC-1997-GB-0198,CC-1997-GB-0081,2026-12-25
+connector,1997/hanborough97,CC-1997-GB-0081,2026-12-19
 vigay_iccdb,uk1997dc,CC-1997-GB-0081,2026-12-19
 vigay_iccdb,uk1997dd,CC-1997-GB-0082,2026-12-19
 vigay_iccdb,uk1997de,CC-1997-GB-0083,2026-12-19
@@ -2465,7 +2471,6 @@ connector,1997/drox97,CC-1997-GB-0185,2026-12-19
 connector,1997/eastfield97,CC-1997-GB-0188,2026-12-19
 connector,1997/etchilhampton97c,CC-1997-GB-0192,2026-12-19
 connector,1997/finmere97,CC-1997-GB-0194,2026-12-19
-connector,1997/hanborough97,CC-1997-GB-0198,2026-12-19
 connector,1997/haselbury97,CC-1997-GB-0199,2026-12-19
 connector,1997/kilmeston97,CC-1997-GB-0203,2026-12-19
 connector,1997/landend97,CC-1997-GB-0204,2026-12-19
@@ -2502,7 +2507,9 @@ crop_decoder,1997-07-18-texel-netherlands,CC-1997-NL-0006,2026-12-19
 crop_decoder,1997-07-31-groenstraat-heikant-province-zeeland-netherlands,CC-1997-NL-0007,2026-12-19
 connector,inter97/brummen97,CC-1997-NL-0010,2026-12-19
 connector,inter97/emmen97b,CC-1997-NL-0012,2026-12-19
+_retired,CC-1997-XX-0008,CC-1997-NL-0013,2026-12-25
 connector,inter97/leimuiden97,CC-1997-NL-0013,2026-12-19
+crop_decoder,1997-leimuiden-north-holland,CC-1997-NL-0013,2026-12-19
 connector,inter97/schouwen97,CC-1997-NL-0014,2026-12-19
 _retired,CC-1997-XX-0003,CC-1997-NL-0016,2026-12-19
 connector,inter97/vlissingen97,CC-1997-NL-0016,2026-12-19
@@ -2548,21 +2555,22 @@ crop_decoder,1997-07-01-a-crop-circle,CC-1997-XX-0001,2026-12-19
 crop_decoder,1997-07-17-a-crop-circle,CC-1997-XX-0002,2026-12-19
 crop_decoder,1997-a-fourth-crop-circle-formation-was,CC-1997-XX-0006,2026-12-19
 crop_decoder,1997-austrian-newspapers,CC-1997-XX-0007,2026-12-19
-crop_decoder,1997-leimuiden-north-holland,CC-1997-XX-0008,2026-12-19
 crop_decoder,1997-thing-and,CC-1997-XX-0009,2026-12-19
 crop_decoder,1997-z-e-u-s-visited-the-formation-and,CC-1997-XX-0010,2026-12-19
 vigay_iccdb,be1998aa,CC-1998-BE-0001,2026-12-19
 vigay_iccdb,be1998ab,CC-1998-BE-0002,2026-12-19
 vigay_iccdb,be1998ac,CC-1998-BE-0003,2026-12-19
+_retired,CC-1998-BE-0009,CC-1998-BE-0004,2026-12-25
+_retired,CC-1998-BE-0011,CC-1998-BE-0004,2026-12-19
+connector,inter98/Oostkappelleveld98,CC-1998-BE-0004,2026-12-19
+crop_decoder,1998-07-17-oostkappelleveld-belgium,CC-1998-BE-0004,2026-12-19
 vigay_iccdb,be1998ad,CC-1998-BE-0004,2026-12-19
 vigay_iccdb,be1998ae,CC-1998-BE-0005,2026-12-19
+_retired,CC-1998-BE-0010,CC-1998-BE-0006,2026-12-25
+crop_decoder,1998-07-22-leystraat-belgium,CC-1998-BE-0006,2026-12-19
 vigay_iccdb,be1998af,CC-1998-BE-0006,2026-12-19
 vigay_iccdb,be1998ag,CC-1998-BE-0007,2026-12-19
 vigay_iccdb,be1998ah,CC-1998-BE-0008,2026-12-19
-_retired,CC-1998-BE-0011,CC-1998-BE-0009,2026-12-19
-connector,inter98/Oostkappelleveld98,CC-1998-BE-0009,2026-12-19
-crop_decoder,1998-07-17-oostkappelleveld-belgium,CC-1998-BE-0009,2026-12-19
-crop_decoder,1998-07-22-leystraat-belgium,CC-1998-BE-0010,2026-12-19
 _retired,CC-1998-CA-0005,CC-1998-CA-0001,2026-12-19
 connector,inter98/Conquest98,CC-1998-CA-0001,2026-12-19
 crop_decoder,1998-08-09-conquest-canada,CC-1998-CA-0001,2026-12-19
@@ -2602,6 +2610,8 @@ connector,1998/weyhill98,CC-1998-GB-0001,2026-12-19
 crop_decoder,1998-04-19-weyhill-hampshire,CC-1998-GB-0001,2026-12-19
 vigay_iccdb,uk1998aa,CC-1998-GB-0001,2026-12-19
 _retired,CC-1998-GB-0146,CC-1998-GB-0002,2026-12-19
+_retired,CC-1998-GB-0234,CC-1998-GB-0002,2026-12-25
+connector,1998/silbury98,CC-1998-GB-0002,2026-12-19
 crop_decoder,1998-05-04-west-kennett-longbarrow-wiltshire,CC-1998-GB-0002,2026-12-19
 cropcirclesonline,crop-circle-photo-164,CC-1998-GB-0002,2026-12-19
 vigay_iccdb,uk1998ab,CC-1998-GB-0002,2026-12-19
@@ -2776,6 +2786,8 @@ connector,1998/fareham98,CC-1998-GB-0059,2026-12-19
 crop_decoder,1998-07-11-fareham-hampshire,CC-1998-GB-0059,2026-12-19
 cropcirclesonline,crop-circle-photo-169,CC-1998-GB-0059,2026-12-19
 vigay_iccdb,uk1998cg,CC-1998-GB-0059,2026-12-19
+_retired,CC-1998-GB-0207,CC-1998-GB-0060,2026-12-25
+connector,1998/eastfield98,CC-1998-GB-0060,2026-12-19
 crop_decoder,1998-07-09-east-field-alton-barnes-wiltshire,CC-1998-GB-0060,2026-12-19
 vigay_iccdb,uk1998ch,CC-1998-GB-0060,2026-12-19
 _retired,CC-1998-GB-0220,CC-1998-GB-0061,2026-12-19
@@ -2860,6 +2872,8 @@ _retired,CC-1998-GB-0176,CC-1998-GB-0088,2026-12-19
 connector,1998/Yatesbury98,CC-1998-GB-0088,2026-12-19
 crop_decoder,1998-08-10-yatesbury-wiltshire,CC-1998-GB-0088,2026-12-19
 vigay_iccdb,uk1998dj,CC-1998-GB-0088,2026-12-19
+_retired,CC-1998-GB-0194,CC-1998-GB-0089,2026-12-25
+connector,1998/car98,CC-1998-GB-0089,2026-12-19
 crop_decoder,1998-08-05-east-field-car-design-mitsubishi-wiltshire,CC-1998-GB-0089,2026-12-19
 vigay_iccdb,uk1998dk,CC-1998-GB-0089,2026-12-19
 vigay_iccdb,uk1998dl,CC-1998-GB-0090,2026-12-19
@@ -2986,17 +3000,14 @@ connector,1998/Countesthorpe98,CC-1998-GB-0158,2026-12-19
 connector,1998/Oare98,CC-1998-GB-0166,2026-12-19
 connector,1998/avebury98b,CC-1998-GB-0180,2026-12-19
 connector,1998/beckhampton98b,CC-1998-GB-0185,2026-12-19
-connector,1998/car98,CC-1998-GB-0194,2026-12-19
 connector,1998/chiseldon98b,CC-1998-GB-0198,2026-12-19
 connector,1998/chiseldon98e,CC-1998-GB-0201,2026-12-19
-connector,1998/eastfield98,CC-1998-GB-0207,2026-12-19
 connector,1998/ganderdown98,CC-1998-GB-0214,2026-12-19
 connector,1998/hooknorton98,CC-1998-GB-0217,2026-12-19
 connector,1998/northdown98,CC-1998-GB-0226,2026-12-19
 connector,1998/portsmouth98,CC-1998-GB-0230,2026-12-19
 connector,1998/privett98,CC-1998-GB-0231,2026-12-19
 connector,1998/rothwell98,CC-1998-GB-0232,2026-12-19
-connector,1998/silbury98,CC-1998-GB-0234,2026-12-19
 connector,1998/silbury98b,CC-1998-GB-0235,2026-12-19
 connector,1998/westoverton98b,CC-1998-GB-0242,2026-12-19
 connector,1998/yoxall98,CC-1998-GB-0245,2026-12-19
@@ -3022,9 +3033,11 @@ vigay_iccdb,us1998aq,CC-1998-US-0003,2026-12-19
 _retired,CC-1998-US-0027,CC-1998-US-0004,2026-12-19
 crop_decoder,1998-05-15-virginia-usa,CC-1998-US-0004,2026-12-19
 iccra,"ICCRA - VA - University of Virginia at Charlottesville, Albermarle County (May 15, 1998)",CC-1998-US-0004,2026-12-19
+_retired,CC-1998-US-0022,CC-1998-US-0005,2026-12-25
 _retired,CC-1998-US-0037,CC-1998-US-0005,2026-12-19
 connector,inter98/Latty98,CC-1998-US-0005,2026-12-19
 crop_decoder,1998-07-06-latty-township-usa,CC-1998-US-0005,2026-12-19
+iccra,"ICCRA - Ohio - Broughton-Latty Township, Paulding County (June 27, 1998)",CC-1998-US-0005,2026-12-19
 _retired,CC-1998-US-0023,CC-1998-US-0007,2026-12-19
 _retired,CC-1998-US-0033,CC-1998-US-0007,2026-12-19
 connector,inter98/Cache98,CC-1998-US-0007,2026-12-19
@@ -3050,7 +3063,6 @@ crop_decoder,1998-06-24-waverly-nebraska,CC-1998-US-0017,2026-12-19
 iccra,"ICCRA - NE - Waverly, Lancaster County (June 26, 1998)",CC-1998-US-0017,2026-12-19
 iccra,"ICCRA - NJ - Washington Township, Mercer County (July 10, 1998)",CC-1998-US-0018,2026-12-19
 iccra,"ICCRA - OR - Pendleton, Umatilla County (July 4, 1998)",CC-1998-US-0020,2026-12-19
-iccra,"ICCRA - Ohio - Broughton-Latty Township, Paulding County (June 27, 1998)",CC-1998-US-0022,2026-12-19
 iccra,"ICCRA - UT - College Ward, Cache Valley, Cache County (July 20, 1998)",CC-1998-US-0024,2026-12-19
 iccra,"ICCRA - UT - Cove, Cache County (July 24, 1998)",CC-1998-US-0025,2026-12-19
 iccra,"ICCRA - UT - Smithfield, Cache County (1998)",CC-1998-US-0026,2026-12-19
@@ -3420,6 +3432,8 @@ _retired,CC-1999-GB-0189,CC-1999-GB-0070,2026-12-19
 crop_decoder,1999-07-28-beckhampton-wiltshire,CC-1999-GB-0070,2026-12-19
 cropcirclesonline,crop-circle-photo-183,CC-1999-GB-0070,2026-12-19
 vigay_iccdb,uk1999du,CC-1999-GB-0070,2026-12-19
+_retired,CC-1999-GB-0197,CC-1999-GB-0071,2026-12-25
+connector,1999/Avebury/Avebury99a,CC-1999-GB-0071,2026-12-19
 crop_decoder,1999-07-29-avebury-avenue-wiltshire,CC-1999-GB-0071,2026-12-19
 vigay_iccdb,uk1999dv,CC-1999-GB-0071,2026-12-19
 _retired,CC-1999-GB-0294,CC-1999-GB-0072,2026-12-19
@@ -3610,7 +3624,6 @@ crop_decoder,1999-wimpole-hall-great-eversden-cambridgeshire,CC-1999-GB-0177,202
 connector,1999/Allington/Allington99b,CC-1999-GB-0193,2026-12-19
 connector,1999/Asthall/Asthall99a,CC-1999-GB-0195,2026-12-19
 connector,1999/Attleborough/Attleborough99a,CC-1999-GB-0196,2026-12-19
-connector,1999/Avebury/Avebury99a,CC-1999-GB-0197,2026-12-19
 connector,1999/Avebury/Avebury99b,CC-1999-GB-0198,2026-12-19
 connector,1999/Avebury/Avebury99c,CC-1999-GB-0199,2026-12-19
 connector,1999/AveburyTrusloe/Aveburytrusloe99c,CC-1999-GB-0203,2026-12-19
@@ -4622,12 +4635,13 @@ vigay_iccdb,ca2001al,CC-2001-CA-0012,2026-12-19
 vigay_iccdb,ca2001am,CC-2001-CA-0013,2026-12-19
 vigay_iccdb,ca2001an,CC-2001-CA-0014,2026-12-19
 vigay_iccdb,ca2001ao,CC-2001-CA-0015,2026-12-19
+_retired,CC-2001-CA-0021,CC-2001-CA-0016,2026-12-25
+crop_decoder,2001-09-06-vanderhoof-canada,CC-2001-CA-0016,2026-12-19
 vigay_iccdb,ca2001ap,CC-2001-CA-0016,2026-12-19
 vigay_iccdb,ca2001aq,CC-2001-CA-0017,2026-12-19
 crop_decoder,2001-04-08-canada-canada,CC-2001-CA-0018,2026-12-19
 crop_decoder,2001-05-17-aldershot-canada,CC-2001-CA-0019,2026-12-19
 crop_decoder,2001-07-02-port-mann-bridge-canada,CC-2001-CA-0020,2026-12-19
-crop_decoder,2001-09-06-vanderhoof-canada,CC-2001-CA-0021,2026-12-19
 _retired,CC-2001-CZ-0006,CC-2001-CZ-0001,2026-12-19
 crop_decoder,2001-07-02-buchlovice-czech-republic,CC-2001-CZ-0001,2026-12-19
 vigay_iccdb,cz2001aa,CC-2001-CZ-0001,2026-12-19
@@ -4830,6 +4844,8 @@ vigay_iccdb,uk2001bv,CC-2001-GB-0048,2026-12-19
 vigay_iccdb,uk2001bw,CC-2001-GB-0049,2026-12-19
 crop_decoder,2001-07-24-silbury-hill-wiltshire,CC-2001-GB-0050,2026-12-19
 vigay_iccdb,uk2001bx,CC-2001-GB-0050,2026-12-19
+_retired,CC-2001-GB-0188,CC-2001-GB-0051,2026-12-25
+connector,2001/Beckhampton2/Beckhampton2001b,CC-2001-GB-0051,2026-12-19
 crop_decoder,2001-07-24-beckhampton-wiltshire,CC-2001-GB-0051,2026-12-19
 vigay_iccdb,uk2001by,CC-2001-GB-0051,2026-12-19
 crop_decoder,2001-07-22-lockeridge-wiltshire,CC-2001-GB-0052,2026-12-19
@@ -4854,6 +4870,8 @@ connector,2001/OldShawVillage/OldShawVillage2001a,CC-2001-GB-0056,2026-12-19
 crop_decoder,2001-07-28-old-shaw-village-wiltshire,CC-2001-GB-0056,2026-12-19
 cropcirclesonline,crop-circle-photo-210,CC-2001-GB-0056,2026-12-19
 vigay_iccdb,uk2001cd,CC-2001-GB-0056,2026-12-19
+_retired,CC-2001-GB-0189,CC-2001-GB-0057,2026-12-25
+connector,2001/Beckhampton3/Beckhampton2001c,CC-2001-GB-0057,2026-12-19
 crop_decoder,2001-07-28-beckhampton-wiltshire,CC-2001-GB-0057,2026-12-19
 vigay_iccdb,uk2001ce,CC-2001-GB-0057,2026-12-19
 vigay_iccdb,uk2001cf,CC-2001-GB-0058,2026-12-19
@@ -4925,7 +4943,6 @@ crop_decoder,2001-08-10-woodborough-hill-2-wiltshire,CC-2001-GB-0078,2026-12-19
 cropcirclesonline,crop-circle-photo-214,CC-2001-GB-0078,2026-12-19
 vigay_iccdb,uk2001cz,CC-2001-GB-0078,2026-12-19
 vigay_iccdb,uk2001da,CC-2001-GB-0079,2026-12-19
-crop_decoder,2001-08-12-milk-hill-2-wiltshire,CC-2001-GB-0080,2026-12-19
 vigay_iccdb,uk2001db,CC-2001-GB-0080,2026-12-19
 vigay_iccdb,uk2001dc,CC-2001-GB-0081,2026-12-19
 _retired,CC-2001-GB-0182,CC-2001-GB-0082,2026-12-19
@@ -4935,6 +4952,10 @@ vigay_iccdb,uk2001dd,CC-2001-GB-0082,2026-12-19
 crop_decoder,2001-08-14-avebury-avenue-wiltshire,CC-2001-GB-0083,2026-12-19
 vigay_iccdb,uk2001de,CC-2001-GB-0083,2026-12-19
 _retired,CC-2001-GB-0179,CC-2001-GB-0084,2026-12-19
+_retired,CC-2001-GB-0217,CC-2001-GB-0084,2026-12-25
+_retired,CC-2001-GB-0268,CC-2001-GB-0084,2026-12-25
+connector,2001/MilkHill2/milkhill2001a,CC-2001-GB-0084,2026-12-19
+crop_decoder,2001-08-12-milk-hill-2-wiltshire,CC-2001-GB-0084,2026-12-25
 crop_decoder,2001-08-14-milk-hill-wiltshire,CC-2001-GB-0084,2026-12-19
 cropcirclesonline,crop-circle-photo-216,CC-2001-GB-0084,2026-12-19
 vigay_iccdb,uk2001df,CC-2001-GB-0084,2026-12-19
@@ -4961,12 +4982,12 @@ connector,2001/HuntonBridge/HuntonBridge2001a,CC-2001-GB-0089,2026-12-19
 vigay_iccdb,uk2001dk,CC-2001-GB-0089,2026-12-19
 crop_decoder,2001-08-15-waden-hill-wiltshire,CC-2001-GB-0090,2026-12-19
 vigay_iccdb,uk2001dl,CC-2001-GB-0090,2026-12-19
-_retired,CC-2001-GB-0248,CC-2001-GB-0091,2026-12-19
-connector,2001/chilbolton1/chilbolton2001a,CC-2001-GB-0091,2026-12-19
+_retired,CC-2001-GB-0249,CC-2001-GB-0091,2026-12-25
+connector,2001/chilbolton2/chilbolton2001b,CC-2001-GB-0091,2026-12-25
 crop_decoder,2001-08-19-chilbolton-1-hampshire,CC-2001-GB-0091,2026-12-19
 vigay_iccdb,uk2001dm,CC-2001-GB-0091,2026-12-19
-_retired,CC-2001-GB-0249,CC-2001-GB-0092,2026-12-19
-connector,2001/chilbolton2/chilbolton2001b,CC-2001-GB-0092,2026-12-19
+_retired,CC-2001-GB-0248,CC-2001-GB-0092,2026-12-25
+connector,2001/chilbolton1/chilbolton2001a,CC-2001-GB-0092,2026-12-25
 crop_decoder,2001-08-19-chilbolton-2-hampshire,CC-2001-GB-0092,2026-12-19
 vigay_iccdb,uk2001dn,CC-2001-GB-0092,2026-12-19
 vigay_iccdb,uk2001do,CC-2001-GB-0093,2026-12-19
@@ -5064,11 +5085,8 @@ cropcirclesonline,crop-circle-photo-215,CC-2001-GB-0178,2026-12-19
 cropcirclesonline,crop-circle-photo-217,CC-2001-GB-0180,2026-12-19
 connector,2001/Badbury/badbury2001a,CC-2001-GB-0184,2026-12-19
 connector,2001/BaileyGreen/BaileyGreen2001a,CC-2001-GB-0185,2026-12-19
-connector,2001/Beckhampton2/Beckhampton2001b,CC-2001-GB-0188,2026-12-19
-connector,2001/Beckhampton3/Beckhampton2001c,CC-2001-GB-0189,2026-12-19
 connector,2001/Causewayed/Causewayed2001a,CC-2001-GB-0198,2026-12-19
 connector,2001/Kettering/kettering2001a,CC-2001-GB-0214,2026-12-19
-connector,2001/MilkHill2/milkhill2001a,CC-2001-GB-0217,2026-12-19
 connector,2001/Morcott/Morcott2001a,CC-2001-GB-0219,2026-12-19
 connector,2001/Silburyhill01/silburyhill2001a,CC-2001-GB-0228,2026-12-19
 connector,2001/Silburyhill01/silburyhill2001b,CC-2001-GB-0229,2026-12-19
@@ -5167,6 +5185,8 @@ crop_decoder,2002-07-07-waldwisse-france,CC-2002-FR-0002,2026-12-19
 _retired,CC-2002-GB-0094,CC-2002-GB-0001,2026-12-19
 crop_decoder,2002-04-12-long-road-hampshire,CC-2002-GB-0001,2026-12-19
 vigay_iccdb,uk2002aa,CC-2002-GB-0001,2026-12-19
+_retired,CC-2002-GB-0227,CC-2002-GB-0002,2026-12-25
+connector,2002/northdown/northdown2002a,CC-2002-GB-0002,2026-12-19
 crop_decoder,2002-05-06-north-down-wiltshire,CC-2002-GB-0002,2026-12-19
 vigay_iccdb,uk2002ab,CC-2002-GB-0002,2026-12-19
 _retired,CC-2002-GB-0095,CC-2002-GB-0003,2026-12-19
@@ -5243,6 +5263,8 @@ vigay_iccdb,uk2002ay,CC-2002-GB-0025,2026-12-19
 crop_decoder,2002-07-01-east-kennett-2-wiltshire,CC-2002-GB-0026,2026-12-19
 vigay_iccdb,uk2002az,CC-2002-GB-0026,2026-12-19
 _retired,CC-2002-GB-0162,CC-2002-GB-0027,2026-12-19
+_retired,CC-2002-GB-0194,CC-2002-GB-0027,2026-12-25
+connector,2002/Normanton/Normanton2002a,CC-2002-GB-0027,2026-12-19
 crop_decoder,2002-07-04-normanton-down-long-barrows-wiltshire,CC-2002-GB-0027,2026-12-19
 cropcirclesonline,crop-circle-photo-220,CC-2002-GB-0027,2026-12-19
 vigay_iccdb,uk2002ba,CC-2002-GB-0027,2026-12-19
@@ -5419,11 +5441,12 @@ _retired,CC-2002-GB-0242,CC-2002-GB-0085,2026-12-19
 connector,2002/weststowell/weststowell2002a,CC-2002-GB-0085,2026-12-19
 crop_decoder,2002-08-15-west-stowell-wiltshire,CC-2002-GB-0085,2026-12-19
 vigay_iccdb,uk2002dk,CC-2002-GB-0085,2026-12-19
+_retired,CC-2002-GB-0175,CC-2002-GB-0086,2026-12-25
 _retired,CC-2002-GB-0176,CC-2002-GB-0086,2026-12-19
 _retired,CC-2002-GB-0185,CC-2002-GB-0086,2026-12-21
 connector,2002/Crabwood/crabwood2002a,CC-2002-GB-0086,2026-12-19
 crop_decoder,2002-08-15-crabwood-farm-house-hampshire,CC-2002-GB-0086,2026-12-19
-cropcirclesonline,crop-circle-photo-243,CC-2002-GB-0086,2026-12-19
+cropcirclesonline,crop-circle-photo-242,CC-2002-GB-0086,2026-12-19
 vigay_iccdb,uk2002dl,CC-2002-GB-0086,2026-12-19
 vigay_iccdb,uk2002dm,CC-2002-GB-0087,2026-12-19
 vigay_iccdb,uk2002do,CC-2002-GB-0088,2026-12-19
@@ -5492,7 +5515,11 @@ crop_decoder,2002-08-11-nursteed-wiltshire,CC-2002-GB-0132,2026-12-19
 _retired,CC-2002-GB-0174,CC-2002-GB-0133,2026-12-19
 crop_decoder,2002-08-14-east-field-alton-barnes-wiltshire,CC-2002-GB-0133,2026-12-19
 cropcirclesonline,crop-circle-photo-241,CC-2002-GB-0133,2026-12-19
+_retired,CC-2002-GB-0244,CC-2002-GB-0134,2026-12-25
+_retired,CC-2002-GB-0248,CC-2002-GB-0134,2026-12-25
+connector,2002/winchester/winchester2002a,CC-2002-GB-0134,2026-12-19
 crop_decoder,2002-08-15-farley-mount-hampshire,CC-2002-GB-0134,2026-12-19
+cropcirclesonline,crop-circle-photo-243,CC-2002-GB-0134,2026-12-25
 _retired,CC-2002-GB-0196,CC-2002-GB-0136,2026-12-19
 connector,2002/Ridgeway1/ridgeway2002a,CC-2002-GB-0136,2026-12-19
 crop_decoder,2002-08-18-the-ridgeway-1-wiltshire,CC-2002-GB-0136,2026-12-19
@@ -5523,17 +5550,14 @@ crop_decoder,2002-west-of-telegraph-hill-hexton-herefordshire,CC-2002-GB-0159,20
 _retired,CC-2002-GB-0211,CC-2002-GB-0166,2026-12-19
 connector,2002/beaconhill/beaconhill2002a,CC-2002-GB-0166,2026-12-19
 cropcirclesonline,crop-circle-photo-233,CC-2002-GB-0166,2026-12-19
-cropcirclesonline,crop-circle-photo-242,CC-2002-GB-0175,2026-12-19
 cropcirclesonline,crop-circle-photo-244,CC-2002-GB-0177,2026-12-19
 connector,2002/GreatShelford/GreatShelford2002a,CC-2002-GB-0189,2026-12-19
-connector,2002/Normanton/Normanton2002a,CC-2002-GB-0194,2026-12-19
 connector,2002/SouthField/southfield2002a,CC-2002-GB-0200,2026-12-19
 connector,2002/Wabifarm/wabifarm2002a,CC-2002-GB-0204,2026-12-19
 connector,2002/eastfield/eastfield2002a,CC-2002-GB-0218,2026-12-19
 connector,2002/eastfield2/eastfield2002b,CC-2002-GB-0219,2026-12-19
 connector,2002/eastfield3/eastfield2002c,CC-2002-GB-0220,2026-12-19
 connector,2002/gilroyd2/gilroyd2002b,CC-2002-GB-0222,2026-12-19
-connector,2002/northdown/northdown2002a,CC-2002-GB-0227,2026-12-19
 connector,2002/northdown2/northdown2002b,CC-2002-GB-0228,2026-12-19
 connector,2002/northfarm/northfarm2002a,CC-2002-GB-0229,2026-12-19
 connector,2002/northfarm2/northfarm2002b,CC-2002-GB-0230,2026-12-19
@@ -5541,7 +5565,6 @@ connector,2002/soberton2002a/soberton2002a,CC-2002-GB-0233,2026-12-19
 connector,2002/sompting/sompting2002a,CC-2002-GB-0234,2026-12-19
 connector,2002/stanton/stanton2002a,CC-2002-GB-0236,2026-12-19
 connector,2002/westoverton/westoverton2002a,CC-2002-GB-0241,2026-12-19
-connector,2002/winchester/winchester2002a,CC-2002-GB-0244,2026-12-19
 connector,2002/windmill2/windmill2002b,CC-2002-GB-0245,2026-12-19
 crop_decoder,2002-03-14-nir-elijahu-israel,CC-2002-IL-0001,2026-12-19
 vigay_iccdb,it2002aa,CC-2002-IT-0001,2026-12-19
@@ -7422,10 +7445,12 @@ cropcirclesonline,crop-circle-photo-976,CC-2007-DE-0023,2026-12-19
 cropcirclesonline,crop-circle-photo-977,CC-2007-DE-0024,2026-12-19
 cropcirclesonline,crop-circle-photo-979,CC-2007-DE-0025,2026-12-19
 cropcirclesonline,crop-circle-photo-883,CC-2007-FR-0001,2026-12-19
+_retired,CC-2007-GB-0052,CC-2007-GB-0001,2026-12-25
 _retired,CC-2007-GB-0081,CC-2007-GB-0001,2026-12-19
 _retired,CC-2007-GB-0155,CC-2007-GB-0001,2026-12-19
 connector,2007/oliverscastle/oliverscastle2007,CC-2007-GB-0001,2026-12-19
 crop_decoder,2007-04-15-olivers-castle-wiltshire,CC-2007-GB-0001,2026-12-19
+crop_decoder,2007-04-15-olivers-castle-wiltshire-2,CC-2007-GB-0001,2026-12-19
 cropcirclesonline,crop-circle-photo-850,CC-2007-GB-0001,2026-12-19
 vigay_iccdb,uk2007aa,CC-2007-GB-0001,2026-12-19
 _retired,CC-2007-GB-0082,CC-2007-GB-0002,2026-12-19
@@ -7528,6 +7553,8 @@ cropcirclesonline,crop-circle-photo-931,CC-2007-GB-0023,2026-12-19
 vigay_iccdb,uk2007aw,CC-2007-GB-0023,2026-12-19
 vigay_iccdb,uk2007ax,CC-2007-GB-0024,2026-12-19
 _retired,CC-2007-GB-0104,CC-2007-GB-0025,2026-12-19
+_retired,CC-2007-GB-0142,CC-2007-GB-0025,2026-12-25
+connector,2007/eastfield2/eastfield2007aa,CC-2007-GB-0025,2026-12-19
 crop_decoder,2007-07-07-east-field-wiltshire,CC-2007-GB-0025,2026-12-19
 cropcirclesonline,crop-circle-photo-949,CC-2007-GB-0025,2026-12-19
 vigay_iccdb,uk2007ay,CC-2007-GB-0025,2026-12-19
@@ -7645,7 +7672,6 @@ _retired,CC-2007-GB-0158,CC-2007-GB-0051,2026-12-19
 connector,2007/ridgeway/ridgeway2007,CC-2007-GB-0051,2026-12-19
 cropcirclesonline,crop-circle-photo-1003,CC-2007-GB-0051,2026-12-19
 vigay_iccdb,uk2007by,CC-2007-GB-0051,2026-12-19
-crop_decoder,2007-04-15-olivers-castle-wiltshire-2,CC-2007-GB-0052,2026-12-19
 _retired,CC-2007-GB-0084,CC-2007-GB-0053,2026-12-19
 crop_decoder,2007-05-18-morgans-hill-wiltshire,CC-2007-GB-0053,2026-12-19
 cropcirclesonline,crop-circle-photo-866,CC-2007-GB-0053,2026-12-19
@@ -7723,7 +7749,6 @@ cropcirclesonline,crop-circle-photo-966,CC-2007-GB-0115,2026-12-19
 cropcirclesonline,crop-circle-photo-998,CC-2007-GB-0128,2026-12-19
 connector,2007/Bartonleclay/Bartonleclay2007,CC-2007-GB-0129,2026-12-19
 connector,2007/eastfield/eastfield2007a,CC-2007-GB-0141,2026-12-19
-connector,2007/eastfield2/eastfield2007aa,CC-2007-GB-0142,2026-12-19
 connector,2007/greenstreet/greenstreet2007,CC-2007-GB-0145,2026-12-19
 connector,2007/hatgatecottage/hatgatecottage2007,CC-2007-GB-0147,2026-12-19
 connector,2007/northdown/northdown2007,CC-2007-GB-0154,2026-12-19
@@ -8048,7 +8073,13 @@ connector,2008/devildens/Devilsden2008a,CC-2008-GB-0030,2026-12-19
 crop_decoder,2008-07-20-devils-den-wiltshire,CC-2008-GB-0030,2026-12-19
 cropcirclesonline,crop-circle-photo-1097,CC-2008-GB-0030,2026-12-19
 vigay_iccdb,uk2008bd,CC-2008-GB-0030,2026-12-19
+_retired,CC-2008-GB-0148,CC-2008-GB-0031,2026-12-25
+_retired,CC-2008-GB-0149,CC-2008-GB-0031,2026-12-25
+_retired,CC-2008-GB-0251,CC-2008-GB-0031,2026-12-25
+connector,2008/southfield/southfield2008,CC-2008-GB-0031,2026-12-19
 crop_decoder,2008-07-22-south-field-wiltshire,CC-2008-GB-0031,2026-12-19
+cropcirclesonline,crop-circle-photo-1102,CC-2008-GB-0031,2026-12-19
+cropcirclesonline,crop-circle-photo-1103,CC-2008-GB-0031,2026-12-19
 vigay_iccdb,uk2008be,CC-2008-GB-0031,2026-12-19
 _retired,CC-2008-GB-0150,CC-2008-GB-0032,2026-12-19
 _retired,CC-2008-GB-0212,CC-2008-GB-0032,2026-12-19
@@ -8337,8 +8368,6 @@ cropcirclesonline,crop-circle-photo-1030,CC-2008-GB-0123,2026-12-19
 cropcirclesonline,crop-circle-photo-1035,CC-2008-GB-0126,2026-12-19
 cropcirclesonline,crop-circle-photo-1059,CC-2008-GB-0133,2026-12-19
 cropcirclesonline,crop-circle-photo-1079,CC-2008-GB-0138,2026-12-19
-cropcirclesonline,crop-circle-photo-1102,CC-2008-GB-0148,2026-12-19
-cropcirclesonline,crop-circle-photo-1103,CC-2008-GB-0149,2026-12-19
 cropcirclesonline,crop-circle-photo-1107,CC-2008-GB-0153,2026-12-19
 cropcirclesonline,crop-circle-photo-1110,CC-2008-GB-0156,2026-12-19
 cropcirclesonline,crop-circle-photo-1113,CC-2008-GB-0159,2026-12-19
@@ -8359,7 +8388,6 @@ connector,2008/eastfield/eastfield2008,CC-2008-GB-0225,2026-12-19
 connector,2008/eastfield2/eastfield2008b,CC-2008-GB-0226,2026-12-19
 connector,2008/northdown/northdown2008,CC-2008-GB-0245,2026-12-19
 connector,2008/somewhereinwiltshire/somewhereinwiltshire2008,CC-2008-GB-0250,2026-12-19
-connector,2008/southfield/southfield2008,CC-2008-GB-0251,2026-12-19
 connector,2008/westdown/westdown2008,CC-2008-GB-0260,2026-12-19
 connector,2008/westwoods/westwoods2008,CC-2008-GB-0264,2026-12-19
 connector,2008/westwoods2/westwoods2008,CC-2008-GB-0265,2026-12-19
@@ -8578,9 +8606,11 @@ crop_decoder,2009-05-24-bishops-cannings-wiltshire,CC-2009-GB-0015,2026-12-19
 _retired,CC-2009-GB-0103,CC-2009-GB-0016,2026-12-19
 crop_decoder,2009-05-25-windmill-hill-wiltshire,CC-2009-GB-0016,2026-12-19
 cropcirclesonline,crop-circle-photo-1192,CC-2009-GB-0016,2026-12-19
+_retired,CC-2009-GB-0104,CC-2009-GB-0017,2026-12-25
 _retired,CC-2009-GB-0215,CC-2009-GB-0017,2026-12-19
 connector,2009/waylandsmithy/waylandsmithy2009,CC-2009-GB-0017,2026-12-19
 crop_decoder,2009-05-29-waylands-smithy-oxfordshire,CC-2009-GB-0017,2026-12-19
+cropcirclesonline,crop-circle-photo-1193,CC-2009-GB-0017,2026-12-19
 _retired,CC-2009-GB-0105,CC-2009-GB-0018,2026-12-19
 _retired,CC-2009-GB-0180,CC-2009-GB-0018,2026-12-19
 connector,2009/knolldown/knolldown2009a,CC-2009-GB-0018,2026-12-19
@@ -8838,7 +8868,6 @@ cropcirclesonline,2009-06-05-wiltshire-chiseldon,CC-2009-GB-0088,2026-12-19
 cropcirclesonline,2009-06-27-wiltshire-south-field,CC-2009-GB-0089,2026-12-19
 cropcirclesonline,crop-circle-photo-1180,CC-2009-GB-0092,2026-12-19
 cropcirclesonline,crop-circle-photo-1185,CC-2009-GB-0097,2026-12-19
-cropcirclesonline,crop-circle-photo-1193,CC-2009-GB-0104,2026-12-19
 cropcirclesonline,crop-circle-photo-1209,CC-2009-GB-0112,2026-12-19
 _retired,CC-2009-GB-0220,CC-2009-GB-0115,2026-12-19
 connector,2009/westkennettavenue/westkennettavenue2009,CC-2009-GB-0115,2026-12-19
@@ -9539,6 +9568,8 @@ crop_decoder,2011-07-27-cherhill-white-horse-wiltshire,CC-2011-GB-0054,2026-12-1
 _retired,CC-2011-GB-0098,CC-2011-GB-0055,2026-12-19
 connector,2011/chirton/chirton2011a,CC-2011-GB-0055,2026-12-19
 crop_decoder,2011-07-27-chirton-wiltshire,CC-2011-GB-0055,2026-12-19
+_retired,CC-2011-GB-0117,CC-2011-GB-0056,2026-12-25
+connector,2011/rivar/rivar2011,CC-2011-GB-0056,2026-12-19
 crop_decoder,2011-07-29-west-woodhay-down-wiltshire,CC-2011-GB-0056,2026-12-19
 crop_decoder,2011-08-02-silbury-hill-wiltshire,CC-2011-GB-0057,2026-12-19
 _retired,CC-2011-GB-0093,CC-2011-GB-0058,2026-12-19
@@ -9593,7 +9624,6 @@ connector,2011/honeystreet/honeystreet2011a,CC-2011-GB-0108,2026-12-19
 connector,2011/knolldown/knolldown2011a,CC-2011-GB-0113,2026-12-19
 connector,2011/milkhill/milkhill2011a,CC-2011-GB-0114,2026-12-19
 connector,2011/pitt2/pitt2011b,CC-2011-GB-0116,2026-12-19
-connector,2011/rivar/rivar2011,CC-2011-GB-0117,2026-12-19
 connector,2011/roundwayhill/roundwayhill2011a,CC-2011-GB-0118,2026-12-19
 connector,2011/roundwayhill2/roundwayhill2011b,CC-2011-GB-0119,2026-12-19
 connector,2011/silbury/Silbury2011a,CC-2011-GB-0121,2026-12-19
@@ -11206,13 +11236,16 @@ crop_decoder,2018-07-07-bohdankov-czech-republic,CC-2018-CZ-0001,2026-12-19
 _retired,CC-2018-FR-0002,CC-2018-FR-0001,2026-12-19
 connector,2018/Sarraltroff/Sarraltroff2018,CC-2018-FR-0001,2026-12-19
 crop_decoder,2018-06-11-sarraltroff-france,CC-2018-FR-0001,2026-12-19
+_retired,CC-2018-GB-0002,CC-2018-GB-0001,2026-12-25
 _retired,CC-2018-GB-0036,CC-2018-GB-0001,2026-12-19
 connector,2018/WilloughbyHedge/WilloughbyHedge2018a,CC-2018-GB-0001,2026-12-19
 crop_decoder,2018-05-08-willoughby-hedge-wiltshire,CC-2018-GB-0001,2026-12-19
-crop_decoder,2018-05-08-willoughbyhedge-wiltshire,CC-2018-GB-0002,2026-12-19
+crop_decoder,2018-05-08-willoughbyhedge-wiltshire,CC-2018-GB-0001,2026-12-19
 _retired,CC-2018-GB-0039,CC-2018-GB-0003,2026-12-19
 connector,2018/bucklanddown/bucklanddown2018a,CC-2018-GB-0003,2026-12-19
 crop_decoder,2018-05-26-buckland-down-dorset,CC-2018-GB-0003,2026-12-19
+_retired,CC-2018-GB-0058,CC-2018-GB-0004,2026-12-25
+connector,2018/whiteway/whiteway2018a,CC-2018-GB-0004,2026-12-19
 crop_decoder,2018-06-02-white-way-gloucestershire,CC-2018-GB-0004,2026-12-19
 _retired,CC-2018-GB-0038,CC-2018-GB-0005,2026-12-19
 connector,2018/bishopscanningsdown/bishopscanningsdown2018a,CC-2018-GB-0005,2026-12-19
@@ -11294,7 +11327,6 @@ _retired,CC-2018-GB-0054,CC-2018-GB-0033,2026-12-19
 connector,2018/pancakes/pancake2018b,CC-2018-GB-0033,2026-12-19
 crop_decoder,2018-08-19-pancake-plantation-2-hampshire,CC-2018-GB-0033,2026-12-19
 connector,2018/suttonhall2/suttonhall2018b,CC-2018-GB-0056,2026-12-19
-connector,2018/whiteway/whiteway2018a,CC-2018-GB-0058,2026-12-19
 _retired,CC-2018-RU-0002,CC-2018-RU-0001,2026-12-19
 connector,2018/Kuban/Kuban2018a,CC-2018-RU-0001,2026-12-19
 crop_decoder,2018-06-19-sokolovskaya-russia,CC-2018-RU-0001,2026-12-19
@@ -11442,13 +11474,16 @@ crop_decoder,2020-05-26-rocky-hill-somerset,CC-2020-GB-0001,2026-12-19
 _retired,CC-2020-GB-0042,CC-2020-GB-0002,2026-12-19
 connector,2020/29052020/29052020,CC-2020-GB-0002,2026-12-19
 crop_decoder,2020-05-28-potterne-field-wiltshire,CC-2020-GB-0002,2026-12-19
+_retired,CC-2020-GB-0004,CC-2020-GB-0003,2026-12-25
+_retired,CC-2020-GB-0043,CC-2020-GB-0003,2026-12-19
+connector,2020/30052020/30052020,CC-2020-GB-0003,2026-12-19
 crop_decoder,2020-05-30-cley-hill-wiltshire,CC-2020-GB-0003,2026-12-19
-_retired,CC-2020-GB-0043,CC-2020-GB-0004,2026-12-19
-connector,2020/30052020/30052020,CC-2020-GB-0004,2026-12-19
-crop_decoder,2020-05-30-mid-wilts-way-wiltshire,CC-2020-GB-0004,2026-12-19
+crop_decoder,2020-05-30-mid-wilts-way-wiltshire,CC-2020-GB-0003,2026-12-19
 _retired,CC-2020-GB-0060,CC-2020-GB-0005,2026-12-19
 connector,2020/dorset001/dorset2020a,CC-2020-GB-0005,2026-12-19
 crop_decoder,2020-05-31-handley-hill-dorset,CC-2020-GB-0005,2026-12-19
+_retired,CC-2020-GB-0040,CC-2020-GB-0006,2026-12-25
+connector,2020/11062020/11062020,CC-2020-GB-0006,2026-12-19
 crop_decoder,2020-06-11-crop-circle-ihoopers-wood-wiltshire,CC-2020-GB-0006,2026-12-19
 crop_decoder,2020-06-14-burderop-down-wiltshire,CC-2020-GB-0007,2026-12-19
 _retired,CC-2020-GB-0041,CC-2020-GB-0008,2026-12-19
@@ -11533,7 +11568,6 @@ _retired,CC-2020-GB-0059,CC-2020-GB-0038,2026-12-19
 connector,2020/darrington/darrington2020,CC-2020-GB-0038,2026-12-19
 crop_decoder,2020-fletchers-spring-covert-yorkshire,CC-2020-GB-0038,2026-12-19
 crop_decoder,2020-houndean-bottom-lewes-east-sussex,CC-2020-GB-0039,2026-12-19
-connector,2020/11062020/11062020,CC-2020-GB-0040,2026-12-19
 connector,2020/Yeovil/Yeovil2020a,CC-2020-GB-0053,2026-12-19
 connector,2020/bury/bury2020a,CC-2020-GB-0056,2026-12-19
 crop_decoder,2020-07-02-kiskanizsa-hungary,CC-2020-HU-0001,2026-12-19
@@ -11584,6 +11618,8 @@ crop_decoder,2021-07-02-herepath-wiltshire,CC-2021-GB-0009,2026-12-19
 _retired,CC-2021-GB-0036,CC-2021-GB-0010,2026-12-19
 connector,2021/longwood/longwood2021a,CC-2021-GB-0010,2026-12-19
 crop_decoder,2021-07-04-longwood-warren-hampshire,CC-2021-GB-0010,2026-12-19
+_retired,CC-2021-GB-0041,CC-2021-GB-0011,2026-12-25
+connector,2021/ridgeway/ridgeway2021a,CC-2021-GB-0011,2026-12-19
 crop_decoder,2021-07-05-ridge-way-wiltshire,CC-2021-GB-0011,2026-12-19
 crop_decoder,2021-07-07-crop-pattern-at-wessex-ridgeway-dorset,CC-2021-GB-0012,2026-12-19
 _retired,CC-2021-GB-0026,CC-2021-GB-0013,2026-12-19
@@ -11623,7 +11659,6 @@ _retired,CC-2021-GB-0031,CC-2021-GB-0024,2026-12-19
 connector,2021/Todwick/Todwick2021a,CC-2021-GB-0024,2026-12-19
 crop_decoder,2021-08-30-gospel-hill-yorkshire,CC-2021-GB-0024,2026-12-19
 crop_decoder,2021-below-long-man-wilmington-east-sussex,CC-2021-GB-0025,2026-12-19
-connector,2021/ridgeway/ridgeway2021a,CC-2021-GB-0041,2026-12-19
 crop_decoder,2021-07-17-wrzesnia-poland,CC-2021-PL-0001,2026-12-19
 _retired,CC-2021-PL-0003,CC-2021-PL-0002,2026-12-19
 connector,2021/Szczecinek/Szczecinek2021a,CC-2021-PL-0002,2026-12-19
@@ -11792,10 +11827,12 @@ crop_decoder,2024-07-23-roman-road-wiltshire,CC-2024-GB-0006,2026-12-19
 _retired,CC-2024-GB-0014,CC-2024-GB-0007,2026-12-19
 connector,2024/charity/charity2024a,CC-2024-GB-0007,2026-12-19
 crop_decoder,2024-07-28-stoke-charity-hampshire,CC-2024-GB-0007,2026-12-19
+_retired,CC-2024-GB-0009,CC-2024-GB-0008,2026-12-25
+_retired,CC-2024-GB-0015,CC-2024-GB-0008,2026-12-25
+connector,2024/lionsgate/lionsgate2024a,CC-2024-GB-0008,2026-12-19
 crop_decoder,2024-08-08-etchilhampton-wiltshire,CC-2024-GB-0008,2026-12-19
-crop_decoder,2024-08-29-lions-gate-wiltshire,CC-2024-GB-0009,2026-12-19
+crop_decoder,2024-08-29-lions-gate-wiltshire,CC-2024-GB-0008,2026-12-19
 crop_decoder,2024-wilsford-shaft-west-amesbury-wiltshire,CC-2024-GB-0010,2026-12-19
-connector,2024/lionsgate/lionsgate2024a,CC-2024-GB-0015,2026-12-19
 crop_decoder,2024-08-29-etchilhampton-wilts-stage-2,CC-2024-XX-0001,2026-12-19
 _retired,CC-2025-BR-0002,CC-2025-BR-0001,2026-12-19
 connector,2025/Ipuacu/Ipuacu2025a,CC-2025-BR-0001,2026-12-19
@@ -11820,10 +11857,11 @@ crop_decoder,2025-07-10-cerne-abbas-dorset,CC-2025-GB-0006,2026-12-19
 _retired,CC-2025-GB-0012,CC-2025-GB-0007,2026-12-19
 connector,2025/beech/beech2025a,CC-2025-GB-0007,2026-12-19
 crop_decoder,2025-07-12-beech-clump-wiltshire,CC-2025-GB-0007,2026-12-19
+_retired,CC-2025-GB-0009,CC-2025-GB-0008,2026-12-25
 _retired,CC-2025-GB-0015,CC-2025-GB-0008,2026-12-19
 connector,2025/longman/longman2025a,CC-2025-GB-0008,2026-12-19
 crop_decoder,2025-07-24-below-long-man-sussex,CC-2025-GB-0008,2026-12-19
-crop_decoder,2025-below-long-man-wilmington-east-sussex,CC-2025-GB-0009,2026-12-19
+crop_decoder,2025-below-long-man-wilmington-east-sussex,CC-2025-GB-0008,2026-12-19
 crop_decoder,2025-north-down-beckhampton-wiltshire,CC-2025-GB-0010,2026-12-19
 crop_decoder,2025-06-15-kingsdon-som,CC-2025-XX-0001,2026-12-19
 crop_decoder,2025-07-06-castley-hill-nr-somerton,CC-2025-XX-0002,2026-12-19

@@ -479,8 +479,8 @@ def read(path):
 def collect(index=INDEX, review=REVIEW, members_path=MEMBERS, layout=None, confirmed=None):
     """({formation_id: [Item]}, [formation_id]) from the committed tables."""
     layout = layout or split.Layout()
-    side = {r["formation_id"]: r["split"] for r in ledger.read(layout.split)}
     formations = [r["id"] for r in read(Path(index) / "formations.csv")]
+    side = split.labels(layout, formations)
     known = set(formations)
     obs = read(Path(index) / "observations.csv")
     by_obs = {o["obs_id"]: o for o in obs}
