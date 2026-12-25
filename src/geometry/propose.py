@@ -13,6 +13,10 @@ lists each, and what could not be avoided). What is worked out here and not by a
 format: rings and paths taken apart into edges, each measured on its own; an outline's straight pieces put together where
 they bend as one arc; and pieces in line offered as one as well as apart.
 
+They are run twice, on two maps of the same photo, because each map loses what the other keeps: today's, split on colour
+("colour map"), and one split on brightness against the standing crop close by ("brightness map", second_map()), which
+keeps thin crop laid away from the light. The same edge is then often offered twice, a little differently; both stay.
+
 WHAT COMES OUT, for step 4 to read
 ----------------------------------
 propose() returns a dict of plain numbers and strings (json.dumps takes it):
@@ -22,7 +26,7 @@ propose() returns a dict of plain numbers and strings (json.dumps takes it):
                       before any "rounding" of the outer ring. frame says how to get back to the corrected image
   frame               cx, cy, s, work: corrected px = ((cx + x work + 0.5) / s - 0.5, (cy - y work + 0.5) / s - 0.5)
   proposals           the list; the order means nothing
-  left_out            what the map shows and no outline was offered for (too small): pieces, area_m2, smallest offered
+  left_out            what the colour map shows and no outline was offered for (too small): pieces, area_m2, smallest offered
   habits              HABITS
 
 Each proposal is ONE EDGE, where flattened crop meets standing crop:
@@ -35,10 +39,11 @@ Each proposal is ONE EDGE, where flattened crop meets standing crop:
   flattened_on        the side the flattened crop is on. Circles and arcs: "inside" or "outside". Lines and curves:
                       "left" or "right", going from the first point to the last, seen from above
   detector            the function that suggested it
-  evidence            {"from": what it was read from, "points": how many of the map's edge points its numbers were fitted
+  evidence            {"map": which map ("colour map" or "brightness map"; None if edges were given), "from": what it was
+                      read from there, "points": how many of the map's edge points its numbers were fitted
                       to (0: taken from the detector as they were), "rms_m": how far those lie from it, or null}
   length_m            how long it is
-  seen                the share of that length where the map has an edge within NEAR_M, facing the right way
+  seen                the share of that length where its own map has an edge within NEAR_M, facing the right way
   unseen              the stretches where it has none: [{"from", "to", "why"}], metres along from the start (a circle's
                       start is its right-hand side, going anticlockwise). why: WHY_TRACK, WHY_OUTSIDE or WHY_NOTHING
   part_of             "ring", "path" or "standing path" when the detector found two edges together, else null
@@ -86,6 +91,11 @@ ARC_SAG_M = 0.10           # ... that bows this far at least from the straight l
 ARC_R_M = (0.5, 80.0)
 BOTH_SIDES = 0.15          # a circle whose points face both ways, this share each at least, is offered facing each way
 BREAK_M = 0.4              # a path is broken where the map does not show it for this long
+BRIGHT_SHARE = 0.35        # the brightness map: flattened from this share of the way from standing crop's brightness to
+                           # flattened crop's. Under half, as crop laid away from the light is less bright than the rest
+BRIGHT_SMOOTH_PX = 0.7
+NARROW_M = 2.4             # circles are also looked for with everything narrower than this taken off the map, and with every
+                           # gap narrower than this closed: paths meeting a disc leave too little of its rim (rims())
 JOIN_GAPS_M = (1.0, 3.0, 6.0, 12.0)    # edges in line are also offered as one across gaps up to each of these: bridging
                            # only the small breaks, then wider ones, up to a disc's width. A gap is always listed as unseen
 JOIN_DEG = 2.0             # in line: their directions within this ...
@@ -126,14 +136,16 @@ class Look:
     hidden    True on the tracks
     edges     [{"points" (n, 2) px, "normals" (n, 2) unit, pointing into flattened crop, "hidden" (n,), "closed"}]
     to_m      px (n, 2) to metres; ppm: px a metre
+    name      which map this is; also: other Looks at the same photo, to be used as well
     """
 
-    def __init__(self, flat, colour, bright, inside, tracks, frame, edges=None, left_out=None):
+    def __init__(self, flat, colour, bright, inside, tracks, frame, edges=None, left_out=None, name=None, also=()):
         self.flat, self.colour, self.bright, self.inside = flat, colour, bright, inside
         self.tracks, self.frame = tracks, frame
         self.ppm = trace.px_per_m(frame)
         self.hidden = track_mask(flat.shape, tracks, self.ppm)
         self.left_out = left_out or {}
+        self.name, self.also = name, list(also)
         self.edges = map_edges(flat, self.hidden, self.ppm) if edges is None else edges
         self.P = np.concatenate([e["points"] for e in self.edges] or [np.zeros((0, 2))])
         self.N = np.concatenate([e["normals"] for e in self.edges] or [np.zeros((0, 2))])
@@ -156,6 +168,7 @@ def look(bgr, f, weights_rgb, ring_m, tramlines, seed=0):
     r_out in metres) and the tramlines.
 
     The map is today's: the colour mix, split in two, with thin crop put back where the brightness shows it (thin_crop).
+    .also holds the brightness map (second_map), if brightness tells the two kinds of crop apart.
     What is retired (2.6) is left out: the ring is not made round, edges are not moved, crop under wheel tracks is not
     filled in and the map is not smoothed. Pieces under SPECK_M2 are taken out, and counted in left_out."""
     f = dict(f, A=None, Ainv=None)
@@ -185,8 +198,32 @@ def look(bgr, f, weights_rgb, ring_m, tramlines, seed=0):
         tracks += tr
     flat, left = without_specks(raw, ppm)
     flat = vz.thin_crop(raw, flat, bright, inside, tracks, loose, ppm)[0]
-    return Look(flat, c, bright, inside, tracks, f, left_out=left)
+    second = second_map(flat, bright, inside, ppm)
+    also = [] if second is None else [Look(second, c, bright, inside, tracks, f, name="brightness map")]
+    return Look(flat, c, bright, inside, tracks, f, left_out=left, name="colour map", also=also)
 
+
+def second_map(flat, bright, inside, ppm):
+    """The photo split on brightness against the standing crop close by (vectorise.crop_levels, which reads the first map
+    for where clear crop of either kind lies), or None where brightness does not tell them apart."""
+    got = vz.crop_levels(flat, bright, inside, ppm)
+    if got is None:
+        return None
+    share = cv2.GaussianBlur(((bright - got[0]) / got[1]).astype(np.float32), (0, 0), BRIGHT_SMOOTH_PX)
+    return without_specks(((share > BRIGHT_SHARE) & inside).astype(np.uint8), ppm)[0]
+
+
+def rims(lk):
+    """The map with what is narrower than NARROW_M taken off, and with gaps narrower than that closed, each only if it
+    changes anything: where to look for circles whose rims paths break up. Nothing is measured on these; a circle found
+    is fitted to the whole map's points."""
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(round(NARROW_M * lk.ppm / 2)) + 1,) * 2)
+    out = []
+    for op in (cv2.MORPH_OPEN, cv2.MORPH_CLOSE):
+        m = cv2.morphologyEx(lk.flat, op, k) * lk.inside.astype(np.uint8)
+        if m.any() and (m != lk.flat).sum() >= SPECK_M2 * lk.ppm ** 2:
+            out.append(m)
+    return out
 
 def without_specks(flat, ppm, min_m2=SPECK_M2):
     """The map without its pieces, flattened or standing, under min_m2, and what was taken out."""
@@ -252,12 +289,12 @@ def without(**instead):
                 setattr(vz, k, v)
 
 
-def circles_found(lk, seed=0):
+def circles_found(lk, seed=0, flat=None):
     """(circles [(cx, cy, r, degrees)], thin rings found as candidates [(cx, cy, r_in, r_out)]), px."""
     cands = []
     rmax = 1.1 * float(np.sqrt(lk.inside.sum() / math.pi))
     with without(concentric_edges=lambda *a, **k: []):
-        found = vz.find_circles(lk.flat, lk.ppm, rmax, seed, rings=cands)
+        found = vz.find_circles(lk.flat if flat is None else flat, lk.ppm, rmax, seed, rings=cands)
     return found, cands
 
 
@@ -393,10 +430,14 @@ def line(p, q, n):
 
 class _List:
     def __init__(self, lk):
-        self.lk, self.items = lk, []
+        self.lk, self.items, self.first = lk, [], 0
+
+    def turn_to(self, lk):
+        """What is added from here on comes from this Look."""
+        self.lk, self.first = lk, len(self.items)
 
     def add(self, e, detector, source, part_of=None):
-        self.items.append(dict(e, detector=detector, source=source, part_of=part_of, mate=None, joins=[]))
+        self.items.append(dict(e, look=self.lk, detector=detector, source=source, part_of=part_of, mate=None, joins=[]))
         return len(self.items) - 1
 
     def pair(self, a, b, detector, source, part_of):
@@ -405,14 +446,14 @@ class _List:
         return i
 
 
-def _whole_circles(out, found, detector):
+def _whole_circles(out, found, detector, source="the map's edge points"):
     """A circle found, facing the way its points do, or both ways where they do both."""
     lk = out.lk
     for cx, cy, r, *_ in found:
         n = [len(_own_points(lk, circle(cx, cy, r, w), NEAR_M * lk.ppm)) for w in (True, False)]
         for w, k in zip((True, False), n):
             if k and k >= BOTH_SIDES * sum(n):
-                out.add(refit(lk, circle(cx, cy, r, w)), detector, "the map's edge points")
+                out.add(refit(lk, circle(cx, cy, r, w)), detector, source)
 
 
 def _thin_rings(out, found, cands):
@@ -505,7 +546,12 @@ def _outlines(out):
             t = (P[ix] - m) @ u
             out.add(dict(line(m + t.min() * u, m + t.max() * u, N[mid].mean(0)), points=len(mid), rms=rms), "outline_edges",
                     "a straight piece of the map's outline")
-        for ix in _bends(P, seen, ppm):
+        for ix in _runs(P, seen, lambda q: _straight(q, ppm), 2):   # one alone is offered above
+            m, u, rms = fit_line(P[ix])
+            t = (P[ix] - m) @ u
+            out.add(dict(line(m + t.min() * u, m + t.max() * u, N[ix].mean(0)), points=len(ix), rms=rms), "outline_edges",
+                    "pieces of the map's outline that run nearly straight as one")
+        for ix in _runs(P, seen, lambda q: _round(q, ppm)):
             c = vz.fit_circle(P[ix])
             inwards = float(((np.asarray(c[:2]) - P[ix]) * N[ix]).sum(1).mean()) > 0
             t0, t1 = _angles(P[ix], c[:2])
@@ -513,21 +559,30 @@ def _outlines(out):
                     "pieces of the map's outline that bend as one")
 
 
-def _bends(P, pieces, ppm):
-    """Runs of an outline's pieces, round it, that lie on one circle, as long as each can be: [point numbers]."""
+def _straight(q, ppm):
+    """Whether points lie on one line, as closely as pieces must lie on one circle to be offered as an arc."""
+    m, u, rms = fit_line(q)
+    off = (q - m) @ np.array([-u[1], u[0]])
+    return rms <= ARC_RMS_M * ppm and np.abs(off).max() <= NEAR_M * ppm and np.ptp((q - m) @ u) >= PIECE_M * ppm
+
+
+def _round(q, ppm):
+    c = vz.fit_circle(q)
+    if not ARC_R_M[0] * ppm <= c[2] <= ARC_R_M[1] * ppm or _round_rms(q, c) > ARC_RMS_M * ppm:
+        return False
+    if np.abs(np.hypot(*(q - c[:2]).T) - c[2]).max() > NEAR_M * ppm:
+        return False
+    t0, t1 = _angles(q, c[:2])
+    return c[2] * (1 - math.cos(min(math.pi, (t1 - t0) / 2))) >= ARC_SAG_M * ppm
+
+
+def _runs(P, pieces, fits, least=1):
+    """Runs of least or more of an outline's pieces, next to each other round it, whose points together pass fits, as long
+    as each can be: [point numbers]."""
     n = len(pieces)
 
     def ok(ix):
-        if len(ix) < 8:
-            return False
-        q = P[ix[::max(1, len(ix) // 150)]]
-        c = vz.fit_circle(q)
-        if not ARC_R_M[0] * ppm <= c[2] <= ARC_R_M[1] * ppm or _round_rms(q, c) > ARC_RMS_M * ppm:
-            return False
-        if np.abs(np.hypot(*(q - c[:2]).T) - c[2]).max() > NEAR_M * ppm:
-            return False
-        t0, t1 = _angles(q, c[:2])
-        return c[2] * (1 - math.cos(min(math.pi, (t1 - t0) / 2))) >= ARC_SAG_M * ppm
+        return len(ix) >= 8 and fits(P[ix[::max(1, len(ix) // 150)]])
     out, reach = [], -1
     for i in range(n):
         last = None
@@ -539,6 +594,8 @@ def _bends(P, pieces, ppm):
             elif len(ix) >= 8 and (last is not None or k > i + 2):
                 break
             k += 1
+        if last and last[0] - i + 1 < least:
+            continue
         if last and last[0] > reach:                 # else it is inside the run before
             reach = last[0]
             out.append(last[1])
@@ -551,7 +608,7 @@ def _joined(out):
     """Lines in line with one another, facing the same way, offered as one as well, and arcs on one circle likewise.
     The stretch between is not filled: it is measured like the rest, and listed as unseen where nothing shows."""
     lk, ppm = out.lk, out.lk.ppm
-    items = list(enumerate(out.items))
+    items = list(enumerate(out.items))[out.first:]
     lines = [(i, e) for i, e in items if e["kind"] == "line" and not e["joins"]]
     length = lambda e: float(np.hypot(*(e["q"] - e["p"])))  # noqa: E731
     lines.sort(key=lambda t: -length(t[1]))
@@ -597,25 +654,34 @@ def _joined(out):
             if i not in group:
                 break
             c = vz.fit_circle(np.concatenate([pts[j] for j in group]))
-        ids = tuple(sorted(group))
-        if i not in group or len(ids) < 2 or ids in done or not np.isfinite(c).all():
+        if i not in group or len(group) < 2 or not np.isfinite(c).all():
             continue
-        done.add(ids)
-        # round the circle from the end of the widest gap
-        on = np.zeros(720, bool)
-        for j in group:
-            t = np.arctan2(pts[j][:, 1] - c[1], pts[j][:, 0] - c[0])
-            on[(np.floor(np.degrees(t) * 2).astype(int)) % 720] = True
-        at = np.nonzero(on)[0]
-        gaps = np.diff(np.r_[at, at[0] + 720])
-        g = int(np.argmax(gaps))
-        if gaps[g] <= 4:
-            whole = circle(*c, e["in"])
-        else:
-            t0 = math.radians(at[(g + 1) % len(at)] / 2)
-            whole = arc(*c, t0, t0 + math.radians((720 - gaps[g] + 1) / 2), e["in"])
-        k = out.add(refit(lk, whole, share=0.1), "outline_edges", "pieces of the map's outline on one circle")
-        out.items[k]["joins"] = list(ids)
+        spans = {j: _angles(pts[j], c[:2]) for j in group}
+        for gap in (*(g * ppm / c[2] for g in JOIN_GAPS_M), 2 * math.pi):
+            (t0, t1), ids = spans[i], [i]
+            more = True
+            while more and t1 - t0 < 2 * math.pi:    # take on whatever starts within the gap of either end
+                more = False
+                for j in group:
+                    if j in ids:
+                        continue
+                    a0, a1 = spans[j]
+                    up, down = (a0 - t0) % (2 * math.pi), (t1 - a1) % (2 * math.pi)
+                    if up <= t1 - t0 + gap:
+                        t1 = max(t1, t0 + up + a1 - a0)
+                    elif down <= t1 - t0 + gap:
+                        t0 = min(t0, t1 - down - (a1 - a0))
+                    else:
+                        continue
+                    ids.append(j)
+                    more = True
+            key = tuple(sorted(ids))
+            if len(ids) < 2 or key in done:
+                continue
+            done.add(key)
+            whole = arc(*c, t0, t1, e["in"]) if t1 - t0 < 2 * math.pi - 4 * STEP_M * ppm / c[2] else circle(*c, e["in"])
+            k = out.add(refit(lk, whole, share=0.1), "outline_edges", "pieces of the map's outline on one circle")
+            out.items[k]["joins"] = list(key)
 
 
 def shown(lk, e):
@@ -655,8 +721,9 @@ def _left(p, q, n):
     return bool(-(d[0] * n[1] - d[1] * n[0]) > 0)
 
 
-def _plain(lk, e, k):
+def _plain(e, k):
     """An edge in px as a proposal in metres."""
+    lk = e["look"]
     ppm = lk.ppm
     nr = lambda v: round(float(v), 4)  # noqa: E731
     L, share, gaps = shown(lk, e)
@@ -681,7 +748,7 @@ def _plain(lk, e, k):
         out["flattened_on"] = "left" if side > 0.5 else "right"
     rms = e.get("rms")
     out.update(detector=e["detector"],
-               evidence={"from": e["source"], "points": int(e.get("points") or 0), "rms_m": None if rms is None else nr(rms / ppm)},
+               evidence={"map": lk.name, "from": e["source"], "points": int(e.get("points") or 0), "rms_m": None if rms is None else nr(rms / ppm)},
                length_m=round(L / ppm, 3), seen=round(max(0.0, share), 3),
                unseen=[{"from": round(a / ppm, 2), "to": round(b / ppm, 2), "why": w} for a, b, w in gaps],
                part_of=e["part_of"], joins=[f"p{j + 1:04d}" for j in e["joins"]])
@@ -692,10 +759,26 @@ def _plain(lk, e, k):
 def propose(lk, seed=0):
     """Every suggestion the kept detectors make about a Look, in the format above."""
     out = _List(lk)
+    for one in [lk, *lk.also]:
+        out.turn_to(one)
+        _suggest(out, seed, one is ([lk, *lk.also][-1]))
+    f = lk.frame
+    return {"format": FORMAT, "version": VERSION, "coordinates": COORDINATES,
+            "frame": {k: float(f[k]) for k in ("cx", "cy", "s", "work")}, "seed": seed,
+            "proposals": [_plain(e, k) for k, e in enumerate(out.items)],
+            "left_out": lk.left_out, "habits": HABITS}
+
+
+def _suggest(out, seed, look_for_rims=True):
+    """Run every detector on one Look; circles with narrow crop left out (rims(), slow) only where asked."""
+    lk = out.lk
     none = np.zeros_like(lk.flat)
     found, cands = circles_found(lk, seed)
     _whole_circles(out, found, "find_circles")
     _thin_rings(out, found, cands)
+    for m in rims(lk) if look_for_rims else []:
+        new = [c for c in circles_found(lk, seed, m)[0] if not any(math.dist(c[:3], g[:3]) < 0.02 * lk.ppm for g in found)]
+        _whole_circles(out, new, "find_circles", "the map's edge points, narrow crop or narrow gaps left out")
     rings = behind(lk, found)
     # discs are looked for with nothing explained yet, and again knowing which crop a ring may hide
     for name in ("large_discs", "small_discs"):
@@ -714,11 +797,6 @@ def propose(lk, seed=0):
     _curves(out, vz.thin_curves(lk.colour, lk.flat, none, lk.ppm, lk.inside, lk.tracks, seed=seed))
     _outlines(out)
     _joined(out)
-    f = lk.frame
-    return {"format": FORMAT, "version": VERSION, "coordinates": COORDINATES,
-            "frame": {k: float(f[k]) for k in ("cx", "cy", "s", "work")}, "seed": seed,
-            "proposals": [_plain(lk, e, k) for k, e in enumerate(out.items)],
-            "left_out": lk.left_out, "habits": HABITS}
 
 
 def points_along(p, step=STEP_M):
