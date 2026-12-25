@@ -594,6 +594,12 @@ harder,1,B,measured,loose_curves,hard,main,0.8847,6,0.0
 harder,1,B,idealised,loose_curves,hard,main,0.6843,3,3.9
 harder,1,B,measured,loose_curves,typical,main,0.9552,7,0.0
 harder,1,B,idealised,loose_curves,typical,main,0.7152,1,0.0
+harder,1,B,measured,no_linking_arcs,clean,main,0.9938,3,0.0
+harder,1,B,idealised,no_linking_arcs,clean,main,0.8476,3,0.0
+harder,1,B,measured,no_linking_arcs,hard,main,0.884,3,0.0
+harder,1,B,idealised,no_linking_arcs,hard,main,0.8134,2,11.0
+harder,1,B,measured,no_linking_arcs,typical,main,0.976,3,0.0
+harder,1,B,idealised,no_linking_arcs,typical,main,0.7846,2,9.0
 harder,1,B,measured,ragged_and_12_sides,clean,main,0.9875,4,0.0
 harder,1,B,measured,ragged_and_12_sides,hard,main,0.9496,4,0.0
 harder,1,B,measured,ragged_and_12_sides,typical,main,0.9797,4,0.0
@@ -663,6 +669,12 @@ harder,1,B,measured,loose_curves,hard,centre,0.8847,6,0.0
 harder,1,B,idealised,loose_curves,hard,centre,0.7755,1,1.3
 harder,1,B,measured,loose_curves,typical,centre,0.9552,7,0.0
 harder,1,B,idealised,loose_curves,typical,centre,0.7895,1,0.0
+harder,1,B,measured,no_linking_arcs,clean,centre,0.9938,3,0.0
+harder,1,B,idealised,no_linking_arcs,clean,centre,0.9496,3,0.0
+harder,1,B,measured,no_linking_arcs,hard,centre,0.884,3,0.0
+harder,1,B,idealised,no_linking_arcs,hard,centre,0.7909,2,17.3
+harder,1,B,measured,no_linking_arcs,typical,centre,0.976,3,0.0
+harder,1,B,idealised,no_linking_arcs,typical,centre,0.8732,2,0.0
 harder,1,B,measured,ragged_and_12_sides,clean,centre,0.9875,4,0.0
 harder,1,B,measured,ragged_and_12_sides,hard,centre,0.9496,4,0.0
 harder,1,B,measured,ragged_and_12_sides,typical,centre,0.9797,4,0.0
