@@ -14,8 +14,15 @@ A case is {name, family, design, probes, build, tags}:
   thin    thin_widths() only: the thin features measured one by one (run.thin_features), each {"shape": its
           place in the design's shapes, "width": metres as laid out, "line": a straight path's two ends}
 
-library() is the suite. thin_widths() is a ladder kept apart from it (run.py all --set thin), so that the
-suite's cases, medians and seeds, and the other benches that read library(), stay as they were.
+  planted departures() only: what departs from its circle or line, and by how much, for passmarks.departures:
+            {"name", "kind": "wave", "x", "y", "r", "fold", "amp", "deg"}: an edge r + amp cos(fold (a - deg));
+            {"name", "kind": "bow", "line": its two ends, "t0", "t1", "amp"}: a path whose middle lies amp to the
+                left of its chord, a parabola, read from t0 to t1 of its length
+  marked  empty_fields() only: the circle (cx, cy, r) the photo is marked with, as if a formation were there
+
+library() is the suite. The rest are kept apart from it (run.py all --set thin, departures, empty), so that the
+suite's cases, medians and seeds, and the other benches that read library(), stay as they were. The pairs of the
+neutrality test are in twins.py.
 
 Every design is made here, from fixed numbers: no photo or trace of a real formation is used, so the
 benchmark cannot weaken the sealed holdout (docs/analysis.md).
@@ -227,5 +234,59 @@ def thin_widths():
     return cases
 
 
+def wavy(x, y, r, fold, amp, deg=0.0, fill="flat"):
+    """A disc whose edge departs from its circle by a wave: r + amp cos(fold (a - deg)). fold 2 is an oval."""
+    return polygon([polar(r + amp * math.cos(math.radians(fold * (a - deg))), a, (x, y)) for a in range(360)], fill)
+
+
+def bowed(p, q, width, amp):
+    """A path from p to q whose middle lies amp to the left of the straight line, as a parabola, drawn as an outline."""
+    L = math.dist(p, q)
+    u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L)
+    mid = [(t / 40, 4 * amp * t / 40 * (1 - t / 40)) for t in range(41)]
+    side = lambda h: [(p[0] + t * L * u[0] - (d + h) * u[1], p[1] + t * L * u[1] + (d + h) * u[0]) for t, d in mid]  # noqa: E731
+    return polygon(side(width / 2) + side(-width / 2)[::-1])
+
+
+def departures():
+    """Edges built 5 to 20 cm off a true circle or line, with true ones beside them. The outer ring is round, as the
+    camera assumes: what departs there cannot be told from the camera (docs/phase-3-plan.md, 2.2)."""
+    def wave(name, x, y, r, fold, amp, deg):
+        return {"name": name, "kind": "wave", "x": round(x, 4), "y": round(y, 4), "r": r, "fold": fold, "amp": amp, "deg": deg}
+    cases = []
+    shapes, planted = [ring(*OUTER)], []
+    plan = [(2, 0.05), (3, 0.10), None, (2, 0.20), (4, 0.05), (2, 0.10), None, (3, 0.20)]
+    for k, w in enumerate(plan):
+        x, y = polar(18.0, 45 * k + 10)
+        if w is None:
+            shapes.append(circle(x, y, 4.0))
+            continue
+        deg = 23.0 * k + 5
+        shapes.append(wavy(x, y, 4.0, *w, deg))
+        planted.append(wave(f"disc {k}: {w[0]}-fold, {100 * w[1]:.0f} cm", x, y, 4.0, *w, deg))
+    cases.append(dict(case("departing_discs", "ring and discs", shapes, tags=["imperfect", "departures"]), planted=planted))
+    # an inner ring whose hole is not round, a disc that is not, and four paths, one of them straight
+    shapes = [ring(*OUTER), circle(0, 0, 22.0), wavy(0, 0, 20.5, 3, 0.10, 17.0, "standing")]
+    planted = [wave("hole of the inner ring: 3-fold, 10 cm", 0, 0, 20.5, 3, 0.10, 17.0)]
+    for k, amp in enumerate((0.05, 0.0, 0.20, -0.10)):
+        p, q = polar(7.0, 90 * k + 40), polar(21.3, 90 * k + 40)
+        shapes.append(bowed(p, q, 0.8, amp))
+        if amp:
+            planted.append({"name": f"path {k}: bowed {100 * abs(amp):.0f} cm", "kind": "bow", "t0": 0.14, "t1": 0.92, "amp": amp,
+                            "line": [[round(v, 4) for v in p], [round(v, 4) for v in q]]})
+    shapes.append(wavy(0, 0, 8.0, 2, 0.15, 65.0))
+    planted.append(wave("centre disc: 2-fold, 15 cm", 0, 0, 8.0, 2, 0.15, 65.0))
+    cases.append(dict(case("departing_edges", "rings", shapes, tags=["imperfect", "departures"]), planted=planted))
+    return cases
+
+
+def empty_fields():
+    """Fields with tramlines, texture and light, and nothing in them: whatever is traced there is invented. A formation is
+    marked in the first all the same, since the pipeline starts from a marked ring; the second has that ring and nothing
+    in it, which lets the pipeline run as it is meant to."""
+    return [dict(case("empty_field", "empty", [], tags=["empty"]), marked=(0.0, 0.0, OUTER[1])),
+            case("bare_ring", "empty", [ring(*OUTER)], tags=["empty"])]
+
+
 def by_name():
-    return {c["name"]: c for c in library() + thin_widths()}
+    return {c["name"]: c for c in library() + thin_widths() + departures() + empty_fields()}

@@ -5,6 +5,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -15,6 +16,7 @@ try:
     import numpy as np
     import cv2  # noqa: F401
     from benchmark import render, repeat, run, score
+    from geometry import trace
 except ImportError:
     np = render = repeat = run = score = None
 
@@ -40,6 +42,58 @@ class Designs(unittest.TestCase):
 
 def identity(X, Y):
     return X, Y
+
+
+@unittest.skipIf(render is None, "needs numpy and OpenCV (the tracing environment)")
+class TrueSize(unittest.TestCase):
+    """Shapes are drawn at the size they are. OpenCV's filled circles and polygons, used until 2026-12-25, also take
+    every pixel the outline touches: a 4 m disc came out 20 mm too large at 20 px/m and 32 mm at 14."""
+
+    def test_the_grounds_shapes_have_their_true_area(self):
+        star = [designs.polar(9.0 if k % 2 == 0 else 4.0, 13 + 36 * k) for k in range(10)]
+        x, y = np.array(star).T
+        star_m2 = abs(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)) / 2
+        for ppm in (20.0, 14.0):
+            for name, shape, m2, edge in (
+                    ("small disc", designs.circle(1.03, -0.41, 1.2), math.pi * 1.44, 2 * math.pi * 1.2),
+                    ("disc", designs.circle(0.37, 2.11, 4.0), math.pi * 16, 2 * math.pi * 4),
+                    ("ring", designs.ring(8.0, 9.0), math.pi * 17, 2 * math.pi * 17),
+                    ("arc", designs.arc(6.0, 9.0, 20, 60), math.radians(40) * 22.5, math.radians(40) * 15 + 6),
+                    ("star", designs.polygon(star), star_m2, 10 * math.dist(star[0], star[1])),
+                    ("level path", designs.path([(-5.0, 0.013), (5.0, 0.013)], 0.6), 6 + math.pi * 0.09, 20 + math.pi * 0.6),
+                    ("path", designs.path([(0.0, 0.0), designs.polar(8.0, 33)], 0.6), 4.8 + math.pi * 0.09,
+                     16 + math.pi * 0.6)):
+                off = (float(render.cover([shape], ppm, 10.0).sum()) / ppm ** 2 - m2) / edge
+                self.assertLess(abs(off), 0.002, f"{name}, {ppm} px/m: edge {1000 * off:+.1f} mm out")
+                if "path" not in name:                          # whole pixels: a narrow level path is too few of them
+                    off = (float(render.paint_design([shape], ppm, 10.0).sum()) / ppm ** 2 - m2) / edge
+                    self.assertLess(abs(off), 0.004, f"{name}, {ppm} px/m, whole pixels: edge {1000 * off:+.1f} mm out")
+
+    def test_a_later_shape_lies_over_an_earlier_one(self):
+        shapes = [designs.circle(0, 0, 5.0), designs.circle(1.0, 0, 2.0, "standing"), designs.circle(1.0, 0, 1.0)]
+        self.assertAlmostEqual(float(render.cover(shapes, 20.0, 6.0).sum()) / 400, math.pi * (25 - 4 + 1), delta=0.03)
+
+    def test_a_built_design_keeps_its_area_and_turns_oval(self):
+        m = render.paint_design([designs.circle(0, 0, 4.0)], 20.0, 6.0, build=[[1.1, 0.0], [0.0, 1 / 1.1]])
+        self.assertAlmostEqual(m.sum() / 400, math.pi * 16, delta=0.1)
+        self.assertAlmostEqual(m.any(0).sum() / 20, 8.8, delta=0.11)
+        self.assertAlmostEqual(m.any(1).sum() / 20, 8 / 1.1, delta=0.11)
+
+    def test_a_finished_picture_shows_a_disc_at_its_size(self):
+        """The edge as photographed: where brightness is halfway between the two crops, over all directions."""
+        case = designs.case("t", "t", [designs.circle(0, 0, 4.0)], tags=["t"])
+        plain = dict(render.CONDITIONS["clean"], noise=0.0, jpeg=100)
+        flat = lambda rng, shape, *_: np.zeros(shape, np.float32)  # noqa: E731
+        with mock.patch.dict(render.CONDITIONS, clean=plain), mock.patch.object(render, "_noise_field", flat), \
+                mock.patch.object(render, "track_mask", lambda lines, g, half: np.zeros((int(2 * half * g),) * 2, bool)):
+            ov = render.overhead(render.scene(case, "clean", seed=1))
+        im = ov["image"].astype(np.float32).mean(2)
+        q = np.arange(3.6, 4.4, 0.01)
+        a = np.radians(np.arange(0.5, 360, 2))[:, None]
+        u, v = trace.to_px(ov["frame"], (q * np.cos(a), q * np.sin(a)))
+        p = cv2.remap(im, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR).mean(0)
+        half = (p[:8].mean() + p[-8:].mean()) / 2
+        self.assertAlmostEqual(float(np.interp(-half, -p, q)), 4.0, delta=0.004)
 
 
 @unittest.skipIf(render is None, "needs numpy and OpenCV (the tracing environment)")
