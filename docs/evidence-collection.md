@@ -176,7 +176,7 @@ one BBC page. Every row has its source URL.
 | | Before | After |
 |---|---|---|
 | Origin claims | 116 | 432 |
-| Formations with an origin claim | 106 | 281 |
+| Formations with an origin claim | 106 | 280 |
 | `hoax` | 55 | 168 |
 | `made_by_named_team` | 23 | 67 |
 | `commissioned` | 23 | 66 |
@@ -193,7 +193,8 @@ one BBC page. Every row has its source URL.
 
 316 claims are new, in `data/review/dated_claims.csv`. Six claims from the first
 review gained a date or evidence, and their notes name the source. The 96 press
-reports are in `data/review/press_reports.csv`.
+reports are in `data/review/press_reports.csv`. (The count of formations with a
+claim was 281 until the merges below joined two that each had one.)
 
 **Left out of the pages read:** 517 claims and 165 press reports that fit no
 index record, or more than one; 107 passages with no clear view on origin; 87
@@ -223,12 +224,16 @@ was not named; and 2 that are not press.
 
 **Duplicate records hold back the best-covered formations.** 98 of the rows left
 out (55 claims, 43 press) fit two or more index records of what looks like one
-formation, about 30 cases in all. Milk Hill 2001 (`CC-2001-GB-0084` and `-0217`)
-alone loses 25 rows and some 18 outlets. Others are West Kennett 2002
-(`CC-2002-GB-0025`/`-0026`), Stonehenge 2002 (`-0027`/`-0194`), the 1996 DNA design
-(`CC-1996-GB-0011`/`-0173`), Windmill Hill 1996 (`-0053`/`-0103`), and the
-Mitsubishi car of 1998 (`CC-1998-GB-0089`/`-0194`). They need a decision on
-merging before anyone lists the formations with the most press.
+formation, about 30 cases in all. When this was written, Milk Hill 2001 (`CC-2001-GB-0084` and `-0217`)
+alone lost 25 rows and some 18 outlets.
+
+The cases were reviewed on 2026-12-25 ([sources.md](sources.md#the-merged-index-2026-12-19)):
+most were one formation and are now merged, among them Milk Hill 2001,
+Stonehenge 2002, the 1996 DNA design, Windmill Hill 1996 and the Mitsubishi car
+of 1998. Some are two formations and stay apart, such as West Kennett 2002.
+**The 98 rows have not been entered yet.** Another 341 pairs of records show a
+similar sign of duplication and have not been reviewed, so the formations with
+the most press still cannot be listed.
 
 ## Can T-B1 reach 30 groups in each split?
 

@@ -264,10 +264,10 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
 | Crop Circle Connector | 2,502 | listing pages only: 2,165 UK, 306 international, 31 rumours; 1980s–2026 |
 | cropcirclesonline | 1,320 | GPS for 2012–13 only |
 | ICCRA | 556 | USA; most are new to the index |
-| **Index** | **5,531 formations** | 2,047 merges by the de-duplication pass, 236 of them settled by review; 9 wrong joins split; 147 pairs reviewed and kept apart (`match_overrides.csv`) |
+| **Index** | **5,495 formations** | 2,084 merges by the de-duplication pass, 273 of them settled by review; 13 wrong joins split; 151 pairs reviewed and kept apart (`match_overrides.csv`) |
 
-- 2,298 formations are in two or more sources; 978 of them have coordinates from an archive.
-- GB 3,528, US 644, DE 232, IT 214, NL 167, CA 135, CZ 74; 59 have no country.
+- 2,308 formations are in two or more sources; 984 of them have coordinates from an archive.
+- GB 3,497, US 643, DE 232, IT 214, NL 167, CA 134, CZ 74; 58 have no country.
 - Connector UK pages name a county, so those records' country is GB
   "inferred from a UK page" (`country_from = uk_page`).
 - **Crop Decoder oddities**: a few of its entries are text fragments rather
@@ -297,14 +297,30 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
   also Etchilhampton grid 1997, Lockeridge 2000, Uffington Castle 2006,
   Cannings Cross 2007 and Yatesbury 2008). Each split-off record joined
   its right formation by a reviewed "same".
-- **Records that cover two formations**: 19 records, mostly Crop Decoder,
+- **Duplicates found while collecting press reports** (2026-12-25): 34 cases
+  where two or more records looked like the formation a press report named
+  were compared by place, date, design, links and photos. 28 of 31 pairs were
+  one formation; West Kennett 2002, Uffington 2006 and Yatesbury 2008 were
+  two each. Checking them also settled three groups (South Field 2008 is one
+  formation made over two nights) and turned up a third Lion's Gate 2024
+  record, a Beckhampton 2001 pair and a Cley Hill 2020 pair. Four more wrong
+  joins were split: a Crop Decoder page about the Milk Hill 2001 galaxy sat
+  on Browns Lane, a photo of the Farley Mount tree sat on the Crabwood 2002
+  face, and the two Chilbolton 2001 formations held each other's Connector
+  page, because the two archives number them the other way round. Long
+  Hanborough 1997 is the weakest merge (medium confidence, no photo).
+  `CC-2006-GB-0026` and `CC-2006-GB-0009` (Uffington) also look like one
+  formation, but wait until the first's date is corrected.
+- **Records that cover two formations**: 28 records, mostly Crop Decoder,
   describe or link two or three formations at once (Endery 1996, West
   Lavington 1995, Avebury Avenue 1995, Wickham Green 2010, Longirod 2008,
   "Milk Hill 1 and 2"). They are listed in `data/index/lumped_records.csv`
   and left as they are: each is joined to at most one formation.
-- **Review next**: the merges made on place names alone, and a check of a
-  sample of the rule-made merges (the review found two wrong ones in the
-  clusters it read).
+- **Review next**: 341 pairs of records where a Crop Decoder page links a
+  Connector page that sits on another record, none of them reviewed (some
+  will be pages that cover several formations); the merges made on place
+  names alone; and a check of a sample of the rule-made merges (the review
+  found two wrong ones in the clusters it read).
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.
