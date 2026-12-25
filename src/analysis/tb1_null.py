@@ -1,4 +1,4 @@
-"""Which baseline should T-B1 use? A check on invented dates only.
+"""How T-B1's baseline was chosen: a check on invented dates only.
 
 T-B1 (docs/hypotheses.md) asks whether hoax and maker stories fall within 14
 days after an event more often than a baseline says. This compares baselines.
@@ -10,12 +10,12 @@ not a run of T-B1 and says nothing about its result.
 A world is 20 years of formations, 20 of them events (the most reported), 10
 official statements at any time of year, and 100 stories, each about one
 formation. Baselines compared:
-  year      as frozen: a year's events move together by 0-364 days, wrapping
+  year      as first frozen: a year's events move together by 0-364 days, wrapping
             round within the year
   near N    a year's events move together by up to N days either way
   season    each event formation gets a random date from the formation season,
             each statement a random date
-  swap N    each event formation is swapped for a formation found within N days
+  swap N    adopted, with N = 42: each event formation is swapped for a formation found within N days
             of it that year (itself included); statements move by up to N days
 The statistic is the number of stories 0-14 days after an event. With `own`
 dropped, a story never counts for the formation it is about, in the real count

@@ -1,21 +1,22 @@
-# T-B1: a proposed change to its baseline (2026-12-25)
+# T-B1: the change to its baseline (2026-12-25)
 
-**Draft, for James to decide. Nothing here is adopted.** `docs/hypotheses.md` is
-unchanged, and T-B1 has not been run or registered.
+**Adopted by James Greig on 2026-12-25 ("Adopt it"), as drafted.** The change is in
+the [change log](../hypotheses.md#change-log). T-B1 has not been run or registered.
+The open definitions at the end are not adopted.
 
 T-B1 asks whether hoax and maker stories bunch in the 14 days after an event: the
-20 formations with the most press, and official UFO statements. The frozen
-baseline shifts the events by a random number of days within each year.
+20 formations with the most press, and official UFO statements. The first
+baseline, frozen on 2026-12-20, shifted the events by a random number of days within each year.
 
 **The problem:** it would pass with nothing going on. Formations, press and hoax
 stories all fall in summer, so moving the events to other months lowers the
 baseline by itself.
 
-**The proposal:** compare each event formation with ordinary formations found in
-the same few weeks. The question becomes whether hoax stories gather after the
+**The change:** compare each event formation with ordinary formations found in
+the same few weeks. The question is now whether hoax stories gather after the
 most reported formations more than after others of the same weeks.
 
-## Proposed text for the change log
+## Text of the change
 
 > **Changed T-B1's baseline, before any run.** (1) **Baseline:** in each of the
 > 10,000 draws, every event formation is swapped for a formation picked at random
@@ -38,7 +39,7 @@ most reported formations more than after others of the same weeks.
 reads no project data. Each figure is the share of 400 invented worlds in which
 T-B1 passes. With no real link it should be about 5% or less.
 
-| Invented world | Frozen | Shift, up to 28 days | Date from the season | **Swap, 42 days** |
+| Invented world | First baseline | Shift, up to 28 days | Date from the season | **Swap, 42 days** |
 |---|---|---|---|---|
 | **No link** | | | | |
 | Stories spread over the summer | 65% | 4% | 3% | **2%** |
