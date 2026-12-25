@@ -71,7 +71,7 @@ MAP_SHADE = 1.58        # x how far the map's edge would shift if it read the cr
 MAP_GRAIN = 1.37        # x how far one point's grain would shift it
 MAP_NARROW = 2.77       # x exp(-the narrower crop's width / NARROW_PX)
 MAP_BORROWED = 1.37     # x how far it would shift with a level from elsewhere in the photo, where a crop has no level near by
-MAP_NEAR_M = 3.0        # "near by": the map reads each crop's brightness over about this far (vectorise.EDGE_LOCAL_M)
+MAP_NEAR_M = 3.0        # "near by" for the shading: as far as the map leans on where little of a crop is nearer (vectorise.EDGE_LOCAL_M)
 NARROW_PX = 1.5
 OWN_M, OWN_SHARE = 1.0, 0.012   # a crop has its own level where, over about OWN_M, well over OWN_SHARE of the ground is
                         # crop of its kind clear of any edge, as the map asks before it reads a level (cropmap.edge_odds)
