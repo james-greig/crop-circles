@@ -193,6 +193,19 @@ class Readings(unittest.TestCase):
         sh[1]["round"] = True
         self.assertEqual([e for e in self.read(c, sh)["round"] if e["called"] == "not round"], [])
 
+    def test_an_edge_traced_in_part_reads_no_wave_across_the_gap(self):
+        a = np.radians(np.arange(0, 360, 2.0))
+        rng = np.random.default_rng(1)
+        rr = 6 + 0.03 * np.cos(2 * a) + rng.normal(0, 0.02, a.size)
+        whole = score.waves(a, rr)
+        self.assertEqual(sorted(whole["waves"]), list(score.WAVES))
+        self.assertAlmostEqual(abs(whole["waves"][2]), 0.03, delta=0.01)
+        part = score.waves(a, np.where(a < math.radians(200), rr, np.nan))       # 160 degrees not traced
+        self.assertEqual(part["waves"], {})
+        self.assertAlmostEqual(part["r"], 6, delta=0.05)
+        part = score.waves(a, np.where(a < math.radians(300), rr, np.nan))
+        self.assertEqual(sorted(part["waves"]), [2])                             # half of 3 waves would hide in the gap
+
     def test_a_lost_shape_is_not_found_and_an_extra_one_is_invented(self):
         c = designs.by_name()["twin_discs"]
         sh = c["design"]["shapes"]

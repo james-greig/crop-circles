@@ -97,7 +97,7 @@ def neutrality(results, cond, kind):
     neat, flawed = sum(a["found"] for _, _, a, _ in ps), sum(b["found"] for _, _, _, b in ps)
     (fa, na), (fb, nb) = shapes_found([p[0] for p in ps]), shapes_found([p[1] for p in ps])
     err = [b["error"] for *_, b in ps if "error" in b]
-    tol = 0.5 if kind == "one spoke missing" else WITHIN_M[cond]
+    tol = 0.0 if kind == "one spoke missing" else WITHIN_M[cond]     # its place is left standing, or it is not
     m = score.margins(err, [b.get("sd") for *_, b in ps if "error" in b])
     gap = 100 * max(abs(neat - flawed) / n, abs(fa / na - fb / nb))
     return {"condition": cond, "flaw": kind, "pairs": n, "neat_found": neat, "flawed_found": flawed,
@@ -177,11 +177,12 @@ def round_md(results):
         es = round_rows(results, cond)
         got = [e for e in es if "called" in e]
         if got:
-            w = [100 * e["wave"] for e in got]
+            w = [100 * e["wave"] for e in got if e["wave"] is not None] or [math.nan]
             out.append(f"| {cond} | {len(es)} | {len(got)} | {_share(sum(e['called'] == 'not round' for e in got), len(got))} | "
                        f"{_med(w)} cm | {_p95(w):.1f} cm | {max(w):.1f} cm |")
     return out + ["", "Called not round: the trace says so (a shape's \"round\"), or, as today's says nothing, draws the edge as a "
-                  "free outline and not as a circle, ring or arc. Departure read: the largest of the 2 to 6 waves.", ""]
+                  "free outline and not as a circle, ring or arc. Departure read: the largest of the 2 to 6 waves "
+                  "that the traced part of the edge can hold down.", ""]
 
 
 def numbers(results, cond, kind=None):

@@ -294,17 +294,22 @@ def edge_radii(own, cx, cy, r, band, want=None, rays=RAYS):
 
 def waves(a, rr):
     """{x, y, r, waves}: an edge's centre (from where the rays start), mean radius, and its departures from round
-    as WAVES waves, each a complex number: its size in metres, and (its angle / k) the way its first crest lies."""
+    as WAVES waves, each a complex number: its size in metres, and (its angle / k) the way its first crest lies.
+    A wave more than half of which would fit in the widest gap in the edge is left out: nothing there holds it
+    down, and it would swing the radius and centre with it."""
     ok = np.isfinite(rr)
+    at = np.sort(np.mod(a[ok], 2 * math.pi))
+    gap = float(np.diff(np.append(at, at[0] + 2 * math.pi)).max())
+    ks = [k for k in WAVES if math.pi / k >= gap]
     x, y = rr[ok] * np.cos(a[ok]), rr[ok] * np.sin(a[ok])
     cx = cy = 0.0
     for _ in range(4):                      # about its own centre, or an edge off centre reads as an oval
         t, d = np.arctan2(y - cy, x - cx), np.hypot(x - cx, y - cy)
-        A = np.column_stack([np.ones_like(t)] + [f(k * t) for k in (1, *WAVES) for f in (np.cos, np.sin)])
+        A = np.column_stack([np.ones_like(t)] + [f(k * t) for k in (1, *ks) for f in (np.cos, np.sin)])
         c, *_ = np.linalg.lstsq(A, d, rcond=None)
         cx, cy = cx + c[1], cy + c[2]
     return {"x": float(cx), "y": float(cy), "r": float(c[0]),
-            "waves": {k: complex(c[3 + 2 * i], c[4 + 2 * i]) for i, k in enumerate(WAVES)}}
+            "waves": {k: complex(c[3 + 2 * i], c[4 + 2 * i]) for i, k in enumerate(ks)}}
 
 
 def _truth(case):
@@ -412,7 +417,7 @@ def flaw(case, twin, shapes, over):
     elif kind == "one edge oval":
         A = edge(twin["edge"])
         out["found"] = A["seen"] >= FOUND
-        if "read" in A:
+        if 2 in A.get("read", {}).get("waves", {}):
             u = np.exp(2j * math.radians(twin["towards"]))
             true, read = A["true"]["waves"][2], A["read"]["waves"][2]
             out.update(true=(true / u).real, read=(read / u).real, error=abs(read - true), sd=_sd(A, "wave"))
@@ -442,7 +447,8 @@ def readings(sc, shapes, to_trace):
                 kind: "radius", "centre" (its x and its y) in true metres with the overall size taken out;
                 "ratio" to the outer ring's radius; "metres", the radius in the trace's own; "angle" in degrees.
                 sd is the margin the trace states, None for none
-      round     truly round edges: {r, seen, called, wave: the largest departure read, m}
+      round     truly round edges: {r, seen, called, wave: the largest departure read, m, None if
+                too little of the edge is traced to read any}
       planted   edges built out of round (designs.planted): {k, h, seen, called, error: how far the wave read is
                 from the wave built, m, size and direction}
       flaws     flaw() for a twin
@@ -462,7 +468,7 @@ def readings(sc, shapes, to_trace):
             row = {"r": r, "seen": e["seen"]}
             if "read" in e:
                 a, b = e["true"], e["read"]
-                row.update(called=e["called"], wave=max(abs(w) for w in b["waves"].values()))
+                row.update(called=e["called"], wave=max((abs(w) for w in b["waves"].values()), default=None))
                 add = lambda kind, true, read: out["numbers"].append(  # noqa: E731
                     {"kind": kind, "true": true, "read": read, "sd": _sd(e, kind), "r": r})
                 add("radius", a["r"], b["r"])
@@ -481,8 +487,10 @@ def readings(sc, shapes, to_trace):
         e = read_edge(case, shapes, over, p["x"], p["y"], p["r"])
         row = {"k": p["k"], "h": p["h"], "seen": e["seen"]}
         if "read" in e:
-            row.update(called=e["called"], error=abs(e["read"]["waves"][p["k"]] - e["true"]["waves"][p["k"]]),
-                       read=abs(e["read"]["waves"][p["k"]]))
+            row["called"] = e["called"]
+            if p["k"] in e["read"]["waves"]:
+                a, b = (e[q]["waves"][p["k"]] for q in ("true", "read"))
+                row.update(error=abs(b - a), read=abs(b))
         out["planted"].append(row)
     X, Y = render.ground_xy(sc["gppm"], sc["half"])
     inside = np.hypot(X, Y) <= shapes_extent(case) + 3.0
