@@ -61,7 +61,7 @@ stays in the private cache.
 | `result.distance_error_pct` | likely largest error in a distance across the design (cautious; sloping ground not counted) |
 | `status` | `solved`, then `accepted` or `rejected` by a person; `note` says why |
 
-Eleven records were replaced on 2026-12-25; see "Re-traces of 2026-12-25"
+Fourteen records were replaced on 2026-12-25; see "Re-traces of 2026-12-25"
 below. What follows is about the twenty as first saved (2026-12-21): they are
 those every draft in `drafts/` was traced from, matched by homography; until
 then they existed only in a temporary folder. Each photo is in the private cache with the same sha256.
@@ -125,10 +125,10 @@ The clicked marks are unchanged, except that in CC-2021-GB-0014 and
 CC-2021-GB-0015 the tramline marks that ran outside the photo are cut off at
 its edge.
 
-Seven were held back and keep their earlier records: in CC-2020-GB-0005,
-CC-2020-GB-0021, CC-2020-GB-0024, CC-2021-GB-0017 and CC-2022-GB-0011 the new
-idealised layer loses or merges parts, or fits worse; CC-2022-GB-0007 and
-CC-2023-GB-0005 are not good enough yet. CC-2020-GB-0023 and CC-2021-GB-0001
+Seven were held back at first: in CC-2020-GB-0005, CC-2020-GB-0021,
+CC-2020-GB-0024, CC-2021-GB-0017 and CC-2022-GB-0011 the new idealised layer
+lost or merged parts, or fitted worse; CC-2022-GB-0007 and CC-2023-GB-0005 were
+not good enough. CC-2020-GB-0023 and CC-2021-GB-0001
 were not traced again, as their corrections need a closer look.
 
 CC-2020-GB-0007's trace was replaced twice more that day, on the same
@@ -136,6 +136,21 @@ correction, as the idealised layer had lost the thin ring round the centre disc
 (docs/benchmark.md, "Parts lost by the tidying"): with the tracer at `9bf5bab`
 the ring came back with 12 straight sides, and with the tracer at `c203eaa` its
 inner edge is round. The measured layer is unchanged.
+
+Three of the seven were replaced later that day, corrections and traces
+together, once the tracer kept those parts; James saw each beside its saved
+trace. They are traced with the tracer at `c203eaa`:
+
+- CC-2020-GB-0005 (joint, so its record in `rectify/pairs/` too): the idealised
+  layer fits the crop map no better than the old one (0.652 against 0.659), the
+  measured layer does (0.766 against 0.650); two of its twelve half-discs are
+  misshapen
+- CC-2020-GB-0021: three of its six curves are copied round from the three the
+  photo gave; the short thin lines near the crescents are missing
+- CC-2021-GB-0017: four of its eight linking arcs are missing
+
+The other four keep their earlier records. CC-2020-GB-0024's new trace is much
+better than its rejected draft, but draws a round ring as an uneven polygon.
 
 ## The index and the site
 
