@@ -5,6 +5,7 @@
     python src/benchmark/run.py all --set thin [--seeds 1-4] ...  # the ladder of thin features instead
     python src/benchmark/run.py all --set departures|twins|empty ...  # edges built off true; the neutrality test's
                                                                  # pairs (twins.py); fields with no formation
+    python src/benchmark/run.py rescore DIR --out DIR2           # saved stage B traces scored again, not traced again
     python src/benchmark/run.py report DIR                        # tables from a run's results
 
 Two stages:
@@ -118,6 +119,21 @@ def stage_a(sc, idealise=True):
     return {k: (sh, _to_trace(corrected, f, A)) for k, (sh, A) in layers.items()}, info
 
 
+def _corrected(cam, H, lens):
+    """ground m -> corrected image px: through the true camera, then the correction worked out (its lens, then H)."""
+    H = np.array(H, float)
+
+    def go(X, Y):
+        u, v = render.ground_to_photo(cam, X, Y)
+        if lens and lens.get("k"):
+            dx, dy = (u - lens["centre"][0]) / lens["R"], (v - lens["centre"][1]) / lens["R"]
+            f = 1 + lens["k"] * (dx * dx + dy * dy)
+            u, v = lens["centre"][0] + lens["R"] * dx / f, lens["centre"][1] + lens["R"] * dy / f
+        z = H[2, 0] * u + H[2, 1] * v + H[2, 2]
+        return (H[0, 0] * u + H[0, 1] * v + H[0, 2]) / z, (H[1, 0] * u + H[1, 1] * v + H[1, 2]) / z
+    return go
+
+
 def stage_b(sc, work, fid, idealise=True):
     ph = render.photo(sc)
     sc["to_photo"] = lambda X, Y: render.ground_to_photo(ph["camera"], X, Y)
@@ -137,19 +153,8 @@ def stage_b(sc, work, fid, idealise=True):
     with mock.patch.object(vz, "revectorise", functools.partial(vz.revectorise, idealise=idealise)):
         d = trace.trace_formation(fid, method="mask")
     sc["said"] = _said(d["design"])
-    cam, H = ph["camera"], np.array(rec["result"]["H"], float)
-
     lens = rec["result"].get("lens")
-
-    def corrected(X, Y):
-        u, v = render.ground_to_photo(cam, X, Y)
-        if lens and lens.get("k"):
-            dx, dy = (u - lens["centre"][0]) / lens["R"], (v - lens["centre"][1]) / lens["R"]
-            f = 1 + lens["k"] * (dx * dx + dy * dy)
-            u, v = lens["centre"][0] + lens["R"] * dx / f, lens["centre"][1] + lens["R"] * dy / f
-        z = H[2, 0] * u + H[2, 1] * v + H[2, 2]
-        return (H[0, 0] * u + H[0, 1] * v + H[0, 2]) / z, (H[1, 0] * u + H[1, 1] * v + H[1, 2]) / z
-
+    corrected = _corrected(ph["camera"], rec["result"]["H"], lens)
     wk = d["work"]
     f = {"cx": wk["centre_px"][0], "cy": wk["centre_px"][1], "s": wk["scale_from_corrected"],
          "work": wk.get("px_per_m", trace.WORK)}
@@ -159,7 +164,7 @@ def stage_b(sc, work, fid, idealise=True):
             "scale_method": d["design"]["source"].get("method", "")[:200],
             "correction": {k: rec["result"].get(k) for k in ("projective", "distance_error_pct", "constraints")},
             # the trace itself, to draw it: shapes in trace metres, and the way back to the photo
-            "traced": {"layers": _layers(d["design"]), "frame": f, "A": A, "H": rec["result"]["H"], "lens": lens}}
+            "traced": {"layers": _layers(d["design"]), "said": sc["said"], "frame": f, "A": A, "H": rec["result"]["H"], "lens": lens}}
     return {k: (sh, _to_trace(corrected, f, A)) for k, sh in _layers(d["design"]).items()}, info
 
 
@@ -278,6 +283,39 @@ def case_named(name):
     return next(c for cases in CASE_SETS.values() for c in cases() if c["name"] == name)
 
 
+def score_layers(sc, layers, info):
+    """Every score of a run's trace: {layer: scores}. layers: {layer: (shapes, ground m -> trace m)}."""
+    case, out = sc["case"], {}
+    if "empty" in case["tags"]:
+        return {k: passmarks.empty(sc, sh, to) for k, (sh, to) in layers.items()}
+    elems = score.elements(case, sc["gppm"], sc["half"], case["build"])
+    for k, (sh, to) in layers.items():
+        out[k] = dict(score.score(sc, sh, to, elems), **score.plain(stray(sc, sh, to)))
+        out[k]["marks"] = passmarks.marks(sc, sh, to, elems, (sc.get("said") or {}).get(k))
+        out[k]["size_sd_pct"] = (info.get("correction") or {}).get("distance_error_pct")
+        if "twins" in case["tags"]:
+            out[k]["twins"] = twins.marks(sc, sh, to, elems)
+        if case.get("thin"):
+            out[k]["thin"] = score.plain(thin_features(sc, sh, to))
+    return out
+
+
+def rescore(path, out_dir):
+    """Score one saved stage B run again, without tracing: its shapes are in the file, and its field and camera are drawn
+    again from its seed. A run that failed, or of stage A, is copied as it is."""
+    r = json.loads(Path(path).read_text())
+    if r["ok"] and r["stage"] == "B":
+        sc = render.scene(case_named(r["case"]), r["condition"], r["seed"])
+        cam = render.camera(render.CONDITIONS[r["condition"]], sc["rng"])                  # as render.photo does first
+        t = r["info"]["traced"]
+        sc["to_photo"], sc["said"] = lambda X, Y: render.ground_to_photo(cam, X, Y), t.get("said")
+        go = _to_trace(_corrected(cam, t["H"], t["lens"]), t["frame"], t["A"])
+        r["layers"] = score_layers(sc, {k: (sh, go) for k, sh in t["layers"].items()}, r["info"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / Path(path).name).write_text(json.dumps(r, indent=1) + "\n")
+    return r
+
+
 def run_one(name, cond, stage, seed, out_dir, idealise=True):
     case = case_named(name)
     key = f"{name}.{cond}.{stage}.{seed}"
@@ -293,20 +331,7 @@ def run_one(name, cond, stage, seed, out_dir, idealise=True):
             with tempfile.TemporaryDirectory(dir=str(BENCH_ROOT)) as tmp:
                 layers, info = stage_b(sc, Path(tmp), SUPPORTED_FID.format(seed % 10000), idealise)
         result["info"] = score.plain(info)
-        if "empty" in case["tags"]:
-            result["layers"] = {k: passmarks.empty(sc, sh, to) for k, (sh, to) in layers.items()}
-            layers = {}
-        else:
-            elems = score.elements(case, sc["gppm"], sc["half"], case["build"])
-            result["layers"] = {k: score.score(sc, sh, to, elems) for k, (sh, to) in layers.items()}
-        for k, (sh, to) in layers.items():
-            result["layers"][k].update(score.plain(stray(sc, sh, to)))
-            result["layers"][k]["marks"] = passmarks.marks(sc, sh, to, elems, sc["said"].get(k))
-            result["layers"][k]["size_sd_pct"] = (info.get("correction") or {}).get("distance_error_pct")
-            if "twins" in case["tags"]:
-                result["layers"][k]["twins"] = twins.marks(sc, sh, to, elems)
-            if case.get("thin"):
-                result["layers"][k]["thin"] = score.plain(thin_features(sc, sh, to))
+        result["layers"] = score_layers(sc, layers, info)
         result["ok"] = True
     except (Exception, SystemExit) as e:   # a run that fails is a result too
         result["ok"] = False
@@ -624,6 +649,9 @@ def main():
     al.add_argument("--stages", type=lambda t: t.split(","), help="A, B (default both)")
     al.add_argument("--measured", action="store_true", help="the measured layer only")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
+    rs = sub.add_parser("rescore", help="score a run's saved traces again (stage B), after a change to a score")
+    rs.add_argument("dir")
+    rs.add_argument("--out", required=True)
     rp = sub.add_parser("report")
     rp.add_argument("dir")
     rp.add_argument("--csv")
@@ -634,6 +662,9 @@ def main():
         print(json.dumps({k: v for k, v in r.items() if k not in ("traceback",)})[:2000])
     elif a.command == "all":
         run_all(Path(a.out), a.jobs, a.seeds, a.conditions, a.set, a.stages, not a.measured)
+    elif a.command == "rescore":
+        for p in sorted(Path(a.dir).glob("*.json")):
+            rescore(p, Path(a.out))
     else:
         rs = report(a.dir, a.csv)
         md = summary_md(a.dir)

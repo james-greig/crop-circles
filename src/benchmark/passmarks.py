@@ -431,16 +431,16 @@ def marks(sc, shapes, to_trace, elems=None, said=None):
 
 def empty(sc, shapes, to_trace):
     """What the trace has where nothing was flattened, in a field with no formation or with a bare ring only. Every piece
-    counts, however small; the TOL_M beside a real edge does not. invented_m2, of it on_tracks_m2 (wheel tracks), and
-    share_pct, its share of the empty ground looked at; damage_m2, visitors' damage traced (it is flattened crop)."""
+    counts, however small; what lies within TOL_M of flattened crop, the ring's or damage, does not. invented_m2, of it
+    on_tracks_m2 (wheel tracks), and share_pct, its share of the empty ground looked at; damage_m2, trace on visitors' damage
+    or that close to it (it is flattened crop)."""
     gppm = sc["gppm"]
     X, Y = render.ground_xy(gppm, sc["half"])
     x, y, r = render.outer_edge(sc["case"])
     look = np.hypot(X - x, Y - y) <= r + 3.0
     t = (score.trace_mask(shapes, X, Y, to_trace) > 0) & look
-    real, damage = sc["design_mask"] > 0, sc["damage_mask"] > 0
-    near = cv2.dilate(real.astype(np.uint8), cv2.getStructuringElement(
-        cv2.MORPH_ELLIPSE, (2 * int(round(score.TOL_M * gppm)) + 1,) * 2)) > 0 if real.any() else real
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(round(score.TOL_M * gppm)) + 1,) * 2)
+    near, damage = (cv2.dilate(sc[m], k) > 0 for m in ("design_mask", "damage_mask"))
     bare = look & ~near & ~damage
     inv = t & bare
     n, _, st, _ = cv2.connectedComponentsWithStats(inv.astype(np.uint8), connectivity=8)

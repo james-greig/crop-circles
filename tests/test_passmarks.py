@@ -2,10 +2,13 @@
 answer is known."""
 
 import copy
+import json
 import math
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -212,6 +215,8 @@ class Empty(unittest.TestCase):
         self.assertAlmostEqual(got["largest_m2"], math.pi * 4, delta=0.1)
         self.assertEqual(got["pieces"], 2)
         self.assertAlmostEqual(got["damage_m2"], math.pi, delta=0.05)     # flattened crop: not invented, not design
+        wide = passmarks.empty(sc, [circle(-10.0, -10.0, 1.2)], identity)                      # traced a little too wide
+        self.assertEqual(wide["invented_m2"], 0.0)
         self.assertEqual(got["on_tracks_m2"], 0.0)
         got = passmarks.empty(sc, [path([(-20.0, 12.95), (20.0, 12.95)], 0.4)], identity)      # along a wheel track
         self.assertGreater(got["on_tracks_m2"], 0.9 * got["invented_m2"])
@@ -324,6 +329,27 @@ class Table(unittest.TestCase):
         names = [c["name"] for cases in run.CASE_SETS.values() for c in cases()]
         self.assertEqual(len(set(names)), len(names))
         self.assertEqual(run.suite([1], ["hard"], "empty", ["B"]), [("empty_field", "hard", "B", 1), ("bare_ring", "hard", "B", 1)])
+
+    def test_a_saved_trace_scored_again(self):
+        """rescore draws the field and the camera of the run again: a trace that was exact still is."""
+        case, cond, seed = designs.by_name()["ring_5_discs"], "typical", 3
+        flat = lambda flat, lay, tracks, cond, rng, ppm: np.zeros((*flat.shape, 3), np.float32)  # noqa: E731
+        with mock.patch.object(render, "ground_image", flat), tempfile.TemporaryDirectory() as tmp:
+            sc = render.scene(case, cond, seed)
+            cam = render.camera(render.CONDITIONS[cond], sc["rng"])
+            size, k = cam["size"], cam["k"]
+            H = np.array([[10.0, 0, 400.5], [0, -10.0, 400.5], [0, 0, 1]]) @ np.linalg.inv(cam["H"])     # 10 px a metre
+            traced = {"layers": {"measured": case["design"]["shapes"]}, "said": {}, "A": None, "H": H.tolist(),
+                      "frame": {"cx": 400.5, "cy": 400.5, "s": 1.0, "work": 10.0},
+                      "lens": {"k": k, "centre": [size[0] / 2, size[1] / 2], "R": cam["diag"]}}
+            r = {"case": case["name"], "condition": cond, "stage": "B", "seed": seed, "ok": True, "tags": case["tags"],
+                 "info": {"traced": traced}, "layers": {}}
+            path = Path(tmp) / "x.json"
+            path.write_text(json.dumps(r))
+            got = run.rescore(path, Path(tmp) / "out")["layers"]["measured"]
+        self.assertEqual((got["recall"], got["scale_err_pct"]), (1.0, 0.0))
+        self.assertGreater(got["iou"], 0.998)
+        self.assertLess(max(abs(q["err"]) for q in got["marks"]["radii"]), 0.006)
 
     def test_what_a_trace_says_besides_its_shapes_is_passed_on(self):
         d = {"shapes": [], "idealised": {"rotation": 6}, "undecided": [1], "measured": {"shapes": [], "unknown": [2]}}
