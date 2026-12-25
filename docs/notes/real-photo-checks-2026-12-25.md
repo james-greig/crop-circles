@@ -243,3 +243,23 @@ Overlap of the tidied layer with the crop map. The measured layer is the same on
 - **CC-2021-GB-0017:** the thin arcs that link the discs are now all drawn, as in the photo. Some were missing.
 - **CC-2021-GB-0004:** better overall, but its small triangles just right of the centre are more broken up than before.
 - The saved traces with a tidied layer were made with the old centre.
+
+### The benchmark: the centre fix alone, and with the false-arc work
+
+Default suite, seed 3, all on this Mac, against `main`: whole pipeline, tidied layer, 18 layers a condition. "Both" adds
+`claude/zen-bardeen-04srg5` at `4b37a2e`, which holds pull request 95. Every run: `data/benchmark/tidy-centre-2026-12-26.csv`.
+
+| | main | centre fix | both |
+|---|---|---|---|
+| Mean overlap, clean | 0.831 | 0.909 | 0.909 |
+| Mean overlap, typical | 0.817 | 0.883 | **0.897** |
+| Mean overlap, hard | 0.818 | 0.867 | **0.881** |
+| Invented area, clean, m² over 18 | 52 | 54 | 56 |
+| Invented area, typical | 52 | 81 | **54** |
+| Invented area, hard | 71 | 89 | **57** |
+
+- **The centre fix alone:** 80 of 89 tidied layers better, 3 worse (by up to 0.022), the measured layer the same everywhere,
+  all 712 tests pass. But a sharper average also sharpened the smeared wheel tracks, so there were more false arcs.
+- **With the false-arc work** that is undone, and no whole-pipeline tidied layer is worse than `main`. **They belong together.**
+- **One loss:** with both, the tracer alone on typical photos (stage A) reads the measured layer of `spokes` and
+  `spokes_one_missing` 0.013 and 0.019 lower. That comes from the false-arc branch, not from the centre.
