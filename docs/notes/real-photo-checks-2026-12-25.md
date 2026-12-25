@@ -154,3 +154,25 @@ Branch `claude/zen-bardeen-04srg5` at `fc08054`, on `main`, against pull request
 - **CC-2020-GB-0024's** measured layer falls from 0.879 to 0.873; not looked into.
 
 So this version should not be merged. The session has been told.
+
+## 5. The shape proposers on the 18 real formations
+
+Branch `claude/pensive-dirac-4nox5q` at `0a2896d` (built before map version 5). Its own scores are on synthetic
+photos only. There is no truth here, so this asks whether some circle, arc or straight line offered runs along the edge
+the crop map shows (within 0.30 m, facing the same way, half its own length on the map's edge). Free curves are left
+out, as they follow anything. Per formation: `data/benchmark/proposers-real-2026-12-26.csv`.
+
+| | Middle | Lowest | Highest |
+|---|---|---|---|
+| Map edge followed by a shape | 94.9% | 78.5% (CC-2021-GB-0007) | 99.4% |
+| The same, looked for 1.5 m aside (chance) | 3.6% | 0.9% | 15.2% (CC-2023-GB-0005) |
+| Proposals | 2,480 | 682 | 6,255 |
+| Seconds, with other work running | 30 | 13 | 61 |
+
+- **It carries over to real crop, less well than on synthetic photos.** Under 90% on 7 of 18. On the two photos looked
+  at (CC-2020-GB-0024 and CC-2021-GB-0007) what is not followed is mostly ragged rim and specks inside flattened crop.
+- **The list is long**, and longest where the map is roughest. The fit has to cope with that.
+- **Against main's own measured traces, 1,913 of 3,136 edges (61%) have a close proposal; 21 of 3,081 by chance.** That
+  is not a miss rate. The trace is not the truth, and on the five formations looked into most of the rest are edges the
+  map does not show there or shows too raggedly to face one way, or pieces of a ring that is offered whole.
+- **The map is the limit**, not the detectors: an edge missing from it is not offered.
