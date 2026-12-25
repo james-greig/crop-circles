@@ -105,6 +105,31 @@ class CoveredParts(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CentreOfTheTurns(unittest.TestCase):
+    """The centre a symmetric design is averaged about is the design's own (it was half a pixel of the small copy off)."""
+
+    def blades(self, x, y, n=5):
+        turn = lambda q, a: [x + q[0] * math.cos(a) - q[1] * math.sin(a), y + q[0] * math.sin(a) + q[1] * math.cos(a)]  # noqa: E731
+        shapes = [disc(4, x=x, y=y)]
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            shapes.append({"type": "polygon", "points": [turn(q, a) for q in ((8, -3), (30, 1), (8, 5))], "fill": "flat"})
+        return vz.paint(shapes, F, (N, N))
+
+    def test_a_design_turns_about_its_own_centre(self):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        for x, y in ((0.0, 0.0), (0.4, -0.3)):
+            got = vz.symmetry_centre(self.blades(x, y), C, 32 * ppm, ppm)
+            want = trace.to_px(F, (x, y))
+            self.assertLess(math.dist(got, want) / ppm, 0.03, (x, y))
+
+    def test_the_small_copy_turns_onto_itself(self):
+        flat = self.blades(0, 0)
+        copy, inside = vz._disc_map(flat, trace.to_px(F, (0, 0)), 32 * trace.px_per_m(F))
+        self.assertGreater(vz._agree(copy, vz._turn(copy, 72), inside), 0.95)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class RingOrders(unittest.TestCase):
     """A four-fold design (four discs in a ring round a large flattened disc). What stands in the large disc
     is averaged over the repeats it has itself."""

@@ -773,9 +773,13 @@ SYM_ACCEPT = 0.4        # a rotation is applied when copies agree this far above
 
 
 def _disc_map(flat, C, R, size=SYM_PX):
-    """The map inside the disc of radius R about C, resampled to `size` square, as float."""
-    k = size / (2 * R)
-    M = np.array([[k, 0, size / 2 - k * C[0]], [0, k, size / 2 - k * C[1]]])
+    """The map inside the disc of radius R about C, resampled to `size` square, as float.
+
+    C goes to the middle of the square, which is between its two middle pixels (size / 2 - 0.5), the point _turn turns
+    about. Half a pixel off (until 2026-12-26), the best centre came out half a pixel of this map from the design's:
+    0.14 m on a design 60 m across, and the tidied layer was averaged about it."""
+    k, mid = size / (2 * R), size / 2 - 0.5
+    M = np.array([[k, 0, mid - k * C[0]], [0, k, mid - k * C[1]]])
     F = cv2.warpAffine(flat.astype(np.float32), M, (size, size), flags=cv2.INTER_AREA)
     yy, xx = np.mgrid[:size, :size]
     disc = np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) < size / 2 - 1
