@@ -5,6 +5,7 @@
     python src/benchmark/run.py all --set thin [--seeds 1-4] ...  # the ladder of thin features instead
     python src/benchmark/run.py all --set departures|twins|empty ...  # edges built off true; the neutrality test's
                                                                  # pairs (twins.py); fields with no formation
+    python src/benchmark/run.py all --set harder --seeds 1-4 ...  # the shapes that went wrong on real photos
     python src/benchmark/run.py rescore DIR --out DIR2           # saved stage B traces scored again, not traced again
     python src/benchmark/run.py report DIR                        # tables from a run's results
 
@@ -353,7 +354,7 @@ def seeds_arg(text):
 
 
 CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths, "departures": designs.departures,
-             "twins": twins.cases, "empty": designs.empty_fields}
+             "twins": twins.cases, "empty": designs.empty_fields, "harder": designs.harder}
 
 
 def suite(seeds=(1,), conditions=None, cases="suite", stages=None):
@@ -402,7 +403,9 @@ def rows(out_dir):
             continue
         for layer, s in r["layers"].items():
             out.append(dict(base, layer=layer, **{k: s.get(k) for k in COLUMNS + EMPTY_COLUMNS if k in s and k != "probes"},
-                            probes=len(s.get("probes", [])), **(passmarks.columns(s) if s.get("marks") else {})))
+                            probes=len(s.get("probes", [])), **(passmarks.columns(s) if s.get("marks") else {}),
+                            **({"probes_failed": "; ".join(f"{p['name']} ({p['measured']})" for p in s["probes"] if not p["pass"])}
+                               if "harder" in r["tags"] else {})))
     return out
 
 
@@ -598,7 +601,7 @@ def summary_md(out_dir):
     for r in results:
         by.setdefault((r["case"], r["stage"], r["condition"]), []).append(r)
     ran = {r["case"] for r in results}
-    for c in designs.library():
+    for c in designs.library() + designs.harder():
         for i, p in enumerate(c["probes"] if c["name"] in ran else []):
             cells = []
             for st, cond in order:
@@ -646,7 +649,7 @@ def main():
     al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
     al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
     al.add_argument("--set", choices=list(CASE_SETS), default="suite", help="thin: the ladder of thin features; departures, "
-                    "twins, empty: see above")
+                    "twins, empty, harder: see above")
     al.add_argument("--stages", type=lambda t: t.split(","), help="A, B (default both)")
     al.add_argument("--measured", action="store_true", help="the measured layer only")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
