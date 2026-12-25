@@ -1883,6 +1883,34 @@ The other four are measured layers at typical/A, and overlap rises in each:
 concentric_rings 0.631 to 0.637, extra_disc 0.893 to 0.907, hand_built_discs
 0.892 to 0.906, ring_6_discs 0.903 to 0.916.
 
+**An uneven ring on CC-2020-GB-0024, same cause, another step.** Its second
+ring's outer edge was drawn with 18 straight sides. The search finds that edge
+as a circle (11.33 m, all the way round), but `choose_circles` drops it, as the
+crop on both sides is mostly flattened, and the edge was then traced as the
+outline of an area. `round_outline` now compares two accounts of such an
+outline: a circle fitted to it, and the best set of straight sides, each number
+either uses costing the same (Bayesian information criterion). It becomes the
+circle only if that wins by 10. Here it wins by 72, on the averaged map. As a
+check outside the tracer, the same comparison along that edge on the map as
+seen, before any symmetry is used, gives the circle by 29; the ring's inner
+edge, a circle all along, gives 12. The rule can't tell a circle from many straight sides on a ragged edge: at
+this size, made-up rings with 9 and 12 sides keep them, and from about 16
+sides they read as round.
+
+On the 18 real formations nothing else changes, in either layer. The overlap
+of CC-2020-GB-0024's idealised layer with the crop map is level (0.847 to
+0.846). On the benchmark (seed 3; typical at stages A and B, hard at stage B:
+60 runs, old code against new) 112 of 113 layers score the same. The other,
+bit_ring/typical/B as measured, gains: overlap 0.9597 to 0.9604, largest radius
+error 4.1% to 2.0%. The shapes built slightly off true (`--set departures`,
+seeds 1-2, 12 runs) score the same throughout, so nothing planted there is
+rounded off that was not before.
+
+A first version also took over outlines the tracer already drew as circles, and
+gave them the search's circle, which is placed less carefully: 19 of the 113
+layers moved, some radii a little worse. The rule now acts only on an outline
+that would come out with corners, and fits the circle to that outline.
+
 **Not fixed.** Four of CC-2021-GB-0017's eight linking arcs are missing: the photo does not
 show them clearly enough. CC-2022-GB-0011 has two false marks at its inner
 edge, from another step. The measured layer of CC-2020-GB-0021 has three of

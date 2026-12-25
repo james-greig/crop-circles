@@ -333,5 +333,64 @@ class RoundSided(unittest.TestCase):
         self.assertEqual(vz.round_sided(given, flat, [(C[0], C[1], 9 * ppm, 360.0)], ppm), (given, 0))
 
 
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class RoundOutline(unittest.TestCase):
+    """The outline of an area on a circle the search found and choose_circles dropped (CC-2020-GB-0024's second
+    ring, flattened crop beyond it): a circle only if that explains it better than straight sides do."""
+    PPM, R = 11.5, 11.3
+
+    def outline(self, sides=None, rough=0.1, seed=0):
+        """Points (px) along a closed edge, wandering by rough metres (rms): round, or with straight sides."""
+        n = 800
+        a = np.arange(n) / n * 2 * math.pi
+        r = np.full(n, self.R)
+        if sides:
+            half = math.pi / sides
+            r = self.R * math.cos(half) * (1 + half ** 2 / 6) / np.cos(a % (2 * half) - half)
+        z = np.fft.irfft(np.fft.rfft(np.random.default_rng(seed).normal(size=n)) * np.exp(-(np.arange(n // 2 + 1) / 60) ** 2), n)
+        r = (r + z / z.std() * rough) * self.PPM
+        return np.c_[300 + r * np.cos(a), 300 + r * np.sin(a)]
+
+    def judged(self, *a, **k):
+        P = self.outline(*a, **k)
+        return vz.round_outline(P, [vz.fit_circle(P), (300.0, 300.0, 5 * self.PPM)], self.PPM)
+
+    def test_a_ragged_round_edge_is_its_circle(self):
+        for seed in range(6):
+            c = self.judged(seed=seed)
+            self.assertIsNotNone(c)
+            self.assertAlmostEqual(c[2] / self.PPM, self.R, delta=0.05)
+
+    def test_straight_sides_are_kept(self):
+        """All of a 12-sided outline lies within SNAP_M of a circle, so that alone would round it off."""
+        for sides in (6, 9, 12):
+            for seed in range(6):
+                self.assertIsNone(self.judged(sides, seed=seed), (sides, seed))
+
+    def test_an_outline_part_way_round_is_not_a_circle(self):
+        P = self.outline(rough=0.03)
+        cut = np.r_[P[:560], np.linspace(P[559], P[0], 200)]
+        self.assertIsNone(vz.round_outline(cut, [(300.0, 300.0, self.R * self.PPM)], self.PPM))
+
+    def test_smooth_gives_the_circle_only_with_one_found(self):
+        P = self.outline()
+        c = tuple(vz.fit_circle(P))
+        loop = vz.outline_edges(P, self.PPM, [])
+        self.assertEqual(vz.smooth([loop], self.PPM)[0][0][0], "polygon")
+        near = (c[0] + 1, c[1], c[2] - 1)              # the search's circle, a pixel out: the outline places it
+        (kind, geo, rms), = vz.smooth([loop], self.PPM, unused=[near])[0]
+        self.assertEqual(kind, "circle")
+        self.assertAlmostEqual(geo[2] / self.PPM, self.R, delta=0.03)
+        self.assertAlmostEqual(rms / self.PPM, 0.1, delta=0.02)
+        twelve = vz.outline_edges(self.outline(12, rough=0.05), self.PPM, [])
+        self.assertEqual(vz.smooth([twelve], self.PPM, unused=[c])[0][0][0], "polygon")
+
+    def test_an_outline_already_a_circle_is_left_as_it_was(self):
+        P = self.outline(rough=0.05)
+        c = tuple(vz.fit_circle(P))
+        loop = [dict(e, circle=c) for e in vz.outline_edges(P, self.PPM, [])]
+        self.assertEqual(vz.smooth([loop], self.PPM)[0], vz.smooth([loop], self.PPM, unused=[(c[0] + 1, c[1], c[2])])[0])
+
 if __name__ == "__main__":
     unittest.main()

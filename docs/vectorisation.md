@@ -436,6 +436,14 @@ Two kinds of vectors, for two jobs.
      cross. No angle,
      length or symmetry is assumed. Each shape keeps `err`, the rms distance
      of its outline from its supports.
+     An outline lying on a circle that the search found and the circle choice
+     dropped (90% of it within 0.4 m, 90% of the way round), and that would
+     otherwise come out with corners, is made a circle only if one fitted to
+     it explains it clearly better than straight sides do, each number either
+     uses costing the same (`round_outline`, 2026-12-25;
+     CC-2020-GB-0024's second ring). `info.outlines_round` counts them. An
+     edge with 9 or 12 straight sides keeps them; on a ragged edge, about 16
+     sides or more can't be told from a circle.
    On the 12 test formations it takes 4-8 s each. Results below, after the
    line tracer's.
 
@@ -829,7 +837,7 @@ vectoriser imposes the properties the research is meant to measure:
 symmetry averaging removes and invents elements, the outer ring is made
 round twice, and most analyses read the idealised trace. Until the
 vectoriser is rebuilt as a measuring instrument and benchmarked:
-- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the fourteen
+- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the fifteen
   re-traces James approved on 2026-12-25, one of them replaced again that day
   (data/geometry/README.md);
 - the analyses read the measured layer only, and leave blank what it cannot
