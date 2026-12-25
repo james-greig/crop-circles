@@ -311,7 +311,7 @@ def from_claim(c, side=""):
                            "offered, so graded by who reports it")
     if kind in PEOPLE_CLAIMS:
         # B would also be +1 if the claim came after press coverage with no earlier evidence; the index holds
-        # no dates of press coverage, so that condition is never shown to be met.
+        # those dates since 2026-12-25 but they are not compared yet (no claim would qualify).
         return Item(rule="people_claim", question="Q5", marks={"A": +1}, strength="weak",
                     stake=stake in PRO_HUMAN_STAKES, fact=f"{fid}:people_claim", **base,
                     reason=f"{kind} claim, evidence {ev or 'none'}, dated before: {before or 'unknown'}"

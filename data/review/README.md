@@ -148,3 +148,12 @@ anything wrong with a record that has no photo and no cached page.
 | `CC-1991-US-0012`, `CC-2000-CA-0001`, `CC-2001-US-0002`, `CC-2001-US-0015`, `CC-2004-US-0004`, `CC-2004-US-0026` | Discoloured rings in grass that the source says are, or may be, fungus rings |
 | `CC-1847-US-0001` | A Native American legend, not a dated report |
 
+## Dated claims and press reports
+
+`dated_claims.csv` holds origin claims collected after the first review, and
+`press_reports.csv` holds dated press reports. Both follow the rules in
+[docs/evidence-collection.md](../../docs/evidence-collection.md), one row per
+claim or report, each with its own `source_url`. `src/ingest/evidence.py` loads
+them and stops the build on a row that breaks the rules. Claims load after
+those in `decisions.csv`, so earlier claim ids stay the same. Edit a row to
+correct it. `tests/test_evidence.py` checks both files.
