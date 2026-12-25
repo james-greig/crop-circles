@@ -94,5 +94,6 @@ allows: a judged range, not a confidence interval.
   one by taking a square as square (TB08; its outer circle then came out
   round). That is good enough for a size but makes these unusable for any
   test of geometry. They are not traces and are not in `data/geometry`.
-- **"Edge" is defined here, not in the frozen plan**, which says only "per
-  metre of edge". T-A1's own formations must be measured the same way.
+- **"Edge" follows the change log** of
+  [docs/hypotheses.md](../../docs/hypotheses.md#change-log) (2026-12-25).
+  T-A1's own formations must be measured the same way.
