@@ -261,16 +261,13 @@ only groups, and does not look at which split any of them is in.
   Hampshire papers could reach it.** 129 groups already have a hoax or maker claim
   without a day date; about 50 of them would have to be dated.
 
-**Two problems that more data will not fix**
+**Two problems that more data would not fix**
 
 1. **The event list cannot be drawn up yet.** It needs the 20 formations with the
    most press, and 96 reports with at most 3 on any formation cannot rank them.
    Under rule 22 it must be fixed before T-B1 is run.
-2. **The null model may make T-B1 pass for the wrong reason.** It shifts the
-   events by a random number of days within the year. Formations, press and hoax
-   stories all fall in summer: 42 of the 63 day-dated claims are from June to
-   August. Moving the events out of season would lower the baseline on its own,
-   with no reaction to anything. The same goes for claims that simply follow their
-   own formation by a few days. A shift kept inside the season, and leaving out
-   claims about the event formation itself, would deal with both. That changes a
-   frozen test, so it is James's decision, and it must be made before T-B1 is run.
+2. **Settled: the null model could have made T-B1 pass for the wrong reason.** It
+   shifted the events by a random number of days within the year, while
+   formations, press and hoax stories all fall in summer: 42 of the 63 day-dated
+   claims are from June to August. James changed it on 2026-12-25, before any run:
+   see [notes/t-b1-baseline.md](notes/t-b1-baseline.md).
