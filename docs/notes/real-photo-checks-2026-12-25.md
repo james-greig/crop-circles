@@ -39,6 +39,19 @@ general; real photos have something the synthetic ones lack. Where the two do di
 on hard synthetic photos, the map is usually the one that is out (95% of those points,
 the photo 5%). Whether that holds on real photos is not known: they have no known truth.
 
+**What the disagreement looks like** (placed points with room, a first look):
+
+- On 17 of 20 photos the photo puts the edge further out than the map, so the map reads
+  flattened crop small: 0.09 px in the middle of the 20, 0.41 px on CC-2021-GB-0021.
+- That is only part of it. With each photo's own lean taken off, 11 photos are still over 5%.
+- It comes in stretches along an edge, not as single stray points: a point's difference goes with that of
+  the point 15 px on as well as its neighbour's.
+- Being near unknown ground or in narrow crop does not explain it.
+- On average the stated errors are about the right size: the typical difference is
+  0.64 to 1.26 times what they state, 0.97 in the middle. What they miss is some stretches that are much worse.
+
+Figures: `data/benchmark/edges-lean-real-2026-12-25.csv`.
+
 By the test fixed in advance it is also close:
 
 - with a limit of 4.5% instead of 5%, 10 of 20; with 4%, 12, which would meet it;
