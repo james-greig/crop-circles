@@ -471,7 +471,7 @@ BOTH = ("map", "photo")
 CONDITIONS = ("clean", "typical", "hard")
 COLUMNS = ["case", "condition", "seed", "edges", "points", "true_m", "true_hidden_m", *(f"{w}_{k}" for w in BOTH for k in (
     "found_pct", "false_m", "damage_m", "lean_mm", "mid_mm", "p95_mm", "mid_px", "within_2sd_pct")),
-    "apart_pct", "blur_px", "left_out", "seconds", "kb", "error"]
+    "apart_pct", "apart_room_pct", "apart_strict_pct", "blur_px", "left_out", "seconds", "kb", "error"]
 
 
 def _q(a, p):
@@ -499,7 +499,8 @@ def runs(folder, seeds=None):
 def row(r, q):
     if "error" in r:
         return r
-    out = dict(r, edges=r["info"]["edges"], points=r["info"]["points"], blur_px=r["info"]["blur_px"], left_out=r["info"]["left_out"])
+    out = dict(r, edges=r["info"]["edges"], points=r["info"]["points"], blur_px=r["info"]["blur_px"], left_out=r["info"]["left_out"],
+               **{f"apart_{k}_pct": _shares(r["disagree"])[k] for k in ("room", "strict")})
     for w in BOTH:
         e, x, sd = 1000 * q[f"{w}_err"], q[f"{w}_px"], q[f"{w}_sd"]
         out.update({f"{w}_found_pct": _pct(*r[f"{w}_found"]), f"{w}_lean_mm": _q(e, 50), f"{w}_mid_mm": _q(abs(e), 50),

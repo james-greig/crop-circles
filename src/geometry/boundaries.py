@@ -26,7 +26,8 @@ An open edge's two ends are always marked unseen, with what hides the edge there
 Errors (one standard deviation, along the direction across the edge):
   photo   the crop's grain near by over how steeply brightness changes at the edge, with the levels' own error;
   map     from how sharply the map's odds change there.
-Both were scaled on synthetic photos, seeds 1-10 (docs/notes/measured-edges-2026-12.md), and lean wide.
+Both were scaled on synthetic photos, seeds 1-2 (docs/notes/measured-edges-2026-12.md). The map's is too small on hard
+photos, above all in thin crop: it knows nothing of the crop's own shading.
 
 Needs the tracing environment (numpy, OpenCV, SciPy, scikit-image: README.md). The file they are kept in is
 evidence.py's (docs/data-model.md, "Measured edges"); for_record adds them to an evidence record.
