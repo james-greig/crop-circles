@@ -413,7 +413,7 @@ Two kinds of vectors, for two jobs.
      search (`fill_tracks`); before, each track left a faint copy at every
      turn, and those read as curves on designs with none. And a curve found
      on the averaged map only is drawn only where the photo bears it out: at
-     half its places round the design, the ridge must be 1.25 times what it
+     half its places round the design, the ridge must be twice what it
      is at the places in between (`in_photo`). Mirror images do not count
      towards that: averaging over a mirror line gives a curve that has no
      mirror image a false one.

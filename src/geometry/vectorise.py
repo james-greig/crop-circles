@@ -2797,7 +2797,7 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0, loose=(), dropped
 CURVE_COPY_M = 1.0      # a curve's copy is looked for in the photo this far either side of where the symmetry puts it
 CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
 CURVE_BETWEEN = (0.2, 0.35, 0.5, 0.65, 0.8)    # turns between a curve's copies (shares of a repeat), for what chance gives
-CURVE_OVER = 1.25        # a curve only the averaged map shows must stand out this many times more at its places than between
+CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out this many times more at its places than between
 
 
 def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
