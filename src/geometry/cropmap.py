@@ -95,6 +95,7 @@ LINE_CLEAR = 0.4        # ... by this much more than the field LINE_BESIDE_M to 
 LINE_BESIDE_M = (3.0, 5.0)
 LINE_SOLID = 0.3        # ... and its middle, blurred by 0.5 m, this solid (loose grain: 0.25 at most; pale tracks: 0.47 up)
 LINE_LEAST_M = (8.0, 20.0)      # ... where at least this much of the way can be seen, past the surroundings and in all
+LINE_APART_M = 1.0      # a line has a partner when another runs the same way (TRACK_TURN_DEG), at least this far from it
 LINE_PPM = 4.0          # looked for at this many pixels a metre, in every direction, a degree apart
 RING_AGREE = 0.1        # the draft's outermost ring is used if its radius is within this share of the marked circle's ...
 MARKED_BAND_M = 0.5     # ... else the marked circle, the crop this far inside it being taken as flattened
@@ -106,9 +107,10 @@ TRACK_HALF_M = vz.TRACK_HALF_M
 TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed this far either side of the mark
 MIN_VAR = 1.0
 EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two crops' difference in brightness (edge_odds)
-VERSION = 4             # 2: brightness places the edges, low contrast per area, the whole design covered
+VERSION = 5             # 2: brightness places the edges, low contrast per area, the whole design covered
                         # 3: low contrast only where the light is far from the field's
                         # 4: local light no longer follows the crop; lines across the whole field are not followed
+                        # 5: those lines run with the marked tramlines; a design's own path is not one of them
 
 ASSUMPTIONS = [
     "flattened and standing crop each have one brightness distribution (normal), with a shared spread",
@@ -119,6 +121,8 @@ ASSUMPTIONS = [
     "flattened crop within 10 m of flattened crop already in belongs to the area to map (not to the design)",
     "two long thin parallel lines a wheel gauge apart, along the tramlines, are wheel tracks: not followed",
     "a narrow line from one edge of the photo to the other, past the design on both sides, is the field's: not followed",
+    "tramlines run side by side: such a line runs with the marked ones; with none marked, one alone through broad "
+    "flattened crop is taken for the design's path",
 ]
 
 
@@ -421,15 +425,20 @@ def _read(c, bright, fit, ref, light, ppm):
             "gain": two_crops_gain(c[lit], *on, float(p[lit].mean()))}
 
 
-def field_lines(flat, roi, shown, ppm):
+def field_lines(flat, roi, shown, ppm, tracks=()):
     """The straight lines that cross the whole photo: [(a, b)], along the line's middle, in px.
 
     A tramline runs right across a field, past the design on both sides; a design's own path starts at the design
     and ends. So a line counts (LINE_*) when it is narrow, reads as flattened along most of the way from one edge
     of the photo to the other, on both sides of the design, and the field beside it does not; that field must be in
-    the photo on both sides of the line, as in grainy crop a strip along the photo's edge can pass for one. Its
-    direction need not be known, so this works where no tramline was marked. flat: the reading (1
-    flattened); roi: the design's surroundings; shown: the pixels with the photo behind them."""
+    the photo on both sides of the line, as in grainy crop a strip along the photo's edge can pass for one.
+
+    A design's own paths can do all that where they leave a tightly cropped photo, or where they line up with
+    something in the field. Tramlines run side by side, so where some are marked (tracks: their wheel tracks) a
+    line must run within TRACK_TURN_DEG of one of them. Where none is, its direction need not be known, but a
+    line with no other beside it that runs into broad flattened crop near the design is left out: it may be the
+    path to it. flat: the reading (1 flattened); roi: the design's surroundings; shown: the pixels with the
+    photo behind them."""
     h, w = flat.shape
     k = int(round(LINE_WIDE_M * ppm)) | 1
     wide = cv2.morphologyEx(flat.astype(np.uint8), cv2.MORPH_OPEN,
@@ -437,6 +446,7 @@ def field_lines(flat, roi, shown, ppm):
     q = min(1.0, LINE_PPM / ppm)
     size = (max(1, int(round(w * q))), max(1, int(round(h * q))))
     small = lambda m: cv2.resize(m.astype(np.float32), size, interpolation=cv2.INTER_AREA)  # noqa: E731
+    broad = small(wide & roi) > 0.5
     line, see, past = small(flat.astype(bool) & ~wide & shown), small(shown & ~wide), small(~roi)
     mid = np.nonzero(small(roi) > 0.5)
     if not len(mid[0]) or not line.any():
@@ -449,7 +459,12 @@ def field_lines(flat, roi, shown, ppm):
     thick = cv2.dilate(line, np.ones((3, 3)))               # a degree's step, and a rough edge, are forgiven
     core = cv2.GaussianBlur(line, (0, 0), 0.5 * m)          # highest along a line's middle
     found = []
+    way_of = lambda a, b: math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))  # noqa: E731
+    turn = lambda a, b: abs((a - b + 90) % 180 - 90)  # noqa: E731
+    marked = [way_of(a, b) for a, b in tracks]
     for deg in range(180):
+        if marked and min(turn(deg, v) for v in marked) > TRACK_TURN_DEG:
+            continue
         M = cv2.getRotationMatrix2D(c, deg, 1.0)            # so that lines in this direction run along the rows
         M[:, 2] += D / 2 - c[0], D / 2 - c[1]
         on, clear, out = (cv2.warpAffine(v, M, (D, D)) for v in (thick, see, past))
@@ -486,8 +501,19 @@ def field_lines(flat, roi, shown, ppm):
         a, b = back @ (0, i, 1.0), back @ (D, i, 1.0)
         cv2.line(left, tuple(int(v) for v in np.round(a)), tuple(int(v) for v in np.round(b)), 0,
                  int(round(LINE_WIDE_M * m)))
-        lines.append(tuple(tuple(float(v) for v in (e + 0.5) / q - 0.5) for e in (a, b)))
-    return lines
+        lines.append((tuple(tuple(float(v) for v in (e + 0.5) / q - 0.5) for e in (a, b)),
+                      float(broad[y[inside], x[inside]].sum()) >= m))
+    if not marked:
+        x, y = ((middle[0] + 0.5) / q - 0.5, (middle[1] + 0.5) / q - 0.5)
+
+        def beside(one, other):
+            """Whether other runs the same way as one, and apart from it where they pass the design's middle."""
+            to = [math.radians(way_of(*one))] * 2
+            to[1] += math.radians((way_of(*other) - way_of(*one) + 90) % 180 - 90)
+            off = [(x - a[0]) * math.sin(t) - (y - a[1]) * math.cos(t) for (a, _), t in zip((one, other), to)]
+            return abs(to[1] - to[0]) <= math.radians(TRACK_TURN_DEG + 0.01) and abs(off[1] - off[0]) >= LINE_APART_M * ppm
+        lines = [(ln, into) for ln, into in lines if not into or any(beside(ln, o) for o, _ in lines if o is not ln)]
+    return [ln for ln, _ in lines]
 
 
 def unmarked_tracks(flat, tracks, ppm):
@@ -538,7 +564,7 @@ def grow(got, c, bright, roi, known, shown, tracks, ppm):
     flat = ((got["p"] > 0.5) & sure).astype(np.uint8)
     within = lambda m, d: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) <= d * ppm  # noqa: E731
     reads = (got["p"] > 0.5).astype(np.uint8)       # masked tracks too: one of a pair may be
-    lines = field_lines(reads, roi, shown, ppm)
+    lines = field_lines(reads, roi, shown, ppm, tracks)
     trams = track_mask(tracks, flat.shape, ppm, GROW_TRACK_M)
     found = unmarked_tracks(reads, tracks + lines, ppm)
     if found.any():
