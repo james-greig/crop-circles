@@ -295,3 +295,27 @@ photos, with the count agreed before section 7. Per formation: `data/benchmark/e
 - Few edges can be placed by brightness on some photos (3% on CC-2021-GB-0007), as before. A fit there has only the map.
 
 Whether step 4 starts is for James.
+
+## 10. The saved traces against main's tracer (26 December, after pull request 102)
+
+The 18 formations traced with main's tracer (`d7f73ad`; the same tracer code as `21b52bf`) against the saved traces, both scored on the
+same crop map. Twelve have a tidied layer and the same correction, so only those are compared here. CC-2022-GB-0011 was saved on another correction
+and CC-2020-GB-0023 was not run. No saved trace was changed.
+
+| Formation | Tidied, saved | Tidied, new | Seen in the picture |
+|---|---|---|---|
+| CC-2020-GB-0005 | 0.652 | 0.690 | cross-bars now all arcs; small gaps at some corners |
+| CC-2020-GB-0007 | 0.822 | 0.851 | petals more even |
+| CC-2020-GB-0014 | 0.835 | 0.843 | fewer notches at the ring, two new ones by the star |
+| CC-2020-GB-0021 | 0.843 | 0.869 | little changed |
+| CC-2020-GB-0024 | 0.846 | 0.857 | little changed; measured layer 0.879 to 0.873 |
+| CC-2021-GB-0004 | 0.860 | 0.874 | **false strokes beside the centre** |
+| CC-2021-GB-0010 | 0.853 | 0.883 | edges straighter, centre drawn as a disc |
+| CC-2021-GB-0015 | 0.879 | 0.886 | little changed |
+| CC-2021-GB-0017 | 0.739 | 0.745 | windows more even, one more arc found; **one arc drawn twice** |
+| CC-2021-GB-0021 | 0.925 | 0.933 | little changed |
+| CC-2022-GB-0004 | 0.851 | 0.850 | little changed |
+| CC-2023-XX-0002 | 0.819 | 0.824 | centre cleaner; **a false hairline inside the ring** |
+
+The three faults in bold are not in the traces made with the tracer before pull request 102, so they came with it. All three score
+better on the map: the overlap does not notice a thin false piece. "None worse" in the check before the merge was by score alone.
