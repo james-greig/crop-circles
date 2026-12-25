@@ -1811,6 +1811,56 @@ its true area on seed 2, against 1.28 with 4:4:4 and 1.31 on the Mac.
 Tests: `tests/test_cropmap.py`, classes `Edges`, `Shadow`, `WholeDesign` and
 `Report`. `test_grainy_crop_in_good_light_is_read` holds the corrected rule.
 
+## Parts lost by the tidying (2026-12-25)
+
+The re-trace of 2026-12-25 held back several formations whose idealised layer
+had lost or merged parts that the measured layer has. The causes, and what was
+changed in `src/geometry/vectorise.py` (rules in `docs/vectorisation.md`):
+
+| Cause | Seen on | Change |
+|---|---|---|
+| A later area drawn over parts already traced | CC-2020-GB-0005 (centre disc), CC-2020-GB-0024 (gap between inner rings), CC-2020-GB-0007 (thin ring, traced as 12 paths) | `repaint_covered` looks under circles too, for paths too, and before rings are made |
+| One symmetry for the whole design | CC-2021-GB-0017 (two triangles) | `band_symmetries` |
+| Thin curves whose copies lie further out of place than they are wide | CC-2020-GB-0021 (six curves), CC-2021-GB-0017 (linking arcs) | `curve_copies` |
+| A thin ring about another centre | CC-2021-GB-0017 (outer ring) | `rings_off_centre`, `lay_aside` |
+
+**On the 18 real formations** (agreed corrections of 2026-12-24; share of
+overlap with the crop map). The measured layer is identical in all 18, and the
+idealised layer in 13. The other five:
+
+| Formation | Measured | Idealised before | Idealised now |
+|---|---|---|---|
+| CC-2020-GB-0005 | 0.766 | 0.627 | 0.652 |
+| CC-2020-GB-0007 | 0.877 | 0.787 | 0.821 |
+| CC-2020-GB-0021 | 0.890 | 0.856 | 0.843 |
+| CC-2020-GB-0024 | 0.879 | 0.833 | 0.847 |
+| CC-2021-GB-0017 | 0.780 | 0.712 | 0.740 |
+
+CC-2020-GB-0021 scores lower with its curves at full length because the crop
+map shows only 6% of curves that thin. Without the curves it scores 0.871
+before and after.
+
+**On the benchmark** (seed 2, typical at stages A and B, hard at stage B: 60
+runs, old code against new): 113 of 114 layers score the same. The other is
+the idealised layer of bit_ring/typical at stage A, 0.8577 to 0.8575. So the
+change does no harm here, but the benchmark does not show its gain: none of
+its designs has these faults. Made-up designs that do are in the tests.
+
+**A first version was wrong.** It gave a ring a lower order when the design's
+order scored under 0.8 of it. On seed 2 of pinwheel/hard, damage made a ring
+of a six-fold design look two-fold; the idealised layer fell from 0.878 to
+0.850 and took in 11 m² of damage. The turns a lower order lacks now have to
+fail plainly (under half its score). CC-2020-GB-0007's inner part had been
+called two-fold by the same mistake.
+
+**Not fixed.** CC-2020-GB-0007's thin ring is drawn with 12 straight sides.
+Four of CC-2021-GB-0017's eight linking arcs are missing: the photo does not
+show them clearly enough. CC-2022-GB-0011 has two false marks at its inner
+edge, from another step. The measured layer of CC-2020-GB-0021 has three of
+its six curves.
+
+Tests: `tests/test_tidied_parts.py`.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
