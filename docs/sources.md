@@ -318,9 +318,9 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
   and left as they are: each is joined to at most one formation.
 - **Review next**: 341 pairs of records where a Crop Decoder page links a
   Connector page that sits on another record, none of them reviewed (some
-  will be pages that cover several formations); the merges made on place names alone, and a check of a
-  sample of the rule-made merges (the review found two wrong ones in the
-  clusters it read).
+  will be pages that cover several formations); the merges made on place
+  names alone; and a check of a sample of the rule-made merges (the review
+  found two wrong ones in the clusters it read).
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.

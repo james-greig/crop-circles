@@ -1101,7 +1101,7 @@ formations (85,078 pairs). The 95% intervals of the photos' lead in check 3 are 
   36%; shuffling within hands takes the ratio from 1.39 to 1.28.
 - *By eye,* most of the 46 pairs share a type (round, many-fold, equally dense) more than a motif; a few look like families, such as three rayed
   designs of 2001. One pair, CC-2020-GB-0003 and CC-2020-GB-0004, is the same design on the same day about 1 km apart, so probably
-  one formation recorded twice; the version without near pairs leaves it out.
+  one formation recorded twice (merged into `CC-2020-GB-0003` after this run, on 2026-12-25); the version without near pairs leaves it out.
 - *Alike is not a series by one maker.* Fashion within a season, or one team copying another, would give the same count, and the copying
   baseline that should tell these apart is not available (2 formations, 30 needed).
 
