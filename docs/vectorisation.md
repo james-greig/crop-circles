@@ -420,10 +420,10 @@ Two kinds of vectors, for two jobs.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
      A simplified outline must still enclose what was traced (`strays`, since
-     2026-12-25): if a piece of 1 m² or more, wider than the 0.8 m an edge may
-     move, is taken in or left out, the outline is drawn on every edge it was
-     traced with instead (`info.outlines_kept_plainer`), and is not made a
-     circle. An arc goes round its circle the way its own points go. Before,
+     2026-12-25): if a piece over 6.25 m² (more than dropping a bump may) and
+     wider than the 0.8 m an edge may move is taken in or left out, the outline
+     is drawn on every edge it was traced with instead
+     (`info.outlines_kept_plainer`); from 1 m² it is not made a circle. An arc goes round its circle the way its own points go. Before,
      a disc joined to a flattened band by a neck a few pixels wide could be
      painted over (CC-2022-GB-0012's largest inner disc).
      Shapes are drawn in order, and a hole is drawn over its area, so a

@@ -93,7 +93,7 @@ class OutlineKept(unittest.TestCase):
             vz._cornered = real
         self.assertEqual(sum(bool(q.get("plainer")) for q in sups), sum(k == "polygon" for k, *_ in traced))
         for loop, (kind, geo, _) in zip(loops, traced):
-            self.assertLess(vz.strays(np.vstack([e["pts"] for e in loop]), kind, geo, 14.0), vz.MIN_AREA_M2)
+            self.assertLess(vz.strays(np.vstack([e["pts"] for e in loop]), kind, geo, 14.0), vz.KEPT_M2)
 
 
 if __name__ == "__main__":

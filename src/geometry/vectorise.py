@@ -3135,6 +3135,8 @@ ANGLE_TOL_DEG = 2.0        # ... and it runs within this angle of the line
 SHORT_M = 1.0              # a straight edge shorter than this between two others is a bump: dropped
 SNAP_M = 0.4               # an edge goes on a construction line or circle if 90% of it lies this close
 FREE_GAP_M = 2.5           # an edge on no construction line between two that are: dropped up to this long
+KEPT_M2 = FREE_GAP_M ** 2  # an outline that takes in or leaves out more than this, simplified, is drawn plainer: more
+                           # than dropping a bump may (at 1 m2 the notches between a hub's spokes came back)
 ROUND_SHARE = 0.9          # an outline is a circle only if all of it lies within SNAP_M of that circle and it
                            # goes this share of the way round; a sliver along a circle's edge (star/hard/seed 2: a
                            # piece by the ring's inner edge, its edges all on it) is kept as its own outline
@@ -3393,11 +3395,11 @@ def smooth(loops, ppm, given=(), unused=()):
                     changed = True
                     break
         geo = _cornered(merged, sups, ppm)
-        if strays(P, "polygon", geo, ppm) >= MIN_AREA_M2:
+        if strays(P, "polygon", geo, ppm) >= KEPT_M2:
             # simplified, it no longer encloses what was traced: every edge kept, and its ends where they were traced
             sups.append(dict(kind="outline", pts=[], plainer=True))
             merged, geo = full, _cornered(full, sups, ppm, meet=False)
-            if strays(P, "polygon", geo, ppm) >= MIN_AREA_M2:
+            if strays(P, "polygon", geo, ppm) >= KEPT_M2:
                 geo = (_as_traced(loop) or (None, geo))[1]
         pts, mids = geo
         if len({(round(float(q[0])), round(float(q[1]))) for q in pts}) < 3:
