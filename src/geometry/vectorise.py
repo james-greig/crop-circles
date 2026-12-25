@@ -1706,6 +1706,176 @@ def choose_circles(flat, circles, inside, ppm, cost_m=CIRCLE_COST_M):
     return keep
 
 
+SIDED_REACH_M = 1.0        # a kept circle's edge is read this far either side of it (a 9-sided ring's corners stand 0.6 m
+                           # out of the circle through it at a radius of 10 m), ...
+SIDED_STEP_M = 0.5         # ... one place every this far along it, ...
+SIDED_FACING = 0.7         # ... where the crop changes across the circle, not along it: a path joining it has edges too
+SIDED_SEEN = 0.6           # it is judged only if it shows at this share of those places at least ...
+SIDED_WAVES = (2, 3, 4)    # an edge out of round is not a sided one: the circle may be bent by up to this many slow waves,
+                           # 2 an oval, each for the price of its two numbers
+SIDED_GRAIN_M = 2.0        # the edge wanders independently of itself this far on: the long end of what the map's edges do
+                           # (0.4-2 m; ROUND_GRAIN_M is the short end), so that the evidence for sides is counted low ...
+SIDED_BETTER = 10.0        # ... and sides still have to win by this much. Doubt leaves the circle, which is what was drawn
+SIDED_MAX = 24             # the most sides looked for
+
+
+def _across(pts, nrm, circle, ppm):
+    """The map's edge points (px, nrm their normals) read against a circle: (each one's distance from its centre, how
+    squarely the crop changes across it there, -1 to 1, and which way it does so along most of it: 1 flattened outside,
+    -1 flattened inside)."""
+    v = pts - np.asarray(circle[:2], float)
+    d = np.hypot(*v.T)
+    out = (nrm * v).sum(1) / np.maximum(d, 1e-9)
+    on = (np.abs(d - circle[2]) < LINE_TOL_M * ppm) & (np.abs(out) > SIDED_FACING)
+    return d, out, 1 if (out[on] > 0).sum() * 2 >= on.sum() else -1
+
+
+def seen_edge(pts, nrm, circle, ppm):
+    """The map's edge along a circle (px), a place every SIDED_STEP_M: (n, 2) px in order round it, nan where none
+    shows. pts, nrm: the map's edge points and their normals. Only points where the crop changes across the circle the
+    way it does along most of it, so that a thin ring's other edge is not read for this one."""
+    r, v = circle[2], pts - np.asarray(circle[:2], float)
+    d, out, way = _across(pts, nrm, circle, ppm)
+    near = (np.abs(d - r) < SIDED_REACH_M * ppm) & (way * out > SIDED_FACING)
+    n = max(8, int(round(2 * math.pi * r / (SIDED_STEP_M * ppm))))
+    at = np.floor((np.arctan2(v[:, 1], v[:, 0]) % (2 * np.pi)) / (2 * np.pi) * n).astype(int) % n
+    P = np.full((n, 2), np.nan)
+    for k in np.unique(at[near]):
+        q = np.nonzero(near & (at == k))[0]
+        q = q[np.abs(d[q] - np.median(d[q])) < LINE_TOL_M * ppm]       # not half way between two edges
+        if len(q):
+            P[k] = pts[q].mean(0)
+    return P
+
+
+def _best_sides(P, most, least):
+    """{k: (where each of k straight sides starts, the rms distance of the points from them)} for points in order round a
+    closed edge: for each number of sides the split with the least squares (dynamic programming), the sides then
+    meeting at corners, so that k of them use 2k numbers. most: the most sides tried; least: the fewest points on one."""
+    n = len(P)
+
+    def split(P):
+        x, y = (P - P.mean(0)).T
+        S = np.vstack([np.zeros(6), np.cumsum(np.c_[np.ones(n), x, y, x * x, y * y, x * y], 0)])
+        m, sx, sy, sxx, syy, sxy = np.moveaxis(S[None] - S[:, None], 2, 0)      # sums over points i to j - 1
+        m = np.maximum(m, 1)
+        a, b, c = sxx - sx * sx / m, syy - sy * sy / m, sxy - sx * sy / m
+        E = np.maximum((a + b) / 2 - np.sqrt(((a - b) / 2) ** 2 + c * c), 0)    # squares left by one line through them
+        i, j = np.indices(E.shape)
+        E[j - i < least] = np.inf
+        best, back, out = E[0], [], {}
+        for k in range(2, most + 1):
+            T = best[:, None] + E
+            frm = T.argmin(0)
+            best = T[frm, np.arange(n + 1)]
+            back.append(frm)
+            if k >= 3 and np.isfinite(best[n]):
+                cut = [n]
+                for f in back[::-1]:
+                    cut.append(int(f[cut[-1]]))
+                out[k] = [0] + cut[:0:-1]
+        return out
+
+    def rms(P, starts):
+        segs = [P[a:b] for a, b in zip(starts, starts[1:] + [n])]
+        fits = [_line_fit(s) for s in segs]
+        corners = []
+        for i, (m, u, _) in enumerate(fits):
+            p, q = segs[i - 1][-1], segs[i][0]
+            near, room = (p + q) / 2, 1.5 * max(np.hypot(*(p - q)), 1.0)
+            c = _meet(dict(kind="line", m=fits[i - 1][0], d=fits[i - 1][1]), dict(kind="line", m=m, d=u), near)
+            corners.append(c if c is not None and np.hypot(*(c - near)) < room else near)
+        sq = 0.0
+        for s, a, b in zip(segs, corners, corners[1:] + corners[:1]):
+            u = (b - a) / max(np.hypot(*(b - a)), 1e-9)
+            sq += float(_line_dist(s, a, u) @ _line_dist(s, a, u))
+        return math.sqrt(sq / n)
+    most = min(most, n // least)
+    out = {}
+    turn = 0
+    for _ in range(3):             # the edge has no beginning: cut open where the last split has a corner
+        found = {k: (c, rms(np.roll(P, -turn, 0), c)) for k, c in split(np.roll(P, -turn, 0)).items()}
+        for k, (c, e) in found.items():
+            if k not in out or e < out[k][1]:
+                out[k] = (sorted((v + turn) % n for v in c), e)
+        if not found:
+            break
+        k = min(out, key=lambda k: n * math.log(max(out[k][1], 1e-6)) + k * math.log(n))
+        turn = next((v for v in out[k][0] if v != turn), turn)
+    return out
+
+
+def sided_edge(pts, nrm, circle, ppm):
+    """How straight sides compare with a circle for the map's edge along a circle found (px): {"seen": the share of the
+    way round the edge shows, "sides": how many explain it best, "better": by how much they beat the circle (below 0,
+    the circle wins), "rms_m": (off the circle, off the sides), "sided": whether they are taken}.
+
+    The circle search asks only whether a circle passes near the edge, and choose_circles only whether drawing it
+    beats drawing nothing: a ring with 9 or 12 straight sides passes both. Here, as in round_outline, both accounts
+    are fitted to the edge and compared by the Bayesian information criterion, a circle costing 3 numbers, each slow
+    wave bending it 2 more, and n sides 2n. A ragged edge is round unless the sides say much more than its raggedness
+    could: round_outline asks whether a circle may be drawn where none was, and here one is about to be taken away,
+    so doubt falls the other way (SIDED_GRAIN_M). No side, angle or number of them is expected, and equal ones are
+    not preferred. Many sides on a ragged edge can't be told from a circle, and stay one."""
+    P = seen_edge(pts, nrm, circle, ppm)
+    ok = np.isfinite(P[:, 0])
+    P, out = P[ok], {"seen": round(float(ok.mean()), 2), "sided": False}
+    grains = len(P) * SIDED_STEP_M / SIDED_GRAIN_M
+    if out["seen"] < SIDED_SEEN or grains < 8:
+        return out
+
+    def cost(rms, numbers):
+        return 2 * grains * math.log(max(rms, 0.01 * ppm)) + numbers * math.log(grains)
+    cx, cy, _ = fit_circle(P)
+    a, d = np.arctan2(P[:, 1] - cy, P[:, 0] - cx), np.hypot(P[:, 0] - cx, P[:, 1] - cy)
+    rounds = []
+    for most in (1,) + SIDED_WAVES:
+        M = np.stack([np.ones_like(a)] + [f(k * a) for k in range(1, most + 1) for f in (np.cos, np.sin)], 1)
+        rms = float(np.sqrt(np.mean((d - M @ np.linalg.lstsq(M, d, rcond=None)[0]) ** 2)))
+        rounds.append((cost(rms, 1 + 2 * most), rms))
+    least = max(3, int(round(SIDED_GRAIN_M / SIDED_STEP_M)))    # a shorter side is one bump of a ragged edge
+    sides = [(cost(rms, 2 * k), k, rms) for k, (_, rms) in _best_sides(P, SIDED_MAX, least).items()]
+    if not sides:
+        return out
+    (c0, e0), (c1, k, e1) = min(rounds), min(sides)
+    return dict(out, sides=k, better=round(c0 - c1, 1), rms_m=(round(e0 / ppm, 3), round(e1 / ppm, 3)),
+                sided=c0 - c1 > SIDED_BETTER)
+
+
+def on_sided(circle, straight, ppm, way=None):
+    """Whether a circle (px) runs along one of the edges found to have straight sides (straight: (circle, which way the
+    crop changes across it)), so that drawing it would make that edge round again: all of it within SNAP_M of the circle
+    turned down there. way: which way the crop changes across this one, if known: a thin ring's other edge is
+    another edge, however near."""
+    return any(math.dist(circle[:2], q[:2]) + abs(circle[2] - q[2]) < SNAP_M * ppm and way in (None, w)
+               for q, w in straight)
+
+
+def drop_sided(flat, kept, found, ppm):
+    """The circles kept (choose_circles) without those whose edge has straight sides (sided_edge): (kept, found, the
+    edges turned down (on_sided), notes for the trace's info). found, too, loses every circle along such an edge, so that
+    no later step takes one up as a ring's side or an outline's circle; the edge is then traced from its outline."""
+    cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    if not kept or not cs:
+        return kept, found, [], {}
+    pts = edge_out(flat)(np.concatenate([c[:, 0, :] for c in cs]))
+    nrm = mask_normals(flat)(pts)
+    way = lambda q: _across(pts, nrm, q, ppm)[2]  # noqa: E731
+    straight, told = [], {}
+    for q in kept:
+        j = sided_edge(pts, nrm, q, ppm)
+        note = dict({k: v for k, v in j.items() if k != "sided"}, r=round(float(q[2]) / ppm, 2))
+        if j["sided"]:
+            straight.append((q, way(q)))
+            told.setdefault("circles_sided", []).append(note)
+        elif "sides" not in j:
+            told.setdefault("circles_not_judged", []).append(note)
+    if straight:
+        found = [q for q in found if not on_sided(q, straight, ppm, way(q))]
+        kept = [q for q in kept if any(q is k for k in found)]
+    return kept, found, straight, told
+
+
 RING_ARC_REACH = 120.0   # a thin ring's two edges, too little of the way round for circles, are a candidate for
                          # arcs if each goes this far round (find_circles)
 RING_ARC_DEG = 15.0      # a thin ring the circle choice dropped is traced as arcs at most this long, each with
@@ -3429,7 +3599,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
         found += [q for q in find_circles(flat & (1 - thin), ppm, R * 1.1, seed)
                   if not any(math.dist(q[:3], k[:3]) < max(2.0, 0.2 * ppm) for k in found)]
-    circles = choose_circles(flat, found, inside, ppm)
+    circles, found, straight, told = drop_sided(flat, choose_circles(flat, found, inside, ppm), found, ppm)
+    info.update(told)
     unused = [q[:3] for q in found if not any(q is k for k in circles)]
     painted, bands = paint_circles(flat, circles)
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
@@ -3450,8 +3621,9 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         for cx, cy, r in ds:
             cv2.circle(m, (int(round(cx * 16)), int(round(cy * 16))), int(round(r * 16)), 1, -1, cv2.LINE_8, 4)
         return m
-    large = large_discs(flat, painted, ppm, inside, seed=seed)
-    small = small_discs(flat, np.maximum(painted, disc_paint(large)), ppm, inside, tracks=tracks)
+    large = [q for q in large_discs(flat, painted, ppm, inside, seed=seed) if not on_sided(q, straight, ppm, -1)]
+    small = [q for q in small_discs(flat, np.maximum(painted, disc_paint(large)), ppm, inside, tracks=tracks)
+             if not on_sided(q, straight, ppm, -1)]
     discs = large + small
     disc_mask = disc_paint(discs)
     painted = np.maximum(painted, disc_mask)
@@ -3495,6 +3667,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["standing_paths"] = len(walls)
 
     elems = construct.find_elements(flat, C, R, ppm, circles, seed=seed) if fit else []
+    elems = [e for e in elems if e["kind"] != "circle" or not on_sided(e["c"], straight, ppm)]
     dropped = {}
     wall_sides = None
     if walls:
