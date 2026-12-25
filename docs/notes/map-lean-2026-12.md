@@ -40,8 +40,8 @@ after the code was final. Seeds 101–108 were not touched.
 | Standing centres | 0.7 | -0.1 | -2.2 |
 
 The middle error is small and the mean large: the lean is not an even shrinking. It comes from
-some stretches that are far in. What sorts them is the direction the crop was laid (hard photos,
-all shapes laid in a swirl or a line):
+some stretches that are far in. What sorts them is the direction the crop was laid (hard photos;
+first row discs and rings, second row thin rings and paths):
 
 | How the laid crop catches the light | Darkest | Darker | Middling | Brighter | Brightest |
 |---|---|---|---|---|---|
@@ -159,7 +159,8 @@ Whole discs, middle one (seeds 5–6):
 - In faint, coarse crop (8 photos drawn for this, crops half as far apart) false flattened pixels rise by 19%, from
   about 1,990 to 2,370 a photo, while pixels wrong in all fall from 2.94 to 2.73%.
 
-**The default benchmark** (`run.py`) scores the tracer, which never loads the map. @@BENCH@@
+**The default benchmark** (`run.py`) scores the tracer, which never loads the map. Its 100 runs on seed 1,
+`main` at `5cd6a12` against this branch on the same Mac, give the same scores to the last digit. All 713 tests pass.
 
 ## The 20 exploration photos
 
