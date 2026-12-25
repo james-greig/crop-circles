@@ -189,3 +189,27 @@ outline still encloses what was traced, to within 6.25 m².
 - The other 15 are within 0.0002 in both layers. All 728 tests pass.
 
 A flattened patch under 6.25 m² could still be lost to simplifying an outline.
+
+## 7. The measured edges with the map's honest error: the agreed run
+
+Branch `claude/lucid-heisenberg-o049m1` at `430372e` (code of `255f1eb`, called final before this run). Run **once**
+on the 20 photos. How it would be judged was fixed first: over 5% of the points with room, on most of the photos. Per
+formation: `data/benchmark/edges-map-error-real-2026-12-26.csv`.
+
+**12 of 20 are over 5%. The plan's stop rule is met: step 4 stays stopped.**
+
+| Photos over 5% | Before | Now |
+|---|---|---|
+| **Only points with room (the count agreed)** | 13 of 20 | **12 of 20** |
+| Placed points only (first fixed in advance) | 8 of 20 | 3 of 20 |
+| Every point | 20 of 20 | 19 of 20 |
+
+- **The new error helped, and not enough.** The middle photo went from 6.2% to 5.3%; CC-2021-GB-0021 from 12.6% to
+  5.5%. Three photos got worse, CC-2022-GB-0007 most: 5.9% to 11.2%, as its stated error became smaller.
+- **It is close.** Six of the 12 lie between 5.1% and 5.9%, and one of those, CC-2021-GB-0007, rests on 51 points. The
+  mark is not moved for that.
+- Points with room fell from 79,845 to 74,870 (6%). Every position is the same as before.
+- **What is left is not explained by the faults the synthetic photos have.** There the same error leaves 0 of 44 hard
+  photos over 5%. So real photos have something more: ragged edges, or a fault of the map the synthetic photos lack.
+  The map reading flattened crop small on 17 of 20 (section 1) points to the second for some of it; that is being
+  looked into on `geometry/map-lean`.
