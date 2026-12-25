@@ -1481,6 +1481,16 @@ def fit_circle(p):
     return sol[0], sol[1], math.sqrt(max(sol[2] + sol[0] ** 2 + sol[1] ** 2, 0))
 
 
+def on_outline(mask, pts):
+    """Which of these pixels (x, y) of a mask (0/1) its outline runs through: those with a neighbour outside
+    it above, below or to a side. edge_out moves these onto the edge. The disc searches also take pixels
+    whose only neighbour outside is diagonal, which help to show how much of a rim is there but lie further
+    in than edge_out allows for: a circle fitted to them too comes out 0.14 px small. So a disc is found
+    with them all, and its size measured on these alone."""
+    cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+    return cv2.erode((mask > 0).astype(np.uint8), cross)[pts[:, 1], pts[:, 0]] == 0
+
+
 def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16, rings=None):
     """[(cx, cy, r, degrees covered)] of circles many edge points lie on. A thin ring's two edges found
     by two_edges that go too little of the way round to be circles (the ring not round after
@@ -1947,6 +1957,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
         & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)    # not where the map ends
     fy, fx = np.nonzero(free)
     fpts = edge_out(F)(np.stack([fx, fy], 1))
+    outline = on_outline(F, np.stack([fx, fy], 1))
     taken = np.zeros_like(F)
     out = []
     a = np.linspace(0, 2 * math.pi, 72, endpoint=False)
@@ -1956,7 +1967,8 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
             continue
         rho = float(dt[ys[i], xs[i]])
         d = np.hypot(fpts[:, 0] - x0, fpts[:, 1] - y0)
-        P = fpts[(d > 0.5 * rho) & (d < rho + 0.8 * ppm)]
+        near = (d > 0.5 * rho) & (d < rho + 0.8 * ppm)
+        P, rim = fpts[near], outline[near]
         if len(P) < 12:
             continue
         cx, cy, r = fit_circle(P)
@@ -1964,7 +1976,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
             near = np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r) < 0.3 * ppm
             if near.sum() < 12:
                 break
-            P = P[near]
+            P, rim = P[near], rim[near]
             cx, cy, r = fit_circle(P)
         if not DISC_R_FREE_M * ppm <= r <= DISC_R_M[1] * ppm or math.hypot(cx - x0, cy - y0) > 0.5 * r:
             continue
@@ -1978,12 +1990,15 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
         if len(ang) < (DISC_ROUND if small else DISC_FREE) * 72:
             continue
         out_min = DISC_OUT
+        size = fit_circle(P[rim]) if rim.sum() >= 12 else (cx, cy, r)
         if len(ang) < DISC_FIT * 72:
             # too little of the rim to fit a circle to: the largest disc that fits there, about the peak
-            P0 = fpts[np.abs(d - rho) < 0.3 * ppm]
+            near = np.abs(d - rho) < 0.3 * ppm
+            P0, rim = fpts[near], outline[near]
             if len(P0) < 12:
                 continue
             cx, cy, r = x0, y0, float(np.median(np.hypot(P0[:, 0] - x0, P0[:, 1] - y0)))
+            size = (cx, cy, float(np.median(np.hypot(P0[rim, 0] - x0, P0[rim, 1] - y0))) if rim.sum() >= 12 else r)
             out_min = DISC_OUT_PART
             # ... which is for a disc whose rim is hidden by a circle it sits on, not a corner whose rim is
             # just ragged
@@ -2007,7 +2022,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
             continue
         if float((F[yo, xo] == 0)[open_].mean()) < out_min or float((F[yin, xin] == 1)[open_].mean()) < DISC_IN:
             continue
-        out.append((cx, cy, r))
+        out.append(size)
         cv2.circle(taken, (int(round(cx)), int(round(cy))), int(round(r + 0.5 * ppm)), 1, -1)
     return out
 
@@ -2061,6 +2076,7 @@ def large_discs(flat, painted, ppm, inside, seed=0):
     free = edge & ~near_painted & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
     fy, fx = np.nonzero(free)
     fpts = edge_out(F)(np.stack([fx, fy], 1))
+    outline = on_outline(F, np.stack([fx, fy], 1))
     tol = LARGE_TOL_M * ppm
     taken = np.zeros_like(F)
     out = []
@@ -2072,7 +2088,8 @@ def large_discs(flat, painted, ppm, inside, seed=0):
         if taken[ys[i], xs[i]] or painted[ys[i], xs[i]]:
             continue
         d = np.hypot(fpts[:, 0] - x0, fpts[:, 1] - y0)
-        P = fpts[(d > 0.6 * rho) & (d < 2.0 * rho + 1.0 * ppm)]
+        near = (d > 0.6 * rho) & (d < 2.0 * rho + 1.0 * ppm)
+        P, rim = fpts[near], outline[near]
         if len(P) < 30:
             continue
         best = None
@@ -2114,7 +2131,7 @@ def large_discs(flat, painted, ppm, inside, seed=0):
         disc = np.hypot(xx - cx, yy - cy) < r - 0.5 * ppm
         if not disc.any() or Fc[y1:y2, x1:x2][disc].mean() < LARGE_FILL:
             continue
-        out.append((cx, cy, r))
+        out.append(fit_circle(P[inl & rim]) if (inl & rim).sum() >= 12 else (cx, cy, r))
         cv2.circle(taken, (int(round(cx)), int(round(cy))), int(round(r + 0.5 * ppm)), 1, -1)
     return out
 
