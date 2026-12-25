@@ -255,6 +255,12 @@ def _moved(pr, t):
                                                                                 "out": np.maximum(pr["out"] + k * ACROSS, 0)})
 
 
+def _room(pr):
+    """How far the photo's edge is looked for on each side of the map's (standing, flattened): REACH_PX, or half the
+    crop's width where that is less."""
+    return tuple(np.minimum(REACH_PX, np.maximum(pr[side] / 2, 1.0)) for side in ("out", "in"))
+
+
 def _place(pr, closed, blur):
     """The photo's edge at each point: (how far from the map's along x, its error, why not where that is nan, the two
     crops' difference). The levels are read again about each answer (PASSES), or a map that is a few px out would have
@@ -277,7 +283,8 @@ def _place_once(pr, near, closed, blur):
     mid = (Af + As) / 2
     thin = np.minimum(cf, cs) < THIN_LEAST
     d = (I - mid[:, None]) * np.sign(step)[:, None]
-    a, b = -np.minimum(REACH_PX, np.maximum(pr["out"] / 2, 1.0)), np.minimum(REACH_PX, np.maximum(pr["in"] / 2, 1.0))
+    back, b = _room(pr)
+    a = -back
     look = (x[None] >= a[:, None] - 1e-9) & (x[None] <= b[:, None] + 1e-9)
     # a step from below mid to above it fits best where the running total of what lies above mid is least
     run = np.where(look, np.cumsum(np.where(look, np.nan_to_num(d), 0), axis=1), np.inf)
@@ -343,7 +350,8 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
     """The measured edges of one photo. bgr: the photo as taken (OpenCV's reading, full size); m: its map
     (cropmap.crop_map: "p_flat", "unknown"), on the corrected image that H and lens drew. Returns (edges as
     evidence.edges_document takes them, info). weights_rgb: a TRIAL, never used for a record: edges placed by this mix of
-    the photo's colours and not by brightness (docs/notes/measured-edges-2026-12.md, "Colour")."""
+    the photo's colours and not by brightness (docs/notes/measured-edges-2026-12.md, "Colour").
+    info["look"]: for checks, each edge's points' room to move (_room, the narrower side) and photo error, placed or not."""
     colour = weights_rgb is not None
     Y = bgr.astype(np.float64) @ np.asarray(weights_rgb, float)[::-1] if colour else brightness(bgr)
     lo = odds(m)
@@ -354,7 +362,7 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
     inward = 1 if found and np.nanmedian(np.sign(np.concatenate(left))) >= 0 else -1
     profiles = [(_profile(e, Y, lo, H, lens, inward, COLOUR_SD if colour else 1.0), e["closed"]) for e in found]
     blur, used = photo_blur(profiles, COLOUR_BLUR_PX if colour else PHOTO_BLUR_PX)
-    edges = []
+    edges, look = [], []
     for k, (e, (pr, closed)) in enumerate(zip(found, profiles)):
         t, sd, why, _ = _place(pr, closed, blur)
         hidden = pr["gap"] < NEAR_PX
@@ -368,6 +376,7 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
         msd = np.where(steep > 1e-6, np.sqrt((MAP_SD * math.pi / math.sqrt(3) / np.maximum(steep, 1e-6)) ** 2
                                              + FLOOR_PX ** 2), np.nan)
         seen = [not w for w in why]
+        look.append({"room": np.minimum(*_room(pr)), "sd": sd})
         edges.append({
             "id": f"e{k + 1}", "closed": closed, "flattened_on": "left" if inward > 0 else "right",
             "map_px": [[round(float(v), 2) for v in p] for p in e["P"]],
@@ -375,7 +384,7 @@ def measure(bgr, m, H, lens=None, weights_rgb=None):
             "photo_px": [[round(float(v), 2) for v in p] if s else None for p, s in zip(P, seen)],
             "photo_sd_px": [round(float(v), 3) if s else None for v, s in zip(sd, seen)],
             "unseen": _stretches(why)})
-    info.update(edges=len(edges), points=sum(len(e["map_px"]) for e in edges), blur_px=round(blur, 3), blur_from=used)
+    info.update(edges=len(edges), points=sum(len(e["map_px"]) for e in edges), blur_px=round(blur, 3), blur_from=used, look=look)
     return edges, info
 
 

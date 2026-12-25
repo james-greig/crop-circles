@@ -344,15 +344,22 @@ class Bench(unittest.TestCase):
     def test_the_stop_rule_is_settled_only_with_enough_photos(self):
         r = {k: 1.0 for k in edge_bench.REAL_COLUMNS if k != "error"}
         yes, no, lost = dict(r, differs=True), dict(r, differs=False), {"formation": "x", "error": "no photo"}
-        for rs, want in (([yes, yes, no], "met: stop"), ([yes, no, no], "is not met"), ([yes, no], "is not met"),
+        for rs, want in (([yes, yes, no], "is **met by"), ([yes, no, no], "is not met"), ([yes, no], "is not met"),
                          ([no, lost, lost], "not settled"), ([yes, lost, lost], "not settled"), ([lost], "not settled"),
-                         ([yes, yes, lost], "met: stop"), ([no, no, lost], "is not met")):
+                         ([yes, yes, lost], "is **met by"), ([no, no, lost], "is not met")):
             self.assertIn(want, edge_bench.real_md(rs))
 
-    def test_points_with_no_step_count_in_the_strict_share(self):
-        self.assertAlmostEqual(edge_bench.strict_pct(4, 900, 100), 13.6)
-        self.assertAlmostEqual(edge_bench.strict_pct(4, 900, 0), 4)
-        self.assertEqual(edge_bench.strict_pct(0, 0, 0), 0)
+    def test_disagreement_is_counted_three_ways(self):
+        n = 40
+        e = {"closed": False, "flattened_on": "left", "map_px": [[float(3 * i), 0.0] for i in range(n)], "map_sd_px": [0.3] * n,
+             "photo_px": [[float(3 * i), 2.0 if i < 4 else 0.1] for i in range(n)], "photo_sd_px": [0.4] * n, "unseen": []}
+        for i in (10, 11, 12, 13):
+            e["photo_px"][i] = e["photo_sd_px"][i] = None
+        e["unseen"] = [{"from": 10, "to": 11, "why": bd.WHY_NONE}, {"from": 12, "to": 13, "why": bd.WHY_FAINT}]
+        room = np.full(n, 4.0)
+        room[[10, *range(20, 30)]] = 0.9                                # under two errors together (1.0)
+        got = edge_bench.disagree([e], [{"room": room, "sd": np.full(n, 0.4)}])
+        self.assertEqual(got, {"fixed": [4, 36], "room": [5, 27], "strict": [6, 38]})
 
     def test_the_final_seeds_are_refused(self):
         with self.assertRaises(SystemExit):

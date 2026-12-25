@@ -129,6 +129,8 @@ HIDE_M = cropmap.TRACK_HALF_M       # true edge this near a wheel track's middle
 RASTER_PPM = 40.0
 CORNER_M = 0.5          # an edge this near a corner, or a place where two shapes meet, is scored on its own as well
 THIN_M = 1.0            # a path under this wide counts as thin
+GAP_DEG = 30.0          # a round edge hidden over more than this in one piece: a wave fitted to the rest runs wild in the
+                        # gap, so its ovalness and radius are not judged
 KINDS = ("disc", "ring", "standing", "thin path", "path", "other")
 
 
@@ -227,6 +229,33 @@ def gaps(edges):
     return np.array(g), np.array(sd), np.array(which, int)
 
 
+def disagree(edges, look):
+    """How many points put the two positions over two stated errors apart, counted three ways: {name: [how many, of]}.
+      fixed   placed points only: the test fixed before any real photo was read
+      room    points with room on both sides (boundaries._room) for two stated errors, those where the photo shows no
+              step counting as apart: chosen after the real photos were seen
+      strict  every point placed or without a step, those without counting as apart: also chosen afterwards"""
+    g, sd, _ = gaps(edges)
+    apart, placed = iter(np.abs(g) > 2 * sd), iter(sd)
+    n = {"fixed": [0, 0], "room": [0, 0], "strict": [0, 0]}
+    for e, seen in zip(edges, look):
+        none = {i for u in e["unseen"] if u["why"] == boundaries.WHY_NONE for i in range(u["from"], u["to"] + 1)}
+        for i, (q, ms) in enumerate(zip(e["photo_px"], e["map_sd_px"])):
+            if ms is None or (q is None and i not in none):
+                continue
+            over = next(apart) if q is not None else True
+            both = next(placed) if q is not None else math.hypot(ms, seen["sd"][i])
+            for k, counts in (("fixed", q is not None), ("room", seen["room"][i] >= 2 * both), ("strict", True)):
+                if counts:
+                    n[k][0] += int(over)
+                    n[k][1] += 1
+    return n
+
+
+def _shares(n):
+    return {k: 100 * a / b if b else 0.0 for k, (a, b) in n.items()}
+
+
 def waves(err, deg):
     """The 2- to 6-fold waves in errors read at angles deg: {0: mean, fold: (cos, sin)}."""
     a = np.radians(deg)
@@ -258,7 +287,9 @@ def _circles(case, lines, pts):
             if on.sum() < 16 or len(set((deg // 15).astype(int))) < 16:          # 15-degree sectors, 24 in all
                 continue
             w = waves(q["err"][on], deg)
-            row[which] = {"lean_mm": 1000 * w[0], **{f"fold{f}_mm": 1000 * math.hypot(*w[f]) for f in range(2, 7)}}
+            turn = np.sort(deg)
+            row[which] = {"gap_deg": round(float(max(np.diff(turn).max(), turn[0] + 360 - turn[-1])), 1),
+                          "lean_mm": 1000 * w[0], **{f"fold{f}_mm": 1000 * math.hypot(*w[f]) for f in range(2, 7)}}
             if p is not None:
                 v = np.array([p["amp"] * math.cos(math.radians(p["fold"] * p["deg"])),
                               p["amp"] * math.sin(math.radians(p["fold"] * p["deg"]))])
@@ -380,7 +411,7 @@ def score(kept, edges):
     gp, gsd, _ = gaps(edges)
     out["apart_pct"] = round(100 * float((np.abs(gp) > 2 * gsd).mean()), 1) if len(gp) else None
     both = pts["map"]["ok"] & pts["photo"]["ok"]
-    pool = {"kind": pts["photo"]["kind"][both], "corner": pts["photo"]["corner"][both], "edge": ids[both]}
+    pool = {"kind": pts["photo"]["kind"][both], "corner": pts["photo"]["corner"][both], "edge": ids[both], "point": np.nonzero(both)[0]}
     for which in ("map", "photo"):
         pool.update({f"{which}_err": pts[which]["err"][both], f"{which}_px": pts[which]["err_px"][both], f"{which}_sd": pts[which]["sd"][both]})
     return out, pool
@@ -392,6 +423,10 @@ def score_file(path):
     edges, info = boundaries.measure(kept["photo"], kept["map"], kept["about"]["H"], kept["about"]["lens"])
     seconds = time.time() - t0
     out, pool = score(kept, edges)
+    look = info.pop("look")
+    out["disagree"] = disagree(edges, look)
+    room, sds = (np.concatenate([v[k] for v in look]) if look else np.zeros(0) for k in ("room", "sd"))
+    pool["room"] = room[pool["point"]] >= 2 * np.hypot(pool["map_sd"], pool["photo_sd"])
     return dict(out, info=info, seconds=round(seconds, 2)), pool, edges
 
 
@@ -518,7 +553,7 @@ def summary(rs):
         body.append([kind, *cells])
     L += _table(["Edge", *(f"{c}, {w}" for c in sets for w in BOTH)], body)
 
-    L += ["Truly round edges at least half shown: false ovalness (2-fold departure from round), middle (largest), and how far the "
+    L += [f"Truly round edges with no more than {GAP_DEG:g} degrees hidden in one piece: false ovalness (2-fold departure from round), middle (largest), and how far the "
           "radius reads too large, middle (largest), mm.", ""]
     body = []
     for kind, what in (("disc", "discs, crop laid in a swirl"), ("standing", "standing centres"), ("ring", "rings, both edges")):
@@ -526,7 +561,8 @@ def summary(rs):
             if any(True for r, _ in g for q in r["circles"] if q["kind"] == kind):
                 cells = []
                 for w in BOTH:
-                    v = [q[w] for r, _ in g if r["case"] != "out_of_round" for q in r["circles"] if q["kind"] == kind and w in q]
+                    v = [q[w] for r, _ in g if r["case"] != "out_of_round" for q in r["circles"]
+                         if q["kind"] == kind and w in q and q[w]["gap_deg"] <= GAP_DEG]
                     lean = [q["lean_mm"] for q in v]
                     cells += [len(v), f"{_f(_q([q['fold2_mm'] for q in v], 50))} ({_f(max((q['fold2_mm'] for q in v), default=None), 0)})",
                               f"{_f(_q(lean, 50))} ({_f(max(lean, key=abs, default=None), 0)})"]
@@ -563,6 +599,20 @@ def summary(rs):
             a = spread(pool(g, f"{w}_px"), pool(g, f"{w}_sd"))
             body.append([c, w, *(f"{_f(v)}%" for v in a[:3]), _f(a[3], 2), _f(_q(pool(g, f"{w}_sd"), 50), 2)])
     L += _table(["Condition", "Placed by", "Within 1", "Within 2", "Within 3", "Stated over real", "Middle stated, px"], body)
+
+    L += ["Points whose two positions are over two stated errors apart, counted the three ways the real photos are (middle photo, largest). "
+          "Then, for the points with room to show it, how often each position is within two of its own stated errors of the truth.", ""]
+    body = []
+    for c, g in sets.items():
+        cells = []
+        for k in ("fixed", "room", "strict"):
+            v = [_shares(r["disagree"])[k] for r, _ in g]
+            cells.append(f"{_f(_q(v, 50))}% ({_f(max(v))}%)")
+        room = pool(g, "room").astype(bool)
+        near = [f"{_f(100 * float((abs(pool(g, f'{w}_px')) < 2 * pool(g, f'{w}_sd'))[room].mean()))}%" for w in BOTH]
+        v = [_shares(r["disagree"])["room"] for r, _ in g]
+        body.append([c, *cells, f"{sum(x > APART_PCT for x in v)} of {len(v)}", *near])
+    L += _table(["Condition", "Placed only", "With room", "Strict", "Photos over 5%, with room", "Map within 2", "Photo within 2"], body)
 
     L += ["What is found and what is false, all photos together.", ""]
     body = []
@@ -611,7 +661,7 @@ def write(rows, columns, md, csv_path, md_path):
 APART_PCT = 5.0         # a photo's two positions differ by more than their stated errors when more of its points than this
                         # are over twice the stated error apart: 5% is what chance alone gives
 REAL_COLUMNS = ["formation", "px_per_m", "edges", "points", "placed_pct", "gap_mid_px", "gap_p95_px", "gap_mid_cm", "stated_mid_px",
-                "photo_sd_px", "over_1sd_pct", "over_2sd_pct", "over_3sd_pct", "differs", "strict_pct", "unseen",
+                "photo_sd_px", "over_1sd_pct", "over_2sd_pct", "over_3sd_pct", "differs", "room_points", "room_pct", "strict_pct", "unseen",
                 "blur_px", "left_out", "seconds", "kb", "error"]
 
 
@@ -646,20 +696,18 @@ def real_one(fid, colour=False):
             why[s["why"]] = why.get(s["why"], 0) + s["to"] - s["from"] + 1
     n, ppm = info["points"], m["info"]["px_per_m"]
     over = [100 * float((abs(g) > k * sd).mean()) for k in (1, 2, 3)]
+    counts = disagree(edges, info["look"])
+    share = _shares(counts)
     out = {"formation": fid, "px_per_m": round(ppm, 2), "edges": info["edges"], "points": n, "placed_pct": _pct(len(placed), n),
            "gap_mid_px": _q(abs(g), 50), "gap_p95_px": _q(abs(g), 95), "gap_mid_cm": 100 * _q(abs(g), 50) / ppm,
            "stated_mid_px": _q(sd, 50), "photo_sd_px": _q(placed, 50), **{f"over_{k}sd_pct": v for k, v in zip((1, 2, 3), over)},
-           "differs": over[1] > APART_PCT, "strict_pct": strict_pct(over[1], len(g), why.get(boundaries.WHY_NONE, 0)),
+           "differs": over[1] > APART_PCT, "room_points": counts["room"][1], "room_pct": share["room"],
+           "strict_pct": share["strict"],
            "unseen": "; ".join(f"{k} {100 * v / n:.1f}%" for k, v in sorted(why.items(), key=lambda t: -t[1])),
            "blur_px": info["blur_px"], "left_out": info["left_out"], "seconds": seconds, "kb": size_kb(fid, edges)}
     if colour and m["inputs"]["weights_rgb"]:
         out.update(by_colour(edges, *boundaries.measure(bgr, m, res["H"], res.get("lens"), m["inputs"]["weights_rgb"])))
     return {k: round(v, 3) if isinstance(v, float) else v for k, v in out.items()}
-
-
-def strict_pct(over_pct, placed, none):
-    """The share of points in disagreement when a point where the photo shows no step near the map's edge counts too."""
-    return 100 * (over_pct * placed / 100 + none) / max(1, placed + none)
 
 
 def by_colour(edges, others, info):
@@ -683,10 +731,10 @@ def real_md(rs):
          "nothing in common, chance alone would put 32% over one stated error apart and 5% over two; they share the photo's grain, so "
          f"fewer is usual. **Differs**: over {APART_PCT:g}% are over two.", ""]
     L += _table(["Formation", "Points", "Placed", "Apart, middle (95%), px", "Middle, cm", "Stated together, px", "Over 1", "Over 2", "Over 3",
-                 "Differs", "Strict", "Not placed, why"],
+                 "Differs", "Room", "Strict", "Not placed, why"],
                 [[r["formation"], r["points"], f"{_f(r['placed_pct'])}%", f"{_f(r['gap_mid_px'], 2)} ({_f(r['gap_p95_px'], 2)})",
                   _f(r["gap_mid_cm"]), _f(r["stated_mid_px"], 2), *(f"{_f(r[f'over_{k}sd_pct'])}%" for k in (1, 2, 3)),
-                  "**yes**" if r["differs"] else "no", f"{_f(r['strict_pct'])}%", r["unseen"]] for r in good])
+                  "**yes**" if r["differs"] else "no", f"{_f(r['room_pct'])}%", f"{_f(r['strict_pct'])}%", r["unseen"]] for r in good])
     tried = [r for r in good if r.get("colour_placed_pct") is not None]
     if tried:
         L += ["Trial: the same points placed by the map's colour mix. The last two columns are for points both ways place.", ""]
@@ -695,11 +743,14 @@ def real_md(rs):
                     [[r["formation"], *(f"{_f(r[k])}%" for k in ("placed_pct", "colour_placed_pct", "colour_only_pct")),
                       _f(r["colour_sd_px"], 2), f"{_f(r['colour_gap_mid_px'], 2)} ({_f(r['colour_gap_p95_px'], 2)})",
                       f"{_f(r['colour_over_2sd_pct'])}%"] for r in tried])
-    strict = sum(r["strict_pct"] > APART_PCT for r in good)
-    L += [f"Counting as disagreement also the points where the photo shows no step near the map's edge (**Strict**), {strict} of "
-          f"{len(good)} differ. Points left out for want of contrast are in neither count.", ""]
+    L += _table(["How disagreement is counted", f"Photos over {APART_PCT:g}%"],
+                [[what, f"{sum(r[k] > APART_PCT for r in good)} of {len(good)}"] for what, k in (
+                    ("placed points only: the test fixed in advance (Over 2)", "over_2sd_pct"),
+                    ("only points with room for two stated errors on both sides, no step counting as apart (Room)", "room_pct"),
+                    ("every point, no step counting as apart (Strict)", "strict_pct"))])
+    L += ["The second and third counts were chosen after real photos were seen. Points left out for want of contrast are in none.", ""]
     # settled only when the photos that could not be read would not change the answer
-    said = ("**met: stop before step 4.**" if bad > len(rs) / 2 else "not met." if len(good) - bad >= len(rs) / 2 else
+    said = ("**met by the test fixed in advance: stop before step 4.**" if bad > len(rs) / 2 else "not met by the test fixed in advance." if len(good) - bad >= len(rs) / 2 else
             "**not settled**: too few photos could be read.")
     L += [f"Differs on {bad} of the {len(good)} photos read, of {len(rs)} asked for. The plan's stop rule (most photos) is {said}", ""]
     L += [f"- {r['formation']}: not done, {r['error']}" for r in rs if "error" in r]
