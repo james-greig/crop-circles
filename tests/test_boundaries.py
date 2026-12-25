@@ -327,6 +327,20 @@ class Bench(unittest.TestCase):
         self.assertAlmostEqual(within2, 95.4, delta=1)
         self.assertAlmostEqual(ratio, 1, delta=0.03)
 
+    def test_colour_places_edges_that_brightness_cannot(self):
+        s = shares(lambda x, y: np.hypot(x - 100.3, y - 79.6) < 40, (160, 200))
+        bgr = edge_bench.colour_picture(s, 60, 0, 6, True, 1)
+        plain, _ = bd.measure(bgr, a_map(s), ONE)
+        mixed, info = bd.measure(bgr, a_map(s), ONE, weights_rgb=edge_bench.COLOUR_MIX)
+        self.assertEqual([e["map_px"] for e in plain], [e["map_px"] for e in mixed])
+        self.assertLess(len(points(plain[0])), 0.05 * len(plain[0]["map_px"]))
+        off = np.hypot(*(points(mixed[0]) - [100.3, 79.6]).T) - 40
+        self.assertGreater(len(off), 0.95 * len(mixed[0]["map_px"]))
+        self.assertLess(np.median(np.abs(off)), 0.3)
+        r = edge_bench.by_colour(plain, mixed, info)
+        self.assertGreater(r["colour_only_pct"], 90)
+        self.assertEqual(edge_bench.by_colour(mixed, mixed, info)["colour_gap_p95_px"], 0)
+
     def test_the_stop_rule_is_settled_only_with_enough_photos(self):
         r = {k: 1.0 for k in edge_bench.REAL_COLUMNS if k != "error"}
         yes, no, lost = dict(r, differs=True), dict(r, differs=False), {"formation": "x", "error": "no photo"}

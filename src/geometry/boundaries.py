@@ -61,6 +61,8 @@ THIN_LEAST = 0.5        # crop so narrow that its middle shows under this share 
 MAX_SD_PX = 1.0         # a point whose error would be over this is not placed: the crops are too alike there
 FLOOR_PX = 0.05         # no position is claimed better than this (docs/phase-3-plan.md, 2.3)
 PHOTO_SD, MAP_SD = 1.15, 0.8    # what each error is multiplied by: measured on the benchmark
+COLOUR_BLUR_PX = 1.5    # the trial of placing by colour (measure's weights_rgb): a JPEG's colour is often kept at half detail,
+COLOUR_SD = 1.35        # ... so its blur starts from here and its error is multiplied by this as well
 ACROSS = 0.25           # px between readings across the edge
 
 WHY_FAINT = "the two crops are too alike in brightness here"
@@ -185,10 +187,11 @@ def _first(hit, x):
     return np.where(hit.any(1), x[hit.argmax(1)], x[-1])
 
 
-def _profile(e, Y, lo, H, lens, inward):
+def _profile(e, Y, lo, H, lens, inward, pad=1.0):
     """Readings across one edge at every point of it, x running from standing to flattened crop:
     {"x", "I" (smoothed brightness, nan where the photo or the map shows no crop), "in", "out" (how far the crop runs on
-    each side by the map), "gap" (how near the nearest unknown is), "steep" (the map's odds' change per px)}."""
+    each side by the map), "gap" (how near the nearest unknown is), "steep" (the map's odds' change per px),
+    "pad" (what this picture's errors are multiplied by, besides PHOTO_SD)}."""
     from scipy.ndimage import gaussian_filter1d
     x = np.arange(-2 * DEEP_PX, 2 * DEEP_PX + ACROSS / 2, ACROSS)
     N = inward * np.stack([e["T"][:, 1], -e["T"][:, 0]], 1)     # to the left of the way along, as seen, times inward
@@ -210,7 +213,7 @@ def _profile(e, Y, lo, H, lens, inward):
     smooth = gaussian_filter1d(np.nan_to_num(I, nan=0.0), SMOOTH_PX / ACROSS, axis=1, mode="nearest")
     bad = gaussian_filter1d((~np.isfinite(I)).astype(float), SMOOTH_PX / ACROSS, axis=1, mode="nearest") > 1e-3
     return {"x": x, "N": N, "I": np.where(bad, np.nan, smooth), "known": ~unknown & ~bad, "in": _first(flat_on, ahead),
-            "out": _first(stand_on, behind), "gap": gap, "steep": steep}
+            "out": _first(stand_on, behind), "gap": gap, "steep": steep, "pad": pad}
 
 
 def _phi(z):
@@ -285,7 +288,7 @@ def _place_once(pr, near, closed, blur):
     t = np.where(crosses, x[k] + ACROSS * -d0 / np.where(crosses, d1 - d0, 1), np.nan)
     slope = np.abs(step) / (math.sqrt(2 * math.pi) * blur)
     sd = np.sqrt((vf + vs) / 2 + (ef ** 2 + es ** 2) / 4) / np.maximum(slope, 1e-9)
-    sd = np.sqrt((PHOTO_SD * sd) ** 2 + FLOOR_PX ** 2)
+    sd = np.sqrt((PHOTO_SD * pr["pad"] * sd) ** 2 + FLOOR_PX ** 2)
     why = np.full(len(k), "", dtype=object)
     why[~crosses] = WHY_NONE
     why[~(sd <= MAX_SD_PX)] = WHY_FAINT
@@ -293,11 +296,11 @@ def _place_once(pr, near, closed, blur):
     return np.where(why == "", t, np.nan), sd, why, step
 
 
-def photo_blur(profiles):
+def photo_blur(profiles, start=PHOTO_BLUR_PX):
     """The blur (Gaussian sd, px) of a step in the photo as read here, SMOOTH_PX included: from the rise over the middle
     2 px of every edge with both crops broad beside it, held against its own levels."""
     got = []
-    blur = math.hypot(PHOTO_BLUR_PX, SMOOTH_PX)
+    blur = math.hypot(start, SMOOTH_PX)
     for pr, closed in profiles:
         t, sd, why, step = _place(pr, closed, blur)
         ok = (why == "") & (pr["in"] > 2 * DEEP_PX - 1) & (pr["out"] > 2 * DEEP_PX - 1) & (pr["gap"] > DEEP_PX) & (sd < 0.4)
@@ -335,18 +338,21 @@ def _stretches(why):
     return out
 
 
-def measure(bgr, m, H, lens=None):
+def measure(bgr, m, H, lens=None, weights_rgb=None):
     """The measured edges of one photo. bgr: the photo as taken (OpenCV's reading, full size); m: its map
     (cropmap.crop_map: "p_flat", "unknown"), on the corrected image that H and lens drew. Returns (edges as
-    evidence.edges_document takes them, info)."""
-    Y, lo = brightness(bgr), odds(m)
+    evidence.edges_document takes them, info). weights_rgb: a TRIAL, never used for a record: edges placed by this mix of
+    the photo's colours and not by brightness (docs/notes/measured-edges-2026-12.md, "Colour")."""
+    colour = weights_rgb is not None
+    Y = bgr.astype(np.float64) @ np.asarray(weights_rgb, float)[::-1] if colour else brightness(bgr)
+    lo = odds(m)
     found, info = find(m, H, lens)
     # which side is flattened: the map's odds just to the left, over every point (the same side all along, as the
     # correction never mirrors part of a photo)
     left = [_at(lo, to_corrected(H, lens, e["P"] + np.stack([e["T"][:, 1], -e["T"][:, 0]], 1))) for e in found]
     inward = 1 if found and np.nanmedian(np.sign(np.concatenate(left))) >= 0 else -1
-    profiles = [(_profile(e, Y, lo, H, lens, inward), e["closed"]) for e in found]
-    blur, used = photo_blur(profiles)
+    profiles = [(_profile(e, Y, lo, H, lens, inward, COLOUR_SD if colour else 1.0), e["closed"]) for e in found]
+    blur, used = photo_blur(profiles, COLOUR_BLUR_PX if colour else PHOTO_BLUR_PX)
     edges = []
     for k, (e, (pr, closed)) in enumerate(zip(found, profiles)):
         t, sd, why, _ = _place(pr, closed, blur)

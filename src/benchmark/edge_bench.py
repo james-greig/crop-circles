@@ -6,6 +6,8 @@ real photos.
     python src/benchmark/edge_bench.py score --out DIR [--jobs 4]    # the edges of every photo prepared, scored
     python src/benchmark/edge_bench.py report DIR --csv x.csv --md x.md
     python src/benchmark/edge_bench.py real [ID ...] --csv x.csv --md x.md      # exploration formations' own photos
+    python src/benchmark/edge_bench.py real --colour --csv x.csv --md x.md      # ... placed by the map's colours as well
+    python src/benchmark/edge_bench.py colour --csv x.csv --md x.md  # that trial, on made pictures with known edges
 
 A synthetic photo goes through the whole correction, as run.py's stage B, and the map is made on it as for a real
 one. That is slow (about a minute) and does not depend on the edges, so it is done once and kept (BENCH_ROOT/edges);
@@ -593,6 +595,7 @@ def summary(rs):
 
 
 def write(rows, columns, md, csv_path, md_path):
+    md = md.replace("–%", "–").replace("– (–)", "–")
     if csv_path:
         with open(csv_path, "w", newline="") as fh:
             out = csv.DictWriter(fh, columns, extrasaction="ignore", lineterminator="\n")
@@ -611,7 +614,7 @@ REAL_COLUMNS = ["formation", "px_per_m", "edges", "points", "placed_pct", "gap_m
                 "photo_sd_px", "over_1sd_pct", "over_2sd_pct", "over_3sd_pct", "differs", "unseen", "blur_px", "left_out", "seconds", "kb", "error"]
 
 
-def real_one(fid):
+def real_one(fid, colour=False):
     """One exploration formation's own photo: its saved correction drawn again, mapped with its saved draft, and its edges
     measured. Nothing is saved but the numbers."""
     trace.check_side(fid, False)                                    # exploration only: SystemExit otherwise
@@ -647,7 +650,23 @@ def real_one(fid):
            "stated_mid_px": _q(sd, 50), "photo_sd_px": _q(placed, 50), **{f"over_{k}sd_pct": v for k, v in zip((1, 2, 3), over)},
            "differs": over[1] > APART_PCT, "unseen": "; ".join(f"{k} {100 * v / n:.1f}%" for k, v in sorted(why.items(), key=lambda t: -t[1])),
            "blur_px": info["blur_px"], "left_out": info["left_out"], "seconds": seconds, "kb": size_kb(fid, edges)}
+    if colour and m["inputs"]["weights_rgb"]:
+        out.update(by_colour(edges, *boundaries.measure(bgr, m, res["H"], res.get("lens"), m["inputs"]["weights_rgb"])))
     return {k: round(v, 3) if isinstance(v, float) else v for k, v in out.items()}
+
+
+def by_colour(edges, others, info):
+    """The same points placed by the map's colour mix (others) held against brightness (edges): the shares placed, and
+    how far the two lie apart where both place a point."""
+    one, two = ([(p, s) for e in es for p, s in zip(e["photo_px"], e["photo_sd_px"])] for es in (edges, others))
+    both = [(math.dist(p, q), math.hypot(s, t)) for (p, s), (q, t) in zip(one, two) if p and q]
+    d, sd = np.array(both).reshape(-1, 2).T
+    n = max(1, len(one))
+    return {"colour_placed_pct": 100 * sum(q is not None for q, _ in two) / n,
+            "colour_only_pct": 100 * sum(p is None and q is not None for (p, _), (q, _) in zip(one, two)) / n,
+            "colour_gap_mid_px": _q(d, 50), "colour_gap_p95_px": _q(d, 95),
+            "colour_over_2sd_pct": 100 * float((d > 2 * sd).mean()) if len(d) else None,
+            "colour_sd_px": _q([t for _, t in two if t is not None], 50), "colour_blur_px": info["blur_px"]}
 
 
 def real_md(rs):
@@ -661,6 +680,14 @@ def real_md(rs):
                 [[r["formation"], r["points"], f"{_f(r['placed_pct'])}%", f"{_f(r['gap_mid_px'], 2)} ({_f(r['gap_p95_px'], 2)})",
                   _f(r["gap_mid_cm"]), _f(r["stated_mid_px"], 2), *(f"{_f(r[f'over_{k}sd_pct'])}%" for k in (1, 2, 3)),
                   "**yes**" if r["differs"] else "no", r["unseen"]] for r in good])
+    tried = [r for r in good if r.get("colour_placed_pct") is not None]
+    if tried:
+        L += ["Trial: the same points placed by the map's colour mix. The last two columns are for points both ways place.", ""]
+        L += _table(["Formation", "Placed by brightness", "By colour", "By colour only", "Stated error, colour, px",
+                     "Colour from brightness, middle (95%), px", "Over 2 stated errors"],
+                    [[r["formation"], *(f"{_f(r[k])}%" for k in ("placed_pct", "colour_placed_pct", "colour_only_pct")),
+                      _f(r["colour_sd_px"], 2), f"{_f(r['colour_gap_mid_px'], 2)} ({_f(r['colour_gap_p95_px'], 2)})",
+                      f"{_f(r['colour_over_2sd_pct'])}%"] for r in tried])
     # settled only when the photos that could not be read would not change the answer
     said = ("**met: stop before step 4.**" if bad > len(rs) / 2 else "not met." if len(good) - bad >= len(rs) / 2 else
             "**not settled**: too few photos could be read.")
@@ -669,15 +696,85 @@ def real_md(rs):
     return "\n".join(L) + "\n"
 
 
-def real(ids):
+def real(ids, colour=False):
     out = []
     for fid in ids or sorted(p.stem for p in rectify.OUT_DIR.glob("*.json")):
         try:
-            out.append(real_one(fid))
+            out.append(real_one(fid, colour))
         except (Exception, SystemExit) as e:
             out.append({"formation": fid, "error": f"{type(e).__name__}: {e}"})
         print(fid, out[-1].get("error") or f"{out[-1]['over_2sd_pct']}% over two", flush=True)
     return out
+
+
+# ---------------------------------------------------------------- the trial of placing by colour
+
+COLOUR_MIX = (0.83, 0.10, -0.55)        # a red-minus-blue mix (r, g, b), like those trace.py finds
+LUMA_RGB = (0.299, 0.587, 0.114)
+
+
+def colour_picture(share, mix, luma, grain, half, seed):
+    """A JPEG as decoded: flattened crop (share 1) differs from standing by mix in COLOUR_MIX and by luma in brightness.
+    grain: sd of the brightness noise; each colour has its own noise of 3 as well. half: colour kept at half detail."""
+    rng = np.random.default_rng(seed)
+    d = np.linalg.lstsq(np.array([LUMA_RGB, COLOUR_MIX]), np.array([luma, mix], float), rcond=None)[0][::-1]
+    g = cv2.GaussianBlur(np.array([70.0, 120.0, 115.0]) + share[..., None] * d, (0, 0), 0.8)
+
+    def noise(sd):
+        n = cv2.GaussianBlur(rng.normal(0, 1, share.shape), (0, 0), 0.7)
+        return sd * n / n.std()
+    g = g + noise(grain)[..., None] + np.stack([noise(3) for _ in range(3)], -1)
+    kept = cv2.IMWRITE_JPEG_SAMPLING_FACTOR_420 if half else cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444
+    ok, buf = cv2.imencode(".jpg", np.clip(np.rint(g), 0, 255).astype(np.uint8),
+                           [cv2.IMWRITE_JPEG_QUALITY, 92, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, kept])
+    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+
+
+def colour_trial(seeds=range(1, 11), n=400):
+    """A 120 px disc and a 4 px path whose crops differ in colour and little or not at all in brightness, placed by
+    brightness and by COLOUR_MIX."""
+    cx, cy, up = 200.3, 199.6, 8
+    y, x = (np.mgrid[:n * up, :n * up] + 0.5) / up - 0.5
+    shapes = {"disc": (np.hypot(x - cx, y - cy) < 60, lambda p: np.hypot(p[:, 0] - cx, p[:, 1] - cy) - 60),
+              "path": (np.abs(y - cy) < 2, lambda p: np.abs(p[:, 1] - cy) - 2)}
+    out = []
+    for name, (on, off) in shapes.items():
+        share = on.reshape(n, up, n, up).mean((1, 3))
+        z = np.clip((cv2.GaussianBlur(share, (0, 0), 1.0 if name == "disc" else 0.6) - 0.5) * 16, -50, 50)
+        m = {"p_flat": (1 / (1 + np.exp(-z))).astype(np.float32), "unknown": np.zeros((n, n), np.uint8)}
+        for mix, luma, grain in ((40, 0, 12), (25, 0, 18), (25, 6, 18), (25, -6, 18), (40, 40, 12)):
+            for half in (False, True):
+                got = {"brightness": [], "colour": []}
+                count = dict.fromkeys(got, 0)
+                for seed in seeds:
+                    bgr = colour_picture(share, mix, luma, grain, half, seed)
+                    for by, w in (("brightness", None), ("colour", COLOUR_MIX)):
+                        for e in boundaries.measure(bgr, m, np.eye(3), None, w)[0]:
+                            count[by] += len(e["photo_px"])
+                            got[by] += [(*p, s) for p, s in zip(e["photo_px"], e["photo_sd_px"]) if p]
+                for by, v in got.items():
+                    v = np.array(v, float).reshape(-1, 3)
+                    d, sd = off(v), v[:, 2]
+                    few = len(d) < 0.02 * count[by]             # a handful of points says nothing about error
+                    out.append({"shape": name, "colour_step": mix, "brightness_step": luma, "grain": grain,
+                                "colour_detail": "half" if half else "full", "placed_by": by,
+                                "placed_pct": round(100 * len(d) / count[by], 1),
+                                **{k: None if few else round(float(f()), 3) for k, f in (
+                                    ("lean_px", lambda: np.median(d)), ("error_mid_px", lambda: np.median(abs(d))),
+                                    ("error_p95_px", lambda: np.percentile(abs(d), 95)), ("stated_mid_px", lambda: np.median(sd)),
+                                    ("within_2_pct", lambda: 100 * (abs(d) < 2 * sd).mean()))}})
+    return out
+
+
+def colour_md(rs):
+    L = ["Trial: made pictures whose crops differ in colour, mostly not in brightness; a 120 px disc and a 4 px path. "
+         "Lean +: flattened crop reads too large.", ""]
+    L += _table(["Shape", "Colour, brightness step", "Grain", "Colour detail", "Placed by", "Placed", "Lean, px", "Middle error (95%), px",
+                 "Stated, px", "Within 2"],
+                [[r["shape"], f"{r['colour_step']}, {r['brightness_step']}", r["grain"], r["colour_detail"], r["placed_by"],
+                  f"{_f(r['placed_pct'])}%", _f(r["lean_px"], 2), f"{_f(r['error_mid_px'], 2)} ({_f(r['error_p95_px'], 2)})",
+                  _f(r["stated_mid_px"], 2), f"{_f(r['within_2_pct'])}%"] for r in rs])
+    return "\n".join(L) + "\n"
 
 
 def main():
@@ -703,7 +800,9 @@ def main():
     pr.add_argument("--seeds", type=bench.seeds_arg)
     pl = sub.add_parser("real")
     pl.add_argument("ids", nargs="*")
-    for p in (pr, pl):
+    pl.add_argument("--colour", action="store_true", help="try placing the points by the map's colour mix as well")
+    pc = sub.add_parser("colour")
+    for p in (pr, pl, pc):
         p.add_argument("--csv")
         p.add_argument("--md")
     a = ap.parse_args()
@@ -722,8 +821,11 @@ def main():
     elif a.command == "report":
         rs = runs(a.dir, a.seeds)
         write([row(r, q) for r, q in rs], COLUMNS, summary(rs), a.csv, a.md)
+    elif a.command == "colour":
+        rs = colour_trial()
+        write(rs, list(rs[0]), colour_md(rs), a.csv, a.md)
     else:
-        rs = real(a.ids)
+        rs = real(a.ids, a.colour)
         write(rs, REAL_COLUMNS, real_md(rs), a.csv, a.md)
 
 
