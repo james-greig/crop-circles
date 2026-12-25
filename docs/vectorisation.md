@@ -162,6 +162,24 @@ Two kinds of vectors, for two jobs.
      fell from 8.6% to 7.8% and the centre is a disc ringed by triangles,
      as photographed). Moving its middle ring 0.1 m as well matched the
      map slightly better but broke the trace into small pieces. `info.symmetry.ring_centres` lists them.
+     **Ring orders** (2026-12-25): a part of a design can repeat less often
+     than the rest, and one order for the whole disc outvotes it: the two
+     triangles in the middle of CC-2021-GB-0017, four-fold elsewhere, are in
+     half the copies, and vanished. Each of the three rings is averaged over a
+     lower order dividing the design's where that order is plainly seen in the
+     ring (0.4) and the turns it lacks score under half of it
+     (`band_symmetries`): -0.06 of it round those triangles. Damage lowers
+     them too, but not so far: 0.70 in a damaged ring of the benchmark's
+     six-fold pinwheel, which a looser rule took for two-fold.
+     A ring where no order scores keeps the design's. This only ever averages
+     over fewer copies, never more. `info.symmetry.ring_orders` lists them.
+     An element with no copy at all is still outvoted, as damage is: the two
+     cannot be told apart here, and the measured trace keeps both.
+     **Thin rings about another centre** (2026-12-25): turned about the
+     design's centre such a ring falls beside itself. Where the average keeps
+     under 0.7 of one, it is laid aside and put back as it was seen
+     (`rings_off_centre`, `lay_aside`; CC-2021-GB-0017's outer ring, 1 m wide
+     and 0.9 m off, of which the average kept 0.47).
      `vectorise.py --measured` skips it.
    - **Exact shapes** (after the shapes are fitted, only when a symmetry
      was taken): shapes that are copies of one another under the symmetry
@@ -364,12 +382,22 @@ Two kinds of vectors, for two jobs.
      clearly enough (the other three run almost along the wheel tracks). No
      curve is found on the other seven test formations, and none of their
      traces changed.
+     On the corrections of 2026-12-24 that stopped working: the curves' copies
+     lie up to 0.6 m out of place, twice their width, so the average smears
+     them, and all six came out 12 m long instead of 25. Since 2026-12-25 the
+     tidied trace starts from the curves seen on the map before averaging, and
+     adds a copy only where the photo shows one too (`curve_copies`): a piece
+     half its length or more was seen, or the ridge there stands out more than
+     anywhere the curve is turned to between its copies. A curve with no copy
+     in the photo is dropped as a stray; the measured trace keeps it.
+     `info.curves_seen` and `info.curves_copied` count them.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
      Shapes are drawn in order, and a hole is drawn over its area, so a
      hole round the middle (a ring of blades about an inner ring and disc)
-     painted out circles already right; a circle or ring that a later area
-     covers whole is drawn after it, where that matches the map better
+     painted out circles already right; a circle, ring or path that a later area
+     covers whole (an area may itself have been made a circle; 0.25 m of give)
+     is drawn after it, where that matches the map better
      (CC-2020-GB-0021 went from 7.1% to 2.3% of the disc wrong, its inner
      ring and disc back).
    - **Construction lines and circles** (`src/geometry/construct.py`):
