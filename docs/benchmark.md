@@ -4,10 +4,17 @@ Phase 1 of the vectoriser rebuild (docs/vectoriser-review-2026-12.md). It
 replaces judging traces by eye on a few photos with a score against known
 truth. Every later change to the tracing pipeline is judged on this score.
 
+**Every score here from synthetic photos dated before 2026-12-25 was taken on
+pictures that drew shapes 4–38 mm too large.** They are fixed. The new
+baseline, and how far the old numbers still hold, are in
+[Corrected pictures and new scores](#corrected-pictures-and-new-scores-2026-12-25).
+
 ```bash
 ~/research/crop-circles-env/bin/python src/benchmark/run.py all --jobs 6 --out <dir>   # the suite
 ~/research/crop-circles-env/bin/python src/benchmark/run.py report <dir> --csv <file>   # a table
 ~/research/crop-circles-env/bin/python src/benchmark/run.py one star typical B          # one run
+~/research/crop-circles-env/bin/python src/benchmark/run.py all --set twins --stages B --measured --seeds 1-3 --out <dir>   # or departures, empty
+~/research/crop-circles-env/bin/python src/benchmark/run.py rescore <dir> --out <dir2>   # saved traces, scored again
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py all --out <dir>           # real photos, nudged marks
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py pairs --out <dir>         # second photos of pairs
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
@@ -120,6 +127,14 @@ python3 src/benchmark/fetch_photos.py    # repeat.py only: 22 photos, 40 MB, abo
   | roundness_pct | how far the outer edge is out of round in the trace's own metres (true value 0, or 3 for the out-of-round design) |
   | scale_err_pct, anisotropy_pct | the trace's metres against the ground's, and its stretch in one direction |
   | probes | each case's probes, pass or fail |
+
+- **Pass-mark scores** (`src/benchmark/passmarks.py`): the rows of the
+  phase 3 plan's table (2.7) that the scores above do not cover. What a trace
+  gives no answer to is scored "not given".
+- **Three more sets of designs**: planted departures from round and straight
+  (`designs.departures`), empty fields (`designs.empty_fields`) and twins that
+  differ by one flaw (`src/benchmark/twins.py`). They are run with `--set`
+  and are not part of the suite.
 
 ## Limits
 
@@ -1810,6 +1825,51 @@ its true area on seed 2, against 1.28 with 4:4:4 and 1.31 on the Mac.
 
 Tests: `tests/test_cropmap.py`, classes `Edges`, `Shadow`, `WholeDesign` and
 `Report`. `test_grainy_crop_in_good_light_is_read` holds the corrected rule.
+
+## Corrected pictures and new scores (2026-12-25)
+
+Step 1 of the phase 3 plan (docs/phase-3-plan.md, 2.3, 2.5 and 2.7). The
+synthetic pictures now draw every shape at its true size, and every row of the
+plan's pass-mark table has a score. The tracer was not changed.
+
+### The pictures drew shapes too large
+
+`render.py` painted the field with OpenCV's `circle`, `fillPoly` and `line`.
+These fill a shape and also every pixel its outline touches, which adds about
+half a ground pixel all round. Standing centres are shapes too, so they grew
+as well, and rings came out nearer their neighbours than designed.
+
+A pixel now belongs to a shape only when its centre is inside. In the picture,
+a pixel on an edge is blended by the share of it that is covered (8 × 8
+samples). `TrueSize` in `tests/test_benchmark.py` fails on the old painter (a
+4 m disc photographed at 4.017 m) and passes on the new one.
+
+Edge too far out, in mm (negative: too far in), on an overhead picture:
+
+| | clean, before | clean, after | hard, before | hard, after |
+|---|---|---|---|---|
+| **Painted ground** (20 and 14 px/m) | | | | |
+| disc, radius 1.2 m | 22.5 | −0.1 | 38.3 | 0.0 |
+| disc, radius 4 m | 20.4 | −0.1 | 32.1 | −0.1 |
+| disc, radius 30 m | 4.7 | −0.1 | 16.8 | −0.1 |
+| hole of a 29–30 m ring | 5.8 | −0.1 | 15.7 | −0.1 |
+| arc, 9–13 m, 40° | 17.8 | 0.0 | 30.9 | 0.0 |
+| star | 21.3 | 0.0 | 31.2 | 0.0 |
+| path 0.6 m wide, level (half width) | 23.9 | 0.0 | 19.7 | 0.0 |
+| path 0.6 m wide, at 30° (half width) | 25.1 | 0.0 | 15.7 | 0.0 |
+| **Finished picture** (11 and 7 px/m) | | | | |
+| outer ring, outside | 5.7 | 0.1 | 11.9 | 1.3 |
+| outer ring, inside | 6.5 | −0.8 | 16.1 | 0.1 |
+| disc, radius 4 m | 17.7 | −0.3 | 27.4 | −0.8 |
+| disc, radius 2 m | 18.1 | −1.4 | 24.7 | −1.8 |
+| disc, radius 6 m | 18.8 | −0.4 | 27.2 | −1.2 |
+| standing hole, radius 3 m | 20.1 | −1.2 | 27.9 | −2.7 |
+
+Typical pictures use the same ground and resolution as clean ones.
+
+The scorer painted both the trace and the truth with the same faulty calls, so
+the two errors partly cancelled and the scores did not show them. It now
+carries each outline to the ground and fills it exactly.
 
 ## History
 
