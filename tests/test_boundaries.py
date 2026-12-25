@@ -349,6 +349,11 @@ class Bench(unittest.TestCase):
                          ([yes, yes, lost], "met: stop"), ([no, no, lost], "is not met")):
             self.assertIn(want, edge_bench.real_md(rs))
 
+    def test_points_with_no_step_count_in_the_strict_share(self):
+        self.assertAlmostEqual(edge_bench.strict_pct(4, 900, 100), 13.6)
+        self.assertAlmostEqual(edge_bench.strict_pct(4, 900, 0), 4)
+        self.assertEqual(edge_bench.strict_pct(0, 0, 0), 0)
+
     def test_the_final_seeds_are_refused(self):
         with self.assertRaises(SystemExit):
             edge_bench.prepare_one("star", "clean", 101)

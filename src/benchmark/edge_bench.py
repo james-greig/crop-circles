@@ -611,7 +611,8 @@ def write(rows, columns, md, csv_path, md_path):
 APART_PCT = 5.0         # a photo's two positions differ by more than their stated errors when more of its points than this
                         # are over twice the stated error apart: 5% is what chance alone gives
 REAL_COLUMNS = ["formation", "px_per_m", "edges", "points", "placed_pct", "gap_mid_px", "gap_p95_px", "gap_mid_cm", "stated_mid_px",
-                "photo_sd_px", "over_1sd_pct", "over_2sd_pct", "over_3sd_pct", "differs", "unseen", "blur_px", "left_out", "seconds", "kb", "error"]
+                "photo_sd_px", "over_1sd_pct", "over_2sd_pct", "over_3sd_pct", "differs", "strict_pct", "unseen",
+                "blur_px", "left_out", "seconds", "kb", "error"]
 
 
 def real_one(fid, colour=False):
@@ -648,11 +649,17 @@ def real_one(fid, colour=False):
     out = {"formation": fid, "px_per_m": round(ppm, 2), "edges": info["edges"], "points": n, "placed_pct": _pct(len(placed), n),
            "gap_mid_px": _q(abs(g), 50), "gap_p95_px": _q(abs(g), 95), "gap_mid_cm": 100 * _q(abs(g), 50) / ppm,
            "stated_mid_px": _q(sd, 50), "photo_sd_px": _q(placed, 50), **{f"over_{k}sd_pct": v for k, v in zip((1, 2, 3), over)},
-           "differs": over[1] > APART_PCT, "unseen": "; ".join(f"{k} {100 * v / n:.1f}%" for k, v in sorted(why.items(), key=lambda t: -t[1])),
+           "differs": over[1] > APART_PCT, "strict_pct": strict_pct(over[1], len(g), why.get(boundaries.WHY_NONE, 0)),
+           "unseen": "; ".join(f"{k} {100 * v / n:.1f}%" for k, v in sorted(why.items(), key=lambda t: -t[1])),
            "blur_px": info["blur_px"], "left_out": info["left_out"], "seconds": seconds, "kb": size_kb(fid, edges)}
     if colour and m["inputs"]["weights_rgb"]:
         out.update(by_colour(edges, *boundaries.measure(bgr, m, res["H"], res.get("lens"), m["inputs"]["weights_rgb"])))
     return {k: round(v, 3) if isinstance(v, float) else v for k, v in out.items()}
+
+
+def strict_pct(over_pct, placed, none):
+    """The share of points in disagreement when a point where the photo shows no step near the map's edge counts too."""
+    return 100 * (over_pct * placed / 100 + none) / max(1, placed + none)
 
 
 def by_colour(edges, others, info):
@@ -676,10 +683,10 @@ def real_md(rs):
          "nothing in common, chance alone would put 32% over one stated error apart and 5% over two; they share the photo's grain, so "
          f"fewer is usual. **Differs**: over {APART_PCT:g}% are over two.", ""]
     L += _table(["Formation", "Points", "Placed", "Apart, middle (95%), px", "Middle, cm", "Stated together, px", "Over 1", "Over 2", "Over 3",
-                 "Differs", "Not placed, why"],
+                 "Differs", "Strict", "Not placed, why"],
                 [[r["formation"], r["points"], f"{_f(r['placed_pct'])}%", f"{_f(r['gap_mid_px'], 2)} ({_f(r['gap_p95_px'], 2)})",
                   _f(r["gap_mid_cm"]), _f(r["stated_mid_px"], 2), *(f"{_f(r[f'over_{k}sd_pct'])}%" for k in (1, 2, 3)),
-                  "**yes**" if r["differs"] else "no", r["unseen"]] for r in good])
+                  "**yes**" if r["differs"] else "no", f"{_f(r['strict_pct'])}%", r["unseen"]] for r in good])
     tried = [r for r in good if r.get("colour_placed_pct") is not None]
     if tried:
         L += ["Trial: the same points placed by the map's colour mix. The last two columns are for points both ways place.", ""]
@@ -688,6 +695,9 @@ def real_md(rs):
                     [[r["formation"], *(f"{_f(r[k])}%" for k in ("placed_pct", "colour_placed_pct", "colour_only_pct")),
                       _f(r["colour_sd_px"], 2), f"{_f(r['colour_gap_mid_px'], 2)} ({_f(r['colour_gap_p95_px'], 2)})",
                       f"{_f(r['colour_over_2sd_pct'])}%"] for r in tried])
+    strict = sum(r["strict_pct"] > APART_PCT for r in good)
+    L += [f"Counting as disagreement also the points where the photo shows no step near the map's edge (**Strict**), {strict} of "
+          f"{len(good)} differ. Points left out for want of contrast are in neither count.", ""]
     # settled only when the photos that could not be read would not change the answer
     said = ("**met: stop before step 4.**" if bad > len(rs) / 2 else "not met." if len(good) - bad >= len(rs) / 2 else
             "**not settled**: too few photos could be read.")

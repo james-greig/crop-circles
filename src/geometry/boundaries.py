@@ -66,7 +66,8 @@ COLOUR_SD = 1.35        # ... so its blur starts from here and its error is mult
 ACROSS = 0.25           # px between readings across the edge
 
 WHY_FAINT = "the two crops are too alike in brightness here"
-WHY_NONE = f"the photo shows no step within {REACH_PX:g} px of the map's edge"
+# looked for within REACH_PX, or half the crop's width where that is less
+WHY_NONE = "the photo shows no step near enough to the map's edge"
 WHY_THIN = "the crop is too narrow here for the photo's sharpness"
 WHY_PAST = "past the area mapped"
 
