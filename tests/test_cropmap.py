@@ -176,7 +176,7 @@ class Edges(unittest.TestCase):
         fit = np.isfinite(self.m["p_flat"])
         flat, bright = vz.threshold(c, fit), self.img.astype(np.float32).mean(axis=2)
         lo, at, info = cropmap.edge_odds(flat, bright, fit, self.PPM)
-        reach = 2 * vz.EDGE_BAND_PX * cropmap.EDGE_PASSES + 1
+        reach = 2 * vz.EDGE_BAND_PX + 1
         near = cv2.dilate(flat, np.ones((reach, reach))) != cv2.erode(flat, np.ones((reach, reach)))
         self.assertFalse((at & ~(near & fit)).any())
         self.assertEqual(info["moved_px"], int((np.where(at, lo > 0, flat) != flat).sum()))
