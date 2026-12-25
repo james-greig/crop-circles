@@ -85,7 +85,7 @@ bears on a test. Archives are in [sources.md](sources.md).
 | Designs grew more complex over time | Widely stated; Nickell; Meaden conceded it in 1991 | Descriptive only | T-A4 | Our test is the first measured one |
 | The traces believers cite can be made by people | FGK 1997–98; Kutzer & Kleinferchner 1999; Hoos; Stern TV 2002; Sarraltroff 2018 | Experimental and planted formations | T-D2 | [Physical traces](#physical-traces) |
 | Node lengthening 71% in a "genuine" circle against 11% in a man-made control | Haselhoff, Boerman & Bobbink 2014 | One formation, one control, one team | T-D2 | Not repeated |
-| A 200–300 ft design takes 3–7 people about 2.5–7 hours; some formations took several nights | Circlemakers, the 1992 competition, German and Dutch makers, Grassi (CICAP) | 8–11 builds with time, crew and size, nearly all by one team; no measured areas | T-A1 | [Build times](#how-makers-build-times-and-crews) |
+| A 200–300 ft design takes 3–7 people about 2.5–7 hours; some formations took several nights | Circlemakers, the 1992 competition, German and Dutch makers, Grassi (CICAP) | 21 builds that meet T-A1's counting rule, 11 of them from one night in 1992 and 9 by one team; no measured areas | T-A1 | [Build times](#how-makers-build-times-and-crews) |
 | About 80% are man-made; makers known for 70% in Germany | Andrews 2000; Schwochow | No published data | Source stance | Already in `sources.md` |
 | Chilbolton 2001 is an altered Arecibo message; Barbury Castle 2008 encodes π | Enthusiasts; Mike Reed | Readings of single formations | T-M1c, T-D1 | First `encoded_content` candidates |
 
@@ -415,10 +415,11 @@ Merrily Harpur, Busty Taylor, Richard Andrews, Stanley Morcom) worked from
 the ground and from helicopter photographs taken at dawn. First: Adrian
 Dexter's team of three design draughtsmen from Somerset (Yeovil); second,
 close behind, Jim Schnabel alone; third, Sam Livingstone's team of four
-students. The design's dimensions are in the rules sheet, not in the
-issue, and per-team scores are only on the cover photograph. So the
-competition gives crew sizes and a time (about 5½ hours) for 11
-completed builds of one design, but not yet their area.
+students. A results table on page 8 gives every team's leader, size (1 to 6
+people) and score, and page 7 prints the design, without dimensions: those
+are in the rules sheet. So the competition gives crew sizes and an upper
+bound on time (5½ hours) for 11 completed builds of one design, but not yet
+their area.
 
 **Other builds found.** "Seen" marks builds whose makers' or witnesses'
 own account was read (Y) or only a secondary mention (S). Most times come
@@ -428,16 +429,16 @@ that it has been.
 | Build | Crew | Design and size | Time | Filmed or witnessed | Source | Seen |
 |---|---|---|---|---|---|---|
 | Wiltshire, night of 25 July 1998; Lundberg, Dickinson, Russell | 3 | about 200 ft, 100 circles and a logo | 2.5 h (logo 20 min, layout about 30 min, circles about 100 min) | BBC *Countryfile*, infrared camera, no lights | [circlemakers.org](https://www.circlemakers.org/freddy.html) | Y |
-| Near Winton, New Zealand, March 1998; the same three | 3 | over 300 ft, 100–150 circles | under 4 h (makers); about 6 h (a critic) | NBC *Unmasked* | circlemakers.org | Y |
+| Near Winton, New Zealand, March 1998; the same three | 3 | over 300 ft, 100–150 circles | about 4 h (makers); about 6 h (a critic) | NBC *Unmasked* | circlemakers.org | Y |
 | Beckhampton, late July 2001, night; the same three | 3 | 240 ft, eight-fold, 178 elements | about 4 h | HTV West documentary | [circlemakers.org](https://www.circlemakers.org/htv.html) | Y |
 | Waden Hill, Avebury, 28 July 1999, night | 7 | 300 ft "cube" | 4.5–5.5 h (accounts differ) | *Daily Mail* journalist present | circlemakers.org; Patrick Gross | Y |
 | Balerno, Scotland, 14 Sept 2002 | 6 | 250 ft portrait | just over 6 h | Channel 4 *Richard & Judy* | circlemakers.org; *Daily Record* | Y |
 | Campigneulles-les-Grandes, France, 2005, daylight | 6 | 205 ft logo | about 7 h | *Sun* journalist present | circlemakers.org | Y |
 | Silbury Hill, August 2004, daylight | 3 | 200 ft square spiral | 5 h with breaks for filming | National Geographic, time-lapse | circlemakers.org | Y |
 | Inman Park, Atlanta, about 16 Aug 1991; Georgia Skeptics | 2 | three circles, 24 ft, 48 ft and one smaller | about 30 min | videotaped by the makers | *North Texas Skeptic*, Oct 1991 | Y |
-| Ulsnis, Schleswig-Holstein, about 21–22 June 2003; Schwochow, Schindler, Müller, Frank | 4 | figure 114 m long | 23:40 to about 03:00 | NDR | Schindler, kornkreise.info | Y |
+| Ulsnis, Schleswig-Holstein, about 21–22 June 2003; Schwochow, Schindler, Müller, Frank | 4 | figure 114 m long | 23:40 to about 03:00 | NDR, for the first hour or so | Schindler, kornkreise.info | Y |
 | Kerschlach near Weilheim, Bavaria, 22–23 July 2003 | 23 | "largest in Germany"; no size | 22:30 to 04:30, with 01:20–03:30 lost to a storm | organiser's account | Schwochow | Y |
-| Schouwen-Duiveland, Netherlands, about 1996; Delfgaauw | 6 | 21 circles, largest 25 m | two nights; first circle 45 min, third 15 min | none | *Skepter* 12(4), 1999 | Y |
+| Nieuwerkerk, Schouwen-Duiveland, Netherlands, July 1997; Delfgaauw | 6 | 21 circles, largest 25 m | two nights; first circle 45 min, third 15 min | none | *Skepter* 12(4), 1999 | Y |
 | Poynings, Sussex, August 2002, daylight | 3 makers and 5 band members | about 200 ft | about 4 h | music video | circlemakers.org | Y |
 | Ayotzintepec, Mexico, 2006, in maize | 4 | 200 ft | 4.5 h | the client (Greenpeace) | circlemakers.org | Y |
 | Nickell, 2002, wild grass | 2 | one 17 m circle | about 2 h | CNBC | Patrick Gross | S |
@@ -447,20 +448,29 @@ that it has been.
 | Sarraltroff, Moselle, 2018; French sceptics | not given | not given | about 2 h (night demonstration) | France 3 | Patrick Gross | S |
 | Julia Set, Stonehenge, 7 July 1996 | 3 (claimed) | 149–151 circles | about 2¾ h from about 02:45, per Dickinson, who said he knew the makers; others say under an hour in daylight | none | Lindemann interview, 1996; Radford, *Skeptical Inquirer* 46(3), 2022 | S |
 
-**Against T-A1's bar** (time, crew and size, filmed or independently
-timed): the first eight rows meet it, and three more (Poynings, Ayotzintepec,
-Nickell) meet it with caveats, so 8 to 11 builds, one short of the minimum
-at worst. Weaknesses for the work model: nine of the eleven are by one
-team (the Circlemakers); four were made in daylight; the times are the
-makers' own; and no source gives flattened area or edge length, only span
-and element counts, so area must be traced from the construction
-diagrams or aerial photographs. The 1992 competition would add 11 builds
-by different crews if the design's size can be found. Open leads: the
-1992 rules sheet; the BBC (1998–2000), NBC *Unmasked* (1998), Channel 4
-*Slam* (2000) and NDR films, to time builds independently; *Science et
-Vie* 878 (Nov 1990), on a French daytime build witnessed by a bailiff;
-*Focus* (Italy), July 1999, on a CICAP build; Ridley, *Scientific
-American* 287(2), 2002; and Irving and Lundberg, *The Field Guide* (2006).
+**Against T-A1's bar** (the counting rule of 2026-12-20 in the
+[change log](hypotheses.md#change-log)): 21 builds count, so the minimum of 10
+is met. They are listed with reasons in
+[`timed_builds.csv`](../data/reference/timed_builds.csv), which replaces
+earlier counts made from the table above. Eleven are teams at the 1992
+competition; the other ten are Milk Hill 1998, Mitsubishi 1998, Winton 1998,
+Avebury 1999, Beckhampton 2002, Poynings 2002, Balerno 2002, Ulsnis 2003,
+Silbury Hill 2004 and Campigneulles 2005. In the table above, Beckhampton
+2001 and Ayotzintepec do not count (no outside witness stated), nor do Inman
+Park (videotaped only by its makers) and Nickell's circle (wild grass).
+
+Weaknesses for the work model: nine of those ten are by one team (the
+Circlemakers) and six were made in daylight; most times are the makers' own;
+the 11 competition times are only upper bounds, for one design on one night;
+and no source gives flattened area or edge length. The ten have plans or
+aerial photographs with a reported size, so both can be measured. The
+competition's plan has no dimensions, so its builds cannot be measured until
+its size is found. Open leads: the 1992 rules sheet; the BBC (1998–2000), NBC
+*Unmasked* (1998), Channel 4 *SLAM* (2000, Erddig: filmed throughout, but no
+time stated) and NDR films, to time builds independently; *Science et Vie* 878
+(Nov 1990), on a French daytime build witnessed by a bailiff; *Focus*
+(Italy), July 1999, on a CICAP build; Ridley, *Scientific American* 287(2),
+2002; and Irving and Lundberg, *The Field Guide* (2006).
 
 **Makers' claims and reporting.** Jan Schwochow
 ([kornkreise.info](http://www.kornkreise.info/schwochow/texte/text02.html))

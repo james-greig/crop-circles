@@ -157,8 +157,8 @@ def builds():
     rows = read("data/reference/timed_builds.csv")
     counted = sum(r["counts"] == "yes" for r in rows)
     needed = 10
-    boxes = "".join(f'<i class="{"on" if i < counted else "off"}"></i>' for i in range(needed))
-    return len(rows), counted, needed, f"""<div class="chart boxes" role="img" aria-label="{counted} of the {needed} timed builds needed">{boxes}</div>"""
+    boxes = "".join(f'<i class="{"on" if i < counted else "off"}"></i>' for i in range(max(needed, counted)))
+    return len(rows), counted, needed, f"""<div class="chart boxes" role="img" aria-label="{counted} timed builds found; {needed} needed">{boxes}</div>"""
 
 
 # ---------------------------------------------------------------- the pages
@@ -506,12 +506,13 @@ def page_physical():
 
 def page_one_night():
     considered, counted, needed, chart = builds()
+    assert counted >= needed, "fewer timed builds than the test needs: rewrite the one-night page"
     body = f"""
   <section class="sheet">
     <h2>Where it stands</h2>
-    <p class="lead">Timed builds that count towards the {needed} we need before the test can run.</p>
+    <p class="lead">We have enough timed builds. Now each one has to be measured.</p>
     {chart}
-    <p class="caption">{counted} of {needed}. We have looked at {considered} builds so far; the others didn't meet the rules below.</p>
+    <p class="caption">{counted} timed builds count, and we needed {needed}. Eleven of them are teams from one competition night in 1992. We looked at {considered} builds; the others didn't meet the rules below.</p>
   </section>
 
   <section class="sheet">
@@ -519,14 +520,14 @@ def page_one_night():
       <h2>What the test will do</h2>
       <p>For each formation with an exact drawing, we'll estimate how much work it took: how much crop was flattened and how much edge was shaped. Then we'll compare that with the hours of darkness on the night it appeared, for the largest team known to have worked together. A formation counts as an outlier only if even the most generous estimate says it couldn't be done in one night.</p>
       <h3>Why we're waiting</h3>
-      <p>The estimate of how fast people work has to come from real builds, not from makers' own claims. We said in advance we'd need at least {needed} builds that meet all of these:</p>
+      <p>The estimate of how fast people work has to come from real builds, not from makers' own claims. We said in advance we'd need at least {needed} builds that meet all of these, and we now have them:</p>
       <ul>
         <li>made in a standing field crop, not grass, sand or paint;</li>
         <li>by a named person or team, with the crew size stated;</li>
         <li>with that build's time stated;</li>
         <li>watched or filmed by someone other than the makers, such as a broadcaster, the press or a competition organiser.</li>
       </ul>
-      <p>With fewer than {needed}, the rules say the test is not run, rather than filled in with guesses.</p>
+      <p>What's missing is how much crop each team flattened and how much edge they shaped. That has to be measured from their plans and from photos taken from the air. Until it is, we can't say how fast people work, so the test hasn't been run.</p>
     </div>
     <details class="tech">
       <summary>The builds, in full</summary>
@@ -538,7 +539,7 @@ def page_one_night():
     return dict(
         slug="one-night", mark="wait", verdict="Waiting",
         title="Could people make them in one night?",
-        answer=f"Not answered yet. The test needs {needed} timed builds by known teams before it can run, and we have {counted}.",
+        answer=f"Not answered yet. We now have {counted} timed builds by known teams, more than the {needed} the test needs, but they still have to be measured before it can run.",
         body=body)
 
 

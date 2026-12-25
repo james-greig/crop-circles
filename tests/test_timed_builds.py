@@ -29,6 +29,20 @@ class TimedBuilds(unittest.TestCase):
                 self.assertNotIn(r["crop"], ("wild grass", "grass", "sand", "paint"))
                 self.assertTrue(r["witness"] and not r["witness"].startswith("not stated"))
                 self.assertTrue(r["sources"].startswith("http"))
+                if r["duration_kind"] == "upper_bound":
+                    self.assertIn("organisers' window", r["reason"], "a bound must be set by someone else")
+
+    def test_counted_builds_say_what_they_could_be_measured_from(self):
+        for r in self.rows:
+            with self.subTest(r["build_id"]):
+                if r["counts"] == "yes":
+                    self.assertIn(r["geometry_kind"], ("plan", "aerial", "plan+aerial"))
+                    self.assertTrue(r["geometry_scale"])
+                    self.assertTrue(r["geometry_urls"].startswith("http"))
+
+    def test_minimum_is_met_counting_the_1992_competition_once(self):
+        counted = [r for r in self.rows if r["counts"] == "yes"]
+        self.assertGreaterEqual(len({(r["date"], r["place"]) for r in counted}), 10)
 
 
 if __name__ == "__main__":
