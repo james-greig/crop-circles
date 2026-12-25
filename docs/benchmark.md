@@ -2202,6 +2202,62 @@ them as a turn or a bow, and the rim of traced damage counted as invented.
 Tests: `TrueSize` in `tests/test_benchmark.py`, and `tests/test_passmarks.py`,
 which scores hand-made traces whose right answer is known.
 
+## Small discs read too small (2026-12-25)
+
+The baseline above left one lean unexplained: discs under 10 m read 11-65 mm small.
+
+**Main cause.** Discs the circle search leaves are found by `small_discs` and
+`large_discs`. Both took a disc's edge pixels with a 3 x 3 square, which adds pixels
+whose only neighbour outside is diagonal. `edge_out` then moves each point out to the
+edge, but by the amount right for the pixels the outline runs through, so a fitted circle
+came out 0.14 px small at any size: about 13 mm at 11 px/m, 20 mm at 7 px/m. On perfect
+discs, with no photo, the circle search's own pixels read 0.05 px large.
+
+**Change.** A disc is found with the same pixels as before, and its size is then measured
+from the ones the outline runs through (`on_outline`). Two earlier versions were dropped.
+Using only those pixels throughout changed which discs were found, as their number is
+part of the test. Picking edge points afresh round each disc took in the corners where a
+disc joins a ring: CC-2020-GB-0005's twelve grew by up to 90 mm.
+
+**Result.** All 20 designs, stage B, seeds 3 and 4, old code against new on the same Mac
+(120 pairs, none failed). Middle radius error, measured layer:
+
+| Discs | Photos | Old | New |
+|---|---|---|---|
+| 3-10 m | clean | -9 mm | +3 mm |
+| 3-10 m | typical | -15 mm | -1 mm |
+| 3-10 m | hard | -35 mm | -18 mm |
+| under 3 m | clean | -8 mm | 0 mm |
+| under 3 m | typical | -22 mm | -4 mm |
+| under 3 m | hard (9 discs) | -81 mm | -81 mm |
+
+- Measured layer: shapes found, invented area, outer ring and size do not change. Overlap
+  rises in 66 runs and falls in 8, by at most 0.0007. On hard photos radii within 0.05 m or
+  0.5% go from 79.6% to 92.7%; on clean and typical they go from 98.8% and 99.2% to 98.5%,
+  still over the mark: the spoked designs' 5 m circle already read about 5 cm large, and
+  now reads 1-2 cm larger.
+- Idealised layer: overlap is about level, but the area it invents rises, on average from 2.8
+  to 2.9 m2 (clean), 5.1 to 5.5 (typical) and 6.0 to 6.7 (hard). Single runs go from 9 m2
+  less to 10 m2 more.
+- To see whether that is the change or just any change, 40 typical and hard runs were made
+  with the old code and discs 0.14 px smaller still. Invented area swung as widely (-8.7 to
+  +9.8 m2, against -9.0 to +9.5), but rose in 8 runs and fell in 5, against 13 and 3 with the
+  fix, and by 0.1 m2 on average against 1.1. So the tidying is unstable to
+  changes of 1-2 cm, and a small real rise from this change is not ruled out.
+
+**Real photos.** On the 18 re-traced formations no disc is gained or lost, 11 do not change,
+and circles move in 7, by 9-18 mm in the middle. CC-2021-GB-0017's measured layer gains a
+false arc (from the arc step; its idealised layer does not have it). CC-2022-GB-0012's
+standing walls are cut into paths at other places, and its disagreement with the map goes
+from 5.66% to 5.74%. No saved trace was replaced.
+
+**Not fixed.** On hard photos discs still read small. The map itself is small there before
+any circle is fitted; one brightness cut-off for the whole photo is the suspect, not proven.
+The idealised layer draws 15-18 arcs on designs that have none, with the old code too.
+
+Reports: `disc-size-base-2026-12-25` (old) and `disc-size-2026-12-25` (new) in
+`data/benchmark/`. Tests: `DiscSizes` in `tests/test_vectorise.py`.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
