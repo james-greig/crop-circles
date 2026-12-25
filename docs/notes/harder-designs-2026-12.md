@@ -22,7 +22,8 @@ which the tracer makes from it when it finds a symmetry. "Today" is `main` at
 - **The tidied layer does not.** It adds arcs where no crop is flattened, paints
   out triangles, loses thin curves, and is always about 14 cm off centre.
 
-Nothing in the tracer was changed here.
+Nothing in the tracer was changed here. The shift and the false arcs have since
+been fixed on another branch, checked on this set in "The centre fix" below.
 
 ## The designs
 
@@ -148,8 +149,11 @@ overlap with the true design, then probes passed, whole pipeline.
    half a pixel away. Correcting it in a scratch copy brought the centre back
    to zero on the two designs tried. The shift grows with the design's size. It seems to be most of why a clean trace's overlap
    falls from about 0.99 to 0.90 once tidied, and it fails several circle probes, which allow 0.15 m or so.
-   The same code tidies real formations, so their tidied layers are probably
-   shifted too. That has not been checked.
+   Real formations were shifted too. Another session checked 14 with a tidied
+   layer: with the shift fixed, 13 fit the crop map better, by up to 0.038 in
+   overlap, and the other is 0.0008 lower
+   (`docs/notes/real-photo-checks-2026-12-25.md`, section 8, on branch
+   `geometry/real-checks-2026-12-25`).
 6. **The two triangles of `two_in_six` are painted out** in all 20 traces. The design
    is read as three-fold (19 of 20), which neither the six discs nor the two
    triangles are. `two_in_eight` is read as eight-, four- or two-fold depending on
@@ -161,6 +165,49 @@ overlap with the true design, then probes passed, whole pipeline.
 9. **A false two-fold symmetry can wreck a trace.** On seed 3, typical, tracer alone, the
    12- and 16-sided designs were read as two-fold and their overlap fell from
    about 0.98 to 0.44 and 0.41. It happened once for each.
+
+## The centre fix
+
+The shift (fault 5) was fixed by another session on `geometry/tidy-centre`
+(`743106c`). The false-arc branch, `claude/zen-bardeen-04srg5`, includes that fix
+as well as its own work on fault 4. Neither was on `main` when this was written.
+
+All 14 designs were run through the whole pipeline on seed 1, on one machine, with
+`main` at `98b42b7`, with `main` plus the centre fix, and with the false-arc branch at
+`21b52bf`. Eleven designs get a tidied layer on this seed (the three sided ones do
+not), so each cell is over 11 traces.
+
+| Tidied layer | Photos | `main` | Centre fix | Centre fix and false-arc work |
+|---|---|---|---|---|
+| Mean overlap with the true design | clean | 0.862 | 0.935 | 0.935 |
+| | typical | 0.812 | 0.877 | 0.931 |
+| | hard | 0.818 | 0.854 | 0.924 |
+| Probes passed, of 58 | clean | 48 | 50 | 52 |
+| | typical | 34 | 38 | 46 |
+| | hard | 38 | 40 | 48 |
+| Traces with over 1 m² added on standing crop | clean | 2 | 2 | 1 |
+| | typical | 9 | 8 | 1 |
+| | hard | 9 | 10 | 3 |
+
+- **The shift is gone.** The symmetry centre was (0.1, -0.1) m on every design
+  looked at and is now (0, 0). On the three designs with a disc or edge to
+  measure it by, the tidied layer was 0.15 to 0.21 m off and is now 0.01 to 0.08 m off.
+  Most of what is left on clean and typical photos is the centre search's own step:
+  it looks every 0.1 m, so it can be up to 0.05 m out each way.
+- **The measured layer does not change** with the centre fix: all 42 are identical.
+  With the false-arc work two of the 42 change, both on hard photos (`ring_aside` and
+  `two_in_eight`), each 0.003 lower in overlap with a little more damage traced.
+- **The two belong together.** With both, all 33 tidied traces overlap the truth
+  better than on `main`, by 0.03 to 0.26. The centre fix alone makes two hard ones
+  worse (`loose_curves` by 0.039, `no_linking_arcs` by 0.003).
+- **Still wrong with both:** `two_in_six` loses its triangles every time, which is the
+  one added-area failure left on clean and typical photos and one of the three on
+  hard. Most loose thin curves are cut short. On the typical photo of `linking_arcs`
+  two arcs that `main` kept are cut to 36% and 57% of their length; this comes in with
+  the centre fix. The sided rings (fault 1) are still circles.
+
+This is one seed, so small differences mean little. Reports: `harder-main-`,
+`harder-centre-fix-` and `harder-centre-and-arcs-`, all `2026-12-26`.
 
 ## The default suite is unchanged
 
