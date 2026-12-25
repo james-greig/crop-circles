@@ -3019,6 +3019,11 @@ FREE_GAP_M = 2.5           # an edge on no construction line between two that ar
 ROUND_SHARE = 0.9          # an outline is a circle only if all of it lies within SNAP_M of that circle and it
                            # goes this share of the way round; a sliver along a circle's edge (star/hard/seed 2: a
                            # piece by the ring's inner edge, its edges all on it) is kept as its own outline
+ROUND_GRAIN_M = 0.5        # an outline wanders independently of itself this far on (the map's edges: 0.4-2 m, so
+                           # this counts the evidence for straight sides generously), ...
+ROUND_SIDES_M = (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)  # ... its straight sides being looked for at these
+                           # tolerances (Douglas-Peucker); a circle has to explain it better than the best of them ...
+ROUND_BETTER = 10.0        # ... by this much, every number either uses costing the same (round_outline)
 
 
 def _line_fit(p):
@@ -3065,7 +3070,44 @@ def _meet(a, b, near):
     return min(pts, key=lambda q: np.hypot(*(q - near)))
 
 
-def smooth(loops, ppm, given=()):
+def round_outline(P, circles, ppm):
+    """The circle (px) fitted to a closed outline, if the outline is one of those the search found (circles) and
+    choose_circles had no use for; or None. Such a circle is dropped when the crop either side of it is mostly
+    flattened, as between CC-2020-GB-0024's second ring and its petals; its outline was then traced as
+    straight sides.
+
+    The outline must lie on the circle found (90% of it within SNAP_M, ROUND_SHARE of the way round), and a
+    circle must explain it better than straight sides do: both are fitted to the outline and compared by the
+    Bayesian information criterion, a circle costing 3 numbers and n sides 2n. Roundness is not assumed: rings
+    with 9 or 12 straight sides keep them. More sides than the map's raggedness can show read as a circle (at
+    a radius of 11 m and 0.1 m of raggedness, about 16)."""
+    n = len(P)
+    grains = float(np.hypot(*(P - np.roll(P, 1, axis=0)).T).sum()) / ppm / ROUND_GRAIN_M
+    if n < 20 or grains < 8:
+        return None
+    if not any(np.percentile(_circle_dist(P, c), 90) < SNAP_M * ppm and _round_share(P, c) >= ROUND_SHARE for c in circles):
+        return None
+    fitted = fit_circle(P)
+    rms, floor = float(np.sqrt(np.mean(_circle_dist(P, fitted) ** 2))), 0.01 * ppm
+
+    def cost(e, numbers):
+        return 2 * grains * math.log(max(e, floor)) + numbers * math.log(grains)
+    sides = []
+    for tol in ROUND_SIDES_M:
+        ap = cv2.approxPolyDP(P.astype(np.float32).reshape(-1, 1, 2), tol * ppm, True)[:, 0, :]
+        idx = sorted({int(np.argmin(np.hypot(P[:, 0] - q[0], P[:, 1] - q[1]))) for q in ap})
+        if len(idx) < 3:
+            continue
+        sq = 0.0
+        for a, b in zip(idx, idx[1:] + [idx[0] + n]):
+            seg = P[np.arange(a, b) % n]
+            if len(seg) > 2:
+                sq += _line_fit(seg)[2] ** 2 * len(seg)
+        sides.append(cost(math.sqrt(sq / n), 2 * len(idx)))
+    return fitted if not sides or min(sides) - cost(rms, 3) > ROUND_BETTER else None
+
+
+def smooth(loops, ppm, given=(), unused=()):
     """Fit every edge of every outline to the fewest shared supports, then put each corner where its two
     edges' supports cross.
 
@@ -3077,6 +3119,8 @@ def smooth(loops, ppm, given=()):
     given: construction lines and circles found across the whole design (construct.find_elements); an
     edge lying along one (90% of its points within LINE_TOL_M) is put on it as found, before anything
     else, so edges of shapes far apart share it exactly.
+    unused: circles found that the circle choice dropped. An outline that would come out with corners though
+    it is one of them (round_outline) is a circle, and its edges set no line for others to share.
     Returns ([(corners px, mids px or None per edge, rms px)] per loop, supports)."""
     tol = LINE_TOL_M * ppm
     sups = [dict(e, pts=[], fixed=True, given=True) for e in given]
@@ -3094,7 +3138,15 @@ def smooth(loops, ppm, given=()):
         elif not s.get("fixed"):
             s["c"] = fit_circle(p)
 
-    edges = [e for loop in loops for e in loop]
+    is_round = [None] * len(loops)
+    if unused:
+        plain = smooth(loops, ppm, given)
+        if len(plain[0]) == len(loops):
+            is_round = [None if kind == "circle" else round_outline(np.vstack([e["pts"][:-1] for e in loop]), unused, ppm)
+                        for loop, (kind, _, _) in zip(loops, plain[0])]
+        if not any(is_round):
+            return plain
+    edges = [e for loop, c in zip(loops, is_round) if c is None for e in loop]
     for e in edges:
         p = e["pts"]
         m, d, rms = _line_fit(p)
@@ -3146,7 +3198,12 @@ def smooth(loops, ppm, given=()):
             sups[best[1]]["pts"].append(p)
             refit(sups[best[1]])
     out = []
-    for loop in loops:
+    for loop, c in zip(loops, is_round):
+        if c is not None:
+            P = np.vstack([e["pts"] for e in loop])
+            out.append(("circle", c, float(np.sqrt(np.mean(_circle_dist(P, c) ** 2)))))
+            sups.append(dict(kind="circle", pts=[], c=c, outline=True))
+            continue
         # neighbouring edges on one support are one edge
         merged = []
         for e in loop:
@@ -3356,6 +3413,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         found += [q for q in find_circles(flat & (1 - thin), ppm, R * 1.1, seed)
                   if not any(math.dist(q[:3], k[:3]) < max(2.0, 0.2 * ppm) for k in found)]
     circles = choose_circles(flat, found, inside, ppm)
+    unused = [q[:3] for q in found if not any(q is k for k in circles)]
     painted, bands = paint_circles(flat, circles)
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
     # to explain it, or broken; traced as the arcs the map shows of it
@@ -3385,7 +3443,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside)
     if paths:
-        paths, bends = round_sided(paths, flat, [q for q in found if not any(q is k for k in circles)], ppm)
+        paths, bends = round_sided(paths, flat, unused, ppm)
         if bends:
             info["paths_round"] = bends
     on_paths = paint_paths(np.zeros_like(painted), paths)
@@ -3447,7 +3505,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         for h in holes:
             loops.append(h)
             fills.append(1 - val)
-    traced, sups = smooth(loops, ppm, given=elems)
+    traced, sups = smooth(loops, ppm, given=elems, unused=unused)
+    rounded = sum(bool(q.get("outline")) for q in sups)
+    if rounded:
+        info["outlines_round"] = rounded
     for (kind, geo, rms), val in zip(traced, fills):
         if kind == "circle":
             x, y = M(geo[:2])

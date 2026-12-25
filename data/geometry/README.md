@@ -149,8 +149,17 @@ trace. They are traced with the tracer at `c203eaa`:
   photo gave; the short thin lines near the crescents are missing
 - CC-2021-GB-0017: four of its eight linking arcs are missing
 
-The other four keep their earlier records. CC-2020-GB-0024's new trace is much
-better than its rejected draft, but draws a round ring as an uneven polygon.
+CC-2020-GB-0024 followed the same day, once the tracer drew its second ring
+round (`round_outline`; docs/benchmark.md, "Parts lost by the tidying"). James
+saw it beside the photo and its rejected draft, and had it accepted with its
+correction. It fits the crop map better than that draft (measured layer 0.879
+against 0.793, idealised layer 0.846 against 0.793). The thin lines from the
+petals' round tips to the ring are missing, and the tips have corners. Its
+outer ring is 72.8 m across, give or take 10%, by the wheel tracks. That does
+not agree with Crop Decoder's 200 ft (61 m), a round figure of unknown source.
+At this scale the tramlines are about 19 m apart; at 61 m they would be 16 m.
+
+The other three keep their earlier records.
 
 ## The index and the site
 
