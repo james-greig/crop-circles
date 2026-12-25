@@ -35,3 +35,17 @@ the full margins are step 6. **Not scored:** shapes found, invented area and mis
 size in metres, which the camera fixes and the fit cannot change.
 
 **Seeds.** 1–4 for tuning. 7 and 8 are kept for one check at the end. 101–108 are not run.
+
+
+## Settings, frozen before the check
+
+Written on 2026-12-26 after 43 tuning photos (seeds 1 to 4, typical and hard) and before any photo of seeds 7 and 8 was scored.
+**No setting of `fit.py` was changed by the tuning:** the first values passed. Four were looked at and left:
+
+- *Neighbouring points err together over 15 px, and a whole edge may lean by 0.05 px* (both from the plan, 2.3). On these photos the
+  true figures are nearer 3 px and 0.02 px, so the stated errors are too wide here. Drawn photos cannot show that real ones are as kind.
+- *An edge placed by the map alone may lean by half the map's error.* With every photo position removed, the truth still lies within
+  two errors for at least 95% of numbers of each kind.
+- *A free curve can bend every 1 m.* Bends every 0.35 to 0.7 m gave the same errors.
+- *Waves are given for any circle seen for 60% of its length.* One round disc with a 65 degree gap was called not round, by waves that
+  lie mostly in the gap. Refusing waves across such a gap would also drop a planted wave that is read correctly, so the rule stands.

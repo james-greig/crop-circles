@@ -428,7 +428,8 @@ def read_twins(tr, doc, rows):
             flaw, size, part = p["flaw"], p["size"], p[f"part_{side}"]
             row = {"pair": p["name"], "side": side, "flaw": flaw, "size": abs(size), "value": None, "off": None, "sd": None}
             mine = [q for i in part for q in at(i)]
-            row["fitted"] = bool(mine) and all(r["fitted"] for r, _ in mine)
+            there = sum(e["shape"] in part for e in tr.edges)               # an edge with no proposal near it was never given
+            row["fitted"] = bool(mine) and len(mine) == there and all(r["fitted"] for r, _ in mine)
             out.append(row)
             if not row["fitted"]:
                 continue
