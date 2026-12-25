@@ -265,3 +265,7 @@ Default suite, seed 3, all on this Mac, against `main`: whole pipeline, tidied l
   `spokes_one_missing` 0.013 and 0.019 lower. That comes from the false-arc branch, not from the centre.
 - **The harder designs** (seed 1, whole pipeline, centre fix alone against `main`): 32 of 33 tidied layers are better, by 0.018
   to 0.121; one on a hard photo is 0.022 worse (see the CSV). The measured layer is the same. Invented area falls a little.
+- **The one that got worse is mended by the two together.** `no_linking_arcs`, seed 1, whole pipeline, with
+  `claude/zen-bardeen-04srg5` at `21b52bf` (which now holds the centre fix): tidied overlap 0.813 (`main`), 0.791 (centre
+  alone), 0.945 (both) on the hard photo, and 0.785, 0.873, 0.945 on the typical one. No invented area is left on either.
+  The other harder designs have not been run with both.
