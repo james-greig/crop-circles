@@ -133,7 +133,7 @@ CREATE TABLE geometry (                    -- accepted traces, loaded from data/
     method        TEXT,
     reviewed      TEXT CHECK (reviewed IN ('yes','no')) DEFAULT 'no',
     shapes        INTEGER,                   -- number of shapes in the design
-    across_m      REAL,                      -- the design's width, centre to furthest edge x 2
+    across_m      REAL,                      -- the design's greatest width
     design        TEXT,                      -- the trace JSON (not in the CSV export)
     svg           TEXT                       -- the drawing the site shows (not in the CSV export)
 );
