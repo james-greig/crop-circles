@@ -266,6 +266,7 @@ only groups, and does not look at which split any of them is in.
    stories all fall in summer: 42 of the 63 day-dated claims are from June to
    August. Moving the events out of season would lower the baseline on its own,
    with no reaction to anything. The same goes for claims that simply follow their
-   own formation by a few days. A shift kept inside the season, and leaving out
-   claims about the event formation itself, would deal with both. That changes a
-   frozen test, so it is James's decision, and it must be made before T-B1 is run.
+   own formation by a few days. A shift kept inside the season is not enough
+   when formations come in waves. A draft change that deals with all three is in
+   [notes/t-b1-baseline.md](notes/t-b1-baseline.md). It changes a frozen test, so
+   it is James's decision, and it must be made before T-B1 is run.
