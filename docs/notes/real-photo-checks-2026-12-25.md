@@ -176,3 +176,16 @@ out, as they follow anything. Per formation: `data/benchmark/proposers-real-2026
   is not a miss rate. The trace is not the truth, and on the five formations looked into most of the rest are edges the
   map does not show there or shows too raggedly to face one way, or pieces of a ring that is offered whole.
 - **The map is the limit**, not the detectors: an edge missing from it is not offered.
+
+## 6. The false-arc work, later version, on the 18 real formations
+
+Branch `claude/zen-bardeen-04srg5` at `4dfe755`, on `main`, against pull request 95 alone. It adds a fix for the lost
+disc of section 4: an arc went the short way round its circle whatever its points did. It also checks that a simplified
+outline still encloses what was traced, to within 6.25 m².
+
+- **The disc is back:** CC-2022-GB-0012's overlap with the map is 0.862 (0.860 with 95 alone, 0.829 in section 4).
+- **CC-2022-GB-0011's tidied layer** gets back flattened triangles it had painted over: 0.857 to 0.862.
+- **CC-2020-GB-0024's measured layer** is still lower, 0.873 against 0.879.
+- The other 15 are within 0.0002 in both layers. All 728 tests pass.
+
+A flattened patch under 6.25 m² could still be lost to simplifying an outline.
