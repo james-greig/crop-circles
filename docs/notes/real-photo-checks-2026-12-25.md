@@ -319,3 +319,7 @@ and CC-2020-GB-0023 was not run. No saved trace was changed.
 
 The three faults in bold are not in the traces made with the tracer before pull request 102, so they came with it. All three score
 better on the map: the overlap does not notice a thin false piece. "None worse" in the check before the merge was by score alone.
+
+Traced with each fix alone, all three faults come with the centre fix; the false-arc work alone has none of them. On CC-2021-GB-0017 the centre
+fix alone draws the thin arcs in all eight places between the discs, as the photo's map faintly shows; with the false-arc work added, three are
+dropped.
