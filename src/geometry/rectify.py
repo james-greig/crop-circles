@@ -4,6 +4,7 @@
     python3 src/geometry/rectify.py mark --holdout   # holdout formations too
     python3 src/geometry/rectify.py solve <formation id>   # solve again from saved marks
     python3 src/geometry/rectify.py status
+    python3 src/geometry/rectify.py compare [formation id ...]   # sips against OpenCV, on a Mac; changes nothing
 
 On the page, for the photo picked for a formation (src/geometry/pick.py):
   - click points around the edge of a circle or ring (5 or more, spread all
@@ -53,12 +54,26 @@ numbers: the corrected image is derived from the photograph, so it stays in
 the private cache (<cache>/rectified/<formation id>.jpg). The scale in
 metres is the next step.
 
+That record is a summary, replaced each time. What it leaves out (the wheel
+tracks' points, both camera fits whole, what was not measured, how it was all
+made) goes into the formation's evidence record, which is never replaced:
+src/geometry/evidence.py, once its writing is switched on there.
+
+Photos are read, and the corrected image saved, with macOS sips where there is
+one, else with OpenCV (image_tool), which works anywhere. The correction itself
+is the same arithmetic either way (warp), and H never depends on the tool: the
+ring's edge and the wheel tracks are always read with OpenCV. The two tools have
+not been compared on real photos yet (compare, on a Mac), so a Mac's default
+stays sips; CC_IMAGE_TOOL=opencv asks for the other.
+
 Exploration formations only unless --holdout is given (docs/analysis.md).
 """
 
 import argparse
+import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import statistics
@@ -88,8 +103,49 @@ ID = re.compile(r"^CC-\d{4}-[A-Z]{2}-\d{4}$")
 
 # ---------------------------------------------------------------- images
 
-def read_image(path, max_side=None):
-    """(width, height, bytes per pixel, rows of BGR(A) bytes, top row first), via sips."""
+IMAGE_TOOLS = ("sips", "opencv")
+_IMAGE_TOOL = None     # one of them, to insist on it; None: CC_IMAGE_TOOL, else sips where there is one, else OpenCV
+JPEG_QUALITY = 90      # the corrected image, as saved
+
+
+def image_tool():
+    """What reads photos and saves the corrected image here (IMAGE_TOOLS)."""
+    asked = _IMAGE_TOOL or os.environ.get("CC_IMAGE_TOOL")
+    if asked:
+        if asked not in IMAGE_TOOLS:
+            raise ValueError(f"the image tool is one of {', '.join(IMAGE_TOOLS)}, not {asked!r}")
+        return asked
+    if shutil.which("sips"):
+        return "sips"
+    try:
+        import cv2  # noqa: F401
+    except ImportError:
+        raise RuntimeError("no way to read photos here: needs macOS sips, or OpenCV (the tracing environment, "
+                           "README.md)") from None
+    return "opencv"
+
+
+def read_image(path, max_side=None, tool=None):
+    """(width, height, bytes per pixel, rows of BGR(A) bytes, top row first), as stored: a turn noted in the
+    photo's EXIF is not applied. max_side: made this many pixels on its longer side. tool: image_tool()'s."""
+    return {"sips": _read_sips, "opencv": _read_opencv}[tool or image_tool()](path, max_side)
+
+
+def _read_opencv(path, max_side=None):
+    import cv2
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+    if img is None:
+        raise ValueError(f"cannot read {path}")
+    h, w = img.shape[:2]
+    if max_side and max(w, h) != max_side:
+        k = max_side / max(w, h)
+        w, h = max(1, round(w * k)), max(1, round(h * k))
+        img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
+    data, step = img.tobytes(), 3 * w
+    return w, h, 3, [data[y * step:(y + 1) * step] for y in range(h)]
+
+
+def _read_sips(path, max_side=None):
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "x.bmp"
         cmd = ["sips", "-s", "format", "bmp"] + (["-Z", str(max_side)] if max_side else []) + \
@@ -118,6 +174,55 @@ def write_bmp(path, width, height, rows):
     info = b"".join(v.to_bytes(4, "little", signed=True) for v in (40, width, height)) + \
         (1).to_bytes(2, "little") + (24).to_bytes(2, "little") + b"\x00" * 24
     Path(path).write_bytes(header + info + body)
+
+
+def write_image(path, width, height, rows, tool=None):
+    """Save rows of BGR bytes as the kind of file path's name says: a JPEG (JPEG_QUALITY) or a PNG."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    jpeg = path.suffix.lower() in (".jpg", ".jpeg")
+    if not jpeg and path.suffix.lower() != ".png":
+        raise ValueError(f"{path.name}: saved as .jpg or .png")
+    if (tool or image_tool()) == "opencv":
+        import cv2
+        import numpy as np
+        img = np.frombuffer(b"".join(bytes(r) for r in rows), np.uint8).reshape(height, width, 3)
+        # colour kept at full detail (4:4:4): at half detail the crop map reads thin rings wide (docs/benchmark.md)
+        how = [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY, cv2.IMWRITE_JPEG_SAMPLING_FACTOR,
+               cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444] if jpeg else []
+        if not cv2.imwrite(str(path), img, how):
+            raise ValueError(f"cannot write {path}")
+        return
+    how = ["-s", "format", "jpeg", "-s", "formatOptions", str(JPEG_QUALITY)] if jpeg else ["-s", "format", "png"]
+    with tempfile.TemporaryDirectory() as tmp:
+        bmp = Path(tmp) / "out.bmp"
+        write_bmp(bmp, width, height, rows)
+        subprocess.run(["sips", *how, str(bmp), "--out", str(path)], capture_output=True, check=True)
+
+
+def pixels_sha256(width, height, bpp, rows):
+    """The hash of an image's decoded pixels: of "<width>x<height>:BGR8:" and then every pixel's blue, green and
+    red, row by row from the top (an alpha channel left out). Two readers that decode a photo alike give the same."""
+    hsh = hashlib.sha256(f"{width}x{height}:BGR8:".encode())
+    for r in rows:
+        if bpp == 3:
+            hsh.update(bytes(r))
+        else:
+            line = bytearray(3 * width)
+            for ch in range(3):
+                line[ch::3] = r[ch::bpp]
+            hsh.update(line)
+    return hsh.hexdigest()
+
+
+def photo_size(path, tool=None):
+    """(width, height) of a photo, px, as stored."""
+    if (tool or image_tool()) == "opencv":
+        return _read_opencv(path)[:2]
+    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
+                         capture_output=True, text=True).stdout
+    width, height = (int(v) for v in re.findall(r"pixel(?:Width|Height): (\d+)", out))
+    return width, height
 
 
 def warp(src, inv, out_w, out_h, scale=1.0, lens=None):
@@ -213,18 +318,20 @@ def apply_w(h, p):
     return hg.apply(h, p), w
 
 
-def render(photo, h_out, out_w, out_h, width, height, dest, lens=None):
-    """Write the corrected image to dest (JPEG)."""
+def render(photo, h_out, out_w, out_h, width, height, dest, lens=None, tool=None, details=None):
+    """Write the corrected image to dest (JPEG). details: a dict to fill with what was read and drawn, and their
+    hashes, for the evidence record."""
+    tool = tool or image_tool()
     big = max(width, height)
-    src = read_image(photo, READ_MAX if big > READ_MAX else None)
+    src = read_image(photo, READ_MAX if big > READ_MAX else None, tool)
     scale = src[0] / width
     rows = warp(src, hg.mat_inv(h_out), out_w, out_h, scale, lens)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        bmp = Path(tmp) / "out.bmp"
-        write_bmp(bmp, out_w, out_h, rows)
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "90", str(bmp), "--out", str(dest)],
-                       capture_output=True, check=True)
+    write_image(dest, out_w, out_h, rows, tool)
+    if details is not None:
+        details["read"] = {"tool": tool, "size_px": [src[0], src[1]], "pixels_sha256": pixels_sha256(*src)}
+        details["image"] = {"tool": tool, "size_px": [out_w, out_h], "photo_px_per_px_read": 1 / scale,
+                            "pixels_sha256": pixels_sha256(out_w, out_h, 3, rows),
+                            "file_sha256": hashlib.sha256(Path(dest).read_bytes()).hexdigest()}
 
 
 # ---------------------------------------------------------------- records
@@ -257,9 +364,51 @@ def picked_photo(fid):
     return p["photo_url"], photo_fetch.read_manifest().get(p["photo_url"])
 
 
+UNKNOWN_MAKER = "unknown"
+
+
+def clean_made(made, circles, sets):
+    """Who or what made each mark, and when, checked against the marks it is about (as given, empty ones too):
+    {"circles": per circle, runs of its points in order {"points": how many, "by", "at": [first, last]};
+    "tramlines": per set, per line {"by", "at"}}, without the empty ones. at: ISO times, or None where unknown."""
+    def who(m, n_times):
+        by, at = m.get("by"), m.get("at")
+        if not isinstance(by, str) or not by.strip() or len(by) > 200:
+            raise ValueError("a mark does not say who or what made it")
+        times = [None] if at is None else at if isinstance(at, list) else [at]
+        for t in times:
+            if t is not None:
+                datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+        if at is not None and len(times) != n_times:
+            raise ValueError("a mark's times are not as expected")
+        return {"by": " ".join(by.split()), "at": at}
+    out = {"circles": [], "tramlines": []}
+    if len(made.get("circles", [])) != len(circles) or len(made.get("tramlines", [])) != len(sets):
+        raise ValueError("who made the marks does not match the marks")
+    for c, runs in zip(circles, made["circles"]):
+        if sum(int(r["points"]) for r in runs) != len(c) or any(int(r["points"]) < 1 for r in runs):
+            raise ValueError("who made the marks does not match the marks")
+        if c:
+            out["circles"].append([dict({"points": int(r["points"])}, **who(r, 2)) for r in runs])
+    for g, lines in zip(sets, made["tramlines"]):
+        if len(lines) != len(g):
+            raise ValueError("who made the marks does not match the marks")
+        if g:
+            out["tramlines"].append([who(m, 1) for m in lines])
+    return out
+
+
+def made_by(marks):
+    """marks["made"], or "unknown" for every mark where they do not say (marks saved before the page kept it)."""
+    return marks.get("made") or {
+        "circles": [[{"points": len(c), "by": UNKNOWN_MAKER, "at": None}] for c in marks["circles"]],
+        "tramlines": [[{"by": UNKNOWN_MAKER, "at": None} for _ in g] for g in marks["tramlines"]]}
+
+
 def clean_marks(marks, width, height):
     """Validated circles and tramline sets, as lists of [x, y] rounded to 0.1 px. A tramline drawn past the
-    photo's edge is cut at the edge (the same line); any other point outside the photo is an error."""
+    photo's edge is cut at the edge (the same line); any other point outside the photo is an error. Who made
+    them (clean_made) is kept where they say."""
     def cut(a, b):
         a, b = [float(v) for v in a], [float(v) for v in b]
         if all(-1 <= x <= width + 1 and -1 <= y <= height + 1 for x, y in (a, b)):
@@ -289,7 +438,10 @@ def clean_marks(marks, width, height):
     tramlines = [[[pt(p) for p in cut(a, b)] for a, b in g] for g, _ in kept]
     if sum(map(len, circles)) + 2 * sum(map(len, tramlines)) > MAX_POINTS:
         raise ValueError("too many points")
-    return {"circles": circles, "tramlines": tramlines, "even": [e for _, e in kept]}
+    out = {"circles": circles, "tramlines": tramlines, "even": [e for _, e in kept]}
+    if marks.get("made"):
+        out["made"] = clean_made(marks["made"], marks.get("circles", []), sets)
+    return out
 
 
 # ---------------------------------------------------------------- tramlines
@@ -567,14 +719,15 @@ def _plain(x):
     return json.loads(json.dumps(x, default=lambda v: v.tolist() if hasattr(v, "tolist") else float(v)))
 
 
-def camera_correction(circles, snapped, even, width, height):
+def camera_correction(circles, snapped, even, width, height, details=None, draws=None):
     """The camera (src/geometry/camera.py) fitted to the snapped wheel tracks: (fit, None) or (None, why).
 
     fit: lens (homography.undistort's), H_m (lens-free photo px -> ground metres, the outer ring assumed
     round, as the homography solve also assumes), and the record of it: the set used, both fits' numbers,
     what was not measured, the gauges, notes and the assumptions. One set only: the camera takes its
     tracks as parallel, so where several sets were marked it uses the one with the most snapped tramlines
-    and says so."""
+    and says so. details: a dict given the whole solution, used or refused; draws: how many times the points are
+    redrawn for the uncertainty (camera.SAMPLES unless said)."""
     try:
         from geometry import camera
     except ImportError:
@@ -587,7 +740,9 @@ def camera_correction(circles, snapped, even, width, height):
     i = max(range(len(ok)), key=lambda j: len(ok[j]))
     tracks = [e["tracks_px"] for e in ok[i]]
     ev = bool(even[i]) and len(tracks) >= 3 if i < len(even) else False
-    sol = camera.solve(tracks, outermost(circles), width, height, even=ev)
+    sol = camera.solve(tracks, outermost(circles), width, height, even=ev, samples=draws or camera.SAMPLES)
+    if details is not None:
+        details.update(solution=sol, set=i + 1, even_asked=ev)
     kept = {"set": i + 1, "kept": [k + 1 for k in sol["kept"]]}
     why = camera.doubts(sol)
     if why:
@@ -723,32 +878,55 @@ def camera_tracks(rec, path):
     return [tuple(ok[i - 1]) for i in cam["kept"] if i <= len(ok)]
 
 
-def solve_formation(fid, marks=None):
-    """Solve (from new marks, or the saved ones), render the corrected image, save. Returns the record."""
+def solve_formation(fid, marks=None, why=None):
+    """Solve (from new marks, or the saved ones), render the corrected image, save. Returns the record. why: the
+    reason for solving again, for the evidence record (else it says what changed)."""
     url, m = picked_photo(fid)
     if not url or not m or m.get("outcome") != "ok":
         raise ValueError(f"{fid}: no picked photo in the cache")
     width, height = m["width"], m["height"]
     if not width or not height:
-        out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(photo_fetch.DIR / m["path"])],
-                             capture_output=True, text=True).stdout
-        width, height = (int(v) for v in re.findall(r"pixel(?:Width|Height): (\d+)", out))
-    return solve_photo(fid, url, m["sha256"], photo_fetch.DIR / m["path"], width, height, marks)
+        width, height = photo_size(photo_fetch.DIR / m["path"])
+    from geometry import evidence
+    if evidence.PAUSED:
+        return solve_photo(fid, url, m["sha256"], photo_fetch.DIR / m["path"], width, height, marks)
+    evidence.allow(fid)                                             # before anything is solved or replaced
+    details = {}
+    rec = solve_photo(fid, url, m["sha256"], photo_fetch.DIR / m["path"], width, height, marks, details)
+    rec["evidence"] = evidence.record_correction(rec, details, why)
+    save(rec)
+    return rec
 
 
-def solve_photo(fid, url, sha256, path, width, height, marks=None):
+def solve_photo(fid, url, sha256, path, width, height, marks=None, details=None, draws=None, image=None):
     """Solve one photo (at path, width x height px) from new marks or the saved ones, render the
     corrected image, save the record. Returns the record. solve_formation finds the photo first;
-    the benchmark (src/benchmark/) calls this directly with a synthetic photo."""
-    old = load(fid) or {}
+    the benchmark (src/benchmark/) calls this directly with a synthetic photo.
+
+    details: a dict to fill with what the record leaves out, for the evidence record (evidence.py), the camera's
+    points then being redrawn evidence.DRAWS times (or draws); the caller then saves the record, once its evidence is
+    written. image: where to put the corrected image; given, the saved record is not read either, so a correction can
+    be made again without touching anything."""
+    old = (load(fid) if image is None else None) or {}
+    steps = []
+
+    def did(step, what, **numbers):
+        steps.append(dict({"step": step, "did": what}, **numbers))
+    if details is not None and draws is None:
+        from geometry import evidence
+        draws = evidence.DRAWS
     if marks is None:
         marks = old.get("marks") or {}
     snap = marks.get("snap", True) if isinstance(marks, dict) else True
     marks = clean_marks(marks, width, height)
+    did("marks", "rounded to 0.1 px; circles with fewer than "
+        f"{hg.MIN_POINTS} points not used", circles=len(marks["circles"]), tramline_sets=len(marks["tramlines"]))
     circles = [c for c in marks["circles"] if len(c) >= hg.MIN_POINTS]
     ring = {"found": False, "why": "turned off"}
     if SNAP_RING and snap and circles:
         ring, circles = snap_ring(path, circles)
+    did("outer ring", "its edge as seen in the photo used in place of its marks" if ring["found"]
+        else f"its marks used as they are: {ring['why']}")
     area = with_outline(ring, circles)
     auto = None
     lines, even0 = marks["tramlines"], marks["even"]
@@ -773,6 +951,10 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
     if auto and auto.get("found"):
         snapped = [[dict(e, source="automark" if field or e["source"] == "marked" else e["source"]) for e in g]
                    for g in snapped]
+    did("tramlines", ("the whole field's found together, the marks matched to them" if field else
+                      "each mark snapped to its wheel tracks by itself" if snap else "the marks used as they are")
+        + (" (none was marked)" if auto else ""), used=sum(bool(e.get("ok")) for g in snapped for e in g),
+        refused=sum(not e.get("ok") for g in snapped for e in g))
     sets, uses, noise = [], [], []
     for i, entries in enumerate(snapped):
         used = [e for e in entries if e.get("ok")]
@@ -785,16 +967,30 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
     kept = [g for g in sets if len(g) >= 2]
     unc = hg.uncertainty(circles, kept, width, height, result, even=[e for g, e in zip(sets, even) if len(g) >= 2],
                          tram_px=tram_px, weights=weights)
-    cam, why = camera_correction(circles, snapped, even0, width, height) if USE_CAMERA \
+    did("homography solve", "the outer ring assumed round, the tramlines parallel"
+        + (" and evenly spaced" if result["after"].get("tramline_spacing_pct") else ""),
+        check=check["status"], set_aside=check["steps"])
+    fitted = {}
+    cam, why = camera_correction(circles, snapped, even0, width, height, fitted, draws) if USE_CAMERA \
         else (None, "turned off (USE_CAMERA)")
     refused = {}
     if why:
         refused, cam = (cam or {}).get("refused") or {}, None
+    did("camera", "fitted to the wheel tracks, with and without the outer ring assumed round" if cam or fitted
+        else f"not fitted: {why}", **({"refused": why} if fitted and not cam else {}))
+    did("correction chosen", "the camera's lens and perspective, the outer ring assumed round: its roundness is put "
+        "in, not measured" if cam else "the homography solve's, no lens, the outer ring assumed round: its roundness "
+        "is put in, not measured")
     lens = cam["lens"] if cam else None
     h_sol = cam["H_m"] if cam else result["H"]
     t, out_w, out_h = output_frame(h_sol, width, height, area, lens)
     h_out = hg.mat_mul(t, h_sol)
-    render(path, h_out, out_w, out_h, width, height, IMAGES / f"{fid}.jpg", lens)
+    did("frame", f"the formation and {MARGIN:g} of its size each side, no further than the photo; the largest circle "
+        "as many pixels across as in the photo, drawn again at its fitted size", px_per_unit=t[0][0],
+        size_px=[out_w, out_h])
+    drawn = None if details is None else {}
+    render(path, h_out, out_w, out_h, width, height, Path(image) if image else IMAGES / f"{fid}.jpg", lens,
+           details=drawn)
     kept_even = [bool(e) and len(g) >= 3 for g, e in zip(sets, even) if len(g) >= 2]
     spacing = result["spacing"]
     if cam:
@@ -827,7 +1023,19 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None):
         },
         "status": "solved", "note": old.get("note", ""), "reviewed_at": None,
     }
-    save(rec)
+    if details is not None:
+        shrunk = drawn["read"]["size_px"] != [width, height]
+        did("photo read", f"with {drawn['read']['tool']}" + (f", made {READ_MAX} px on its longer side" if shrunk else ""),
+            size_px=drawn["read"]["size_px"])
+        did("drawn", "each corrected pixel looked up in the photo through the perspective and the lens, between the four "
+            "pixels round it (bilinear); black where there is no photo")
+        did("saved", f"as a JPEG, quality {JPEG_QUALITY}, with {drawn['image']['tool']}")
+        details.update(path=str(path), snap=bool(snap), snapped=snapped, circles=circles, area=area, H_solve=result["H"],
+                       homography={"noise_px": unc["noise_px"], "distance_error_pct": unc["distance_error_pct"],
+                                   "weights": weights, "tramline_noise_px": tram_px},
+                       camera=dict(fitted, why=why), steps=steps, **drawn)
+    if details is None and image is None:
+        save(rec)
     return rec
 
 
@@ -865,6 +1073,9 @@ def decide(fid, status, note=""):
         raise ValueError(status)
     rec["status"], rec["note"] = status, note.replace("\n", " ").strip()
     rec["reviewed_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if rec.get("evidence"):
+        from geometry import evidence
+        evidence.decide(rec["evidence"], "correction", status, rec["note"])
     save(rec)
     return rec
 
@@ -888,7 +1099,10 @@ def queue(include_holdout=False):
 PAGE = (Path(__file__).resolve().parent / "rectify_page.html")
 
 
-def make_handler(include_holdout):
+MARKER = "a person, on the marking page"
+
+
+def make_handler(include_holdout, by=MARKER):
     skipped = set()
 
     class Handler(BaseHTTPRequestHandler):
@@ -927,7 +1141,7 @@ def make_handler(include_holdout):
                          "marks": rec.get("marks") or {"circles": [], "tramlines": [], "even": []},
                          "result": rec.get("result"), "status": rec.get("status"), "note": rec.get("note", ""),
                          "outlines": outlines(rec) if rec.get("result") else [],
-                         "holdout": include_holdout}
+                         "holdout": include_holdout, "by": by}
                 page = PAGE.read_text().replace("/*STATE*/null", json.dumps(state))
                 return self._send(200, page)
             m = re.match(r"^/(photo|rectified)/(CC-\d{4}-[A-Z]{2}-\d{4})(?:\.jpg)?$", u.path)
@@ -958,17 +1172,20 @@ def make_handler(include_holdout):
                     decide(fid, body.get("status", ""), body.get("note", ""))
                     return self._send(200, json.dumps({"ok": True}), "application/json")
                 return self._send(404, "not found", "text/plain")
-            except (ValueError, KeyError, TypeError, ZeroDivisionError, subprocess.CalledProcessError) as e:
+            except (ValueError, KeyError, TypeError, ZeroDivisionError, RuntimeError,
+                    subprocess.CalledProcessError) as e:
                 return self._send(400, json.dumps({"error": str(e)}), "application/json")
 
     return Handler
 
 
-def serve(include_holdout=False, port=8766):
-    if not shutil.which("sips"):
-        print("rectify needs macOS sips to read and write images")
+def serve(include_holdout=False, port=8766, by=MARKER):
+    try:
+        image_tool()
+    except (RuntimeError, ValueError) as e:
+        print(e)
         return
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(include_holdout))
+    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(include_holdout, by))
     print(f"mark at http://127.0.0.1:{port}  ({len(queue(include_holdout))} picked formations to correct; "
           f"Ctrl-C to stop)")
     try:
@@ -990,21 +1207,77 @@ def status():
         print(f"accepted: likely distance error median {errs[len(errs) // 2]}%, worst {errs[-1]}%")
 
 
+def compare_tools(rec, photo):
+    """How far OpenCV's reading of a photo, and the corrected image it leads to, are from sips's: for the photo as
+    read, the corrected image as drawn, and as saved, the share of pixels that differ and by how much (grey levels,
+    0-255, the largest of the three colours), and how far one picture is shifted against the other (px). Nothing is
+    saved. Needs both tools: a Mac, in the tracing environment."""
+    import cv2
+    import numpy as np
+    width, height = rec["photo_size"]
+    res = rec["result"]
+    out_w, out_h = res["out_size"]
+    got = {}
+
+    def array(w, h, bpp, rows):
+        return np.frombuffer(b"".join(bytes(r) for r in rows), np.uint8).reshape(h, w, bpp)[..., :3].copy()
+    with tempfile.TemporaryDirectory() as tmp:
+        for tool in IMAGE_TOOLS:
+            src = read_image(photo, READ_MAX if max(width, height) > READ_MAX else None, tool)
+            rows = warp(src, hg.mat_inv(res["H"]), out_w, out_h, src[0] / width, res.get("lens"))
+            path = Path(tmp) / f"{tool}.jpg"
+            write_image(path, out_w, out_h, rows, tool)
+            got[tool] = {"photo as read": array(*src), "corrected, as drawn": array(out_w, out_h, 3, rows),
+                         "corrected, as saved": cv2.imread(str(path))}
+    out = {}
+    for stage, a in got["sips"].items():
+        b = got["opencv"][stage]
+        if a.shape != b.shape:
+            out[stage] = {"sizes": [list(a.shape[1::-1]), list(b.shape[1::-1])]}
+            continue
+        d = np.abs(a.astype(int) - b.astype(int)).max(2)
+        shift, _ = cv2.phaseCorrelate(a.mean(2), b.mean(2), cv2.createHanningWindow(a.shape[1::-1], cv2.CV_64F))
+        out[stage] = {"same": not d.any(), "differ_pct": round(100 * float((d > 0).mean()), 3),
+                      "by_more_than_2_pct": round(100 * float((d > 2).mean()), 3), "mean": round(float(d.mean()), 3),
+                      "largest": int(d.max()), "shift_px": [round(float(v), 3) for v in shift]}
+    return out
+
+
+def compare(fids):
+    """compare_tools for saved corrections (exploration formations only), printed."""
+    if not shutil.which("sips"):
+        raise SystemExit("compare needs macOS sips, and OpenCV (the tracing environment): run it on a Mac")
+    side = pick.splits()
+    for fid in fids or sorted(p.stem for p in OUT_DIR.glob("CC-*.json")):
+        rec = load(fid)
+        m = photo_fetch.read_manifest().get(rec["photo_url"]) if rec else None
+        if side.get(fid) != "explore" or not m or not m.get("path"):
+            print(f"{fid}: no saved correction of an exploration formation, or its photo is not in the cache")
+            continue
+        print(fid)
+        for stage, v in compare_tools(rec, photo_fetch.DIR / m["path"]).items():
+            print(f"  {stage}: {json.dumps(v)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["mark", "solve", "status"])
-    ap.add_argument("formation_id", nargs="?")
+    ap.add_argument("command", choices=["mark", "solve", "status", "compare"])
+    ap.add_argument("formation_id", nargs="*")
     ap.add_argument("--holdout", action="store_true", help="include holdout formations")
+    ap.add_argument("--by", default=MARKER, help="who is marking, saved with each mark (default: %(default)s)")
+    ap.add_argument("--why", help="why the photo is solved again, for its evidence record")
     ap.add_argument("--port", type=int, default=8766)
     a = ap.parse_args()
     if a.command == "mark":
-        serve(a.holdout, a.port)
+        serve(a.holdout, a.port, a.by)
     elif a.command == "solve":
-        if not a.formation_id:
+        if len(a.formation_id) != 1:
             ap.error("solve needs a formation id")
-        r = solve_formation(a.formation_id)["result"]
+        r = solve_formation(a.formation_id[0], why=a.why)["result"]
         print(json.dumps({k: r[k] for k in ("projective", "before", "after", "noise_px", "distance_error_pct")},
                          indent=1))
+    elif a.command == "compare":
+        compare(a.formation_id)
     else:
         status()
 

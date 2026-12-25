@@ -39,6 +39,7 @@ import math
 import numpy as np
 from scipy.optimize import least_squares
 
+VERSION = 1              # raised whenever the same points could give a different camera (evidence.py keeps it)
 GAUGE_M = 1.9            # wheel-track centres, m (assumed)
 GAUGE_SD_M = 0.05        # ... machines 1.8 to 2.0 m
 RING_PX = 1.5            # click error of a ring mark, px (sd per axis)
@@ -51,6 +52,8 @@ GAUGE_OUT = 0.05         # a tramline's gauge more than this share from the rest
 SAMPLES = 30
 BOUNDS = {"k": 0.5, "a": 1.5, "b": 1.5, "l1": 0.9, "l2": 0.9}  # |l| < 1 keeps the horizon outside the photo
 NAMES = ("k", "a", "b", "l1", "l2")
+CAMERA = NAMES + ("theta", "log_gauge")          # what a camera is, in the order of a fit's first seven numbers
+RING = ("ring_x", "ring_y", "log_ring_r")        # ... and the assumed round ring's, a fit's last three
 GAUGE_WILD = 0.15        # gauges further apart than this with no majority to settle it: the fit is refused (one
                          # tractor has one gauge; sound fits spread up to 8%, on real and synthetic photos)
 LENS_LIMIT = 0.95        # a lens past this share of its bound was stopped by the bound, not measured: refused
@@ -138,6 +141,12 @@ def _unpack(x, ntram, even, ring):
         m0 = logS = None
     rc = x[i:i + 3] if ring else None
     return p, theta, logg, mids, m0, logS, rc
+
+
+def _names(ntram, even, ring):
+    """What each number of a fit is, in _unpack's order (ground units; the logs natural)."""
+    where = ["first_mid", "log_spacing"] if even else [f"mid_{j + 1}" for j in range(ntram)]
+    return list(CAMERA) + where + (list(RING) if ring else [])
 
 
 def _ground_and_grads(p, centre, R, pts, h=1.0):
@@ -265,6 +274,7 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
     sd_p = np.sqrt(np.maximum(np.diag(cov)[:5], 0))
     return {"p": p.tolist(), "theta": theta, "gauge_units": math.exp(logg), "sd": sd_p.tolist(),
             "cov": cov[:7, :7].tolist(),       # k, a, b, l1, l2, theta, log gauge: data and priors together
+            "names": _names(len(tracks), even, ring), "x": r.x.tolist(), "cov_x": cov.tolist(),      # every number fitted
             "not_measured": [nm for i, nm in enumerate(NAMES) if sd_p[i] > NOT_MEASURED * PRIOR[nm]],
             "track_rms": float(np.sqrt(np.mean(res[:ntr] ** 2))),      # noise units, weighted: 1 = as measured
             "track_points_discounted": round(down / max(ntr, 1), 3),    # share weighted below a half (strays)
@@ -385,6 +395,12 @@ def _numbers(f, pt):
     return {"k": f["p"][0], "across": sc["across"], "overall": sc["overall"]}
 
 
+def _refit(f, pt):
+    """What is kept of a refit (a draw, or one tramline left out): its numbers at pt, and its camera (CAMERA, then
+    RING where the ring was assumed round), so that anything measured through the camera can be carried through it."""
+    return dict(_numbers(f, pt), camera=f["x"][:len(CAMERA)] + (f["x"][-len(RING):] if f["ring_assumed"] else []))
+
+
 def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0, hold_k=None):
     """Fit with and without the ring assumed round; check each tramline's gauge; then the spread, two ways:
     redrawing every point within its noise (samples), and leaving out one tramline at a time (which shows
@@ -426,22 +442,23 @@ def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0, 
     for _ in range(samples):
         tr = [(a + rng.normal(0, s[0], a.shape), b + rng.normal(0, s[1], b.shape)) for (a, b), s in zip(tracks, sd)]
         rp = None if ring_pts is None else np.asarray(ring_pts, float) + rng.normal(0, RING_PX, np.shape(ring_pts))
-        draws.append({name: _numbers(fit(tr, rp, width, height, even=even, ring=name == "ring", sd=sd, start=f0,
-                                        hold_k=hold_k), pt)
+        draws.append({name: _refit(fit(tr, rp, width, height, even=even, ring=name == "ring", sd=sd, start=f0,
+                                       hold_k=hold_k), pt)
                       for name, f0 in fits.items() if f0})
     jack = []
     if len(tracks) >= 3:
         for j in range(len(tracks)):
             tr, s_ = [t for i, t in enumerate(tracks) if i != j], [x for i, x in enumerate(sd) if i != j]
-            jack.append({name: _numbers(fit(tr, ring_pts, width, height, even=even, ring=name == "ring", sd=s_,
-                                            start=f0, hold_k=hold_k), pt) for name, f0 in fits.items() if f0})
+            jack.append({name: _refit(fit(tr, ring_pts, width, height, even=even, ring=name == "ring", sd=s_,
+                                          start=f0, hold_k=hold_k), pt) for name, f0 in fits.items() if f0})
     else:
         notes.append("fewer than three tramlines: disagreement between tramlines cannot be counted in the "
                      "uncertainty")
     return {"tracks_only": base, "ring_assumed": ringed, "gauges": gs, "kept": keep, "notes": notes,
             "at": pt.tolist(), "numbers": {name: _numbers(f0, pt) for name, f0 in fits.items() if f0},
             "linear_sd": {name: linear_sd(f0, pt) for name, f0 in fits.items() if f0},
-            "samples": draws, "jackknife": jack, "even": even, "assumptions": ledger(even, has_ring)}
+            "samples": draws, "jackknife": jack, "seed": seed, "noise_px": sd, "even": even,
+            "assumptions": ledger(even, has_ring)}
 
 
 def spread(sol, name, key):

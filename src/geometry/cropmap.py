@@ -645,6 +645,14 @@ def digest(m):
     return hsh.hexdigest()
 
 
+def settings():
+    """Every setting the map rests on, for its evidence record: this module's, and those it takes from the
+    vectoriser. The scale it works at and its colour mix come with each map ("inputs", for_formation)."""
+    from geometry import evidence
+    return {"cropmap": evidence.settings_of(sys.modules[__name__]),
+            "vectorise": {k: getattr(vz, k) for k in ("EDGE_BAND_PX", "EDGE_LOCAL_M", "EDGE_MIN_SD", "TRACK_HALF_M")}}
+
+
 def save(m, path):
     """Write the map (compressed) and return its digest."""
     path = Path(path)
@@ -705,8 +713,10 @@ def for_formation(fid, light="field"):
     ring, centre = formation_ring(rec, d, f)
     if ring is None:
         raise SystemExit(f"{fid}: no ring in the draft and no circle marked")
-    return crop_map(bgr, f, (d["work"].get("colour_map") or {}).get("weights_rgb"), ring,
-                    d["design"].get("tramlines", []), sm, light, centre), bgr
+    given = {"frame": f, "weights_rgb": (d["work"].get("colour_map") or {}).get("weights_rgb"), "ring_m": ring,
+             "tramlines": d["design"].get("tramlines", []), "light": light, "centre_m": centre}
+    m = crop_map(bgr, seen_mask=sm, **{"f" if k == "frame" else k: v for k, v in given.items()})
+    return dict(m, inputs=given), bgr
 
 
 def main():

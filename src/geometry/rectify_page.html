@@ -67,6 +67,20 @@ const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), wrap = docu
 let marks = S.marks, outlines = S.outlines || [], mode = 'circle', pending = null, zoom = 1, space = false;
 let snapped = (S.result && S.result.snapped) || [];
 marks.even = (marks.even || []).concat(marks.tramlines.map(() => false)).slice(0, marks.tramlines.length);
+// who made each mark and when, kept in step with the marks: per circle, runs of points; per tramline, one entry
+const made = marks.made || {circles: marks.circles.map(c => c.length ? [{points: c.length, by: 'unknown', at: null}] : []),
+                            tramlines: marks.tramlines.map(g => g.map(() => ({by: 'unknown', at: null})))};
+const session = [];                      // the runs of points begun since the page was opened
+const now = () => new Date().toISOString().slice(0, 19) + '+00:00';
+function madePoint(c) {
+  const runs = made.circles[c], last = runs[runs.length - 1], t = now();
+  if (last && session.includes(last)) { last.points++; last.at[1] = t; }
+  else { runs.push({points: 1, by: S.by, at: [t, t]}); session.push(runs[runs.length - 1]); }
+}
+function unmadePoint(c) {
+  const runs = made.circles[c], last = runs[runs.length - 1];
+  if (--last.points === 0) runs.pop();
+}
 let curC = marks.circles.length - 1, curT = marks.tramlines.length - 1;
 const img = new Image();
 
@@ -140,8 +154,8 @@ function setMode(m) {
   document.getElementById('m-tram').classList.toggle('on', m === 'tram');
   draw();
 }
-function newCircle() { marks.circles.push([]); curC = marks.circles.length - 1; setMode('circle'); }
-function newTramSet() { marks.tramlines.push([]); marks.even.push(false); curT = marks.tramlines.length - 1; setMode('tram'); }
+function newCircle() { marks.circles.push([]); made.circles.push([]); curC = marks.circles.length - 1; setMode('circle'); }
+function newTramSet() { marks.tramlines.push([]); made.tramlines.push([]); marks.even.push(false); curT = marks.tramlines.length - 1; setMode('tram'); }
 function toggleEven() {
   if (curT < 0) return;
   marks.even[curT] = !marks.even[curT];
@@ -153,23 +167,25 @@ cv.addEventListener('click', e => {
   const p = [e.offsetX / zoom, e.offsetY / zoom].map(v => Math.round(v * 10) / 10);
   if (mode === 'circle') {
     if (curC < 0) newCircle();
-    marks.circles[curC].push(p);
+    marks.circles[curC].push(p); madePoint(curC);
   } else {
     if (curT < 0) newTramSet();
-    if (!pending) pending = p; else { marks.tramlines[curT].push([pending, p]); pending = null; }
+    if (!pending) pending = p; else {
+      marks.tramlines[curT].push([pending, p]); made.tramlines[curT].push({by: S.by, at: now()}); pending = null;
+    }
   }
   draw();
 });
 
 function undo() {
   if (mode === 'circle' && curC >= 0) {
-    if (marks.circles[curC].length) marks.circles[curC].pop();
-    else { marks.circles.splice(curC, 1); curC = marks.circles.length - 1; }
+    if (marks.circles[curC].length) { marks.circles[curC].pop(); unmadePoint(curC); }
+    else { marks.circles.splice(curC, 1); made.circles.splice(curC, 1); curC = marks.circles.length - 1; }
   } else if (mode === 'tram') {
     if (pending) pending = null;
     else if (curT >= 0) {
-      if (marks.tramlines[curT].length) marks.tramlines[curT].pop();
-      else { marks.tramlines.splice(curT, 1); marks.even.splice(curT, 1); curT = marks.tramlines.length - 1; }
+      if (marks.tramlines[curT].length) { marks.tramlines[curT].pop(); made.tramlines[curT].pop(); }
+      else { marks.tramlines.splice(curT, 1); made.tramlines.splice(curT, 1); marks.even.splice(curT, 1); curT = marks.tramlines.length - 1; }
     }
   }
   draw();
@@ -217,7 +233,9 @@ async function solve() {
   const res = await fetch('/solve', {method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({formation_id: S.fid, marks: {circles: marks.circles.filter(c => c.length),
                                                       tramlines: marks.tramlines.filter(g => g.length),
-                                                      even: marks.even.filter((e, i) => marks.tramlines[i].length)}})});
+                                                      even: marks.even.filter((e, i) => marks.tramlines[i].length),
+                                                      made: {circles: made.circles.filter(c => c.length),
+                                                             tramlines: made.tramlines.filter(g => g.length)}}})});
   const data = await res.json();
   if (!res.ok) { document.getElementById('result').innerHTML = `<span class="err">${data.error}</span>`; return; }
   outlines = data.outlines; snapped = data.result.snapped || []; draw(); showResult(data.result, true);

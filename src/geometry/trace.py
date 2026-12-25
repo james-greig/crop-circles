@@ -66,7 +66,6 @@ import argparse
 import json
 import math
 import statistics
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -2168,6 +2167,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
     if not rec or rec.get("status") != "accepted":
         raise SystemExit(f"{fid}: no accepted perspective correction (src/geometry/rectify.py)")
     h_out = rec["result"]["H"]
+    from geometry import evidence
     image = rectify.IMAGES / f"{fid}.jpg"
     if not image.exists():
         rectify.solve_formation(fid)          # draws the corrected image again from the saved marks
@@ -2239,7 +2239,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
     else:
         how += f"; areas on brightness ({cmap['why']})"
     source = {"photo": rec["photo_url"], "method": "src/geometry/trace.py: " + how,
-              "by": "trace.py (automatic draft)", "reviewed": False,
+              "by": "trace.py (automatic draft)", "reviewed": False, "evidence": evidence.named(rec),
               "correction_distance_error_pct": rec["result"].get("distance_error_pct")}
     design = to_design(res, fid, source, err_m, scale_err)
     from geometry import shapes as sh
@@ -2376,10 +2376,7 @@ def overlay(fid):
         seg(px(t["points"][0]), px(t["points"][1]), (0, 140, 255), dash=True)
     out = rectify.photo_fetch.CACHE_ROOT / "traced" / f"{fid}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    bmp = out.with_suffix(".bmp")
-    rectify.write_bmp(bmp, w, h, big)
-    subprocess.run(["sips", "-s", "format", "png", str(bmp), "--out", str(out)], capture_output=True, check=True)
-    bmp.unlink()
+    rectify.write_image(out, w, h, big)
     return out
 
 
@@ -2441,6 +2438,10 @@ def decide(fid, status, note=""):
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     d["status"], d["note"], d["reviewed_at"] = status, note, now
     save_draft(d)
+    drawn_from = d["design"].get("source", {}).get("evidence") or ""
+    if drawn_from and not drawn_from.startswith("legacy"):
+        from geometry import evidence
+        evidence.decide(drawn_from, "trace", status, note)
     final = FINAL / f"{fid}.json"
     if status == "accepted":
         design = dict(d["design"])
