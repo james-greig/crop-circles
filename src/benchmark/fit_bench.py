@@ -472,7 +472,9 @@ def _run(tr, starts, which, name, photo=True, contested=True):
     doc = fit.fit(tr.kept["edges"], tr.camera, starts, photo=photo, contested=contested)
     spent = time.time() - t
     rows = read_fit(tr, doc, which)
-    return {"start": name, "seconds": round(spent, 3), "shapes": len(starts), "points": doc["points"], "rows": rows, "bows": bows(tr, rows),
+    extra = [{k: s[k] for k in ("id", "kind", "fitted", "seen")} for s in doc["shapes"] if s["id"] not in which.values()] \
+        if name == "neat start" else []
+    return {"start": name, "extra": extra, "seconds": round(spent, 3), "shapes": len(starts), "points": doc["points"], "rows": rows, "bows": bows(tr, rows),
             "widths": widths(tr, doc, which), "twins": read_twins(tr, doc, rows),
             "unexplained_m": round(sum(u["length_m"] for u in doc["unexplained"]), 2)}
 
@@ -516,7 +518,11 @@ def _neat(tr):
     neat = Truth(dict(tr.kept, about=a))
     neat.to_frame = tr.to_frame
     starts = [dict(s, id="n" + s["id"][1:]) for s in neat.starts()]
-    # the same edge in both: the same shape's, the same way up, the same number in turn
+    # the same edge in both: the same shape's, the same way up, the same number in turn. A missing shape has no edges here
+    gone = p["part_neat"][0] if not p["part_flawed"] else None
+    if gone is not None:
+        for e in neat.edges:
+            e["shape"] = None if e["shape"] == gone else e["shape"] - (e["shape"] > gone)
     key = lambda t: {(e["shape"], e["base"], sum(q["shape"] == e["shape"] for q in t.edges[:k])): k for k, e in enumerate(t.edges)}  # noqa: E731
     a, b = key(tr), key(neat)
     return starts, {a[q]: starts[b[q]]["id"] for q in a if q in b}
@@ -806,6 +812,10 @@ def report(results):
         if rows:
             L.append(f"| {c} | {len(rows)} | {sum(x['fitted'] for x in rows)} | " + " | ".join(
                 f"{np.median(v):.1f}, {np.percentile(v, 95):.1f} ({len(v)})" if v else "–" for v in two) + f" | {max(q['seconds'] for q in cs):.1f} |")
+    gone = [(r["key"], x) for r in results for q in r["runs"] if r["case"] == "twin_spoke_missing" for x in q["extra"]]
+    if gone:
+        L += ["", "## A spoke that is not there, given to the fit", ""] + [f"- {k}, {x['id']}: " + (
+            f"**fitted**, {100 * x['seen']:.0f}% of its length seen" if x["fitted"] else "not fitted: given back as it came") for k, x in gone]
     tw = [(r, q, t) for r in results for q in r["runs"] if q["start"] in ("nudged 0", "neat start") for t in q["twins"]]
     if tw:
         L += ["", "## Twins, flaw by flaw", "", "| Start | Condition | Flaw | Size | Read | Off by | Its stated error | Within two |", "|---|---|---|---|---|---|---|---|"]
