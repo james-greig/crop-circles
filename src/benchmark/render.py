@@ -10,6 +10,11 @@ A field is drawn on the ground in metres (+x east, +y north, the design's centre
 A camera then photographs it: a pinhole at a tilt from overhead, with optional barrel distortion
 (one-parameter division model), resolution, sensor noise and JPEG compression.
 
+Shapes are drawn at their true size (outlines, fill): a ground pixel counts as flattened by whether its own
+centre lies in the shape, and the picture takes the share of each pixel that is flattened (cover). Until
+2026-12-25 they were drawn with OpenCV's filled circles and polygons, which also take every pixel the outline
+touches, so each edge lay up to half a ground pixel or so too far out (4 to 37 mm; docs/benchmark.md).
+
 Two kinds of picture:
   photo(...)      a camera photo, with the marks a person would click (outer ring, tramlines), for
                   the whole pipeline (perspective correction, scale, tracing, vectorising);
@@ -23,8 +28,8 @@ import math
 import cv2
 import numpy as np
 
+from geometry import shapes as shp
 from geometry import trace
-from geometry import vectorise as vz
 
 GAUGE_M = 1.9              # wheel-track centres
 TRACK_M = 0.45             # a wheel track's width
@@ -65,44 +70,118 @@ def ground_xy(ppm=GROUND_PPM, half=HALF_M):
     return np.meshgrid(j, -j)
 
 
+SUB = 8                    # cover(): each ground pixel is sampled SUB x SUB times (2.5 mm apart at 20 px/m, 9 mm at 14)
+CURVE_M = 1e-4             # a curve is followed by chords no further than this from it
+
+
+def _round(cx, cy, r, a0=0.0, sweep=360.0):
+    """Points (n, 2) along a circle's arc, close enough together to lie on it (CURVE_M)."""
+    step = 2 * math.acos(1 - min(CURVE_M / max(r, 1e-9), 1.0))
+    n = max(8, int(math.ceil(math.radians(abs(sweep)) / step)))
+    a = np.radians(a0) + np.radians(sweep) * np.arange(n + (abs(sweep) < 360)) / n
+    return np.stack([cx + r * np.cos(a), cy + r * np.sin(a)], 1)
+
+
+def outlines(shapes):
+    """[(closed outline (n, 2) in metres, 1 flattened or 0 standing)] in painting order. A ring's hole is painted
+    standing, and a path has round ends, as the vectoriser's own painter (vectorise.paint) and the SVG have them."""
+    out = []
+    for s in shapes:
+        v = 1 if s.get("fill", "flat") == "flat" else 0
+        if s["type"] in ("circle", "ring"):
+            out.append((_round(s["cx"], s["cy"], s["r"] if s["type"] == "circle" else s["r_out"]), v))
+            if s["type"] == "ring" and s["r_in"] > 0:
+                out.append((_round(s["cx"], s["cy"], s["r_in"]), 0))
+        elif s["type"] == "arc":
+            sw = shp.sweep(s)
+            out.append((np.vstack([_round(s["cx"], s["cy"], s["r_out"], s["a0"], min(sw, 359.999)),
+                                   _round(s["cx"], s["cy"], s["r_in"], s["a0"], min(sw, 359.999))[::-1]]), v))
+        elif s["type"] == "path":
+            P, h = np.array(s["points"], float), s["width"] / 2
+            for p, q in zip(P, P[1:]):
+                n = np.array([p[1] - q[1], q[0] - p[0]])
+                n = n * h / max(np.hypot(*n), 1e-12)
+                out.append((np.array([p + n, q + n, q - n, p - n]), v))
+            out += [(_round(x, y, h), v) for x, y in P]
+        else:
+            out.append((np.array(shp.outline(s, 0.02) if s.get("mids") else s["points"], float), v))
+    return out
+
+
+def fill(m, P, v):
+    """Set m to v in every pixel whose centre lies inside the closed outline P (n, 2), given in pixels from m's
+    top left corner (so pixel (i, j)'s centre is x = j + 0.5, y = i + 0.5). Even-odd, and exact: nothing is
+    added along the edge."""
+    x0, y0 = P[:, 0], P[:, 1]
+    x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
+    lo = np.clip(np.ceil(np.minimum(y0, y1) - 0.5), 0, m.shape[0]).astype(int)
+    n = np.clip(np.ceil(np.maximum(y0, y1) - 0.5), 0, m.shape[0]).astype(int) - lo      # the rows each edge crosses
+    k = np.repeat(np.arange(len(P)), n)
+    row = lo[k] + np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n)
+    x = x0[k] + (row + 0.5 - y0[k]) * (x1[k] - x0[k]) / (y1[k] - y0[k])
+    order = np.lexsort((x, row))
+    row, col = row[order], np.clip(np.ceil(x[order] - 0.5), 0, m.shape[1]).astype(int)
+    for i, a, b in zip(row[::2].tolist(), col[::2].tolist(), col[1::2].tolist()):
+        m[i, a:b] = v
+
+
+def _paint_px(shapes, ppm, half, build):
+    """outlines(), as built, in ground-raster pixels from the raster's corner."""
+    B = np.eye(2) if build is None else np.array(build, float)
+    return [((P @ B.T) * [ppm, -ppm] + half * ppm, v) for P, v in outlines(shapes)]
+
+
 def paint_design(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
-    """1 where the design is flattened, on the ground raster; build (2x2) is applied about the centre."""
-    f, n = ground_frame(ppm, half)
-    m = vz.paint(shapes, f, (n, n))
-    if build is not None:
-        m = _apply_build(m, build, ppm, half, cv2.INTER_NEAREST)
+    """1 where the design is flattened (at the pixel's centre), on the ground raster; build (2x2) is applied about
+    the centre."""
+    _, n = ground_frame(ppm, half)
+    m = np.zeros((n, n), np.uint8)
+    for P, v in _paint_px(shapes, ppm, half, build):
+        fill(m, P, v)
     return m
 
 
-def _apply_build(img, build, ppm, half, interp):
-    """The raster as built: a point laid out at x (metres from the centre) lands at build @ x."""
-    Binv = np.linalg.inv(np.array(build, float))
-    c = half * ppm - 0.5
-    S = np.diag([1.0, -1.0])              # metres to pixels flips y
-    M = S @ Binv @ S                      # built pixel -> laid-out pixel, about the centre
-    off = np.array([c, c]) - M @ np.array([c, c])
-    return cv2.warpAffine(img, np.hstack([M, off[:, None]]), img.shape[1::-1],
-                          flags=interp | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT)
+def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
+    """The share of each ground pixel that is flattened, 0 to 1, by SUB x SUB samples."""
+    _, n = ground_frame(ppm, half)
+    out = np.zeros((n, n), np.float32)
+    todo = _paint_px(shapes, ppm, half, build)
+    if not todo:
+        return out
+    pts = np.vstack([P for P, _ in todo])
+    j0, i0 = np.clip(np.floor(pts.min(0)).astype(int), 0, n)
+    j1, i1 = np.clip(np.ceil(pts.max(0)).astype(int), 0, n)
+    if i1 <= i0 or j1 <= j0:
+        return out
+    m = np.zeros(((i1 - i0) * SUB, (j1 - j0) * SUB), np.uint8)
+    for P, v in todo:
+        fill(m, (P - [j0, i0]) * SUB, v)
+    rows = m.reshape(i1 - i0, SUB, -1).sum(1, dtype=np.uint8)
+    out[i0:i1, j0:j1] = rows.reshape(i1 - i0, j1 - j0, SUB).sum(2, dtype=np.uint16) / np.float32(SUB * SUB)
+    return out
 
 
-def lay_angle(shapes, ppm=GROUND_PPM, half=HALF_M):
-    """The direction (radians) the flattened crop lies at each ground pixel; nan where standing."""
-    f, n = ground_frame(ppm, half)
-    X, Y = ground_xy(ppm, half)
+def lay_angle(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
+    """The direction (radians, as laid out) the crop of each shape lies at every ground pixel any part of which it
+    covers; nan where nothing was flattened. Under a standing shape it says nothing, there being no such crop."""
+    _, n = ground_frame(ppm, half)
     ang = np.full((n, n), np.nan, np.float32)
+    Bi = np.eye(2) if build is None else np.linalg.inv(np.array(build, float))
     for k, s in enumerate(shapes):
-        m = vz.paint([dict(s, fill="flat")], f, (n, n)).astype(bool)
         if s.get("fill", "flat") == "standing":
-            ang[m] = np.nan
             continue
+        own = paint_design([s], ppm, half, build)
+        # with the pixels round its edge, which it covers in part, unless another shape has them already
+        i, j = np.nonzero((own > 0) | ((cv2.dilate(own, np.ones((3, 3), np.uint8)) > 0) & np.isnan(ang)))
+        x, y = (j + 0.5) / ppm - half, half - (i + 0.5) / ppm
         if s["type"] in ("circle", "ring", "arc"):
-            a = np.arctan2(Y - s["cy"], X - s["cx"]) + math.pi / 2
+            X, Y = Bi[0, 0] * x + Bi[0, 1] * y, Bi[1, 0] * x + Bi[1, 1] * y
+            ang[i, j] = np.arctan2(Y - s["cy"], X - s["cx"]) + math.pi / 2
         elif s["type"] == "path":
             (x0, y0), (x1, y1) = s["points"][0], s["points"][-1]
-            a = np.full((n, n), math.atan2(y1 - y0, x1 - x0))
+            ang[i, j] = math.atan2(y1 - y0, x1 - x0)
         else:
-            a = np.full((n, n), 0.7 * k)
-        ang[m] = a[m]
+            ang[i, j] = 0.7 * k
     return ang
 
 
@@ -155,20 +234,19 @@ def _noise_field(rng, shape, sigma_px, sd):
 
 
 def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
-    """BGR float image of the field."""
+    """BGR float image of the field. flat: the share of each pixel that is flattened (cover)."""
     n = flat.shape[0]
-    img = np.empty((n, n, 3), np.float32)
     tex = (_noise_field(rng, (n, n), 0.3 * ppm, 0.03) + _noise_field(rng, (n, n), 2.0 * ppm, 0.02)
            + _noise_field(rng, (n, n), 8.0 * ppm, 0.02) + rng.normal(0, 0.04, (n, n)).astype(np.float32))
     sheen = np.where(np.isnan(lay), 0.0, np.cos(2 * (np.nan_to_num(lay) - 0.6))) * cond["sheen"]
-    f = flat.astype(bool)
-    img[:] = STANDING_BGR
-    img[f] = FLAT_BGR
-    img *= (1 + tex + sheen.astype(np.float32))[..., None]
-    t = tracks & ~f
-    img[t] = SOIL_BGR * (1 + tex[t, None])
-    tf = tracks & f                                     # tracks under flattened crop show faintly
-    img[tf] = img[tf] * 0.85 + SOIL_BGR * 0.15
+    img = STANDING_BGR.astype(np.float32) * (1 + tex)[..., None]
+    img[tracks] = SOIL_BGR * (1 + tex[tracks, None])
+    f = flat > 0
+    laid = FLAT_BGR.astype(np.float32) * (1 + tex + sheen.astype(np.float32))[f][:, None]
+    under = tracks[f]                                   # tracks under flattened crop show faintly
+    laid[under] = laid[under] * 0.85 + SOIL_BGR * 0.15
+    share = flat[f][:, None]
+    img[f] = img[f] * (1 - share) + laid * share
     if cond["gradient"]:
         X, Y = ground_xy(ppm, n / ppm / 2)   # noqa: N806
         a = rng.uniform(0, 2 * math.pi)
@@ -261,15 +339,14 @@ def scene(case, cond_name, seed=0):
     shapes = case["design"]["shapes"]
     gppm, half = ground_extent(cond)
     design = paint_design(shapes, gppm, half, build=case["build"])
-    lay = lay_angle(shapes, gppm, half)
-    if case["build"] is not None:
-        lay = _apply_build(lay, case["build"], gppm, half, cv2.INTER_NEAREST)
+    lay = lay_angle(shapes, gppm, half, build=case["build"])
     lines = tramlines(rng, half)
     dmg = damage_mask(rng, design, cond["damage"], gppm, half) if cond["damage"] else np.zeros_like(design)
     dmg = dmg & (1 - design)
     observed = design | dmg
     lay = np.where(dmg.astype(bool), 0.3, lay)
-    img = ground_image(observed, lay, track_mask(lines, gppm, half), cond, rng, gppm)
+    flat = np.maximum(cover(shapes, gppm, half, build=case["build"]), dmg)
+    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm)
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
             "damage_mask": dmg, "tramlines": lines, "ground": img, "rng": rng, "gppm": gppm, "half": half}
 

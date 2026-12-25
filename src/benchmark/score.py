@@ -28,7 +28,6 @@ import cv2
 import numpy as np
 
 from benchmark import render
-from geometry import vectorise as vz
 
 TOL_M = 0.3              # a band either side of a true edge where disagreement is edge error, not a missed piece
 PIECE_M2 = 1.0           # pieces smaller than this are not counted
@@ -36,20 +35,46 @@ FOUND = 0.8              # an element is found when the trace covers this share 
 RADIUS_TOL_M = 0.1       # a radius probe passes within this ...
 RADIUS_TOL_PCT = 1.5     # ... or this share of the radius, whichever is larger
 ROUND_TOL_PCT = 1.0      # a roundness probe passes within this many points
-TRACE_PPM = 20.0
-TRACE_HALF = 130.0
+
+
+def to_ground(to_trace, P, steps=12):
+    """Trace points (n, 2) on the ground: to_trace undone, by Newton's method."""
+    P = np.asarray(P, float)
+    h = 0.01
+    J = np.linalg.inv(jacobian(to_trace))
+    x0, y0 = to_trace(np.zeros(1), np.zeros(1))
+    G = (P - [float(x0[0]), float(y0[0])]) @ J.T
+    for _ in range(steps):
+        u, v = to_trace(G[:, 0], G[:, 1])
+        du, dv = P[:, 0] - u, P[:, 1] - v
+        if not len(P) or np.nanmax(np.hypot(du, dv)) < 1e-7:
+            break
+        (ux, vx), (uy, vy) = to_trace(G[:, 0] + h, G[:, 1]), to_trace(G[:, 0], G[:, 1] + h)
+        a, b, c, d = (ux - u) / h, (uy - u) / h, (vx - v) / h, (vy - v) / h
+        det = a * d - b * c
+        G = G + np.stack([(d * du - b * dv) / det, (a * dv - c * du) / det], 1)
+    return G
+
+
+def _dense(P, step=1.0):
+    """The closed outline P with points at most step apart, so that a straight edge stays true through a lens."""
+    Q = np.roll(P, -1, 0)
+    n = np.maximum(1, np.ceil(np.hypot(*(Q - P).T) / step)).astype(int)
+    k = np.repeat(np.arange(len(P)), n)
+    t = (np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(n, n)
+    return P[k] + (Q - P)[k] * t[:, None]
 
 
 def trace_mask(shapes, X, Y, to_trace):
-    """1 where the trace is flattened, at ground points (X, Y), through to_trace (ground m -> trace m)."""
-    n = int(round(2 * TRACE_HALF * TRACE_PPM))
-    f = {"cx": TRACE_HALF * TRACE_PPM - 0.5, "cy": TRACE_HALF * TRACE_PPM - 0.5, "s": 1.0, "work": TRACE_PPM,
-         "A": None, "Ainv": None}
-    m = vz.paint(shapes, f, (n, n))
-    x, y = to_trace(X, Y)
-    mx = ((x + TRACE_HALF) * TRACE_PPM - 0.5).astype(np.float32)
-    my = ((TRACE_HALF - y) * TRACE_PPM - 0.5).astype(np.float32)
-    return cv2.remap(m, mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    """1 where the trace is flattened, at the ground raster's points (X, Y), through to_trace (ground m -> trace m).
+    Each outline is carried to the ground and filled there exactly (render.fill), as the truth is."""
+    ppm = 1 / float(X[0, 1] - X[0, 0])
+    x0, y0 = float(X[0, 0]) - 0.5 / ppm, float(Y[0, 0]) + 0.5 / ppm
+    m = np.zeros(X.shape, np.uint8)
+    for P, v in render.outlines(shapes):
+        G = to_ground(to_trace, _dense(P))
+        render.fill(m, np.stack([(G[:, 0] - x0) * ppm, (y0 - G[:, 1]) * ppm], 1), v)
+    return m
 
 
 def jacobian(to_trace, x=0.0, y=0.0, h=1.0):
