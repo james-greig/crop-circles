@@ -1,6 +1,14 @@
 """Score the joint fit (geometry/fit.py) on synthetic photos, beside today's tracer on the same photos.
 
-    python src/benchmark/fit_bench.py prepare --plan tune --jobs 4      # photos, maps and today's traces: slow, kept
+    python src/benchmark/fit_bench.py prepare-one ring_6_discs.typical.1 ...       # photo, map, edges, proposals, today's trace
+    python src/benchmark/fit_bench.py remake FILE ...                              # map, edges and proposals again, new code
+    python src/benchmark/fit_bench.py score --seeds 1-4 --jobs 2 --out DIR         # one JSON a photo
+    python src/benchmark/fit_bench.py report DIR --md REPORT.md --csv REPORT.csv
+
+A photo is prepared once and kept (KEPT), as that takes minutes and the fit well under a second. Each is then fitted from
+the true shapes nudged at random, from the proposals close to them, with the map's places alone, with half the shapes
+missing and so on (score_one), and read against the truth on the ground. Marks and what they mean:
+docs/notes/joint-fit-2026-12.md. Seeds 101 to 108 are refused.
 """
 
 import argparse
@@ -249,9 +257,9 @@ class Truth:
 # ---------------------------------------------------------------- reading a trace against it
 
 def _errors(e, got):
-    """How far a reading (_lsq's numbers, on the ground) is from true edge e: apart, the root mean square distance between the two along
-    what can be seen of it (m), with {dr, dc} (m) or {off, off0, off1 (towards the standing
-    crop, at its middle and its ends), dangle}."""
+    """How far a reading (_lsq's numbers, on the ground) is from true edge e: apart, the root mean square distance between
+    the two along what can be seen of it (m), with {dr, dc} (m), or {off, off0, off1 (towards the standing crop, at its
+    middle and its ends), dangle}."""
     P = e["P"][e["see"]]
     if e["base"] != "line":
         return {"dr": float(got[2] - e["true"][2]), "dc": float(np.hypot(*(got[:2] - e["true"][:2]))),
