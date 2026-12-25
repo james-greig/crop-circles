@@ -154,7 +154,8 @@ Facts about the place and time, gathered by us.
 One row per accepted trace. `data/geometry/<id>.json` is the committed master
 copy; `src/db/build.py` loads each into this table with the design JSON
 (`design`) and the SVG drawn from it (`svg`), plus `method`, `reviewed`, the
-number of `shapes` and the design's width (`across_m`). `design` and `svg` are
+number of `shapes` and the design's greatest width in metres (`across_m`:
+a round design's diameter, a long one's length). `design` and `svg` are
 left out of the CSV export, which would otherwise repeat the JSON files. See
 [vectorisation.md](vectorisation.md).
 

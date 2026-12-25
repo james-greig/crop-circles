@@ -70,6 +70,18 @@ class Shapes(unittest.TestCase):
         petal = {"type": "arc", "cx": 26.0, "cy": 0.0, "r_in": 30.0, "r_out": 31.0, "a0": 150.0, "a1": 210.0}
         self.assertAlmostEqual(shapes.extent({"shapes": [petal]}), sampled_reach(petal, (0, 0)), places=3)
         self.assertLess(shapes.extent({"shapes": [petal]}), 16.0)
+
+    def test_width_does_not_depend_on_the_origin(self):
+        ring = {"type": "ring", "cx": 0.7, "cy": -0.4, "r_in": 29.0, "r_out": 30.0}
+        self.assertAlmostEqual(shapes.across({"shapes": [ring]}), 60.0, places=9)
+        path = {"type": "path", "points": [[5.0, 5.0], [35.0, 45.0]], "width": 2.0}       # long, and far from the origin
+        self.assertAlmostEqual(shapes.across({"shapes": [path]}), 52.0, delta=0.003)
+        disc = {"type": "circle", "cx": 40.0, "cy": 0.0, "r": 5.0}
+        self.assertAlmostEqual(shapes.across({"shapes": [ring, disc]}), 40.0 + 5.0 - 0.7 + 30.0, delta=0.01)
+        half = {"type": "arc", "cx": 3.0, "cy": 4.0, "r_in": 8.0, "r_out": 10.0, "a0": 0.0, "a1": 180.0}
+        self.assertAlmostEqual(shapes.across({"shapes": [half]}), 20.0, places=9)
+        lens = {"type": "polygon", "points": [[0.0, 0.0], [6.0, 0.0]], "mids": [[3.0, 3.0], [3.0, -3.0]]}   # a circle
+        self.assertAlmostEqual(shapes.across({"shapes": [lens]}), 6.0, delta=0.01)
         rnd = random.Random(7)
         for _ in range(200):
             a0 = rnd.uniform(0, 360)
