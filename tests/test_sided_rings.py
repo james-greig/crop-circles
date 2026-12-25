@@ -11,6 +11,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -46,6 +47,12 @@ def edge(r, sides=None, rough=0.0, oval=0.0, seed=0, fill="flat"):
         d = d + z / z.std() * rough
     d = d + oval * np.cos(2 * a - 1)
     return {"type": "polygon", "fill": fill, "points": [[float(q * math.cos(t)), float(q * math.sin(t))] for q, t in zip(d, a)]}
+
+
+def photo(truth):
+    grey = 105 + 65 * cv2.GaussianBlur(truth.astype(np.float32), (0, 0), 0.8)
+    noise = np.random.default_rng(0).normal(0, 5, (N, N, 3))
+    return np.clip(np.stack([grey * 0.9, grey * 1.05, grey * 1.05], -1) + noise, 0, 255).astype(np.uint8)
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
@@ -120,10 +127,7 @@ class WholeTrace(unittest.TestCase):
     def setUpClass(cls):
         cls.truth = vz.paint([circle(28), circle(27, "standing"), circle(21), edge(15.8, rough=0.08, fill="standing"), circle(14.1),
                               edge(10.7, 9, fill="standing"), circle(8.6), circle(3, "standing")], F, (N, N))
-        rng = np.random.default_rng(0)
-        grey = 105 + 65 * cv2.GaussianBlur(cls.truth.astype(np.float32), (0, 0), 0.8)
-        img = np.clip(np.stack([grey * 0.9, grey * 1.05, grey * 1.05], -1) + rng.normal(0, 5, (N, N, 3)), 0, 255)
-        cls.res = vz.vectorise(img.astype(np.uint8), F, None, (27.0, 28.0), [])
+        cls.res = vz.vectorise(photo(cls.truth), F, None, (27.0, 28.0), [])
 
     def radii(self):
         return sorted(v for s in self.res["shapes"] if s["type"] in ("circle", "ring") for v in (s.get("r"), s.get("r_in"), s.get("r_out")) if v)
@@ -146,6 +150,28 @@ class WholeTrace(unittest.TestCase):
         self.assertEqual(note["sides"], 9)
         self.assertGreater(note["better"], vz.SIDED_BETTER)
         self.assertAlmostEqual(note["r"], 10.3, delta=0.3)
+
+    def test_a_thin_sided_ring_keeps_its_round_inner_edge(self):
+        """1 m wide at the middle of its seven sides, it is found as seven straight paths, which would cut across the round
+        edge inside it: that circle is kept, though with the ring no longer painted nothing hangs on it."""
+        truth = vz.paint([circle(28), circle(27, "standing"), edge(10.7, 7), circle(8.6, "standing")], F, (N, N))
+        res = vz.vectorise(photo(truth), F, None, (27.0, 28.0), [])
+        self.assertEqual(sorted(s["type"] for s in res["shapes"]), ["circle", "polygon", "ring"])
+        (area,), (hole,) = ([s for s in res["shapes"] if s["type"] == k] for k in ("polygon", "circle"))
+        self.assertEqual((len(area["points"]), hole["fill"]), (7, "standing"))
+        self.assertAlmostEqual(hole["r"], 8.6, delta=0.06)
+
+    def test_the_tidied_layer_is_judged_on_the_map_as_seen(self):
+        """Averaged over the symmetry, a bump of a ragged edge comes back in every repeat and looks like corners."""
+        asked, real = [], vz.drop_sided
+        with mock.patch.object(vz, "drop_sided", lambda flat, *a: (asked.append(flat), real(flat, *a))[1]):
+            discs = [circle(2.5, x=22 * math.cos(k * math.pi / 3), y=22 * math.sin(k * math.pi / 3)) for k in range(6)]
+            truth = vz.paint([circle(28), circle(27, "standing"), edge(8, rough=0.1)] + discs, F, (N, N))
+            seen = vz.vectorise(photo(truth), F, None, (27.0, 28.0), [])
+            tidied = vz.vectorise(photo(truth), F, None, (27.0, 28.0), [], idealise=True)
+        self.assertTrue(tidied["info"]["symmetry"]["applied"])
+        self.assertTrue((asked[0] == asked[1]).all())
+        self.assertNotIn("circles_sided", dict(seen["info"], **tidied["info"]))
 
 
 if __name__ == "__main__":

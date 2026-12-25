@@ -3599,10 +3599,14 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
         found += [q for q in find_circles(flat & (1 - thin), ppm, R * 1.1, seed)
                   if not any(math.dist(q[:3], k[:3]) < max(2.0, 0.2 * ppm) for k in found)]
-    circles, found, straight, told = drop_sided(flat, choose_circles(flat, found, inside, ppm), found, ppm)
+    # judged on the map as seen: averaging turns one bump of a ragged edge into a bump in every repeat, like corners
+    circles, found, straight, told = drop_sided(flat_seen, choose_circles(flat, found, inside, ppm), found, ppm)
     info.update(told)
     unused = [q[:3] for q in found if not any(q is k for k in circles)]
     painted, bands = paint_circles(flat, circles)
+    # the round other edge of a ring whose sided edge was turned down: kept, but with the ring no longer painted it
+    # sets nothing off, and the ring may be found as straight paths or walls (round_sided)
+    round_side = [q[:3] for q in circles if not any(q[:3] == b[:3] for b in bands)] if straight else []
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
     # to explain it, or broken; traced as the arcs the map shows of it
     arcs = [a for ring in thin_ring_pairs(flat, found, circles, ppm, ring_cands) for a in ring_arcs(flat, ring, ppm)]
@@ -3632,7 +3636,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside)
     if paths:
-        paths, bends = round_sided(paths, flat, unused, ppm)
+        paths, bends = round_sided(paths, flat, unused + round_side, ppm)
         if bends:
             info["paths_round"] = bends
     on_paths = paint_paths(np.zeros_like(painted), paths)
@@ -3642,6 +3646,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     explained_standing = ((on_circles == 0) | (disc_mask > 0) | (on_paths > 0)).astype(np.uint8)
     walls = standing_walls(thin_paths(-c, ((flat == 0) & (inside > 0)).astype(np.uint8), explained_standing, ppm,
                                       inside), ppm)
+    if round_side:
+        walls, bends = round_sided(walls, flat, round_side, ppm)
+        if bends:
+            info["walls_round"] = bends
     on_walls = paint_paths(np.zeros_like(painted), walls)
     painted[on_walls > 0] = 0
     # a large disc is painted like a circle found by the circle search: what its ragged edge leaves round
