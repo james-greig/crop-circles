@@ -3,7 +3,7 @@
 Code: `src/geometry/boundaries.py`, tests `tests/test_boundaries.py`, benchmark
 `src/benchmark/edge_bench.py`. Nothing in `data/geometry` was changed, no real
 record was written (`evidence.PAUSED` is untouched), and step 4 was not started.
-Built on `main` at `7557b6b`, before map version 5.
+First built on `main` at `7557b6b`, with map version 4; now merged with map version 6.
 
 **In short**
 
@@ -16,8 +16,11 @@ Built on `main` at `7557b6b`, before map version 5.
   photos). By a fairer count, chosen after the results were seen, it is met (13 of 20).
   Step 4 should wait for James.
 - **The map's stated error has since been made honest** on synthetic photos, without moving any edge
-  ("The map's stated error, set again", below). The real photos must be run once more with it: the real
-  figures here are from before.
+  ("The map's stated error, set again", below).
+- **With that error 12 of 20 real photos disagree, by the count agreed beforehand. The stop rule is met: step 4 stays
+  stopped.** (Run on the Mac by another session, on `430372e`.)
+- **A better crop map (version 6) is now merged into this branch**, and the map's error was set once more for it
+  ("With map version 6", below). The real photos are to be run once on it, as a new map.
 
 ## What it does
 
@@ -38,8 +41,8 @@ and cut-off pieces under 3 px long.
 
 ## Synthetic photos
 
-These figures are for the first finished version (`cdfea7f`). Positions are the same in the final one; only the
-map's stated error has changed since.
+These figures are for the first finished version (`cdfea7f`), with map version 4. The map's stated error, and then the
+map itself, have changed since: see the two later sections.
 
 How they were scored:
 
@@ -192,11 +195,11 @@ count, so I had to choose. The first count was fixed before any real photo was r
 
 My recommendation: do not start the joint fit yet. The map's error is now honest on synthetic photos (next
 section). Run the same three counts on the real photos once with it, and judge by "only points with room".
-Whatever the answer, a fit will have to work with many edges that have only the map's position.
+*(Since done: 12 of 20, so the rule is met. See "With map version 6".)* Whatever the answer, a fit will have to work with many edges that have only the map's position.
 
 ## The map's stated error, set again
 
-Final version: the code of commit `255f1eb`. **All the marks set beforehand are met, and no edge moved.**
+The code of commit `255f1eb`, for map version 4. **All the marks set beforehand are met, and no edge moved.**
 
 **The terms, fixed before the work** with the session that runs the real photos:
 
@@ -267,19 +270,80 @@ the fit assumes; the thin paths on typical photos set it.
 **New photos also showed more misread flaws.** Positions did not change, but on seeds 5–6 the photo's positions read 22 of 22, 21 of
 22 and 17 of 22 planted departures within the plan's mark (clean, typical, hard), against 41 of 44 on hard photos of
 seeds 1–4. Of the six misses, four are waves on discs with 68–88 degrees hidden in one piece. One is the 5 cm bow on seed 5, not
-measured because half its path is hidden. The last is a true misreading: the same bow on seed 6 reads 121 mm in the photo and 41 mm
-in the map. I have not found why.
+measured because half its path is hidden. The last is the same bow on seed 6, which reads 121 mm
+in the photo and 41 mm in the map. No point there is badly wrong: they are 0–55 mm out, as much as the bow itself. But
+wheel tracks leave one point a side in the last quarter of the path, and those two swing the fitted curve. It is too few points,
+not a fault in placing them.
 
 Reports: `data/benchmark/edges-map-error-before-after-2026-12-25.csv` (all the figures above, both sets of seeds),
 and the full tables for the final version in `edges-map-error-seeds-1-4-2026-12-25` and `edges-map-error-seeds-5-6-2026-12-25`
 (`.csv`, `.md`).
+
+## With map version 6
+
+Final version: the code of commit `8486658`. **All the marks are met again.**
+
+**Why again.** With the error above, the real photos were run once (`430372e`): 12 of 20 were over 5% by "only points
+with room" (13 before), 3 of 20 by placed points only, 19 of 20 by every point. **So the stop rule is met.** That is in section 7 of
+`docs/notes/real-photo-checks-2026-12-25.md` on branch `geometry/real-checks-2026-12-25`. I have its figures, not the photos.
+Meanwhile another session found that the map read each crop's brightness from too far away (`docs/notes/map-lean-2026-12.md`).
+Version 6 reads it beside the edge. That changes what makes the map wrong, so its stated error had to be set again.
+
+**This was asked for after a real result that failed.** No real figure was used to set anything here, but the next real run must be
+read as a test of a new map, not a second try at the old one. The 12 of 20 stands for version 4 (version 5 gives the same maps on all 20 photos).
+
+**What was done.** The same recipe and marks, with no cause added: fitted on seeds 1–4, committed, then checked once on seeds
+7–8, which nobody had used. The common factor came out at 1.3 (1.35 before); thin paths on hard photos set it.
+
+| Weight, after the common factor | Version 4 | Version 6 |
+|---|---|---|
+| Blunt edge | 0.36 | 0.25 |
+| Shading | 1.58 | 0.33 |
+| Grain | 1.37 | 1.53 |
+| Narrow crop | 2.77 | 2.09 |
+| Borrowed level | 1.37 | 0.80 |
+
+Shading now counts for little, which is what version 6 was built to do. That also removes most of the worry above that a
+real fault in unevenly lit crop could hide in the stated error.
+
+**The check on seeds 7–8** (132 photos, scored once, nothing changed after). "Old" is the error set for version 4, on the same
+version 6 maps:
+
+| | Clean | Typical | Hard |
+|---|---|---|---|
+| Map within two stated errors, old | 98.2% | 98.8% | 97.1% |
+| **... new** | **95.9%** | **96.7%** | **95.2%** |
+| On thin paths, old | 98.8% | 99.3% | 98.6% |
+| **... new** | **96.7%** | **96.7%** | **96.5%** |
+| Stated over real error, old | 1.22 | 1.36 | 1.44 |
+| **... new** | **1.03** | **1.10** | **1.14** |
+| On thin paths, old | 1.32 | 1.46 | 2.56 |
+| **... new** | **1.10** | **1.08** | **1.70** |
+| Middle stated error, px, old and new | 0.13, 0.11 | 0.16, 0.13 | 0.21, 0.17 |
+| Photos over 5%, points with room, old and new | 0, 1 of 44 | 0, 0 of 44 | 0, 2 of 44 |
+| Points with room, old and new | 86,719, 86,719 | 85,278, 85,278 | 60,819, 61,635 |
+| Middle position error, map | 6.5 mm | 7.3 mm | 15.4 mm |
+| Middle position error, photo | 4.3 mm | 5.4 mm | 11.4 mm |
+| Planted departures within the plan's mark, photo | 22 of 22 | 22 of 22 | 22 of 22 |
+
+- **The new error is smaller, so it makes the test on real photos stricter, not easier.** The old one would now be too wide:
+  2.56 times the real error on hard photos' thin paths, past the plan's 2.5.
+- The three photos over 5% are all the thin outer ring.
+- **The better map, on the same photos** (seeds 1–4, pictures identical): the map's middle error on hard photos goes from 20.2 to
+  15.6 mm, and the false ovalness of swirled discs from 88 to 19 mm. The photo's positions hardly change: 11.4 and 11.5 mm. The code
+  that places them is the same; only where the search starts has moved.
+- On thin paths in hard photos the error is now stated wider than it need be (1.70), within the plan's limit.
+- What was said above still holds: on real edges with little contrast in brightness, the map's error is a guess.
+
+Reports: `data/benchmark/edges-map6-before-after-2026-12-25.csv`, and `edges-map6-seeds-1-4-2026-12-25` and
+`edges-map6-seeds-7-8-2026-12-25` (`.csv`, `.md`).
 
 ## Faults
 
 - **Low contrast in brightness:** the edge is not placed (above). The largest fault on real photos.
 - **The map's stated error was too small** on hard photos, mostly in thin crop. Put right on synthetic photos (above);
   its size on real edges with little contrast is still a guess.
-- **A 5 cm bow on one hard photo (seed 6) reads 121 mm** in the photo's positions. Not explained.
+- **A bow seen by few points can be misread:** 5 cm reads 121 mm on one hard photo (above). Nothing in the file warns of it.
 - **Corners and joins are rounded.** Within 0.5 m of one, the photo's middle error is 6, 10 and 29 mm
   (clean, typical, hard), against 4, 5 and 11 mm elsewhere. It is also why a 5 cm bow reads 54–57 mm.
 - **Swirled discs on hard photos** can still read up to 77 mm oval.
@@ -305,12 +369,9 @@ Real files are larger than the plan's 35–70 KB: 76–305 KB, 116 KB in the mid
 
 ## Unsettled
 
-- How the stop rule is to be counted, and so whether step 4 starts.
+- Whether step 4 starts. The stop rule is met with map version 4; version 6 is still to be run on the real photos.
 - Why real edges have so little contrast in brightness, and whether the map alone is good enough there.
 - The size of the map's error on real photos: there is no truth to hold it against.
-- What the real photos give with the map's new stated error: still to be run, once.
-- Whether map version 5 changes any figure here. The Mac check of version 5 found its maps
-  identical on the 20 real photos; the synthetic figures here were not run again.
 
 ## To run it again on the Mac
 
