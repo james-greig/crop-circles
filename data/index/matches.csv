@@ -29,6 +29,7 @@ CC-1990-GB-0006,CC-1990-GB-0074,2.00,"dates 1990-05-23/1990-05-23, names 1.00",m
 CC-1990-GB-0012,CC-1990-GB-0101,2.00,"dates 1990-06-06/1990-06-06, names 1.00",merged,vigay_iccdb:uk1990al,connector:1990/wood90
 CC-1990-GB-0021,CC-1990-GB-0099,1.50,"dates 1990-07-03/1990-07, names 1.00",merged,vigay_iccdb:uk1990au,connector:1990/wans90
 CC-1990-GB-0034,CC-1990-GB-0092,1.75,"dates 1990-07-11/1990-07-12, names 1.00",merged,vigay_iccdb:uk1990bi;crop_decoder:1990-07-12-alton-barnes-wiltshire,connector:1990/efield90
+CC-1990-GB-0039,CC-1990-GB-0075,2.00,override,merged,vigay_iccdb:uk1990bn,connector:1990/Etchilhampton90
 CC-1990-GB-0044,CC-1990-GB-0089,2.00,"dates 1990-07-13/1990-07-13, names 1.00",merged,vigay_iccdb:uk1990bs;crop_decoder:1990-07-13-crawley-downs-hampshire,connector:1990/char90
 CC-1990-GB-0048,CC-1990-GB-0078,2.00,"dates 1990-05-30/1990-05-30, names 1.00",merged,crop_decoder:1990-05-30-longwarren-hampshire,connector:1990/Longwarren90a
 CC-1990-GB-0049,CC-1990-GB-0072,2.00,"dates 1990-06-02/1990-06-02, names 1.00",merged,crop_decoder:1990-06-02-stone-pitt-hill-wiltshire,connector:1990/Blackland90
@@ -159,6 +160,7 @@ CC-1995-GB-0042,CC-1995-GB-0138,1.00,"dates 1995-07-01/1995-07, names 0.50",merg
 CC-1995-GB-0044,CC-1995-GB-0128,2.00,override,merged,vigay_iccdb:uk1995br;cropcirclesonline:crop-circle-photo-138,crop_decoder:1995-07-04-punchbowl-hampshire
 CC-1995-GB-0044,CC-1995-GB-0208,2.00,override,merged,vigay_iccdb:uk1995br;cropcirclesonline:crop-circle-photo-138;crop_decoder:1995-07-04-punchbowl-hampshire,connector:1995/punchbowl95
 CC-1995-GB-0048,CC-1995-GB-0213,1.00,"dates 1995-07-07/1995-07, names 0.50",merged,vigay_iccdb:uk1995bv,connector:1995/strat95
+CC-1995-GB-0049,CC-1995-GB-0129,2.00,override,merged,vigay_iccdb:uk1995bw,crop_decoder:1995-07-07-whitchurch-hampshire
 CC-1995-GB-0061,CC-1995-GB-0142,2.00,override,merged,vigay_iccdb:uk1995cj;crop_decoder:1995-07-17-harewood-hampshire;connector:1995/harewood95,crop_decoder:1995-andover-hampshire
 CC-1995-GB-0061,CC-1995-GB-0200,2.00,override,merged,vigay_iccdb:uk1995cj;crop_decoder:1995-07-17-harewood-hampshire,connector:1995/harewood95
 CC-1995-GB-0062,CC-1995-GB-0195,2.00,override,merged,vigay_iccdb:uk1995ck;crop_decoder:1995-henwood-hampshire,connector:1995/eastmeonA95
@@ -184,6 +186,7 @@ CC-1995-GB-0169,CC-1995-GB-0214,2.00,"dates 1995-06-13/1995-06-13, names 1.00",m
 CC-1996-CA-0001,CC-1996-CA-0002,2.00,"dates 1996-09-04/1996-09-04, names 1.00",merged,crop_decoder:1996-09-04-rocanville-canada,connector:inter96/can96
 CC-1996-DE-0001,CC-1996-DE-0002,1.50,"dates 1996-07/1996-07, names 1.00",merged,crop_decoder:1996-dethiold-germany,connector:inter96/germ96
 CC-1996-FI-0001,CC-1996-FI-0002,2.00,"dates 1996-08-11/1996-08-11, names 1.00",merged,crop_decoder:1996-08-11-espoo-finland,connector:inter96/fin96
+CC-1996-GB-0011,CC-1996-GB-0173,2.00,override,merged,vigay_iccdb:uk1996ak;crop_decoder:1996-06-17-east-field-alton-barnes-wiltshire;cropcirclesonline:crop-circle-photo-151,connector:1996/east96
 CC-1996-GB-0012,CC-1996-GB-0179,2.00,"dates 1996-06-19/1996-06-19, names 1.00",merged,vigay_iccdb:uk1996al;crop_decoder:1996-06-19-garsington-oxfordshire,connector:1996/gas96
 CC-1996-GB-0014,CC-1996-GB-0160,2.00,"dates 1996-06-21/1996-06-21, names 1.00",merged,vigay_iccdb:uk1996an;crop_decoder:1996-06-21-cherhill-wiltshire,connector:1996/calne96
 CC-1996-GB-0015,CC-1996-GB-0182,2.00,"dates 1996-06-22/1996-06-22, names 1.00",merged,vigay_iccdb:uk1996ao;crop_decoder:1996-06-22-spaldwick-cambridgeshire,connector:1996/hunt96
@@ -218,6 +221,7 @@ CC-1996-GB-0047,CC-1996-GB-0148,2.00,"dates 1996-07-22/1996-07-22, names 1.00",m
 CC-1996-GB-0050,CC-1996-GB-0206,2.00,"dates 1996-07-25/1996-07-25, names 1.00",merged,vigay_iccdb:uk1996bx,connector:1996/rugby96
 CC-1996-GB-0051,CC-1996-GB-0101,2.00,"override, both numbered (7)",merged,vigay_iccdb:uk1996cd;crop_decoder:1996-07-26-west-tistead-hampshire,crop_decoder:1996-07-26-west-tisted-hampshire;connector:1996/tisted96
 CC-1996-GB-0052,CC-1996-GB-0211,2.00,"dates 1996-07-27/1996-07-27, names 1.00",merged,vigay_iccdb:uk1996ci;crop_decoder:1996-07-27-somerton-somerset,connector:1996/somer96
+CC-1996-GB-0053,CC-1996-GB-0103,2.00,"override, both numbered (7)",merged,vigay_iccdb:uk1996ck;crop_decoder:1996-07-30-avebury-trusloe-wiltshire,crop_decoder:1996-07-29-windmill-hill-wiltshire;connector:1996/wind96;cropcirclesonline:crop-circle-photo-155
 CC-1996-GB-0054,CC-1996-GB-0219,2.00,"dates 1996-08-01/1996-08-01, names 1.00",merged,vigay_iccdb:uk1996cn;crop_decoder:1996-08-01-ashbury-oxfordshire,connector:1996/willy96
 CC-1996-GB-0055,CC-1996-GB-0164,2.00,override,merged,vigay_iccdb:uk1996co;crop_decoder:1996-08-02-chisledon-wiltshire,connector:1996/chis96a
 CC-1996-GB-0056,CC-1996-GB-0163,2.00,override,merged,vigay_iccdb:uk1996cp;crop_decoder:1996-08-02-chisledon-wiltshire-2,connector:1996/chis96
@@ -310,6 +314,7 @@ CC-1997-GB-0076,CC-1997-GB-0187,2.00,"dates 1997-08-06/1997-08-06, names 1.00",m
 CC-1997-GB-0077,CC-1997-GB-0223,1.50,"dates 1997-08-13/1997-08-11, names 1.00",merged,vigay_iccdb:uk1997cy,connector:1997/sevinton97
 CC-1997-GB-0078,CC-1997-GB-0245,2.00,"dates 1997-08-04/1997-08-04, names 1.00",merged,vigay_iccdb:uk1997cz;crop_decoder:1997-08-04-whitchurch-hampshire,connector:1997/whitchurch97
 CC-1997-GB-0079,CC-1997-GB-0132,2.00,"override, both numbered (8)",merged,vigay_iccdb:uk1997da;crop_decoder:1997-08-05-vernham-dean-hampshire,crop_decoder:1997-08-05-fosbury-fort-wiltshire;connector:1997/fosbury97
+CC-1997-GB-0081,CC-1997-GB-0198,2.00,override,merged,vigay_iccdb:uk1997dc,connector:1997/hanborough97
 CC-1997-GB-0089,CC-1997-GB-0136,2.00,"override, both numbered (8)",merged,vigay_iccdb:uk1997dk;crop_decoder:1997-08-16-keysley-down-somerset,crop_decoder:1997-08-16-isles-brewers-somerset;connector:1997/ilminister97
 CC-1997-GB-0090,CC-1997-GB-0179,2.00,"dates 1997-08-16/1997-08-16, names 1.00",merged,vigay_iccdb:uk1997dl;crop_decoder:1997-08-16-compton-dando-somerset,connector:1997/compton97
 CC-1997-GB-0091,CC-1997-GB-0181,2.00,"dates 1997-08-17/1997-08-17, names 1.00",merged,vigay_iccdb:uk1997dm,connector:1997/cuxton97
@@ -344,10 +349,13 @@ CC-1997-NL-0001,CC-1997-NL-0008,2.00,"dates 1997-07-02/1997-07-02, names 1.00",m
 CC-1997-NL-0002,CC-1997-NL-0009,2.00,"dates 1997-07-05/1997-07-05, names 1.00",merged,crop_decoder:1997-07-05-assen-netherlands,connector:inter97/assen97
 CC-1997-NL-0005,CC-1997-NL-0011,2.00,"dates 1997-07-11/1997-07-11, names 1.00",merged,crop_decoder:1997-07-11-emmen-netherlands,connector:inter97/emmen97
 CC-1997-NL-0006,CC-1997-NL-0015,2.00,"dates 1997-07-18/1997-07-18, names 1.00",merged,crop_decoder:1997-07-18-texel-netherlands,connector:inter97/texel97
+CC-1997-NL-0013,CC-1997-XX-0008,2.00,override,merged,connector:inter97/leimuiden97,crop_decoder:1997-leimuiden-north-holland
 CC-1997-NL-0016,CC-1997-XX-0003,2.00,"dates 1997-07-17/1997-07-17, names 1.00",merged,connector:inter97/vlissingen97,crop_decoder:1997-07-17-vlissingen-province-of-zeeland
 CC-1997-US-0003,CC-1997-US-0032,2.00,"dates 1997-08-13/1997-08-13, names 1.00",merged,"crop_decoder:1997-08-13-wausau-usa;iccra:ICCRA - WI - Wausau, Marathon County (August 13, 1997)",connector:inter97/wausau97
 CC-1997-US-0019,CC-1997-US-0028,1.50,"dates 1997-08-11/1997-08, names 1.00",merged,"iccra:ICCRA - NY - Marion, Wayne County (August 11, 1997)",connector:inter97/marion97
 CC-1997-US-0023,CC-1997-US-0030,2.00,"dates 1997-07-07/1997-07-07, names 1.00",merged,"iccra:ICCRA - UT - Richmond, Cache County (July 7, 1997)",connector:inter97/richmond97
+CC-1998-BE-0004,CC-1998-BE-0009,2.00,override,merged,vigay_iccdb:be1998ad,crop_decoder:1998-07-17-oostkappelleveld-belgium;connector:inter98/Oostkappelleveld98
+CC-1998-BE-0006,CC-1998-BE-0010,2.00,override,merged,vigay_iccdb:be1998af,crop_decoder:1998-07-22-leystraat-belgium
 CC-1998-BE-0009,CC-1998-BE-0011,2.00,"dates 1998-07-17/1998-07-17, names 1.00",merged,crop_decoder:1998-07-17-oostkappelleveld-belgium,connector:inter98/Oostkappelleveld98
 CC-1998-CA-0001,CC-1998-CA-0005,2.00,"dates 1998-08-09/1998-08-09, names 1.00",merged,crop_decoder:1998-08-09-conquest-canada,connector:inter98/Conquest98
 CC-1998-CA-0002,CC-1998-CA-0006,2.00,"dates 1998-08-16/1998-08-16, names 1.00",merged,crop_decoder:1998-08-16-esterhazy-canada,connector:inter98/Esterhazy98
@@ -360,6 +368,7 @@ CC-1998-FI-0002,CC-1998-FI-0005,2.00,"dates 1998-08-21/1998-08-21, names 1.00",m
 CC-1998-FI-0003,CC-1998-FI-0007,2.00,"dates 1998-08-24/1998-08-24, names 1.00",merged,crop_decoder:1998-08-24-the-alien-with-headphones-finland,connector:inter98/Sipoo98
 CC-1998-FI-0004,CC-1998-FI-0006,1.50,"dates 1998-08/1998-08, names 1.00",merged,crop_decoder:1998-knutsboda-finland,connector:inter98/Knutsboda98
 CC-1998-GB-0001,CC-1998-GB-0243,2.00,"dates 1998-04-19/1998-04-19, names 1.00",merged,vigay_iccdb:uk1998aa;crop_decoder:1998-04-19-weyhill-hampshire,connector:1998/weyhill98
+CC-1998-GB-0002,CC-1998-GB-0234,2.00,override,merged,vigay_iccdb:uk1998ab;crop_decoder:1998-05-04-west-kennett-longbarrow-wiltshire;cropcirclesonline:crop-circle-photo-164,connector:1998/silbury98
 CC-1998-GB-0005,CC-1998-GB-0183,2.00,"dates 1998-05-10/1998-05-10, names 1.00",merged,vigay_iccdb:uk1998ae;crop_decoder:1998-05-10-newton-st-loe-somerset,connector:1998/bath98
 CC-1998-GB-0006,CC-1998-GB-0192,2.00,"dates 1998-05-10/1998-05-10, names 1.00",merged,vigay_iccdb:uk1998af;crop_decoder:1998-05-10-bury-hill-hampshire,connector:1998/buryhill98
 CC-1998-GB-0007,CC-1998-GB-0165,1.50,"dates 1998-05-17/1998-05-17, names 0.50",merged,vigay_iccdb:uk1998ag;crop_decoder:1998-05-17-newton-st-loe-somerset,connector:1998/Newtonstloe98
@@ -390,6 +399,7 @@ CC-1998-GB-0052,CC-1998-GB-0224,1.75,"dates 1998-07-03/1998-07-04, names 1.00",m
 CC-1998-GB-0054,CC-1998-GB-0228,2.00,"dates 1998-07-08/1998-07-08, names 1.00",merged,vigay_iccdb:uk1998cb;crop_decoder:1998-07-08-nw-olivers-castle-wiltshire,connector:1998/oliverscastle98
 CC-1998-GB-0056,CC-1998-GB-0223,1.25,"dates 1998-07-08/1998-07-05, names 1.00",merged,vigay_iccdb:uk1998cd;crop_decoder:1998-07-08-marlborough-wiltshire,connector:1998/marlborough98b
 CC-1998-GB-0059,CC-1998-GB-0211,1.50,"dates 1998-07-09/1998-07-11, names 1.00",merged,vigay_iccdb:uk1998cg;crop_decoder:1998-07-11-fareham-hampshire;cropcirclesonline:crop-circle-photo-169,connector:1998/fareham98
+CC-1998-GB-0060,CC-1998-GB-0207,2.00,override,merged,vigay_iccdb:uk1998ch;crop_decoder:1998-07-09-east-field-alton-barnes-wiltshire,connector:1998/eastfield98
 CC-1998-GB-0061,CC-1998-GB-0220,2.00,"dates 1998-07-10/1998-07-10, names 1.00",merged,vigay_iccdb:uk1998ci;crop_decoder:1998-07-10-west-woods-wiltshire,connector:1998/lockeridge98b
 CC-1998-GB-0063,CC-1998-GB-0229,2.00,"dates 1998-07-10/1998-07-10, names 1.00",merged,vigay_iccdb:uk1998ck;crop_decoder:1998-07-10-windmill-hill-hampshire,connector:1998/petersfield98
 CC-1998-GB-0065,CC-1998-GB-0195,1.75,"dates 1998-07-18/1998-07-17, names 1.00",merged,vigay_iccdb:uk1998cm;crop_decoder:1998-07-17-cherhill-white-horse-wiltshire,connector:1998/cherhill98
@@ -404,6 +414,7 @@ CC-1998-GB-0082,CC-1998-GB-0221,2.25,"dates 1998-08-06/1998-08-06, names 1.00, b
 CC-1998-GB-0086,CC-1998-GB-0187,2.25,"dates 1998-08-08/1998-08-08, names 1.00, both numbered (4)",merged,vigay_iccdb:uk1998dh;crop_decoder:1998-08-08-beckhampton-4-wiltshire;cropcirclesonline:crop-circle-photo-170,connector:1998/beckhampton98d
 CC-1998-GB-0087,CC-1998-GB-0174,2.00,"dates 1998-08-09/1998-08-09, names 1.00",merged,vigay_iccdb:uk1998di;crop_decoder:1998-08-09-tawsmead-copse-west-stowell-wiltshire;cropcirclesonline:crop-circle-photo-171,connector:1998/Tawsmead98
 CC-1998-GB-0088,CC-1998-GB-0176,2.00,"dates 1998-08-10/1998-08-10, names 1.00",merged,vigay_iccdb:uk1998dj;crop_decoder:1998-08-10-yatesbury-wiltshire,connector:1998/Yatesbury98
+CC-1998-GB-0089,CC-1998-GB-0194,2.00,override,merged,vigay_iccdb:uk1998dk;crop_decoder:1998-08-05-east-field-car-design-mitsubishi-wiltshire,connector:1998/car98
 CC-1998-GB-0091,CC-1998-GB-0163,2.00,"dates 1998-08-17/1998-08-17, names 1.00",merged,vigay_iccdb:uk1998dm;crop_decoder:1998-08-17-hackpen-hill-wiltshire,connector:1998/HackpenHill98
 CC-1998-GB-0092,CC-1998-GB-0172,2.00,"dates 1998-08-17/1998-08-17, names 1.00",merged,vigay_iccdb:uk1998dn;crop_decoder:1998-08-17-stanton-st-bernard-wiltshire,connector:1998/Stanton98
 CC-1998-GB-0093,CC-1998-GB-0171,2.00,"dates 1998-08-19/1998-08-19, names 1.00",merged,vigay_iccdb:uk1998do;crop_decoder:1998-08-19-the-sanctuary-wiltshire,connector:1998/Sanctuary98
@@ -438,6 +449,7 @@ CC-1998-IL-0001,CC-1998-IL-0002,2.00,"dates 1998-09-19/1998-09-19, names 1.00",m
 CC-1998-NZ-0001,CC-1998-NZ-0002,2.00,"dates 1998-03-07/1998-03-07, names 1.00",merged,crop_decoder:1998-03-07-winton-new-zealand,connector:inter98/nz98
 CC-1998-US-0002,CC-1998-US-0038,2.00,"dates 1998-07-21/1998-07-21, names 1.00",merged,vigay_iccdb:us1998am;crop_decoder:1998-07-21-pendleton-airport-usa,connector:inter98/Pendleton98
 CC-1998-US-0003,CC-1998-US-0040,1.75,"dates 1998-07-22/1998-07-23, names 1.00",merged,vigay_iccdb:us1998aq,connector:inter98/WhiskeyHill98
+CC-1998-US-0005,CC-1998-US-0022,2.00,override,merged,crop_decoder:1998-07-06-latty-township-usa;connector:inter98/Latty98,"iccra:ICCRA - Ohio - Broughton-Latty Township, Paulding County (June 27, 1998)"
 CC-1998-US-0005,CC-1998-US-0037,2.00,"dates 1998-07-06/1998-07-06, names 1.00",merged,crop_decoder:1998-07-06-latty-township-usa,connector:inter98/Latty98
 CC-1998-US-0007,CC-1998-US-0033,2.00,"dates 1998-07-24/1998-07-24, names 1.00",merged,"crop_decoder:1998-07-24-cache-valley-usa;iccra:ICCRA - UT - Cache Valley, Cache County (July 1998)",connector:inter98/Cache98
 CC-1998-US-0008,CC-1998-US-0036,2.00,"dates 1998-10-13/1998-10-13, names 1.00",merged,"crop_decoder:1998-10-13-klamath-falls-usa;iccra:ICCRA - OR - Klamath Falls, Klamath County (October 11, 1998)",connector:inter98/Klamath98
@@ -515,6 +527,7 @@ CC-1999-GB-0062,CC-1999-GB-0336,2.00,"dates 1999-07-20/1999-07-20, names 1.00",m
 CC-1999-GB-0063,CC-1999-GB-0265,1.75,"dates 1999-07-20/1999-07-21, names 1.00",merged,vigay_iccdb:uk1999dg;crop_decoder:1999-07-21-liddington-castle-wiltshire;cropcirclesonline:crop-circle-photo-181,connector:1999/Liddington/Liddington99b
 CC-1999-GB-0066,CC-1999-GB-0269,2.00,"dates 1999-07-23/1999-07-23, names 1.00",merged,vigay_iccdb:uk1999dk;crop_decoder:1999-07-23-meonstoke-hampshire,connector:1999/Meonstoke/Meonstoke99a
 CC-1999-GB-0067,CC-1999-GB-0252,2.00,"dates 1999-07-23/1999-07-23, names 1.00",merged,vigay_iccdb:uk1999dn;crop_decoder:1999-07-23-wimpole-hall-cambridgeshire,connector:1999/GreatEversdon/GreatEversdon99a
+CC-1999-GB-0071,CC-1999-GB-0197,2.00,override,merged,vigay_iccdb:uk1999dv;crop_decoder:1999-07-29-avebury-avenue-wiltshire,connector:1999/Avebury/Avebury99a
 CC-1999-GB-0072,CC-1999-GB-0294,2.00,"dates 1999-07-31/1999-07-31, names 1.00",merged,vigay_iccdb:uk1999ef;crop_decoder:1999-07-31-roundway-hill-wiltshire,connector:1999/Roundwayhill/Roundway99a
 CC-1999-GB-0073,CC-1999-GB-0256,2.25,"dates 1999-08-03/1999-08-03, names 1.00, both numbered (2)",merged,vigay_iccdb:uk1999el;crop_decoder:1999-08-03-henwood-2-hampshire,connector:1999/Henwood/henwood99b
 CC-1999-GB-0074,CC-1999-GB-0241,1.50,"dates 1999-08-04/1999-08-04, names 0.50",merged,vigay_iccdb:uk1999ep;crop_decoder:1999-08-04-west-kennett-longbarrow-wiltshire;cropcirclesonline:crop-circle-photo-184,connector:1999/EastKennett/EastKennett99c
@@ -749,6 +762,7 @@ CC-2000-US-0007,CC-2000-US-0040,2.00,override,merged,"vigay_iccdb:us2000ag;crop_
 CC-2000-US-0012,CC-2000-US-0046,2.00,"dates 2000-06-12/2000-06-12, names 1.00",merged,"crop_decoder:2000-06-12-virginia-beach-usa;iccra:ICCRA - VA - Virginia Beach, Princess Anne County (June 10, 2000)",connector:inter2000/virginiabeach2000a
 CC-2000-US-0014,CC-2000-US-0042,2.00,"dates 2000-08-02/2000-08-02, names 1.00",merged,crop_decoder:2000-08-02-langdon-usa,connector:inter2000/langdon2000a
 CC-2000-US-0017,CC-2000-US-0048,2.00,"dates 2000-08-31/2000-08-31, names 1.00",merged,crop_decoder:2000-08-31-whitefish-usa,connector:inter2000/whitefishl2000a
+CC-2001-CA-0016,CC-2001-CA-0021,2.00,override,merged,vigay_iccdb:ca2001ap,crop_decoder:2001-09-06-vanderhoof-canada
 CC-2001-GB-0002,CC-2001-GB-0238,2.00,"dates 2001-05-13/2001-05-13, names 1.00",merged,vigay_iccdb:uk2001ab;crop_decoder:2001-05-13-old-winchester-hill-hampshire,connector:2001/Warnford/warnford2001a
 CC-2001-GB-0003,CC-2001-GB-0212,1.25,"dates 2001-05-22/2001-05-19, names 1.00",merged,vigay_iccdb:uk2001ac;crop_decoder:2001-05-19-hurn-dorset,connector:2001/Hurn/hurn2001a
 CC-2001-GB-0004,CC-2001-GB-0258,1.75,"dates 2001-05-29/2001-05-28, names 1.00",merged,vigay_iccdb:uk2001ad;crop_decoder:2001-05-28-pegsdon-hertfordshire,connector:2001/pegsdon/pegsdon2001a
@@ -776,9 +790,11 @@ CC-2001-GB-0041,CC-2001-GB-0117,2.00,"override, both numbered (7)",merged,vigay_
 CC-2001-GB-0044,CC-2001-GB-0220,2.00,"dates 2001-07-16/2001-07-16, names 1.00",merged,vigay_iccdb:uk2001br,connector:2001/Moulescoomb/Moulescoomb2001a
 CC-2001-GB-0045,CC-2001-GB-0226,2.00,"dates 2001-07-17/2001-07-17, names 1.00",merged,vigay_iccdb:uk2001bs;crop_decoder:2001-07-17-seven-acre-wood-somerset,connector:2001/SevenAcreWood/Seven%20Acre%20Wood2001a
 CC-2001-GB-0047,CC-2001-GB-0122,2.00,"override, both numbered (7)",merged,vigay_iccdb:uk2001bu;crop_decoder:2001-07-21-yateley-wiltshire,crop_decoder:2001-07-22-yatesbury-wiltshire;connector:2001/Yatesbury/yatesbury2001a
+CC-2001-GB-0051,CC-2001-GB-0188,2.00,override,merged,vigay_iccdb:uk2001by;crop_decoder:2001-07-24-beckhampton-wiltshire,connector:2001/Beckhampton2/Beckhampton2001b
 CC-2001-GB-0053,CC-2001-GB-0199,2.00,"dates 2001-07-24/2001-07-24, names 1.00",merged,vigay_iccdb:uk2001ca;crop_decoder:2001-07-24-clays-end-somerset,connector:2001/Claysend/Claysend2001a
 CC-2001-GB-0054,CC-2001-GB-0204,2.00,"dates 2001-07-26/2001-07-25, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2001cb;crop_decoder:2001-07-25-gog-magog-hills-cambridgeshire,connector:2001/GogMagogHills2/GogMagogHills2001b
 CC-2001-GB-0056,CC-2001-GB-0222,2.00,"dates 2001-07-28/2001-07-28, names 1.00",merged,vigay_iccdb:uk2001cd;crop_decoder:2001-07-28-old-shaw-village-wiltshire;cropcirclesonline:crop-circle-photo-210,connector:2001/OldShawVillage/OldShawVillage2001a
+CC-2001-GB-0057,CC-2001-GB-0189,2.00,override,merged,vigay_iccdb:uk2001ce;crop_decoder:2001-07-28-beckhampton-wiltshire,connector:2001/Beckhampton3/Beckhampton2001c
 CC-2001-GB-0059,CC-2001-GB-0201,2.00,"dates 2001-07-27/2001-07-27, names 1.00",merged,vigay_iccdb:uk2001cg;crop_decoder:2001-07-27-ditchling-beacon-sussex,connector:2001/Ditchling/ditchling2001a
 CC-2001-GB-0060,CC-2001-GB-0255,2.00,"dates 2001-07-27/2001-07-27, names 1.00",merged,vigay_iccdb:uk2001ch;crop_decoder:2001-07-27-hollingbury-sussex,connector:2001/hollingbury/hollingbury2001a
 CC-2001-GB-0061,CC-2001-GB-0246,2.00,"dates 2001-07-29/2001-07-29, names 1.00",merged,vigay_iccdb:uk2001ci;crop_decoder:2001-07-29-yatesbury-wiltshire,connector:2001/Yatesbury2/yatesbury2001b
@@ -789,13 +805,15 @@ CC-2001-GB-0076,CC-2001-GB-0196,1.25,"dates 2001-08-08/2001-08-05, names 1.00",m
 CC-2001-GB-0077,CC-2001-GB-0225,2.00,"dates 2001-08-02/2001-08-02, names 1.00",merged,vigay_iccdb:uk2001cy;crop_decoder:2001-08-02-sandal-castle-west-midlands,connector:2001/SandalCastle/SandalCastle2001a
 CC-2001-GB-0078,CC-2001-GB-0244,2.00,"dates 2001-08-09/2001-08-10, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2001cz;crop_decoder:2001-08-10-woodborough-hill-2-wiltshire;cropcirclesonline:crop-circle-photo-214,connector:2001/WoodboroughHill2/WoodboroughHill2001b
 CC-2001-GB-0082,CC-2001-GB-0182,1.75,"dates 2001-08-12/2001-08-11, names 1.00",merged,vigay_iccdb:uk2001dd;crop_decoder:2001-08-14-wessex-ridgeway-2-wiltshire,connector:2001/Aveburymanor/aveburymanor2001a
+CC-2001-GB-0084,CC-2001-GB-0217,2.00,override,merged,vigay_iccdb:uk2001df;crop_decoder:2001-08-14-milk-hill-wiltshire;cropcirclesonline:crop-circle-photo-216,connector:2001/MilkHill2/milkhill2001a
+CC-2001-GB-0084,CC-2001-GB-0268,2.00,"override, both numbered (8)",merged,vigay_iccdb:uk2001df;crop_decoder:2001-08-14-milk-hill-wiltshire;cropcirclesonline:crop-circle-photo-216;connector:2001/MilkHill2/milkhill2001a,crop_decoder:2001-08-12-milk-hill-2-wiltshire
 CC-2001-GB-0085,CC-2001-GB-0202,2.00,"dates 2001-08-12/2001-08-12, names 1.00",merged,vigay_iccdb:uk2001dg;crop_decoder:2001-08-12-englishcombe-somerset,connector:2001/Englishcombe/Englishcombe2001a
 CC-2001-GB-0086,CC-2001-GB-0209,2.25,"dates 2001-08-14/2001-08-14, names 1.00, both numbered (1)",merged,vigay_iccdb:uk2001dh;crop_decoder:2001-08-14-huish-1-wiltshire,connector:2001/Huish/Huish2001a
 CC-2001-GB-0087,CC-2001-GB-0210,2.25,"dates 2001-08-14/2001-08-14, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2001di;crop_decoder:2001-08-14-huish-2-wiltshire,connector:2001/Huish2/Huish2001b
 CC-2001-GB-0088,CC-2001-GB-0206,2.00,"dates 2001-08-07/2001-08-07, names 1.00",merged,vigay_iccdb:uk2001dj;crop_decoder:2001-08-07-hardstoft-derbyshire,connector:2001/Hardstoft/Hardstoft2001a
 CC-2001-GB-0089,CC-2001-GB-0211,2.00,"dates 2001-07-28/2001-07-28, names 1.00",merged,vigay_iccdb:uk2001dk,connector:2001/HuntonBridge/HuntonBridge2001a
-CC-2001-GB-0091,CC-2001-GB-0248,1.75,"dates 2001-08-21/2001-08-19, names 1.00, both numbered (1)",merged,vigay_iccdb:uk2001dm;crop_decoder:2001-08-19-chilbolton-1-hampshire,connector:2001/chilbolton1/chilbolton2001a
-CC-2001-GB-0092,CC-2001-GB-0249,1.75,"dates 2001-08-21/2001-08-19, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2001dn;crop_decoder:2001-08-19-chilbolton-2-hampshire,connector:2001/chilbolton2/chilbolton2001b
+CC-2001-GB-0091,CC-2001-GB-0249,2.00,override,merged,vigay_iccdb:uk2001dm;crop_decoder:2001-08-19-chilbolton-1-hampshire,connector:2001/chilbolton2/chilbolton2001b
+CC-2001-GB-0092,CC-2001-GB-0248,2.00,override,merged,vigay_iccdb:uk2001dn;crop_decoder:2001-08-19-chilbolton-2-hampshire,connector:2001/chilbolton1/chilbolton2001a
 CC-2001-GB-0094,CC-2001-GB-0215,2.00,"dates 2001-07-19/2001-07-19, names 1.00",merged,vigay_iccdb:uk2001dp;crop_decoder:2001-07-19-crop-art-at-luddingstone-castle-kent,connector:2001/LiddingtonCastle/LiddingtonCastle2001a
 CC-2001-GB-0096,CC-2001-GB-0227,2.00,"dates 2001-08-19/2001-08-19, names 1.00",merged,vigay_iccdb:uk2001dr;crop_decoder:2001-08-19-shoreham-kent,connector:2001/Shoreham/shoreham2001a
 CC-2001-GB-0097,CC-2001-GB-0216,1.50,"dates 2001-07/2001-07, names 1.00",merged,vigay_iccdb:uk2001ds;crop_decoder:2001-marsham-norfolk,connector:2001/Marsham/Marsham2001a
@@ -816,6 +834,7 @@ CC-2001-GB-0148,CC-2001-GB-0181,2.00,"dates 2001-08-26/2001-08-26, names 1.00",m
 CC-2001-GB-0149,CC-2001-GB-0235,2.00,"dates 2001-08-28/2001-08-28, names 1.00",merged,crop_decoder:2001-08-28-tanhill-penning-wiltshire,connector:2001/TanhillPenning/TanhillPenning2001a
 CC-2001-GB-0150,CC-2001-GB-0261,2.00,"dates 2001-09-16/2001-09-16, names 1.00",merged,crop_decoder:2001-09-16-wabi-farm-wiltshire,connector:2001/wabifarm/wabi2001a
 CC-2001-GB-0157,CC-2001-GB-0267,1.50,"dates 2001-07/2001-07, names 1.00",merged,crop_decoder:2001-crop-patterns-at-west-overton-t-junction-wiltshire,connector:2001/westoverton/westoverton2001a
+CC-2002-GB-0002,CC-2002-GB-0227,2.00,override,merged,vigay_iccdb:uk2002ab;crop_decoder:2002-05-06-north-down-wiltshire,connector:2002/northdown/northdown2002a
 CC-2002-GB-0003,CC-2002-GB-0226,2.00,"dates 2002-05-23/2002-05-23, names 1.00",merged,vigay_iccdb:uk2002ac;crop_decoder:2002-05-23-newton-st-loe-somerset,connector:2002/newtonstloe/newtonstloe2002a
 CC-2002-GB-0005,CC-2002-GB-0232,2.00,"dates 2002-06-04/2002-06-04, names 1.00",merged,vigay_iccdb:uk2002ae;crop_decoder:2002-06-03-silbury-hill-wiltshire,connector:2002/silbury2002a/silbury2002a
 CC-2002-GB-0006,CC-2002-GB-0237,2.00,"dates 2002-06-02/2002-06-02, names 1.00",merged,vigay_iccdb:uk2002af;crop_decoder:2002-06-04-silbury-hill-wiltshire;cropcirclesonline:crop-circle-photo-218,connector:2002/trusloe/trusloe2002a
@@ -828,6 +847,7 @@ CC-2002-GB-0017,CC-2002-GB-0238,2.00,"dates 2002-06-23/2002-06-23, names 1.00",m
 CC-2002-GB-0019,CC-2002-GB-0190,2.00,"dates 2002-06-27/2002-06-27, names 1.00",merged,vigay_iccdb:uk2002as;crop_decoder:2002-06-27-high-halden-kent,connector:2002/HighHalden/HighHalden2002a
 CC-2002-GB-0022,CC-2002-GB-0235,2.25,"dates 2002-06-28/2002-06-28, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2002av;crop_decoder:2002-06-28-sompting-2-sussex,connector:2002/sompting2/sompting2002b
 CC-2002-GB-0024,CC-2002-GB-0193,1.75,"dates 2002-06-30/2002-07-01, names 1.00",merged,vigay_iccdb:uk2002ax;crop_decoder:2002-07-01-liss-hampshire,connector:2002/Liss/liss2002a
+CC-2002-GB-0027,CC-2002-GB-0194,2.00,override,merged,vigay_iccdb:uk2002ba;crop_decoder:2002-07-04-normanton-down-long-barrows-wiltshire;cropcirclesonline:crop-circle-photo-220,connector:2002/Normanton/Normanton2002a
 CC-2002-GB-0039,CC-2002-GB-0186,2.00,"dates 2002-07-07/2002-07-07, names 1.00",merged,vigay_iccdb:uk2002bm;crop_decoder:2002-07-07-englishcombe-somerset,connector:2002/Englishcombe/englishcombel2002a
 CC-2002-GB-0043,CC-2002-GB-0231,2.00,"dates 2002-07-17/2002-07-17, names 1.00",merged,vigay_iccdb:uk2002bq;crop_decoder:2002-07-17-pewsey-white-horse-wiltshire;cropcirclesonline:crop-circle-photo-231,connector:2002/pewsey/pewsey2002a
 CC-2002-GB-0044,CC-2002-GB-0246,2.00,"dates 2002-07-18/2002-07-18, names 1.00",merged,vigay_iccdb:uk2002br;crop_decoder:2002-07-18-windmill-hill-wiltshire;cropcirclesonline:crop-circle-photo-232,connector:2002/windmillhill/windmillhill2002a
@@ -849,7 +869,7 @@ CC-2002-GB-0078,CC-2002-GB-0203,2.25,"dates 2002-08-03/2002-08-03, names 1.00, b
 CC-2002-GB-0079,CC-2002-GB-0184,1.25,"dates 2002-08-10/2002-08-07, names 1.00",merged,vigay_iccdb:uk2002dc;crop_decoder:2002-08-07-chirton-wiltshire,connector:2002/Chirton/chirton2002a
 CC-2002-GB-0084,CC-2002-GB-0173,2.00,override,merged,vigay_iccdb:uk2002di;crop_decoder:2002-08-11-etchilhampton-wiltshire,cropcirclesonline:crop-circle-photo-240
 CC-2002-GB-0085,CC-2002-GB-0242,2.00,"dates 2002-08-15/2002-08-15, names 1.00",merged,vigay_iccdb:uk2002dk;crop_decoder:2002-08-15-west-stowell-wiltshire,connector:2002/weststowell/weststowell2002a
-CC-2002-GB-0086,CC-2002-GB-0185,2.00,override,merged,vigay_iccdb:uk2002dl;crop_decoder:2002-08-15-crabwood-farm-house-hampshire;cropcirclesonline:crop-circle-photo-243,connector:2002/Crabwood/crabwood2002a
+CC-2002-GB-0086,CC-2002-GB-0175,2.00,override,merged,vigay_iccdb:uk2002dl;crop_decoder:2002-08-15-crabwood-farm-house-hampshire;connector:2002/Crabwood/crabwood2002a,cropcirclesonline:crop-circle-photo-242
 CC-2002-GB-0090,CC-2002-GB-0206,2.00,"dates 2002-08-21/2002-08-21, names 1.00",merged,vigay_iccdb:uk2002dr;crop_decoder:2002-08-21-woodingdean-sussex,connector:2002/Woodingdean/Woodingdean2002a
 CC-2002-GB-0091,CC-2002-GB-0183,2.00,"dates 2002-08-26/2002-08-26, names 1.00",merged,vigay_iccdb:uk2002ds;crop_decoder:2002-08-26-beckhampton-wiltshire,connector:2002/Beckhampton/beckhampton2002a
 CC-2002-GB-0093,CC-2002-GB-0142,1.25,"dates 2002-08-29/2002-08-28, names 0.50",merged,vigay_iccdb:uk2002du;cropcirclesonline:crop-circle-photo-245,crop_decoder:2002-08-28-crop-circle-atcrooked-soley-wiltshire
@@ -865,6 +885,8 @@ CC-2002-GB-0124,CC-2002-GB-0202,2.00,"dates 2002-07-28/2002-07-28, names 1.00",m
 CC-2002-GB-0130,CC-2002-GB-0188,2.00,"dates 2002-08-07/2002-08-07, names 1.00",merged,crop_decoder:2002-08-07-firle-sussex,connector:2002/Firle/firle2002a
 CC-2002-GB-0131,CC-2002-GB-0223,2.00,"dates 2002-08-11/2002-08-11, names 1.00",merged,crop_decoder:2002-08-11-layer-de-la-haye-essex,connector:2002/layer/layer2002a
 CC-2002-GB-0132,CC-2002-GB-0195,2.00,"dates 2002-08-11/2002-08-11, names 1.00",merged,crop_decoder:2002-08-11-nursteed-wiltshire,connector:2002/Nursteed/nursteed2002a
+CC-2002-GB-0134,CC-2002-GB-0244,2.00,override,merged,crop_decoder:2002-08-15-farley-mount-hampshire;cropcirclesonline:crop-circle-photo-243,connector:2002/winchester/winchester2002a
+CC-2002-GB-0134,CC-2002-GB-0248,2.00,override,merged,crop_decoder:2002-08-15-farley-mount-hampshire,cropcirclesonline:crop-circle-photo-243
 CC-2002-GB-0136,CC-2002-GB-0196,2.25,"dates 2002-08-18/2002-08-18, names 1.00, both numbered (1)",merged,crop_decoder:2002-08-18-the-ridgeway-1-wiltshire,connector:2002/Ridgeway1/ridgeway2002a
 CC-2002-GB-0137,CC-2002-GB-0197,2.25,"dates 2002-08-18/2002-08-18, names 1.00, both numbered (2)",merged,crop_decoder:2002-08-18-the-ridgeway-2-wiltshire,connector:2002/Ridgeway2/ridgeway2002b
 CC-2002-GB-0141,CC-2002-GB-0215,2.00,"dates 2002-08-28/2002-08-28, names 1.00",merged,crop_decoder:2002-08-28-crooked-soley-berkshire,connector:2002/crookedsoley/crookedsoley2002a
@@ -1103,6 +1125,7 @@ CC-2006-GB-0061,CC-2006-GB-0108,2.00,"dates 2006-05-30/2006-05-30, names 1.00",m
 CC-2006-GB-0081,CC-2006-GB-0130,2.00,"dates 2006-07-11/2006-07-11, names 1.00",merged,cropcirclesonline:crop-circle-photo-778,connector:2006/kitscoty/kitscoty2006a
 CC-2006-GB-0104,CC-2006-GB-0144,1.75,"dates 2006-08-04/2006-08-04, names 0.50, both numbered (2)",merged,cropcirclesonline:crop-circle-photo-831,connector:2006/tootbalden2/tootbalden2006b
 CC-2006-GB-0145,CC-2006-XX-0002,2.00,"dates 2006-07-13/2006-07-13, names 1.00",merged,connector:2006/townsend/townsend2006a,crop_decoder:2006-07-13-townsend-farm-nr-ilminster
+CC-2007-GB-0001,CC-2007-GB-0052,2.00,"override, both numbered (4)",merged,vigay_iccdb:uk2007aa;crop_decoder:2007-04-15-olivers-castle-wiltshire;connector:2007/oliverscastle/oliverscastle2007;cropcirclesonline:crop-circle-photo-850,crop_decoder:2007-04-15-olivers-castle-wiltshire-2
 CC-2007-GB-0001,CC-2007-GB-0155,2.00,"dates 2007-04-15/2007-04-15, names 1.00",merged,vigay_iccdb:uk2007aa;crop_decoder:2007-04-15-olivers-castle-wiltshire;cropcirclesonline:crop-circle-photo-850,connector:2007/oliverscastle/oliverscastle2007
 CC-2007-GB-0002,CC-2007-GB-0135,2.00,"dates 2007-04-22/2007-04-22, names 1.00",merged,vigay_iccdb:uk2007ab;crop_decoder:2007-04-22-chilcomb-down-hampshire;cropcirclesonline:crop-circle-photo-855,connector:2007/chilcombdown/chilcombdown2007
 CC-2007-GB-0003,CC-2007-GB-0153,2.00,"dates 2007-05-18/2007-05-18, names 1.00",merged,vigay_iccdb:uk2007ac;crop_decoder:2007-05-18-morgan-hill-wiltshire,connector:2007/morganhill/morganhill2007
@@ -1121,6 +1144,7 @@ CC-2007-GB-0018,CC-2007-GB-0133,2.00,"dates 2007-06-19/2007-06-19, names 1.00",m
 CC-2007-GB-0021,CC-2007-GB-0170,1.50,"dates 2007-06-26/2007-06-28, names 1.00",merged,vigay_iccdb:uk2007au;crop_decoder:2007-06-26-west-down-wiltshire;cropcirclesonline:crop-circle-photo-925,connector:2007/westkennett/westkennett2007
 CC-2007-GB-0022,CC-2007-GB-0144,2.00,"dates 2007-06-29/2007-06-29, names 1.00",merged,vigay_iccdb:uk2007av;crop_decoder:2007-06-29-golden-ball-hill-wiltshire;cropcirclesonline:crop-circle-photo-930,connector:2007/goldenballhill/goldenballhill2007
 CC-2007-GB-0023,CC-2007-GB-0160,2.00,"dates 2007-06-29/2007-06-29, names 1.00",merged,vigay_iccdb:uk2007aw;crop_decoder:2007-06-29-southend-oxfordshire;cropcirclesonline:crop-circle-photo-931,connector:2007/southend/southend2007
+CC-2007-GB-0025,CC-2007-GB-0142,2.00,override,merged,vigay_iccdb:uk2007ay;crop_decoder:2007-07-07-east-field-wiltshire;cropcirclesonline:crop-circle-photo-949,connector:2007/eastfield2/eastfield2007aa
 CC-2007-GB-0026,CC-2007-GB-0059,2.00,"override, both numbered (7)",merged,vigay_iccdb:uk2007az;crop_decoder:2007-07-07-yatesbury-wiltshire,crop_decoder:2007-07-07-jugglers-lane-wiltshire;connector:2007/Jugglerslane/Jugglerslane2007;cropcirclesonline:crop-circle-photo-948
 CC-2007-GB-0027,CC-2007-GB-0163,2.00,"dates 2007-07-07/2007-07-07, names 1.00",merged,vigay_iccdb:uk2007ba;crop_decoder:2007-07-07-stantonbury-hill-somerset;cropcirclesonline:crop-circle-photo-952,connector:2007/stantonbury/stantonbury2007
 CC-2007-GB-0030,CC-2007-GB-0162,2.00,"dates 2007-07-14/2007-07-14, names 1.00",merged,vigay_iccdb:uk2007bd;crop_decoder:2007-07-14-stanton-bridge-wiltshire;cropcirclesonline:crop-circle-photo-955,connector:2007/stantonbridge/stantonbridge2007
@@ -1184,6 +1208,9 @@ CC-2008-GB-0025,CC-2008-GB-0196,2.00,override,merged,vigay_iccdb:uk2008ay;crop_d
 CC-2008-GB-0026,CC-2008-GB-0211,2.00,"dates 2008-07-15/2008-07-15, names 1.00",merged,vigay_iccdb:uk2008az;crop_decoder:2008-07-15-avebury-manor-2-wiltshire;cropcirclesonline:crop-circle-photo-1090,connector:2008/aveburymanor/aveburymanor2008a
 CC-2008-GB-0027,CC-2008-GB-0198,2.00,"dates 2008-07-15/2008-07-15, names 1.00",merged,vigay_iccdb:uk2008ba;crop_decoder:2008-07-15-charlbury-hill-oxfordshire;cropcirclesonline:crop-circle-photo-1091,connector:2008/Charlbury/Charlbury2008
 CC-2008-GB-0030,CC-2008-GB-0224,2.00,override,merged,vigay_iccdb:uk2008bd;crop_decoder:2008-07-20-devils-den-wiltshire;cropcirclesonline:crop-circle-photo-1097,connector:2008/devildens/Devilsden2008a
+CC-2008-GB-0031,CC-2008-GB-0148,2.00,override,merged,vigay_iccdb:uk2008be;crop_decoder:2008-07-22-south-field-wiltshire,cropcirclesonline:crop-circle-photo-1102
+CC-2008-GB-0031,CC-2008-GB-0149,2.00,override,merged,vigay_iccdb:uk2008be;crop_decoder:2008-07-22-south-field-wiltshire;cropcirclesonline:crop-circle-photo-1102,cropcirclesonline:crop-circle-photo-1103
+CC-2008-GB-0031,CC-2008-GB-0251,2.00,override,merged,vigay_iccdb:uk2008be;crop_decoder:2008-07-22-south-field-wiltshire;cropcirclesonline:crop-circle-photo-1102;cropcirclesonline:crop-circle-photo-1103,connector:2008/southfield/southfield2008
 CC-2008-GB-0032,CC-2008-GB-0212,2.25,"dates 2008-07-22/2008-07-22, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2008bf;crop_decoder:2008-07-22-avebury-manor-wiltshire;cropcirclesonline:crop-circle-photo-1104,connector:2008/aveburymanor2/aveburymanor2008b
 CC-2008-GB-0033,CC-2008-GB-0268,2.25,"dates 2008-07-23/2008-07-23, names 1.00, both numbered (2)",merged,vigay_iccdb:uk2008bg;cropcirclesonline:crop-circle-photo-1105,connector:2008/winterbourne2/winterbourne2008b
 CC-2008-GB-0034,CC-2008-GB-0216,2.00,"dates 2008-07-26/2008-07-26, names 1.00",merged,vigay_iccdb:uk2008bh;crop_decoder:2008-07-26-beckhampton-wiltshire;cropcirclesonline:crop-circle-photo-1106,connector:2008/beckhampton/beckhampton2008a
@@ -1285,6 +1312,7 @@ CC-2009-GB-0011,CC-2009-GB-0195,2.00,"dates 2009-05-09/2009-05-09, names 1.00",m
 CC-2009-GB-0012,CC-2009-GB-0202,2.25,"dates 2009-05-10/2009-05-10, names 1.00, both numbered (2)",merged,crop_decoder:2009-05-10-roundway-hill-2-wiltshire;cropcirclesonline:crop-circle-photo-1188,connector:2009/roundway2/roundway2009b
 CC-2009-GB-0013,CC-2009-GB-0168,2.00,"dates 2009-05-24/2009-05-24, names 1.00",merged,crop_decoder:2009-05-24-barbury-castle-wiltshire;cropcirclesonline:crop-circle-photo-1190,connector:2009/barbury/barburycastle2009
 CC-2009-GB-0014,CC-2009-GB-0170,2.00,"dates 2009-05-24/2009-05-24, names 1.00",merged,crop_decoder:2009-05-24-bishop-cannings-wiltshire;cropcirclesonline:crop-circle-photo-1191,connector:2009/bishopcannings/bishopcannings2009
+CC-2009-GB-0017,CC-2009-GB-0104,2.00,override,merged,crop_decoder:2009-05-29-waylands-smithy-oxfordshire;connector:2009/waylandsmithy/waylandsmithy2009,cropcirclesonline:crop-circle-photo-1193
 CC-2009-GB-0017,CC-2009-GB-0215,2.00,"dates 2009-05-29/2009-05-29, names 1.00",merged,crop_decoder:2009-05-29-waylands-smithy-oxfordshire,connector:2009/waylandsmithy/waylandsmithy2009
 CC-2009-GB-0018,CC-2009-GB-0180,2.00,"dates 2009-06-01/2009-06-01, names 1.00",merged,crop_decoder:2009-06-01-knoll-down-wiltshire;cropcirclesonline:crop-circle-photo-1195,connector:2009/knolldown/knolldown2009a
 CC-2009-GB-0019,CC-2009-GB-0185,2.00,"dates 2009-06-02/2009-06-02, names 1.00",merged,crop_decoder:2009-06-02-below-milk-hill-wiltshire;cropcirclesonline:crop-circle-photo-1198,connector:2009/milkhill/milkhill2009
@@ -1468,6 +1496,7 @@ CC-2011-GB-0041,CC-2011-GB-0084,2.00,"dates 2011-07-18/2011-07-18, names 1.00",m
 CC-2011-GB-0042,CC-2011-GB-0094,2.25,"dates 2011-07-20/2011-07-20, names 1.00, both numbered (2)",merged,crop_decoder:2011-07-20-charlbury-hill-2-wiltshire,connector:2011/charlbury2/charlbury2011b
 CC-2011-GB-0046,CC-2011-GB-0103,2.25,"dates 2011-07-22/2011-07-22, names 1.00, both numbered (2)",merged,crop_decoder:2011-07-22-east-kennett-2-wiltshire,connector:2011/eastkennett2/eastkennett2011b
 CC-2011-GB-0055,CC-2011-GB-0098,2.00,"dates 2011-07-27/2011-07-27, names 1.00",merged,crop_decoder:2011-07-27-chirton-wiltshire,connector:2011/chirton/chirton2011a
+CC-2011-GB-0056,CC-2011-GB-0117,2.00,override,merged,crop_decoder:2011-07-29-west-woodhay-down-wiltshire,connector:2011/rivar/rivar2011
 CC-2011-GB-0058,CC-2011-GB-0093,2.00,"dates 2011-08-04/2011-08-04, names 1.00",merged,crop_decoder:2011-08-04-bridge-inn-wiltshire,connector:2011/bridgeinn/bridgeinn2011a
 CC-2011-GB-0062,CC-2011-GB-0104,2.00,"dates 2011-08-06/2011-08-06, names 1.00",merged,crop_decoder:2011-08-06-furze-knoll-wiltshire,connector:2011/furzeknoll/furzeknoll2011a
 CC-2011-GB-0064,CC-2011-GB-0124,2.00,"dates 2011-08-07/2011-08-07, names 1.00",merged,crop_decoder:2011-08-07-temple-farm-wiltshire,connector:2011/templefarm/templefarm2011a
@@ -1876,8 +1905,10 @@ CC-2018-CH-0001,CC-2018-CH-0004,2.00,"dates 2018-06-04/2018-06-04, names 1.00",m
 CC-2018-CH-0002,CC-2018-CH-0003,2.00,"dates 2018-06-17/2018-06-17, names 1.00",merged,crop_decoder:2018-06-17-baggwilgraben-switzerland,connector:2018/Seedorf/Seedorf2018a
 CC-2018-CZ-0001,CC-2018-CZ-0002,2.00,"dates 2018-07-07/2018-07-07, names 1.00",merged,crop_decoder:2018-07-07-bohdankov-czech-republic,connector:2018/Bohdankov/Bohdankov2018a
 CC-2018-FR-0001,CC-2018-FR-0002,2.00,"dates 2018-06-11/2018-06-11, names 1.00",merged,crop_decoder:2018-06-11-sarraltroff-france,connector:2018/Sarraltroff/Sarraltroff2018
+CC-2018-GB-0001,CC-2018-GB-0002,2.00,"override, both numbered (5)",merged,crop_decoder:2018-05-08-willoughby-hedge-wiltshire;connector:2018/WilloughbyHedge/WilloughbyHedge2018a,crop_decoder:2018-05-08-willoughbyhedge-wiltshire
 CC-2018-GB-0001,CC-2018-GB-0036,2.00,"dates 2018-05-08/2018-05-08, names 1.00",merged,crop_decoder:2018-05-08-willoughby-hedge-wiltshire,connector:2018/WilloughbyHedge/WilloughbyHedge2018a
 CC-2018-GB-0003,CC-2018-GB-0039,2.00,"dates 2018-05-26/2018-05-26, names 1.00",merged,crop_decoder:2018-05-26-buckland-down-dorset,connector:2018/bucklanddown/bucklanddown2018a
+CC-2018-GB-0004,CC-2018-GB-0058,2.00,override,merged,crop_decoder:2018-06-02-white-way-gloucestershire,connector:2018/whiteway/whiteway2018a
 CC-2018-GB-0005,CC-2018-GB-0038,2.00,"dates 2018-06-03/2018-06-03, names 1.00",merged,crop_decoder:2018-06-03-bishops-cannings-down-wiltshire,connector:2018/bishopscanningsdown/bishopscanningsdown2018a
 CC-2018-GB-0007,CC-2018-GB-0037,2.00,"dates 2018-06-04/2018-06-04, names 1.00",merged,crop_decoder:2018-06-04-ackling-dyke-dorset,connector:2018/acklingdyke/acklingdyke2018a
 CC-2018-GB-0008,CC-2018-GB-0043,2.00,"dates 2018-06-09/2018-06-09, names 1.00",merged,crop_decoder:2018-06-09-hackpen-hill-wiltshire,connector:2018/hackpenhill/hackpenhill2018a
@@ -1946,8 +1977,10 @@ CC-2020-DE-0001,CC-2020-DE-0002,2.00,"dates 2020-07-26/2020-07-26, names 1.00",m
 CC-2020-FR-0001,CC-2020-FR-0003,2.00,"dates 2020-05-30/2020-05-30, names 1.00",merged,crop_decoder:2020-05-30-lauragais-france,connector:2020/Lauragai/Lauragai2020a
 CC-2020-FR-0002,CC-2020-FR-0004,2.00,"dates 2020-07-05/2020-07-05, names 1.00",merged,crop_decoder:2020-07-05-vimy-france,connector:2020/Vimy/Vimy2020a
 CC-2020-GB-0002,CC-2020-GB-0042,2.00,"dates 2020-05-28/2020-05-28, names 1.00",merged,crop_decoder:2020-05-28-potterne-field-wiltshire,connector:2020/29052020/29052020
+CC-2020-GB-0003,CC-2020-GB-0004,2.00,"override, both numbered (5)",merged,crop_decoder:2020-05-30-cley-hill-wiltshire,crop_decoder:2020-05-30-mid-wilts-way-wiltshire;connector:2020/30052020/30052020
 CC-2020-GB-0004,CC-2020-GB-0043,2.00,"dates 2020-05-30/2020-05-30, names 1.00",merged,crop_decoder:2020-05-30-mid-wilts-way-wiltshire,connector:2020/30052020/30052020
 CC-2020-GB-0005,CC-2020-GB-0060,2.00,"dates 2020-05-31/2020-05-31, names 1.00",merged,crop_decoder:2020-05-31-handley-hill-dorset,connector:2020/dorset001/dorset2020a
+CC-2020-GB-0006,CC-2020-GB-0040,2.00,override,merged,crop_decoder:2020-06-11-crop-circle-ihoopers-wood-wiltshire,connector:2020/11062020/11062020
 CC-2020-GB-0008,CC-2020-GB-0041,2.00,"dates 2020-06-14/2020-06-14, names 1.00",merged,crop_decoder:2020-06-14-crop-circle-wiltshire-at-barbury-castle-wiltshire,connector:2020/14062020/14062020a
 CC-2020-GB-0009,CC-2020-GB-0062,2.00,"dates 2020-06-17/2020-06-17, names 1.00",merged,crop_decoder:2020-06-17-hunts-down-wiltshire,connector:2020/huntsdown/huntsdown2020a
 CC-2020-GB-0010,CC-2020-GB-0044,2.00,"dates 2020-06-21/2020-06-21, names 1.00",merged,crop_decoder:2020-06-21-ackling-dyke-dorset,connector:2020/Ackling/Ackling2020a
@@ -1988,6 +2021,7 @@ CC-2021-GB-0007,CC-2021-GB-0030,2.00,"dates 2021-06-28/2021-06-28, names 1.00",m
 CC-2021-GB-0008,CC-2021-GB-0032,2.00,"dates 2021-06-29/2021-06-29, names 1.00",merged,crop_decoder:2021-06-29-whiston-yorkshire,connector:2021/Whiston/Whiston2021a
 CC-2021-GB-0009,CC-2021-GB-0034,2.00,"dates 2021-07-02/2021-07-02, names 1.00",merged,crop_decoder:2021-07-02-herepath-wiltshire,connector:2021/herepath/herepath2021a
 CC-2021-GB-0010,CC-2021-GB-0036,2.00,"dates 2021-07-04/2021-07-04, names 1.00",merged,crop_decoder:2021-07-04-longwood-warren-hampshire,connector:2021/longwood/longwood2021a
+CC-2021-GB-0011,CC-2021-GB-0041,2.00,override,merged,crop_decoder:2021-07-05-ridge-way-wiltshire,connector:2021/ridgeway/ridgeway2021a
 CC-2021-GB-0013,CC-2021-GB-0026,2.00,"dates 2021-07-18/2021-07-18, names 1.00",merged,crop_decoder:2021-07-18-the-brushes-derbyshire,connector:2021/Brushes/Brushes2021a
 CC-2021-GB-0014,CC-2021-GB-0047,2.00,"dates 2021-07-18/2021-07-18, names 1.00",merged,crop_decoder:2021-07-18-woodcote-lane-hampshire,connector:2021/woodcote/woodcote2021a
 CC-2021-GB-0015,CC-2021-GB-0038,2.00,"dates 2021-07-20/2021-07-20, names 1.00",merged,crop_decoder:2021-07-20-nuns-walk-hampshire,connector:2021/nunswalk/nunswalk2021a
@@ -2048,6 +2082,8 @@ CC-2024-GB-0004,CC-2024-GB-0012,2.00,"dates 2024-07-14/2024-07-14, names 1.00",m
 CC-2024-GB-0005,CC-2024-GB-0011,2.00,"dates 2024-07-19/2024-07-19, names 1.00",merged,crop_decoder:2024-07-19-badbury-rings-dorset,connector:2024/Badbury/Badbury2024a
 CC-2024-GB-0006,CC-2024-GB-0016,2.00,"dates 2024-07-23/2024-07-23, names 1.00",merged,crop_decoder:2024-07-23-roman-road-wiltshire,connector:2024/roman/roman2024
 CC-2024-GB-0007,CC-2024-GB-0014,2.00,"dates 2024-07-28/2024-07-28, names 1.00",merged,crop_decoder:2024-07-28-stoke-charity-hampshire,connector:2024/charity/charity2024a
+CC-2024-GB-0008,CC-2024-GB-0015,2.00,override,merged,crop_decoder:2024-08-08-etchilhampton-wiltshire,connector:2024/lionsgate/lionsgate2024a
+CC-2024-GB-0009,CC-2024-GB-0008,2.00,override,merged,crop_decoder:2024-08-29-lions-gate-wiltshire,crop_decoder:2024-08-08-etchilhampton-wiltshire;connector:2024/lionsgate/lionsgate2024a
 CC-2025-BR-0001,CC-2025-BR-0002,2.00,"dates 2025-11-03/2025-11-03, names 1.00",merged,crop_decoder:2025-11-03-ipuacu-brazil,connector:2025/Ipuacu/Ipuacu2025a
 CC-2025-DE-0001,CC-2025-DE-0002,2.00,"dates 2025-07-20/2025-07-20, names 1.00",merged,crop_decoder:2025-07-20-frieding-germany,connector:2025/Frieding/Frieding2025a
 CC-2025-GB-0002,CC-2025-GB-0013,2.00,"dates 2025-05-15/2025-05-15, names 1.00",merged,crop_decoder:2025-05-15-the-gallops-wiltshire,connector:2025/gallops/gallops2025a
@@ -2055,6 +2091,7 @@ CC-2025-GB-0003,CC-2025-GB-0011,2.00,"dates 2025-06-08/2025-06-08, names 1.00",m
 CC-2025-GB-0004,CC-2025-GB-0014,2.00,"dates 2025-06-22/2025-06-22, names 1.00",merged,crop_decoder:2025-06-22-hackpen-hill-white-horse-wiltshire,connector:2025/hackpenhill/hackpenhill2025a
 CC-2025-GB-0005,CC-2025-GB-0016,2.00,"dates 2025-06-28/2025-06-28, names 1.00",merged,crop_decoder:2025-06-28-ware-farm-manor-devon,connector:2025/ware/ware2005a
 CC-2025-GB-0007,CC-2025-GB-0012,2.00,"dates 2025-07-12/2025-07-12, names 1.00",merged,crop_decoder:2025-07-12-beech-clump-wiltshire,connector:2025/beech/beech2025a
+CC-2025-GB-0008,CC-2025-GB-0009,2.00,override,merged,crop_decoder:2025-07-24-below-long-man-sussex;connector:2025/longman/longman2025a,crop_decoder:2025-below-long-man-wilmington-east-sussex
 CC-2025-GB-0008,CC-2025-GB-0015,2.00,"dates 2025-07-24/2025-07-24, names 1.00",merged,crop_decoder:2025-07-24-below-long-man-sussex,connector:2025/longman/longman2025a
 CC-2026-CH-0001,CC-2026-CH-0002,2.00,"dates 2026-06-23/2026-06-23, names 1.00",merged,crop_decoder:2026-06-23-z-rcher-weinland-ch,connector:2026/Zurcher/Zurcher2026a
 CC-2026-GB-0002,CC-2026-GB-0036,2.00,"dates 2026-04-29/2026-04-29, names 1.00",merged,crop_decoder:2026-04-29-waden-hill-wiltshire,connector:2026/wadenhill/wadenhill2026a
