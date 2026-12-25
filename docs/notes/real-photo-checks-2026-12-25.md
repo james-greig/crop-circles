@@ -125,4 +125,18 @@ All 792 tests pass on the trial copy. Figures: `data/benchmark/combined-2026-12-
 - Worst: the idealised layer of `extra_disc` on a typical photo, which gains 14 m² of invented
   crop. That layer was already known to swing on small changes.
 
-One seed only. Which branch causes which change is being run separately.
+**Which branch does what** (each alone against main, same photos; whole pipeline, as measured;
+better or worse by over 0.002 in overlap):
+
+| | Better | Worse | Average | Lowest | Discs under 10 m, middle error (main 13.5 mm) |
+|---|---|---|---|---|---|
+| Pull request 95 | 25 of 60 | 0 | +0.0017 | -0.001 | 3.8 mm |
+| OpenCV photo reader | 18 of 60 | 32 | -0.0015 | -0.024 | 13.2 mm |
+
+- **Pull request 95** gives the disc gain. In the idealised layer 6 of 54 are better and 3 worse (lowest
+  -0.015), and invented crop goes from 175 to 180 m² in all.
+- **The OpenCV reader** gives nearly all the losses. It is worse on clean photos (-0.0055 on average) and
+  typical ones (-0.0028), and better on hard ones (+0.0036). In the idealised layer it swings from -0.046
+  to +0.097, +0.003 on average.
+
+One seed only. Figures: `data/benchmark/branches-2026-12-25.csv`.
