@@ -3,10 +3,11 @@
 Run on James's Mac, which has the photos. All 20 formations with a saved
 correction; all are on the exploration side. Nothing in `data/geometry` was changed.
 
-## 1. Measured edges (phase 3, step 2), first version
+## 1. Measured edges (phase 3, step 2)
 
-Code: branch `claude/lucid-heisenberg-o049m1` at `c044d8d`, not final. It must be
-run again on the final version. Figures: `data/benchmark/edges-real-2026-12-25.csv`.
+Code: branch `claude/lucid-heisenberg-o049m1`, first at `c044d8d`, then its final version
+`cdfea7f`: every edge is placed the same. Figures: `data/benchmark/edges-real-2026-12-25.csv` and
+`edges-real-final-2026-12-25.csv`.
 
 The plan (2.7) says to stop before step 4 if the map's and the photo's
 positions differ by more than their stated errors on most exploration photos.
@@ -32,12 +33,14 @@ count and paused on the second, for James to decide.
 
 The session's own version of the three counts (`c7dfd11`), run here, gives the same 8, 13 and 20.
 
-**Synthetic photos do not show it.** The session ran the second count on its first 54
-synthetic photos (not its final set): of all points with room, 0.00% are apart on clean photos,
-0.05% on typical and 1.04% on hard ones. So the stated errors are not too small in
-general; real photos have something the synthetic ones lack. Where the two do disagree
-on hard synthetic photos, the map is usually the one that is out (95% of those points,
-the photo 5%). Whether that holds on real photos is not known: they have no known truth.
+**Hard synthetic photos show it too.** An earlier version of this note said the
+opposite, from the first 54 synthetic photos. On the session's full set of 144, whose true edges
+are perfectly sharp, 2 of 48 clean, 2 of 48 typical and 26 of 48 hard photos are over
+5% by the second count. So failing the count does not by itself mean ragged edges. Of the hard photos'
+points that disagree, the map is over two of its own errors from the truth in 97% and
+the photo in 5%: the map's stated error is too small there, mostly in thin crop. Whether that
+is the reason on real photos too is not known, as they have no known truth. See
+`docs/notes/measured-edges-2026-12.md` on the session's branch.
 
 **What the disagreement looks like** (placed points with room, a first look):
 
