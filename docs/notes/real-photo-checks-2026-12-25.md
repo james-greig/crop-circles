@@ -263,5 +263,5 @@ Default suite, seed 3, all on this Mac, against `main`: whole pipeline, tidied l
 - **With the false-arc work** that is undone, and no whole-pipeline tidied layer is worse than `main`. **They belong together.**
 - **One loss:** with both, the tracer alone on typical photos (stage A) reads the measured layer of `spokes` and
   `spokes_one_missing` 0.013 and 0.019 lower. That comes from the false-arc branch, not from the centre.
-- **The harder designs** (seed 1, whole pipeline, centre fix alone against `main`): every tidied layer compared is better, by
-  0.018 to 0.121, and the measured layer is the same. Invented area falls a little.
+- **The harder designs** (seed 1, whole pipeline, centre fix alone against `main`): 32 of 33 tidied layers are better, by 0.018
+  to 0.121; one on a hard photo is 0.022 worse (see the CSV). The measured layer is the same. Invented area falls a little.
