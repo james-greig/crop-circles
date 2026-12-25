@@ -52,3 +52,23 @@ Seeds 1–4, 20 photos of each grain (`data/benchmark/map-grain-before-2026-12-2
 4. All tests pass, with a new one for the specks.
 
 Settings are chosen on seeds 1–4 and checked once on 9–10. Real photos settle nothing.
+
+## Is the explanation right?
+
+The explanation was: a bright grain in standing crop is misread as flattened by the colour mix, is then read for its own
+brightness, and that confirms and enlarges it. As the truth is known here, exactly the misread pixels can be barred
+from setting a level, with nothing else changed. Seeds 1–4, 20 photos of each grain; false crop round specks, m² a photo:
+
+| Version 6, with | strong | of the rise over v5, gone | close | of the rise over v5, gone |
+|---|---|---|---|---|
+| nothing barred | 233 | | 225 | |
+| misread flattened pixels barred from the narrow-crop reading | 185 | 72% | 193 | 113% |
+| misread flattened pixels barred from every level | 181 | 78% | 189 | 128% |
+| no narrow crop of either kind read for its own brightness | 171 | 93% | 183 | 149% |
+| *version 5* | *167* | | *197* | |
+
+- **Mostly right.** Barring the misread specks removes 78% of the rise in strong grain and all of it in close grain.
+- **It has a second half.** Dark grains do the same the other way: narrow "standing" crop, much of it misread, also sets its own level.
+  In strong grain that is also why version 6 misses more flattened crop (4.2%, against 2.4% with neither read and 2.0% in version 5).
+- No rule can use the truth, so these rows show only what is there to be gained. Barring all narrow crop is not a cure: reading it is what
+  mended narrow crop's edges in version 6.
