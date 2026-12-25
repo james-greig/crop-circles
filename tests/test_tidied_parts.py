@@ -128,6 +128,31 @@ class CentreOfTheTurns(unittest.TestCase):
         copy, inside = vz._disc_map(flat, trace.to_px(F, (0, 0)), 32 * trace.px_per_m(F))
         self.assertGreater(vz._agree(copy, vz._turn(copy, 72), inside), 0.95)
 
+    def test_the_small_copy_keeps_the_centre_in_its_middle(self):
+        """At both sizes used, and for small and large designs: a disc about C comes out about the point _turn turns
+        about. This is what symmetry_centre, symmetry_scores, _band_score and band_symmetries all rest on."""
+        C = trace.to_px(F, (3.3, -2.1))
+        for size in (128, vz.SYM_PX):
+            for across in (30, 60):
+                R = across / 2 * trace.px_per_m(F)
+                copy, _ = vz._disc_map(vz.paint([disc(across / 4, x=3.3, y=-2.1)], F, (N, N)), C, R, size)
+                yy, xx = np.mgrid[:size, :size]
+                got = [float((v * copy).sum() / copy.sum()) for v in (xx, yy)]
+                self.assertLess(math.dist(got, (size / 2 - 0.5,) * 2), 0.1, (size, across))
+
+    def test_each_ring_turns_about_its_own_centre(self):
+        """Six triangles in the middle about a point 0.6 m from the outer ones' centre: band_centres finds both."""
+        shapes = []
+        for x, tri in ((0.0, ((14, -3), (26, 1), (14, 3))), (0.6, ((3, -0.6), (8, 0.8), (3, 1)))):
+            for i in range(6):
+                a = math.pi * i / 3
+                shapes.append({"type": "polygon", "fill": "flat", "points": [
+                    [x + q[0] * math.cos(a) - q[1] * math.sin(a), q[0] * math.sin(a) + q[1] * math.cos(a)] for q in tri]})
+        ppm, C = trace.px_per_m(F), tuple(trace.to_px(F, (0, 0)))
+        bands = vz.band_centres(vz.paint(shapes, F, (N, N)), C, 31 * ppm, ppm, {"order": 6, "mirror": None})
+        self.assertLess(math.dist(trace.to_m(F, bands[0][2]), (0.6, 0.0)), 0.03)
+        self.assertEqual([b[2] for b in bands[1:]], [C, C])
+
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class RingOrders(unittest.TestCase):
