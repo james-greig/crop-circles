@@ -288,5 +288,50 @@ class RingsAside(unittest.TestCase):
         self.assertEqual(self.found(flat)[1], [])
 
 
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class RoundSided(unittest.TestCase):
+    """A narrow flattened strip round a standing ring, twelve standing triangles beyond it (CC-2020-GB-0007).
+    Found as straight paths end to end, it gave the ring's round edge corners."""
+
+    def design(self, sides=None):
+        """The standing middle is round, or has this many straight sides."""
+        at = lambda r, deg: [r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))]  # noqa: E731
+        middle = disc(8.9, "standing") if sides is None else {
+            "type": "polygon", "fill": "standing", "points": [at(9.5, 360 * (k + 0.5) / sides) for k in range(sides)]}
+        tips = [{"type": "polygon", "fill": "standing", "points": [at(10.3, 30 * k - 11), at(10.3, 30 * k + 11), at(12.6, 30 * k)]}
+                for k in range(12)]
+        return vz.paint([disc(20), middle, disc(7.6)] + tips, F, (N, N))
+
+    def sorted_out(self, flat):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        inside = np.ones((N, N), np.uint8)
+        # as in vectorise where the crop round the ring is taken for standing: only the disc is painted
+        painted = vz.paint([disc(7.6)], F, (N, N))
+        yy, xx = np.mgrid[:N, :N]
+        near = flat * (np.hypot(xx - C[0], yy - C[1]) < 12 * ppm).astype(np.uint8)
+        paths = vz.thin_paths(near.astype(np.float32), near, painted, ppm, inside)
+        circles = [(C[0], C[1], 8.9 * ppm, 360.0)]
+        return paths, vz.round_sided(paths, flat, circles, ppm)
+
+    def test_strips_along_a_round_edge_are_not_straight_paths(self):
+        paths, (kept, bends) = self.sorted_out(self.design())
+        self.assertGreater(len(paths), 5)
+        self.assertEqual((len(kept), bends), (0, len(paths)))
+
+    def test_a_ring_with_straight_sides_keeps_its_paths(self):
+        """Twelve straight sides lie within 0.3 m of a circle, but closer to straight lines."""
+        paths, (kept, bends) = self.sorted_out(self.design(12))
+        self.assertGreater(len(paths), 5)
+        self.assertEqual((len(kept), bends), (len(paths), 0))
+
+    def test_a_straight_path_past_a_circle_is_kept(self):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        path = {"type": "path", "points": [[-14, 9.6], [14, 9.6]], "width": 0.9, "fill": "flat"}
+        flat = vz.paint([disc(9), disc(8, "standing"), path], F, (N, N))
+        a, b = (tuple(map(float, trace.to_px(F, q))) for q in path["points"])
+        given = [(a, b, 0.9 * ppm)]
+        self.assertEqual(vz.round_sided(given, flat, [(C[0], C[1], 9 * ppm, 360.0)], ppm), (given, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

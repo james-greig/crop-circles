@@ -298,7 +298,11 @@ Two kinds of vectors, for two jobs.
      end comes within 2 m of a ring or another path: streaks in a noisy map
      lead nowhere, and the neck where two triangles' points touch meets only
      areas. A slit along a ring's edge (over half its length within 0.4 m of
-     the ring) is the ring's, not a path. The areas then leave the paths
+     the ring) is the ring's, not a path. Nor are paths laid end to
+     end round a circle the search found, where the map's edge beside them lies
+     1.5 times closer (rms, over all of them together) to that circle than to a
+     straight line each (`round_sided`, 2026-12-25; CC-2020-GB-0007): the crop
+     is left to the areas. A ring with straight sides keeps its paths. The areas then leave the paths
      alone, so a joined break is not cut open again. No angle or spacing is
      assumed.
      **Corners** (`join_corners`): where walls meet, the corner is wider than
@@ -826,7 +830,8 @@ symmetry averaging removes and invents elements, the outer ring is made
 round twice, and most analyses read the idealised trace. Until the
 vectoriser is rebuilt as a measuring instrument and benchmarked:
 - no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the eleven
-  re-traces James approved on 2026-12-25 (data/geometry/README.md);
+  re-traces James approved on 2026-12-25, one of them replaced again that day
+  (data/geometry/README.md);
 - the analyses read the measured layer only, and leave blank what it cannot
   support (docs/analysis.md);
 - the site keeps showing the intended design (the idealised trace), labelled

@@ -1705,6 +1705,9 @@ RING_ARC_GAP_M = 0.3     # ... broken where no flattened crop shows across it fo
 RING_ARC_SLACK_M = 0.4   # ... its crop and edges read this far beyond the two circles found for it
 RING_ARC_MIN_PTS = 5     # ... each radius the median of its edge points there, if this many; else of where
                          # the crop changes along rays across it
+SIDE_REACH_M = 0.4         # a path runs along a circle if the circle is within this of its side ...
+SIDE_SHARE = 0.7           # ... along this share of it, the map's edge showing there too; it is no straight path ...
+SIDE_BETTER = 1.5          # ... if that edge lies this many times closer (rms) to the circle than to a straight line
 RING_SIDE_FLAT = 0.3     # a pair of circles is a thin ring if the crop is flattened across it (RING_ARC_SLACK_M
                          # either side) along half of it at least, and along at most this share of circles
                          # 0.5 m outside and inside it
@@ -1819,6 +1822,55 @@ def ring_arcs(flat, ring, ppm):
                 continue
             out.append((cx, cy, radii[0], radii[1], t0, t1))
     return out
+
+
+def round_sided(paths, flat, circles, ppm):
+    """(the paths whose sides are straight, how many were not): a strip of flattened crop between a circle
+    and something else, such as CC-2020-GB-0007's between a standing ring and the bases of twelve
+    triangles, is found as straight paths end to end, which gives the circle false corners.
+
+    circles: those the search found and choose_circles had no use for, as crop on both sides was painted
+    alike. The paths running along one (the circle within SIDE_REACH_M of their side, and the map's edge
+    showing there, along SIDE_SHARE of their length) are judged together: they are dropped if that edge lies
+    SIDE_BETTER times closer to the circle than to straight lines, one fitted to each path's part of it. The
+    crop is then traced from its outline, with any path running along half its length there: it would cut
+    across the round edge. Nothing is made round here, and a ring with straight sides keeps
+    its paths."""
+    if not circles or not paths:
+        return paths, 0
+    cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    pts = edge_out(flat)(np.concatenate([c[:, 0, :] for c in cs]).astype(np.float64)) if cs else np.zeros((0, 2))
+    turn = lambda v: (v + math.pi) % (2 * math.pi) - math.pi  # noqa: E731
+    bent = set()
+    for cx, cy, r in (c[:3] for c in circles):
+        o = np.array([cx, cy])
+        d = np.hypot(*(pts - o).T)
+        near = np.abs(d - r) < SIDE_REACH_M * ppm
+        E, dE = pts[near], d[near] - r
+        ang = np.arctan2(E[:, 1] - cy, E[:, 0] - cx)
+        along, part, straight, curved = [], [], 0.0, 0.0
+        for i, (p, q, w) in enumerate(paths):
+            a, b = np.asarray(p, float), np.asarray(q, float)
+            ta, tb = (math.atan2(v[1] - cy, v[0] - cx) for v in (a, b))
+            half, mid = abs(turn(tb - ta)) / 2, ta + turn(tb - ta) / 2
+            on = np.abs(turn(ang - mid)) < half
+            s = np.linspace(0, 1, max(8, int(np.hypot(*(b - a)) / 2)))[:, None]
+            off = np.abs(np.hypot(*(a + s * (b - a) - o).T) - r)
+            if on.sum() < 8:
+                continue
+            shows = np.histogram(turn(ang[on] - mid), bins=max(4, int(2 * half * r / 3)), range=(-half, half))[0] > 0
+            share = min((off < w / 2 + SIDE_REACH_M * ppm).mean(), shows.mean())
+            if share >= 0.5:
+                part.append(i)
+            if share < SIDE_SHARE:
+                continue
+            e = E[on] - E[on].mean(0)
+            straight += float(((e @ np.linalg.svd(e, full_matrices=False)[2][1]) ** 2).sum())
+            curved += float((dE[on] ** 2).sum())
+            along.append(i)
+        if along and curved * SIDE_BETTER ** 2 < straight:
+            bent.update(part)
+    return [p for i, p in enumerate(paths) if i not in bent], len(bent)
 
 
 def paint_arcs(shape, arcs):
@@ -3332,6 +3384,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if large:
         info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside)
+    if paths:
+        paths, bends = round_sided(paths, flat, [q for q in found if not any(q is k for k in circles)], ppm)
+        if bends:
+            info["paths_round"] = bends
     on_paths = paint_paths(np.zeros_like(painted), paths)
     painted = np.maximum(painted, on_paths)
     # standing walls in flattened crop (the dark lines of CC-2022-GB-0012's star): the same search on the

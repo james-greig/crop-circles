@@ -1868,8 +1868,22 @@ of a six-fold design look two-fold; the idealised layer fell from 0.878 to
 fail plainly (under half its score). CC-2020-GB-0007's inner part had been
 called two-fold by the same mistake.
 
-**Not fixed.** CC-2020-GB-0007's thin ring is drawn with 12 straight sides.
-Four of CC-2021-GB-0017's eight linking arcs are missing: the photo does not
+**The thin ring's straight sides, fixed the same day.** CC-2020-GB-0007's thin
+ring first came back as 12 straight paths. It is a strip between a standing
+ring, whose edge is a circle (8.86 m, found all the way round), and the bases
+of twelve triangles. `choose_circles` had no use for that circle, as the crop
+on both sides was painted standing. `round_sided` now drops paths whose edge
+lies closer to such a circle than to straight lines, and the strip is traced
+from its outline. The disagreement with the map went from 7.06% to 6.80%. No
+other of the 18 formations changes, in either layer. Made-up rings with 12 and
+8 straight sides keep their paths.
+On the benchmark (seed 3, not used for tuning; typical at stages A and B, hard
+at stage B: 60 runs, old code against new) 109 of 113 layers score the same.
+The other four are measured layers at typical/A, and overlap rises in each:
+concentric_rings 0.631 to 0.637, extra_disc 0.893 to 0.907, hand_built_discs
+0.892 to 0.906, ring_6_discs 0.903 to 0.916.
+
+**Not fixed.** Four of CC-2021-GB-0017's eight linking arcs are missing: the photo does not
 show them clearly enough. CC-2022-GB-0011 has two false marks at its inner
 edge, from another step. The measured layer of CC-2020-GB-0021 has three of
 its six curves.
