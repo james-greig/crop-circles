@@ -108,10 +108,10 @@ TRACK_FALLBACK_M = 0.9  # a tramline whose tracks are not found: tracks assumed 
 MIN_VAR = 1.0
 EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two crops' difference in brightness (edge_odds)
 EDGE_NEAR_M = 0.7       # ... each crop's brightness beside an edge being that of its own pixels within about this far (Gaussian sd) ...
-EDGE_PRIOR = 0.05       # ... weighed against its brightness further off as if this share of the window showed that
+EDGE_PRIOR = 0.02       # ... weighed against its brightness further off as if this share of the window showed that
 EDGE_PASSES = 2         # the edges are placed this many times, each time from the last
 EDGE_BLUR_PX = 1.0      # the photo's blur (Gaussian sd), for crop too narrow to have pixels clear of its edges ...
-NARROW_SHOWN = 0.5      # ... whose brightness is read only where this share of what a pixel shows is its own
+NARROW_SHOWN = 0.7      # ... whose brightness is read only where this share of what a pixel shows is its own
 VERSION = 6             # 2: brightness places the edges, low contrast per area, the whole design covered
                         # 3: low contrast only where the light is far from the field's
                         # 4: local light no longer follows the crop; lines across the whole field are not followed
