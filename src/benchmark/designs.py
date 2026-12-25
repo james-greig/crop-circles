@@ -360,6 +360,12 @@ def harder():
             [region(f"triangle {k}", *polar(mid, a), 1.5, here) for k, a in enumerate(at)]
             + [region(f"no triangle at {(a + 60) % 360:.0f} degrees", *polar(mid, a + 60), 1.5, else_) for a in at], "symmetric")
 
+    at = (0.0, 180.0)              # small beside the rest of the design, so that eight-fold is plainly the design's order
+    add("two_in_eight", "mixed symmetry",
+        [ring(*OUTER)] + _discs(8, 21.5, 3.6) + [polygon([polar(11.0, a), polar(4.0, a - 50), polar(4.0, a + 50)]) for a in at],
+        [region(f"triangle {k}", *polar(5.0, a), 1.2, "flat") for k, a in enumerate(at)]
+        + [region(f"no triangle at {a + 90:.0f} degrees", *polar(5.0, a + 90), 1.2, "standing") for a in at], "symmetric")
+
     # -- thin curves 0.35 m wide, each up to 0.45 m out of place at mid-length (so up to 0.9 m from its copies)
     d, rho, w = 14.0, 18.0, 0.35
     ends = [math.degrees(math.acos((r * r - d * d - rho * rho) / (2 * d * rho))) for r in (29.0, 5.0)]
@@ -398,6 +404,15 @@ def harder():
              {"name": "ragged edge has no corners", "kind": "uncornered", "x": 0.0, "y": 0.0, "r": 15.8},
              {"name": f"the {n} sides", "kind": "sided", "x": 0.0, "y": 0.0, "r": round(10.7 * (1 + math.cos(math.pi / n)) / 2, 3),
               "n": n, "deg": deg}], "straight edges")
+
+    # -- a ragged round edge with only a narrow standing gap between it and the flattened crop beyond
+    e = 12.0
+    star = polygon([polar(17.5 if k % 2 else e + 0.5, 22.5 * k) for k in range(16)], "standing")
+    add("ragged_gap", "round or sided",
+        [ring(*OUTER), circle(0, 0, 22.5), star, ragged(0, 0, e, 0.10, 51), circle(0, 0, 10.3, "standing"), circle(0, 0, 8.0)],
+        [_band("ragged ring", 10.3, 11.8, "flat"), _true_circle("ragged edge's radius", e, 0.15),
+         {"name": "ragged edge has no corners", "kind": "uncornered", "x": 0.0, "y": 0.0, "r": e},
+         region("star tip 0", *polar(14.3, 22.5), 1.0, "standing")], "straight edges")
 
     # -- long thin arcs from disc to disc, and the same design without them
     far, rho, w = 21.0, 22.0, 0.45

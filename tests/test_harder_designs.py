@@ -117,14 +117,15 @@ class Faults(unittest.TestCase):
         self.fails("gapped_rings", s[:-1], "centre disc")
 
     def test_the_whole_designs_symmetry_forced_on_the_middle(self):
-        for name, n in (("two_in_six", 2), ("three_in_six", 3)):
+        for name, n in (("two_in_six", 2), ("three_in_six", 3), ("two_in_eight", 2)):
             s = self.shapes(name)
+            fold, gone, copied = (6, [CLEAR], []) if name == "two_in_six" else (8 if "eight" in name else 6, [], [CLEAR])
             here = [p["name"] for p in CASES[name]["probes"] if p["name"].startswith("triangle")]
             none = [p["name"] for p in CASES[name]["probes"] if p["name"].startswith("no triangle")]
-            self.fails(name, s[:-n], *here, *([CLEAR] if n == 2 else []))      # outvoted: gone
-            turned = [polygon([polar(math.hypot(*p), math.degrees(math.atan2(p[1], p[0])) + 60 * k) for p in t["points"]],
-                              t["fill"]) for t in s[-n:] for k in range(6)]
-            self.fails(name, s[:-n] + turned, *none, *([CLEAR] if n == 3 else []))                    # copied into every place
+            self.fails(name, s[:-n], *here, *gone)      # outvoted: gone
+            turned = [polygon([polar(math.hypot(*p), math.degrees(math.atan2(p[1], p[0])) + 360 / fold * k) for p in t["points"]],
+                              t["fill"]) for t in s[-n:] for k in range(fold)]
+            self.fails(name, s[:-n] + turned, *none, *copied)                    # copied into every place
 
     def test_curves_lost_or_put_where_the_symmetry_has_them(self):
         s = self.shapes("loose_curves")
@@ -165,6 +166,14 @@ class Faults(unittest.TestCase):
             name = f"ragged_and_{n}_sides"
             s = self.shapes(name)
             self.fails(name, s[:2] + [side(18, 15.8)] + s[3:], "ragged edge has no corners")
+
+    def test_the_ring_beside_a_narrow_gap(self):
+        s = self.shapes("ragged_gap")
+        side = designs.sided(18, 12.0 / (0.5 * (1 + math.cos(math.pi / 18))), 3.0)
+        self.fails("ragged_gap", s[:3] + [side] + s[4:], "ragged edge has no corners")
+        self.fails("ragged_gap", s[:3] + [circle(0, 0, 11.7)] + s[4:], "ragged edge's radius")
+        self.fails("ragged_gap", s[:3] + s[4:], "ragged ring", "ragged edge's radius", "ragged edge has no corners")
+        self.fails("ragged_gap", s[:2] + s[3:], "star tip 0", "ragged edge's radius", "ragged edge has no corners", CLEAR)
 
     def test_corners_found_on_an_outline_with_curved_edges_too(self):
         """One curved edge among straight ones: the painter then cuts every edge into short steps."""
