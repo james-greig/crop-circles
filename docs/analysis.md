@@ -943,7 +943,9 @@ baseline. Primary, one-sided.
 8. **Shuffle.** Design vectors shuffled among the sample's formations of the same calendar year and
    country, 10,000 draws with `confirm.py`'s seed; the baseline is the median count; p is one-sided.
 9. **Copying baseline.** Known teams' formations with plans or footage dated before: 2 in the
-   index (both footage), 30 needed, so "not available"; a result could score at half weight at most.
+   index when this was written (both footage), 30 needed, so "not available"; a result could score at half
+   weight at most. The first batch of dated claims, merged later on 2026-12-25, brings it to 13 (15 with
+   commissioned ones that name no team), still too few.
 
 **Does an embedding follow the design, or the photo?** The shuffle does not protect against this.
 Formations close in time and place share the photographer, the flight, the crop's ripeness and the
@@ -1103,7 +1105,7 @@ formations (85,078 pairs). The 95% intervals of the photos' lead in check 3 are 
   designs of 2001. One pair, CC-2020-GB-0003 and CC-2020-GB-0004, is the same design on the same day about 1 km apart, so probably
   one formation recorded twice (merged into `CC-2020-GB-0003` after this run, on 2026-12-25); the version without near pairs leaves it out.
 - *Alike is not a series by one maker.* Fashion within a season, or one team copying another, would give the same count, and the copying
-  baseline that should tell these apart is not available (2 formations, 30 needed).
+  baseline that should tell these apart is not available (at most 15 formations by now, 30 needed).
 
 **Could the holdout settle it?** Hardly. The holdout was not looked at; if it has drawings as often as the exploration split, it
 gives about 181 groups, 80 close pairs and 5 alike pairs by shuffling. In 200 random samples of that size from the exploration
