@@ -90,12 +90,14 @@ formation the evidence cannot explain stays **unexplained**.
 ```
 data/
   index/        merged index: one CSV per table, id_map.csv (stable IDs);
+                match_overrides.csv and source_corrections.csv (reviewed decisions);
                 index.sqlite is rebuilt, not committed
   sources/      sources.csv (archives and their stance) and one folder per
                 source with its facts-only records and a README
   geo/          geocodes.csv (place names matched to coordinates) and their measured precision
   geometry/     photo_candidates.csv and photo_picks.csv (which photo to trace);
                 rectify/ (perspective correction per formation);
+                evidence/ (records of how each was made, never overwritten; none written yet);
                 drafts/ (automatic traces awaiting review); <id>.json, reviewed
                 traces, one per formation
   analysis/     derived feature tables; split.csv and the idea, test and holdout ledgers;
@@ -107,10 +109,10 @@ src/
   analysis/     sky on the night, symmetry, construction, ratio tests, feature rows
   geo/          British National Grid to WGS84; offline geocoding against OS Open Names and GeoNames
   geometry/     the geometry format, SVG rendering, area and boundary length; pick.py, the photo
-                picker; homography.py and rectify.py, perspective correction; trace.py,
-                the tracer; vectorise.py, the vectoriser; construct.py, its construction
-                lines and circles; cropmap.py, the flattened-crop probability map;
-                review.py, the review editor
+                picker; homography.py and rectify.py, perspective correction; evidence.py, the
+                permanent record of how each correction was made; trace.py, the tracer;
+                vectorise.py, the vectoriser; construct.py, its construction lines and circles;
+                cropmap.py, the flattened-crop probability map; review.py, the review editor
   ingest/       one collector and one loader per source; wayback.py for archived sites
   publish/      the site's catalogue data and geometry files, from the index database; coast.py, the globe's coastlines
   storage/      backup of the local cache to a private R2 bucket
@@ -136,6 +138,8 @@ python3 src/ingest/photo_fetch.py status
 python3 src/geometry/pick.py rank          # rank fetched photos for tracing
 python3 src/geometry/pick.py review        # confirm picks at http://127.0.0.1:8765
 python3 src/geometry/rectify.py mark       # correct perspective at http://127.0.0.1:8766
+python3 src/geometry/evidence.py list      # which corrections have an evidence record (docs/data-model.md)
+python3 src/geometry/evidence.py check     # no record altered or missing
 python3 src/geometry/trace.py trace <id>   # trace a corrected photo into a draft vector, with an overlay
                                            # (in the tracing environment below it uses the vectoriser)
 python3 src/geometry/trace.py accept <id>  # after checking the overlay: write data/geometry/<id>.json

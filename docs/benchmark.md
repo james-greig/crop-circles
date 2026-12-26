@@ -4,10 +4,17 @@ Phase 1 of the vectoriser rebuild (docs/vectoriser-review-2026-12.md). It
 replaces judging traces by eye on a few photos with a score against known
 truth. Every later change to the tracing pipeline is judged on this score.
 
+**Every score here from synthetic photos dated before 2026-12-25 was taken on
+pictures that drew shapes 4–38 mm too large.** They are fixed. The new
+baseline, and how far the old numbers still hold, are in
+[Corrected pictures and new scores](#corrected-pictures-and-new-scores-2026-12-25).
+
 ```bash
 ~/research/crop-circles-env/bin/python src/benchmark/run.py all --jobs 6 --out <dir>   # the suite
 ~/research/crop-circles-env/bin/python src/benchmark/run.py report <dir> --csv <file>   # a table
 ~/research/crop-circles-env/bin/python src/benchmark/run.py one star typical B          # one run
+~/research/crop-circles-env/bin/python src/benchmark/run.py all --set twins --stages B --measured --seeds 1-3 --out <dir>   # or departures, empty
+~/research/crop-circles-env/bin/python src/benchmark/run.py rescore <dir> --out <dir2>   # saved traces, scored again
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py all --out <dir>           # real photos, nudged marks
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py pairs --out <dir>         # second photos of pairs
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
@@ -120,6 +127,14 @@ python3 src/benchmark/fetch_photos.py    # repeat.py only: 22 photos, 40 MB, abo
   | roundness_pct | how far the outer edge is out of round in the trace's own metres (true value 0, or 3 for the out-of-round design) |
   | scale_err_pct, anisotropy_pct | the trace's metres against the ground's, and its stretch in one direction |
   | probes | each case's probes, pass or fail |
+
+- **Pass-mark scores** (`src/benchmark/passmarks.py`): the rows of the
+  phase 3 plan's table (2.7) that the scores above do not cover. What a trace
+  gives no answer to is scored "not given".
+- **Three more sets of designs**: planted departures from round and straight
+  (`designs.departures`), empty fields (`designs.empty_fields`) and twins that
+  differ by one flaw (`src/benchmark/twins.py`). They are run with `--set`
+  and are not part of the suite.
 
 ## Limits
 
@@ -1811,9 +1826,444 @@ its true area on seed 2, against 1.28 with 4:4:4 and 1.31 on the Mac.
 Tests: `tests/test_cropmap.py`, classes `Edges`, `Shadow`, `WholeDesign` and
 `Report`. `test_grainy_crop_in_good_light_is_read` holds the corrected rule.
 
+## Parts lost by the tidying (2026-12-25)
+
+The re-trace of 2026-12-25 held back several formations whose idealised layer
+had lost or merged parts that the measured layer has. The causes, and what was
+changed in `src/geometry/vectorise.py` (rules in `docs/vectorisation.md`):
+
+| Cause | Seen on | Change |
+|---|---|---|
+| A later area drawn over parts already traced | CC-2020-GB-0005 (centre disc), CC-2020-GB-0024 (gap between inner rings), CC-2020-GB-0007 (thin ring, traced as 12 paths) | `repaint_covered` looks under circles too, for paths too, and before rings are made |
+| One symmetry for the whole design | CC-2021-GB-0017 (two triangles) | `band_symmetries` |
+| Thin curves whose copies lie further out of place than they are wide | CC-2020-GB-0021 (six curves), CC-2021-GB-0017 (linking arcs) | `curve_copies` |
+| A thin ring about another centre | CC-2021-GB-0017 (outer ring) | `rings_off_centre`, `lay_aside` |
+
+**On the 18 real formations** (agreed corrections of 2026-12-24; share of
+overlap with the crop map). The measured layer is identical in all 18, and the
+idealised layer in 13. The other five:
+
+| Formation | Measured | Idealised before | Idealised now |
+|---|---|---|---|
+| CC-2020-GB-0005 | 0.766 | 0.627 | 0.652 |
+| CC-2020-GB-0007 | 0.877 | 0.787 | 0.821 |
+| CC-2020-GB-0021 | 0.890 | 0.856 | 0.843 |
+| CC-2020-GB-0024 | 0.879 | 0.833 | 0.847 |
+| CC-2021-GB-0017 | 0.780 | 0.712 | 0.740 |
+
+CC-2020-GB-0021 scores lower with its curves at full length because the crop
+map shows only 6% of curves that thin. Without the curves it scores 0.871
+before and after.
+
+**On the benchmark** (seed 2, typical at stages A and B, hard at stage B: 60
+runs, old code against new): 113 of 114 layers score the same. The other is
+the idealised layer of bit_ring/typical at stage A, 0.8577 to 0.8575. So the
+change does no harm here, but the benchmark does not show its gain: none of
+its designs has these faults. Made-up designs that do are in the tests.
+
+**A first version was wrong.** It gave a ring a lower order when the design's
+order scored under 0.8 of it. On seed 2 of pinwheel/hard, damage made a ring
+of a six-fold design look two-fold; the idealised layer fell from 0.878 to
+0.850 and took in 11 m² of damage. The turns a lower order lacks now have to
+fail plainly (under half its score). CC-2020-GB-0007's inner part had been
+called two-fold by the same mistake.
+
+**The thin ring's straight sides, fixed the same day.** CC-2020-GB-0007's thin
+ring first came back as 12 straight paths. It is a strip between a standing
+ring, whose edge is a circle (8.86 m, found all the way round), and the bases
+of twelve triangles. `choose_circles` had no use for that circle, as the crop
+on both sides was painted standing. `round_sided` now drops paths whose edge
+lies closer to such a circle than to straight lines, and the strip is traced
+from its outline. The disagreement with the map went from 7.06% to 6.80%. No
+other of the 18 formations changes, in either layer. Made-up rings with 12 and
+8 straight sides keep their paths.
+On the benchmark (seed 3, not used for tuning; typical at stages A and B, hard
+at stage B: 60 runs, old code against new) 109 of 113 layers score the same.
+The other four are measured layers at typical/A, and overlap rises in each:
+concentric_rings 0.631 to 0.637, extra_disc 0.893 to 0.907, hand_built_discs
+0.892 to 0.906, ring_6_discs 0.903 to 0.916.
+
+**An uneven ring on CC-2020-GB-0024, same cause, another step.** Its second
+ring's outer edge was drawn with 18 straight sides. The search finds that edge
+as a circle (11.33 m, all the way round), but `choose_circles` drops it, as the
+crop on both sides is mostly flattened, and the edge was then traced as the
+outline of an area. `round_outline` now compares two accounts of such an
+outline: a circle fitted to it, and the best set of straight sides, each number
+either uses costing the same (Bayesian information criterion). It becomes the
+circle only if that wins by 10. Here it wins by 72, on the averaged map. As a
+check outside the tracer, the same comparison along that edge on the map as
+seen, before any symmetry is used, gives the circle by 29; the ring's inner
+edge, a circle all along, gives 12. The rule can't tell a circle from many straight sides on a ragged edge: at
+this size, made-up rings with 9 and 12 sides keep them, and from about 16
+sides they read as round.
+
+On the 18 real formations nothing else changes, in either layer. The overlap
+of CC-2020-GB-0024's idealised layer with the crop map is level (0.847 to
+0.846). On the benchmark (seed 3; typical at stages A and B, hard at stage B:
+60 runs, old code against new) 112 of 113 layers score the same. The other,
+bit_ring/typical/B as measured, gains: overlap 0.9597 to 0.9604, largest radius
+error 4.1% to 2.0%. The shapes built slightly off true (`--set departures`,
+seeds 1-2, 12 runs) score the same throughout, so nothing planted there is
+rounded off that was not before.
+
+A first version also took over outlines the tracer already drew as circles, and
+gave them the search's circle, which is placed less carefully: 19 of the 113
+layers moved, some radii a little worse. The rule now acts only on an outline
+that would come out with corners, and fits the circle to that outline.
+
+**Not fixed.** Four of CC-2021-GB-0017's eight linking arcs are missing: the photo does not
+show them clearly enough. CC-2022-GB-0011 has two false marks at its inner
+edge, from another step. The measured layer of CC-2020-GB-0021 has three of
+its six curves.
+
+Tests: `tests/test_tidied_parts.py`.
+
+## Corrected pictures and new scores (2026-12-25)
+
+Step 1 of the phase 3 plan (docs/phase-3-plan.md, 2.3, 2.5 and 2.7). The
+synthetic pictures now draw every shape at its true size, and every row of the
+plan's pass-mark table has a score. The tracer was not changed.
+
+### The pictures drew shapes too large
+
+`render.py` painted the field with OpenCV's `circle`, `fillPoly` and `line`.
+These fill a shape and also every pixel its outline touches, which adds about
+half a ground pixel all round. Standing centres are shapes too, so they grew
+as well, and rings came out nearer their neighbours than designed.
+
+A pixel now belongs to a shape only when its centre is inside. In the picture,
+a pixel on an edge is blended by the share of it that is covered (8 × 8
+samples). `TrueSize` in `tests/test_benchmark.py` fails on the old painter (a
+4 m disc photographed at 4.017 m) and passes on the new one.
+
+Edge too far out, in mm (negative: too far in), on an overhead picture:
+
+| | clean, before | clean, after | hard, before | hard, after |
+|---|---|---|---|---|
+| **Painted ground** (20 and 14 px/m) | | | | |
+| disc, radius 1.2 m | 22.5 | −0.1 | 38.3 | 0.0 |
+| disc, radius 4 m | 20.4 | −0.1 | 32.1 | −0.1 |
+| disc, radius 30 m | 4.7 | −0.1 | 16.8 | −0.1 |
+| hole of a 29–30 m ring | 5.8 | −0.1 | 15.7 | −0.1 |
+| arc, 9–13 m, 40° | 17.8 | 0.0 | 30.9 | 0.0 |
+| star | 21.3 | 0.0 | 31.2 | 0.0 |
+| path 0.6 m wide, level (half width) | 23.9 | 0.0 | 19.7 | 0.0 |
+| path 0.6 m wide, at 30° (half width) | 25.1 | 0.0 | 15.7 | 0.0 |
+| **Finished picture** (11 and 7 px/m) | | | | |
+| outer ring, outside | 5.7 | 0.1 | 11.9 | 1.3 |
+| outer ring, inside | 6.5 | −0.8 | 16.1 | 0.1 |
+| disc, radius 4 m | 17.7 | −0.3 | 27.4 | −0.8 |
+| disc, radius 2 m | 18.1 | −1.4 | 24.7 | −1.8 |
+| disc, radius 6 m | 18.8 | −0.4 | 27.2 | −1.2 |
+| standing hole, radius 3 m | 20.1 | −1.2 | 27.9 | −2.7 |
+
+Typical pictures use the same ground and resolution as clean ones.
+
+The scorer painted both the trace and the truth with the same faulty calls, so
+the two errors partly cancelled and the scores did not show them. It now
+carries each outline to the ground and fills it exactly.
+
+### Which older numbers still hold
+
+The same tracer, 19 designs (no pictogram), stage B, seed 1. Left to right only
+one thing changes at a time: first the scorer, then the pictures. Recall and
+invented area are means; the rest are medians.
+
+| | Old pictures, old scorer | Old pictures, new scorer | New pictures, new scorer |
+|---|---|---|---|
+| **clean:** recall | 98.4% | 98.4% | 98.4% |
+| invented | 0.00 m² | 0.00 m² | 0.18 m² |
+| area error | +0.58% | +0.47% | −0.21% |
+| middle radius error | 0.10% | 0.12% | 0.23% |
+| discs under 10 m, radius lean | – | +9 mm | −12 mm |
+| size lean | −0.01% | −0.01% | −0.02% |
+| **typical:** recall | 99.2% | 99.2% | 99.2% |
+| invented | 0.17 m² | 0.17 m² | 0.00 m² |
+| area error | +0.51% | +0.34% | −0.24% |
+| middle radius error | 0.08% | 0.06% | 0.15% |
+| discs under 10 m, radius lean | – | +6 mm | −15 mm |
+| size lean | −0.07% | −0.07% | −0.08% |
+| **hard:** recall | 99.2% | 98.4% | 99.2% |
+| invented | 0.32 m² | 0.28 m² | 0.00 m² |
+| area error | +5.4% | +5.2% | +4.6% |
+| middle radius error | 0.36% | 0.30% | 0.48% |
+| discs under 10 m, radius lean | – | +1 mm | −27 mm |
+| size lean | +0.11% | +0.11% | +0.11% |
+
+The tracer draws discs smaller than they are photographed. The old pictures
+drew them larger than designed, so the two errors hid each other. On true
+pictures the middle radius error is about twice what was reported.
+
+**No longer comparable with anything run from now on:** radius, area, edge,
+overlap and invented-area numbers from every synthetic-photo run dated before
+2026-12-25. In `data/benchmark/` that is:
+
+- the suite: `baseline`, `seeds`, `halfpixel`, `outline-fix`, `arcs`,
+  `ringedge-B`, `field-B`, `luma-B`, `wired`, `thinring`, `short-curves`,
+  `thin-*`, and the `-base` and `-check` files that go with them;
+- the map and the ring's edge: `maps-*` (not `maps-real`), `ring-edge`,
+  `ring-field`.
+
+"Parts lost by the tidying", above, has the same date as this section but was also
+run on the old pictures.
+
+A comparison made *within* one of those reports still holds: both sides used
+the same pictures. To compare a new result with an old one, run the old code
+again on the new pictures.
+
+**Little affected:** recall and size lean moved by under one point and 0.01
+points above. Wheel tracks and marks were never drawn by the faulty painter, so
+`camera`, `tracks` and `pairs` change only through the pictures around them; I
+did not re-run them. `repeat-*` and `maps-real` come from real photos. `repeat.py`
+does paint its traces with the scorer's painter, so its area numbers can move a
+little if it is run again. The made-up photos in docs/analysis.md also come from
+`render.py` and would change if they were made again.
+
+**The "Today" column of the plan's table (2.7) is from the old pictures.** The
+middle radius error there (0.05% typical, 0.28% hard) is too kind to today's
+tracer. "No worse than today" should be read against the baseline below. The
+pass marks themselves have not been changed.
+
+### What the new scores measure
+
+Each is explained in `src/benchmark/passmarks.py`. The choices that matter:
+
+- **Not given.** Today's tracer states no margin for any number, no undecided or
+  unknown shapes, and never says whether an edge is round. Those rows say
+  "not given": not zero, and not a pass. The brackets give what can be measured
+  anyway. (The error on a traced polygon and on a design's positions describe
+  scatter, not a number's margin, so neither is used.)
+- **Radii within tolerance.** Each whole circular edge at least half visible,
+  with the trace's overall size taken out, since size has its own row. An edge
+  the trace does not show counts as outside. Arcs are left out.
+- **Margins against real error.** The plan gives no formula. It is the stated
+  margin over the real error, from medians, so that a few wild errors cannot
+  excuse padded margins. 1 is honest, 2.5 is the limit.
+- **Planted departures.** Two designs carry 11 departures of 5–20 cm: discs and
+  a hole out of round by 2, 3 or 4 lobes, and bowed paths. The size is the
+  greatest distance from the circle or chord. A departure pointing the wrong way
+  is not recovered.
+- **Size.** The trace's metres against the ground's, in per cent, and the outer
+  ring's diameter in metres.
+- **What a new tracer must write** to be scored on margins, roundness and
+  undecided shapes is listed at the top of `passmarks.py`.
+
+### Baseline: today's tracer against the pass marks
+
+`main` at b8e57f8, measured layer, stage B, seeds 1–4, 19 designs: 76 runs per
+condition, none failed. ✓ and ✗ are against the marks in 2.7; no mark means the
+rule does not apply to that column, or asks for "no worse than today", which this is.
+
+| Measure | clean (76) | typical (76) | hard (76) | Pass mark: clean and typical / hard |
+|---|---|---|---|---|
+| True shapes found | 99.3% ✗ | 99.8% ✓ | 99.0% ✓ | 99.8% / 97% |
+| Missed shapes listed as undecided or unknown | 7 missed, not given | 2 missed, not given | 7 missed, not given | all |
+| Invented area, mean | 0.06 m² ✗ | 0.00 m² ✓ | 0.00 m² | 0 / no more than today |
+| Middle radius error | 0.16% | 0.14% | 0.44% | no worse than today |
+| Radii within 0.05 m or 0.5% | 98.5% of 520 ✓ | 99.4% of 520 ✓ | 83.1% of 520 | 95% / – |
+| Radii within 0.10 m or 1% | 100.0% of 520 | 100.0% of 520 | 99.0% of 520 ✓ | – / 95% |
+| Truth within the margin: radii | not given (534 stated, typically 0.004 m out) | not given (535 stated, typically 0.006 m out) | not given (512 stated, typically 0.012 m out) | 93% |
+| Truth within the margin: centres | not given (1068 stated, typically 0.002 m out) | not given (1070 stated, typically 0.003 m out) | not given (1024 stated, typically 0.009 m out) | 93% |
+| Truth within the margin: angles | not given (87 stated, typically 0.037° out) | not given (92 stated, typically 0.027° out) | not given (91 stated, typically 0.093° out) | 93% |
+| Truth within the margin: ratios | not given (462 stated, typically 0.0002 out) | not given (463 stated, typically 0.0002 out) | not given (440 stated, typically 0.0004 out) | 93% |
+| Truth within the margin: metres | not given (534 stated, typically 0.007 m out) | not given (535 stated, typically 0.014 m out) | not given (512 stated, typically 0.018 m out) | 93% |
+| Margins against real error, widest kind | not given | not given | not given | at most 2.5 times |
+| Truly round edges called not round | not given (2 of 520 not drawn as a circle) | not given (1 of 520 not drawn as a circle) | not given (26 of 520 not drawn as a circle) | at most 5% |
+| False departure read on them, middle (largest) | 0.002 (0.11) m | 0.006 (0.08) m | 0.013 (0.46) m | – |
+| Size, middle lean | -0.02% ✓, -0.017 m across | -0.01% ✓, -0.013 m across | +0.04% ✓, +0.012 m across | within 0.2% |
+| Size within two of the camera's stated sd | 73 of 76 | 73 of 76 | 73 of 76 | – |
+
+Planted departures are scored on designs of their own, below.
+
+- **Shapes.** Clean photos fall just short: the runs that miss anything are the two
+  spoked designs, on three of the four seeds. On hard photos five of the seven
+  misses are one disc each on seed 4.
+- **Radii.** Discs of 3–10 m read 11 mm small on clean photos, 15 mm on typical and
+  29 mm on hard; discs under 3 m, 13, 17 and 65 mm. The outer ring is within 1,
+  4 and 6 mm. The lean is a fault, not scatter, and today's tracer does not
+  report it.
+- **Roundness.** The design built 3% out of round came back round in all 12 runs.
+- **Size.** Within the mark in all three conditions. The −0.57% on hard photos in
+  2.7 was from before the wheel-track fix (step T).
+
+The pictogram, scored alone as the plan asks, fails: it has no outer ring, which
+the pipeline needs, and 20%, 10% and 0% of its shapes were found on clean, typical
+and hard photos.
+
+### Planted departures
+
+Seeds 1–4, stage B: 44 in each condition. **None of the 132 was recovered**.
+
+| Planted | Size | Read, clean | Read, typical | Read, hard | Recovered |
+|---|---|---|---|---|---|
+| 2 lobes, disc | 5 cm | 0.1 cm | 0.5 cm | 1.1 cm | 0 of 12 |
+| 4 lobes, disc | 5 cm | 0.1 cm | 0.2 cm | 0.2 cm | 0 of 12 |
+| 2 lobes, disc | 10 cm | 0.1 cm | 0.5 cm | 1.2 cm | 0 of 12 |
+| 3 lobes, disc | 10 cm | 0.1 cm | 0.1 cm | 0.2 cm | 0 of 12 |
+| 3 lobes, hole | 10 cm | 0.1 cm | 0.1 cm | 1.0 cm | 0 of 12 |
+| 2 lobes, centre disc | 15 cm | 7.8 cm | 5.7 cm | 1.9 cm | 0 of 12 |
+| 2 lobes, disc | 20 cm | 0.2 cm | 0.5 cm | 7.3 cm | 0 of 12 |
+| 3 lobes, disc | 20 cm | 0.1 cm | 0.2 cm | 0.5 cm | 0 of 12 |
+| bowed path | 5 cm | 0.1 cm | 0.1 cm | 0.2 cm | 0 of 12 |
+| bowed path | 10 cm | 0.1 cm | 0.0 cm | 0.3 cm | 0 of 12 |
+| bowed path | 20 cm | 0.1 cm | 0.0 cm | 0.1 cm | 0 of 12 |
+
+(Middle of four seeds.)
+
+The tracer draws these as perfect circles and straight lines, and says nothing
+about it. Two keep part of their shape in some runs, never closely enough: the
+centre disc up to 12 of its 15 cm, and the 20 cm disc 14 cm in two of the four hard
+runs.
+
+### Neutrality: twins
+
+Eleven pairs, seeds 1–3, stage B: 33 pairs in each condition. **Kept** means at
+least half the flaw is in the trace; **close**, that it is read within 2 cm
+(4 cm on hard photos).
+
+| Flaw | Kept: clean | Kept: typical | Kept: hard | Close, all |
+|---|---|---|---|---|
+| centres 10 cm apart | 0 of 3 | 0 of 3 | 0 of 3 | 0 of 9 |
+| centres 20 cm apart | 0 of 3 | 0 of 3 | 0 of 3 | 0 of 9 |
+| centres 30 cm apart | 2 of 3 | 1 of 3 | 0 of 3 | 3 of 9 |
+| one radius 2, 3.5 or 5% off | 9 of 9 | 9 of 9 | 9 of 9 | 27 of 27 |
+| an edge oval by 10 or 20 cm | 0 of 6 | 0 of 6 | 0 of 6 | 0 of 18 |
+| one spoke missing | 3 of 3 | 3 of 3 | 3 of 3 | 9 of 9 |
+| one spoke turned 1° | 1 of 3 | 2 of 3 | 1 of 3 | 3 of 9 |
+| one spoke turned 3° | 3 of 3 | 3 of 3 | 3 of 3 | 9 of 9 |
+| **all** | **18 of 33** | **18 of 33** | **16 of 33** | **51 of 99** |
+
+- **Found equally often: yes.** 99.0% of the neat parts and 99.0% of the flawed
+  ones, over all 99 pairs.
+- **Flaw recovered within its margin: not given**, as the tracer states no margins.
+  By the plain reading it keeps 52 of 99 flaws, far from the 95% asked.
+- What it loses, it makes neat: near-shared centres become one centre, ovals
+  become circles, and a spoke turned 1° is often drawn in line with the one
+  opposite, sometimes with a short piece left over at its true end. Nothing in
+  the trace says so.
+
+### Empty fields
+
+Seeds 1–5. `empty_field` has tramlines and texture and nothing else;
+`bare_ring` has only an outer ring.
+
+| Field | Stage | Condition | Runs | Stopped | Runs that invent | Invented m², mean (largest) | Share of the empty ground | Pieces, mean | Largest piece m² | of it on wheel tracks | Damage traced m², mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| empty_field | A | clean | 5 | 0 | 5 | 1391.5 (1592.8) | 40.7% | 49.2 | 1024.6 | 4% | 0.0 |
+| empty_field | A | typical | 5 | 0 | 5 | 1488.8 (1877.7) | 43.5% | 22.6 | 1741.7 | 4% | 0.0 |
+| empty_field | B | clean | 5 | 5 | – | – | – | – | – | – | – |
+| empty_field | B | typical | 5 | 5 | – | – | – | – | – | – | – |
+| empty_field | B | hard | 5 | 5 | – | – | – | – | – | – | – |
+| bare_ring | A | clean | 5 | 0 | 0 | 0.0 (0.0) | 0.0% | 0.0 | 0.0 | 0% | 0.0 |
+| bare_ring | A | typical | 5 | 0 | 2 | 0.8 (2.4) | 0.0% | 9.8 | 0.4 | 7% | 0.0 |
+| bare_ring | B | clean | 5 | 0 | 0 | 0.0 (0.0) | 0.0% | 0.0 | 0.0 | 0% | 0.0 |
+| bare_ring | B | typical | 5 | 0 | 0 | 0.0 (0.0) | 0.0% | 0.0 | 0.0 | 0% | 0.0 |
+| bare_ring | B | hard | 5 | 0 | 5 | 5.4 (13.2) | 0.2% | 13.2 | 5.6 | 35% | 23.2 |
+
+- **The whole pipeline refuses an empty field**, in all 15 runs ("no ring or circle
+  found where the circles were marked"). That is the right answer, but it comes
+  from the correction step, not from the tracer.
+- **The vectoriser alone does not.** Given a perfect overhead picture and told where
+  a ring should be, it covers 36–55% of an empty field with shapes.
+- **With a real ring to hold on to** the pipeline invents nothing on clean and
+  typical photos. On hard ones it invents something every time, 0.4–13 m², a third
+  of it along wheel tracks, besides 23 m² of real visitors' damage. The invented
+  area for the 19 designs above (0.00 m² on hard photos) hides this, as it counts
+  only pieces over 1 m² that are more than 0.3 m inside.
+
+### Unclear in the plan, or not scorable yet
+
+- **Within 2 points** cannot be seen with 33 pairs: one pair is 3 points. It takes
+  at least 50 pairs a condition, so five seeds. All 99 pairs together can show it.
+- **Found equally often** is not enough alone. A tracer that draws the flawed
+  design as its neat twin still "finds" it. The recovery half of the test catches
+  this; both should be read together.
+- **Recovered within its margin** cannot be scored until a tracer gives margins.
+  "Kept" and "close" are stand-ins, and are not in the plan.
+- **Empty fields have no pass mark** in 2.7. A mark needs agreeing before step 5.
+- **The whole pipeline cannot be tested on an empty field.** It stops, because it
+  needs a ring where the marks are.
+- **2-lobed departures** look like camera error. A disc's oval can be told from
+  the camera's only by comparing it with the other edges in the photo.
+- **Not part of this step:** same answer for any random seed, time per formation,
+  and the real-photo row.
+
+### How it was run
+
+On Linux, with the packages listed above and a stand-in for `sips` that saves
+full colour detail (see "Running it on Linux"). Reports are in
+`data/benchmark/`: `passmarks-`, `departures-`, `twins-`, `empty-` and, for the
+comparison above, `bridge-oldscorer-` and `bridge-newscorer-2026-12-25`.
+`run.py rescore` scores saved traces again without tracing. The twins, departures
+and empty fields were traced once, then scored again after I fixed faults in the
+new scores: a line fitted through a path drawn in two pieces read the step between
+them as a turn or a bow, and the rim of traced damage counted as invented.
+
+Tests: `TrueSize` in `tests/test_benchmark.py`, and `tests/test_passmarks.py`,
+which scores hand-made traces whose right answer is known.
+
+## Small discs read too small (2026-12-25)
+
+The baseline above left one lean unexplained: discs under 10 m read 11-65 mm small.
+
+**Main cause.** Discs the circle search leaves are found by `small_discs` and
+`large_discs`. Both took a disc's edge pixels with a 3 x 3 square, which adds pixels
+whose only neighbour outside is diagonal. `edge_out` then moves each point out to the
+edge, but by the amount right for the pixels the outline runs through, so a fitted circle
+came out 0.14 px small at any size: about 13 mm at 11 px/m, 20 mm at 7 px/m. On perfect
+discs, with no photo, the circle search's own pixels read 0.05 px large.
+
+**Change.** A disc is found with the same pixels as before, and its size is then measured
+from the ones the outline runs through (`on_outline`). Two earlier versions were dropped.
+Using only those pixels throughout changed which discs were found, as their number is
+part of the test. Picking edge points afresh round each disc took in the corners where a
+disc joins a ring: CC-2020-GB-0005's twelve grew by up to 90 mm.
+
+**Result.** All 20 designs, stage B, seeds 3 and 4, old code against new on the same Mac
+(120 pairs, none failed). Middle radius error, measured layer:
+
+| Discs | Photos | Old | New |
+|---|---|---|---|
+| 3-10 m | clean | -9 mm | +3 mm |
+| 3-10 m | typical | -15 mm | -1 mm |
+| 3-10 m | hard | -35 mm | -18 mm |
+| under 3 m | clean | -8 mm | 0 mm |
+| under 3 m | typical | -22 mm | -4 mm |
+| under 3 m | hard (9 discs) | -81 mm | -81 mm |
+
+- Measured layer: shapes found, invented area, outer ring and size do not change. Overlap
+  rises in 66 runs and falls in 8, by at most 0.0007. On hard photos radii within 0.05 m or
+  0.5% go from 79.6% to 92.7%; on clean and typical they go from 98.8% and 99.2% to 98.5%,
+  still over the mark: the spoked designs' 5 m circle already read about 5 cm large, and
+  now reads 1-2 cm larger.
+- Idealised layer: overlap is about level, but the area it invents rises, on average from 2.8
+  to 2.9 m2 (clean), 5.1 to 5.5 (typical) and 6.0 to 6.7 (hard). Single runs go from 9 m2
+  less to 10 m2 more.
+- To see whether that is the change or just any change, 40 typical and hard runs were made
+  with the old code and discs 0.14 px smaller still. Invented area swung as widely (-8.7 to
+  +9.8 m2, against -9.0 to +9.5), but rose in 8 runs and fell in 5, against 13 and 3 with the
+  fix, and by 0.1 m2 on average against 1.1. So the tidying is unstable to
+  changes of 1-2 cm, and a small real rise from this change is not ruled out.
+
+**Real photos.** On the 18 re-traced formations no disc is gained or lost, 11 do not change,
+and circles move in 7, by 9-18 mm in the middle. CC-2021-GB-0017's measured layer gains a
+false arc (from the arc step; its idealised layer does not have it). CC-2022-GB-0012's
+standing walls are cut into paths at other places, and its disagreement with the map goes
+from 5.66% to 5.74%. No saved trace was replaced.
+
+**Not fixed.** On hard photos discs still read small. The map itself is small there before
+any circle is fitted; one brightness cut-off for the whole photo is the suspect, not proven.
+The idealised layer draws 15-18 arcs on designs that have none, with the old code too.
+
+Reports: `disc-size-base-2026-12-25` (old) and `disc-size-2026-12-25` (new) in
+`data/benchmark/`. Tests: `DiscSizes` in `tests/test_vectorise.py`.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
   design each ring's standing centre painted over the rings inside it, so
   its photo lacked two rings. The design now lists rings outermost first;
   `designs.library()` says why. Those five runs were repeated.
+- Until 2026-12-25 the pictures drew every shape 4–38 mm too large, and the
+  scorer painted with the same fault, which partly hid it. See "Corrected
+  pictures and new scores".

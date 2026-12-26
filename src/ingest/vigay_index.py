@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 
+from db.corrections import Corrections
 from db.merge import upsert_formation
 from db.normalise import country_code, crop, partial_date
 from geo import osgrid
@@ -26,6 +27,7 @@ def load(conn, registry, log=print):
     rows = list(csv.DictReader(CSV_PATH.open(newline="")))
     unknown_countries = {}
     n = 0
+    fixes = Corrections(SOURCE)
     for r in rows:
         cc = country_code(r["country"]) or ID_PREFIX.get(r["id_country_code"])
         if cc is None:
@@ -44,18 +46,19 @@ def load(conn, registry, log=print):
                 method = "os_grid_ref"
 
         fid = registry.assign(SOURCE, r["vigay_id"], r["year"], cc)
-        upsert_formation(conn, fid, {
+        upsert_formation(conn, fid, fixes.apply(r["vigay_id"], {
             "name": r["place"] or None, "date_found": found, "date_found_precision": found_p,
             "date_appeared": appeared, "date_appeared_precision": appeared_p,
             "country": cc or "XX", "region": r["county"] or None, "place": r["place"] or None,
             "lat": lat, "lon": lon, "location_precision_m": precision, "location_method": method,
-            "crop": crop(r["crop"]), "crop_raw": r["crop"] or None})
+            "crop": crop(r["crop"]), "crop_raw": r["crop"] or None}))
         conn.execute(
             """INSERT INTO source_records (formation_id, source, source_ref, url, fetched_at, raw)
                VALUES (?,?,?,?,?,?)""",
             (fid, SOURCE, r["vigay_id"], r["wayback_url"], "2026-12-19",
              json.dumps(r, ensure_ascii=False, sort_keys=True)))
         n += 1
+    fixes.check_all_used()
     log(f"{SOURCE}: {n} formations")
     if unknown_countries:
         log(f"{SOURCE}: unmapped countries {unknown_countries}")

@@ -1,0 +1,47 @@
+case,condition,seed,shape,type,kind,size,length_m,seen_m,proposed,close,tight,or_curve,nearest_m,why,map_shows,on_track,by_damage,photo_step,sheen,best_cover
+pictogram,clean,1,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.05,0.0,63.9,0.36,0.0
+pictogram,clean,1,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.05,0.0,64.9,0.36,0.0
+pictogram,clean,1,2,circle,circle,radius under 10 m,37.7,35.95,False,0,False,False,,outside the area looked at,0.0,0.11,0.0,0.0,,0.0
+pictogram,clean,1,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.06,0.0,0.0,0.36,0.0
+pictogram,clean,1,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.06,0.0,0.0,0.36,0.0
+pictogram,clean,1,4,circle,circle,radius under 10 m,18.84,17.85,False,0,False,False,,outside the area looked at,0.0,0.14,0.0,0.0,,0.0
+pictogram,clean,2,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.11,0.0,63.0,0.36,0.0
+pictogram,clean,2,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.12,0.0,63.3,0.36,0.0
+pictogram,clean,2,2,circle,circle,radius under 10 m,37.7,35.95,False,0,False,False,,outside the area looked at,0.0,0.0,0.0,0.0,,0.0
+pictogram,clean,2,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.15,0.0,0.0,0.36,0.0
+pictogram,clean,2,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.15,0.0,0.0,0.36,0.0
+pictogram,clean,2,4,circle,circle,radius under 10 m,18.84,17.85,False,0,False,False,,outside the area looked at,0.0,0.0,0.0,0.0,,0.0
+pictogram,hard,1,0,circle,circle,radius under 10 m,37.7,36.7,False,0,False,False,,the map shows it in part,0.55,0.09,0.0,69.6,,0.34
+pictogram,hard,1,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.05,0.0,74.5,0.36,0.03
+pictogram,hard,1,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.05,0.05,0.0,72.2,0.36,0.0
+pictogram,hard,1,2,circle,circle,radius under 10 m,37.7,35.95,False,0,False,False,,outside the area looked at,0.0,0.11,0.0,0.0,,0.0
+pictogram,hard,1,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.06,0.0,0.0,0.36,0.0
+pictogram,hard,1,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.06,0.0,0.0,0.36,0.0
+pictogram,hard,1,4,circle,circle,radius under 10 m,18.84,17.85,False,0,False,False,,outside the area looked at,0.0,0.14,0.0,0.0,,0.0
+pictogram,hard,2,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.02,0.11,0.0,72.2,0.36,0.0
+pictogram,hard,2,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.0,0.12,0.0,72.1,0.36,0.0
+pictogram,hard,2,2,circle,circle,radius under 10 m,37.7,35.95,False,0,False,False,,outside the area looked at,0.0,0.0,0.0,0.0,,0.0
+pictogram,hard,2,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.15,0.0,0.0,0.36,0.0
+pictogram,hard,2,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.15,0.0,0.0,0.36,0.0
+pictogram,hard,2,4,circle,circle,radius under 10 m,18.84,17.85,False,0,False,False,,outside the area looked at,0.0,0.0,0.0,0.0,,0.0
+pictogram,typical,1,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.05,0.0,76.0,0.36,0.0
+pictogram,typical,1,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.05,0.0,75.4,0.36,0.0
+pictogram,typical,1,2,circle,circle,radius under 10 m,37.7,35.95,False,0,False,False,,outside the area looked at,0.0,0.11,0.0,0.0,,0.0
+pictogram,typical,1,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.06,0.0,0.0,0.36,0.0
+pictogram,typical,1,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.06,0.0,0.0,0.36,0.0
+pictogram,typical,1,4,circle,circle,radius under 10 m,18.84,17.85,False,0,False,False,,outside the area looked at,0.0,0.14,0.0,0.0,,0.0
+pictogram,typical,2,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.11,0.0,76.7,0.36,0.0
+pictogram,typical,2,1,path,line,path 1 m wide,16.0,16.0,False,0,False,False,,outside the area looked at,0.03,0.12,0.0,73.8,0.36,0.0
+pictogram,typical,2,2,circle,circle,radius under 10 m,37.7,35.95,False,0,False,False,,outside the area looked at,0.0,0.0,0.0,0.0,,0.0
+pictogram,typical,2,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.15,0.0,0.0,0.36,0.0
+pictogram,typical,2,3,path,line,path 1 m wide,12.0,12.0,False,0,False,False,,outside the area looked at,0.0,0.15,0.0,0.0,0.36,0.0
+pictogram,typical,2,4,circle,circle,radius under 10 m,18.84,17.85,False,0,False,False,,outside the area looked at,0.0,0.0,0.0,0.0,,0.0
+pinwheel,clean,2,8,arc,line,end of a band,4.0,4.0,False,0,False,True,,runs along a wheel track,1.0,0.47,0.0,70.4,,0.59
+pinwheel,hard,1,13,arc,arc,"band 4 m wide, radius 10 m or more",16.49,15.24,False,0,False,False,,only longer proposals follow it,1.0,0.0,0.13,72.6,,0.56
+pinwheel,hard,2,8,arc,arc,"band 4 m wide, radius 10 m or more",16.49,15.99,False,0,False,True,,only longer proposals follow it,1.0,0.03,0.06,41.8,,0.77
+pinwheel,hard,2,8,arc,line,end of a band,4.0,4.0,False,0,False,True,,runs along a wheel track,0.71,0.47,0.0,55.7,,0.41
+pinwheel,hard,2,11,arc,line,end of a band,4.0,2.5,False,0,False,True,,runs along a wheel track,1.0,0.6,0.2,36.2,,0.3
+pinwheel,typical,2,8,arc,line,end of a band,4.0,4.0,False,0,False,True,,runs along a wheel track,1.0,0.47,0.0,64.0,,0.53
+thin_curves,hard,1,2,arc,arc,"band under 0.5 m wide, radius 10 m or more",31.26,28.04,False,0,False,True,,"the map shows it, but every proposal follows too little of it",0.93,0.08,0.04,71.5,,0.77
+thin_curves,hard,1,12,arc,arc,"band under 0.5 m wide, radius 10 m or more",31.74,30.99,False,0,False,True,,"the map shows it, but every proposal follows too little of it",0.87,0.07,0.1,21.1,,0.76
+thin_curves,hard,1,12,arc,arc,"band under 0.5 m wide, radius 10 m or more",31.42,29.18,False,0,False,True,,"the map shows it, but every proposal follows too little of it",0.82,0.08,0.07,18.0,,0.75

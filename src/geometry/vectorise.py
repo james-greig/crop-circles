@@ -215,6 +215,56 @@ def find_tracks(c, line, C, R, ppm, search_m=3.5, turn_deg=6.0):
     return [(foot + n * k - u * L, foot + n * k + u * L) for k in (k1, k2)]
 
 
+TRACK_AGREE_DEG = 0.5    # tramlines found turned this alike from where they were marked agree ...
+TRACK_ODD_DEG = 1.0      # ... and one turned this much further than they are is looked for again, this near to them
+
+
+def all_tracks(c, lines, C, R, ppm):
+    """([the wheel tracks found for each marked line, or None], [lines whose place is in doubt], how many were looked for
+    again).
+
+    One machine makes a field's tramlines, so what turns one from its mark (a mark put down roughly) turns the rest
+    alike or not at all. One found alone in another direction has caught something else: on spokes, clean, seed 3, a
+    spoke of the design, 6 degrees off, its own track then being left in the photo to be read as a curve. Where at least
+    two lines agree, and more do than agree on any other turn, such a line is looked for again near their turn. If
+    nothing is there it is kept as first found, its place in doubt."""
+    found = [find_tracks(c, line, C, R, ppm) for line in lines]
+    way = lambda q: math.degrees(math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]))  # noqa: E731
+    turn = [None if tr is None else (way(tr[0]) - way(line) + 90) % 180 - 90 for tr, line in zip(found, lines)]
+    seen = [v for v in turn if v is not None]
+    like = lambda v: [q for q in seen if abs(q - v) <= TRACK_AGREE_DEG]  # noqa: E731
+    most = max(seen, key=lambda v: len(like(v)), default=None)
+    if most is None or len(like(most)) < 2:
+        return found, [], 0
+    common = float(np.median(like(most)))
+    if any(len(like(v)) >= len(like(most)) for v in seen if abs(v - common) > TRACK_ODD_DEG):
+        return found, [], 0
+    doubt, again = [], 0
+    for i, (line, v) in enumerate(zip(lines, turn)):
+        if v is None or abs(v - common) <= TRACK_ODD_DEG:
+            continue
+        again += 1
+        a, b = np.asarray(line[0], float), np.asarray(line[1], float)
+        u = (b - a) / np.linalg.norm(b - a)
+        foot = a + u * ((np.asarray(C, float) - a) @ u)             # turned about its point nearest the design's centre
+        k = math.radians(common)
+        M = np.array([[math.cos(k), -math.sin(k)], [math.sin(k), math.cos(k)]])
+        tr = find_tracks(c, (foot + M @ (a - foot), foot + M @ (b - foot)), C, R, ppm, turn_deg=TRACK_ODD_DEG)
+        if tr is None:
+            doubt.append(i)
+        else:
+            found[i] = tr
+    return found, doubt, again
+
+
+def usual_tracks(line, ppm):
+    """The usual pair of wheel tracks, 0.9 m either side of a marked midline."""
+    a, b = np.asarray(line[0], float), np.asarray(line[1], float)
+    u = (b - a) / np.linalg.norm(b - a)
+    n = np.array([-u[1], u[0]])
+    return [(a + n * s * 0.9 * ppm, b + n * s * 0.9 * ppm) for s in (-1, 1)]
+
+
 def remove_tracks(flat, tracks, ppm, half_m=TRACK_HALF_M, gap_m=0.2):
     """Along each track, the crop is what lies just beyond it where both sides agree."""
     h, w = flat.shape
@@ -773,9 +823,13 @@ SYM_ACCEPT = 0.4        # a rotation is applied when copies agree this far above
 
 
 def _disc_map(flat, C, R, size=SYM_PX):
-    """The map inside the disc of radius R about C, resampled to `size` square, as float."""
-    k = size / (2 * R)
-    M = np.array([[k, 0, size / 2 - k * C[0]], [0, k, size / 2 - k * C[1]]])
+    """The map inside the disc of radius R about C, resampled to `size` square, as float.
+
+    C goes to the middle of the square, which is between its two middle pixels (size / 2 - 0.5), the point _turn turns
+    about. Half a pixel off (until 2026-12-26), the best centre came out half a pixel of this map from the design's:
+    0.14 m on a design 60 m across, and the tidied layer was averaged about it."""
+    k, mid = size / (2 * R), size / 2 - 0.5
+    M = np.array([[k, 0, mid - k * C[0]], [0, k, mid - k * C[1]]])
     F = cv2.warpAffine(flat.astype(np.float32), M, (size, size), flags=cv2.INTER_AREA)
     yy, xx = np.mgrid[:size, :size]
     disc = np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) < size / 2 - 1
@@ -877,6 +931,7 @@ def symmetry_scores(flat, C, R, ppm):
 
 
 SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of its best divisor
+SYM_RING_OTHERS = 0.5      # ... and one ring of the design a lower order, if the turns that lacks score under this of it
 SYM_MIRROR = 0.6           # a mirror line is taken (with a rotation) when it scores this
 
 
@@ -987,23 +1042,65 @@ def band_centres(flat, P, R, ppm, sym):
         out[j] = own[j]
 
 
-def symmetrise_bands(img, P, sym, bands, ppm):
-    """symmetrise about each ring's own centre (band_centres), blended across the rings' boundaries."""
-    centres = {b[2] for b in bands}
-    if len(centres) == 1:
-        return symmetrise(img, next(iter(centres)), sym)
+def band_symmetries(flat, sym, bands, ppm):
+    """The symmetry each ring of the disc (bands, from band_centres) is averaged over: the design's own, or
+    a lower order dividing it where that ring repeats less often than the rest.
+
+    One order for the whole disc outvotes what repeats less often: two triangles in the middle of a
+    four-fold design (CC-2021-GB-0017) are in half the copies, and vanish. A ring is given the lower order
+    only where that order is plainly seen there and the design's is plainly not: it scores SYM_ACCEPT, and
+    the design's other turns under SYM_RING_OTHERS of it. (Damage lowers them too, but not to chance: 0.7 in
+    a damaged ring of a six-fold pinwheel, against -0.06 for those triangles.) A ring where no order scores (plain crop with
+    damage) keeps the design's. The overlap compared is of whichever covers less of the ring, flattened
+    or standing crop: lines standing in a flattened disc are a small part of it, but all of its pattern."""
+    n, out = sym["order"], []
+    divisors = [d for d in range(2, n + 1) if n % d == 0]
+    for lo, hi, Q in bands:
+        F, disc = _disc_map(flat, Q, hi)
+        yy, xx = np.mgrid[:SYM_PX, :SYM_PX]
+        band = disc & (np.hypot(xx - SYM_PX / 2 + 0.5, yy - SYM_PX / 2 + 0.5) >= lo / hi * SYM_PX / 2)
+        if F[band].mean() > 0.5:
+            F = 1 - F
+        sig = SYM_BLUR_M * ppm * SYM_PX / (2 * hi)
+        if sig > 0.3:
+            F = cv2.GaussianBlur(F, (0, 0), sig)
+        base = float(np.median([_agree(F, _turn(F, a), band) for a in np.arange(0.5, 360, 2.0)]))
+        scale = lambda v: (float(np.mean(v)) - base) / max(1 - base, 1e-9)  # noqa: E731
+        rot = {d: scale([_agree(F, _turn(F, 360 * k / d), band) for k in range(1, d)]) for d in divisors}
+        d = max(d for d in divisors if rot[d] >= SYM_OVER_DIVISORS * max(rot.values())) if max(rot.values()) > 0 else n
+        others = ((n - 1) * rot[n] - (d - 1) * rot[d]) / (n - d) if d < n else rot[n]   # turns d does not have
+        if d == n or rot[d] < SYM_ACCEPT or others >= SYM_RING_OTHERS * rot[d]:
+            out.append(sym)
+            continue
+        # of the design's mirror lines, the ones the ring has too: they fall in n / d sets under its turns
+        mirror = None
+        if sym["mirror"] is not None:
+            z, a = max((scale([_agree(F, _turn(F, 0, sym["mirror"] + 180 * (j / n + k / d)), band) for k in range(d)]),
+                        sym["mirror"] + 180 * j / n) for j in range(n // d))
+            mirror = a % 180 if z >= SYM_OVER_DIVISORS * rot[d] else None
+        out.append({"order": d, "mirror": mirror, "score": round(rot[d], 3), "design_order_score": round(rot[n], 3)})
+    return out
+
+
+def symmetrise_bands(img, P, sym, bands, ppm, syms=None):
+    """symmetrise about each ring's own centre (band_centres), and over its own symmetry where syms gives
+    one for each (band_symmetries), blended across the rings' boundaries."""
+    syms = syms or [sym] * len(bands)
+    keys = [(b[2], s["order"], s["mirror"]) for b, s in zip(bands, syms)]
+    if len(set(keys)) == 1:
+        return symmetrise(img, bands[0][2], syms[0])
     h, w = img.shape
     yy, xx = np.mgrid[:h, :w]
     r = np.hypot(xx - P[0], yy - P[1])
     t = SYM_BAND_BLEND_M * ppm
-    done = {Q: symmetrise(img, Q, sym) for Q in centres}
+    done = {k: symmetrise(img, k[0], {"order": k[1], "mirror": k[2]}) for k in dict.fromkeys(keys)}
     acc = np.zeros((h, w), np.float32)
     tot = np.zeros((h, w), np.float32)
-    for i, (lo, hi, Q) in enumerate(bands):
+    for i, (lo, hi, _) in enumerate(bands):
         lo_ = -1e9 if i == 0 else lo
         hi_ = 1e9 if i == len(bands) - 1 else hi
         wt = np.clip(np.minimum(r - lo_ + t / 2, hi_ - r + t / 2) / t, 0, 1).astype(np.float32)
-        acc += wt * done[Q]
+        acc += wt * done[keys[i]]
         tot += wt
     return acc / np.maximum(tot, 1e-9)
 
@@ -1026,6 +1123,58 @@ def _group(n, mirror_dir):
         Rm = np.array([[ux * ux - uy * uy, 2 * ux * uy], [2 * ux * uy, uy * uy - ux * ux]])
         G += [g @ Rm for g in G[:n]]
     return G
+
+
+RING_OFF_M = 0.25       # a thin ring whose centre is this far or more from the design's is not averaged with it
+WIDE_RING_M = 2.0       # ... if it is under this wide: a wider one still overlaps itself
+RING_BROKEN = 0.7       # ... and if the average keeps less than this share of it: one that lives through the
+                        # averaging is left in it, with whatever is joined to it (CC-2020-GB-0005's rim discs)
+RING_ASIDE_M = 0.5      # ... and the crop this far either side of it is laid aside with it: its ragged edge
+
+
+def rings_off_centre(flat, averaged, P, R, inside, ppm, seed=0):
+    """Thin rings (flattened, under WIDE_RING_M wide, standing crop either side) going right round about a
+    centre RING_OFF_M or more from P, which the averaged map breaks up: [(cx, cy, r_in, r_out)] px.
+
+    Turned about P such a ring falls beside itself, and averaging breaks it up or thins it
+    (CC-2021-GB-0017's outer ring, 0.6 m off and 1 m wide). It repeats at every turn about its own centre,
+    so there is nothing for the averaging to add."""
+    kept = choose_circles(flat, find_circles(flat, ppm, R * 1.1, seed), inside, ppm)
+    _, bands = paint_circles(flat, kept)
+    yy, xx = np.mgrid[:flat.shape[0], :flat.shape[1]]
+    out = []
+    for a, b in zip(bands, bands[1:]):
+        cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if not (a[3] == 1 and b[3] == 0 and a[2] - b[2] < WIDE_RING_M * ppm and math.dist(a[:2], b[:2]) < 0.3 * ppm
+                and math.hypot(cx - P[0], cy - P[1]) >= RING_OFF_M * ppm):
+            continue
+        d = np.hypot(xx - cx, yy - cy)
+        seen = (d > b[2]) & (d < a[2]) & (flat > 0)
+        if seen.any() and averaged[seen].mean() < RING_BROKEN:
+            out.append((cx, cy, b[2], a[2]))
+    return out
+
+
+def lay_aside(c, flat, rings, ppm):
+    """The maps with those rings filled with standing crop, and a function that puts them back as they were."""
+    if not rings:
+        return c, flat, lambda c2, flat2: (c2, flat2)
+    yy, xx = np.mgrid[:flat.shape[0], :flat.shape[1]]
+    wide, on = np.zeros(flat.shape, bool), np.zeros(flat.shape, bool)
+    for cx, cy, ri, ro in rings:
+        d = np.hypot(xx - cx, yy - cy)
+        wide |= (d > ri - RING_ASIDE_M * ppm) & (d < ro + RING_ASIDE_M * ppm)
+        on |= (d > ri) & (d < ro)
+    c1, flat1 = c.copy(), flat.copy()
+    c1[wide] = float(np.median(c[(flat == 0) & ~wide])) if ((flat == 0) & ~wide).any() else float(c.min())
+    flat1[wide] = 0
+
+    def put_back(c2, flat2):
+        c2, flat2 = c2.copy(), flat2.copy()
+        c2[wide] = np.where(on, c, np.minimum(c, c2))[wide]
+        flat2[on] = 1
+        return c2, flat2
+    return c1, flat1, put_back
 
 
 def drop_straight(shapes, tol=STRAIGHT_M):
@@ -1386,6 +1535,16 @@ def fit_circle(p):
     return sol[0], sol[1], math.sqrt(max(sol[2] + sol[0] ** 2 + sol[1] ** 2, 0))
 
 
+def on_outline(mask, pts):
+    """Which of these pixels (x, y) of a mask (0/1) its outline runs through: those with a neighbour outside
+    it above, below or to a side. edge_out moves these onto the edge. The disc searches also take pixels
+    whose only neighbour outside is diagonal, which help to show how much of a rim is there but lie further
+    in than edge_out allows for: a circle fitted to them too comes out 0.14 px small. So a disc is found
+    with them all, and its size measured on these alone."""
+    cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+    return cv2.erode((mask > 0).astype(np.uint8), cross)[pts[:, 1], pts[:, 0]] == 0
+
+
 def find_circles(flat, ppm, rmax, seed=0, tries=3000, rounds=16, rings=None):
     """[(cx, cy, r, degrees covered)] of circles many edge points lie on. A thin ring's two edges found
     by two_edges that go too little of the way round to be circles (the ring not round after
@@ -1610,6 +1769,9 @@ RING_ARC_GAP_M = 0.3     # ... broken where no flattened crop shows across it fo
 RING_ARC_SLACK_M = 0.4   # ... its crop and edges read this far beyond the two circles found for it
 RING_ARC_MIN_PTS = 5     # ... each radius the median of its edge points there, if this many; else of where
                          # the crop changes along rays across it
+SIDE_REACH_M = 0.4         # a path runs along a circle if the circle is within this of its side ...
+SIDE_SHARE = 0.7           # ... along this share of it, the map's edge showing there too; it is no straight path ...
+SIDE_BETTER = 1.5          # ... if that edge lies this many times closer (rms) to the circle than to a straight line
 RING_SIDE_FLAT = 0.3     # a pair of circles is a thin ring if the crop is flattened across it (RING_ARC_SLACK_M
                          # either side) along half of it at least, and along at most this share of circles
                          # 0.5 m outside and inside it
@@ -1726,6 +1888,55 @@ def ring_arcs(flat, ring, ppm):
     return out
 
 
+def round_sided(paths, flat, circles, ppm):
+    """(the paths whose sides are straight, how many were not): a strip of flattened crop between a circle
+    and something else, such as CC-2020-GB-0007's between a standing ring and the bases of twelve
+    triangles, is found as straight paths end to end, which gives the circle false corners.
+
+    circles: those the search found and choose_circles had no use for, as crop on both sides was painted
+    alike. The paths running along one (the circle within SIDE_REACH_M of their side, and the map's edge
+    showing there, along SIDE_SHARE of their length) are judged together: they are dropped if that edge lies
+    SIDE_BETTER times closer to the circle than to straight lines, one fitted to each path's part of it. The
+    crop is then traced from its outline, with any path running along half its length there: it would cut
+    across the round edge. Nothing is made round here, and a ring with straight sides keeps
+    its paths."""
+    if not circles or not paths:
+        return paths, 0
+    cs, _ = cv2.findContours(flat, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    pts = edge_out(flat)(np.concatenate([c[:, 0, :] for c in cs]).astype(np.float64)) if cs else np.zeros((0, 2))
+    turn = lambda v: (v + math.pi) % (2 * math.pi) - math.pi  # noqa: E731
+    bent = set()
+    for cx, cy, r in (c[:3] for c in circles):
+        o = np.array([cx, cy])
+        d = np.hypot(*(pts - o).T)
+        near = np.abs(d - r) < SIDE_REACH_M * ppm
+        E, dE = pts[near], d[near] - r
+        ang = np.arctan2(E[:, 1] - cy, E[:, 0] - cx)
+        along, part, straight, curved = [], [], 0.0, 0.0
+        for i, (p, q, w) in enumerate(paths):
+            a, b = np.asarray(p, float), np.asarray(q, float)
+            ta, tb = (math.atan2(v[1] - cy, v[0] - cx) for v in (a, b))
+            half, mid = abs(turn(tb - ta)) / 2, ta + turn(tb - ta) / 2
+            on = np.abs(turn(ang - mid)) < half
+            s = np.linspace(0, 1, max(8, int(np.hypot(*(b - a)) / 2)))[:, None]
+            off = np.abs(np.hypot(*(a + s * (b - a) - o).T) - r)
+            if on.sum() < 8:
+                continue
+            shows = np.histogram(turn(ang[on] - mid), bins=max(4, int(2 * half * r / 3)), range=(-half, half))[0] > 0
+            share = min((off < w / 2 + SIDE_REACH_M * ppm).mean(), shows.mean())
+            if share >= 0.5:
+                part.append(i)
+            if share < SIDE_SHARE:
+                continue
+            e = E[on] - E[on].mean(0)
+            straight += float(((e @ np.linalg.svd(e, full_matrices=False)[2][1]) ** 2).sum())
+            curved += float((dE[on] ** 2).sum())
+            along.append(i)
+        if along and curved * SIDE_BETTER ** 2 < straight:
+            bent.update(part)
+    return [p for i, p in enumerate(paths) if i not in bent], len(bent)
+
+
 def paint_arcs(shape, arcs):
     """The arcs (px, from ring_arcs) painted flattened on an empty map of this shape."""
     m = np.zeros(shape, np.uint8)
@@ -1800,6 +2011,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
         & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)    # not where the map ends
     fy, fx = np.nonzero(free)
     fpts = edge_out(F)(np.stack([fx, fy], 1))
+    outline = on_outline(F, np.stack([fx, fy], 1))
     taken = np.zeros_like(F)
     out = []
     a = np.linspace(0, 2 * math.pi, 72, endpoint=False)
@@ -1809,7 +2021,8 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
             continue
         rho = float(dt[ys[i], xs[i]])
         d = np.hypot(fpts[:, 0] - x0, fpts[:, 1] - y0)
-        P = fpts[(d > 0.5 * rho) & (d < rho + 0.8 * ppm)]
+        near = (d > 0.5 * rho) & (d < rho + 0.8 * ppm)
+        P, rim = fpts[near], outline[near]
         if len(P) < 12:
             continue
         cx, cy, r = fit_circle(P)
@@ -1817,7 +2030,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
             near = np.abs(np.hypot(P[:, 0] - cx, P[:, 1] - cy) - r) < 0.3 * ppm
             if near.sum() < 12:
                 break
-            P = P[near]
+            P, rim = P[near], rim[near]
             cx, cy, r = fit_circle(P)
         if not DISC_R_FREE_M * ppm <= r <= DISC_R_M[1] * ppm or math.hypot(cx - x0, cy - y0) > 0.5 * r:
             continue
@@ -1831,12 +2044,15 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
         if len(ang) < (DISC_ROUND if small else DISC_FREE) * 72:
             continue
         out_min = DISC_OUT
+        size = fit_circle(P[rim]) if rim.sum() >= 12 else (cx, cy, r)
         if len(ang) < DISC_FIT * 72:
             # too little of the rim to fit a circle to: the largest disc that fits there, about the peak
-            P0 = fpts[np.abs(d - rho) < 0.3 * ppm]
+            near = np.abs(d - rho) < 0.3 * ppm
+            P0, rim = fpts[near], outline[near]
             if len(P0) < 12:
                 continue
             cx, cy, r = x0, y0, float(np.median(np.hypot(P0[:, 0] - x0, P0[:, 1] - y0)))
+            size = (cx, cy, float(np.median(np.hypot(P0[rim, 0] - x0, P0[rim, 1] - y0))) if rim.sum() >= 12 else r)
             out_min = DISC_OUT_PART
             # ... which is for a disc whose rim is hidden by a circle it sits on, not a corner whose rim is
             # just ragged
@@ -1860,7 +2076,7 @@ def small_discs(flat, painted, ppm, inside, tracks=()):
             continue
         if float((F[yo, xo] == 0)[open_].mean()) < out_min or float((F[yin, xin] == 1)[open_].mean()) < DISC_IN:
             continue
-        out.append((cx, cy, r))
+        out.append(size)
         cv2.circle(taken, (int(round(cx)), int(round(cy))), int(round(r + 0.5 * ppm)), 1, -1)
     return out
 
@@ -1914,6 +2130,7 @@ def large_discs(flat, painted, ppm, inside, seed=0):
     free = edge & ~near_painted & (cv2.erode((inside > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
     fy, fx = np.nonzero(free)
     fpts = edge_out(F)(np.stack([fx, fy], 1))
+    outline = on_outline(F, np.stack([fx, fy], 1))
     tol = LARGE_TOL_M * ppm
     taken = np.zeros_like(F)
     out = []
@@ -1925,7 +2142,8 @@ def large_discs(flat, painted, ppm, inside, seed=0):
         if taken[ys[i], xs[i]] or painted[ys[i], xs[i]]:
             continue
         d = np.hypot(fpts[:, 0] - x0, fpts[:, 1] - y0)
-        P = fpts[(d > 0.6 * rho) & (d < 2.0 * rho + 1.0 * ppm)]
+        near = (d > 0.6 * rho) & (d < 2.0 * rho + 1.0 * ppm)
+        P, rim = fpts[near], outline[near]
         if len(P) < 30:
             continue
         best = None
@@ -1967,7 +2185,7 @@ def large_discs(flat, painted, ppm, inside, seed=0):
         disc = np.hypot(xx - cx, yy - cy) < r - 0.5 * ppm
         if not disc.any() or Fc[y1:y2, x1:x2][disc].mean() < LARGE_FILL:
             continue
-        out.append((cx, cy, r))
+        out.append(fit_circle(P[inl & rim]) if (inl & rim).sum() >= 12 else (cx, cy, r))
         cv2.circle(taken, (int(round(cx)), int(round(cy))), int(round(r + 0.5 * ppm)), 1, -1)
     return out
 
@@ -2317,6 +2535,26 @@ def ridge_map(c, ppm, stand):
     return (r - med) / mad
 
 
+def fill_tracks(c, flat, tracks, ppm):
+    """The map with the wheel tracks painted out: each pixel within CURVE_TRACK_M of one, the corridor no curve is
+    read in on the map as seen, takes the mean of the crop of its own kind beside it (flattened or standing).
+
+    For averaging over the symmetry. There every copy of a pixel counts, those under a track too, and a track is far
+    brighter or darker than a thin curve: averaged over n copies it is still a line, n times round the design."""
+    near = np.zeros(flat.shape, np.uint8)
+    for a, b in tracks:
+        cv2.line(near, (int(round(a[0])), int(round(a[1]))), (int(round(b[0])), int(round(b[1]))), 1,
+                 max(1, int(round(2 * CURVE_TRACK_M * ppm))))
+    out = np.asarray(c, np.float32).copy()
+    for kind in (0, 1):
+        beside = ((near == 0) & (flat == kind)).astype(np.float32)
+        near_by = lambda v: cv2.GaussianBlur(v, (0, 0), CURVE_TRACK_M * ppm)  # noqa: E731
+        weight = near_by(beside)
+        at = (near > 0) & (flat == kind) & (weight > 1e-3)
+        out[at] = (near_by(out * beside)[at] / weight[at])
+    return out
+
+
 def _circ3(a, b, c):
     (ax, ay), (bx, by), (cx, cy) = a, b, c
     d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
@@ -2408,7 +2646,18 @@ def _refit(zd, cx, cy, r, t0, t1, ppm):
     return fit_circle(np.asarray(pts))
 
 
-def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0):
+def _along_track(arc, a, b, ppm):
+    """Whether an arc (cx, cy, r, t0, t1) runs along the wheel track a to b, whose place is not known to better than
+    THIN_LOOSE_M: over half of it lies that close to it, in its direction (THIN_TRACK_DEG). An arc across it does not."""
+    cx, cy, r, t0, t1 = arc
+    t = np.linspace(t0, t1, 60)
+    u = (np.asarray(b, float) - a) / np.linalg.norm(np.asarray(b, float) - a)
+    off = np.abs((cy + r * np.sin(t) - a[1]) * u[0] - (cx + r * np.cos(t) - a[0]) * u[1])
+    across = np.abs(-np.sin(t) * u[1] - np.cos(t) * u[0])                   # sine of the angle between the two
+    return bool(((off < THIN_LOOSE_M * ppm) & (across < math.sin(math.radians(THIN_TRACK_DEG)))).mean() > 0.5)
+
+
+def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0, loose=(), dropped=None):
     """Thin curved paths [(cx, cy, r, t0, t1, width)] (px; t0 < t1 anticlockwise in the px frame).
 
     A path a few pixels wide never reaches the flattened-crop map (its colour is coarser than the path),
@@ -2419,7 +2668,12 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0):
     and the best kept, strongest first, each wiping out the ridge it explains. A curve must be long,
     strong on average, and bow measurably (straighter lines are thin_paths'); its ends are carried on
     to the flattened crop they run into, and one of them must reach it. Nothing about the design's
-    symmetry or the curves' radii is assumed."""
+    symmetry or the curves' radii is assumed.
+
+    loose: those of the tracks the photo did not show where they were looked for, put in their usual place. The
+    track itself is then somewhere beside it, outside the corridor nothing is read in, and gives a ridge of its own
+    (spokes, clean, seed 3: a 14.7 m arc of 67 m radius). A curve running along one (_along_track) is that track. Those
+    left out for it are added to dropped, if given."""
     from skimage.filters import apply_hysteresis_threshold
     stand = (flat == 0) & (inside > 0)
     if stand.sum() < 100:
@@ -2519,6 +2773,10 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0):
         yq = np.clip(np.round(cy + r * np.sin(tq)).astype(int), 0, h - 1)
         if float((dist[yq, xq] < CURVE_ALONG_M * ppm).mean()) > CURVE_ALONG_SHARE:
             continue
+        if any(_along_track((cx, cy, r, t0, t1), a, b, ppm) for a, b in loose):
+            if dropped is not None:
+                dropped.append((cx, cy, r, t0, t1))
+            continue
         tt = np.linspace(t0, t1, max(8, int((t1 - t0) * r)))
         # width: where the map across the curve stands out by half its peak
         offs = np.arange(-1.0 * ppm, 1.0 * ppm + 0.25, 0.5)
@@ -2538,6 +2796,118 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0):
         pts = np.stack([cx + r * np.cos(tt), cy + r * np.sin(tt)], 1)
         cv2.polylines(zd, [np.round(pts).astype(np.int32)], False, 0.0, max(1, int(round(0.8 * ppm))))
     return out
+
+
+CURVE_COPY_M = 1.0      # a curve's copy is looked for in the photo this far either side of where the symmetry puts it
+CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
+CURVE_BETWEEN = (0.2, 0.35, 0.5, 0.65, 0.8)    # turns between a curve's copies (shares of a repeat), for what chance gives
+CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out this many times more at its places than between
+CURVE_FAINT_Z = 2.3      # ... and this far above the noise there: false ones on hard photos reached 1.9, true faint ones 2.7
+
+
+def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused=None):
+    """The thin curves of the tidied design: those the photo shows (curves, from thin_curves on the map as
+    seen), and their copies under the symmetry where the photo shows a curve there too.
+
+    Averaging cannot be used for a line narrower than the copies are out of place: CC-2020-GB-0021's
+    curves are 0.3 m wide and up to 0.6 m off one another's copies, so the average smears them, and what
+    is found on it starts and stops in the wrong places. Each copy is looked for within CURVE_COPY_M of
+    its place: a curve seen there is taken as it is; else a piece of it at least half its length must have
+    been seen, or the ridge there must stand out more than it does anywhere the same curve is turned to
+    between its copies, along CURVE_COPY_UP of its length. A copy the photo does not show is not drawn,
+    nor is a curve of which the photo shows no copy at all: a stray, as a patch in one repeat is to the
+    averaging (the measured trace keeps it). A curve lying along one already taken is a piece of it. more: the curves found on the averaged
+    map, added where none of these lies and the photo shows them (in_photo); the rest are added to refused, if given.
+    sym_at(radius px): the symmetry there.
+    Returns (curves, how many are copies)."""
+    if not curves and not more:
+        return [], 0
+    z = ridge_map(c, ppm, (flat == 0) & (inside > 0) & (painted == 0))
+    h, w = z.shape
+    offs = np.arange(-CURVE_COPY_M * ppm, CURVE_COPY_M * ppm + 0.1, 0.5)
+    k = max(3, int(round(ppm)))
+
+    def pts(q, n=40):
+        t = np.linspace(q[3], q[4], n)
+        return np.stack([q[0] + q[2] * np.cos(t), q[1] + q[2] * np.sin(t)], 1)
+
+    def shown(q):
+        """(mean ridge along q where it is strongest within reach, share of q it stands out along, offset, the middle
+        value of the ridge along q where that is highest)"""
+        t = np.linspace(q[3], q[4], max(20, int((q[4] - q[3]) * q[2])))
+        x = np.clip(np.round(q[0] + (q[2] + offs[:, None]) * np.cos(t)).astype(int), 0, w - 1)
+        y = np.clip(np.round(q[1] + (q[2] + offs[:, None]) * np.sin(t)).astype(int), 0, h - 1)
+        run = np.array([np.convolve(v, np.ones(k) / k, "same") for v in z[y, x]])
+        i = int(run.mean(1).argmax())
+        return (float(run.mean(1)[i]), float((run.max(0) > CURVE_RUN_Z).mean()), float(offs[i]),
+                float(np.median(run, 1).max()))
+
+    def moved(q, deg, mirror=None):
+        cx, cy, r, t0, t1, width = q
+        x, y = cx - P[0], cy - P[1]
+        if mirror is not None:                      # reflected in the line at `mirror`, then turned
+            m = 2 * math.radians(mirror)
+            x, y = x * math.cos(m) + y * math.sin(m), x * math.sin(m) - y * math.cos(m)
+            t0, t1 = m - t1, m - t0
+        a = math.radians(deg)
+        return (P[0] + x * math.cos(a) - y * math.sin(a), P[1] + x * math.sin(a) + y * math.cos(a),
+                r, t0 + a, t1 + a, width)
+
+    def in_photo(q):
+        """Whether the photo shows a curve found on the averaged map only: at more than half its places round the design
+        (each turn of the symmetry, mirror lines left out: a mirror image has places of its own) the ridge there is
+        over CURVE_FAINT_Z, and CURVE_OVER times what it is at that many of the places the same curve is turned to between
+        them, whichever way.
+        That many places, not their mean: one strong line in one copy is in the average too. And the middle value
+        along the curve, not the mean: turned, it passes the edges of discs, and a few bright spots there hid a true
+        faint curve."""
+        mid = 0.5 * (q[3] + q[4])
+        n = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))["order"]
+        half = lambda b: sorted((shown(moved(q, 360 * (j + b) / n))[3] for j in range(n)), reverse=True)[n // 2]  # noqa: E731
+        at = half(0.0)
+        return at > CURVE_FAINT_Z and at > CURVE_OVER * max(half(b) for b in CURVE_BETWEEN)
+
+    def along(q, others, share=0.5):
+        """Whether more than `share` of q runs within CURVE_COPY_M of one of others."""
+        A = pts(q)
+        return any((np.hypot(*(A[:, None] - pts(o)[None]).transpose(2, 0, 1)).min(1) < CURVE_COPY_M * ppm).mean() > share
+                   for o in others)
+    out, copies = [], 0
+    left = sorted(curves, key=lambda q: -(q[4] - q[3]) * q[2])
+    while left:
+        q = left.pop(0)
+        if along(q, out):
+            continue
+        out.append(q)
+        mid = 0.5 * (q[3] + q[4])
+        sym = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))
+        n, mirrors = sym["order"], [None] if sym["mirror"] is None else [None, sym["mirror"]]
+        alone = True
+        between = max(shown(moved(q, 360 * (j + b) / n, m))[0] for j in range(n) for b in (0.35, 0.5, 0.65) for m in mirrors)
+        for m in mirrors:
+            for j in range(n):
+                t = moved(q, 360 * j / n, m)
+                if along(t, out):
+                    alone = alone and not along(t, [o for o in out if o is not q])
+                    continue
+                same = next((o for o in left if np.hypot(*(pts(o, 3) - pts(t, 3)).T).max() < CURVE_COPY_M * ppm), None)
+                if same is not None:                # seen there: as it was seen
+                    out.append(same)
+                    alone = False
+                    left = [o for o in left if o is not same]
+                    continue
+                top, share, off, _ = shown(t)
+                piece = along(t, [o for o in left if along(o, [t])])
+                if piece or (top > between and top >= CURVE_RUN_Z and share >= CURVE_COPY_UP):
+                    out.append((t[0], t[1], t[2] + off, *t[3:]))
+                    copies += 1
+                    alone = False
+        if alone:
+            out = [o for o in out if o is not q]
+    new = [(q, in_photo(q)) for q in more if not along(q, out, 0.25)]
+    if refused is not None:
+        refused += [q for q, there in new if not there]
+    return out + [q for q, there in new if there], copies
 
 
 def curve_shape(arc, M, ppm):
@@ -2780,9 +3150,16 @@ ANGLE_TOL_DEG = 2.0        # ... and it runs within this angle of the line
 SHORT_M = 1.0              # a straight edge shorter than this between two others is a bump: dropped
 SNAP_M = 0.4               # an edge goes on a construction line or circle if 90% of it lies this close
 FREE_GAP_M = 2.5           # an edge on no construction line between two that are: dropped up to this long
+KEPT_M2 = FREE_GAP_M ** 2  # an outline that takes in or leaves out more than this, simplified, is drawn plainer: more
+                           # than dropping a bump may (at 1 m2 the notches between a hub's spokes came back)
 ROUND_SHARE = 0.9          # an outline is a circle only if all of it lies within SNAP_M of that circle and it
                            # goes this share of the way round; a sliver along a circle's edge (star/hard/seed 2: a
                            # piece by the ring's inner edge, its edges all on it) is kept as its own outline
+ROUND_GRAIN_M = 0.5        # an outline wanders independently of itself this far on (the map's edges: 0.4-2 m, so
+                           # this counts the evidence for straight sides generously), ...
+ROUND_SIDES_M = (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)  # ... its straight sides being looked for at these
+                           # tolerances (Douglas-Peucker); a circle has to explain it better than the best of them ...
+ROUND_BETTER = 10.0        # ... by this much, every number either uses costing the same (round_outline)
 
 
 def _line_fit(p):
@@ -2829,7 +3206,68 @@ def _meet(a, b, near):
     return min(pts, key=lambda q: np.hypot(*(q - near)))
 
 
-def smooth(loops, ppm, given=()):
+def strays(P, kind, geo, ppm):
+    """The largest piece (m2) a simplified outline (kind, geo, as smooth gives) takes in or leaves out against the
+    outline traced (P, points px): ground wider than an edge may move when put on a line or circle (SNAP_M either
+    way), so straightening does not count."""
+    if kind == "polygon":
+        pts, mids = geo
+        Q = shp.outline({"points": [tuple(map(float, q)) for q in pts], "mids": mids}, 1.0)
+    else:
+        a = np.linspace(0, 2 * math.pi, 181)[:-1]
+        Q = np.c_[geo[0] + geo[2] * np.cos(a), geo[1] + geo[2] * np.sin(a)]
+    Q, P = np.asarray(Q, float), np.asarray(P, float)
+    lo = np.floor(np.minimum(P.min(0), Q.min(0))) - 1
+    size = np.ceil(np.maximum(P.max(0), Q.max(0)) - lo).astype(int) + 2
+    a, b = np.zeros((2, size[1], size[0]), np.uint8)
+    for m, pts in ((a, P), (b, Q)):
+        cv2.fillPoly(m, [np.round((pts - lo) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+    k = int(round(2 * SNAP_M * ppm)) | 1
+    out = cv2.morphologyEx(a ^ b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    n, _, stats, _ = cv2.connectedComponentsWithStats(out)
+    return float(stats[1:, cv2.CC_STAT_AREA].max()) / ppm ** 2 if n > 1 else 0.0
+
+
+def round_outline(P, circles, ppm):
+    """The circle (px) fitted to a closed outline, if the outline is one of those the search found (circles) and
+    choose_circles had no use for; or None. Such a circle is dropped when the crop either side of it is mostly
+    flattened, as between CC-2020-GB-0024's second ring and its petals; its outline was then traced as
+    straight sides.
+
+    The outline must lie on the circle found (90% of it within SNAP_M, ROUND_SHARE of the way round), and a
+    circle must explain it better than straight sides do: both are fitted to the outline and compared by the
+    Bayesian information criterion, a circle costing 3 numbers and n sides 2n. Roundness is not assumed: rings
+    with 9 or 12 straight sides keep them. More sides than the map's raggedness can show read as a circle (at
+    a radius of 11 m and 0.1 m of raggedness, about 16)."""
+    n = len(P)
+    grains = float(np.hypot(*(P - np.roll(P, 1, axis=0)).T).sum()) / ppm / ROUND_GRAIN_M
+    if n < 20 or grains < 8:
+        return None
+    if not any(np.percentile(_circle_dist(P, c), 90) < SNAP_M * ppm and _round_share(P, c) >= ROUND_SHARE for c in circles):
+        return None
+    fitted = fit_circle(P)
+    rms, floor = float(np.sqrt(np.mean(_circle_dist(P, fitted) ** 2))), 0.01 * ppm
+
+    def cost(e, numbers):
+        return 2 * grains * math.log(max(e, floor)) + numbers * math.log(grains)
+    sides = []
+    for tol in ROUND_SIDES_M:
+        ap = cv2.approxPolyDP(P.astype(np.float32).reshape(-1, 1, 2), tol * ppm, True)[:, 0, :]
+        idx = sorted({int(np.argmin(np.hypot(P[:, 0] - q[0], P[:, 1] - q[1]))) for q in ap})
+        if len(idx) < 3:
+            continue
+        sq = 0.0
+        for a, b in zip(idx, idx[1:] + [idx[0] + n]):
+            seg = P[np.arange(a, b) % n]
+            if len(seg) > 2:
+                sq += _line_fit(seg)[2] ** 2 * len(seg)
+        sides.append(cost(math.sqrt(sq / n), 2 * len(idx)))
+    if sides and min(sides) - cost(rms, 3) <= ROUND_BETTER:
+        return None
+    return fitted if strays(P, "circle", fitted, ppm) < MIN_AREA_M2 else None
+
+
+def smooth(loops, ppm, given=(), unused=()):
     """Fit every edge of every outline to the fewest shared supports, then put each corner where its two
     edges' supports cross.
 
@@ -2841,6 +3279,8 @@ def smooth(loops, ppm, given=()):
     given: construction lines and circles found across the whole design (construct.find_elements); an
     edge lying along one (90% of its points within LINE_TOL_M) is put on it as found, before anything
     else, so edges of shapes far apart share it exactly.
+    unused: circles found that the circle choice dropped. An outline that would come out with corners though
+    it is one of them (round_outline) is a circle, and its edges set no line for others to share.
     Returns ([(corners px, mids px or None per edge, rms px)] per loop, supports)."""
     tol = LINE_TOL_M * ppm
     sups = [dict(e, pts=[], fixed=True, given=True) for e in given]
@@ -2858,7 +3298,15 @@ def smooth(loops, ppm, given=()):
         elif not s.get("fixed"):
             s["c"] = fit_circle(p)
 
-    edges = [e for loop in loops for e in loop]
+    is_round = [None] * len(loops)
+    if unused:
+        plain = smooth(loops, ppm, given)
+        if len(plain[0]) == len(loops):
+            is_round = [None if kind == "circle" else round_outline(np.vstack([e["pts"][:-1] for e in loop]), unused, ppm)
+                        for loop, (kind, _, _) in zip(loops, plain[0])]
+        if not any(is_round):
+            return plain
+    edges = [e for loop, c in zip(loops, is_round) if c is None for e in loop]
     for e in edges:
         p = e["pts"]
         m, d, rms = _line_fit(p)
@@ -2910,7 +3358,12 @@ def smooth(loops, ppm, given=()):
             sups[best[1]]["pts"].append(p)
             refit(sups[best[1]])
     out = []
-    for loop in loops:
+    for loop, c in zip(loops, is_round):
+        if c is not None:
+            P = np.vstack([e["pts"] for e in loop])
+            out.append(("circle", c, float(np.sqrt(np.mean(_circle_dist(P, c) ** 2)))))
+            sups.append(dict(kind="circle", pts=[], c=c, outline=True))
+            continue
         # neighbouring edges on one support are one edge
         merged = []
         for e in loop:
@@ -2926,7 +3379,8 @@ def smooth(loops, ppm, given=()):
         P = np.vstack([e["pts"] for e in loop])
         whole = next((sups[e["sup"]]["c"] for e in merged if sups[e["sup"]]["kind"] == "circle"
                       and np.percentile(_circle_dist(P, sups[e["sup"]]["c"]), 90) < SNAP_M * ppm
-                      and _round_share(P, sups[e["sup"]]["c"]) >= ROUND_SHARE), None)
+                      and _round_share(P, sups[e["sup"]]["c"]) >= ROUND_SHARE
+                      and strays(P, "circle", sups[e["sup"]]["c"], ppm) < MIN_AREA_M2), None)
         if whole is not None:
             out.append(("circle", whole, float(np.sqrt(np.mean(_circle_dist(P, whole) ** 2)))))
             continue
@@ -2935,8 +3389,10 @@ def smooth(loops, ppm, given=()):
             if raw is not None:
                 out.append(raw)
             continue
+        full = merged
         # drop bumps: a short straight edge whose neighbours' supports meet close by; up to FREE_GAP_M
         # when it lies on no construction line but both neighbours do (a notch where shapes touch)
+        merged = [dict(e) for e in full]
         changed = True
         while changed and len(merged) > 3:
             changed = False
@@ -2953,21 +3409,14 @@ def smooth(loops, ppm, given=()):
                     merged.pop(i)
                     changed = True
                     break
-        k = len(merged)
-        corners = []
-        for i in range(k):
-            a, b = merged[i], merged[(i + 1) % k]
-            near = a["pts"][-1]
-            q = _meet(sups[a["sup"]], sups[b["sup"]], near)
-            corners.append(q if q is not None and np.hypot(*(q - near)) < (FREE_GAP_M + 0.5) * ppm else near)
-        pts, mids = [], []
-        for i in range(k):
-            pts.append(corners[i - 1])
-            s = sups[merged[i]["sup"]]
-            if s["kind"] == "circle":
-                mids.append(arc_mid(s["c"], corners[i - 1], corners[i], merged[i]["pts"], ppm))
-            else:
-                mids.append(None)
+        geo = _cornered(merged, sups, ppm)
+        if strays(P, "polygon", geo, ppm) >= KEPT_M2:
+            # simplified, it no longer encloses what was traced: every edge kept, and its ends where they were traced
+            sups.append(dict(kind="outline", pts=[], plainer=True))
+            merged, geo = full, _cornered(full, sups, ppm, meet=False)
+            if strays(P, "polygon", geo, ppm) >= KEPT_M2:
+                geo = (_as_traced(loop) or (None, geo))[1]
+        pts, mids = geo
         if len({(round(float(q[0])), round(float(q[1]))) for q in pts}) < 3:
             # the corners collapsed (fewer than three apart): the outline as traced, not a shape with no area
             raw = _as_traced(loop)
@@ -2976,6 +3425,20 @@ def smooth(loops, ppm, given=()):
             continue
         out.append(("polygon", (pts, mids), _rms(merged, sups)))
     return out, sups
+
+
+def _cornered(edges, sups, ppm, meet=True):
+    """An outline's (corners, mids) from its edges: each corner where its two edges' supports cross, if that is near
+    where the edges were traced to end (or always there: meet=False)."""
+    k, corners = len(edges), []
+    for i in range(k):
+        a, b = edges[i], edges[(i + 1) % k]
+        near = a["pts"][-1]
+        q = _meet(sups[a["sup"]], sups[b["sup"]], near) if meet else None
+        corners.append(q if q is not None and np.hypot(*(q - near)) < (FREE_GAP_M + 0.5) * ppm else near)
+    mids = [arc_mid(sups[e["sup"]]["c"], corners[i - 1], corners[i], e["pts"], ppm)
+            if sups[e["sup"]]["kind"] == "circle" else None for i, e in enumerate(edges)]
+    return [corners[i - 1] for i in range(k)], mids
 
 
 def _round_share(pts, c, n=72):
@@ -3000,8 +3463,13 @@ def _as_traced(loop):
 
 
 def arc_mid(c, p, q, pts, ppm):
-    """The point on circle c halfway between corners p and q: the short way round, unless the edge's own
-    points run more than half way round it. None (a straight edge) when the arc bulges under 2 cm."""
+    """The point on circle c halfway between corners p and q, round the way the edge's own points go. None (a
+    straight edge) when the arc bulges under 2 cm.
+
+    The corners are where the edge's neighbours meet it, so they turn the arc a little further or less far than
+    its points: going the short way round between them took an edge 175 degrees long, its corners 181 apart, round
+    the other side, and one nearly all the way round whose corners met or crossed to nothing (a disc joined to
+    the ring by a neck, painted over)."""
     cx, cy, r = c
     wrap = lambda a: (a + math.pi) % (2 * math.pi) - math.pi  # noqa: E731
     ang = lambda v: math.atan2(v[1] - cy, v[0] - cx)  # noqa: E731
@@ -3009,8 +3477,9 @@ def arc_mid(c, p, q, pts, ppm):
     sweep = wrap(ang(q) - a0)
     k = np.unwrap(np.arctan2(pts[:, 1] - cy, pts[:, 0] - cx))
     own = float(k[-1] - k[0])
-    if abs(own) > math.pi and (own > 0) != (sweep > 0):   # the edge goes the long way round
-        sweep += 2 * math.pi if own > 0 else -2 * math.pi
+    # the long way round only where that is close to the way the points go: a speck's corners can move past each
+    # other, and then neither way is, and it is drawn short
+    sweep = next((v for v in (sweep - 2 * math.pi, sweep + 2 * math.pi) if abs(v - own) < math.pi / 2), sweep)
     if r * (1 - math.cos(sweep / 2)) < 0.02 * ppm:
         return None
     a = a0 + sweep / 2
@@ -3070,17 +3539,18 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         flat, info["edges"] = place_edges(flat, bright, inside, ppm)
     tram = [dict(t, points=[trace.to_m(f, to_round(trace.to_px(f, p))) for p in t["points"]]) for t in tramlines]
     tracks, missing, loose = [], [], []
-    for t in tram:
-        line = (trace.to_px(f, t["points"][0]), trace.to_px(f, t["points"][-1]))
-        tr = find_tracks(c, line, C, R, ppm)
-        if tr is None:                      # the usual pair, 0.9 m either side of the marked midline
-            a, b = np.asarray(line[0]), np.asarray(line[1])
-            u = (b - a) / np.linalg.norm(b - a)
-            n = np.array([-u[1], u[0]])
-            tr = [(a + n * s * 0.9 * ppm, b + n * s * 0.9 * ppm) for s in (-1, 1)]
+    marked = [(trace.to_px(f, t["points"][0]), trace.to_px(f, t["points"][-1])) for t in tram]
+    found, doubt, again = all_tracks(c, marked, C, R, ppm)
+    if again:
+        info["tracks_looked_for_again"] = again
+    for t, line, tr in zip(tram, marked, found):
+        if tr is None:
+            tr = usual_tracks(line, ppm)
             missing.append(t.get("id", "?"))
             loose += tr
         tracks += tr
+    # where no curve is read as one (thin_curves): along a track not found, or perhaps found in the wrong place
+    unsure = loose + [q for i in doubt for q in usual_tracks(marked[i], ppm)]
     info["tracks_not_found"] = missing
     raw = remove_tracks(flat, tracks, ppm)
     flat = clean(raw.copy(), ppm) & inside.astype(np.uint8)
@@ -3090,25 +3560,41 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
     info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
-    flat_seen = flat
-    bands_c = [(0.0, float(R) * 2, tuple(P))]
+    flat_seen, c_seen, thin_seen = flat, c, thin
+    bands_c, syms = [(0.0, float(R) * 2, tuple(P))], [sym]
     if idealise and sym["order"] > 1:
         bands_c = band_centres(flat, P, R, ppm, sym)
         if len({b[2] for b in bands_c}) > 1:
             info["symmetry"]["ring_centres"] = [[round(lo / ppm, 1), round(hi / ppm, 1),
                                                  [round(v, 3) for v in trace.to_m(f, Q)]] for lo, hi, Q in bands_c]
-        c = symmetrise_bands(c, P, sym, bands_c, ppm)
-        flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
+        syms = band_symmetries(flat, sym, bands_c, ppm)
+        if any(s["order"] != sym["order"] for s in syms):
+            info["symmetry"]["ring_orders"] = [
+                dict({k: v for k, v in s.items()}, from_m=round(lo / ppm, 1), to_m=round(hi / ppm, 1))
+                for (lo, hi, _), s in zip(bands_c, syms) if s["order"] != sym["order"]]
+        # a thin ring about another centre than the design's is laid aside while the rest is averaged
+        off_centre = rings_off_centre(flat, symmetrise_bands(flat, P, sym, bands_c, ppm, syms) >= 0.5, P, R, inside,
+                                      ppm, seed)
+        # thin curves are looked for on an average the wheel tracks are left out of
+        c_curves, _, put_curves = lay_aside(fill_tracks(c, flat, tracks, ppm), flat, off_centre, ppm)
+        c_curves = symmetrise_bands(c_curves, P, sym, bands_c, ppm, syms)
+        c, flat, put_back = lay_aside(c, flat, off_centre, ppm)
+        c = symmetrise_bands(c, P, sym, bands_c, ppm, syms)
+        flat = clean((symmetrise_bands(flat, P, sym, bands_c, ppm, syms) >= 0.5).astype(np.uint8), ppm) & inside.astype(np.uint8)
+        c_curves, _ = put_curves(c_curves, flat)
+        c, flat = put_back(c, flat)
         if thin.any():                  # the cleaning would take the thin crop out again
-            thin = (symmetrise_bands(thin, P, sym, bands_c, ppm) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
+            thin = (symmetrise_bands(thin, P, sym, bands_c, ppm, syms) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
             flat |= thin
         info["symmetry"]["applied"] = True
+        info["symmetry"]["rings_as_seen"] = len(off_centre)
     ring_cands = []
     found = find_circles(flat, ppm, R * 1.1, seed, rings=ring_cands)
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
         found += [q for q in find_circles(flat & (1 - thin), ppm, R * 1.1, seed)
                   if not any(math.dist(q[:3], k[:3]) < max(2.0, 0.2 * ppm) for k in found)]
     circles = choose_circles(flat, found, inside, ppm)
+    unused = [q[:3] for q in found if not any(q is k for k in circles)]
     painted, bands = paint_circles(flat, circles)
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
     # to explain it, or broken; traced as the arcs the map shows of it
@@ -3137,6 +3623,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if large:
         info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside)
+    if paths:
+        paths, bends = round_sided(paths, flat, unused, ppm)
+        if bends:
+            info["paths_round"] = bends
     on_paths = paint_paths(np.zeros_like(painted), paths)
     painted = np.maximum(painted, on_paths)
     # standing walls in flattened crop (the dark lines of CC-2022-GB-0012's star): the same search on the
@@ -3196,7 +3686,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         for h in holes:
             loops.append(h)
             fills.append(1 - val)
-    traced, sups = smooth(loops, ppm, given=elems)
+    traced, sups = smooth(loops, ppm, given=elems, unused=unused)
+    rounded = sum(bool(q.get("outline")) for q in sups)
+    if rounded:
+        info["outlines_round"] = rounded
+    plainer = sum(bool(q.get("plainer")) for q in sups)
+    if plainer:                     # simplified, they no longer enclosed what was traced (strays)
+        info["outlines_kept_plainer"] = plainer
     for (kind, geo, rms), val in zip(traced, fills):
         if kind == "circle":
             x, y = M(geo[:2])
@@ -3208,13 +3704,33 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
                 s["mids"] = [M(m) if m is not None else None for m in mids]
         s["err"] = round(rms / ppm, 3)
         shapes.append(s)
-    shapes = _rings(shapes)
     shapes, moved = repaint_covered(shapes, f, flat, C, R)
+    # a ring is drawn with an open hole: two circles are one only where the hole lies on standing crop
+    shapes = _rings(shapes, lambda before, hole: not (paint(before, f, flat.shape)
+                                                        & paint([dict(hole, fill="flat")], f, flat.shape)).any())
     if moved:
         info["moved_over_areas"] = moved
-    # on a map averaged over the symmetry the tracks are smeared out with the rest, and the ridge under
-    # them is read from the other repeats
-    curves = thin_curves(c, flat, painted, ppm, inside, [] if info["symmetry"]["applied"] else tracks, seed=seed)
+    # on a map averaged over the symmetry the ridge under a track is read from the other repeats
+    on_track = []
+    if not info["symmetry"]["applied"]:
+        curves = thin_curves(c, flat, painted, ppm, inside, tracks, seed=seed, loose=unsure, dropped=on_track)
+    else:
+        curves = thin_curves(c_curves, flat, painted, ppm, inside, [], seed=seed)
+    if info["symmetry"]["applied"]:
+        # those the photo shows, thin crop on the map (thin_crop) among them
+        bare = flat_seen & (1 - thin_seen)
+        seen = thin_curves(c_seen, bare, painted & (1 - thin_seen), ppm, inside, tracks, seed=seed, loose=unsure,
+                           dropped=on_track)
+
+        def sym_at(r):
+            return next((s for (_, hi, _), s in zip(bands_c, syms) if r < hi), syms[-1])
+        refused = []
+        curves, copied = curve_copies(seen, curves, c_seen, bare, painted & (1 - thin_seen), ppm, inside, P, sym_at, refused)
+        info["curves_seen"], info["curves_copied"] = len(seen), copied
+        if refused:                 # found on the averaged map, but too faint in the photo to be told from chance
+            info["curves_not_in_photo"] = len(refused)
+    if on_track:                    # a wheel track not found where it was marked, read as a curve: left out, and said
+        info["curves_on_loose_tracks"] = len(on_track)
     shapes += [dict(curve_shape(a, M, ppm), curve=True) for a in curves]
     info["widths"] = dict(measure_widths(shapes, f, bright, blur, ppm), blur_px=None if blur is None else round(blur, 2))
     for s in shapes:
@@ -3223,15 +3739,17 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if info["symmetry"]["applied"]:
         before = disagreement(shapes, f, flat_seen, C, R)
         Pm = np.array(trace.to_m(f, P))
-        mdir = None
-        if sym["mirror"] is not None:
-            a = math.radians(sym["mirror"])
-            q = trace.to_m(f, (P[0] + 100 * math.cos(a), P[1] + 100 * math.sin(a)))
-            v = np.array(q) - Pm
-            mdir = tuple(v / np.hypot(*v))
+
+        def mirror_dir(deg):
+            if deg is None:
+                return None
+            a = math.radians(deg)
+            v = np.array(trace.to_m(f, (P[0] + 100 * math.cos(a), P[1] + 100 * math.sin(a)))) - Pm
+            return tuple(v / np.hypot(*v))
         drop_straight(shapes)
-        # each shape is made exact about the centre of the ring it lies in
-        rings_m = [(lo / ppm, hi / ppm, tuple(trace.to_m(f, Q))) for lo, hi, Q in bands_c]
+        # each shape is made exact about the centre of the ring it lies in, and under that ring's symmetry
+        rings_m = [(lo / ppm, hi / ppm, (tuple(trace.to_m(f, Q)), s["order"], mirror_dir(s["mirror"])))
+                   for (lo, hi, Q), s in zip(bands_c, syms)]
 
         def ring_of(sh):
             if sh["type"] == "arc":
@@ -3245,13 +3763,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             return next((i for i, (lo, hi, _) in enumerate(rings_m) if q < hi), len(rings_m) - 1)
         which = [ring_of(sh) for sh in shapes]
         sets, arcs_exact, ex = 0, 0, {"points": 0, "distinct": 0}
-        for Qm in dict.fromkeys(b[2] for b in rings_m):
-            only = {i for i, w in enumerate(which) if rings_m[w][2] == Qm and shapes[i]["type"] != "arc"}
-            arcs_exact += exact_arcs(shapes, Qm, sym["order"], mdir,
-                               only={i for i, w in enumerate(which) if rings_m[w][2] == Qm and shapes[i]["type"] == "arc"})
-            sets += replicate(shapes, Qm, sym["order"], mdir, score=lambda sh: disagreement(sh, f, flat, C, R),
-                              only=only)
-            e = exact_symmetry(shapes, Qm, sym["order"], mdir, only=only)
+        for key in dict.fromkeys(b[2] for b in rings_m):
+            Qm, order, mdir = key
+            only = {i for i, w in enumerate(which) if rings_m[w][2] == key and shapes[i]["type"] != "arc"}
+            arcs_exact += exact_arcs(shapes, Qm, order, mdir,
+                               only={i for i, w in enumerate(which) if rings_m[w][2] == key and shapes[i]["type"] == "arc"})
+            sets += replicate(shapes, Qm, order, mdir, score=lambda sh: disagreement(sh, f, flat, C, R), only=only)
+            e = exact_symmetry(shapes, Qm, order, mdir, only=only)
             ex = {k: ex[k] + e[k] for k in ex}
         drop_straight(shapes)
         ex["sets_made_exact"] = sets
@@ -3358,42 +3876,69 @@ def _inside(poly, pts):
     return True
 
 
+COVER_SLACK_M = 0.25    # an area covers a circle if the circle, drawn this much smaller, lies inside it: an area
+                        # traced round a circle's edge cuts a corner here and there
+
+
 def repaint_covered(shapes, f, flat, C, R):
-    """Move circles and rings that a later area covers whole to just after it.
+    """Move circles, rings and paths that a later area covers whole to just after it.
 
     Areas are traced from what the circles leave unexplained; an area with a hole is drawn, and its hole
     drawn over it the other way, so a hole round the design's middle (a ring of blades round an inner ring
-    and disc) paints out the inner circles that were already right. Shapes are drawn in order, so those
-    circles go after the last area covering them. Kept only where the drawing then matches the flattened
-    map better. Returns (shapes, number moved)."""
-    anchor = list(range(len(shapes)))
-    for i, s in enumerate(shapes):
-        if s["type"] not in ("circle", "ring"):
+    and disc) paints out the inner circles that were already right, or a thin ring traced as short paths
+    (CC-2020-GB-0007). An area is a polygon, or a circle where
+    its outline is one. Shapes are drawn in order, so those circles go after the last area covering them.
+    Tried with and without the paths, with the covering exact and with COVER_SLACK_M of give; the drawing that matches the flattened map
+    best is kept, and only if it matches better than the shapes as they came. To be done before two circles
+    are made one ring (_rings): the standing one, the ring's hole, may be all that is covered.
+    Returns (shapes, number moved)."""
+    areas = {j: None if a["type"] == "circle" else (shp.outline(a, 0.1) if a.get("mids") else a["points"])
+             for j, a in enumerate(shapes) if a["type"] in ("polygon", "circle")}
+
+    def edge(s, slack):
+        """Points round a circle or ring, or along a path, drawn in by slack."""
+        if s["type"] != "path":
+            r = max(s.get("r", s.get("r_out")) - slack, 0.0)
+            return [(s["cx"] + r * math.cos(t), s["cy"] + r * math.sin(t))
+                    for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+        pts = np.array(s["points"], float)
+        at = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+        q = np.linspace(min(slack, at[-1] / 2), at[-1] - min(slack, at[-1] / 2), max(3, int(at[-1] / 0.5)))
+        return list(zip(np.interp(q, at, pts[:, 0]), np.interp(q, at, pts[:, 1])))
+
+    def covers(j, pts):
+        if areas[j] is None:
+            return all(math.dist(p, (shapes[j]["cx"], shapes[j]["cy"])) <= shapes[j]["r"] for p in pts)
+        return _inside(areas[j], pts)
+    best, kept, seen = None, (shapes, 0), []
+    for kinds, slack in ((k, g) for k in (("circle", "ring"), ("circle", "ring", "path")) for g in (0.0, COVER_SLACK_M)):
+        anchor = list(range(len(shapes)))
+        for i, s in enumerate(shapes):
+            if s["type"] in kinds:
+                pts = edge(s, slack)
+                anchor[i] = max([i] + [j + 0.5 for j in areas if j > i and covers(j, pts)])
+        if anchor == list(range(len(shapes))) or anchor in seen:
             continue
-        r = s.get("r", s.get("r_out"))
-        rim = [(s["cx"] + r * math.cos(t), s["cy"] + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 24,
-                                                                                         endpoint=False)]
-        for j in range(i + 1, len(shapes)):
-            a = shapes[j]
-            if a["type"] == "polygon" and _inside(shp.outline(a, 0.1) if a.get("mids") else a["points"], rim):
-                anchor[i] = j + 0.5
-    if anchor == list(range(len(shapes))):
-        return shapes, 0
-    order = sorted(range(len(shapes)), key=lambda i: (anchor[i], i))
-    moved = [shapes[i] for i in order]
-    if disagreement(moved, f, flat, C, R) < disagreement(shapes, f, flat, C, R):
-        return moved, sum(a != i for i, a in enumerate(anchor))
-    return shapes, 0
+        seen.append(anchor)
+        moved = [shapes[i] for i in sorted(range(len(shapes)), key=lambda i: (anchor[i], i))]
+        best = disagreement(shapes, f, flat, C, R) if best is None else best
+        z = disagreement(moved, f, flat, C, R)
+        if z < best:
+            best, kept = z, (moved, sum(a != i for i, a in enumerate(anchor)))
+    return kept
 
 
-def _rings(shapes):
-    """A flattened circle followed by a standing one about the same centre (within 0.3 m) is a ring."""
+def _rings(shapes, clear=None):
+    """A flattened circle followed by a standing one about the same centre (within 0.3 m) is a ring.
+    clear(shapes drawn before, the standing circle): whether the ring's hole may be left open; else the
+    two stay circles."""
     out, i = [], 0
     while i < len(shapes):
         s = shapes[i]
         nxt = shapes[i + 1] if i + 1 < len(shapes) else None
         if (s["type"] == "circle" and s["fill"] == "flat" and nxt and nxt["type"] == "circle"
-                and nxt["fill"] == "standing" and math.dist((s["cx"], s["cy"]), (nxt["cx"], nxt["cy"])) < 0.3):
+                and nxt["fill"] == "standing" and math.dist((s["cx"], s["cy"]), (nxt["cx"], nxt["cy"])) < 0.3
+                and (clear is None or clear(out, nxt))):
             out.append({"type": "ring", "cx": round((s["cx"] + nxt["cx"]) / 2, 3), "cy": round((s["cy"] + nxt["cy"]) / 2, 3),
                         "r_in": nxt["r"], "r_out": s["r"]})
             i += 2

@@ -30,6 +30,7 @@ Standard library only.
 
 import math
 
+VERSION = 1            # raised whenever the same photo and marks could give different lines (evidence.py keeps it)
 ANGLE_DEG = 3.0        # coarse search: angle either side of the marked line
 ANGLE_STEP = 0.25
 SHIFT_PX = 30          # how far the middle of the pair may be from the marked line

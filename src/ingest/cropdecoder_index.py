@@ -12,6 +12,7 @@ import json
 import re
 from pathlib import Path
 
+from db.corrections import Corrections
 from db.merge import upsert_formation
 from db.normalise import country_code, crop, iso_date
 
@@ -40,6 +41,7 @@ def load(conn, registry, log=print):
     rows = list(csv.DictReader(CSV_PATH.open(newline="")))
     new = joined = 0
     unknown = {}
+    fixes = Corrections(SOURCE)
     for r in rows:
         cc = country_code(r["country"])
         if r["country"] and cc is None:
@@ -61,6 +63,7 @@ def load(conn, registry, log=print):
             "crop": crop(r["crop"]), "crop_raw": r["crop"] or None,
             "diameter_m": size_m(r["size_raw"]),
         }
+        fixes.apply(r["cd_id"], values)
 
         same = registry.get("vigay_iccdb", r["vigay_id"]) if r["vigay_id"] else None
         if same and conn.execute("SELECT 1 FROM formations WHERE id=?", (registry.resolve(same),)).fetchone():
@@ -76,6 +79,7 @@ def load(conn, registry, log=print):
                VALUES (?,?,?,?,?,?)""",
             (fid, SOURCE, r["cd_id"], r["page_url"], r["page_fetched"] or None,
              json.dumps(r, ensure_ascii=False, sort_keys=True)))
+    fixes.check_all_used()
     log(f"{SOURCE}: {new} new formations, {joined} joined to existing ones (Vigay IDs)")
     if unknown:
         log(f"{SOURCE}: unmapped countries {unknown}")

@@ -264,10 +264,10 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
 | Crop Circle Connector | 2,502 | listing pages only: 2,165 UK, 306 international, 31 rumours; 1980s–2026 |
 | cropcirclesonline | 1,320 | GPS for 2012–13 only |
 | ICCRA | 556 | USA; most are new to the index |
-| **Index** | **5,495 formations** | 2,084 merges by the de-duplication pass, 273 of them settled by review; 13 wrong joins split; 151 pairs reviewed and kept apart (`match_overrides.csv`) |
+| **Index** | **5,246 formations** | 2,355 merges by the de-duplication pass, 549 of them settled by review; 33 wrong joins split; 289 pairs reviewed and kept apart (`match_overrides.csv`) |
 
-- 2,308 formations are in two or more sources; 984 of them have coordinates from an archive.
-- GB 3,497, US 643, DE 232, IT 214, NL 167, CA 134, CZ 74; 58 have no country.
+- 2,426 formations are in two or more sources; 1,046 of them have coordinates from an archive.
+- GB 3,296, US 633, DE 231, IT 213, NL 156, CA 133, CZ 72; 44 have no country.
 - Connector UK pages name a county, so those records' country is GB
   "inferred from a UK page" (`country_from = uk_page`).
 - **Crop Decoder oddities**: a few of its entries are text fragments rather
@@ -309,18 +309,45 @@ Built by `python3 src/db/build.py` from five sources. Exports are in
   face, and the two Chilbolton 2001 formations held each other's Connector
   page, because the two archives number them the other way round. Long
   Hanborough 1997 is the weakest merge (medium confidence, no photo).
-  `CC-2006-GB-0026` and `CC-2006-GB-0009` (Uffington) also look like one
-  formation, but wait until the first's date is corrected.
-- **Records that cover two formations**: 28 records, mostly Crop Decoder,
+- **Pairs linked by Crop Decoder reviewed** (2026-12-25): all 344 pairs of
+  records where a Crop Decoder page linked a Connector page on another record
+  were compared by text, date, links and photos, so that no formation gains
+  sources only because a press report led to it. James Greig approved the
+  result ("Yes, approve all").
+  - **243 are the same formation** and are merged. Most rest on the Crop
+    Decoder page having been built from that one Connector page. 27 are medium
+    confidence, mostly because the dates differ and no photo exists on both
+    sides.
+  - **87 are different**, 13 are pages that cover several formations, and one
+    cannot be told (Renesse and Scharendijke 1996).
+  - **20 wrong joins were split.** 15 Crop Decoder pages sat on the wrong
+    formation and moved to the one they are named for. The two Ipuacu 2013
+    pages were on each other's records. `CC-2004-GB-0064` mixed a twin spiral
+    with a serpent. Two cropcirclesonline photos left records they do not
+    show: Winterbourne Bassett 2009 (`crop-circle-photo-1274`) joined the right
+    one, and Honey Street 2008 (`crop-circle-photo-1109`) stands alone.
+  - Hill Barn 2003 (`CC-2003-GB-0159`) and Lurkeley Hill 2003
+    (`CC-2003-GB-0122`) may be one formation. They stay apart as "unsure".
+- **Wrong values corrected** (2026-12-25): Crop Decoder takes its dates and
+  names from Connector page titles, which were often left over from another
+  page, and the first source loaded wins. `data/index/source_corrections.csv`
+  gives a reviewed value for one field of one record, and the value it
+  replaces. The archive's own value stays in `data/sources/` and in the raw
+  record, and the build stops if it no longer matches. It holds 84 values for
+  46 records: 17 dates (Uffington Castle 2006 is 8 July, not 8 June; Wilbur is
+  2009, not 2008), 12 names, one country (Kordyshevka 2011 is in Ukraine), and
+  54 fuller place texts from the Connector, so that merged formations can be
+  located. Els Omellons 2000 lost its location rightly: it was for a place in
+  the Netherlands. Stonehenge 2010 lost its because a bare "Stonehenge" is
+  matched too loosely to use.
+- **Records that cover two formations**: 109 records, mostly Crop Decoder,
   describe or link two or three formations at once (Endery 1996, West
   Lavington 1995, Avebury Avenue 1995, Wickham Green 2010, Longirod 2008,
   "Milk Hill 1 and 2"). They are listed in `data/index/lumped_records.csv`
   and left as they are: each is joined to at most one formation.
-- **Review next**: 341 pairs of records where a Crop Decoder page links a
-  Connector page that sits on another record, none of them reviewed (some
-  will be pages that cover several formations); the merges made on place
-  names alone; and a check of a sample of the rule-made merges (the review
-  found two wrong ones in the clusters it read).
+- **Review next**: the merges made on place names alone, and a check of a
+  sample of the rule-made merges (the review found two wrong ones in the
+  clusters it read).
 
 ## Unverified leads and follow-ups
 - Lucy Pringle's 1990–2014 photo site.

@@ -1,0 +1,51 @@
+case,condition,stage,seed,layer,ok,shapes,invented_m2,share_pct,pieces,largest_m2,on_tracks_m2,damage_m2,error
+bare_ring,clean,A,1,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,A,2,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,A,3,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,A,4,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,A,5,measured,True,2,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,B,1,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,B,2,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,B,3,measured,True,3,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,B,4,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,clean,B,5,measured,True,2,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,hard,B,1,measured,True,11,2.75,0.09,13,1.4,0.69,25.09,
+bare_ring,hard,B,2,measured,True,10,3.78,0.12,17,1.83,1.92,19.42,
+bare_ring,hard,B,3,measured,True,15,13.21,0.43,18,2.67,5.34,22.57,
+bare_ring,hard,B,4,measured,True,11,0.38,0.01,8,0.15,0.01,24.01,
+bare_ring,hard,B,5,measured,True,13,7.09,0.23,10,5.64,1.61,24.77,
+bare_ring,typical,A,1,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,A,2,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,A,3,measured,True,13,1.76,0.06,19,0.39,0.0,0.0,
+bare_ring,typical,A,4,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,A,5,measured,True,22,2.38,0.08,30,0.22,0.3,0.0,
+bare_ring,typical,B,1,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,B,2,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,B,3,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,B,4,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+bare_ring,typical,B,5,measured,True,1,0.0,0.0,0,0.0,0.0,0.0,
+empty_field,clean,A,1,measured,True,201,1265.63,36.99,46,901.98,60.25,0.0,
+empty_field,clean,A,2,measured,True,231,1592.78,46.55,87,887.74,43.29,0.0,
+empty_field,clean,A,3,measured,True,194,1289.37,37.69,44,1024.58,54.66,0.0,
+empty_field,clean,A,4,measured,True,199,1349.81,39.45,40,559.76,44.31,0.0,
+empty_field,clean,A,5,measured,True,158,1459.87,42.67,29,872.89,48.59,0.0,
+empty_field,clean,B,1,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,clean,B,2,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,clean,B,3,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,clean,B,4,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,clean,B,5,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,hard,B,1,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,hard,B,2,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,hard,B,3,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,hard,B,4,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,hard,B,5,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,typical,A,1,measured,True,164,1230.12,35.95,30,1144.01,65.5,0.0,
+empty_field,typical,A,2,measured,True,129,1563.13,45.69,20,1442.65,40.29,0.0,
+empty_field,typical,A,3,measured,True,83,1456.17,42.56,20,1370.22,56.19,0.0,
+empty_field,typical,A,4,measured,True,79,1316.98,38.49,19,1223.11,39.55,0.0,
+empty_field,typical,A,5,measured,True,69,1877.69,54.88,24,1741.73,73.11,0.0,
+empty_field,typical,B,1,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,typical,B,2,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,typical,B,3,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,typical,B,4,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked
+empty_field,typical,B,5,,False,,,,,,,,ValueError: no ring or circle found where the circles were marked

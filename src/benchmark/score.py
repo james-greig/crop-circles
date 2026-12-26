@@ -20,6 +20,8 @@ What is scored, for one layer of a trace (measured or idealised):
   roundness_pct     how far the outer edge is out of round in the trace's own metres
   scale_err_pct     the trace's metres against the ground's; anisotropy_pct: its stretch in one direction
   probes            the case's probes (designs.py), each pass or fail, with what was measured
+The scores behind the pass marks of phase 3 (margins of error, planted departures, empty fields ...) are in
+passmarks.py, the neutrality test in twins.py, and the harder designs' own kinds of probe in faults.py.
 """
 
 import math
@@ -28,7 +30,6 @@ import cv2
 import numpy as np
 
 from benchmark import render
-from geometry import vectorise as vz
 
 TOL_M = 0.3              # a band either side of a true edge where disagreement is edge error, not a missed piece
 PIECE_M2 = 1.0           # pieces smaller than this are not counted
@@ -36,20 +37,46 @@ FOUND = 0.8              # an element is found when the trace covers this share 
 RADIUS_TOL_M = 0.1       # a radius probe passes within this ...
 RADIUS_TOL_PCT = 1.5     # ... or this share of the radius, whichever is larger
 ROUND_TOL_PCT = 1.0      # a roundness probe passes within this many points
-TRACE_PPM = 20.0
-TRACE_HALF = 130.0
+
+
+def to_ground(to_trace, P, steps=12):
+    """Trace points (n, 2) on the ground: to_trace undone, by Newton's method."""
+    P = np.asarray(P, float)
+    h = 0.01
+    J = np.linalg.inv(jacobian(to_trace))
+    x0, y0 = to_trace(np.zeros(1), np.zeros(1))
+    G = (P - [float(x0[0]), float(y0[0])]) @ J.T
+    for _ in range(steps):
+        u, v = to_trace(G[:, 0], G[:, 1])
+        du, dv = P[:, 0] - u, P[:, 1] - v
+        if not len(P) or np.nanmax(np.hypot(du, dv)) < 1e-7:
+            break
+        (ux, vx), (uy, vy) = to_trace(G[:, 0] + h, G[:, 1]), to_trace(G[:, 0], G[:, 1] + h)
+        a, b, c, d = (ux - u) / h, (uy - u) / h, (vx - v) / h, (vy - v) / h
+        det = a * d - b * c
+        G = G + np.stack([(d * du - b * dv) / det, (a * dv - c * du) / det], 1)
+    return G
+
+
+def _dense(P, step=1.0):
+    """The closed outline P with points at most step apart, so that a straight edge stays true through a lens."""
+    Q = np.roll(P, -1, 0)
+    n = np.maximum(1, np.ceil(np.hypot(*(Q - P).T) / step)).astype(int)
+    k = np.repeat(np.arange(len(P)), n)
+    t = (np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(n, n)
+    return P[k] + (Q - P)[k] * t[:, None]
 
 
 def trace_mask(shapes, X, Y, to_trace):
-    """1 where the trace is flattened, at ground points (X, Y), through to_trace (ground m -> trace m)."""
-    n = int(round(2 * TRACE_HALF * TRACE_PPM))
-    f = {"cx": TRACE_HALF * TRACE_PPM - 0.5, "cy": TRACE_HALF * TRACE_PPM - 0.5, "s": 1.0, "work": TRACE_PPM,
-         "A": None, "Ainv": None}
-    m = vz.paint(shapes, f, (n, n))
-    x, y = to_trace(X, Y)
-    mx = ((x + TRACE_HALF) * TRACE_PPM - 0.5).astype(np.float32)
-    my = ((TRACE_HALF - y) * TRACE_PPM - 0.5).astype(np.float32)
-    return cv2.remap(m, mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    """1 where the trace is flattened, at the ground raster's points (X, Y), through to_trace (ground m -> trace m).
+    Each outline is carried to the ground and filled there exactly (render.fill), as the truth is."""
+    ppm = 1 / float(X[0, 1] - X[0, 0])
+    x0, y0 = float(X[0, 0]) - 0.5 / ppm, float(Y[0, 0]) + 0.5 / ppm
+    m = np.zeros(X.shape, np.uint8)
+    for P, v in render.outlines(shapes):
+        G = to_ground(to_trace, _dense(P))
+        render.fill(m, np.stack([(G[:, 0] - x0) * ppm, (y0 - G[:, 1]) * ppm], 1), v)
+    return m
 
 
 def jacobian(to_trace, x=0.0, y=0.0, h=1.0):
@@ -138,15 +165,24 @@ def roundness_pct(tm, X, Y, case, ppm, to_trace):
 
 def elements(case, gppm, half, build):
     """[(shape index, fill, visible-part mask)] for the design's shapes, each without what lies over it."""
-    shapes = case["design"]["shapes"]
-    out = []
-    for i, s in enumerate(shapes):
+    out, over = [], None
+    for i, s in reversed(list(enumerate(case["design"]["shapes"]))):
         own = render.paint_design([dict(s, fill="flat")], gppm, half, build).astype(bool)
-        over = render.paint_design([dict(t, fill="flat") for t in shapes[i + 1:]], gppm, half, build).astype(bool) \
-            if i + 1 < len(shapes) else np.zeros_like(own)
-        vis = own & ~over
+        vis = own if over is None else own & ~over
+        over = own if over is None else over | own
         if vis.sum() / gppm ** 2 >= PIECE_M2:
             out.append((i, s.get("fill", "flat"), vis))
+    return out[::-1]
+
+
+def found(t, elems, gppm):
+    """[(found, core mask)] for each of elements(): whether the trace t (True where flattened) has it."""
+    out = []
+    for _, fill, vis in elems:
+        core = _erode(vis, int(round(TOL_M * gppm))).astype(bool)
+        core = core if core.any() else vis
+        share = t[core].mean()
+        out.append((bool(share >= FOUND if fill == "flat" else share <= 1 - FOUND), core))
     return out
 
 
@@ -192,14 +228,10 @@ def score(sc, shapes, to_trace, elems=None):
     out.update(missed_pieces=n_miss, missed_m2=round(a_miss, 1), invented_pieces=n_inv, invented_m2=round(a_inv, 1),
                damage_traced_m2=round(float((t & damage).sum()) / px2, 1))
     elems = elements(case, gppm, half, case["build"]) if elems is None else elems
-    found = 0
-    for i, fill, vis in elems:
-        core = _erode(vis, tol).astype(bool) if _erode(vis, tol).any() else vis
-        share = t[core].mean()
-        found += (share >= FOUND) if fill == "flat" else (share <= 1 - FOUND)
+    n_found = sum(ok for ok, _ in found(t, elems, gppm))
     out["elements"] = len(elems)
-    out["recall"] = round(found / max(len(elems), 1), 3)
-    out["precision"] = round(found / max(found + n_inv, 1), 3)
+    out["recall"] = round(n_found / max(len(elems), 1), 3)
+    out["precision"] = round(n_found / max(n_found + n_inv, 1), 3)
     # radii are compared with the true map's edge measured the same way, so the measuring's own bias cancels
     dm = design.astype(np.uint8)
     errs = []
@@ -243,6 +275,9 @@ def score(sc, shapes, to_trace, elems=None):
             probes.append({"name": p["name"], "pass": rp is not None and abs(rp - p["pct"]) <= ROUND_TOL_PCT,
                            "measured": "outer edge not found" if rp is None else f"{rp:.2f}% out of round",
                            "want": f"{p['pct']:.1f}%"})
+        else:                                    # the harder designs' own kinds
+            from benchmark import faults
+            probes.append(faults.probe(p, tm, dm, observed.astype(np.uint8), X, Y, shapes, to_trace))
     out["probes"] = probes
     out["probes_passed"] = sum(p["pass"] for p in probes)
     return plain(out)

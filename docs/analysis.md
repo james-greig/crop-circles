@@ -287,6 +287,7 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-24 | The scope review (data/review/scope.csv) screened page text and photos for every formation, both sides of the split, for records that are not marks in growing plants or not formations at all. One rule was applied to all, and who or what made a formation was never a reason. 50 records marked. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation. No registered result changes: analyses do not read `scope` yet |
 | 2026-12-25 | Collecting dated origin claims and press reports ([evidence-collection.md](evidence-collection.md)) searched the cached text of every formation, both sides of the split, for claim words and press names, and reads cached and public pages one at a time against rules committed beforehand. `split.csv` is not read, every origin claim on a page is entered whatever it favours, and nothing is counted or compared by split. Neither T-B1 nor `confirm.py` is run | Data curation, applied the same way to every formation. T-B1 has no registered test yet. The new claims change formation scores, which are recomputed for all formations by the frozen rules |
 | 2026-12-25 | The second duplicate review (data/index/match_overrides.csv, 46 decisions, approved by James Greig: "Make them all") read cached archive pages and photos for formations on both sides of the split, one case at a time. The index went from 5,531 to 5,495 formations. `split.csv` was not read, and nothing was counted or compared by split. Most of the merged records were in different groups when the split was assigned, so some merges will join the two sides. How many was not looked at. `split.py` ignored merged-away records, so it would have left such a formation in the holdout; it now excludes it, as the rule above says, and `score.py` marks its items `excluded` | Data curation, applied the same way to every formation; no test was run, and recorded holdout results stand as run. The holdout for later tests is smaller. Two gaps remain, both from records leaving a group without a merge between them: `CC-2007-GB-0141` lost its link to `CC-2007-GB-0142` when that merged into `CC-2007-GB-0025`, and one page each moved from `CC-2001-GB-0080` to `CC-2001-GB-0084` and from `CC-2002-GB-0086` to `CC-2002-GB-0134`. If those sit on different sides, the rule does not exclude them |
+| 2026-12-25 | The third duplicate review (data/index/match_overrides.csv, 415 decisions, approved by James Greig: "Yes, approve all") read cached archive pages and photos for formations on both sides of the split, one case at a time. It covered all 344 pairs of records where a Crop Decoder page linked a Connector page on another record. The index went from 5,495 to 5,246 formations and the split groups from 4,802 to 4,608. `split.csv` was not read, and nothing was counted or compared by split. 207 of the merged formations join records from different groups, so some will join the two sides. How many was not looked at; `split.py` excludes such a formation from the holdout and `score.py` marks its items `excluded` | Data curation, applied the same way to every pair; no test was run, and recorded holdout results stand as run. The holdout for later tests is smaller. The gap noted in the row above also applies to the 20 records split here, each of which lost a page or photo to another formation without a merge: if the two sit on different sides, the rule does not exclude them. The page moves are the rows of `match_overrides.csv` dated 2026-12-25 that say "different", and [sources.md](sources.md#the-merged-index-2026-12-19) sums them up. Place matching was rerun, so location precision changed slightly for about 1,500 formations that were not merged |
 
 ## Holdout results
 
@@ -1133,21 +1134,21 @@ with its score, verdict and the items behind it). Every input, scored or
 not, is listed in `data/analysis/score_items.csv` with its rule, status,
 weight and reason. Tests: `tests/test_score.py`.
 
-**What scores.** 999 inputs (683 before the new claims): 539 score, 95 repeat a
-fact already counted, 357 are neutral and 8 wait. Weight is strength × reliability.
+**What scores.** 1,018 inputs (683 before the new claims): 552 score, 98 repeat a
+fact already counted, 360 are neutral and 8 wait. Weight is strength × reliability.
 
 | Input | Items | Marks | Rule |
 |---|---|---|---|
-| Maker's footage or plans dated before the formation | 32 | A+ B− D− | strong, Checked: 3 |
-| Made openly or to order, no plans or footage offered | 17 | A+ B− D− | strong, by who reports it (Q6) |
-| Maker, commission and hoax claims without such evidence | 249 | A+ | weak, by claimant, halved for a stake (Q5) |
+| Maker's footage or plans dated before the formation | 36 | A+ B− D− | strong, Checked: 3 |
+| Made openly or to order, no plans or footage offered | 20 | A+ B− D− | strong, by who reports it (Q6) |
+| Maker, commission and hoax claims without such evidence | 254 | A+ | weak, by claimant, halved for a stake (Q5) |
 | Construction marks found | 8 | A+ C− D− | moderate |
 | Construction marks looked for, none found | 19 | A− C+ D+ | weak (Q3) |
 | Witness accounts of lights | 35 | C+ D+ | weak (Q1) |
 | Physical anomalies that fail T-D2, and lab-test claims on them | 84 | D− | weak, Checked, at most 3 per formation (Q4) |
-| Claims that it was natural, non-human, not human-made or not natural | 108 | C+, D+, A− or C− | weak (Q8) |
+| Claims that it was natural, non-human, not human-made or not natural | 112 | C+, D+, A− or C− | weak (Q8) |
 | H0008, for the 82 holdout formations it counted | 82 | M2+ | moderate at half weight: 1 |
-| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 357 | none | neutral (Q2, Q4, Q10) |
+| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 360 | none | neutral (Q2, Q4, Q10) |
 | Time windows; court convictions; `other` observations | 8 | none | wait: on T-A1 (4), on the court records (2, Q7), on the review queue (2, Q9) |
 
 The B part of Q5 (a claim made after press coverage, with no earlier evidence)
@@ -1164,19 +1165,19 @@ They changed no fit. The twelve further readings the scorer needs (R1–R12,
 `READINGS` in `score.py`) were confirmed the same day, also after the counts
 had been seen, and are in the change log.
 
-**Who or what made it** (5,495 formations):
+**Who or what made it** (5,246 formations):
 
 | Verdict | Now (2026-12-25) | Before the new claims (2026-12-24) | Before the readings |
 |---|---|---|---|
-| fits A | 15 | 2 | 2 |
+| fits A | 17 | 2 | 2 |
 | fits B, C or D | 0 | 0 | 0 |
-| unexplained | 347 | 194 | 8 |
-| unexplained (no evidence) | 5,133 | 5,335 | 5,521 |
+| unexplained | 355 | 194 | 8 |
+| unexplained (no evidence) | 4,874 | 5,335 | 5,521 |
 
 The first column also follows the merges of 2026-12-25, which took the index
-from 5,531 to 5,495 formations; the other two are for 5,531.
+from 5,531 to 5,246 formations; the other two are for 5,531.
 
-All 15 fit A for the same reason: a source says that plans or filming existed
+All 17 fit A for the same reason: a source says that plans or filming existed
 before the formation did (A 3 or 3.3, B −3, D −3). Nobody on the project has
 seen the plans or films.
 
@@ -1187,9 +1188,11 @@ seen the plans or films.
 | `CC-1992-GB-0104` | The 1992 crop circle making competition, to a set design |
 | `CC-1997-NL-0014` Nieuwerkerk | A Dutch team showed its planning and had the farmer's permission |
 | `CC-1998-GB-0069`, `-0070` Milk Hill | Two demonstrations filmed for the BBC's Countryfile |
+| `CC-1998-BE-0006` Huise, Belgium | Ordered by the broadcaster VRT for a programme, and said to have been filmed |
 | `CC-1998-NZ-0001` Winton | Made on camera for NBC |
 | `CC-1999-GB-0071` Avebury | Ordered by the Daily Mail; the makers show the diagrams they carried |
 | `CC-2000-GB-0102` Erddig | Made for Channel 4 and filmed; design published the day before |
+| `CC-2001-GB-0057` Beckhampton | Made for an HTV documentary; surveying diagram shown |
 | `CC-2002-GB-0088` Poynings | Made for a Levellers video, with the band filmed helping |
 | `CC-2004-GB-0009` Yatesbury | Hello Kitty, for Sanrio; construction diagrams shown |
 | `CC-2005-US-0002` Riverside, Missouri | Land art mown in a field for the city |
@@ -1198,28 +1201,28 @@ seen the plans or films.
 | `CC-2024-GB-0005` Badbury Rings | A blog says a team published the plan four months earlier; it reports two of them saying that others stole the design and made it |
 
 These are mostly open commissions, so they say little about formations nobody
-claims. For the 347 unexplained, the evidence is too weak to settle anything:
+claims. For the 355 unexplained, the evidence is too weak to settle anything:
 the highest score is 1.5 for A, 0.6 for C and 0.6 for D, against the 3 needed
-to fit. Of the 5,133 with no evidence, 5 have an input that waits. Read
+to fit. Of the 4,874 with no evidence, 5 have an input that waits. Read
 literally ("no items at all", counting neutral and waiting inputs as items),
-4,783 formations have none.
+4,524 formations have none.
 
-**Does it carry a message**: M1–M4 are **not settled** for all 5,495
+**Does it carry a message**: M1–M4 are **not settled** for all 5,246
 formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
 "evidence of a message" needs. M1, M3 and M4 have no items at all; M1 and
 M4 wait on vector geometry.
 
-**E** is assessed across subsets at the end, not per formation. All 15
+**E** is assessed across subsets at the end, not per formation. All 17
 formations that fit anything fit A, so there are no subsets to compare.
 
 **Sensitivity** (each frozen number halved and doubled, one at a time):
 
 | Setting | Halved | Frozen | Doubled |
 |---|---|---|---|
-| Score to fit (3) | 15 fit A | 15 fit A | 0 fit A (363 unexplained) |
-| Lead (2) | 15 fit A | 15 fit A | 0 fit A (363 unexplained) |
-| Weakening item that blocks (2) | 15 fit A | 15 fit A | 15 fit A |
-| Per-source cap (3) | 0 fit A (363 unexplained) | 15 fit A | 15 fit A |
+| Score to fit (3) | 17 fit A | 17 fit A | 0 fit A (372 unexplained) |
+| Lead (2) | 17 fit A | 17 fit A | 0 fit A (372 unexplained) |
+| Weakening item that blocks (2) | 17 fit A | 17 fit A | 17 fit A |
+| Per-source cap (3) | 0 fit A (372 unexplained) | 17 fit A | 17 fit A |
 | Message threshold (±3) | all M not settled | all M not settled | all M not settled |
 
 No setting gives any formation evidence of a message, or a fit to B, C or D.
