@@ -874,7 +874,7 @@ round twice, and most analyses read the idealised trace. Until the
 vectoriser is rebuilt as a measuring instrument and benchmarked:
 - no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the sixteen
   re-traces James approved on 2026-12-25, one of them replaced again that day,
-  and the twelve he had replaced on 2026-12-27 (data/geometry/README.md);
+  and the fourteen he had replaced on 2026-12-27 (data/geometry/README.md);
 - the analyses read the measured layer only, and leave blank what it cannot
   support (docs/analysis.md);
 - the site keeps showing the intended design (the idealised trace), labelled
