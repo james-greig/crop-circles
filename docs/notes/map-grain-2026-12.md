@@ -125,3 +125,20 @@ not placed by brightness at all, so it cannot be affected.
 
 Version 7 is on this branch as a record of the attempt. It misses two of its marks, so it is **not to be merged** without a
 decision to accept it.
+
+## One check on unused photos: seeds 13 and 14
+
+James agreed to it on 2026-12-27 ("Run the check"). This part was written and committed before any of these photos was made. Seeds 9–12 had been used
+by other work by then, so 13 and 14 take the place of 9–10.
+
+- **Photos:** as before, on two seeds: the grain photos (5 designs, 2 grains: 20 photos) and the ordinary photos (22 designs, clean, typical and hard: 132).
+- **Code:** version 7 as it is at `70a68a4`, unchanged, beside versions 5 and 6 on the same photos. Run once.
+- **The four marks above stay as they are,** and are reported again. Version 7 has already missed marks 1 and 2, and that stays on record.
+- **What this check decides** is whether what was found on seeds 1–4 holds on photos the rule was not tried on. These limits are Claude's, chosen
+  knowing the results on seeds 1–4. It holds if all of these do:
+  - a. false crop round specks is at most 2% over version 5's, in each grain (it was 1.0% and 0.5%);
+  - b. on typical and on hard photos, at least 85% of version 6's gain over version 5 is kept, in lean, in disc radius and in pixels wrong (it was 89–97%);
+  - c. on clean photos, no more pixels are wrong than by version 5;
+  - d. mark 3 is met: no thin path or small disc lost, and crop under 1 m wide found no more than 1 point less than by version 5;
+  - e. all tests pass.
+- If any fails, version 7 is not taken up and it goes back to James.
