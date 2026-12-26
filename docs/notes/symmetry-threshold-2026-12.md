@@ -204,3 +204,7 @@ python src/benchmark/symmetry_bench.py all --seeds 1-4 --out DIR      # 8 to 9 h
 python src/benchmark/symmetry_bench.py chance --count 400 --out chance.json
 python src/benchmark/symmetry_bench.py report DIR --chance chance.json
 ```
+
+## Tests
+
+All 795 tests pass on this branch in the tracing environment (Python 3.11), none skipped.
