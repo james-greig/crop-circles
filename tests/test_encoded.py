@@ -70,6 +70,12 @@ class File(unittest.TestCase):
             side = {r["formation_id"]: r["split"] for r in csv.DictReader(f)}
         self.assertEqual([r["formation_id"] for r in self.rows if side[r["formation_id"]] != "explore"], [])
 
+    def test_every_formation_is_still_in_the_index(self):
+        # split.csv keeps the ids of formations merged into others, so it cannot show this
+        with (ROOT / "data" / "index" / "formations.csv").open(newline="") as f:
+            ids = {r["id"] for r in csv.DictReader(f)}
+        self.assertEqual([r["formation_id"] for r in self.rows if r["formation_id"] not in ids], [])
+
 
 if __name__ == "__main__":
     unittest.main()
