@@ -216,6 +216,13 @@ Two kinds of vectors, for two jobs.
      checkerboard's corners lie at one radius (CC-2020-GB-0014 went from 3.6%
      to 15.6% of the disc wrong). Bands between kept circles take their
      majority fill.
+     A circle kept is then compared with straight sides on the map's own edge, and
+     dropped where they explain it clearly better, each number either uses
+     costing the same (`drop_sided`, 2026-12-26). An oval is not a sided edge,
+     and doubt leaves the circle. The edge is then traced from its outline.
+     `info.circles_sided` lists the circles dropped, `info.circles_not_judged`
+     those with too little edge showing. Sixteen sides or more mostly still
+     read as a circle (`docs/notes/sided-rings-2026-12.md`).
    - **Small discs** (`small_discs`): a small flattened disc sitting on a
      ring merges with it into one outline whose edge points go to the ring,
      so no circle was found for it and the part the ring doesn't cover was
