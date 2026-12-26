@@ -253,6 +253,44 @@ class ShadedCrop(unittest.TestCase):
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class Grain(unittest.TestCase):
+    """Grain half as strong as the step between the crops: the colour mix misreads specks of each crop as the other.
+    Read for their own brightness they confirm themselves and grow; a true path is to be read for its own all the same."""
+    N, PPM = 300, 10.0
+
+    @classmethod
+    def setUpClass(cls):
+        rng = np.random.default_rng(4)
+        noise = lambda px: (lambda a: a / a.std())(cv2.GaussianBlur(rng.normal(0, 1, (cls.N,) * 2), (0, 0), px))  # noqa: E731
+        cls.true = np.zeros((cls.N,) * 2, bool)
+        cls.true[:, :120] = cls.true[40:44, 120:] = True                # broad crop, and a path 0.4 m wide
+        grain = noise(0.6)
+        cls.bright = (110 + 75 * cls.true + 36 * grain).astype(np.float32)
+        c = 80 + 12 * cls.true + 3.5 * grain + 3.5 * noise(1.0)         # the colour mix: the same grain, and its own
+        cls.flat, cls.fit = (c > 86).astype(np.uint8), np.ones((cls.N,) * 2, bool)
+        cls.grain = cropmap.opposite_grain(c, 92.0, 80.0)
+
+    def false_flat(self, grain):
+        lo, at, _ = cropmap.edge_odds(self.flat, self.bright, self.fit, self.PPM, grain)
+        return int((np.where(at, lo > 0, self.flat).astype(bool) & ~self.true)[60:, 130:].sum())
+
+    def test_specks_do_not_confirm_themselves(self):
+        by_trace = vz.place_edges(self.flat, self.bright, self.fit, self.PPM)[0].astype(bool)
+        base = int((by_trace & ~self.true)[60:, 130:].sum())
+        self.assertGreater(self.false_flat(None), base + 200)           # the fault this mends
+        self.assertLess(self.false_flat(self.grain), base + 20)
+
+    def test_a_path_is_told_from_the_grain_and_the_specks_are_not(self):
+        out = cropmap.doubtful(self.flat, self.grain[0], self.fit)
+        specks = self.flat.astype(bool) & ~self.true
+        self.assertLess(out[40:44, 130:][self.flat[40:44, 130:] > 0].mean(), 0.1)
+        self.assertGreater(out[60:, 130:][specks[60:, 130:]].mean(), 0.9)
+
+    def test_without_grain_every_piece_counts(self):
+        self.assertFalse(cropmap.doubtful(self.flat, np.zeros_like(self.flat), self.fit).any())
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
 class Shadow(unittest.TestCase):
     """Low contrast is decided per area: a deep shadow is unknown, the rest of the design is read as before."""
     @classmethod

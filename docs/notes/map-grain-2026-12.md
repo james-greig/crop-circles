@@ -72,3 +72,56 @@ from setting a level, with nothing else changed. Seeds 1–4, 20 photos of each 
   In strong grain that is also why version 6 misses more flattened crop (4.2%, against 2.4% with neither read and 2.0% in version 5).
 - No rule can use the truth, so these rows show only what is there to be gained. Barring all narrow crop is not a cure: reading it is what
   mended narrow crop's edges in version 6.
+
+## One attempt at a cure: version 7, which misses the marks
+
+**The rule.** The photo itself shows how big a piece grain alone can make. Grain that strays as far *below* standing
+crop's level as a misread speck is above it cannot be flattened crop, so its pieces are chance and nothing else. A narrow piece may set
+its own level only if, among pieces its size or larger, that opposite grain has at most 1 for every 20 read (`CHANCE`).
+The same is done for dark grain in flattened crop. Round pieces that fail, the edges are placed as version 5 placed them.
+
+| Mark | Result | |
+|---|---|---|
+| 1. False crop round specks no more than version 5's | strong 168.7 m² against 167.0 (+1.0%); close 197.8 against 196.7 (+0.5%). Version 6: 232.8 and 224.7 | **missed, by a little** |
+| 2. Lean, radius and pixels wrong within 5% of version 6's | clean: the same. Typical: 2.8%, 5.9% and 0.4% worse. Hard: 14%, 18% and 3.0% worse | **missed** |
+| 3. No thin path or small disc lost | none of 148 in each grain, none of 945 outlines on the ordinary photos; crop under 1 m wide 0.0 and 0.3 points below version 5 | met |
+| 4. All tests pass, with a new one for the specks | 716 run, none failed; three new | met |
+
+Mark 2 in millimetres, 88 photos of each kind (`data/benchmark/map-grain-ordinary-2026-12-26.csv`):
+
+| | version 5 | version 6 | version 7 |
+|---|---|---|---|
+| Typical: lean / middle disc radius | −2.8 / −4.9 | −1.4 / −1.5 | −1.4 / −1.6 |
+| Hard: lean / middle disc radius | −9.6 / −24.6 | −3.9 / −6.8 | −4.4 / −8.0 |
+| Hard: pixels wrong | 0.865% | 0.686% | 0.706% |
+
+- It removes 96–97% of the rise in false crop, and keeps 89–97% of version 6's gains on typical and hard photos.
+- **Its one setting does not rescue mark 1.** At 0.2, 0.05, 0.02, 0.01 and 0 the false crop in strong grain is 172.5, 168.7, 168.5, 168.5
+  and 168.5 m². 0.05 was the value first written down, and mark 2 was measured only at that.
+- **Not looked into:** why hard photos lose some of the gain.
+- Work stopped here, as agreed beforehand: one attempt, not a string of rules. **Seeds 9–10 were not run**, so nothing here has been
+  checked on photos the rule was not tried on.
+
+## The 20 real photos, for this fault only
+
+Settles nothing: no truth is known here, and no setting came from it. A photo counts as affected when what is added over
+version 5 round specks (over 2 pixels from its broad flattened crop) comes to at least 1% of version 5's flattened crop, and is on average nearer standing crop's
+brightness than flattened crop's. That was fixed before the count was run, but after CC-2021-GB-0017 and CC-2023-GB-0005 had been looked at.
+
+**Version 6 affects 5 of 20, version 7 none.** Added round specks, as a share of version 5's flattened crop:
+
+| | version 6 | version 7 | brightness of version 6's (0 standing, 1 flattened) |
+|---|---|---|---|
+| CC-2021-GB-0017 | 5.9% | 0.15% | 0.08 |
+| CC-2023-GB-0005 | 3.9% | 0.06% | 0.36 |
+| CC-2020-GB-0023 | 2.5% | 0.21% | −0.06 |
+| CC-2023-XX-0002 | 1.8% | 0.04% | 0.35 |
+| CC-2022-GB-0007 | 1.6% | 0.18% | 0.37 |
+
+On the other 15 version 6 adds 0.71% at most. The three new ones were counted, not looked at by eye. On CC-2021-GB-0007 the edges are
+not placed by brightness at all, so it cannot be affected.
+
+## Where it stands
+
+Version 7 is on this branch as a record of the attempt. It misses two of its marks, so it is **not to be merged** without a
+decision to accept it.

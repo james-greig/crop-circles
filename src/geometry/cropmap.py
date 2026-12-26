@@ -110,12 +110,14 @@ EDGE_SPREAD = 0.25      # an edge pixel's own uncertainty, as a share of the two
 EDGE_NEAR_M = 0.7       # each crop's brightness beside an edge is that of its own pixels within about this far (Gaussian sd) ...
 EDGE_PRIOR = 0.02       # ... weighed against its brightness further off as if this share of the window showed that
 EDGE_BLUR_PX = 1.0      # the photo's blur (Gaussian sd), for crop too narrow to have pixels clear of its edges ...
-NARROW_SHOWN = 0.7      # ... whose brightness is read only where this share of what a pixel shows is its own
-VERSION = 6             # 2: brightness places the edges, low contrast per area, the whole design covered
+NARROW_SHOWN = 0.7      # ... whose brightness is read only where this share of what a pixel shows is its own ...
+CHANCE = 0.05           # ... and only in pieces of a size that the grain alone makes at most this often, against those read
+VERSION = 7             # 2: brightness places the edges, low contrast per area, the whole design covered
                         # 3: low contrast only where the light is far from the field's
                         # 4: local light no longer follows the crop; lines across the whole field are not followed
                         # 5: those lines run with the marked tramlines; a design's own path is not one of them
                         # 6: at an edge, each crop's brightness is read beside that edge
+                        # 7: ... but not by narrow pieces that may be grain (on trial: docs/notes/map-grain-2026-12.md)
 
 ASSUMPTIONS = [
     "flattened and standing crop each have one brightness distribution (normal), with a shared spread",
@@ -205,7 +207,37 @@ def narrow_crop(mask):
     return np.where(mask.astype(bool) & ~broad & (shown >= NARROW_SHOWN), shown, 0).astype(np.float32)
 
 
-def edge_levels(flat, bright, fit, ppm):
+def opposite_grain(c, m1, m0):
+    """Where each crop's grain strays as far from its own level as a misread pixel's does, but the other way:
+    (standing crop's, flattened crop's). c: the map's values; m1, m0: the levels of flattened and standing crop. No crop
+    reads there, so it is grain and nothing else, and its pieces show the sizes that chance makes."""
+    half = (m1 - m0) / 2
+    way = np.sign(half)
+    return (way * (c - m0 + half) < 0).astype(np.uint8), (way * (c - m1 - half) > 0).astype(np.uint8)
+
+
+def doubtful(mask, grain, fit):
+    """The pixels of narrow crop (mask) in pieces no larger than the grain alone makes. grain: opposite_grain's for the
+    crop round them. A piece is told from grain when, of the pieces its size or larger, those of the grain number at most
+    CHANCE of those read."""
+    def pieces(m):
+        m = m & fit
+        broad = cv2.morphologyEx(m, cv2.MORPH_OPEN, _disc(vz.EDGE_BAND_PX + 1))
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(m & ~broad & 1, connectivity=8)
+        return lab, stats[:, cv2.CC_STAT_AREA]
+    fit = fit.astype(np.uint8)
+    lab, size = pieces(mask)
+    got, chance = np.sort(size[1:]), np.sort(pieces(grain)[1][1:])
+    if not len(got) or not len(chance):
+        return np.zeros(mask.shape, bool)
+    count = lambda a: len(a) - np.searchsorted(a, got)  # noqa: E731
+    fails = got[count(chance) > CHANCE * count(got)]
+    small = size <= (fails.max() if len(fails) else 0)
+    small[0] = False
+    return small[lab]
+
+
+def edge_levels(flat, bright, fit, ppm, doubt=(False, False)):
     """Each crop's brightness beside each edge: {"near": (flattened, standing), "wide": the same from further off,
     "own": the pixels of each clear of any edge, "weight": the share of the wide window those are}, or None where one
     crop has none.
@@ -213,7 +245,8 @@ def edge_levels(flat, bright, fit, ppm):
     wide: the mean of a crop's own clear pixels within about vz.EDGE_LOCAL_M, as in the trace. near: the same within
     about EDGE_NEAR_M, as laid crop's brightness turns with the direction it lies, right round a swirl; with it
     narrow crop's own pixels (narrow_crop), the other crop's share of their brightness taken off. Where
-    little of the crop is that near, near leans on wide (EDGE_PRIOR)."""
+    little of the crop is that near, near leans on wide (EDGE_PRIOR). doubt: the narrow pixels of each crop that may
+    be the other's grain (doubtful), which are not read."""
     clear = _disc(vz.EDGE_BAND_PX + 1)
     masks = (flat, (1 - flat).astype(np.uint8))
     own = [cv2.erode(m, clear).astype(bool) & fit for m in masks]
@@ -223,14 +256,14 @@ def edge_levels(flat, bright, fit, ppm):
     w = [_blur(o, s) for o in own]
     wide = [_blur(bright * o, s) / np.maximum(k, 1e-6) for o, k in zip(own, w)]
     out = []
-    for m, o, mine, other in zip(masks, own, wide, wide[::-1]):
-        c = np.where(o, 1, narrow_crop(m) * fit)        # the share of each pixel's brightness that is this crop's
+    for m, o, mine, other, unsure in zip(masks, own, wide, wide[::-1], doubt):
+        c = np.where(o, 1, narrow_crop(m) * (fit & ~np.asarray(unsure)))        # the share of each pixel's brightness that is this crop's
         step = _blur(c * (bright - other), near) + EDGE_PRIOR * (mine - other)
         out.append(other + step / (_blur(c * c, near) + EDGE_PRIOR))
     return {"near": out, "wide": wide, "own": own, "weight": w}
 
 
-def edge_odds(flat, bright, fit, ppm):
+def edge_odds(flat, bright, fit, ppm, grain=None):
     """The log odds of flattened crop at the reading's edges, from brightness.
 
     flat: the colour mix's reading (1 flattened) over the whole image; bright: the photo's brightness,
@@ -243,13 +276,23 @@ def edge_odds(flat, bright, fit, ppm):
     The odds are as the map's elsewhere (normal, one spread, even odds), the spread being the noise the clear
     pixels near by show about their own crop's brightness, and with it EDGE_SPREAD of the crops' difference: an
     edge pixel holds some of each crop, so how sure it is depends on where in the pixel the edge falls, not only
-    on noise (noise alone made edge pixels far too sure). Returns (log odds, where they apply, info)."""
+    on noise (noise alone made edge pixels far too sure).
+
+    grain: opposite_grain's answer. A bright grain in standing crop can be read as flattened by the colour mix; read
+    for its own brightness, it would confirm itself and grow (docs/notes/map-grain-2026-12.md). So round narrow pieces
+    not told from grain (doubtful) both levels are those from further off. Returns (log odds, where they apply, info)."""
     band = _disc(vz.EDGE_BAND_PX)
     near = (cv2.dilate(flat, band) != cv2.erode(flat, band)) & fit
-    got = edge_levels(flat, bright, fit, ppm)
+    doubt = (False, False)
+    if grain is not None:
+        doubt = [doubtful(m, g, fit) for m, g in ((flat, grain[0]), ((1 - flat).astype(np.uint8), grain[1]))]
+    got = edge_levels(flat, bright, fit, ppm, doubt)
     if got is None:
         return np.zeros(flat.shape, np.float32), np.zeros(flat.shape, bool), {"placed_px": 0, "moved_px": 0}
     (mf, ms), (far_f, far_s), (own_f, own_s), (wf, ws) = (got[k] for k in ("near", "wide", "own", "weight"))
+    if grain is not None:
+        beside = cv2.dilate((doubt[0] | doubt[1]).astype(np.uint8), band).astype(bool)
+        mf, ms = np.where(beside, far_f, mf), np.where(beside, far_s, ms)
     noise = 1.4826 * float(np.median(np.abs(bright[own_s] - far_s[own_s])))
     at = near & (wf > 1e-3) & (ws > 1e-3) & (np.abs(mf - ms) > vz.EDGE_MIN_SD * noise) & ((mf > ms) == (far_f > far_s))
     v = _blur(own_f * (bright - mf) ** 2 + own_s * (bright - ms) ** 2, vz.EDGE_LOCAL_M * ppm) / np.maximum(wf + ws, 1e-6)
@@ -679,7 +722,7 @@ def crop_map(bgr, f, weights_rgb, ring_m, tramlines, seen_mask=None, light="fiel
     unknown[fit if gain < MIN_GAIN else low] = LOW_CONTRAST
     edges = {"placed_by": "the map's own values"}
     if weights_rgb is not None:         # a colour mix: brightness places its edges, as in the trace
-        elo, at, edges = edge_odds((p > 0.5).astype(np.uint8), bright, fit, ppm)
+        elo, at, edges = edge_odds((p > 0.5).astype(np.uint8), bright, fit, ppm, opposite_grain(c, m1, m0))
         p = np.where(at, _odds(elo), p)
         edges = dict({"placed_by": f"brightness, within {vz.EDGE_BAND_PX} px of the colour mix's edges"}, **edges)
     p_flat = np.where(roi & (unknown == KNOWN), p, np.nan).astype(np.float32)
