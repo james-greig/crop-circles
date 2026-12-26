@@ -287,20 +287,26 @@ def _points(s, n=240):
     return sh.walk((np.arange(n) + 0.5) / n * sh.length())
 
 
-def read_today(tr):
-    """{true edge: _errors of today's trace} for each edge that at least half of what can be seen of it is drawn: read off
-    the one edge of its shapes that follows it best, or off all of them near it where no one follows 80%."""
+def today_edges(tr):
+    """Every edge of today's trace on the ground: [(kind, points, unit normals into the flattened crop)]."""
     t = tr.about["today"]
     go = bench._to_trace(bench._corrected(tr.cam, tr.about["H"], tr.about["lens"]), t["frame"], t["A"])
     from geometry import shapes as shp
-    lines = []
+    out = []
     for s in t["shapes"]:
         if s["type"] == "polygon" and s.get("mids"):
             s = dict(s, points=shp.outline(s, 0.02))
         for q in propose_bench.shape_edges(s):
             G = score.to_ground(go, q["P"])
             M = score.to_ground(go, q["P"] + 0.05 * q["N"]) - G
-            lines.append((G, M / np.maximum(np.hypot(*M.T), 1e-12)[:, None]))
+            out.append((q["kind"], G, M / np.maximum(np.hypot(*M.T), 1e-12)[:, None]))
+    return out
+
+
+def read_today(tr):
+    """{true edge: _errors of today's trace} for each edge that at least half of what can be seen of it is drawn: read off
+    the one edge of its shapes that follows it best, or off all of them near it where no one follows 80%."""
+    lines = [(G, M) for _, G, M in today_edges(tr)]
     got = propose_bench.compare(tr.edges, lines, READ_M)
     out = {}
     from scipy.spatial import cKDTree
@@ -352,6 +358,8 @@ def read_fit(tr, doc, which):
         own = _lsq(e["base"], tr.to_frame(e["P"][e["see"]]))
         z = row["z"] = {}
         if (e["base"] == "line") != (s["kind"] == "line"):              # a bowed line fitted as an arc: its numbers are not a line's
+            if s["kind"] == "arc":
+                row["bow"] = _arc_bow(s, tr.turn)
             continue
         if e["base"] == "line":
             mid, a = (np.array([s["x0"], s["y0"]]) + [s["x1"], s["y1"]]) / 2, s["angle_deg"]
@@ -379,6 +387,13 @@ def read_fit(tr, doc, which):
         if s.get("bow"):
             row["bow"] = [s["bow"]["m"], s["bow"]["sd_m"], s["length_m"], s["angle_deg"] - tr.turn]
     return rows
+
+
+def _arc_bow(s, turn):
+    """An arc read as a bowed line, as row["bow"]: how far its middle lies to the left of the straight line between its ends."""
+    half = math.radians(s["a1"] - s["a0"]) / 2
+    L = 2 * s["r"] * math.sin(half)                             # it runs anticlockwise, so it bows to the right
+    return [-s["r"] * (1 - math.cos(half)), L ** 2 / (8 * s["r"] ** 2) * s["sd"]["r"], L, (s["a0"] + s["a1"]) / 2 + 90 - turn]
 
 
 def bows(tr, rows):
