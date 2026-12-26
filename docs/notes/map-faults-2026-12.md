@@ -6,6 +6,10 @@ trace does not read it. To be folded into `docs/benchmark.md` later.
 **The real-photo check was run on James's Mac on 25 December 2026**, after
 merging: see "Real photos". The rest is on synthetic scenes.
 
+**Map version 5 followed the same day** ([map-false-lines-2026-12.md](map-false-lines-2026-12.md)).
+Its maps of these 20 photos are the same as version 4's, pixel for pixel, so the map
+figures here still hold. Only the lines listed in `field_lines` differ.
+
 | Fault | Found on | Result |
 |---|---|---|
 | 1. Local light reads open field as flattened | CC-2021-GB-0017 | fixed on the synthetic scenes; on the photo much less, but not gone |
@@ -50,7 +54,7 @@ check; that try was thrown away and all 80 maps were made from the backed-up set
 By eye, all but one lie along real tramlines. **The false one** is on CC-2020-GB-0005 in field light: it
 runs slantwise through the design, along its radial paths. It costs
 nothing there, as the map is the same as version 3's, but it is the wrong kind of
-line to list. No shape in any saved trace is left outside the map by version 4.
+line to list. Version 5 no longer lists it. No shape in any saved trace is left outside the map by version 4.
 
 ### New faults, both in local light
 
@@ -318,8 +322,8 @@ gives a reading, 3–4% wrong on most `faint` scenes and up to 13%.
 - Local light on CC-2021-GB-0017 still reads some open field as flattened, so
   there may be a second cause besides the one fixed; not looked into.
 - Local light loses the shaded top of CC-2020-GB-0007's outer ring.
-- `field_lines` can take a design's radial paths for a line across the field
-  (CC-2020-GB-0005, field light).
+- ~~`field_lines` can take a design's radial paths for a line across the field
+  (CC-2020-GB-0005, field light).~~ Fixed in version 5, which lists what can still go wrong.
 - Local light still fails in very grainy crop far from anything flattened,
   where the two crops are under about 3.5 times the grain apart.
 - On a bare ring in faint crop field light calls the whole map low contrast. Local
