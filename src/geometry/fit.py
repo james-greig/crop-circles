@@ -77,9 +77,11 @@ MAP_LEAN = 0.5          # ... those placed by the map only, by this share of the
 WAVES = (2, 3, 4, 5, 6)
 DEPARTS = 3.0           # an edge departs from its shape where any one part of how it does is this many of its own errors
 WAVES_SEEN = 0.6        # waves are given for a circle with this share of its length seen
+WAVES_HIDDEN = 2.0      # ... unless they would be this many times larger where no edge was seen than where it was
 
 WHY_FEW = "too few measured points lie along it"
 WHY_WALKED = f"the points near it led more than {WALK_M:g} m away from where it was given"
+WHY_HIDDEN = "they would lie mostly where no edge was seen"
 WHY_NO_EDGE = "no measured edge here"
 WHY_OFF = "the measured edge here is too far off it"
 
@@ -637,6 +639,8 @@ def departing(f):
     c, C = got
     if (np.abs(c[n:]) / np.sqrt(np.diag(C)[n:])).max() < DEPARTS:
         return f.v, None
+    if f.sh.closed and _mostly_hidden(f, lambda a: sum(c[n + 2 * i] * np.cos(k * a) + c[n + 2 * i + 1] * np.sin(k * a) for i, k in enumerate(WAVES))):
+        return f.v, None
     on = f.w > 0
     d, K = X[on, n:] @ c[n:], f.K[on]
     v = f.sd ** 2 + _spread(f.r[on] - X[on] @ c * f.ppm[on], f.sd[on]) ** 2
@@ -680,6 +684,24 @@ def _unseen(f, spans):
     return out
 
 
+def _mostly_hidden(f, off_at):
+    """Whether a circle's departure off_at (angle -> m) would be over WAVES_HIDDEN times larger, root mean square, where no edge was seen than
+    where one was. An edge really built off round is as much so in the one as in the other, or nearly. Points that merely
+    wander let a wave swell where nothing holds it."""
+    a = 2 * math.pi * (np.arange(720) + 0.5) / 720
+    s, seen = a * f.sh.x[2], np.zeros(720, bool)
+    for p, q in f.seen(f.w > 0)[1]:
+        seen |= (s >= p) & (s <= q)
+    if seen.all() or not seen.any():
+        return False
+    d = off_at(a) ** 2
+    return bool(d[~seen].mean() > WAVES_HIDDEN ** 2 * d[seen].mean())
+
+
+def _wave_sum(ws):
+    return lambda a: sum(w["cos_m"] * np.cos(w["fold"] * a) + w["sin_m"] * np.sin(w["fold"] * a) for w in ws)
+
+
 def _tell(f):
     """Everything said of one shape."""
     p, kind = f.given, f.given["kind"]
@@ -717,6 +739,8 @@ def _tell(f):
                         "photo": f.by[i].tolist(), "used": on[i].tolist()}
     if kind == "circle":
         out["waves"] = waves(f) if share >= WAVES_SEEN else None
+        if out["waves"] and _mostly_hidden(f, _wave_sum(out["waves"])):
+            out.update(waves=None, waves_not_told={"why": WHY_HIDDEN, "waves": out["waves"]})
     elif kind == "line":
         out["bow"] = bow(f)
     return out

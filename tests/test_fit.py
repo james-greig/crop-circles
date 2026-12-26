@@ -67,6 +67,33 @@ class Fit(unittest.TestCase):
         wave = k.pop("wave", None)
         return edge(self.cam, round_points(x, y, r, wave=wave), (x + r + (-0.3 if inside else 0.3), y), closed=True, rng=self.rng, **k)
 
+    def gapped(self, gap, wave=None, wander=0.0):
+        """A disc of 4 m with a stretch of gap degrees not seen, its points wandering together (px)."""
+        e = edge(self.cam, round_points(3, -2, 4, 100, 460 - gap, wave=wave), (3 + 3.7 * math.cos(math.radians(100)), -2 + 3.7 * math.sin(math.radians(100))), rng=self.rng)
+        P = np.array(e["map_px"])
+        T = np.gradient(P, axis=0)
+        n = np.stack([-T[:, 1], T[:, 0]], 1) / np.hypot(*T.T)[:, None]
+        z = np.convolve(self.rng.normal(0, 1, len(P) + 10), np.ones(6) / math.sqrt(6), "same")[5:5 + len(P)] * wander
+        e["map_px"] = (P + n * z[:, None]).tolist()
+        e["photo_px"] = [p if q else None for p, q in zip(e["map_px"], e["photo_px"])]
+        return fit.fit([e], CAMERA, [circle("a", 3, -2, 4)])["shapes"][0]
+
+    def test_waves_that_lie_mostly_in_a_long_gap_are_not_told(self):
+        called = lambda ws: any(math.hypot(w["cos_m"], w["sin_m"]) > 3.03 * w["sd_m"] for w in ws)  # noqa: E731
+        got = [self.gapped(70, wander=0.12) for _ in range(40)]
+        held = [s for s in got if s["waves"] is None]
+        self.assertGreater(sum(called(s["waves_not_told"]["waves"]) for s in held), 2)      # false ones there would have been
+        self.assertLessEqual(sum(called(s["waves"]) for s in got if s["waves"]), 1)
+        for s in held:
+            self.assertEqual(s["waves_not_told"]["why"], fit.WHY_HIDDEN)
+
+    def test_a_true_wave_is_kept_across_a_long_gap(self):
+        for _ in range(10):
+            s = self.gapped(80, wave=(2, 0.10, 30.0))
+            self.assertIsNotNone(s["waves"])
+            w = s["waves"][0]
+            self.assertLess(math.hypot(w["cos_m"] - 0.10 * math.cos(math.radians(60)), w["sin_m"] - 0.10 * math.sin(math.radians(60))), 0.03)
+
     def test_the_camera_there_and_back(self):
         Q = self.rng.uniform(-30, 30, (50, 2))
         self.assertLess(np.abs(self.cam.to_metres(self.cam.to_photo(Q)) - Q).max(), 1e-9)
