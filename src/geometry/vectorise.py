@@ -1760,6 +1760,40 @@ def choose_circles(flat, circles, inside, ppm, cost_m=CIRCLE_COST_M):
     return keep
 
 
+CIRCLE_SEEN = 0.33       # on the averaged map a circle is kept only if the crop changes across it along this share of it.
+CIRCLE_SEEN_M = 0.4      # ... within this far either side. False on CC-2023-XX-0002: 0.25; least of the others: 0.38
+
+
+def circle_seen(flat, circle, ppm):
+    """The share of the circle along which the crop changes across it (CIRCLE_SEEN_M either side), the same way round:
+    flattened inside and standing outside, or the reverse, whichever is more."""
+    cx, cy, r = circle[:3]
+    a = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    h, w = flat.shape
+
+    def at(rr):
+        x = np.clip(np.round(cx + rr * np.cos(a)).astype(int), 0, w - 1)
+        y = np.clip(np.round(cy + rr * np.sin(a)).astype(int), 0, h - 1)
+        return flat[y, x] > 0
+    within, beyond = at(r - CIRCLE_SEEN_M * ppm), at(r + CIRCLE_SEEN_M * ppm)
+    return float(max((within & ~beyond).mean(), (~within & beyond).mean()))
+
+
+def seen_circles(flat, found, inside, ppm):
+    """choose_circles for a map averaged over the symmetry, without circles the crop hardly changes across.
+
+    The choice asks only whether painting a circle saves enough of the map. One through the middle of the standing
+    pieces inside a ring saves some on either side and is no edge of anything; what is painted back over it then leaves
+    hairlines along it (CC-2023-XX-0002). As measured, noise and damage hide true edges too, so this is not asked there."""
+    left = list(found)
+    while True:
+        kept = choose_circles(flat, left, inside, ppm)
+        unseen = [q for q in kept if circle_seen(flat, q, ppm) < CIRCLE_SEEN]
+        if not unseen:
+            return kept
+        left = [q for q in left if not any(q is k for k in unseen)]
+
+
 RING_ARC_REACH = 120.0   # a thin ring's two edges, too little of the way round for circles, are a candidate for
                          # arcs if each goes this far round (find_circles)
 RING_ARC_DEG = 15.0      # a thin ring the circle choice dropped is traced as arcs at most this long, each with
@@ -2347,11 +2381,46 @@ WALL_MEET_M = 1.0     # ... or shorter, where an end of it meets a wall kept (wi
 WALL_SPECK_M2 = 3.0   # a standing piece smaller than this lying along a wall (WALL_SIDE of it within WALL_SIDE_M of
 WALL_SIDE = 0.7       # the wall's edge) is the wall's ragged edge in the map: dropped
 WALL_SIDE_M = 1.0
+WALL_GAP_M = 0.8      # on the averaged map a wall ends where the crop is flattened right across it for this long. The false
+                      # ones on CC-2021-GB-0004 cross 1.2-1.3 m of it; true walls on the other designs 0.4 m at most
 
 
-def standing_walls(found, ppm):
+def split_walls(flat, walls, ppm):
+    """The walls (p, q, width) broken where the crop is flattened right across them (0.3 of the width either side of the
+    middle) for WALL_GAP_M or more: the pieces between."""
+    h, w = flat.shape
+    out = []
+    for p, q, width in walls:
+        L = float(np.hypot(*(q - p)))
+        u = (q - p) / max(L, 1e-9)
+        n = np.array([-u[1], u[0]])
+        s = np.linspace(0, L, max(2, int(L) + 1))
+        on = [p + s[:, None] * u + k * width * n for k in (-0.3, -0.15, 0, 0.15, 0.3)]
+        laid = np.all([flat[np.clip(np.round(a[:, 1]).astype(int), 0, h - 1),
+                            np.clip(np.round(a[:, 0]).astype(int), 0, w - 1)] > 0 for a in on], 0)
+        ends = np.nonzero(np.diff(np.r_[0, laid.astype(int), 0]))[0].reshape(-1, 2)      # runs of flattened crop [a, b)
+        start = 0.0
+        pieces = []
+        for a, b in ends:
+            if s[b - 1] - s[a] >= WALL_GAP_M * ppm:
+                pieces.append((start, s[a]))
+                start = s[b - 1]
+        if not pieces:
+            out.append((p, q, width))
+            continue
+        out += [(p + a * u, p + b * u, width) for a, b in pieces + [(start, L)] if b - a > width]
+    return out
+
+
+def standing_walls(found, ppm, averaged=None):
     """The standing walls kept of those thin_paths found on the map turned over: WALL_MIN_M long, or
-    meeting one kept (WALL_MEET_M), as many times over as that adds one."""
+    meeting one kept (WALL_MEET_M), as many times over as that adds one.
+
+    averaged: the map, where it is averaged over the symmetry. thin_paths joins a path across breaks, as the map loses
+    parts of one; but a break in one copy is outvoted by the others, so a gap left there is really there: triangles that
+    only touch at their corners, not a wall. Walls are broken at such gaps first (split_walls)."""
+    if averaged is not None:
+        found = split_walls(averaged, found, ppm)
     keep = [k for k, (p, q, _) in enumerate(found) if np.hypot(*(q - p)) >= WALL_MIN_M * ppm]
     added = True
     while added:
@@ -2801,6 +2870,7 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0, loose=(), dropped
 CURVE_COPY_M = 1.0      # a curve's copy is looked for in the photo this far either side of where the symmetry puts it
 CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
 CURVE_BETWEEN = (0.2, 0.35, 0.5, 0.65, 0.8)    # turns between a curve's copies (shares of a repeat), for what chance gives
+CURVE_SAME = 0.25        # two curves are taken for one line read twice only if this share of either runs along the other
 CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out this many times more at its places than between
 
 
@@ -2822,15 +2892,15 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
         return [], 0
     z = ridge_map(c, ppm, (flat == 0) & (inside > 0) & (painted == 0))
     h, w = z.shape
-    offs = np.arange(-CURVE_COPY_M * ppm, CURVE_COPY_M * ppm + 0.1, 0.5)
     k = max(3, int(round(ppm)))
 
     def pts(q, n=40):
         t = np.linspace(q[3], q[4], n)
         return np.stack([q[0] + q[2] * np.cos(t), q[1] + q[2] * np.sin(t)], 1)
 
-    def shown(q):
+    def shown(q, reach=CURVE_COPY_M * ppm):
         """(mean ridge along q where it is strongest within reach, share of q it stands out along, offset)"""
+        offs = np.arange(-reach, reach + 0.1, 0.5)
         t = np.linspace(q[3], q[4], max(20, int((q[4] - q[3]) * q[2])))
         x = np.clip(np.round(q[0] + (q[2] + offs[:, None]) * np.cos(t)).astype(int), 0, w - 1)
         y = np.clip(np.round(q[1] + (q[2] + offs[:, None]) * np.sin(t)).astype(int), 0, h - 1)
@@ -2864,12 +2934,34 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
         A = pts(q)
         return any((np.hypot(*(A[:, None] - pts(o)[None]).transpose(2, 0, 1)).min(1) < CURVE_COPY_M * ppm).mean() > share
                    for o in others)
-    out, copies = [], 0
+    def once_each(found):
+        """found without the weaker of two curves side by side where the other repeats of the design show one: a line
+        read twice there. Where another repeat shows two as well, or none shows any, both stay."""
+        found = list(found)
+        strength = {id(q): shown(q, 0.3 * ppm)[0] for q in found}
+        beside = lambda q, o: along(q, [o], CURVE_SAME) or along(o, [q], CURVE_SAME)  # noqa: E731
+        for q in sorted(found, key=lambda q: strength[id(q)]):
+            for o in [o for o in found if o is not q and strength[id(o)] >= strength[id(q)] and beside(q, o)]:
+                mid = 0.5 * (o[3] + o[4])
+                sym = sym_at(math.hypot(o[0] + o[2] * math.cos(mid) - P[0], o[1] + o[2] * math.sin(mid) - P[1]))
+                there = [sum(along(k, [moved(q, 360 * j / sym["order"]), moved(o, 360 * j / sym["order"])]) for k in found)
+                         for j in range(1, sym["order"])]
+                if there and max(there) == 1:
+                    found = [k for k in found if k is not q]
+                    break
+        return found
+    out, copies, put = [], 0, []
     left = sorted(curves, key=lambda q: -(q[4] - q[3]) * q[2])
     while left:
         q = left.pop(0)
         if along(q, out):
             continue
+        # a copy put in earlier and this curve, seen in the photo, may be one line read twice, a little apart
+        # (CC-2021-GB-0017): the one seen is kept
+        twice = [o for o in put if along(o, [q], CURVE_SAME) or along(q, [o], CURVE_SAME)]
+        put = [o for o in put if not any(o is k for k in twice)]
+        out = [o for o in out if not any(o is k for k in twice)]
+        copies -= len(twice)
         out.append(q)
         mid = 0.5 * (q[3] + q[4])
         sym = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))
@@ -2892,11 +2984,16 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
                 piece = along(t, [o for o in left if along(o, [t])])
                 if piece or (top > between and top >= CURVE_RUN_Z and share >= CURVE_COPY_UP):
                     out.append((t[0], t[1], t[2] + off, *t[3:]))
+                    put.append(out[-1])
                     copies += 1
                     alone = False
         if alone:
             out = [o for o in out if o is not q]
-    return out + [q for q in more if not along(q, out, 0.25) and in_photo(q)], copies
+    out = once_each(out)
+    for q in more:
+        if not along(q, out, CURVE_SAME) and in_photo(q):
+            out.append(q)
+    return out, copies
 
 
 def curve_shape(arc, M, ppm):
@@ -3582,7 +3679,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
         found += [q for q in find_circles(flat & (1 - thin), ppm, R * 1.1, seed)
                   if not any(math.dist(q[:3], k[:3]) < max(2.0, 0.2 * ppm) for k in found)]
-    circles = choose_circles(flat, found, inside, ppm)
+    circles = (seen_circles if info["symmetry"]["applied"] else choose_circles)(flat, found, inside, ppm)
     unused = [q[:3] for q in found if not any(q is k for k in circles)]
     painted, bands = paint_circles(flat, circles)
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
@@ -3622,7 +3719,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # map turned over, in standing crop that a circle painted flattened leaves unexplained
     explained_standing = ((on_circles == 0) | (disc_mask > 0) | (on_paths > 0)).astype(np.uint8)
     walls = standing_walls(thin_paths(-c, ((flat == 0) & (inside > 0)).astype(np.uint8), explained_standing, ppm,
-                                      inside), ppm)
+                                      inside), ppm, flat if info["symmetry"]["applied"] else None)
     on_walls = paint_paths(np.zeros_like(painted), walls)
     painted[on_walls > 0] = 0
     # a large disc is painted like a circle found by the circle search: what its ragged edge leaves round
