@@ -420,6 +420,11 @@ Two kinds of vectors, for two jobs.
      towards that: averaging over a mirror line gives a curve that has no
      mirror image a false one. Curves refused so are counted in
      `info.curves_not_in_photo`; on grainy crop some may be real.
+     Since 2026-12-26 three rules keep false pieces out of the tidied trace
+     (docs/notes/false-pieces-2026-12.md): a standing wall is broken where
+     the crop is flattened right across it for 0.8 m (`split_walls`), a
+     circle is kept only if the crop changes across it along a third of it
+     (`seen_circles`), and a line read twice is drawn once (`once_each`).
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
      A simplified outline must still enclose what was traced (`strays`, since

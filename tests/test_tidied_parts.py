@@ -300,6 +300,28 @@ class CurveCopies(unittest.TestCase):
         self.assertEqual(self.copies([self.true[0]], self.true[:1])[0], [])
         self.assertEqual(len(self.copies([self.true[0]], self.true[:2])[0]), 2)
 
+    def beside(self, k):
+        """A second line by curve k, as CC-2021-GB-0017's was read: 0.2 m from it at one end, 1.1 m by the middle."""
+        cx, cy, r, t0, t1, w = self.true[k]
+        three = [(cx + (r + off * self.ppm) * math.cos(t), cy + (r + off * self.ppm) * math.sin(t))
+                 for t, off in ((t0, 0.2), (0.5 * (t0 + t1), 1.1), (t1, 1.3))]
+        x, y, R = vz._circ3(*map(np.array, three))
+        a = [math.atan2(q[1] - y, q[0] - x) for q in three]
+        return (x, y, R, a[0], a[0] + (a[2] - a[0]) % (2 * math.pi), 0.8 * w)
+
+    def test_a_line_read_twice_is_drawn_once(self):
+        """CC-2021-GB-0017: a second, weaker ridge 1.1 m beside a curve in one repeat only."""
+        extra = self.beside(1)
+        got, _ = self.copies(self.true + [extra], self.true)
+        self.assertEqual(len(got), 6)
+        self.assertGreater(self.far(extra, got), 0.5)
+        self.assertLess(self.far(self.true[1], got), 0.1)               # the one the photo shows is the one kept
+
+    def test_a_true_double_line_stays_double(self):
+        pairs = self.true + [self.beside(k) for k in range(6)]
+        got, _ = self.copies(pairs, pairs)
+        self.assertEqual(len(got), 12)
+
     def test_none_seen_keeps_what_the_average_gave(self):
         got, copied = self.copies([], self.true, more=self.true[:2])
         self.assertEqual((got, copied), (self.true[:2], 0))
