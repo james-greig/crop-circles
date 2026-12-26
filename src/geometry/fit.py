@@ -47,7 +47,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-NAME, VERSION = "src/geometry/fit.py", 2
+NAME, VERSION = "src/geometry/fit.py", 3
 FORMAT = "crop-circles fitted shapes"
 COORDINATES = "metres on the corrected ground plan, x right and y up, about the frame's centre"
 KINDS = ("circle", "arc", "line", "curve")
@@ -78,6 +78,7 @@ WAVES = (2, 3, 4, 5, 6)
 DEPARTS = 3.0           # an edge departs from its shape where any one part of how it does is this many of its own errors
 WAVES_SEEN = 0.6        # waves are given for a circle with this share of its length seen
 WAVES_HIDDEN = 2.0      # ... unless they would be this many times larger where no edge was seen than where it was
+WAVES_GAP_DEG = 60.0    # ... in a stretch at least this long. Across a shorter one a wave cannot swell enough to matter
 
 WHY_FEW = "too few measured points lie along it"
 WHY_WALKED = f"the points near it led more than {WALK_M:g} m away from where it was given"
@@ -686,13 +687,16 @@ def _unseen(f, spans):
 
 def _mostly_hidden(f, off_at):
     """Whether a circle's departure off_at (angle -> m) would be over WAVES_HIDDEN times larger, root mean square, where no edge was seen than
-    where one was. An edge really built off round is as much so in the one as in the other, or nearly. Points that merely
-    wander let a wave swell where nothing holds it."""
+    where one was, and WAVES_GAP_DEG or more lies unseen in one stretch. An edge really built off round is as much so in the one as in the
+    other, or nearly. Points that merely wander let a wave swell where nothing holds it."""
     a = 2 * math.pi * (np.arange(720) + 0.5) / 720
     s, seen = a * f.sh.x[2], np.zeros(720, bool)
     for p, q in f.seen(f.w > 0)[1]:
         seen |= (s >= p) & (s <= q)
     if seen.all() or not seen.any():
+        return False
+    on = np.nonzero(seen)[0]
+    if (np.diff(np.r_[on, on[0] + 720]).max() - 1) / 2 < WAVES_GAP_DEG:         # the longest stretch not seen, in degrees
         return False
     d = off_at(a) ** 2
     return bool(d[~seen].mean() > WAVES_HIDDEN ** 2 * d[seen].mean())

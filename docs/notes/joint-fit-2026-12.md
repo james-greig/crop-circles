@@ -132,10 +132,33 @@ Where old and new are compared, both were run on the same photos and machine. Ta
 5. **Time on a long list. Mended.** Free curves are solved in a faster way that gives the same answer, and a shape whose points have not changed is not
    fitted again. 829 suggestions on one photo: 24 s to 4.4 s, on a quiet machine. Circles, lines and arcs come out the same to 0.04 mm. Some free
    curves moved by up to 0.3 m: the old code stopped them after 40 rounds, before they had settled.
-6. **False waves across a long gap. Mended.** The waves are now held back where they would be over twice as large in the stretch not seen as in the
-   stretch seen (`WAVES_HIDDEN`). They are still written down, as `waves_not_told`. An edge truly built off round departs about as much in both. Round edges called not round: 1 of 749 in tuning. On 95 photos given to both, it was 7 of 528 before. The bad photo, a round disc given a false wave of 14 cm, is now held back. All 48 edges built off round kept their waves, the one with a long gap too. The rule
-   was tried on 1,920 made-up discs before any photo: false waves were 2.1 to 3 times as large in a gap of 65 degrees or more. True ones with a gap of 65 degrees
-   were rarely over 1.8. With a gap of 120 degrees true waves are often held back too, but there they were nearly always read wrong.
+6. **False waves across a long gap. Mended, then mended again.** The waves are held back where they would be over twice as large in the stretch not seen
+   as in the stretch seen (`WAVES_HIDDEN`). They are still written down, as `waves_not_told`. An edge truly built off round departs about as much in both. The bad
+   photo of the tuning, a round disc given a false wave of 14 cm, is now held back. All 48 edges built off round in seeds 1 to 4 kept their waves, the one with a
+   long gap too.
+   **Then the check on seeds 9 and 10 showed a fault in this rule.** It also fired on short gaps, where it had not been tried. A disc built 10 cm oval, with a
+   gap of 47 degrees, had its ovalness held back (it was read as 14.9 cm, give or take 5.0). The rule now needs 60 degrees or more unseen in one stretch
+   (`WAVES_GAP_DEG`, version 3 of `fit.py`). On made-up discs with a gap of 55 degrees or less, no true wave was read over 2 cm wrong, so there was nothing to
+   guard against there. On the 138 photos of seeds 1 to 4 the rule had also kept back the waves of 61 round edges for no good reason; those are given again,
+   no planted departure changed, and one more round edge is called not round (by under 1 cm). On seeds 1 to 6: 2 of 1,401 round edges.
+   This last change has had no fresh check: seeds 9 and 10 were used up in finding the fault.
+
+### The check on seeds 9 and 10
+
+100 photos, run once, with version 2 (before the second mending of 6). Tables: `data/benchmark/joint-fit-mended-check-2026-12-26.md` and `.csv`.
+
+| | Clean | Typical | Hard |
+|---|---|---|---|
+| Middle radius error, % (today) | 0.023 (0.015) ✗ | 0.018 (0.046) ✓ | 0.045 (0.283) ✓ |
+| Whole circles only, % (today) | 0.010 (0.022) | 0.014 (0.037) | 0.035 (0.233) |
+| Drawn edge from the true edge, mm (today) | 1.7 (5.0) | 1.6 (8.4) | 5.3 (24.9) |
+| Width of a 4 m band made of arcs, mm (today) | 1.6 (0.4) | 1.6 (3.3) | 4.1 (9.3) |
+| Planted departures recovered | 11 of 11 ✓ | 11 of 11 ✓ | 21 of 22 ✓ |
+| Round edges called not round | 0 of 73 ✓ | 0 of 224 ✓ | 7 of 250 ✓ |
+| Flaw of a twin within two of its errors | – | 10 of 10 ✓ | 9 of 10 ✗ (the oval above) |
+| Edges not fitted, and listed so | 0 of 178 | 1 of 455 | 9 of 629 |
+
+The clean miss is the short arcs again. The mark is as it was.
 
 ## What is unsettled
 

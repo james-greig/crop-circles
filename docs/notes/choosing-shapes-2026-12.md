@@ -1,5 +1,8 @@
 # Choosing the shapes (phase 3, step 5)
 
+**Where this stands (2026-12-26).** Built, tested and checked once on seeds 9 and 10. It is well ahead of today's tracer on almost every count, but it
+does not pass. Two of the plan's stop rules are met on hard photos, so work stops here and it goes back to James. Results and what fails: below the marks.
+
 Code: `src/geometry/choose.py`, tests `tests/test_choose.py`, scorer `src/benchmark/choose_bench.py`.
 
 ## The marks, written before any result was seen
@@ -52,6 +55,83 @@ not share a centre or a radius. The mark stays as it is until James decides.
 **Seeds.** 1 to 6 for tuning. 9 and 10 once, at the end: the photos of step 4's check (clean on seed 9, typical on seed 10, hard on both;
 twins typical on 9 and hard on 10), the nine other designs of the suite without the pictogram (typical on 9, hard on 10), and the bare ring in every
 condition on both. 101 to 108 are not run.
+
+## Results: the check on seeds 9 and 10
+
+100 photos, run once on 2026-12-26, code frozen beforehand (b630aa9). Today's tracer, run on the same photos and machine, is in brackets. Full tables:
+`data/benchmark/choosing-shapes-check-2026-12-26.md`. Tuning, 239 photos of seeds 1 to 6: `data/benchmark/choosing-shapes-tuning-2026-12-26.md`.
+
+| Mark | Clean | Typical | Hard |
+|---|---|---|---|
+| True shapes found | 100% (82.0) ✓ | 100% (93.2) ✓ | **90.9% (85.5) ✗** |
+| Missed edges listed | **0 of 3 ✗** | 1 of 1 ✓ | **67 of 72 ✗** |
+| Invented, m | 0 (180) ✓ | 0 (258) ✓ | 0.5 (1,053) ✓ |
+| Middle radius error, % | **0.023 (0.015) ✗** | 0.018 (0.046) ✓ | 0.044 (0.281) ✓ |
+| Circles within tolerance | 100% (95.0) ✓ | 100% (97.5) ✓ | 100% (98.4) ✓ |
+| Planted departures recovered | 11 of 11 (0) ✓ | 11 of 11 (0) ✓ | **20 of 22 (1) ✗** |
+| Round edges called not round | 0 of 73 ✓ | 0 of 223 ✓ | 5 of 241 ✓ |
+| Neutral: neat and flawed found alike | – | 11 of 11, 10 of 10 ✓ | 11 of 11, 10 of 10 ✓ |
+| Neutral: same kind of shape | – | 15 of 15, 15 of 15 ✓ | 15 of 15, 15 of 15 ✓ |
+| Neutral: flaw within two of its errors | – | 10 of 10 ✓ | **9 of 10 ✗** |
+| Nothing where the spoke is missing | – | ✓ | ✓ |
+| Bare ring: nothing but its two edges | ✓ | ✓ | ✓ (3 shapes on damage) |
+| Same answer | 100% ✓ | 100% ✓ | 99.9% ✓ |
+| Longest photo, minutes | 1.0 ✓ | 1.2 ✓ | 1.4 ✓ |
+
+**Radius and drawn edge, both reported.** The radius mark is as it was first written.
+
+| | Clean | Typical | Hard |
+|---|---|---|---|
+| Whole circles, radius error, % | 0.010 (0.022) | 0.011 (0.037) | 0.031 (0.235) |
+| Arcs, radius error, % | 0.334 (0.006) | 0.322 (0.163) | 0.709 (0.777) |
+| Arcs, drawn edge from the true one, mm | 2.0 (2.0) | 2.1 (11.4) | 6.1 (44.4) |
+| Every edge found, drawn edge from the true one, mm | 1.7 (5.0) | 1.6 (8.4) | 5.1 (24.7) |
+
+## What fails
+
+1. **Neutrality, one mark, hard photos. My own fault, from part A.** A disc built 10 cm oval was found and fitted, but its ovalness was held back by a rule
+   meant for long gaps. The gap here was 47 degrees. The neat disc in the same place had its waves held back too. The rule was mended once (see
+   the joint-fit note, fault 6). On seeds 1 to 6 this mark was 20 of 20 before the mending and is 20 of 20 after it. So those seeds do not show that the
+   mending works, and **no fresh seed was left to check it on**. The rule no longer fires in a gap that short, and the oval had been read as 14.9 cm,
+   give or take 5.0, where 10 is true. The mark stands as failed until it is run on photos not yet used.
+2. **Shapes found on hard photos: 90.9%, where 97% was asked.** The tuning gave 95.1%. Of the 36 missed, 19 are in one design, `pinwheel`, whose bands end in edges 4 m long.
+   Leaving it out, 349 of 366 are found (95.4%), still short.
+   - *The price.* On hard photos the open field offers trampled edges, about 6 m long, that are as good as a short piece of design. The price must
+     beat them, so it rises from 3 to between 4.9 and 5.9. A 4 m band end cannot pay that. 34 pinwheel edges are listed as undecided for this reason.
+     **Today's tracer draws 42 of the 48 band ends; this accepts 6.** Today's also finds more of the edges of rings under 0.8 m wide (16 of 16 against 11) and
+     of bowed paths (16 of 16 against 13).
+   - *Rings that the readable crop shows broken.* Accepted as two arcs, or listed whole as undecided. The crop map shows no edge there for over a metre.
+   - *Spokes in pieces*, or found over less than 80% of their length.
+   - *Too little measured.* About 19 edges, 17 of them in the pinwheel: no shape could be made from what the map gave. What there is, is kept as outlines.
+3. **Missed edges not listed.** All three on clean photos are ends of bands and are in part accepted. The map did not measure their last metre or so, so the
+   accepted line stops there, and nothing is listed for the rest. On hard photos 5 of 72, for the same reason: discs in part hidden, two band ends.
+   Nothing that was measured is dropped: whatever no shape explains is kept as an outline. But a stretch that the map calls standing where an edge truly runs
+   is not "unknown" to it, and cannot be listed.
+4. **Middle radius error on clean photos.** Short arcs, as in step 4. Judged by the drawn edge they are as good as today's on clean photos and
+   5 to 7 times nearer on the others.
+5. **Planted departures on hard photos: 20 of 22.** Both misses are bowed paths in one photo that were not found.
+
+## Where it stops
+
+- **The neutrality rule** (2.7): one attempt at mending was made. I cannot show that it passes, so I stop and say so.
+- **Under 95% of shapes found on hard photos** (2.7): the plan says to fall back to alternative A, mending today's tracer. I have not started on that, nor on
+  step 6. It is James's to decide.
+
+What may weigh in it: today's tracer finds fewer (85.5%) on the same hard photos, though 2.7 took it to be at 96.6%. That figure was scored
+by area and on the older pictures. Its invented edge is 1,053 m on hard photos and 258 m on typical ones. It recovers 1 of 44 planted departures.
+
+## What is unsettled
+
+- **No real photo has been tried.** Synthetic edges are sharper than real ones, and the open field cleaner. The price could behave differently.
+- **The map.** All of this rests on map version 6, which enlarges false specks on grainy real photos. On a new map everything must be scored again (how: below).
+- **What sets the price.** I left trampled crop in the open field, as the plan says. Leaving it out might bring back much of the pinwheel, and might
+  let more damage in as shapes. I did not try it: it would be choosing the rule by its score.
+- **Damage taken for design.** On hard photos 46 accepted shapes, 258 m, lie on visitors' damage (today 2,692 m). The photo cannot tell them apart, as the plan says.
+  They are not counted as invented.
+- **Lines along wheel tracks** are always undecided. A true spoke laid along a track is listed and not accepted.
+- **Rings broken in the readable crop** are never closed. If the map is wrong there, a whole ring comes out as arcs. The whole ring is listed beside them.
+- **The mended wave rule** needs photos not yet used. Seeds 1 to 10 are now all used, and 101 to 108 are for the final score.
+- **Today's tracer here** is the one at main 98b42b7. Main has changed since (false arcs, centre of the tidied layer), so today's figures may be better now.
 
 ## How it works
 

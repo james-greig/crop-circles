@@ -94,6 +94,11 @@ class Fit(unittest.TestCase):
             w = s["waves"][0]
             self.assertLess(math.hypot(w["cos_m"] - 0.10 * math.cos(math.radians(60)), w["sin_m"] - 0.10 * math.sin(math.radians(60))), 0.03)
 
+    def test_waves_are_always_told_across_a_short_gap(self):
+        for _ in range(30):                                     # even where a wave happens to peak in it
+            self.assertIsNotNone(self.gapped(47, wander=0.12)["waves"])
+            self.assertIsNotNone(self.gapped(10, wander=0.12)["waves"])
+
     def test_the_camera_there_and_back(self):
         Q = self.rng.uniform(-30, 30, (50, 2))
         self.assertLess(np.abs(self.cam.to_metres(self.cam.to_photo(Q)) - Q).max(), 1e-9)
