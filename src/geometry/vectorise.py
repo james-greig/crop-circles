@@ -2805,7 +2805,7 @@ CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out th
 CURVE_FAINT_Z = 2.3      # ... and this far above the noise there: false ones on hard photos reached 1.9, true faint ones 2.7
 
 
-def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
+def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused=None):
     """The thin curves of the tidied design: those the photo shows (curves, from thin_curves on the map as
     seen), and their copies under the symmetry where the photo shows a curve there too.
 
@@ -2817,7 +2817,8 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
     between its copies, along CURVE_COPY_UP of its length. A copy the photo does not show is not drawn,
     nor is a curve of which the photo shows no copy at all: a stray, as a patch in one repeat is to the
     averaging (the measured trace keeps it). A curve lying along one already taken is a piece of it. more: the curves found on the averaged
-    map, added where none of these lies and the photo shows them (in_photo). sym_at(radius px): the symmetry there.
+    map, added where none of these lies and the photo shows them (in_photo); the rest are added to refused, if given.
+    sym_at(radius px): the symmetry there.
     Returns (curves, how many are copies)."""
     if not curves and not more:
         return [], 0
@@ -2853,11 +2854,11 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
                 r, t0 + a, t1 + a, width)
 
     def in_photo(q):
-        """Whether the photo shows a curve found on the averaged map only: at half its places round the design or more
+        """Whether the photo shows a curve found on the averaged map only: at more than half its places round the design
         (each turn of the symmetry, mirror lines left out: a mirror image has places of its own) the ridge there is
-        over CURVE_FAINT_Z, and CURVE_OVER times what it is at half the places the same curve is turned to between
+        over CURVE_FAINT_Z, and CURVE_OVER times what it is at that many of the places the same curve is turned to between
         them, whichever way.
-        Half the places, not their mean: one strong line in one copy is in the average too. And the middle value
+        That many places, not their mean: one strong line in one copy is in the average too. And the middle value
         along the curve, not the mean: turned, it passes the edges of discs, and a few bright spots there hid a true
         faint curve."""
         mid = 0.5 * (q[3] + q[4])
@@ -2903,7 +2904,10 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at):
                     alone = False
         if alone:
             out = [o for o in out if o is not q]
-    return out + [q for q in more if not along(q, out, 0.25) and in_photo(q)], copies
+    new = [(q, in_photo(q)) for q in more if not along(q, out, 0.25)]
+    if refused is not None:
+        refused += [q for q, there in new if not there]
+    return out + [q for q, there in new if there], copies
 
 
 def curve_shape(arc, M, ppm):
@@ -3720,8 +3724,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
 
         def sym_at(r):
             return next((s for (_, hi, _), s in zip(bands_c, syms) if r < hi), syms[-1])
-        curves, copied = curve_copies(seen, curves, c_seen, bare, painted & (1 - thin_seen), ppm, inside, P, sym_at)
+        refused = []
+        curves, copied = curve_copies(seen, curves, c_seen, bare, painted & (1 - thin_seen), ppm, inside, P, sym_at, refused)
         info["curves_seen"], info["curves_copied"] = len(seen), copied
+        if refused:                 # found on the averaged map, but too faint in the photo to be told from chance
+            info["curves_not_in_photo"] = len(refused)
     if on_track:                    # a wheel track not found where it was marked, read as a curve: left out, and said
         info["curves_on_loose_tracks"] = len(on_track)
     shapes += [dict(curve_shape(a, M, ppm), curve=True) for a in curves]

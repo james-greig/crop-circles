@@ -107,7 +107,9 @@ class TracksInTheAverage(unittest.TestCase):
         # turned between its places, a curve passes the edges of the discs, and the bright spots there hid one of these
         with unittest.mock.patch(f"{__name__}.GAIN", 0.12):
             img = photo([curve(k) for k in range(6)], seed=1)
-        self.assertEqual(len(arcs(vz.vectorise(img, F, None, RING, tramlines(), idealise=True))), 6)
+        res = vz.vectorise(img, F, None, RING, tramlines(), idealise=True)
+        self.assertEqual(len(arcs(res)), 6)
+        self.assertGreater(res["info"]["curves_not_in_photo"], 0)       # mirror images, not drawn: and it is said
 
 
 def ridge(m, p, q, gain, wide=3):
