@@ -258,11 +258,12 @@ class Truth:
 
 def _errors(e, got):
     """How far a reading (_lsq's numbers, on the ground) is from true edge e: apart, the root mean square distance between
-    the two along what can be seen of it (m), with {dr, dc} (m), or {off, off0, off1 (towards the standing crop, at its
+    the two along what can be seen of it (m), with {dr, dc, out (how far it lies outside the true edge there, on average)} (m), or {off, off0, off1 (towards the standing crop, at its
     middle and its ends), dangle}."""
     P = e["P"][e["see"]]
     if e["base"] != "line":
         return {"dr": float(got[2] - e["true"][2]), "dc": float(np.hypot(*(got[:2] - e["true"][:2]))),
+                "out": float((got[2] - np.hypot(*(P - got[:2]).T)).mean()),
                 "apart": float(np.sqrt(((np.hypot(*(P - got[:2]).T) - got[2]) ** 2).mean()))}
     d = _turn(got[2], e["true"][2], 180.0)
     n = -np.median(e["N"], axis=0)
@@ -412,6 +413,7 @@ def widths(tr, doc, which):
         true = s["width"] if s["type"] == "path" else s["r_out"] - s["r_in"] if "r_out" in s else None
         if true is not None:
             ws, sds = (q["width_m"], q["width_sd_m"]) if isinstance(q["width_m"], list) else ([q["width_m"]], [q["width_sd_m"]])
+            ws, sds = ws + q.get("width_ends_m", []), sds + q.get("width_ends_sd_m", [])
             out += [(w - tr.size * true, sd) for w, sd in zip(ws, sds)]
     return out
 
@@ -466,8 +468,9 @@ NUDGES = 3                                  # different random nudges of the tru
 
 
 def _today(path, tr):
-    """read_today and read_today_marks, kept beside the photo: they do not depend on the fit."""
-    at = Path(path).with_suffix(".today.json")
+    """read_today and read_today_marks, kept beside the photo: they do not depend on the fit. The file's name changes with what is
+    read (2: "out" added)."""
+    at = Path(path).with_suffix(".today2.json")
     if not at.exists():
         got = {"edges": read_today(tr)}
         if set(tr.case["tags"]) & {"departures", "twins"}:
@@ -612,7 +615,8 @@ Z = {"radius_own": "radii, own", "cx_own": "centres, own", "cy_own": "centres, o
      "angle_own": "lines' angle, own", "radius_ratio": "radii", "cx_ratio": "centres", "cy_ratio": "centres",
      "offset_ratio": "lines' place", "angle_ratio": "lines' angle", "radius_m": "radii in metres"}
 KIND_OF = ("radii", "centres", "lines' place", "lines' angle", "widths", "ratios to the largest", "radii in metres",
-           "radii, own", "centres, own", "lines' place, own", "lines' angle, own")
+           "radii, own", "centres, own", "lines' place, own", "lines' angle, own", "radii of edges built off round, own",
+           "centres of edges built off round, own")
 
 
 def _share(v):
@@ -666,6 +670,9 @@ def marks(results, cond, start):
         depart += [d["err"] is not None and d["err"] <= tol for d in got] + [False] * (planted - len(got))
         if planted:
             depart_today += [d["err"] is not None and d["err"] <= tol for d in r["today"]["marks"]["departures"]]
+    every = [row for _, q in runs for row in q["rows"]]
+    out.update(fitted=_share(row["fitted"] for row in every), apart=[_mid(row.get("apart") for row in every),
+               _mid((r["today"]["edges"].get(str(row["edge"])) or {}).get("apart") for r, q in runs for row in q["rows"] if "apart" in row)])
     out.update(radius_pct=_mid(100 * e / t for e, t in radii), radius_pct_today=_mid(100 * e / t for e, t in todays),
                radius_mm=_mid(1000 * e for e, _ in radii), radius_mm_today=_mid(1000 * e for e, _ in todays), radii=len(radii),
                round_pct=_mid(a for a, _ in round_), round_pct_today=_mid(b for _, b in round_),
@@ -713,6 +720,10 @@ def coverage(results, cond, start):
         for row in rows:
             for k, (e, sd) in row["z"].items():
                 got[Z[k]].append(e / sd)
+        for row in (row for row in q["rows"] if row["fitted"] and row["off_true"] and row["kind"] == "circle"):
+            for k, name in (("radius_own", "radii"), ("cx_own", "centres"), ("cy_own", "centres")):
+                if k in row["z"]:
+                    got[f"{name} of edges built off round, own"].append(row["z"][k][0] / row["z"][k][1])
         got["widths"] += [e / sd for e, sd in q["widths"]]
         rs = [(row["r_true"], *row["z"]["radius_m"]) for row in rows if row["kind"] != "line"]
         if len(rs) > 1:
@@ -755,7 +766,7 @@ def width_errors(results, cond, start):
             if len(pair) != 2:
                 continue
             a, b = sorted(pair, key=lambda w: w["r_true"])
-            e = [(y["off"] + x["off"]) if kind == "line" else (y["dr"] - x["dr"])
+            e = [(y["off"] + x["off"]) if kind == "line" else (y["out"] - x["out"])          # across the band: a short arc's radius is no width
                  for x, y in ((a, b), (now[a["edge"]], now[b["edge"]]))]
             out.setdefault(f"{kind}: {b['size'].split(', radius')[0]}", []).append(e)
     return out
@@ -789,6 +800,8 @@ def report(results):
             + ("" if m["radius_pct"] is None else " ✓" if m["radius_pct"] <= m["radius_pct_today"] else " ✗"))
         add("... in mm (today); circles and arcs", lambda m, c: f"{num(m['radius_mm'])} ({num(m['radius_mm_today'])}); {m['radii']}")
         add("... whole circles only, % (added after the marks, not one)", lambda m, c: f"{num(m['round_pct'])} ({num(m['round_pct_today'])})")
+        add("Drawn edge from true edge, middle, mm (today; not a mark)", lambda m, c: " (".join(num(v and 1000 * v) for v in m["apart"]) + ")")
+        add("Edges fitted; the rest are listed as not fitted", lambda m, c: _cell(m["fitted"]))
         add("Circles within tolerance", lambda m, c: _cell(m["tolerance"], lambda v: v >= 0.95))
         add("... today", lambda m, c: _cell(m["tolerance_today"]))
         add("Planted departures recovered", lambda m, c: _cell(m["departures"], lambda v: v >= 0.95))
@@ -868,7 +881,7 @@ def report(results):
     return L
 
 
-COLUMNS = ("case", "condition", "seed", "start", "edge", "shape", "kind", "size", "off_true", "fitted", "seen", "photo", "map", "left_out", "dr", "dc", "off",
+COLUMNS = ("case", "condition", "seed", "start", "edge", "shape", "kind", "size", "off_true", "fitted", "seen", "photo", "map", "left_out", "dr", "dc", "out", "off",
            "off0", "off1", "dangle", "apart", "scatter_px", "moved_m", "sd", "today_dr", "today_dc", "today_off", "today_dangle",
            "today_apart")
 

@@ -98,6 +98,54 @@ class Fit(unittest.TestCase):
         self.assertLess(math.dist(q["centres_apart_m"], (0.25, 0)), 0.006)
         self.assertLess(abs(q["width_m"] - 2), 0.006)
 
+    def test_a_band_of_arcs_is_measured_across(self):
+        """A 40 degree arc does not fix its radius, but its band's width is known to a centimetre all the same."""
+        off = []
+        for k in range(12):
+            es = [edge(self.cam, round_points(0, 0, 13, 10, 50), (11, 4), rng=self.rng, noise=0.15, sd=0.15),
+                  edge(self.cam, round_points(0, 0, 9, 10, 50), (11, 4), rng=self.rng, noise=0.15, sd=0.15, name="e2")]
+            more = {"a0": 10, "a1": 50, "kind": "arc"}
+            doc = fit.fit(es, CAMERA, [circle("a", 0, 0, 13, **{"with": "b"}, **more), circle("b", 0, 0, 9, "outside", **{"with": "a"}, **more)])
+            q, (a, b) = doc["pairs"][0], doc["shapes"]
+            off.append((q["width_m"] - 4, abs(a["r"] - b["r"]) - 4))
+            self.assertLess(abs(q["width_m"] - 4), 0.015)
+            self.assertLess(abs(q["width_m"] - 4), 3 * q["width_sd_m"])
+            self.assertLess(q["width_sd_m"], 0.02)
+            for w, sd in zip(q["width_ends_m"], q["width_ends_sd_m"]):
+                self.assertLess(abs(w - 4), 3 * sd)
+        self.assertLess(np.std([v for v, _ in off]), 0.25 * np.std([v for _, v in off]))
+
+    def test_a_band_that_narrows_says_so(self):
+        """Its two arcs are about different centres: the width at each end is its own."""
+        es = [edge(self.cam, round_points(0, 0, 13, 10, 60), (11, 6), rng=self.rng), edge(self.cam, round_points(0.4, -0.3, 9, 10, 60), (11, 6), rng=self.rng, name="e2")]
+        more = {"a0": 10, "a1": 60, "kind": "arc"}
+        q = fit.fit(es, CAMERA, [circle("a", 0, 0, 13, **{"with": "b"}, **more), circle("b", 0.4, -0.3, 9, "outside", **{"with": "a"}, **more)])["pairs"][0]
+        across = lambda deg: 4 - (0.4 * math.cos(math.radians(deg)) - 0.3 * math.sin(math.radians(deg)))  # noqa: E731
+        for w, deg in zip(q["width_ends_m"], (10, 60)):
+            self.assertAlmostEqual(w, across(deg), delta=0.04)
+
+    def test_a_short_end_with_few_points_is_fitted_or_listed(self):
+        ppm = math.dist(*self.cam.to_photo([[0, 0], [0, 1]]))
+        few = lambda n: edge(self.cam, segment((0, 0), (0, (3 * n - 1.5) / ppm)), (0.5, 0), rng=self.rng)  # noqa: E731
+        for n, ok in ((5, True), (4, True), (3, False)):
+            doc = fit.fit([few(n)], CAMERA, [line("a", (0.05, -0.2), (0.05, 1.8), "right")])
+            s = doc["shapes"][0]
+            self.assertEqual((len(few(n)["map_px"]), s["fitted"]), (n, ok))
+            if ok:
+                self.assertLess(abs(s["x0"]), 3 * s["sd"]["offset_m"] + math.radians(3 * s["sd"]["angle_deg"]) + 0.02)
+                self.assertEqual(doc["not_fitted"], [])
+            else:
+                self.assertEqual([(q["id"], q["why"], q["points_near"]) for q in doc["not_fitted"]], [("a", fit.WHY_FEW, n)])
+
+    def test_an_edge_off_round_has_the_error_of_its_points_not_of_its_waves(self):
+        """The same edge round and built 20 cm oval: the oval's radius is nearly as well known."""
+        z = []
+        for k in range(12):
+            a, b = (fit.fit([self.disc(0, 0, 4, wave=w)], CAMERA, [circle("c", 0.03, 0, 4)])["shapes"][0] for w in (None, (2, 0.2, 25.0 + 9 * k)))
+            self.assertLess(b["sd"]["r"], 2.5 * a["sd"]["r"])
+            z.append((b["r"] - 4) / b["sd"]["r"])
+        self.assertLess(np.abs(z).max(), 3)
+
     def test_a_path_has_a_width_at_each_end(self):
         es = [edge(self.cam, segment((-10, 0.3), (10, 0.5)), (-10, 0.0), rng=self.rng),
               edge(self.cam, segment((-10, -0.3), (10, -0.5)), (-10, 0.0), rng=self.rng, name="e2")]

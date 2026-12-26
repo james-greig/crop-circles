@@ -47,7 +47,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-NAME, VERSION = "src/geometry/fit.py", 1
+NAME, VERSION = "src/geometry/fit.py", 2
 FORMAT = "crop-circles fitted shapes"
 COORDINATES = "metres on the corrected ground plan, x right and y up, about the frame's centre"
 KINDS = ("circle", "arc", "line", "curve")
@@ -57,9 +57,12 @@ FACING_START = 0.7      # ... facing its way (the cosine between the two)
 FACING = 0.9            # once it has settled, a point must face its way more nearly (about 25 degrees): a corner's do not
 END_M = 1.0             # an end of an arc or a line may be read this far past, or short of, where it was given
 BISQUARE = 4.685        # a point this many times the scatter out counts for nothing
-ROUNDS = 40             # of fitting, at most
+ROUNDS = 40             # of fitting, at most ...
+ROUNDS_CURVE = 300      # ... for a free curve, whose many points settle one after another along it
 SETTLED_M = 1e-5        # a shape that moves less than this has settled
-MIN_POINTS = 6          # fewer points than this, or ...
+BESIDE = 4              # a free curve's step is small: a point is then nearest to one of the stretches this near its last
+MIN_POINTS = 6          # fewer points than this ...
+MIN_POINTS_LINE = 4     # ... or this for a line, which has two numbers to find and not three: the end of a band half hidden, or ...
 MIN_SEEN = 0.1          # ... less than this share of its length with points, and a shape is not fitted
 WALK_M = 1.0            # a shape that ends further than this from where it started is not the shape that was given
 CONTEST_OUT = 2.5       # a point this many times the scatter off one shape, and ...
@@ -72,6 +75,7 @@ LINK_PX = 15.0          # neighbouring points err together over this far along a
 LEAN_PX = 0.05          # and all of an edge's may lean this much one way (the plan's floor) ...
 MAP_LEAN = 0.5          # ... those placed by the map only, by this share of their own errors as well
 WAVES = (2, 3, 4, 5, 6)
+DEPARTS = 3.0           # an edge departs from its shape where any one part of how it does is this many of its own errors
 WAVES_SEEN = 0.6        # waves are given for a circle with this share of its length seen
 
 WHY_FEW = "too few measured points lie along it"
@@ -272,6 +276,66 @@ class _Line:
         return {"x0": float(x0), "y0": float(y0), "x1": float(x1), "y1": float(y1)}
 
 
+def _along(D, E, rights):
+    """Solve a symmetric matrix with D down its middle and E beside it, for each right-hand side."""
+    m, c = len(D), [0.0] * len(D)
+    rights = [list(b) for b in rights]
+    d = D[0]
+    for k in range(m):
+        if k:
+            d = D[k] - E[k - 1] * c[k - 1]
+        c[k] = E[k] / d if k < m - 1 else 0.0
+        for b in rights:
+            b[k] = (b[k] - (E[k - 1] * b[k - 1] if k else 0.0)) / d
+    for b in rights:
+        for k in range(m - 2, -1, -1):
+            b[k] -= c[k] * b[k + 1]
+    return [np.array(b) for b in rights]
+
+
+class _Two:
+    """d(off)/d(numbers) of a free curve: each point hangs on two knots only, so only those two are kept."""
+
+    def __init__(self, i, j, a, b, m):
+        self.i, self.j, self.a, self.b, self.m = i, j, a, b, m
+
+    def __getitem__(self, on):
+        return _Two(self.i[on], self.j[on], self.a[on], self.b[on], self.m)
+
+    def times(self, d):
+        return self.a * d[self.i] + self.b * d[self.j]
+
+    def solve(self, w, r, hold):
+        """x of (K' diag(w) K + hold I) x = K' diag(w) r. Each knot meets only the next (the last of a closed curve the first), so
+        it is solved along the curve and not as a whole matrix."""
+        m, sums = self.m, lambda at, v: np.bincount(at, v, self.m)
+        D = sums(self.i, self.a ** 2 * w) + sums(self.j, self.b ** 2 * w) + hold
+        E = sums(self.i, self.a * self.b * w)                   # knot i with the next
+        b = sums(self.i, self.a * w * r) + sums(self.j, self.b * w * r)
+        if m < 3:
+            A = np.diag(D)
+            for k in range(m):
+                A[k, (k + 1) % m] += E[k]
+                A[(k + 1) % m, k] += E[k]
+            return np.linalg.solve(A, b)
+        turn = float(E[-1])                                     # the last knot with the first: taken out, and put back after
+        if not turn:
+            return _along(D.tolist(), E.tolist(), [b.tolist()])[0]
+        g = -float(D[0])
+        D[0] -= g
+        D[-1] -= turn * turn / g
+        u = np.zeros(m)
+        u[0], u[-1] = g, turn
+        x, z = _along(D.tolist(), E.tolist(), [b.tolist(), u.tolist()])
+        return x - z * (x[0] + turn / g * x[-1]) / (1 + z[0] + turn / g * z[-1])
+
+    def whole(self):
+        K, r = np.zeros((len(self.i), self.m)), np.arange(len(self.i))
+        K[r, self.i] += self.a
+        K[r, self.j] += self.b
+        return K
+
+
 class _Curve:
     """A free curve: its own points and more between them (KNOT_M), each free to move across the curve."""
 
@@ -306,28 +370,39 @@ class _Curve:
     def length(self):
         return float(self.s[-1])
 
-    def at(self, Q):
-        best, j, f = np.full(len(Q), np.inf), np.zeros(len(Q), int), np.zeros(len(Q))
-        r = np.arange(len(Q))
-        for a in range(0, len(self.A), 64):                     # the nearest stretch, a few at a time to save memory
-            d = Q[:, None] - self.A[None, a:a + 64]
-            t = np.clip((d * self.t[None, a:a + 64]).sum(2), 0, self.L[a:a + 64])
-            g = _hypot(d - t[..., None] * self.t[None, a:a + 64])
-            i = g.argmin(1)
-            on = g[r, i] < best
-            best, j, f = np.where(on, g[r, i], best), np.where(on, a + i, j), np.where(on, t[r, i], f)
+    def _nearest(self, Q, J):
+        """Of the stretches J (n, k) offered to each point, the nearest: (distance, which, metres along it)."""
+        x, y = Q[:, 0, None] - self.A[J, 0], Q[:, 1, None] - self.A[J, 1]
+        t = np.clip(x * self.t[J, 0] + y * self.t[J, 1], 0, self.L[J])
+        g = np.hypot(x - t * self.t[J, 0], y - t * self.t[J, 1])
+        r, i = np.arange(len(Q)), g.argmin(1)
+        return g[r, i], J[r, i], t[r, i]
+
+    def at(self, Q, by=None):
+        """by: the stretch each point was nearest to a small move ago. Only those next to it are looked at then."""
+        m, k = len(self.V), len(self.A)
+        if by is not None and k > 2 * BESIDE:
+            J = by[:, None] + np.arange(-BESIDE, BESIDE + 1)
+            best, j, f = self._nearest(Q, np.mod(J, k) if self.closed else np.clip(J, 0, k - 1))
+        else:
+            best, j, f = np.full(len(Q), np.inf), np.zeros(len(Q), int), np.zeros(len(Q))
+            for a in range(0, k, 64):                           # a few at a time to save memory
+                g, i, t = self._nearest(Q, np.tile(np.arange(a, min(a + 64, k)), (len(Q), 1)))
+                on = g < best
+                best, j, f = np.where(on, g, best), np.where(on, i, j), np.where(on, t, f)
+        self.by = j
         n = self.n[j]
         off = ((Q - self.A[j]) * n).sum(1)
-        w, m = f / self.L[j], len(self.V)
-        K = np.zeros((len(Q), m))
-        K[r, j] -= (1 - w) * (self.k[j] * n).sum(1)
-        K[r, (j + 1) % m] -= w * (self.k[(j + 1) % m] * n).sum(1)
+        w, j1 = f / self.L[j], (j + 1) % m
+        K = _Two(j, j1, -(1 - w) * (self.k[j] * n).sum(1), -w * (self.k[j1] * n).sum(1), m)
         off = np.where(best > np.abs(off) + 0.05, np.copysign(best, off), off)          # beyond an end or round a corner
         return off, n, self.s[j] + f, K
 
     def moved(self, dx):
         self.V = self.V + dx[:, None] * self.k
         self._set()
+
+    by = None                                                   # the stretch each point was last nearest to (at())
 
     def walk(self, s):
         s = np.asarray(s, float)
@@ -361,13 +436,17 @@ class _Fit:
         self.near = np.nonzero(np.abs(off) < START_M + WALK_M)[0]          # it may move, but not further
         self.lost = np.zeros(len(self.near), bool)                         # points left to another shape
         self.sd, self.by = pts.sd[self.near], pts.photo[self.near]
-        self.why = None
+        self.why, self.settled = None, None
+        self.curve = p["kind"] == "curve"
+        self.least = MIN_POINTS if p["kind"] != "line" else MIN_POINTS_LINE
         self.read()
 
-    def read(self):
-        """Where its points lie from it now."""
+    def read(self, stepped=False):
+        """Where its points lie from it now. stepped: it has only taken a step since it was last read."""
         i, pts = self.near, self.pts
-        self.off, u, self.along, self.K = self.sh.at(pts.Q[i])
+        Q = pts.Q[i]
+        self.off, u, self.along, self.K = self.sh.at(Q, self.stretch) if self.curve and stepped else self.sh.at(Q)
+        self.stretch = self.sh.by if self.curve else None                  # at() is asked about other points too
         self.ppm = pts.px_per_m(i, u)
         self.r = self.off * self.ppm                                       # photo px
         self.face = self.sh.way * (u * pts.N[i]).sum(1)
@@ -394,22 +473,29 @@ class _Fit:
         """One step of least squares. Returns the furthest the shape moved at its points (m), None with too few."""
         self.weigh(facing)
         on = self.w > 0
-        if on.sum() < MIN_POINTS:
+        if on.sum() < self.least:
             return None
-        K = self.K[on] * self.ppm[on][:, None]
-        A = (K * self.w[on][:, None]).T @ K + self.hold()
-        b = K.T @ (self.w[on] * self.r[on])
-        d = -(np.linalg.solve(A, b) if self.given["kind"] == "curve" else np.linalg.lstsq(A, b, rcond=1e-13)[0])
-        far = float(np.abs(self.K[on] @ d).max())
+        K, ppm, w = self.K[on], self.ppm[on], self.w[on]
+        if self.curve:
+            d = -K.solve(w * ppm ** 2, self.off[on], 1 / CURVE_HOLD_M ** 2)
+            far = float(np.abs(K.times(d)).max())
+        else:
+            G = K * (w * ppm ** 2)[:, None]
+            d = -np.linalg.lstsq(G.T @ K, G.T @ self.off[on], rcond=1e-13)[0]
+            far = float(np.abs(K @ d).max())
         if far > START_M / 2:                                              # at most half the first look at a time
             d *= START_M / 2 / far
         self.sh.moved(d)
-        self.read()
+        self.read(stepped=True)
         return far
 
     def settle(self):
+        """Step until it stops moving. Asked again with the same points left to others, it is where it was already."""
+        if self.settled is not None and np.array_equal(self.settled, self.lost):
+            return
+        self.settled = self.lost.copy()
         facing = FACING_START
-        for k in range(ROUNDS):
+        for k in range(ROUNDS_CURVE if self.curve else ROUNDS):
             far = self.step(facing)
             if far is None:
                 self.why = WHY_FEW
@@ -418,8 +504,10 @@ class _Fit:
                 break
             if far < 0.02 or k > ROUNDS // 2:
                 facing = FACING
+        if self.curve:
+            self.read()                                                    # every stretch looked at again, not only those near by
         self.weigh(FACING)
-        if (self.w > 0).sum() < MIN_POINTS or self.seen(self.w > 0)[0] < MIN_SEEN:
+        if (self.w > 0).sum() < self.least or self.seen(self.w > 0)[0] < MIN_SEEN:
             self.why = WHY_FEW
         elif self.moved_by() > WALK_M:
             self.why = WHY_WALKED
@@ -481,10 +569,18 @@ def contest(fits):
 
 def covariance(f, K=None, v=None):
     """The covariance of least-squares numbers whose points move by K (px a unit): f's own by default. The scatter, with
-    neighbours linked, and a lean of all the points one way, larger for those the map placed."""
+    neighbours linked, and a lean of all the points one way, larger for those the map placed.
+
+    An edge built off its circle or line is not a scattered edge: how it departs is measured (departing()), and is taken off
+    before the scatter is read. What it leaves open is counted instead: which circle or line is nearest to such an edge
+    depends a little on how its points are weighed, so the shift to the one nearest to every metre of it alike is an error too."""
     on = f.w > 0
+    shift = None
+    if K is None and v is None:
+        v, shift = departing(f)
     hold = f.hold() if K is None else 0.0
-    K = f.K[on] * f.ppm[on][:, None] if K is None else K
+    if K is None:
+        K = (f.K[on].whole() if f.curve else f.K[on]) * f.ppm[on][:, None]
     sd = np.sqrt((f.v if v is None else v)[on])
     G = K * f.w[on][:, None]
     Ai = np.linalg.pinv(G.T @ K + hold, rcond=1e-15)
@@ -497,7 +593,11 @@ def covariance(f, K=None, v=None):
     for lean in (np.full(on.sum(), LEAN_PX), np.where(f.by[on], 0.0, MAP_LEAN * f.sd[on])):
         b = G.T @ lean
         B += np.outer(b, b)
-    return Ai @ B @ Ai
+    C = Ai @ B @ Ai
+    n, k = len(sd), K.shape[1]
+    if not f.curve and n > k:
+        C *= n / (n - k)                                        # few points lie nearer to a line of their own choosing
+    return C if shift is None else C + np.outer(shift, shift)
 
 
 def _extra(f, columns):
@@ -512,6 +612,38 @@ def _extra(f, columns):
     c = np.linalg.solve(A, K.T @ (w * f.r[on]))
     v = f.sd ** 2 + _spread(f.r[on] - K @ c, f.sd[on]) ** 2
     return c, covariance(f, K, v)
+
+
+def _bends(f):
+    """The ways an edge can depart from its shape, beside the shape's own numbers (which come first): a circle's waves, or
+    for a line or an arc the next three powers along it."""
+    if f.sh.closed:
+        a = f.along / f.sh.x[2]
+        return np.stack([np.ones_like(a), np.cos(a), np.sin(a)] + [g(k * a) for k in WAVES for g in (np.cos, np.sin)], 1), 3
+    t = 2 * f.along / max(f.sh.length(), 1e-9) - 1
+    n = 2 if f.given["kind"] == "line" else 3
+    return np.polynomial.legendre.legvander(t, n + 2), n
+
+
+def departing(f):
+    """(the variance of f's points about its shape, and None), or where the edge departs from it by more than chance (as WAVES'
+    marks count it: any part over DEPARTS errors), (their variance about the edge as it departs, the shift covariance() counts)."""
+    if f.curve:
+        return f.v, None
+    X, n = _bends(f)
+    got = _extra(f, X)
+    if got is None:
+        return f.v, None
+    c, C = got
+    if (np.abs(c[n:]) / np.sqrt(np.diag(C)[n:])).max() < DEPARTS:
+        return f.v, None
+    on = f.w > 0
+    d, K = X[on, n:] @ c[n:], f.K[on]
+    v = f.sd ** 2 + _spread(f.r[on] - X[on] @ c * f.ppm[on], f.sd[on]) ** 2
+    near = []
+    for w in (f.w[on] * f.ppm[on] ** 2, f.pts.step[f.near[on]]):
+        near.append(np.linalg.lstsq((K * w[:, None]).T @ K, K.T @ (w * d), rcond=1e-13)[0])
+    return v, near[0] - near[1]
 
 
 def waves(f):
@@ -555,7 +687,7 @@ def _tell(f):
     if f.why is not None:                                       # as it was given, and nothing claimed of it
         keys = {"line": ("x0", "y0", "x1", "y1"), "curve": ("points", "closed")}.get(kind, ("cx", "cy", "r", "a0", "a1"))
         out.update({"curve" if k == "points" else k: p[k] for k in keys if k in p}, length_m=shape(p).length(), seen=0.0, seen_photo=0.0,
-                   points={"photo": 0, "map": 0, "left_out": 0})
+                   points_near=int((f.beside(FACING_START, 0.0) & ~f.lost).sum()), points={"photo": 0, "map": 0, "left_out": 0})
         return out
     ends = f.read_ends()
     sh, on = f.sh, f.w > 0
@@ -612,9 +744,53 @@ def _path_widths(a, b):
     return {"width_m": w, "width_sd_m": sd}
 
 
+def _reach(s, m, U):
+    """How far a circle's or an arc's edge lies from m along each direction U, and what that changes by with (cx, cy, r)."""
+    d = np.array([s["cx"], s["cy"]]) - m
+    b = U @ d
+    t = b + np.sqrt(np.maximum(s["r"] ** 2 - d @ d + b ** 2, 0))
+    n = (t[:, None] * U - d) / s["r"]                           # the edge's own direction outwards there
+    return t, np.column_stack([n, np.ones(len(U))]) / (n * U).sum(1)[:, None]
+
+
+def _band_width(a, b):
+    """The distance across a band between two circles or arcs: the mean over the stretch where it has both edges, and at that
+    stretch's two ends, each with its error; None if they share none. It is measured from edge to edge. One radius less the
+    other is no width: an arc's radius and centre err together, by far more than its edge does."""
+    m = np.array([a["cx"] + b["cx"], a["cy"] + b["cy"]]) / 2
+    spans = []
+    for s in (a, b):
+        if s["kind"] == "circle":
+            spans.append(None)
+            continue
+        t = np.radians([s["a0"], s["a1"]])
+        P = np.array([s["cx"], s["cy"]]) + s["r"] * np.stack([np.cos(t), np.sin(t)], 1) - m
+        q = np.degrees(np.arctan2(P[:, 1], P[:, 0]))
+        spans.append((q[0], q[0] + (min(s["a1"] - s["a0"], 360.0) if s["a1"] - s["a0"] > 359 else (q[1] - q[0]) % 360)))
+    if None in spans:
+        lo, hi = next((s for s in spans if s), (0.0, 360.0))
+    else:
+        (p0, p1), (q0, q1) = spans
+        shared = [(max(p0, q0 + k), min(p1, q1 + k)) for k in (-720, -360, 0, 360, 720)]
+        lo, hi = max(shared, key=lambda s: s[1] - s[0])
+    if hi <= lo:
+        return None
+    t = np.radians(np.linspace(lo, hi, 181))
+    U = np.stack([np.cos(t), np.sin(t)], 1)
+    (ta, Ja), (tb, Jb) = _reach(a, m, U), _reach(b, m, U)
+    side = 1.0 if (ta - tb).mean() > 0 else -1.0
+    error = lambda W: math.sqrt(max(sum(float(W @ J @ np.array(s["covariance"]) @ J.T @ W) for J, s in ((Ja, a), (Jb, b))), 0.0))  # noqa: E731
+    n = len(U)
+    out = {"width_m": float((ta - tb).mean() * side), "width_sd_m": error(np.full(n, 1 / n))}
+    if spans != [None, None]:
+        at = [np.eye(n)[0], np.eye(n)[-1]]
+        out.update(width_ends_m=[float((ta - tb) @ e * side) for e in at], width_ends_sd_m=[error(e) for e in at])
+    return out
+
+
 def pairs(shapes, starts):
-    """What two edges that were suggested together say of each other, each with its own numbers: a ring's width and how
-    far apart its two centres lie, a path's width at each end. Read off the fitted edges; nothing is changed by it."""
+    """What two edges that were suggested together say of each other, each with its own numbers: a ring's or a band's
+    width, measured across it, and how far apart its two centres lie, a path's width at each end. Read off the fitted edges; nothing is changed by it."""
     by, out = {s["id"]: s for s in shapes}, []
     for p in starts:
         a, b = by.get(p["id"]), by.get(p.get("with"))
@@ -625,8 +801,9 @@ def pairs(shapes, starts):
             got = _path_widths(a, b)
         elif "r" in a and "r" in b:
             C = np.array(a["covariance"]) + np.array(b["covariance"])
-            got = {"width_m": abs(a["r"] - b["r"]), "width_sd_m": math.sqrt(C[2, 2]),
-                   "centres_apart_m": [b["cx"] - a["cx"], b["cy"] - a["cy"]], "centres_apart_sd_m": np.sqrt(np.diag(C)[:2]).tolist()}
+            across = _band_width(a, b)
+            got = across and {**across, "centres_apart_m": [b["cx"] - a["cx"], b["cy"] - a["cy"]],
+                              "centres_apart_sd_m": np.sqrt(np.diag(C)[:2]).tolist()}
         if got:
             out.append({"ids": [a["id"], b["id"]], "of": p.get("part_of"), **got})
     return out
@@ -690,4 +867,6 @@ def fit(edges, camera, starts, photo=True, contested=True):
         "method": {"name": NAME, "version": VERSION, "settings": settings()},
         "points": {"photo": int(pts.photo.sum()), "map": int((~pts.photo).sum()), "used": int((used > 0).sum()),
                    "shared": int((used > 1).sum()), "map_photo_apart_px": pts.apart_px},
-        "shapes": shapes, "pairs": pairs(shapes, starts), "unexplained": _unexplained(pts, used, edges)})
+        "shapes": shapes, "pairs": pairs(shapes, starts), "unexplained": _unexplained(pts, used, edges),
+        "not_fitted": [{"id": s["id"], "kind": s["kind"], "length_m": s["length_m"], "why": s["why_not"], "points_near": s["points_near"]}
+                       for s in shapes if not s["fitted"]]})
