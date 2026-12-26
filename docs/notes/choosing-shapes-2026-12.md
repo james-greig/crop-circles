@@ -133,6 +133,16 @@ by area and on the older pictures. Its invented edge is 1,053 m on hard photos a
 - **The mended wave rule** needs photos not yet used. Seeds 1 to 10 are now all used, and 101 to 108 are for the final score.
 - **Today's tracer here** is the one at main 98b42b7. Main has changed since (false arcs, centre of the tidied layer), so today's figures may be better now.
 
+## A second check, on seeds 11 and 12
+
+At James's word ("Check on seeds 11 and 12"), 2026-12-26. Written and committed before any of these photos was made.
+
+- **Photos:** the same 100 as in the first check, with seed 11 in place of 9 and 12 in place of 10.
+- **Code:** frozen at this commit: `fit.py` version 3 (the mended wave rule), `choose.py` and the scorer unchanged since the first check. Run once.
+- **Marks:** those above, unchanged. The first check's results stand as they are and are not replaced.
+- **What it decides.** *Neutrality:* if every neutrality mark passes, the mending is shown to work and that stop rule is lifted. If any fails, the one
+  attempt has been spent, and the rule stands. *Hard photos:* under 95% of shapes found, that stop rule stands too.
+
 ## How it works
 
 Written on 2026-12-26, after tuning on seeds 1 to 4 and before any photo of seeds 5, 6, 9 or 10 was scored.
