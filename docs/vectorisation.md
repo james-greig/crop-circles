@@ -413,10 +413,13 @@ Two kinds of vectors, for two jobs.
      search (`fill_tracks`); before, each track left a faint copy at every
      turn, and those read as curves on designs with none. And a curve found
      on the averaged map only is drawn only where the photo bears it out: at
-     half its places round the design, the ridge must be twice what it
-     is at the places in between (`in_photo`). Mirror images do not count
+     more than half its places round the design, the ridge must be twice what it
+     is at the places in between (`in_photo`; the middle value along the
+     curve, so that a few bright spots, such as the edges of discs it passes,
+     do not count for the whole) and 2.3 times the noise. Mirror images do not count
      towards that: averaging over a mirror line gives a curve that has no
-     mirror image a false one.
+     mirror image a false one. Curves refused so are counted in
+     `info.curves_not_in_photo`; on grainy crop some may be real.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
      A simplified outline must still enclose what was traced (`strays`, since
