@@ -33,6 +33,9 @@ A flawed design read at its layout order is counted apart ("flaw averaged away")
 discs of six look much like six. Refusing a flawed design is not counted as a fault. Round designs are counted
 apart too, as every order is true of them.
 
+The three designs with a 9-, 12- or 16-sided ring are close to round: any turn moves almost none of their area. They count by
+their sides, but the result is also given without them.
+
 **The cost of a mark** is 3 for each false symmetry, 1 for each refused, 1 for each low. A false symmetry draws
 crop that was never there; a refused one leaves the measured trace, which is still a good drawing. So false
 ones weigh more. The weight is a judgement. The result is also given for weights 1 and 10.
