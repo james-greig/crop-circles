@@ -1,0 +1,1263 @@
+case,condition,seed,price,shape,kind,size,length_m,seen_m,found,found_today,any,as_,twice,pieces,listed,listed_or_accepted,dr,dc,off,apart,today_dr,today_dc,today_off,today_apart
+bare_ring,clean,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,0.00012467,0.0006313,,0.00046443,0.00036473,0.00052996,,0.00052378
+bare_ring,clean,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072884,0.00098999,,0.001011,-0.0032381,0.00055316,,0.0032618
+bare_ring,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00087822,0.00094523,,0.001104,0.0012005,0.003229,,0.0025797
+bare_ring,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00015562,0.0010708,,0.00077355,-0.0044581,0.0032007,,0.0049999
+bare_ring,hard,10,5.4567,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001806,0.002414,,0.0024914,0.011076,0.013344,,0.014474
+bare_ring,hard,10,5.4567,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00033706,0.0025411,,0.0018276,-0.021623,0.012908,,0.023582
+bare_ring,hard,9,5.0498,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0014377,0.0043429,,0.0033981,-0.0024025,0.01641,,0.011864
+bare_ring,hard,9,5.0498,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0017472,0.0023892,,0.0024402,-0.020948,0.01654,,0.024079
+bare_ring,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00052338,0.00039746,,0.00059482,0.005198,0.0013553,,0.0052857
+bare_ring,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0012401,0.00077307,,0.0013556,-0.010161,0.0011736,,0.010195
+bare_ring,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0011908,0.0012155,,0.0014689,-0.00021964,0.0047936,,0.0033968
+bare_ring,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00066755,,0.00086923,-0.0077414,0.0048354,,0.0084631
+bit_ring,hard,10,5.726,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017559,0.0024818,,0.0024896,-0.0069741,0.012905,,0.011531
+bit_ring,hard,10,5.726,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00038719,0.0027327,,0.0019703,-0.011524,0.012631,,0.014665
+bit_ring,hard,10,5.726,1,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00092107,0.0069163,,0.0049774,-0.014735,0.024211,,0.02262
+bit_ring,hard,10,5.726,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.011376,0.0065786,,0.012294,-0.030791,0.0051197,,0.031005
+bit_ring,hard,10,5.726,3,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0083184,0.0041056,,0.0088118,-0.018757,0.012158,,0.020645
+bit_ring,hard,10,5.726,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0037385,0.0073705,,0.0064166,-0.0036975,0.018024,,0.013278
+bit_ring,hard,10,5.726,5,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0057273,0.0054165,,0.006892,-0.025722,0.023037,,0.030483
+bit_ring,hard,10,5.726,6,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0072447,0.0025505,,0.0074664,-0.019688,0.0073741,,0.020371
+bit_ring,hard,10,5.726,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.007195,0.010649,,0.010421,-0.015683,0.017939,,0.020192
+bit_ring,hard,10,5.726,8,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0070822,0.010161,,0.010094,-0.0026764,0.027909,,0.019924
+bit_ring,hard,10,5.726,9,circle,radius under 3 m,7.53,7.53,True,False,True,circle,1,1,,,-0.015956,0.013504,,0.018628,-0.053956,0.039739,,0.061126
+bit_ring,hard,10,5.726,10,circle,radius under 3 m,7.53,7.53,False,False,False,,0,0,1,1,,,,,-0.066866,0.080419,,0.088792
+bit_ring,hard,10,5.726,11,circle,radius under 3 m,7.53,7.53,True,False,True,circle,1,1,,,-0.013129,0.0093954,,0.014731,-0.036988,0.048614,,0.050853
+bit_ring,hard,10,5.726,12,circle,radius under 3 m,7.53,7.53,True,False,True,circle,1,1,,,-0.019994,0.016704,,0.023273,-0.11085,0.089722,,0.12916
+bit_ring,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013,,0.0015365,-0.0012181,0.0039821,,0.0030681
+bit_ring,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0007193,0.00066755,,0.00086087,-0.0067428,0.0040075,,0.0073142
+bit_ring,typical,9,3,1,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0021782,0.0019918,,0.0025943,-0.0025,0.0071006,,0.0056108
+bit_ring,typical,9,3,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0017313,0.0046703,,0.0037297,-0.0024331,0.0072942,,0.0057048
+bit_ring,typical,9,3,3,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.002308,0.0045866,,0.0039817,-0.0044364,0.0048902,,0.0056265
+bit_ring,typical,9,3,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0021751,0.00072681,,0.0022352,-0.007506,0.0043598,,0.008116
+bit_ring,typical,9,3,5,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0037581,0.0043421,,0.0048542,-0.0076051,0.012313,,0.011569
+bit_ring,typical,9,3,6,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0013194,0.0029244,,0.0024535,-0.00068339,0.0067273,,0.0048064
+bit_ring,typical,9,3,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,1.3122e-05,0.0031365,,0.0022181,0.0013174,0.008239,,0.0059718
+bit_ring,typical,9,3,8,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0008383,0.0056875,,0.0041088,-0.00060433,0.0029922,,0.0022008
+bit_ring,typical,9,3,9,circle,radius under 3 m,7.53,7.53,True,True,True,circle,1,1,,,-0.0030137,0.0022316,,0.0034028,-0.015723,0.013931,,0.018588
+bit_ring,typical,9,3,10,circle,radius under 3 m,7.53,7.53,True,True,True,circle,1,1,,,-0.0053671,0.0080623,,0.0078392,-0.015731,0.0099389,,0.017249
+bit_ring,typical,9,3,11,circle,radius under 3 m,7.53,7.53,True,True,True,circle,1,1,,,-0.0030723,0.0019986,,0.0033827,0.0001859,0.006712,,0.0047494
+bit_ring,typical,9,3,12,circle,radius under 3 m,7.53,7.53,True,True,True,circle,1,1,,,-0.0045116,0.003425,,0.0051227,-0.0058849,0.012237,,0.010482
+close_rings,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00099816,0.0011931,,0.0013073,0.0012003,0.0023646,,0.0020585
+close_rings,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00015572,0.0011615,,0.00083646,-0.0034596,0.0023284,,0.0038315
+close_rings,clean,9,3,1,circle,"ring under 1.2 m wide, radius 10 m or more",174.67,174.67,True,True,True,circle,1,1,,,-0.00023826,0.0011067,,0.00081858,0.0011517,0.0051056,,0.0037895
+close_rings,clean,9,3,1,circle,"ring under 1.2 m wide, radius 10 m or more",168.39,168.39,True,True,True,circle,1,1,,,0.00035223,0.00065655,,0.0005835,-0.0034807,0.0050713,,0.0049977
+close_rings,clean,9,3,2,circle,radius under 10 m,56.55,56.55,True,True,True,circle,1,1,,,-0.00082473,0.0018073,,0.0015213,0.0023135,0.0011406,,0.0024502
+close_rings,hard,10,5.7196,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0015906,0.0023045,,0.0022838,-0.0093964,0.013008,,0.013207
+close_rings,hard,10,5.7196,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00013152,0.0024353,,0.0017302,-0.0099375,0.012767,,0.013505
+close_rings,hard,10,5.7196,1,circle,"ring under 1.2 m wide, radius 10 m or more",174.67,172.92,True,True,True,circle,1,1,,,-0.0011889,0.006276,,0.0046098,-0.0037738,0.019058,,0.01403
+close_rings,hard,10,5.7196,1,circle,"ring under 1.2 m wide, radius 10 m or more",168.39,166.39,True,True,True,circle,1,1,,,-3.1876e-05,0.00080395,,0.00056966,-0.011078,0.01922,,0.017637
+close_rings,hard,10,5.7196,2,circle,radius under 10 m,56.55,56.55,True,True,True,circle,1,1,,,-0.0023752,0.0026275,,0.0030158,-0.001858,0.015381,,0.011035
+close_rings,hard,9,5.2584,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0012306,0.0042033,,0.0032226,-0.010655,0.014872,,0.015026
+close_rings,hard,9,5.2584,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0015119,0.0020661,,0.002111,-0.012311,0.01506,,0.016342
+close_rings,hard,9,5.2584,1,circle,"ring under 1.2 m wide, radius 10 m or more",174.67,172.92,True,True,True,circle,1,1,,,0.00024911,0.00092813,,0.00069788,-0.0080318,0.0096469,,0.010566
+close_rings,hard,9,5.2584,1,circle,"ring under 1.2 m wide, radius 10 m or more",168.39,166.14,True,True,True,circle,1,1,,,-0.00068796,0.00075185,,0.0008757,-0.0077651,0.0096903,,0.010413
+close_rings,hard,9,5.2584,2,circle,radius under 10 m,56.55,56.55,True,True,True,circle,1,1,,,-0.0015685,0.0058913,,0.0044517,-0.013205,0.022327,,0.020591
+close_rings,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00066574,0.00040011,,0.00072398,-0.0028011,0.005738,,0.0049306
+close_rings,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0013147,0.00074147,,0.0014157,-0.0061563,0.0056224,,0.0073287
+close_rings,typical,10,3,1,circle,"ring under 1.2 m wide, radius 10 m or more",174.67,174.67,True,True,True,circle,1,1,,,-0.0012365,0.0006951,,0.0013309,-0.00057285,0.0021787,,0.0016439
+close_rings,typical,10,3,1,circle,"ring under 1.2 m wide, radius 10 m or more",168.39,168.39,True,True,True,circle,1,1,,,-0.00053438,0.00097259,,0.00087145,-0.0069187,0.0020322,,0.0070665
+close_rings,typical,10,3,2,circle,radius under 10 m,56.55,56.55,True,True,True,circle,1,1,,,-0.0015263,0.00082862,,0.0016352,0.00055564,0.0062667,,0.0044659
+concentric_rings,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00087822,0.00096186,,0.0011112,0.0012005,0.003229,,0.0025797
+concentric_rings,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00015562,0.0010752,,0.00077664,-0.0044581,0.0032007,,0.0049999
+concentric_rings,clean,9,3,1,circle,"ring under 0.8 m wide, radius 10 m or more",131.6,131.6,True,True,True,circle,1,1,,,0.00016587,0.00047987,,0.00037886,0.0014363,0.0049574,,0.0037882
+concentric_rings,clean,9,3,1,circle,"ring under 0.8 m wide, radius 10 m or more",127.83,127.83,True,True,True,circle,1,1,,,-0.00040408,0.00079164,,0.00069103,-0.0026986,0.0049397,,0.0044142
+concentric_rings,clean,9,3,2,circle,"ring under 0.8 m wide, radius 10 m or more",81.33,81.33,True,True,True,circle,1,1,,,-0.00012145,0.00096205,,0.00069168,0.0021278,0.0042635,,0.0036899
+concentric_rings,clean,9,3,2,circle,"ring under 0.8 m wide, radius 10 m or more",77.56,77.56,True,True,True,circle,1,1,,,-0.00091569,0.00050065,,0.00098219,-0.00297,0.0042521,,0.0042266
+concentric_rings,clean,9,3,3,circle,"ring under 0.8 m wide, radius under 10 m",50.26,50.26,True,True,True,circle,1,1,,,-0.0013636,0.0016797,,0.0018087,-0.0021695,0.0033064,,0.0031899
+concentric_rings,clean,9,3,3,circle,"ring under 0.8 m wide, radius under 10 m",46.49,46.49,True,True,True,circle,1,1,,,-0.00077666,5.0697e-05,,0.00077805,-0.0002646,0.0032998,,0.0023485
+concentric_rings,clean,9,3,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0017574,0.0010863,,0.0019183,0.0024196,0.003262,,0.0033424
+concentric_rings,hard,10,5.5906,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0019163,0.0022874,,0.0025134,0.0050346,0.012459,,0.010096
+concentric_rings,hard,10,5.5906,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00046739,0.0028529,,0.0020691,-0.02159,0.012138,,0.023339
+concentric_rings,hard,10,5.5906,1,circle,"ring under 0.8 m wide, radius 10 m or more",131.6,129.1,True,True,True,circle,1,1,,,-0.00012701,0.00088153,,0.00063734,-0.01814,0.011142,,0.019901
+concentric_rings,hard,10,5.5906,1,circle,"ring under 0.8 m wide, radius 10 m or more",127.83,126.08,True,True,True,circle,1,1,,,-0.00012047,0.0062133,,0.0043913,-0.0036583,0.01107,,0.0086702
+concentric_rings,hard,10,5.5906,2,circle,"ring under 0.8 m wide, radius 10 m or more",81.33,80.58,True,True,True,circle,1,1,,,-0.00068581,0.0024335,,0.0018385,-0.0077045,0.0034125,,0.0080934
+concentric_rings,hard,10,5.5906,2,circle,"ring under 0.8 m wide, radius 10 m or more",77.56,75.81,True,True,True,circle,1,1,,,-0.0038499,2.594e-05,,0.0038504,0.0030561,0.0036722,,0.0039665
+concentric_rings,hard,10,5.5906,3,circle,"ring under 0.8 m wide, radius under 10 m",50.26,50.26,True,True,True,circle,1,1,,,-0.0030618,0.0032416,,0.0038251,-0.014511,0.012112,,0.016854
+concentric_rings,hard,10,5.5906,3,circle,"ring under 0.8 m wide, radius under 10 m",46.49,46.49,True,True,True,circle,1,1,,,-0.0021152,0.0026933,,0.0028466,0.0030682,0.012106,,0.0090921
+concentric_rings,hard,10,5.5906,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.007061,0.0026754,,0.0073107,-0.018723,0.0062805,,0.019246
+concentric_rings,hard,9,4.9273,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0013377,0.0040133,,0.0031443,-0.0024272,0.016414,,0.011871
+concentric_rings,hard,9,4.9273,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0019372,0.002636,,0.0026992,-0.015967,0.016554,,0.019877
+concentric_rings,hard,9,4.9273,1,circle,"ring under 0.8 m wide, radius 10 m or more",131.6,129.85,True,True,True,arc,1,0.898,,,-0.0012886,0.0011747,,0.001531,-0.015052,0.011763,,0.017287
+concentric_rings,hard,9,4.9273,1,circle,"ring under 0.8 m wide, radius 10 m or more",127.83,126.33,True,True,True,arc,1,0.925,,,-0.0010716,0.0013916,,0.001463,-0.002854,0.011735,,0.0088052
+concentric_rings,hard,9,4.9273,2,circle,"ring under 0.8 m wide, radius 10 m or more",81.33,81.33,True,True,True,arc,1,0.84,,,-0.0029336,0.0023413,,0.0033687,-0.010039,0.0083383,,0.011644
+concentric_rings,hard,9,4.9273,2,circle,"ring under 0.8 m wide, radius 10 m or more",77.56,77.56,True,True,True,arc,1,0.842,,,-0.0020229,0.0064796,,0.0050089,0.006179,0.0083453,,0.0085432
+concentric_rings,hard,9,4.9273,3,circle,"ring under 0.8 m wide, radius under 10 m",50.26,50.26,False,True,False,,0,0.723,1,1,,,,,-0.0079318,0.013856,,0.01261
+concentric_rings,hard,9,4.9273,3,circle,"ring under 0.8 m wide, radius under 10 m",46.49,46.49,True,True,True,arc,1,0.86,,,-0.0049448,0.0013489,,0.0050361,0.0082832,0.013864,,0.01283
+concentric_rings,hard,9,4.9273,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0013885,0.0073432,,0.0053761,-0.0070951,0.027828,,0.02094
+concentric_rings,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0005734,0.00036108,,0.00062839,0.0021817,0.0039228,,0.003529
+concentric_rings,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,2,1,,,-0.0011901,0.00070272,,0.00129,-0.010176,0.0037885,,0.010523
+concentric_rings,typical,10,3,1,circle,"ring under 0.8 m wide, radius 10 m or more",131.6,131.6,True,True,True,circle,1,1,,,-0.00034663,0.0013491,,0.0010154,0.0048717,0.0029878,,0.0053101
+concentric_rings,typical,10,3,1,circle,"ring under 0.8 m wide, radius 10 m or more",127.83,127.83,True,True,True,circle,1,1,,,-0.00059218,0.00064615,,0.00074855,-0.0093227,0.0029089,,0.0095471
+concentric_rings,typical,10,3,2,circle,"ring under 0.8 m wide, radius 10 m or more",81.33,81.33,True,True,True,circle,1,1,,,-0.0010492,0.00010248,,0.0010521,-0.0015739,0.004383,,0.0034763
+concentric_rings,typical,10,3,2,circle,"ring under 0.8 m wide, radius 10 m or more",77.56,77.56,True,True,True,circle,1,1,,,-0.00065094,0.00062389,,0.00078691,-0.00075033,0.0043438,,0.0031621
+concentric_rings,typical,10,3,3,circle,"ring under 0.8 m wide, radius under 10 m",50.26,50.26,True,True,True,circle,1,1,,,-0.0019059,0.001018,,0.0020376,-0.00073748,0.0053509,,0.0038551
+concentric_rings,typical,10,3,3,circle,"ring under 0.8 m wide, radius under 10 m",46.49,46.49,True,True,True,circle,1,1,,,-0.0013325,0.0010616,,0.0015297,-0.00090913,0.0053234,,0.0038728
+concentric_rings,typical,10,3,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,0.00054654,0.0012535,,0.0010417,-0.0011564,0.0028562,,0.0023278
+departing_discs,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00086824,0.00096447,,0.0011045,0.0012005,0.003229,,0.0025797
+departing_discs,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00014563,0.001085,,0.00078145,-0.0044581,0.0032007,,0.0049999
+departing_discs,clean,9,3,1,circle,"built off true, radius under 10 m",25.13,25.13,True,True,True,circle,1,1,,,-0.0027314,0.001361,,0.035453,-0.0014098,0.010293,,0.03611
+departing_discs,clean,9,3,2,circle,"built off true, radius under 10 m",25.16,25.16,True,True,True,circle,1,1,,,7.9206e-05,0.022794,,0.07248,0.003237,0.0094263,,0.071081
+departing_discs,clean,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-7.1693e-05,0.00078981,,0.00056385,0.002137,0.0020177,,0.0025695
+departing_discs,clean,9,3,4,circle,"built off true, radius under 10 m",25.19,25.19,True,True,True,circle,1,1,,,-0.004412,0.002265,,0.14125,-0.0022631,0.0040102,,0.14126
+departing_discs,clean,9,3,5,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,0.00012135,0.0074425,,0.035722,0.0027103,0.0045739,,0.035595
+departing_discs,clean,9,3,6,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,-0.0025159,0.00091107,,0.070705,-0.010721,0.049313,,0.079471
+departing_discs,clean,9,3,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00224,0.0024834,,0.0028467,4.1053e-05,0.010343,,0.0073135
+departing_discs,clean,9,3,8,circle,"built off true, radius under 10 m",25.27,25.27,True,True,True,circle,1,1,,,-0.0067234,0.0071551,,0.14126,0.0005901,0.020531,,0.14188
+departing_discs,hard,10,5.6972,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001816,0.002687,,0.0026363,-0.016952,0.010633,,0.018608
+departing_discs,hard,10,5.6972,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00056767,0.0028321,,0.00208,0.0026319,0.010511,,0.0078282
+departing_discs,hard,10,5.6972,1,circle,"built off true, radius under 10 m",25.13,25.13,True,True,True,circle,1,1,,,-0.0041846,0.0035975,,0.035666,0.0022875,0.022318,,0.038784
+departing_discs,hard,10,5.6972,2,circle,"built off true, radius under 10 m",25.16,25.16,True,True,True,circle,1,1,,,-0.00021541,0.024366,,0.072733,-0.0061506,0.026281,,0.073276
+departing_discs,hard,10,5.6972,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0059196,0.0031355,,0.0063219,-0.033371,0.027883,,0.038802
+departing_discs,hard,10,5.6972,4,circle,"built off true, radius under 10 m",25.19,25.19,True,False,True,circle,1,1,,,-0.010017,0.0039607,,0.14146,0.043766,0.047515,,0.15231
+departing_discs,hard,10,5.6972,5,circle,"built off true, radius under 10 m",25.14,24.65,True,True,True,circle,1,1,,,-0.0041926,0.010047,,0.036141,0.019262,0.034419,,0.046612
+departing_discs,hard,10,5.6972,6,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,-0.0038682,0.0093883,,0.071062,-0.0070103,0.013464,,0.071601
+departing_discs,hard,10,5.6972,7,circle,radius under 10 m,25.13,24.13,True,True,True,circle,1,1,,,-0.0081145,0.0041909,,0.0087299,-0.007199,0.032528,,0.02434
+departing_discs,hard,10,5.6972,8,circle,"built off true, radius under 10 m",25.27,25.27,True,True,True,circle,1,1,,,-0.00074259,0.021649,,0.14194,0.0083991,0.017519,,0.14206
+departing_discs,hard,9,5.3278,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0015777,0.0042984,,0.0034328,-0.014246,0.016439,,0.018454
+departing_discs,hard,9,5.3278,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0016571,0.0021591,,0.0022625,-0.0067828,0.016625,,0.013612
+departing_discs,hard,9,5.3278,1,circle,"built off true, radius under 10 m",25.13,25.13,True,True,True,circle,1,1,,,-0.0039783,0.0042457,,0.035679,-0.0028568,0.027093,,0.040298
+departing_discs,hard,9,5.3278,2,circle,"built off true, radius under 10 m",25.16,25.16,True,True,True,circle,1,1,,,-0.00090722,0.0065453,,0.070814,-0.0072304,0.049503,,0.079144
+departing_discs,hard,9,5.3278,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.0082457,0.019287,,0.015925,-0.018433,0.023011,,0.024612
+departing_discs,hard,9,5.3278,4,circle,"built off true, radius under 10 m",25.19,25.19,True,True,True,circle,1,1,,,-0.010783,0.0020502,,0.14148,-0.0019481,0.0072753,,0.14132
+departing_discs,hard,9,5.3278,5,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,0.0030594,0.012592,,0.036577,0.00598,0.0047551,,0.036017
+departing_discs,hard,9,5.3278,6,circle,"built off true, radius under 10 m",25.14,24.65,True,True,True,circle,1,1,,,7.959e-05,0.005976,,0.070652,0.010987,0.0074164,,0.071645
+departing_discs,hard,9,5.3278,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0030817,0.0037425,,0.0040628,-0.02054,0.01365,,0.022706
+departing_discs,hard,9,5.3278,8,circle,"built off true, radius under 10 m",25.27,25.27,True,True,True,circle,1,1,,,-0.0051514,0.0053985,,0.14118,0.020096,0.057901,,0.14861
+departing_discs,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00058341,0.00050199,,0.00068356,-0.0028351,0.0070037,,0.0057067
+departing_discs,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0013701,0.00083318,,0.0014917,-0.0071896,0.0068567,,0.008672
+departing_discs,typical,10,3,1,circle,"built off true, radius under 10 m",25.13,25.13,True,True,True,circle,1,1,,,-8.0063e-05,0.00091121,,0.035353,0.0059436,0.004782,,0.036028
+departing_discs,typical,10,3,2,circle,"built off true, radius under 10 m",25.16,25.16,True,True,True,circle,1,1,,,0.0099788,0.028883,,0.074307,0.011691,0.011512,,0.072186
+departing_discs,typical,10,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00080884,0.0013828,,0.0012694,-0.0015252,0.0041656,,0.0033176
+departing_discs,typical,10,3,4,circle,"built off true, radius under 10 m",25.19,25.19,True,True,True,circle,1,1,,,-0.0059562,0.0036151,,0.1413,-0.0031571,0.008899,,0.14137
+departing_discs,typical,10,3,5,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,-0.0038267,0.0066444,,0.035831,0.0035775,0.0031239,,0.035597
+departing_discs,typical,10,3,6,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,-0.0021885,0.0020643,,0.070709,0.0060349,0.0092421,,0.071289
+departing_discs,typical,10,3,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0020307,0.001625,,0.0023336,-0.0050883,0.0038719,,0.005779
+departing_discs,typical,10,3,8,circle,"built off true, radius under 10 m",25.27,25.27,True,True,True,circle,1,1,,,-0.010069,0.016085,,0.14176,0.0047221,0.020617,,0.14203
+departing_edges,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00086824,0.00095485,,0.0011003,0.0012005,0.003229,,0.0025797
+departing_edges,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00014563,0.0010947,,0.00078819,-0.0044581,0.0032007,,0.0049999
+departing_edges,clean,9,3,1,circle,radius 10 m or more,138.23,138.23,True,True,True,circle,1,1,,,-0.00033505,0.00043481,,0.00045572,0.0002062,0.001615,,0.0011608
+departing_edges,clean,9,3,2,circle,"built off true, radius 10 m or more",128.81,125.81,True,True,True,circle,1,1,,,0.0015616,0.002714,,0.070718,-0.0035589,0.0024996,,0.070778
+departing_edges,clean,9,3,3,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,0.94,,,,,0.004768,0.011624,,,-0.26676,0.27136
+departing_edges,clean,9,3,3,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,arc,1,0.941,,,,,-0.005727,0.011702,,,0.26021,0.26442
+departing_edges,clean,9,3,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,1,,,,,-1.2259e-06,0.00054703,,,0.011615,0.01273
+departing_edges,clean,9,3,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,1,,,,,0.00028019,0.00028292,,,-0.015823,0.016659
+departing_edges,clean,9,3,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.941,,,,,0.026148,0.048839,,,0.0085171,0.04712
+departing_edges,clean,9,3,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.961,,,,,-0.021546,0.046527,,,-0.011694,0.046776
+departing_edges,clean,9,3,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,1,,,,,-0.011576,0.022384,,,0.089389,0.10056
+departing_edges,clean,9,3,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,1,,,,,0.013286,0.02264,,,-0.098625,0.10957
+departing_edges,clean,9,3,7,circle,"built off true, radius under 10 m",50.28,47.29,True,True,True,circle,1,1,,,-0.045369,0.083916,,0.12998,0.091616,0.085146,,0.15318
+departing_edges,hard,10,5.7423,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0018461,0.0024892,,0.002558,-0.004976,0.015157,,0.01185
+departing_edges,hard,10,5.7423,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00049749,0.0027619,,0.0020142,-0.012529,0.01489,,0.016462
+departing_edges,hard,10,5.7423,1,circle,radius 10 m or more,138.23,135.48,True,True,True,circle,1,1,,,-0.0010057,0.0011955,,0.0013132,-0.004243,0.0083761,,0.0073541
+departing_edges,hard,10,5.7423,2,circle,"built off true, radius 10 m or more",128.81,124.07,True,True,True,circle,1,1,,,0.014343,0.028458,,0.075024,-0.01186,0.006627,,0.071897
+departing_edges,hard,10,5.7423,3,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,0.961,,,,,0.0018316,0.013006,,,-0.27011,0.27439
+departing_edges,hard,10,5.7423,3,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,0.961,,,,,0.0011236,0.012603,,,0.27277,0.27704
+departing_edges,hard,10,5.7423,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,0.98,,,,,0.0063062,0.0064876,,,-0.032368,0.032841
+departing_edges,hard,10,5.7423,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,0.98,,,,,0.0085517,0.0094038,,,0.035632,0.036059
+departing_edges,hard,10,5.7423,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.941,,,,,0.022947,0.047019,,,-0.006301,0.051722
+departing_edges,hard,10,5.7423,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.922,,,,,-0.029571,0.051922,,,-0.0081122,0.047606
+departing_edges,hard,10,5.7423,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,line,1,0.96,,,,,-0.018242,0.025032,,,0.05292,0.065543
+departing_edges,hard,10,5.7423,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,0.94,,,,,0.017975,0.024056,,,-0.063676,0.07572
+departing_edges,hard,10,5.7423,7,circle,"built off true, radius under 10 m",50.28,47.29,True,True,True,circle,1,1,,,-0.0012002,0.012695,,0.10696,0.095615,0.15276,,0.17932
+departing_edges,hard,9,5.1679,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0012177,0.0037588,,0.0029296,-0.0093839,0.013303,,0.013336
+departing_edges,hard,9,5.1679,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0019771,0.0023786,,0.0026065,-0.014865,0.013566,,0.017758
+departing_edges,hard,9,5.1679,1,circle,radius 10 m or more,138.23,135.73,True,True,True,circle,1,1,,,0.00057288,0.0032624,,0.0023826,-0.013092,0.017156,,0.018008
+departing_edges,hard,9,5.1679,2,circle,"built off true, radius 10 m or more",128.81,124.31,True,True,True,circle,1,1,,,0.00077515,0.0056729,,0.071119,-0.020785,0.015451,,0.07479
+departing_edges,hard,9,5.1679,3,bowed line,path 0.8 m wide,14.3,12.57,False,True,False,,0,0,0.882,0.882,,,,,,,0.047075,0.045401
+departing_edges,hard,9,5.1679,3,bowed line,path 0.8 m wide,14.3,12.57,False,True,False,,0,0,0.882,0.882,,,,,,,-0.073217,0.070773
+departing_edges,hard,9,5.1679,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,1,,,,,0.0091385,0.010037,,,-0.18038,0.18362
+departing_edges,hard,9,5.1679,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,0.941,,,,,0.010555,0.012252,,,0.18593,0.18907
+departing_edges,hard,9,5.1679,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.941,,,,,0.026097,0.048949,,,-0.18346,0.20404
+departing_edges,hard,9,5.1679,5,bowed line,path 0.8 m wide,14.31,11.59,True,True,True,arc,1,0.979,,,,,-0.03664,0.042204,,,0.17117,0.19748
+departing_edges,hard,9,5.1679,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,line,1,0.98,,,,,-0.0016377,0.025545,,,-0.018877,0.041385
+departing_edges,hard,9,5.1679,6,bowed line,path 0.8 m wide,14.3,11.34,False,True,False,,0,0.674,1,1,,,,,,,0.01742,0.035996
+departing_edges,hard,9,5.1679,7,circle,"built off true, radius under 10 m",50.28,47.29,True,True,True,circle,1,1,,,-0.058341,0.064506,,0.12953,0.022941,0.08292,,0.12388
+departing_edges,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00058342,0.00051413,,0.00068806,-0.0018373,0.0052857,,0.0041649
+departing_edges,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0014301,0.00084554,,0.0015504,-0.0091926,0.0051601,,0.0098905
+departing_edges,typical,10,3,1,circle,radius 10 m or more,138.23,138.23,True,True,True,circle,1,1,,,-0.0011073,0.0010491,,0.0013332,0.0024674,0.0043697,,0.0039541
+departing_edges,typical,10,3,2,circle,"built off true, radius 10 m or more",128.81,125.81,True,True,True,circle,1,1,,,0.014229,0.02478,,0.074212,-0.0058961,0.0058945,,0.07103
+departing_edges,typical,10,3,3,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,0.98,,,,,0.0053798,0.011695,,,-0.13397,0.13899
+departing_edges,typical,10,3,3,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,arc,1,1,,,,,-0.0024409,0.011782,,,0.12604,0.13064
+departing_edges,typical,10,3,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,1,,,,,0.0014927,0.0015089,,,-0.017453,0.017628
+departing_edges,typical,10,3,4,bowed line,path 0.8 m wide,14.3,12.57,True,True,True,line,1,1,,,,,0.0063537,0.0065116,,,0.017175,0.017347
+departing_edges,typical,10,3,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.98,,,,,0.017084,0.046178,,,0.024583,0.048512
+departing_edges,typical,10,3,5,bowed line,path 0.8 m wide,14.31,12.58,True,True,True,arc,1,0.941,,,,,-0.025785,0.048044,,,-0.033865,0.051143
+departing_edges,typical,10,3,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,1,,,,,-0.0077377,0.022169,,,0.10132,0.11212
+departing_edges,typical,10,3,6,bowed line,path 0.8 m wide,14.3,12.33,True,True,True,arc,1,0.96,,,,,0.012566,0.022789,,,-0.10565,0.11636
+departing_edges,typical,10,3,7,circle,"built off true, radius under 10 m",50.28,47.29,True,False,True,circle,1,1,,,-0.00055321,0.0072087,,0.1067,0.072317,0.099122,,0.14682
+extra_disc,hard,10,5.6969,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001796,0.0025892,,0.0025721,-0.0079698,0.014306,,0.012933
+extra_disc,hard,10,5.6969,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00041728,0.0026836,,0.0019426,-0.0085084,0.014027,,0.013142
+extra_disc,hard,10,5.6969,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00795,0.0039414,,0.0084253,-0.043386,0.040501,,0.052071
+extra_disc,hard,10,5.6969,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00064401,0.0031972,,0.0023507,-0.011338,0.02977,,0.023936
+extra_disc,hard,10,5.6969,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.005415,0.0028775,,0.0057852,-0.0203,0.0074323,,0.020972
+extra_disc,hard,10,5.6969,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0028218,0.0036805,,0.0038394,-0.023232,0.0025238,,0.023301
+extra_disc,hard,10,5.6969,5,circle,radius under 10 m,25.13,24.63,True,True,True,circle,1,1,,,-0.0059715,0.0095409,,0.0090805,-0.025258,0.020982,,0.029534
+extra_disc,hard,10,5.6969,6,circle,radius under 3 m,9.41,9.41,True,True,True,circle,1,1,,,-0.0099803,0.010997,,0.012668,-0.022404,0.012629,,0.024143
+extra_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013,,0.0015365,-0.0012181,0.0039821,,0.0030681
+extra_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073928,0.00068737,,0.00088525,-0.0067428,0.0040075,,0.0073142
+extra_disc,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.000583,,0.0014405,-0.003939,0.0053655,,0.0054704
+extra_disc,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.001117,0.0014596,,0.0015212,0.0011855,0.0093526,,0.0067178
+extra_disc,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0016331,0.00071386,,0.0017096,-0.005001,0.013176,,0.010579
+extra_disc,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.001274,0.0030341,,0.0024956,-0.0042562,0.017756,,0.013264
+extra_disc,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00036445,0.0030287,,0.0021727,-0.0032237,0.0072286,,0.0060448
+extra_disc,typical,9,3,6,circle,radius under 3 m,9.41,9.41,True,True,True,circle,1,1,,,-0.0038021,0.0045712,,0.0049931,-0.0072337,0.0042167,,0.0078269
+flower,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00087822,0.00096447,,0.0011123,0.0012005,0.003229,,0.0025797
+flower,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00015562,0.001073,,0.00077507,-0.0044581,0.0032007,,0.0049999
+flower,clean,9,3,1,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,-0.00081375,0.0013142,,0.00046221,0.026659,0.041459,,0.01164
+flower,clean,9,3,2,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,-0.00095261,0.00099247,,0.0017796,0.12708,0.16794,,0.031725
+flower,clean,9,3,3,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,0.987,,,-0.010174,0.010407,,0.0023041,-0.11562,0.093296,,0.058684
+flower,clean,9,3,4,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,1,,,-0.0079868,0.01105,,0.002039,0.016281,0.053183,,0.026469
+flower,clean,9,3,5,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,1,,,0.010928,0.013638,,0.002471,0.095424,0.13227,,0.024545
+flower,clean,9,3,6,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,-0.0055437,0.0040873,,0.0022778,0.0037567,0.05224,,0.033413
+flower,clean,9,3,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0023765,0.0017182,,0.0026694,-0.0035715,0.0030307,,0.0041658
+flower,hard,10,5.6848,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0016456,0.0025988,,0.0024736,-0.017931,0.010316,,0.019419
+flower,hard,10,5.6848,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00062785,0.0026214,,0.0019548,-0.0043546,0.010223,,0.008472
+flower,hard,10,5.6848,1,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,0.974,,,-0.0052614,0.010998,,0.0088942,0.027471,0.13555,,0.080342
+flower,hard,10,5.6848,2,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,0.987,,,0.0244,0.028387,,0.0044653,0.068194,0.11854,,0.03732
+flower,hard,10,5.6848,3,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,-0.015437,0.016583,,0.003118,-0.08291,0.063057,,0.032647
+flower,hard,10,5.6848,4,circle,radius under 10 m,56.55,18.18,True,False,True,arc,1,0.986,,,-0.015955,0.017289,,0.0044184,-0.17595,0.21292,,0.050461
+flower,hard,10,5.6848,5,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,0.036134,0.041021,,0.0066395,0.11863,0.14157,,0.027679
+flower,hard,10,5.6848,6,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,0.974,,,-0.013462,0.012958,,0.006714,-0.016181,0.028551,,0.022758
+flower,hard,10,5.6848,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0037218,0.0057999,,0.0055402,-0.0086865,0.020017,,0.016624
+flower,hard,9,5.1427,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0013376,0.003741,,0.0029712,-0.031869,0.014557,,0.033522
+flower,hard,9,5.1427,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0017472,0.0024348,,0.0024628,-0.009303,0.014932,,0.014118
+flower,hard,9,5.1427,1,circle,radius under 10 m,56.55,18.93,False,False,False,,0,0.579,0.053,0.618,,,,,-0.04676,0.18947,,0.12867
+flower,hard,9,5.1427,2,circle,radius under 10 m,56.55,18.93,False,False,False,,0,0.632,0.197,0.711,,,,,0.30678,0.31784,,0.063866
+flower,hard,9,5.1427,3,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,-0.040025,0.041312,,0.0090716,0.020343,0.044426,,0.017583
+flower,hard,9,5.1427,4,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,0.974,,,0.028905,0.044475,,0.010542,0.015952,0.051278,,0.025694
+flower,hard,9,5.1427,5,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,0.013663,0.020441,,0.0045029,0.1213,0.1572,,0.035741
+flower,hard,9,5.1427,6,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,0.974,,,-0.017235,0.019345,,0.0040786,-0.093079,0.11635,,0.018777
+flower,hard,9,5.1427,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0082781,0.0028779,,0.0085252,0.0030283,0.033797,,0.024077
+flower,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00062343,0.00051381,,0.00072218,-0.0028315,0.0056824,,0.0049157
+flower,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0014001,0.00081928,,0.0015155,-0.007186,0.0055265,,0.0081801
+flower,typical,10,3,1,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,0.974,,,-0.002159,0.0032698,,0.0007582,0.027219,0.04572,,0.014404
+flower,typical,10,3,2,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,1,,,0.016541,0.019855,,0.0030967,0.040265,0.056445,,0.012414
+flower,typical,10,3,3,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,0.987,,,-0.00052441,0.0026128,,0.001371,-0.043577,0.053515,,0.0083948
+flower,typical,10,3,4,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,1,,,-0.00053484,0.00071725,,0.00014393,0.022934,0.040444,,0.012126
+flower,typical,10,3,5,circle,radius under 10 m,56.55,19.18,True,False,True,arc,1,1,,,0.0076322,0.012638,,0.0036647,0.011183,0.029673,,0.013542
+flower,typical,10,3,6,circle,radius under 10 m,56.55,18.93,True,False,True,arc,1,0.987,,,-0.015271,0.016868,,0.0031631,-0.026743,0.030963,,0.0053597
+flower,typical,10,3,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0051959,0.0012318,,0.0052686,-0.0031581,0.0093515,,0.0073312
+hand_built_discs,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00085825,0.00098874,,0.0011074,0.0012005,0.003229,,0.0025797
+hand_built_discs,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00019556,0.001004,,0.000737,-0.0044581,0.0032007,,0.0049999
+hand_built_discs,clean,9,3,1,circle,radius under 10 m,21.74,21.74,True,True,True,circle,1,1,,,-0.0027659,0.001353,,0.002927,-0.00077519,0.012813,,0.0090946
+hand_built_discs,clean,9,3,2,circle,radius under 10 m,21.69,21.69,True,True,True,circle,1,1,,,-0.0028359,0.0011495,,0.0029503,0.0021699,0.0047943,,0.0040243
+hand_built_discs,clean,9,3,3,circle,radius under 10 m,23.03,23.03,True,True,True,circle,1,1,,,-0.0032647,0.00092495,,0.0033298,0.00082142,0.0042435,,0.0031108
+hand_built_discs,clean,9,3,4,circle,radius under 10 m,22.22,22.22,True,True,True,circle,1,1,,,-0.00079955,0.0046368,,0.0033753,0.0015393,0.0068436,,0.0050772
+hand_built_discs,clean,9,3,5,circle,radius under 10 m,20.42,20.42,True,True,True,circle,1,1,,,-0.001349,0.00074695,,0.001449,0.011135,0.0051975,,0.011724
+hand_built_discs,clean,9,3,6,circle,radius under 10 m,22.46,22.46,True,True,True,circle,1,1,,,-0.0021649,0.002448,,0.0027723,0.00095396,0.010191,,0.0072678
+hand_built_discs,clean,9,3,7,circle,radius under 10 m,21.15,21.15,True,True,True,circle,1,1,,,-0.0011522,0.0033424,,0.0026299,0.0033853,0.0074748,,0.0062745
+hand_built_discs,clean,9,3,8,circle,radius under 10 m,21.94,21.94,True,True,True,circle,1,1,,,-0.0025372,0.001308,,0.0027008,0.0076617,0.0071977,,0.0091951
+hand_built_discs,hard,10,5.6871,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017759,0.0025392,,0.0025327,-0.0089615,0.013366,,0.013082
+hand_built_discs,hard,10,5.6871,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00044736,0.0026749,,0.0019433,-0.0074972,0.013085,,0.011973
+hand_built_discs,hard,10,5.6871,1,circle,radius under 10 m,21.74,21.74,True,True,True,circle,1,1,,,-0.01188,0.0062364,,0.012674,-0.036275,0.052135,,0.051857
+hand_built_discs,hard,10,5.6871,2,circle,radius under 10 m,21.69,21.69,True,True,True,circle,1,1,,,-0.0080245,0.0087018,,0.010116,-0.021386,0.020884,,0.026015
+hand_built_discs,hard,10,5.6871,3,circle,radius under 10 m,23.03,23.03,True,True,True,circle,1,1,,,-0.0033359,0.013576,,0.010167,-0.0089325,0.013274,,0.012965
+hand_built_discs,hard,10,5.6871,4,circle,radius under 10 m,22.22,22.22,True,True,True,circle,1,1,,,-0.0027912,0.010693,,0.0080626,-0.024747,0.027875,,0.03168
+hand_built_discs,hard,10,5.6871,5,circle,radius under 10 m,20.42,20.42,True,True,True,circle,1,1,,,-0.004815,0.004641,,0.0058285,-0.016181,0.010972,,0.017953
+hand_built_discs,hard,10,5.6871,6,circle,radius under 10 m,22.46,22.46,True,True,True,circle,1,1,,,-0.0041029,0.0017496,,0.0042857,-0.033094,0.0069783,,0.033463
+hand_built_discs,hard,10,5.6871,7,circle,radius under 10 m,21.15,20.65,True,True,True,circle,1,1,,,0.0016891,0.0059729,,0.0046022,-0.004347,0.017378,,0.013043
+hand_built_discs,hard,10,5.6871,8,circle,radius under 10 m,21.94,21.94,True,True,True,circle,1,1,,,-0.0060877,0.0063547,,0.0075688,-0.0146,0.01195,,0.016878
+hand_built_discs,hard,9,5.3495,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0013676,0.003533,,0.0028555,-0.010349,0.014181,,0.014461
+hand_built_discs,hard,9,5.3495,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0018672,0.0025744,,0.0026182,-0.010801,0.01449,,0.014945
+hand_built_discs,hard,9,5.3495,1,circle,radius under 10 m,21.74,21.74,True,False,True,circle,1,1,,,0.0014407,0.004533,,0.0035137,-0.020255,0.049688,,0.040644
+hand_built_discs,hard,9,5.3495,2,circle,radius under 10 m,21.69,21.69,False,False,False,,0,0.425,1,1,,,,,-0.020837,0.018871,,0.024765
+hand_built_discs,hard,9,5.3495,3,circle,radius under 10 m,23.03,23.03,True,True,True,circle,1,1,,,-0.00017483,0.0072771,,0.0051489,-0.0031064,0.016014,,0.011747
+hand_built_discs,hard,9,5.3495,4,circle,radius under 10 m,22.22,22.22,True,True,True,circle,1,1,,,-0.0058439,0.0094875,,0.0089013,-0.022619,0.032397,,0.032245
+hand_built_discs,hard,9,5.3495,5,circle,radius under 10 m,20.42,19.92,True,True,True,circle,1,1,,,-0.0024532,0.0083424,,0.0064193,-0.028426,0.011565,,0.029307
+hand_built_discs,hard,9,5.3495,6,circle,radius under 10 m,22.46,21.46,True,True,True,circle,1,1,,,-0.0058443,0.0062445,,0.0073653,-0.001225,0.066142,,0.046099
+hand_built_discs,hard,9,5.3495,7,circle,radius under 10 m,21.15,21.15,True,True,True,circle,1,1,,,-0.0012577,0.0024651,,0.00215,-0.030905,0.040388,,0.042169
+hand_built_discs,hard,9,5.3495,8,circle,radius under 10 m,21.94,21.94,True,True,True,circle,1,1,,,-0.0014563,0.0062656,,0.0046647,-0.01141,0.038362,,0.029469
+hand_built_discs,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00060343,0.00038032,,0.00066131,-0.0018686,0.0052219,,0.0041386
+hand_built_discs,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0012401,0.00065772,,0.0013247,-0.0082226,0.0051384,,0.0089899
+hand_built_discs,typical,10,3,1,circle,radius under 10 m,21.74,21.74,True,True,True,circle,1,1,,,-0.0014746,0.0017204,,0.001912,-0.0024557,0.0015048,,0.0026767
+hand_built_discs,typical,10,3,2,circle,radius under 10 m,21.69,21.69,True,True,True,circle,1,1,,,0.00068548,0.00060492,,0.00080851,-0.0024114,0.0031361,,0.0032767
+hand_built_discs,typical,10,3,3,circle,radius under 10 m,23.03,23.03,True,True,True,circle,1,1,,,0.00021671,0.00072655,,0.00055837,0.0015809,0.0028197,,0.0025444
+hand_built_discs,typical,10,3,4,circle,radius under 10 m,22.22,22.22,True,True,True,circle,1,1,,,-0.0013341,0.00026477,,0.0013475,-0.0011327,0.0021351,,0.0018878
+hand_built_discs,typical,10,3,5,circle,radius under 10 m,20.42,20.42,True,True,True,circle,1,1,,,-0.00035915,0.00085073,,0.00070127,-0.0002331,0.0031825,,0.0022627
+hand_built_discs,typical,10,3,6,circle,radius under 10 m,22.46,22.46,True,True,True,circle,1,1,,,0.00021268,0.0018575,,0.0013308,0.0019821,0.0026896,,0.0027468
+hand_built_discs,typical,10,3,7,circle,radius under 10 m,21.15,21.15,True,True,True,circle,1,1,,,0.00020178,0.0036238,,0.0025705,-0.0018592,0.0027347,,0.0026831
+hand_built_discs,typical,10,3,8,circle,radius under 10 m,21.94,21.94,True,True,True,circle,1,1,,,-0.00082579,0.0013065,,0.0012396,-0.004172,0.0076448,,0.006831
+missing_disc,hard,10,5.688,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017659,0.0023819,,0.0024471,-0.0069728,0.012905,,0.01153
+missing_disc,hard,10,5.688,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00045739,0.0027028,,0.0019654,-0.01052,0.012631,,0.013881
+missing_disc,hard,10,5.688,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0077595,0.0036298,,0.0081738,-0.019328,0.0087295,,0.020295
+missing_disc,hard,10,5.688,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00089585,0.0093228,,0.0066536,-0.0093363,0.020935,,0.017516
+missing_disc,hard,10,5.688,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0042749,0.0088047,,0.007555,-0.022333,0.021128,,0.026893
+missing_disc,hard,10,5.688,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017999,0.0079681,,0.0059161,-0.020257,0.01427,,0.022642
+missing_disc,hard,10,5.688,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0054147,0.0037408,,0.0060271,-0.031247,0.027012,,0.036661
+missing_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012208,0.0013001,,0.0015285,-0.0012181,0.0039821,,0.0030681
+missing_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0007193,0.00064743,,0.00085315,-0.0067428,0.0040075,,0.0073142
+missing_disc,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.000583,,0.0014405,-0.003939,0.0053655,,0.0054704
+missing_disc,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-1.1014e-05,0.0014681,,0.0010386,-0.0038049,0.007205,,0.0063607
+missing_disc,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00023064,0.00058636,,0.00047537,0.0010817,0.0032314,,0.002528
+missing_disc,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013007,0.001953,,0.0018975,-0.0021511,0.0049795,,0.0041271
+missing_disc,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022436,0.00042421,,0.0022637,-0.0052845,0.00075069,,0.0053112
+moved_disc,hard,10,5.6731,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0018461,0.0025451,,0.0025854,-0.0079678,0.012898,,0.012161
+moved_disc,hard,10,5.6731,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00041728,0.0026855,,0.0019441,-0.0095095,0.012626,,0.013119
+moved_disc,hard,10,5.6731,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0035385,0.0099291,,0.007865,-0.01532,0.0036764,,0.01554
+moved_disc,hard,10,5.6731,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0010463,0.0095032,,0.0068017,-0.01134,0.020709,,0.018537
+moved_disc,hard,10,5.6731,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.004325,0.0087751,,0.0075664,-0.022332,0.021491,,0.027036
+moved_disc,hard,10,5.6731,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017497,0.0079345,,0.0058783,-0.021258,0.014904,,0.023739
+moved_disc,hard,10,5.6731,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053946,0.0037314,,0.0060062,-0.031245,0.025605,,0.036148
+moved_disc,hard,10,5.6731,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.0004582,0.0063805,,0.0045347,-0.017251,0.0059721,,0.017762
+moved_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013013,,0.001537,-0.0012181,0.0039821,,0.0030681
+moved_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00066785,,0.00086935,-0.0067428,0.0040075,,0.0073142
+moved_disc,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026503,0.0011965,,0.0027823,-0.0019301,0.011138,,0.0081109
+moved_disc,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-1.0267e-06,0.0014604,,0.0010331,-0.0038049,0.007205,,0.0063607
+moved_disc,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00022065,0.00058636,,0.00047061,0.0010817,0.0032314,,0.002528
+moved_disc,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0012908,0.0019473,,0.0018877,-0.0021511,0.0049795,,0.0041271
+moved_disc,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022535,0.00041285,,0.0022726,-0.0052845,0.00075069,,0.0053112
+moved_disc,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026206,0.00089733,,0.0026965,-0.0041833,0.0063948,,0.0061619
+out_of_round,hard,10,5.5132,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.53,187.03,True,True,True,circle,1,1,,,-0.0012856,0.00034646,,0.31522,-0.0016378,0.018514,,0.31545
+out_of_round,hard,10,5.5132,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.26,180.26,True,True,True,circle,1,1,,,0.00039187,0.0017137,,0.30448,-0.014387,0.018672,,0.30497
+out_of_round,hard,10,5.5132,1,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0046815,0.0044549,,0.042464,-0.045261,0.019239,,0.063149
+out_of_round,hard,10,5.5132,2,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,0.0031577,0.0060851,,0.042467,-0.022923,0.034197,,0.053607
+out_of_round,hard,10,5.5132,3,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0061153,0.0065785,,0.042776,0.010662,0.046507,,0.054434
+out_of_round,hard,10,5.5132,4,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0046482,0.01068,,0.043017,-0.012657,0.033144,,0.049783
+out_of_round,hard,10,5.5132,5,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0071235,0.0051634,,0.04283,-0.024818,0.027848,,0.052636
+out_of_round,hard,10,5.5132,6,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,0.0027551,0.0085713,,0.042651,-0.028921,0.0087764,,0.051341
+out_of_round,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.53,188.53,True,True,True,circle,1,1,,,-0.0010075,0.00074642,,0.31584,0.00010722,0.0055464,,0.31587
+out_of_round,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.26,182.26,True,True,True,circle,1,1,,,-0.00094463,0.0007565,,0.30531,-0.0064854,0.0056357,,0.30538
+out_of_round,typical,9,3,1,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0016252,0.00064143,,0.042137,-0.0019195,0.0064935,,0.042395
+out_of_round,typical,9,3,2,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,0.00063166,0.0018747,,0.042141,-0.00078725,0.012975,,0.043096
+out_of_round,typical,9,3,3,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.00044535,0.0012539,,0.042121,-0.003913,0.011643,,0.043063
+out_of_round,typical,9,3,4,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,0.00072551,0.0017913,,0.042141,0.00091053,0.0054305,,0.042302
+out_of_round,typical,9,3,5,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0012478,0.0019151,,0.042145,-0.0052749,0.0071616,,0.042715
+out_of_round,typical,9,3,6,circle,radius under 10 m,25.14,25.14,True,True,True,circle,1,1,,,-0.0021433,0.0025394,,0.042193,-0.0021521,0.010085,,0.042753
+pinwheel,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00086824,0.00096447,,0.0011045,0.0012005,0.003229,,0.0025797
+pinwheel,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00015562,0.0010924,,0.00078855,-0.0044581,0.0032007,,0.0049999
+pinwheel,clean,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0025998,0.0020371,,0.0029726,0.0038934,0.0047837,,0.0051566
+pinwheel,clean,9,3,2,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,-0.029414,0.029423,,0.0011355,0.00057789,0.0028918,,0.002209
+pinwheel,clean,9,3,2,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,-0.17193,0.17561,,0.0033678,0.00057486,0.0028717,,0.0021539
+pinwheel,clean,9,3,2,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.00033682,0.0024173,,,-1.4673e-05,0.063784
+pinwheel,clean,9,3,2,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.00051236,0.0046903,,,0.0059042,0.0059043
+pinwheel,clean,9,3,3,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,-0.0049543,0.0047844,,0.0005507,0.0012718,0.0036909,,0.00068676
+pinwheel,clean,9,3,3,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,0.10456,0.1078,,0.002233,0.0011425,0.0034402,,0.0006487
+pinwheel,clean,9,3,3,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.00087556,0.0039113,,,-0.0085017,0.0085017
+pinwheel,clean,9,3,3,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.00096562,0.0010294,,,-0.0040303,0.0040303
+pinwheel,clean,9,3,4,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,-0.053588,0.055249,,0.0018117,-0.00080858,0.0044282,,0.0031799
+pinwheel,clean,9,3,4,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,-0.13891,0.14392,,0.0035444,-8.0481e-05,0.003539,,0.0029907
+pinwheel,clean,9,3,4,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0018678,0.0039371,,,0.00058588,0.00058655
+pinwheel,clean,9,3,4,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00028285,0.0010079,,,0.00012946,0.0001969
+pinwheel,clean,9,3,5,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,0.054446,0.056087,,0.002501,0.00057793,0.003177,,0.0027575
+pinwheel,clean,9,3,5,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.846,,,0.25935,0.26166,,0.005587,0.00046905,0.0030332,,0.0027163
+pinwheel,clean,9,3,5,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0023095,0.0029046,,,0.017126,0.065242
+pinwheel,clean,9,3,5,line,end of a band,4,4,True,True,True,line,1,1,,,,,9.8366e-05,0.00047753,,,-0.0021455,0.0021725
+pinwheel,clean,9,3,6,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,0.015989,0.015572,,0.0014674,0.0012717,0.0026694,,0.0004665
+pinwheel,clean,9,3,6,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.808,,,0.024817,0.035379,,0.0059849,0.0010572,0.0025891,,0.00049526
+pinwheel,clean,9,3,6,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0013845,0.0026196,,,0.0065979,0.006599
+pinwheel,clean,9,3,6,line,end of a band,4,4,True,True,True,line,1,0.875,,,,,-0.0029747,0.0047659,,,0.0010211,0.0010574
+pinwheel,clean,9,3,7,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,0.083518,0.085217,,0.0022049,-0.00080859,0.0014681,,0.0017347
+pinwheel,clean,9,3,7,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.962,,,0.052815,0.056105,,0.0025199,-0.00023128,0.0019958,,0.0017972
+pinwheel,clean,9,3,7,line,end of a band,4,4,False,True,False,,0,0.625,0.5,1,,,,,,,-0.001106,0.0011307
+pinwheel,clean,9,3,7,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0041635,0.0045378,,,0.0025769,0.0025792
+pinwheel,clean,9,3,8,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,0.047425,0.048738,,0.0013342,-0.00064593,0.0017239,,0.0012585
+pinwheel,clean,9,3,8,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,-0.0408,0.042608,,0.001314,-0.00020275,0.0016722,,0.00046607
+pinwheel,clean,9,3,8,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0016718,0.0022751,,,-0.0012658,0.0012957
+pinwheel,clean,9,3,8,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00043456,0.0054401,,,0.0094792,0.0094794
+pinwheel,clean,9,3,9,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,0.069192,0.071749,,0.0018007,-0.0022682,0.0030423,,0.00055217
+pinwheel,clean,9,3,9,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.815,,,0.019754,0.018715,,0.0021583,-0.0013786,0.0027733,,0.0012278
+pinwheel,clean,9,3,9,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0011935,0.0012642,,,-0.010332,0.010336
+pinwheel,clean,9,3,9,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.00054907,0.0015443,,,0.0056467,0.005653
+pinwheel,clean,9,3,10,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,-0.036443,0.037922,,0.0010149,-0.0043797,0.0051542,,0.00090901
+pinwheel,clean,9,3,10,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.963,,,-0.097988,0.10067,,0.0025247,-0.0031991,0.0045972,,0.00071645
+pinwheel,clean,9,3,10,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0018017,0.0030163,,,-0.0011011,0.0012056
+pinwheel,clean,9,3,10,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00048499,0.0013323,,,0.0038317,0.036963
+pinwheel,clean,9,3,11,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,-0.064888,0.065806,,0.0016846,-0.00074516,0.0051796,,0.0046784
+pinwheel,clean,9,3,11,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.00052841,0.0036055,,0.0020284,-0.00021393,0.004751,,0.0038322
+pinwheel,clean,9,3,11,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00010581,0.0068904,,,-0.0014044,0.0014092
+pinwheel,clean,9,3,11,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0014385,0.0032234,,,-0.0043156,0.0043172
+pinwheel,clean,9,3,12,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,-0.00070745,0.0034775,,0.00076177,-0.0021472,0.0037321,,0.0053873
+pinwheel,clean,9,3,12,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,-0.013217,0.013661,,0.0019945,-0.0013869,0.0035385,,0.0045161
+pinwheel,clean,9,3,12,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0022902,0.0037272,,,-0.00027102,0.00038971
+pinwheel,clean,9,3,12,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0015608,0.0018173,,,-0.0021014,0.002102
+pinwheel,clean,9,3,13,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.985,,,0.02856,0.02772,,0.0021125,-0.004472,0.0026572,,0.0030095
+pinwheel,clean,9,3,13,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.057735,0.059234,,0.0014708,-0.0031894,0.002479,,0.0022498
+pinwheel,clean,9,3,13,line,end of a band,4,4,False,True,False,,0,0.588,0.529,1,,,,,,,-0.0047107,0.0047248
+pinwheel,clean,9,3,13,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0019006,0.0031304,,,-0.00015064,0.037589
+pinwheel,hard,10,5.6838,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0016255,0.0025972,,0.0024603,-0.010938,0.011523,,0.013698
+pinwheel,hard,10,5.6838,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.0006078,0.0026113,,0.0019419,-0.0084706,0.011246,,0.011686
+pinwheel,hard,10,5.6838,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0068567,0.0032636,,0.0072353,-0.0092472,0.00088333,,0.0092684
+pinwheel,hard,10,5.6838,2,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,0.58879,0.59338,,0.023458,0.098347,0.13924,,0.037132
+pinwheel,hard,10,5.6838,2,arc,"band 4 m wide, radius under 10 m",6.28,6.28,False,False,False,,0,0,1,1,,,,,0.078254,0.095323,,0.014561
+pinwheel,hard,10,5.6838,2,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.020554,0.041082
+pinwheel,hard,10,5.6838,2,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.0037229,0.0039444
+pinwheel,hard,10,5.6838,3,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.946,,,-0.026109,0.031913,,0.010079,-0.036855,0.075961,,0.013127
+pinwheel,hard,10,5.6838,3,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.923,,,-0.033114,0.052643,,0.011437,-0.015857,0.051685,,0.014805
+pinwheel,hard,10,5.6838,3,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.013407,0.013488
+pinwheel,hard,10,5.6838,3,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0097384,0.0099279
+pinwheel,hard,10,5.6838,4,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,0.082173,0.082085,,0.0024349,-0.080483,0.10968,,0.016738
+pinwheel,hard,10,5.6838,4,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.923,,,-0.075965,0.081186,,0.0038583,-0.04689,0.076356,,0.019202
+pinwheel,hard,10,5.6838,4,line,end of a band,4,4,True,True,True,line,1,0.938,,,,,-0.00083134,0.0038212,,,0.00057622,0.0017091
+pinwheel,hard,10,5.6838,4,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.0083273,0.0084273
+pinwheel,hard,10,5.6838,5,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.946,,,-0.34848,0.34241,,0.0245,0.098347,0.14709,,0.045263
+pinwheel,hard,10,5.6838,5,arc,"band 4 m wide, radius under 10 m",6.28,6.28,False,False,False,,0,0,1,1,,,,,0.078254,0.10327,,0.022685
+pinwheel,hard,10,5.6838,5,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0079911,0.019176
+pinwheel,hard,10,5.6838,5,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.024597,0.024639
+pinwheel,hard,10,5.6838,6,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.919,,,0.23621,0.24837,,0.0084631,-0.036856,0.083803,,0.014871
+pinwheel,hard,10,5.6838,6,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.962,,,0.36876,0.38235,,0.0097304,-0.015858,0.059473,,0.015467
+pinwheel,hard,10,5.6838,6,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.040996,0.041019
+pinwheel,hard,10,5.6838,6,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.029857,0.029925
+pinwheel,hard,10,5.6838,7,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,-0.44488,0.44887,,0.010752,-0.08048,0.11424,,0.02264
+pinwheel,hard,10,5.6838,7,arc,"band 4 m wide, radius under 10 m",6.28,6.28,False,False,False,,0,0,1,1,,,,,-0.046889,0.080904,,0.026148
+pinwheel,hard,10,5.6838,7,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.029049,0.029095
+pinwheel,hard,10,5.6838,7,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.015289,0.015333
+pinwheel,hard,10,5.6838,8,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.864,,,-0.13377,0.12271,,0.01477,0.13797,0.22067,,0.07197
+pinwheel,hard,10,5.6838,8,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.963,,,0.17758,0.18494,,0.0054957,0.11107,0.18192,,0.062401
+pinwheel,hard,10,5.6838,8,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.031584,0.051585
+pinwheel,hard,10,5.6838,8,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0092142,0.0092323
+pinwheel,hard,10,5.6838,9,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.985,,,-0.11994,0.12502,,0.0037095,-0.16172,0.2018,,0.02891
+pinwheel,hard,10,5.6838,9,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.963,,,-0.091976,0.097203,,0.0037341,-0.13321,0.16213,,0.020216
+pinwheel,hard,10,5.6838,9,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.019844,0.024748
+pinwheel,hard,10,5.6838,9,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0054316,0.023295
+pinwheel,hard,10,5.6838,10,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.924,,,0.22657,0.23762,,0.0082455,-0.0040654,0.09901,,0.024421
+pinwheel,hard,10,5.6838,10,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.981,,,-0.11742,0.1233,,0.012382,-0.0039721,0.077129,,0.019825
+pinwheel,hard,10,5.6838,10,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0084235,0.01572
+pinwheel,hard,10,5.6838,10,line,end of a band,4,3.5,False,False,False,,0,0,1,1,,,,,,,-0.01485,0.055785
+pinwheel,hard,10,5.6838,11,arc,"band 4 m wide, radius 10 m or more",16.49,15.99,True,False,True,arc,1,1,,,-0.066158,0.058735,,0.0089554,0.13726,0.19615,,0.044434
+pinwheel,hard,10,5.6838,11,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.944,,,0.46648,0.47587,,0.0113,0.11095,0.15806,,0.035496
+pinwheel,hard,10,5.6838,11,line,end of a band,4,3.75,False,True,False,,0,0,1,1,,,,,,,-0.062139,0.068914
+pinwheel,hard,10,5.6838,11,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.004588,0.004619
+pinwheel,hard,10,5.6838,12,arc,"band 4 m wide, radius 10 m or more",16.49,15.49,True,False,True,arc,1,0.935,,,-0.054215,0.051113,,0.0050562,-0.16204,0.224,,0.05278
+pinwheel,hard,10,5.6838,12,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.14418,0.14859,,0.0037429,-0.1331,0.1838,,0.043533
+pinwheel,hard,10,5.6838,12,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.0098751,0.020292
+pinwheel,hard,10,5.6838,12,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0019139,0.0056455,,,0.0035565,0.047415
+pinwheel,hard,10,5.6838,13,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.939,,,0.12091,0.12672,,0.0050077,-0.0042586,0.13214,,0.032009
+pinwheel,hard,10,5.6838,13,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.981,,,-0.16689,0.17489,,0.0056729,-0.0040799,0.10991,,0.027233
+pinwheel,hard,10,5.6838,13,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.027129,0.028212
+pinwheel,hard,10,5.6838,13,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.044207,0.050444
+pinwheel,hard,9,5.6594,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0013576,0.0034831,,0.0028197,-0.026456,0.037591,,0.037279
+pinwheel,hard,9,5.6594,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0018771,0.0023693,,0.0025264,-0.062501,0.036413,,0.067327
+pinwheel,hard,9,5.6594,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0057872,0.005699,,0.0070537,-0.025234,0.026292,,0.031378
+pinwheel,hard,9,5.6594,2,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,False,False,False,,0,0,1,1,,,,,0.21782,0.39817,,0.1603
+pinwheel,hard,9,5.6594,2,arc,"band 4 m wide, radius under 10 m",6.28,6.28,False,False,False,,0,0,1,1,,,,,0.1411,0.28991,,0.13435
+pinwheel,hard,9,5.6594,2,line,end of a band,4,4,False,False,False,,0,0,1,1,,,,,,,,
+pinwheel,hard,9,5.6594,2,line,end of a band,4,4,False,False,False,,0,0,0.25,0.25,,,,,,,,
+pinwheel,hard,9,5.6594,3,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.946,,,0.11777,0.12181,,0.0086201,-0.020751,0.23332,,0.079749
+pinwheel,hard,9,5.6594,3,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,-0.11452,0.11634,,0.0082273,-0.022975,0.17498,,0.07202
+pinwheel,hard,9,5.6594,3,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.1354,0.1518
+pinwheel,hard,9,5.6594,3,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0077334,0.0077902,,,0.02636,0.026423
+pinwheel,hard,9,5.6594,4,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,-0.12054,0.12195,,0.0033979,-0.27532,0.35202,,0.067752
+pinwheel,hard,9,5.6594,4,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.923,,,0.52235,0.53354,,0.0092072,-0.19625,0.24579,,0.044399
+pinwheel,hard,9,5.6594,4,line,end of a band,4,4,True,True,True,line,1,0.938,,,,,-0.0051305,0.0073369,,,-0.009339,0.0093629
+pinwheel,hard,9,5.6594,4,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0093275,0.015566,,,-0.011851,0.012206
+pinwheel,hard,9,5.6594,5,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.865,,,-0.12871,0.13587,,0.010863,0.21745,0.29231,,0.059004
+pinwheel,hard,9,5.6594,5,arc,"band 4 m wide, radius under 10 m",6.28,6.28,False,False,False,,0,0,1,1,,,,,0.1411,0.18435,,0.032897
+pinwheel,hard,9,5.6594,5,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.015078,0.026512
+pinwheel,hard,9,5.6594,5,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.029511,0.051738
+pinwheel,hard,9,5.6594,6,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,0.33709,0.34961,,0.0088539,-0.02074,0.1497,,0.029555
+pinwheel,hard,9,5.6594,6,arc,"band 4 m wide, radius under 10 m",6.28,6.28,False,False,False,,0,0,1,1,,,,,-0.022972,0.093611,,0.018377
+pinwheel,hard,9,5.6594,6,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.039598,0.039621
+pinwheel,hard,9,5.6594,6,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0088093,0.0090127
+pinwheel,hard,9,5.6594,7,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.946,,,-0.16881,0.16772,,0.006098,-0.27257,0.34134,,0.042636
+pinwheel,hard,9,5.6594,7,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.923,,,-0.019877,0.026562,,0.0033745,-0.19626,0.23792,,0.024678
+pinwheel,hard,9,5.6594,7,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.020638,0.020643
+pinwheel,hard,9,5.6594,7,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.04569,0.045795
+pinwheel,hard,9,5.6594,8,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,False,False,False,,0,0,1,1,,,,,0.4217,0.66504,,0.2242
+pinwheel,hard,9,5.6594,8,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,False,False,False,,0,0,1,1,,,,,0.32547,0.55025,,0.20904
+pinwheel,hard,9,5.6594,8,line,end of a band,4,4,False,False,False,,0,0,0.75,0.75,,,,,,,-0.17,0.17009
+pinwheel,hard,9,5.6594,8,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.046357,0.046492
+pinwheel,hard,9,5.6594,9,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.955,,,0.24626,0.25289,,0.0058181,-0.33037,0.46761,,0.07424
+pinwheel,hard,9,5.6594,9,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.963,,,-0.077914,0.079225,,0.0019495,-0.28498,0.37997,,0.052956
+pinwheel,hard,9,5.6594,9,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.0068379,0.03499
+pinwheel,hard,9,5.6594,9,line,end of a band,4,4,True,True,True,line,1,0.938,,,,,0.0053231,0.0060018,,,0.020533,0.020539
+pinwheel,hard,9,5.6594,10,arc,"band 4 m wide, radius 10 m or more",16.49,15.99,True,False,True,arc,1,0.953,,,0.21388,0.22092,,0.0059734,-0.14119,0.30111,,0.068655
+pinwheel,hard,9,5.6594,10,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.981,,,-0.094278,0.097424,,0.0049813,-0.13202,0.24001,,0.046701
+pinwheel,hard,9,5.6594,10,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.0097083,0.0097125
+pinwheel,hard,9,5.6594,10,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.023014,0.040022
+pinwheel,hard,9,5.6594,11,arc,"band 4 m wide, radius 10 m or more",16.49,15.49,True,False,True,arc,1,0.968,,,0.35732,0.37398,,0.011411,0.42238,0.54245,,0.10255
+pinwheel,hard,9,5.6594,11,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.963,,,-0.042695,0.044093,,0.0042061,0.32412,0.42537,,0.087628
+pinwheel,hard,9,5.6594,11,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0050977,0.0071786
+pinwheel,hard,9,5.6594,11,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.0053697,0.031852
+pinwheel,hard,9,5.6594,12,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,0.024445,0.025897,,0.001282,-0.33808,0.48784,,0.11601
+pinwheel,hard,9,5.6594,12,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.981,,,0.088428,0.094528,,0.0053232,-0.28874,0.39679,,0.084126
+pinwheel,hard,9,5.6594,12,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.016253,0.016756
+pinwheel,hard,9,5.6594,12,line,end of a band,4,3.76,False,False,False,,0,0,1,1,,,,,,,0.032468,0.044331
+pinwheel,hard,9,5.6594,13,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.955,,,0.0153,0.030729,,0.0062477,-0.13617,0.36905,,0.079122
+pinwheel,hard,9,5.6594,13,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,0.963,,,-0.0029747,0.010604,,0.0035043,-0.12684,0.30665,,0.073194
+pinwheel,hard,9,5.6594,13,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,0.006439,0.0064453
+pinwheel,hard,9,5.6594,13,line,end of a band,4,4,False,False,False,,0,0,1,1,,,,,,,-0.17634,0.18867
+pinwheel,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00056341,0.00051413,,0.00067118,-0.0028343,0.006117,,0.0051715
+pinwheel,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0013901,0.00081101,,0.0015041,-0.0081891,0.0059787,,0.0092162
+pinwheel,typical,10,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00074011,0.004077,,0.0029768,-0.006878,0.0051909,,0.0077977
+pinwheel,typical,10,3,2,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,-0.024597,0.024186,,0.0017049,0.040304,0.053428,,0.012088
+pinwheel,typical,10,3,2,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,0.19307,0.19405,,0.0045173,0.024246,0.03752,,0.012518
+pinwheel,typical,10,3,2,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00089805,0.0022941,,,0.0044083,0.0044084
+pinwheel,typical,10,3,2,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0039005,0.0068651,,,-0.00082832,0.00087736
+pinwheel,typical,10,3,3,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,0.16852,0.17343,,0.0038847,-0.012829,0.035539,,0.010638
+pinwheel,typical,10,3,3,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,-0.09765,0.10059,,0.0020984,-0.013319,0.026185,,0.0051822
+pinwheel,typical,10,3,3,line,end of a band,4,4,True,True,True,line,1,1,,,,,-1.0757e-05,0.0021116,,,-0.01881,0.067183
+pinwheel,typical,10,3,3,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00017731,0.0045636,,,0.0063198,0.0063502
+pinwheel,typical,10,3,4,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,0.022267,0.023737,,0.001228,-0.024736,0.044804,,0.013831
+pinwheel,typical,10,3,4,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,0.058511,0.059268,,0.0016132,-0.020693,0.031938,,0.0070699
+pinwheel,typical,10,3,4,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0015765,0.0015772,,,0.00043548,0.063292
+pinwheel,typical,10,3,4,line,end of a band,4,4,True,True,True,line,1,1,,,,,8.312e-05,0.0011985,,,-0.0073682,0.0074268
+pinwheel,typical,10,3,5,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,-0.012995,0.020539,,0.0030962,0.040306,0.054037,,0.012026
+pinwheel,typical,10,3,5,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,0.027926,0.02759,,0.0027056,0.024125,0.037611,,0.012049
+pinwheel,typical,10,3,5,line,end of a band,4,4,True,True,True,line,1,0.938,,,,,0.0010594,0.0016363,,,-0.0024364,0.002437
+pinwheel,typical,10,3,5,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0030079,0.0035483,,,-0.004949,0.0049681
+pinwheel,typical,10,3,6,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,1,,,-0.042456,0.043893,,0.001044,-0.013697,0.027175,,0.0046369
+pinwheel,typical,10,3,6,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,0.962,,,0.032791,0.03509,,0.0022605,-0.013131,0.017369,,0.0051132
+pinwheel,typical,10,3,6,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0034904,0.0036288,,,-0.0068322,0.06424
+pinwheel,typical,10,3,6,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0014352,0.0037415,,,0.0047714,0.0048077
+pinwheel,typical,10,3,7,arc,"band 4 m wide, radius 10 m or more",9.08,9.08,True,False,True,arc,1,0.973,,,-0.075493,0.075731,,0.002134,-0.025189,0.035614,,0.006049
+pinwheel,typical,10,3,7,arc,"band 4 m wide, radius under 10 m",6.28,6.28,True,False,True,arc,1,1,,,0.13806,0.14211,,0.003013,-0.020749,0.022791,,0.0030229
+pinwheel,typical,10,3,7,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0017148,0.0033522,,,-0.00039433,0.063117
+pinwheel,typical,10,3,7,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0026185,0.0039973,,,-0.008689,0.0087548
+pinwheel,typical,10,3,8,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.924,,,-0.10606,0.11017,,0.0034369,0.050944,0.073885,,0.016788
+pinwheel,typical,10,3,8,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,-0.079408,0.079384,,0.0029115,0.042517,0.059758,,0.01222
+pinwheel,typical,10,3,8,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.00032157,0.0015988,,,0.012348,0.012359
+pinwheel,typical,10,3,8,line,end of a band,4,4,True,True,True,line,1,0.941,,,,,0.003111,0.0056811,,,0.0018384,0.036563
+pinwheel,typical,10,3,9,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,-0.0092578,0.010046,,0.00057919,-0.060132,0.085474,,0.021845
+pinwheel,typical,10,3,9,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.021752,0.021217,,0.001179,-0.04714,0.069647,,0.019621
+pinwheel,typical,10,3,9,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0018769,0.0021698,,,-0.027238,0.027253
+pinwheel,typical,10,3,9,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0016891,0.0020973,,,-0.014596,0.040224
+pinwheel,typical,10,3,10,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,0.955,,,-0.047115,0.046563,,0.0033558,0.0036058,0.047654,,0.010718
+pinwheel,typical,10,3,10,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,-0.048468,0.050456,,0.0019265,0.0051283,0.039047,,0.0086534
+pinwheel,typical,10,3,10,line,end of a band,4,4,True,True,True,line,1,1,,,,,-4.3956e-05,0.0005124,,,-0.0016103,0.0016205
+pinwheel,typical,10,3,10,line,end of a band,4,4,False,True,False,,0,0,1,1,,,,,,,-0.014429,0.014444
+pinwheel,typical,10,3,11,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,0.045898,0.047804,,0.0013151,0.050942,0.077105,,0.022033
+pinwheel,typical,10,3,11,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.15623,0.15927,,0.0044403,0.042515,0.062297,,0.016597
+pinwheel,typical,10,3,11,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0039692,0.0060815,,,0.0038997,0.0039101
+pinwheel,typical,10,3,11,line,end of a band,4,4,True,True,True,line,1,1,,,,,0.0014913,0.0019734,,,0.0015149,0.036368
+pinwheel,typical,10,3,12,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,0.048161,0.04981,,0.0012598,-0.060129,0.075959,,0.012447
+pinwheel,typical,10,3,12,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.058149,0.060734,,0.0018195,-0.047138,0.060765,,0.010859
+pinwheel,typical,10,3,12,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0027836,0.0037696,,,0.0019649,0.0021691
+pinwheel,typical,10,3,12,line,end of a band,4,4,True,True,True,line,1,0.941,,,,,-0.00069415,0.0021995,,,-0.011732,0.039117
+pinwheel,typical,10,3,13,arc,"band 4 m wide, radius 10 m or more",16.49,16.49,True,False,True,arc,1,1,,,0.07802,0.081174,,0.0021632,0.0035911,0.03908,,0.010131
+pinwheel,typical,10,3,13,arc,"band 4 m wide, radius 10 m or more",13.35,13.35,True,False,True,arc,1,1,,,0.0029941,0.0019895,,0.0037735,0.0051185,0.031544,,0.0076087
+pinwheel,typical,10,3,13,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0050453,0.0072893,,,-0.0021822,0.0021872
+pinwheel,typical,10,3,13,line,end of a band,4,4,True,True,True,line,1,1,,,,,-0.0010555,0.0047235,,,-0.0088291,0.0088558
+ring_5_discs,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017458,0.0025019,,0.0024925,-0.0099637,0.013012,,0.013624
+ring_5_discs,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00036714,0.0026732,,0.0019254,-0.0064886,0.012739,,0.011159
+ring_5_discs,hard,10,5.7208,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078898,0.0038632,,0.0083503,-0.043384,0.042108,,0.052709
+ring_5_discs,hard,10,5.7208,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00060389,0.0030804,,0.0022604,-0.013341,0.029649,,0.024879
+ring_5_discs,hard,10,5.7208,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0054752,0.0028126,,0.0058257,-0.0213,0.0095711,,0.022355
+ring_5_discs,hard,10,5.7208,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0028218,0.003681,,0.0038397,-0.02323,0.0048343,,0.023482
+ring_5_discs,hard,10,5.7208,5,circle,radius under 10 m,25.13,24.63,True,True,True,circle,1,1,,,-0.0059715,0.0096691,,0.0091503,-0.024253,0.021236,,0.028778
+ring_5_discs,hard,10,5.7208,6,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013977,0.007161,,0.0052537,-0.0058013,0.002397,,0.0060442
+ring_5_discs,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013,,0.0015365,-0.001218,0.0046826,,0.0035282
+ring_5_discs,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073928,0.00067753,,0.00088145,-0.0067428,0.0046864,,0.0075133
+ring_5_discs,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.00058732,,0.0014414,-0.003939,0.0053655,,0.0054704
+ring_5_discs,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.001117,0.0014776,,0.0015299,0.0011855,0.0093526,,0.0067178
+ring_5_discs,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0016331,0.00074971,,0.0017173,-0.005001,0.013176,,0.010579
+ring_5_discs,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.001254,0.0030667,,0.0025054,-0.0042562,0.017756,,0.013264
+ring_5_discs,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00036445,0.0030287,,0.0021727,-0.0032237,0.0072286,,0.0060448
+ring_5_discs,typical,9,3,6,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013632,0.0019801,,0.0019545,0.0023566,0.0064904,,0.0051582
+ring_6_discs,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00086824,0.00095485,,0.0011003,0.0012005,0.003229,,0.0025797
+ring_6_discs,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00014563,0.001085,,0.00078145,-0.0044581,0.0032007,,0.0049999
+ring_6_discs,clean,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013744,0.0022215,,0.0020876,0.0020144,0.0049212,,0.0040202
+ring_6_discs,clean,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00096478,0.0028198,,0.0022154,-0.00091226,0.0025234,,0.0020044
+ring_6_discs,clean,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0016199,0.00058843,,0.0016728,0.0051521,0.0065415,,0.0069219
+ring_6_discs,clean,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0012069,0.001979,,0.0018484,0.0041577,0.0084974,,0.0073043
+ring_6_discs,clean,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00073789,0.0010219,,0.0010333,0.0040887,0.0065799,,0.0061922
+ring_6_discs,clean,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022295,0.0018405,,0.0025819,0.0020186,0.0026523,,0.0027552
+ring_6_discs,clean,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0018425,0.0010014,,0.0019741,0.0063682,0.0012661,,0.0064308
+ring_6_discs,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001786,0.0023928,,0.0024664,-0.0099652,0.012065,,0.013177
+ring_6_discs,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00041728,0.0026749,,0.0019368,-0.0074915,0.011795,,0.011275
+ring_6_discs,hard,10,5.7208,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078698,0.0038615,,0.0083309,-0.043384,0.041879,,0.052617
+ring_6_discs,hard,10,5.7208,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0011064,0.009388,,0.0067309,-0.017353,0.031603,,0.028331
+ring_6_discs,hard,10,5.7208,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0045156,0.0089895,,0.0078001,-0.024336,0.020251,,0.028258
+ring_6_discs,hard,10,5.7208,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017297,0.0080108,,0.0059239,-0.020254,0.010781,,0.021648
+ring_6_discs,hard,10,5.7208,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053846,0.0037517,,0.0060035,-0.030242,0.025119,,0.035106
+ring_6_discs,hard,10,5.7208,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.0003479,0.0059556,,0.0042255,-0.018252,0.010435,,0.019693
+ring_6_discs,hard,10,5.7208,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013475,0.0071131,,0.0052079,-0.0058016,0.002397,,0.0060445
+ring_6_discs,hard,9,5.0797,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0016077,0.0042489,,0.0034162,-0.012254,0.015345,,0.016427
+ring_6_discs,hard,9,5.0797,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0018671,0.0021767,,0.0024298,-0.0097933,0.015523,,0.014766
+ring_6_discs,hard,9,5.0797,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0080636,0.011659,,0.011538,-0.039421,0.061562,,0.058886
+ring_6_discs,hard,9,5.0797,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0040096,0.0050339,,0.0053629,-0.010397,0.024508,,0.020228
+ring_6_discs,hard,9,5.0797,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0036749,0.007029,,0.0061832,-0.014469,0.024658,,0.022682
+ring_6_discs,hard,9,5.0797,4,circle,radius under 10 m,25.13,24.63,True,True,True,circle,1,1,,,-0.0032904,0.0052722,,0.0048857,-0.021559,0.019697,,0.025279
+ring_6_discs,hard,9,5.0797,5,circle,radius under 10 m,25.13,24.38,True,True,True,circle,1,1,,,-0.001099,0.0044541,,0.0032622,-0.013577,0.030384,,0.025717
+ring_6_discs,hard,9,5.0797,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0023984,0.0028091,,0.0031147,-0.013519,0.014945,,0.01717
+ring_6_discs,hard,9,5.0797,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0037563,0.0021211,,0.004045,-0.015812,0.026841,,0.024726
+ring_6_discs,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00056341,0.00051491,,0.00067148,-0.0028353,0.0070055,,0.0057079
+ring_6_discs,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,arc,2,1,,,-0.0014055,0.00085334,,0.0015299,-0.0071897,0.0068585,,0.0086728
+ring_6_discs,typical,10,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00036184,0.0020179,,0.0014723,0.0003267,0.0040968,,0.0029153
+ring_6_discs,typical,10,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00018818,0.0023342,,0.0016615,0.0015257,0.006206,,0.0046452
+ring_6_discs,typical,10,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0032876,0.002032,,0.0035882,-0.0066041,0.00011145,,0.0066046
+ring_6_discs,typical,10,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00010905,0.0033081,,0.0023419,-0.00093035,0.0046217,,0.0033984
+ring_6_discs,typical,10,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022962,0.0046884,,0.0040336,-0.0031376,0.0050403,,0.0047495
+ring_6_discs,typical,10,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0028503,0.0019711,,0.0031731,-0.0050085,0.0065593,,0.0068283
+ring_6_discs,typical,10,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0020157,0.00017711,,0.0020198,-0.0025945,0.0078168,,0.0061073
+ring_8_discs,hard,10,5.6789,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017759,0.0026205,,0.0025743,-0.011942,0.012052,,0.014735
+ring_8_discs,hard,10,5.6789,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00044736,0.0027356,,0.001986,-0.0044628,0.011768,,0.0094809
+ring_8_discs,hard,10,5.6789,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0080603,0.0038713,,0.0085134,-0.047389,0.048176,,0.05848
+ring_8_discs,hard,10,5.6789,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0044746,0.0027752,,0.0048866,-0.026368,0.013734,,0.028111
+ring_8_discs,hard,10,5.6789,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0036012,0.0038883,,0.0045316,-0.018341,0.022626,,0.024363
+ring_8_discs,hard,10,5.6789,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0075375,0.0092268,,0.0099731,-0.027321,0.0064825,,0.027706
+ring_8_discs,hard,10,5.6789,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017598,0.0079125,,0.0058665,-0.018244,0.024283,,0.025081
+ring_8_discs,hard,10,5.6789,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0080723,0.0047529,,0.0087453,-0.040264,0.0019407,,0.040288
+ring_8_discs,hard,10,5.6789,7,circle,radius under 10 m,25.13,24.63,True,True,True,circle,1,1,,,-0.0049274,0.0061218,,0.0066263,-0.025236,0.015878,,0.027868
+ring_8_discs,hard,10,5.6789,8,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0042206,0.0084592,,0.0073233,-0.022275,0.0094585,,0.023263
+ring_8_discs,hard,10,5.6789,9,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013676,0.0070196,,0.0051493,-0.0057956,0.0023993,,0.0060391
+ring_8_discs,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.00131,,0.0015407,-0.0022166,0.0046826,,0.0039848
+ring_8_discs,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073927,0.00066785,,0.00087774,-0.0067428,0.0046864,,0.0075133
+ring_8_discs,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013999,0.00060533,,0.0014642,-0.003939,0.0053655,,0.0054704
+ring_8_discs,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00030703,0.0018196,,0.0013232,-0.0028182,0.010202,,0.0077474
+ring_8_discs,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.001182,0.0019198,,0.0018004,-0.0048282,0.012622,,0.010152
+ring_8_discs,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0024485,0.0023925,,0.0029765,-0.0019694,0.011053,,0.0080617
+ring_8_discs,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013107,0.0019589,,0.0019074,-0.0021511,0.0049795,,0.0041271
+ring_8_discs,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00076668,0.0015771,,0.0013537,-0.0072673,0.0041841,,0.0078476
+ring_8_discs,typical,9,3,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00070819,0.0017188,,0.0014071,0.0017257,0.0076385,,0.0056692
+ring_8_discs,typical,9,3,8,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00028975,0.0031043,,0.0022144,0.0018644,0.0052524,,0.0041551
+ring_8_discs,typical,9,3,9,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013532,0.001957,,0.0019358,0.0023566,0.0064904,,0.0051582
+small_disc,hard,10,5.688,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001816,0.0024618,,0.0025228,-0.0069716,0.012902,,0.011528
+small_disc,hard,10,5.688,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00042731,0.0026602,,0.0019293,-0.010519,0.012628,,0.013878
+small_disc,hard,10,5.688,1,circle,radius under 10 m,20.1,20.1,True,True,True,circle,1,1,,,-0.0049328,0.0051887,,0.0061494,-0.023281,0.027684,,0.030463
+small_disc,hard,10,5.688,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00095602,0.0092787,,0.0066311,-0.016353,0.030767,,0.027252
+small_disc,hard,10,5.688,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0043551,0.0088886,,0.0076495,-0.022333,0.021133,,0.026895
+small_disc,hard,10,5.688,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0018099,0.0079568,,0.0059116,-0.019254,0.014648,,0.021875
+small_disc,hard,10,5.688,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053846,0.003748,,0.0060023,-0.031247,0.026816,,0.036588
+small_disc,hard,10,5.688,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00044817,0.0064482,,0.0045814,-0.019257,0.010469,,0.020637
+small_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012408,0.0013013,,0.001545,-0.0012181,0.0039821,,0.0030681
+small_disc,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00065757,,0.00086542,-0.0067428,0.0040075,,0.0073142
+small_disc,typical,9,3,1,circle,radius under 10 m,20.1,20.1,True,True,True,circle,1,1,,,-0.0016483,0.0040925,,0.0033311,-0.0027523,0.012786,,0.0094544
+small_disc,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-1.0267e-06,0.0014528,,0.0010277,-0.0038049,0.007205,,0.0063607
+small_disc,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00022065,0.00058636,,0.00047061,0.0010817,0.0032314,,0.002528
+small_disc,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013007,0.0019473,,0.0018946,-0.0021511,0.0049795,,0.0041271
+small_disc,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022535,0.00042352,,0.0022736,-0.0052845,0.00075069,,0.0053112
+small_disc,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026206,0.00090662,,0.0026981,-0.0041833,0.0063948,,0.0061619
+spokes,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0008419,0.0010174,,0.0011078,0.0012368,0.0020651,,0.0019138
+spokes,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,174.46,True,True,True,circle,1,1,,,-0.00037017,0.0010636,,0.00083817,-0.0094201,0.0020369,,0.0095297
+spokes,clean,9,3,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.0019762,0.0013018,,0.0021802,0.070276,0.004303,,0.070341
+spokes,clean,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00031309,0.00052629,,,-0.010111,0.010305
+spokes,clean,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00014917,0.0011915,,,0.0052011,0.0055711
+spokes,clean,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0012241,0.0024068,,,-0.0020042,0.0029848
+spokes,clean,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00015561,0.0014025,,,-0.0018822,0.0028977
+spokes,clean,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0012959,0.001362,,,-0.011509,0.011689
+spokes,clean,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-2.7141e-05,0.0012641,,,0.0086355,0.0088759
+spokes,clean,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0011519,0.0012399,,,-0.011507,0.011508
+spokes,clean,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00076918,0.00077517,,,0.0086256,0.0086259
+spokes,clean,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00094252,0.0010786,,,-0.016398,0.016923
+spokes,clean,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00043835,0.00052454,,,0.0095031,0.010388
+spokes,clean,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0028746,0.0029805,,,0.016408,0.016548
+spokes,clean,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00064105,0.001271,,,-0.020317,0.020429
+spokes,clean,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00076677,0.0020766,,,-0.0057606,0.0061966
+spokes,clean,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00028865,0.00079789,,,-0.00013417,0.0023002
+spokes,clean,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0014639,0.0017182,,,0.008994,0.009292
+spokes,clean,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00055212,0.00098732,,,-0.012872,0.01308
+spokes,clean,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00036825,0.00043845,,,-0.0015467,0.0026678
+spokes,clean,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00066635,0.000824,,,-0.0033233,0.0039768
+spokes,clean,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-6.2887e-05,0.00063003,,,0.008667,0.008669
+spokes,clean,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00013501,0.00015925,,,-0.013553,0.013554
+spokes,clean,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,1.4172e-05,0.0011182,,,-0.008352,0.0092111
+spokes,clean,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00028413,0.00031251,,,0.005438,0.0066874
+spokes,clean,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0010115,0.0021421,,,-0.010252,0.010458
+spokes,clean,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-8.2077e-05,0.0013355,,,0.0053291,0.0057137
+spokes,hard,10,5.7472,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0020083,0.0028289,,0.0028445,-0.0030578,0.012898,,0.0096402
+spokes,hard,10,5.7472,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,172.96,True,True,True,circle,1,1,,,0.00019128,0.0028134,,0.0019938,-0.018717,0.01211,,0.020673
+spokes,hard,10,5.7472,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.00085102,0.014208,,0.010083,0.075302,0.029769,,0.078146
+spokes,hard,10,5.7472,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0011815,0.0014934,,,-0.0072131,0.0094362
+spokes,hard,10,5.7472,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0045661,0.0048464,,,0.0016748,0.0063082
+spokes,hard,10,5.7472,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0039876,0.0044459,,,0.030295,0.033223
+spokes,hard,10,5.7472,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0029308,0.0035212,,,-0.044484,0.046528
+spokes,hard,10,5.7472,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00033158,0.001489,,,0.023036,0.028156
+spokes,hard,10,5.7472,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0032388,0.0049001,,,-0.036215,0.039668
+spokes,hard,10,5.7472,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-8.1482e-05,0.0036676,,,0.0099874,0.011055
+spokes,hard,10,5.7472,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00087154,0.0061056,,,-0.015566,0.016271
+spokes,hard,10,5.7472,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,0.0054877,0.01066,,,-0.014214,0.015698
+spokes,hard,10,5.7472,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,0.0018404,0.0038613,,,0.015239,0.016631
+spokes,hard,10,5.7472,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0034541,0.0037932,,,-0.02326,0.033205
+spokes,hard,10,5.7472,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0029291,0.0039739,,,0.018308,0.029945
+spokes,hard,10,5.7472,8,line,path 0.6 m wide,24,24,False,False,False,,0,0.729,1,1,,,,,,,0.074923,0.085107
+spokes,hard,10,5.7472,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.948,,,,,0.0080084,0.0082112,,,0.017922,0.017932
+spokes,hard,10,5.7472,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.938,,,,,0.0014707,0.0033921,,,0.023858,0.027442
+spokes,hard,10,5.7472,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00099317,0.0017427,,,-0.036025,0.038491
+spokes,hard,10,5.7472,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00033421,0.0015104,,,-0.11658,0.11772
+spokes,hard,10,5.7472,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0042675,0.0050477,,,0.10342,0.10469
+spokes,hard,10,5.7472,11,line,path 0.6 m wide,24,20.5,False,True,False,,0,0.695,1,1,,,,,,,-0.038027,0.037611
+spokes,hard,10,5.7472,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,0.0054479,0.0056174,,,0.034546,0.034862
+spokes,hard,10,5.7472,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.865,,,,,-0.0068155,0.0071159,,,-0.019596,0.02079
+spokes,hard,10,5.7472,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.875,,,,,-0.0029861,0.0030001,,,0.018628,0.01988
+spokes,hard,10,5.7472,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0049122,0.0099927,,,-0.10526,0.10792
+spokes,hard,10,5.7472,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.014557,0.014834,,,0.086283,0.089514
+spokes,hard,9,5.1401,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.00067445,0.0037047,,0.0027063,-0.007271,0.013235,,0.011894
+spokes,hard,9,5.1401,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,173.46,True,True,True,circle,1,1,,,-0.0017086,0.0013827,,0.0019735,-0.02073,0.013324,,0.022832
+spokes,hard,9,5.1401,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.0046024,0.0051336,,0.0058618,0.033186,0.031323,,0.039858
+spokes,hard,9,5.1401,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0023556,0.0037773,,,-0.00079942,0.0060541
+spokes,hard,9,5.1401,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0014551,0.004181,,,0.00026477,0.0060069
+spokes,hard,9,5.1401,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0070879,0.0070946,,,0.0083719,0.025723
+spokes,hard,9,5.1401,3,line,path 0.6 m wide,24,24,False,True,True,,0,0.99,1,1,,,,,,,-0.024823,0.034752
+spokes,hard,9,5.1401,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0089487,0.0095074,,,0.089869,0.09066
+spokes,hard,9,5.1401,4,line,path 0.6 m wide,24,22.75,True,True,True,line,1,0.989,,,,,-0.002754,0.0031899,,,-0.10998,0.10988
+spokes,hard,9,5.1401,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0032553,0.0069915,,,0.019735,0.023804
+spokes,hard,9,5.1401,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0028601,0.004394,,,-0.031614,0.034301
+spokes,hard,9,5.1401,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.896,,,,,-0.015544,0.015605,,,0.016497,0.04459
+spokes,hard,9,5.1401,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.896,,,,,-0.0050863,0.0074943,,,-0.036444,0.055175
+spokes,hard,9,5.1401,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.007182,0.0071839,,,0.026328,0.028181
+spokes,hard,9,5.1401,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0056619,0.0058768,,,-0.038635,0.039922
+spokes,hard,9,5.1401,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0034207,0.0034524,,,-0.036167,0.036659
+spokes,hard,9,5.1401,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.00085097,0.0016427,,,0.021609,0.022421
+spokes,hard,9,5.1401,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0011442,0.0026994,,,0.096945,0.099972
+spokes,hard,9,5.1401,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0048901,0.0052733,,,-0.11141,0.11406
+spokes,hard,9,5.1401,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0038283,0.0042419,,,-0.047584,0.049008
+spokes,hard,9,5.1401,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0031208,0.0038049,,,0.037451,0.039246
+spokes,hard,9,5.1401,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0022177,0.0032299,,,0.038055,0.040314
+spokes,hard,9,5.1401,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0093022,0.011029,,,-0.039961,0.04212
+spokes,hard,9,5.1401,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.927,,,,,0.0028519,0.0029756,,,0.1773,0.18206
+spokes,hard,9,5.1401,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.927,,,,,-0.0026781,0.0078903,,,-0.17629,0.18107
+spokes,hard,9,5.1401,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0067953,0.009615,,,0.01482,0.017911
+spokes,hard,9,5.1401,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0046535,0.0051542,,,-0.019126,0.021611
+spokes,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00062682,0.0003996,,0.00068821,-0.0043946,0.0057149,,0.0059704
+spokes,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,174.46,True,True,True,circle,1,1,,,-0.0013234,0.00075006,,0.001426,-0.010728,0.0055836,,0.011432
+spokes,typical,10,3,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.0019163,0.0019012,,0.0023406,0.060341,0.021734,,0.062244
+spokes,typical,10,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0015231,0.0021008,,,-0.030454,0.031047
+spokes,typical,10,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00030901,0.0018953,,,0.024624,0.025356
+spokes,typical,10,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.00086533,0.0014067,,,-0.080922,0.081953
+spokes,typical,10,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00023671,0.00028208,,,0.075135,0.076248
+spokes,typical,10,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00049984,0.00054652,,,-0.037308,0.037751
+spokes,typical,10,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0012135,0.0014679,,,0.034536,0.035017
+spokes,typical,10,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0011907,0.0017452,,,-0.00038199,0.004485
+spokes,typical,10,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0014922,0.0015457,,,-0.0054134,0.0070076
+spokes,typical,10,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00086591,0.00088327,,,-0.012571,0.014593
+spokes,typical,10,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00095991,0.0012097,,,0.004738,0.0088087
+spokes,typical,10,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00062161,0.0020951,,,0.017389,0.017489
+spokes,typical,10,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0010698,0.0011981,,,-0.024246,0.024318
+spokes,typical,10,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.802,,,,,-3.759e-05,0.0011858,,,-0.0043192,0.0074348
+spokes,typical,10,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00068631,0.0010646,,,-0.00053764,0.0060736
+spokes,typical,10,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00077319,0.0011583,,,0.011788,0.017745
+spokes,typical,10,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00062096,0.003149,,,-0.016635,0.02127
+spokes,typical,10,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00062338,0.0010599,,,0.0047385,0.0075039
+spokes,typical,10,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00033685,0.00077811,,,-0.0095896,0.01121
+spokes,typical,10,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0020448,0.0020711,,,0.017853,0.018491
+spokes,typical,10,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0021814,0.0023105,,,-0.022723,0.02323
+spokes,typical,10,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.00056607,0.0016843,,,-0.030848,0.031726
+spokes,typical,10,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0013498,0.002947,,,0.023964,0.025082
+spokes,typical,10,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0013041,0.0022265,,,-0.013062,0.013227
+spokes,typical,10,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00025578,0.0022237,,,0.0091916,0.009424
+spokes_one_missing,hard,10,5.6963,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0020757,0.0026258,,0.0027949,-0.0031575,0.013227,,0.0098935
+spokes_one_missing,hard,10,5.6963,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,173.71,True,True,True,circle,1,1,,,0.00015142,0.003055,,0.0021662,-0.017794,0.012465,,0.019926
+spokes_one_missing,hard,10,5.6963,1,circle,radius under 10 m,31.41,24.68,True,True,True,circle,1,1,,,-0.0029924,0.01347,,0.0098434,0.066289,0.021792,,0.067921
+spokes_one_missing,hard,10,5.6963,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00091513,0.0016065,,,-0.0037296,0.0083778
+spokes_one_missing,hard,10,5.6963,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0036797,0.0041495,,,-0.0017984,0.0077124
+spokes_one_missing,hard,10,5.6963,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0034192,0.0040982,,,0.030466,0.032311
+spokes_one_missing,hard,10,5.6963,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0028702,0.0035191,,,-0.043705,0.045011
+spokes_one_missing,hard,10,5.6963,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.00016216,0.0014651,,,0.018208,0.025461
+spokes_one_missing,hard,10,5.6963,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0025723,0.0047327,,,-0.030451,0.035268
+spokes_one_missing,hard,10,5.6963,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0012075,0.0042395,,,0.0108,0.01331
+spokes_one_missing,hard,10,5.6963,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0011083,0.006093,,,-0.016392,0.018143
+spokes_one_missing,hard,10,5.6963,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,0.0041811,0.009466,,,-0.0069605,0.007163
+spokes_one_missing,hard,10,5.6963,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,0.00053022,0.0047497,,,0.0090391,0.0091964
+spokes_one_missing,hard,10,5.6963,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0041396,0.0046557,,,-0.022207,0.032086
+spokes_one_missing,hard,10,5.6963,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0035033,0.004505,,,0.018323,0.02953
+spokes_one_missing,hard,10,5.6963,8,line,path 0.6 m wide,24,24,False,False,False,,0,0.781,1,1,,,,,,,0.064924,0.072551
+spokes_one_missing,hard,10,5.6963,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0062856,0.0073759,,,0.017036,0.017125
+spokes_one_missing,hard,10,5.6963,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.938,,,,,0.0022611,0.0029838,,,0.0086461,0.013632
+spokes_one_missing,hard,10,5.6963,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00073301,0.0014126,,,-0.020869,0.023378
+spokes_one_missing,hard,10,5.6963,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00011983,0.00091164,,,-0.11837,0.11972
+spokes_one_missing,hard,10,5.6963,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0039987,0.0047944,,,0.10614,0.10764
+spokes_one_missing,hard,10,5.6963,11,line,path 0.6 m wide,24,20.5,False,False,False,,0,0.695,1,1,,,,,,,-0.0027265,0.006954
+spokes_one_missing,hard,10,5.6963,11,line,path 0.6 m wide,24,24,True,False,True,line,1,0.958,,,,,0.0071432,0.0078384,,,0.029826,0.038959
+spokes_one_missing,hard,10,5.6963,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.865,,,,,-0.0043141,0.0053392,,,0.015561,0.015677
+spokes_one_missing,hard,10,5.6963,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.875,,,,,-0.0071466,0.00715,,,-0.019476,0.019569
+spokes_one_missing,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012591,0.0012486,,0.0015382,-0.0022351,0.0048132,,0.0040719
+spokes_one_missing,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,175.21,True,True,True,circle,1,1,,,-0.00090682,0.00093062,,0.0011182,-0.010751,0.0048456,,0.011267
+spokes_one_missing,typical,9,3,1,circle,radius under 10 m,31.41,24.68,True,True,True,circle,1,1,,,-0.001606,0.0035375,,0.0029286,0.060263,0.0059664,,0.060242
+spokes_one_missing,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,8.9872e-05,0.00085839,,,0.014881,0.015366
+spokes_one_missing,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0003579,0.00041004,,,-0.019766,0.020132
+spokes_one_missing,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0008432,0.0023248,,,0.01232,0.012321
+spokes_one_missing,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00056907,0.00078972,,,-0.018182,0.018183
+spokes_one_missing,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0021983,0.0022008,,,0.013141,0.013763
+spokes_one_missing,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,4.3343e-05,0.0022617,,,-0.017013,0.017501
+spokes_one_missing,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00054601,0.00055069,,,0.02545,0.02566
+spokes_one_missing,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00043998,0.0011125,,,-0.030345,0.03052
+spokes_one_missing,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0011221,0.0028913,,,-0.013535,0.013898
+spokes_one_missing,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0010148,0.0033603,,,0.0046266,0.005604
+spokes_one_missing,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.002332,0.0027432,,,0.00079874,0.00080141
+spokes_one_missing,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00012688,0.0017609,,,-0.004716,0.0047164
+spokes_one_missing,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00035001,0.00043733,,,-0.0022715,0.0045253
+spokes_one_missing,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0011236,0.0017573,,,-0.0056288,0.0068561
+spokes_one_missing,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00068971,0.00069848,,,-0.019068,0.019068
+spokes_one_missing,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00096981,0.0011902,,,0.011171,0.011171
+spokes_one_missing,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0013298,0.0013355,,,-0.037019,0.037254
+spokes_one_missing,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,2.2454e-05,0.00023698,,,0.033102,0.033364
+spokes_one_missing,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0013618,0.0028855,,,-0.014218,0.014556
+spokes_one_missing,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0003519,0.0006048,,,0.0082834,0.0088529
+spokes_one_missing,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00061357,0.00087896,,,-0.0067994,0.0075087
+spokes_one_missing,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00077657,0.00085608,,,0.005853,0.0066628
+standing_islands,clean,9,3,0,circle,radius 10 m or more,188.49,188.49,True,True,True,circle,1,1,,,-0.00085734,0.00093264,,0.001082,0.0012513,0.0024804,,0.0021547
+standing_islands,clean,9,3,1,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00031101,0.002337,,0.0016819,-0.0025042,0.011518,,0.0085241
+standing_islands,clean,9,3,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00040227,0.0031601,,0.0022708,0.00052942,0.0078554,,0.0055794
+standing_islands,clean,9,3,3,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.001254,0.0027138,,0.0022929,-0.004417,0.0050756,,0.005693
+standing_islands,clean,9,3,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0011144,0.0023343,,0.0019921,0.0025928,0.0025345,,0.0031517
+standing_islands,clean,9,3,5,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0016757,0.0014702,,0.0019724,-0.0024214,0.0094898,,0.0071364
+standing_islands,clean,9,3,6,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-9.5506e-05,0.0010462,,0.0007465,0.00052771,0.0053898,,0.0038473
+standing_islands,clean,9,3,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-3.2676e-05,0.0035731,,0.0025269,-0.0045019,0.0061612,,0.0062671
+standing_islands,clean,9,3,8,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.001091,0.0015628,,0.0015531,-0.0060848,0.0019223,,0.0062351
+standing_islands,hard,10,5.3685,0,circle,radius 10 m or more,188.49,186.74,True,True,True,circle,1,1,,,0.0015704,0.0026855,,0.002472,-0.0052866,0.022105,,0.016539
+standing_islands,hard,10,5.3685,1,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0042025,0.014403,,0.011024,0.0053791,0.027229,,0.019974
+standing_islands,hard,10,5.3685,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.012886,0.014765,,0.016599,0.00034429,0.01846,,0.013057
+standing_islands,hard,10,5.3685,3,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0025033,0.0012902,,0.0026646,-0.0036553,0.012303,,0.0094412
+standing_islands,hard,10,5.3685,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.008794,0.0039206,,0.0092219,-0.019658,0.014387,,0.02215
+standing_islands,hard,10,5.3685,5,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,0.00033629,0.019185,,0.013569,0.023485,0.02826,,0.030786
+standing_islands,hard,10,5.3685,6,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.003822,0.0059615,,0.0056922,-0.0025713,0.010057,,0.0075652
+standing_islands,hard,10,5.3685,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0047968,0.0011062,,0.0048604,-0.011622,0.0091315,,0.013302
+standing_islands,hard,10,5.3685,8,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0045236,0.0037123,,0.0052308,0.0058753,0.021724,,0.016436
+standing_islands,hard,9,5.2517,0,circle,radius 10 m or more,188.49,186.99,True,True,True,circle,1,1,,,-0.0016226,0.0037462,,0.0031157,-0.0085597,0.0065408,,0.0097543
+standing_islands,hard,9,5.2517,1,circle,radius under 10 m,18.84,18.84,True,False,True,arc,1,0.921,,,0.0050447,0.0012941,,0.005127,0.14694,0.15552,,0.18191
+standing_islands,hard,9,5.2517,2,circle,radius under 10 m,18.84,18.84,False,False,False,,0,0.592,0.276,0.684,,,,,0.2675,0.287,,0.33022
+standing_islands,hard,9,5.2517,3,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0029227,0.0061726,,0.0052547,-0.0031043,0.005387,,0.0049155
+standing_islands,hard,9,5.2517,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0091936,0.0022968,,0.0093364,-0.0091604,0.0048561,,0.0097847
+standing_islands,hard,9,5.2517,5,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,0.0091416,0.0086854,,0.011008,0.020794,0.020739,,0.025415
+standing_islands,hard,9,5.2517,6,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,0.0012935,0.0038163,,0.0029921,0.0088072,0.0014969,,0.0088704
+standing_islands,hard,9,5.2517,7,circle,radius under 10 m,18.84,17.6,True,True,True,circle,1,1,,,-0.004909,0.0035735,,0.0055506,-0.0084416,0.015969,,0.014444
+standing_islands,hard,9,5.2517,8,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0029028,0.010112,,0.0077197,0.019507,0.0072321,,0.020163
+standing_islands,typical,10,3,0,circle,radius 10 m or more,188.49,188.49,True,True,True,circle,1,1,,,-0.00054607,0.00052006,,0.00065903,-0.0025462,0.0053338,,0.0045508
+standing_islands,typical,10,3,1,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00024499,0.00062667,,0.00050723,0.004914,0.0041743,,0.0057311
+standing_islands,typical,10,3,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00075509,0.0043896,,0.003195,8.1419e-05,0.0041365,,0.0029262
+standing_islands,typical,10,3,3,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00088431,0.0015095,,0.0013866,0.0010515,0.0077275,,0.0055636
+standing_islands,typical,10,3,4,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00031656,0.0031145,,0.0022252,0.0028447,0.0021776,,0.0032345
+standing_islands,typical,10,3,5,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.00074255,0.0013033,,0.001184,0.0036132,0.011128,,0.0086543
+standing_islands,typical,10,3,6,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0035217,0.0037736,,0.0044194,-0.00046759,0.0095861,,0.0067951
+standing_islands,typical,10,3,7,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0010161,0.0021465,,0.001827,-0.0043339,0.0069141,,0.0065361
+standing_islands,typical,10,3,8,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0012442,0.0045412,,0.0034443,0.0020307,0.0037583,,0.0033442
+star,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00086824,0.00096717,,0.0011056,0.0012005,0.003229,,0.0025797
+star,clean,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00015562,0.0010924,,0.00078855,-0.0044581,0.0032007,,0.0049999
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,0.00065959,0.0014456,,,0.0026696,0.083322
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,-0.00093634,0.0012795,,,-0.023559,0.054307
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.0007497,0.00086013,,,-0.0276,0.052709
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00065847,0.0031784,,,0.00066594,0.082325
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.947,,,,,-3.3773e-05,0.0005934,,,-0.0020741,0.082562
+star,clean,9,3,1,line,side of an area,14.32,14.07,False,True,False,,0,0.702,0.263,0.947,,,,,,,-0.022967,0.05461
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.0020696,0.0026573,,,-0.0022785,0.082578
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,-4.8398e-05,0.0029577,,,-0.04038,0.069201
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,-4.4642e-05,0.0018585,,,-0.021476,0.053303
+star,clean,9,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.965,,,,,-0.0010547,0.0010551,,,-0.0011102,0.082936
+star,clean,9,3,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0023565,0.0016775,,0.0026386,-0.0035715,0.0030307,,0.0041658
+star,hard,10,5.6666,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,False,True,False,,0,0.926,1,1,,,,,-0.045277,0.013943,,0.046312
+star,hard,10,5.6666,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,arc,1,0.99,,,0.00041255,0.0026527,,0.0019155,-0.036776,0.014187,,0.038082
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00022376,0.0018038,,,0.008157,0.08242
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.0038292,0.0038973,,,-0.0040525,0.084192
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,0.0064321,0.0072244,,,0.0072537,0.08354
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.947,,,,,-0.00083986,0.0041944,,,0.011917,0.084244
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,-0.0033598,0.0035084,,,-0.0044783,0.081229
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,-0.0020126,0.0039815,,,0.0050933,0.082595
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.965,,,,,0.00041558,0.00084504,,,-0.016528,0.082153
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.965,,,,,0.00094931,0.0010321,,,0.0056212,0.084465
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,0.001935,0.0019355,,,-0.010803,0.082318
+star,hard,10,5.6666,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00544,0.0059723,,,-0.0040311,0.085171
+star,hard,10,5.6666,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.004143,0.0024541,,0.0044923,-0.0035908,0.013194,,0.010002
+star,hard,9,5.3569,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.99,True,True,True,circle,1,1,,,-0.0013976,0.0035276,,0.0028667,-0.02716,0.0076201,,0.027666
+star,hard,9,5.3569,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,180.71,True,True,True,circle,1,1,,,-0.0017771,0.0025476,,0.0025406,-0.01557,0.0076309,,0.01647
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.0014289,0.0021093,,,0.0010892,0.081446
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,3.9571e-05,0.00095709,,,-0.015427,0.084955
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.965,,,,,0.00031766,0.0016422,,,0.012672,0.084455
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,0.0019201,0.0024279,,,0.0089068,0.084793
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.947,,,,,0.0076843,0.0089675,,,-0.0054909,0.087101
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,False,True,False,,0,0.474,0.912,0.912,,,,,,,0.036022,0.053021
+star,hard,9,5.3569,1,line,side of an area,14.32,13.09,True,True,True,line,1,0.962,,,,,-0.0022522,0.003434,,,0.0050497,0.080028
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,0.00079389,0.002612,,,-0.029283,0.083899
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.965,,,,,0.006096,0.0075963,,,-0.020048,0.084337
+star,hard,9,5.3569,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.982,,,,,0.00068819,0.0025134,,,-0.0096326,0.080769
+star,hard,9,5.3569,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0083781,0.00084633,,0.0083995,-0.0089908,0.010124,,0.011499
+star,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00064343,0.0005173,,0.00074074,-0.003813,0.0061137,,0.0057646
+star,typical,10,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.0013701,0.00079711,,0.0014818,-0.0071678,0.0059755,,0.0083208
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,False,True,line,1,1,,,,,0.0021983,0.0022111,,,0.00031563,0.081973
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00065617,0.00073054,,,0.005266,0.084379
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.0011423,0.0021977,,,-0.0067471,0.082113
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,0.947,,,,,0.00045541,0.0018525,,,0.0027414,0.083009
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,-0.00071554,0.00074289,,,-0.0061191,0.082355
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00063938,0.00073134,,,-0.0011457,0.083815
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00082218,0.0011904,,,0.0020848,0.083285
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.00036092,0.00044592,,,-0.0012345,0.083599
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,True,True,line,1,1,,,,,0.001747,0.0019716,,,-0.0020608,0.081586
+star,typical,10,3,1,line,side of an area,14.32,14.07,True,False,True,line,1,1,,,,,-0.0012329,0.0013088,,,-0.048077,0.072673
+star,typical,10,3,2,circle,radius under 10 m,18.84,18.84,True,True,True,circle,1,1,,,-0.0042155,0.0010839,,0.0042848,-0.0031563,0.0019814,,0.0034537
+thin_outer_ring,clean,9,3,0,circle,"ring under 0.8 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.00018742,0.00087131,,0.00064468,-0.0027327,0.0031335,,0.0035183
+thin_outer_ring,clean,9,3,0,circle,"ring under 0.8 m wide, radius 10 m or more",185.35,185.35,True,True,True,circle,1,1,,,-0.00036361,0.00045613,,0.00048696,0.0019248,0.0031097,,0.0029224
+thin_outer_ring,clean,9,3,1,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00061786,0.001291,,0.0011028,0.00022466,0.0047209,,0.0033458
+thin_outer_ring,clean,9,3,2,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0012743,0.0016995,,0.0017519,0.0052885,0.0047668,,0.0062703
+thin_outer_ring,clean,9,3,3,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0008337,0.0013056,,0.0012443,0.00036644,0.0023638,,0.0017114
+thin_outer_ring,clean,9,3,4,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0017537,0.0010161,,0.0018955,0.0013643,0.0059353,,0.0044126
+thin_outer_ring,clean,9,3,5,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00072785,0.0015494,,0.0013157,0.0002945,0.0032198,,0.0022958
+thin_outer_ring,clean,9,3,6,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0008389,0.001781,,0.0015136,0.0052164,0.0040775,,0.0059594
+thin_outer_ring,clean,9,3,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026239,0.002134,,0.0030272,0.0029008,0.0050671,,0.0046091
+thin_outer_ring,hard,10,5.2762,0,circle,"ring under 0.8 m wide, radius 10 m or more",188.49,186.74,False,True,False,,0,0.59,1,1,,,,,-0.014035,0.015455,,0.017868
+thin_outer_ring,hard,10,5.2762,0,circle,"ring under 0.8 m wide, radius 10 m or more",185.35,183.6,False,True,False,,0,0.664,1,1,,,,,-0.00011035,0.015424,,0.010905
+thin_outer_ring,hard,10,5.2762,1,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0080169,0.0030601,,0.0083043,-0.029195,0.019095,,0.032185
+thin_outer_ring,hard,10,5.2762,2,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00061361,0.0034802,,0.0025366,-0.01319,0.020313,,0.019517
+thin_outer_ring,hard,10,5.2762,3,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0047157,0.0031468,,0.0052149,-0.019169,0.030175,,0.028717
+thin_outer_ring,hard,10,5.2762,4,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,0.001295,0.0097498,,0.0070138,-0.024112,0.013312,,0.025893
+thin_outer_ring,hard,10,5.2762,5,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0041937,0.00646,,0.0062027,-0.021072,0.023029,,0.026654
+thin_outer_ring,hard,10,5.2762,6,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0032817,0.0093811,,0.0074031,-0.038148,0.017793,,0.040186
+thin_outer_ring,hard,10,5.2762,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078765,0.0066053,,0.0091596,-0.018228,0.010344,,0.019647
+thin_outer_ring,hard,9,5.9245,0,circle,"ring under 0.8 m wide, radius 10 m or more",188.49,186.99,False,True,False,,0,0.537,1,1,,,,,-0.014534,0.018675,,0.0197
+thin_outer_ring,hard,9,5.9245,0,circle,"ring under 0.8 m wide, radius 10 m or more",185.35,184.1,False,True,False,,0,0.621,0.946,0.959,,,,,-0.0027793,0.018697,,0.013531
+thin_outer_ring,hard,9,5.9245,1,circle,radius under 10 m,28.27,28.27,True,False,True,arc,1,0.86,,,0.0042793,0.003437,,0.0049208,-0.049607,0.056882,,0.064003
+thin_outer_ring,hard,9,5.9245,2,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00018806,0.023742,,0.016789,-0.073913,0.082593,,0.094498
+thin_outer_ring,hard,9,5.9245,3,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00053795,0.0053302,,0.0038075,-0.011709,0.013746,,0.015226
+thin_outer_ring,hard,9,5.9245,4,circle,radius under 10 m,28.27,27.77,True,True,True,circle,1,1,,,-0.0084214,0.0072017,,0.009929,-0.011795,0.030577,,0.024853
+thin_outer_ring,hard,9,5.9245,5,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,0.0027157,0.0058302,,0.0049357,-0.0088447,0.0085187,,0.010704
+thin_outer_ring,hard,9,5.9245,6,circle,radius under 10 m,28.27,27.28,True,True,True,circle,1,1,,,-0.0062498,0.0060949,,0.007622,-0.0018572,0.01128,,0.0082812
+thin_outer_ring,hard,9,5.9245,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0055408,0.0039481,,0.0062053,-0.034558,0.018181,,0.036891
+thin_outer_ring,typical,10,3,0,circle,"ring under 0.8 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,0.00026847,0.0006625,,0.00054075,-0.003951,0.001418,,0.0040764
+thin_outer_ring,typical,10,3,0,circle,"ring under 0.8 m wide, radius 10 m or more",185.35,185.35,True,True,True,circle,1,1,,,-0.00064158,0.00079055,,0.00085148,-0.00010803,0.00139,,0.00098923
+thin_outer_ring,typical,10,3,1,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00084186,0.0023624,,0.001871,0.00029137,0.0047641,,0.0033813
+thin_outer_ring,typical,10,3,2,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0016493,0.00052981,,0.0016916,0.00054619,0.012436,,0.0088097
+thin_outer_ring,typical,10,3,3,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0017253,0.0012384,,0.0019351,0.00041203,0.0041679,,0.0029758
+thin_outer_ring,typical,10,3,4,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.00040539,0.0027519,,0.001988,0.0010212,0.0057099,,0.0041643
+thin_outer_ring,typical,10,3,5,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,8.4222e-05,0.0015248,,0.0010819,-0.00023959,0.0076893,,0.0054427
+thin_outer_ring,typical,10,3,6,circle,radius under 10 m,28.27,28.27,True,True,True,circle,1,1,,,-0.0033994,0.001914,,0.0036592,-0.0021036,0.007396,,0.0056382
+thin_outer_ring,typical,10,3,7,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00072097,0.0040897,,0.0029808,0.0039766,0.019334,,0.014231
+twin_band,hard,10,5.7511,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017258,0.0025204,,0.0024882,-0.0099559,0.012055,,0.013165
+twin_band,hard,10,5.7511,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00045738,0.0027337,,0.0019858,-0.008487,0.011779,,0.011962
+twin_band,hard,10,5.7511,1,circle,radius 10 m or more,125.66,124.16,True,True,True,circle,1,1,,,-0.0024986,0.0016365,,0.0027558,-0.0011759,0.011916,,0.0085066
+twin_band,hard,10,5.7511,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,0.00066911,0.0019279,,0.0015189,-0.01252,0.011852,,0.015068
+twin_band,hard,10,5.7511,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.002096,0.0078963,,0.0059649,-0.014378,0.0077707,,0.015395
+twin_band,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013112,,0.0015412,-0.0022166,0.0046826,,0.0039848
+twin_band,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073928,0.00065742,,0.0008738,-0.0067428,0.0046864,,0.0075133
+twin_band,typical,9,3,1,circle,radius 10 m or more,125.66,125.66,True,True,True,circle,1,1,,,-0.00099818,0.00048789,,0.0010565,-0.00038204,0.0029232,,0.0021023
+twin_band,typical,9,3,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,-0.0004084,0.0012304,,0.00096155,-0.0058611,0.0031275,,0.0062646
+twin_band,typical,9,3,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.00087682,0.0013262,,0.0012842,-0.0021632,0.0067664,,0.0052517
+twin_centre_10cm,hard,10,5.7511,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017258,0.0025118,,0.0024838,-0.0099569,0.012056,,0.013167
+twin_centre_10cm,hard,10,5.7511,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00047744,0.0027541,,0.0020045,-0.0084879,0.011781,,0.011963
+twin_centre_10cm,hard,10,5.7511,1,circle,radius 10 m or more,125.66,124.16,True,True,True,circle,1,1,,,-0.0028496,0.001473,,0.0030395,-0.00017526,0.042486,,0.030077
+twin_centre_10cm,hard,10,5.7511,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,0.00073071,0.00020124,,0.00074503,-0.010516,0.058417,,0.042637
+twin_centre_10cm,hard,10,5.7511,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.0021161,0.0079061,,0.0059785,-0.014378,0.0077705,,0.015395
+twin_centre_10cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012408,0.0013112,,0.0015492,-0.0022166,0.0046826,,0.0039848
+twin_centre_10cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073928,0.00065742,,0.0008738,-0.0067428,0.0046864,,0.0075133
+twin_centre_10cm,typical,9,3,1,circle,radius 10 m or more,125.66,125.66,True,True,True,circle,1,1,,,-0.00099818,0.0004965,,0.0010585,-0.00037895,0.049051,,0.034687
+twin_centre_10cm,typical,9,3,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,-0.00058398,0.00089501,,0.00086166,-0.0068569,0.051275,,0.036907
+twin_centre_10cm,typical,9,3,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.00087682,0.0013262,,0.0012842,-0.0021632,0.0067664,,0.0052517
+twin_centre_20cm,hard,10,5.7509,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017258,0.0025184,,0.0024871,-0.009954,0.012054,,0.013163
+twin_centre_20cm,hard,10,5.7509,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00048746,0.0027738,,0.0020203,-0.0084864,0.011776,,0.01196
+twin_centre_20cm,hard,10,5.7509,1,circle,radius 10 m or more,125.66,124.16,True,True,True,circle,1,1,,,-0.002649,0.0017449,,0.0029254,-0.0011739,0.096775,,0.068546
+twin_centre_20cm,hard,10,5.7509,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,0.00015319,0.0016597,,0.0011839,-0.0085081,0.10408,,0.074105
+twin_centre_20cm,hard,10,5.7509,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.002096,0.0078963,,0.0059649,-0.014378,0.0077703,,0.015394
+twin_centre_20cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013112,,0.0015412,-0.0022166,0.0046826,,0.0039848
+twin_centre_20cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073928,0.00065742,,0.0008738,-0.0067428,0.0046864,,0.0075133
+twin_centre_20cm,typical,9,3,1,circle,radius 10 m or more,125.66,125.66,True,True,True,circle,1,1,,,-0.0010281,0.00046717,,0.0010803,-0.00038259,0.099051,,0.070042
+twin_centre_20cm,typical,9,3,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,-0.00088102,0.0017158,,0.0014997,-0.0058615,0.10089,,0.071596
+twin_centre_20cm,typical,9,3,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.00087682,0.0013268,,0.0012845,-0.0021632,0.0067664,,0.0052517
+twin_centre_30cm,hard,10,5.7501,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017358,0.0025639,,0.0025175,-0.0099516,0.011749,,0.013022
+twin_centre_30cm,hard,10,5.7501,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00046741,0.0027646,,0.0020095,-0.0084853,0.011465,,0.011807
+twin_centre_30cm,hard,10,5.7501,1,circle,radius 10 m or more,125.66,124.16,True,True,True,circle,1,1,,,-0.0027192,0.001705,,0.002979,-0.00016742,0.1576,,0.11123
+twin_centre_30cm,hard,10,5.7501,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,-0.00097783,0.0017695,,0.0015883,-0.0095072,0.14249,,0.10123
+twin_centre_30cm,hard,10,5.7501,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.002096,0.0079061,,0.0059714,-0.014377,0.0077685,,0.015393
+twin_centre_30cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012408,0.0013,,0.0015445,-0.0022166,0.0046826,,0.0039848
+twin_centre_30cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00073928,0.00065742,,0.0008738,-0.0067428,0.0046864,,0.0075133
+twin_centre_30cm,typical,9,3,1,circle,radius 10 m or more,125.66,125.66,True,True,True,circle,1,1,,,-0.00099818,0.00048615,,0.0010561,-0.00039013,0.15198,,0.10746
+twin_centre_30cm,typical,9,3,2,circle,radius 10 m or more,106.81,106.81,True,True,True,circle,1,1,,,-0.00046086,0.002478,,0.0018121,-0.005868,0.14778,,0.10468
+twin_centre_30cm,typical,9,3,3,circle,radius under 10 m,37.7,37.7,True,True,True,circle,1,1,,,-0.00087682,0.0013361,,0.0012894,-0.0021632,0.0067664,,0.0052517
+twin_discs,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001786,0.0023928,,0.0024664,-0.0099652,0.012065,,0.013177
+twin_discs,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00041728,0.0026749,,0.0019368,-0.0074915,0.011795,,0.011275
+twin_discs,hard,10,5.7208,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078698,0.0038615,,0.0083309,-0.043384,0.041879,,0.052617
+twin_discs,hard,10,5.7208,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0011064,0.009388,,0.0067309,-0.017353,0.031603,,0.028331
+twin_discs,hard,10,5.7208,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0045156,0.0089895,,0.0078001,-0.024336,0.020251,,0.028258
+twin_discs,hard,10,5.7208,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017297,0.0080108,,0.0059239,-0.020254,0.010781,,0.021648
+twin_discs,hard,10,5.7208,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053846,0.0037517,,0.0060035,-0.030242,0.025119,,0.035106
+twin_discs,hard,10,5.7208,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.0003479,0.0059556,,0.0042255,-0.018252,0.010435,,0.019693
+twin_discs,hard,10,5.7208,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013475,0.0071131,,0.0052079,-0.0058016,0.002397,,0.0060445
+twin_discs,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.00131,,0.0015407,-0.0022166,0.0046826,,0.0039848
+twin_discs,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00065757,,0.00086542,-0.0067428,0.0046864,,0.0075133
+twin_discs,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.00057882,,0.0014396,-0.003939,0.0053655,,0.0054704
+twin_discs,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-2.1001e-05,0.0014507,,0.0010265,-0.0038049,0.007205,,0.0063607
+twin_discs,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00023064,0.00059592,,0.00048128,0.0010817,0.0032314,,0.002528
+twin_discs,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013007,0.0019511,,0.0018965,-0.0021511,0.0049795,,0.0041271
+twin_discs,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022635,0.00041308,,0.0022825,-0.0052845,0.00075069,,0.0053112
+twin_discs,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026106,0.00087146,,0.0026825,-0.0041833,0.0068898,,0.0064235
+twin_discs,typical,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013732,0.0019738,,0.0019583,0.0023566,0.0064904,,0.0051582
+twin_oval_10cm,hard,10,5.7104,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017759,0.0025235,,0.0025247,-0.0069678,0.012901,,0.011525
+twin_oval_10cm,hard,10,5.7104,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00038719,0.0027045,,0.0019511,-0.010514,0.012629,,0.013875
+twin_oval_10cm,hard,10,5.7104,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078196,0.0035556,,0.0082147,-0.042383,0.040288,,0.051151
+twin_oval_10cm,hard,10,5.7104,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00078554,0.0089002,,0.0063429,-0.016353,0.031404,,0.027614
+twin_oval_10cm,hard,10,5.7104,3,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,-0.042117,0.066792,,0.094712,-0.015152,0.036585,,0.07667
+twin_oval_10cm,hard,10,5.7104,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017999,0.0078562,,0.0058408,-0.021258,0.015279,,0.023859
+twin_oval_10cm,hard,10,5.7104,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053846,0.0037423,,0.0060006,-0.031246,0.02604,,0.036304
+twin_oval_10cm,hard,10,5.7104,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00042812,0.0064383,,0.0045725,-0.017251,0.0061879,,0.0178
+twin_oval_10cm,hard,10,5.7104,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0014979,0.007075,,0.005223,-0.0058038,0.0023982,,0.0060468
+twin_oval_10cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0012989,,0.001536,-0.001218,0.0046826,,0.0035282
+twin_oval_10cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00065787,,0.00086553,-0.0067428,0.0046864,,0.0075133
+twin_oval_10cm,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.00056564,,0.001437,-0.003939,0.0053655,,0.0054704
+twin_oval_10cm,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-2.1001e-05,0.0014366,,0.0010165,-0.0038049,0.007205,,0.0063607
+twin_oval_10cm,typical,9,3,3,circle,"built off true, radius under 10 m",25.14,25.14,True,True,True,circle,1,1,,,-0.0010016,0.0032765,,0.070719,0.0042328,0.0078933,,0.071066
+twin_oval_10cm,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0012908,0.0019608,,0.0018947,-0.0021511,0.0049795,,0.0041271
+twin_oval_10cm,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022436,0.00042513,,0.0022638,-0.0052845,0.00075069,,0.0053112
+twin_oval_10cm,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026106,0.0008658,,0.0026816,-0.0041833,0.0068898,,0.0064235
+twin_oval_10cm,typical,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013632,0.0019928,,0.0019609,0.0023566,0.0064904,,0.0051582
+twin_oval_20cm,hard,10,5.7101,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017559,0.0025087,,0.002503,-0.0069678,0.012901,,0.011525
+twin_oval_20cm,hard,10,5.7101,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00037716,0.0027337,,0.0019693,-0.010514,0.012629,,0.013875
+twin_oval_20cm,hard,10,5.7101,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0077996,0.0035684,,0.0081984,-0.042383,0.040288,,0.051151
+twin_oval_20cm,hard,10,5.7101,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.00076549,0.008882,,0.0063277,-0.0093354,0.021428,,0.017812
+twin_oval_20cm,hard,10,5.7101,3,circle,"built off true, radius under 10 m",25.19,25.19,True,True,True,circle,1,1,,,-0.0023719,0.013509,,0.14155,-0.0067095,0.036115,,0.14358
+twin_oval_20cm,hard,10,5.7101,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017598,0.0079382,,0.0058838,-0.021258,0.015279,,0.023859
+twin_oval_20cm,hard,10,5.7101,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053746,0.003761,,0.0059974,-0.031246,0.02604,,0.036304
+twin_oval_20cm,hard,10,5.7101,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00044817,0.0064267,,0.0045663,-0.017251,0.0061879,,0.0178
+twin_oval_20cm,hard,10,5.7101,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.001508,0.0071089,,0.0052489,-0.0058038,0.0023982,,0.0060468
+twin_oval_20cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0012989,,0.001536,-0.001218,0.0046826,,0.0035282
+twin_oval_20cm,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00065833,,0.00086571,-0.0067428,0.0046864,,0.0075133
+twin_oval_20cm,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.00056068,,0.001436,-0.003939,0.0053655,,0.0054704
+twin_oval_20cm,typical,9,3,2,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-3.0988e-05,0.0014442,,0.0010221,-0.0038049,0.007205,,0.0063607
+twin_oval_20cm,typical,9,3,3,circle,"built off true, radius under 10 m",25.19,25.19,True,True,True,circle,1,1,,,-0.0080315,0.0076972,,0.14144,0.0016369,0.014793,,0.14167
+twin_oval_20cm,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0012908,0.0019628,,0.0018957,-0.0021511,0.0049795,,0.0041271
+twin_oval_20cm,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022436,0.00042513,,0.0022638,-0.0052845,0.00075069,,0.0053112
+twin_oval_20cm,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026206,0.00085654,,0.0026899,-0.0041833,0.0068898,,0.0064235
+twin_oval_20cm,typical,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013632,0.0019865,,0.0019577,0.0023566,0.0064904,,0.0051582
+twin_radius_2pct,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017358,0.0025019,,0.0024855,-0.0099653,0.012065,,0.013178
+twin_radius_2pct,hard,10,5.7208,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.0004273,0.002686,,0.0019467,-0.0074921,0.011794,,0.011275
+twin_radius_2pct,hard,10,5.7208,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078698,0.0038713,,0.0083332,-0.043384,0.041864,,0.052612
+twin_radius_2pct,hard,10,5.7208,2,circle,radius under 10 m,25.63,25.63,True,True,True,circle,1,1,,,0.0043805,0.0046275,,0.0054667,-0.015154,0.050563,,0.038894
+twin_radius_2pct,hard,10,5.7208,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0044955,0.008988,,0.0077877,-0.024336,0.020167,,0.028228
+twin_radius_2pct,hard,10,5.7208,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017397,0.0079933,,0.005915,-0.020254,0.01076,,0.021643
+twin_radius_2pct,hard,10,5.7208,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053746,0.0037631,,0.0059981,-0.030242,0.025182,,0.035129
+twin_radius_2pct,hard,10,5.7208,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00047825,0.0063565,,0.00452,-0.018252,0.010529,,0.019718
+twin_radius_2pct,hard,10,5.7208,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013575,0.0071152,,0.0052119,-0.0058016,0.0023965,,0.0060444
+twin_radius_2pct,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.00131,,0.0015407,-0.0022166,0.0046826,,0.0039848
+twin_radius_2pct,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00065757,,0.00086542,-0.0067428,0.0046864,,0.0075133
+twin_radius_2pct,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013799,0.00057882,,0.0014396,-0.003939,0.0053655,,0.0054704
+twin_radius_2pct,typical,9,3,2,circle,radius under 10 m,25.63,25.63,True,True,True,circle,1,1,,,0.00038425,0.0031553,,0.0022641,-0.00092544,0.018525,,0.013133
+twin_radius_2pct,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00023064,0.00059634,,0.00048154,0.0010817,0.0032314,,0.002528
+twin_radius_2pct,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013007,0.0019511,,0.0018965,-0.0021511,0.0049795,,0.0041271
+twin_radius_2pct,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022635,0.00041308,,0.0022825,-0.0052845,0.00075069,,0.0053112
+twin_radius_2pct,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026106,0.00087146,,0.0026825,-0.0041833,0.0068898,,0.0064235
+twin_radius_2pct,typical,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013732,0.0019738,,0.0019583,0.0023566,0.0064904,,0.0051582
+twin_radius_3.5pct,hard,10,5.7212,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0017458,0.0025087,,0.0024959,-0.0089647,0.012446,,0.012618
+twin_radius_3.5pct,hard,10,5.7212,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.00043733,0.0026773,,0.001943,-0.0074953,0.012177,,0.011479
+twin_radius_3.5pct,hard,10,5.7212,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078698,0.0038713,,0.0083332,-0.043384,0.041619,,0.052513
+twin_radius_3.5pct,hard,10,5.7212,2,circle,radius under 10 m,24.25,24.25,True,True,True,circle,1,1,,,-0.00083343,0.0051903,,0.003764,-0.030725,0.035975,,0.039953
+twin_radius_3.5pct,hard,10,5.7212,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0045055,0.0089817,,0.0077898,-0.022331,0.022447,,0.027423
+twin_radius_3.5pct,hard,10,5.7212,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017397,0.0079933,,0.005915,-0.020254,0.010841,,0.021664
+twin_radius_3.5pct,hard,10,5.7212,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053746,0.0037631,,0.0059981,-0.031245,0.024233,,0.035667
+twin_radius_3.5pct,hard,10,5.7212,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00047825,0.0063565,,0.00452,-0.018252,0.010988,,0.019844
+twin_radius_3.5pct,hard,10,5.7212,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013375,0.0070674,,0.005174,-0.005802,0.002396,,0.0060447
+twin_radius_3.5pct,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013,,0.0015365,-0.0022166,0.0046826,,0.0039848
+twin_radius_3.5pct,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00064758,,0.00086165,-0.0067428,0.0046864,,0.0075133
+twin_radius_3.5pct,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013699,0.00057882,,0.0014301,-0.003939,0.0053655,,0.0054704
+twin_radius_3.5pct,typical,9,3,2,circle,radius under 10 m,24.25,24.25,True,True,True,circle,1,1,,,-0.0023255,0.0025273,,0.0029333,-0.0046005,0.010781,,0.008908
+twin_radius_3.5pct,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00023064,0.00059634,,0.00048154,0.0010817,0.0032314,,0.002528
+twin_radius_3.5pct,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013007,0.0019571,,0.0018996,-0.0021511,0.0049795,,0.0041271
+twin_radius_3.5pct,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022535,0.00041285,,0.0022726,-0.0052845,0.00075069,,0.0053112
+twin_radius_3.5pct,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026006,0.00087146,,0.0026728,-0.0041833,0.0068898,,0.0064235
+twin_radius_3.5pct,typical,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013732,0.0019879,,0.0019654,0.0023566,0.0064904,,0.0051582
+twin_radius_5pct,hard,10,5.7432,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.001786,0.002407,,0.0024734,-0.0099652,0.012065,,0.013177
+twin_radius_5pct,hard,10,5.7432,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,179.96,True,True,True,circle,1,1,,,0.0004273,0.002686,,0.0019467,-0.0074915,0.011795,,0.011275
+twin_radius_5pct,hard,10,5.7432,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0078698,0.0038713,,0.0083332,-0.043384,0.041879,,0.052617
+twin_radius_5pct,hard,10,5.7432,2,circle,radius under 10 m,26.39,26.39,True,True,True,circle,1,1,,,-0.0014434,0.0034372,,0.0028273,-0.027894,0.058609,,0.050069
+twin_radius_5pct,hard,10,5.7432,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0044855,0.0089409,,0.0077547,-0.025338,0.019895,,0.029003
+twin_radius_5pct,hard,10,5.7432,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0017196,0.008065,,0.0059577,-0.020254,0.010781,,0.021648
+twin_radius_5pct,hard,10,5.7432,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0053746,0.0037574,,0.0059963,-0.029239,0.026785,,0.034875
+twin_radius_5pct,hard,10,5.7432,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00035792,0.0059771,,0.0042415,-0.018252,0.010435,,0.019693
+twin_radius_5pct,hard,10,5.7432,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013475,0.0071067,,0.0052035,-0.0058016,0.002397,,0.0060445
+twin_radius_5pct,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012308,0.0013,,0.0015365,-0.0022166,0.0046826,,0.0039848
+twin_radius_5pct,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,182.21,True,True,True,circle,1,1,,,-0.00072929,0.00065757,,0.00086542,-0.0067428,0.0046864,,0.0075133
+twin_radius_5pct,typical,9,3,1,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013699,0.00058794,,0.0014319,-0.003939,0.0053655,,0.0054704
+twin_radius_5pct,typical,9,3,2,circle,radius under 10 m,26.39,26.39,True,True,True,circle,1,1,,,-0.0016996,0.0010683,,0.0018602,-0.0020977,0.0095708,,0.0070869
+twin_radius_5pct,typical,9,3,3,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,0.00023064,0.00058636,,0.00047537,0.0010817,0.0032314,,0.002528
+twin_radius_5pct,typical,9,3,4,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0013007,0.001953,,0.0018975,-0.0021511,0.0049795,,0.0041271
+twin_radius_5pct,typical,9,3,5,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0022535,0.00041285,,0.0022726,-0.0052845,0.00075069,,0.0053112
+twin_radius_5pct,typical,9,3,6,circle,radius under 10 m,25.13,25.13,True,True,True,circle,1,1,,,-0.0026206,0.00087508,,0.0026928,-0.0041833,0.0068898,,0.0064235
+twin_radius_5pct,typical,9,3,7,circle,radius under 10 m,31.41,31.41,True,True,True,circle,1,1,,,-0.0013732,0.0019801,,0.0019615,0.0023566,0.0064904,,0.0051582
+twin_spoke_1deg,hard,10,5.6102,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0022816,0.0025377,,0.0029086,-0.001986,0.014526,,0.010471
+twin_spoke_1deg,hard,10,5.6102,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,172.71,True,True,True,circle,1,1,,,0.0011434,0.0021031,,0.0018723,-0.041622,0.014504,,0.042875
+twin_spoke_1deg,hard,10,5.6102,1,circle,radius under 10 m,31.41,23.68,True,False,True,circle,1,1,,,-0.0019886,0.00631,,0.0049067,-0.0074839,0.04122,,0.030058
+twin_spoke_1deg,hard,10,5.6102,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00064208,0.0014387,,,-0.011448,0.025781
+twin_spoke_1deg,hard,10,5.6102,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0040436,0.0040494,,,0.0020095,0.023185
+twin_spoke_1deg,hard,10,5.6102,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00029971,0.0013656,,,0.055862,0.061511
+twin_spoke_1deg,hard,10,5.6102,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0025131,0.0025323,,,-0.068294,0.072988
+twin_spoke_1deg,hard,10,5.6102,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0023373,0.0024305,,,0.041969,0.042543
+twin_spoke_1deg,hard,10,5.6102,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,0.0015306,0.0016109,,,-0.050508,0.050986
+twin_spoke_1deg,hard,10,5.6102,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.0030503,0.0051906,,,-0.056308,0.057233
+twin_spoke_1deg,hard,10,5.6102,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0042866,0.0046866,,,0.04061,0.041883
+twin_spoke_1deg,hard,10,5.6102,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.948,,,,,-0.0086379,0.0091395,,,-0.010624,0.010722
+twin_spoke_1deg,hard,10,5.6102,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.938,,,,,-0.0092158,0.0093082,,,0.00691,0.0070601
+twin_spoke_1deg,hard,10,5.6102,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.011447,0.012366,,,-0.027132,0.031996
+twin_spoke_1deg,hard,10,5.6102,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0051686,0.006321,,,0.011532,0.020509
+twin_spoke_1deg,hard,10,5.6102,8,line,path 0.6 m wide,24,22.5,True,False,True,line,1,1,,,,,0.0063059,0.01229,,,-0.10421,0.10391
+twin_spoke_1deg,hard,10,5.6102,8,line,path 0.6 m wide,24,22,True,False,True,line,1,0.966,,,,,0.0079519,0.010423,,,0.090249,0.090295
+twin_spoke_1deg,hard,10,5.6102,9,line,path 0.6 m wide,24,24,True,False,True,line,1,0.979,,,,,0.0028585,0.0037141,,,-0.23867,0.25694
+twin_spoke_1deg,hard,10,5.6102,9,line,path 0.6 m wide,24,24,True,False,True,line,1,1,,,,,0.0013298,0.0014576,,,0.2263,0.24549
+twin_spoke_1deg,hard,10,5.6102,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,6.9081e-05,0.00090124,,,-0.088247,0.088512
+twin_spoke_1deg,hard,10,5.6102,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00051591,0.0012021,,,0.070698,0.071029
+twin_spoke_1deg,hard,10,5.6102,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.00017846,0.0022024,,,-0.0057168,0.011614
+twin_spoke_1deg,hard,10,5.6102,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0051484,0.0051715,,,-0.0029668,0.010537
+twin_spoke_1deg,hard,10,5.6102,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.885,,,,,-0.014666,0.020014,,,-0.0041261,0.0043523
+twin_spoke_1deg,hard,10,5.6102,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,0.0042774,0.0045055,,,-0.0055855,0.0057547
+twin_spoke_1deg,hard,10,5.6102,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0053974,0.0064003,,,-0.072838,0.074847
+twin_spoke_1deg,hard,10,5.6102,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0016913,0.0018731,,,0.056234,0.058812
+twin_spoke_1deg,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012294,0.0012591,,0.0015182,-0.0022551,0.0045953,,0.0039555
+twin_spoke_1deg,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,174.96,True,True,True,circle,1,1,,,-0.00062651,0.00081264,,0.00085011,-0.010772,0.004604,,0.011248
+twin_spoke_1deg,typical,9,3,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.0012992,0.0034555,,0.0027692,0.068249,0.0084808,,0.068508
+twin_spoke_1deg,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00038947,0.0015075,,,0.021698,0.021708
+twin_spoke_1deg,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00062006,0.00077105,,,-0.026575,0.026584
+twin_spoke_1deg,typical,9,3,3,line,path 0.6 m wide,24,24,True,False,True,line,1,1,,,,,0.0016437,0.0016894,,,0.15671,0.15919
+twin_spoke_1deg,typical,9,3,3,line,path 0.6 m wide,24,24,True,False,True,line,1,1,,,,,-0.00063876,0.00064967,,,-0.16122,0.16352
+twin_spoke_1deg,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00019725,0.0004131,,,0.0061871,0.0075407
+twin_spoke_1deg,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00020737,0.00069893,,,-0.012061,0.012812
+twin_spoke_1deg,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.001931,0.0019472,,,0.020491,0.021656
+twin_spoke_1deg,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0011752,0.0011765,,,-0.023396,0.024426
+twin_spoke_1deg,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0011477,0.0025255,,,0.0053674,0.0055924
+twin_spoke_1deg,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00076957,0.0023515,,,-0.010286,0.010406
+twin_spoke_1deg,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0018142,0.002074,,,-0.0085546,0.008626
+twin_spoke_1deg,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0013198,0.0027289,,,0.0016433,0.001983
+twin_spoke_1deg,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0013737,0.0014682,,,-0.0294,0.029405
+twin_spoke_1deg,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00030002,0.001173,,,0.0235,0.023506
+twin_spoke_1deg,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00025804,0.0008156,,,-0.014524,0.016144
+twin_spoke_1deg,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00042438,0.0016527,,,0.0076247,0.010381
+twin_spoke_1deg,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0018674,0.0022267,,,-0.033679,0.033979
+twin_spoke_1deg,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-5.6027e-05,0.0015311,,,0.02776,0.028123
+twin_spoke_1deg,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0029309,0.0039201,,,-0.058072,0.058503
+twin_spoke_1deg,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00069671,0.00082685,,,0.053132,0.053602
+twin_spoke_1deg,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00029584,0.00029619,,,-0.014957,0.015008
+twin_spoke_1deg,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.002245,0.0039626,,,0.014012,0.014066
+twin_spoke_1deg,typical,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0026922,0.0031136,,,-0.0037737,0.0039448
+twin_spoke_1deg,typical,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0022917,0.0036606,,,-0.0021371,0.0024282
+twin_spoke_3deg,hard,10,5.3641,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0022014,0.0027666,,0.0029522,-0.00097681,0.013443,,0.0095538
+twin_spoke_3deg,hard,10,5.3641,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,172.96,True,True,True,circle,1,1,,,0.0010131,0.0023663,,0.0019547,-0.021657,0.013305,,0.023704
+twin_spoke_3deg,hard,10,5.3641,1,circle,radius under 10 m,31.41,23.93,True,False,True,circle,1,1,,,-0.0025802,0.0063174,,0.005157,0.0094289,0.056648,,0.041103
+twin_spoke_3deg,hard,10,5.3641,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00081007,0.0014282,,,0.0011876,0.0041517
+twin_spoke_3deg,hard,10,5.3641,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0046473,0.0046592,,,-0.0085603,0.0094405
+twin_spoke_3deg,hard,10,5.3641,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00046219,0.0013108,,,0.039989,0.040293
+twin_spoke_3deg,hard,10,5.3641,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0022497,0.0022497,,,-0.052413,0.052646
+twin_spoke_3deg,hard,10,5.3641,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0024352,0.0025321,,,0.041268,0.042777
+twin_spoke_3deg,hard,10,5.3641,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,0.001582,0.0016056,,,-0.048851,0.050131
+twin_spoke_3deg,hard,10,5.3641,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.0033452,0.00517,,,-0.0042453,0.011962
+twin_spoke_3deg,hard,10,5.3641,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0038732,0.0041353,,,-0.011507,0.016044
+twin_spoke_3deg,hard,10,5.3641,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.948,,,,,-0.0081974,0.0089189,,,-0.010959,0.011476
+twin_spoke_3deg,hard,10,5.3641,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.927,,,,,-0.010926,0.011381,,,0.0072374,0.0079975
+twin_spoke_3deg,hard,10,5.3641,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.011226,0.012153,,,-0.024873,0.027787
+twin_spoke_3deg,hard,10,5.3641,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0052306,0.0062663,,,0.010324,0.016125
+twin_spoke_3deg,hard,10,5.3641,8,line,path 0.6 m wide,24,22.5,True,False,True,line,1,0.989,,,,,0.0057294,0.011245,,,0.013386,0.022172
+twin_spoke_3deg,hard,10,5.3641,8,line,path 0.6 m wide,24,22,True,False,True,line,1,0.966,,,,,0.0079193,0.010322,,,-0.0089573,0.018421
+twin_spoke_3deg,hard,10,5.3641,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.948,,,,,0.0055301,0.0067425,,,-0.037867,0.039798
+twin_spoke_3deg,hard,10,5.3641,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0035584,0.0035624,,,0.027529,0.03013
+twin_spoke_3deg,hard,10,5.3641,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-4.3619e-06,0.00078066,,,-0.10824,0.10884
+twin_spoke_3deg,hard,10,5.3641,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00038061,0.0011641,,,0.092651,0.093351
+twin_spoke_3deg,hard,10,5.3641,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.001,0.0018299,,,-0.061529,0.06248
+twin_spoke_3deg,hard,10,5.3641,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0053459,0.0053813,,,0.053791,0.054877
+twin_spoke_3deg,hard,10,5.3641,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.885,,,,,-0.013522,0.018263,,,-0.013191,0.013734
+twin_spoke_3deg,hard,10,5.3641,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,0.00095882,0.0075284,,,0.0044722,0.0058844
+twin_spoke_3deg,hard,10,5.3641,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0052902,0.0064127,,,-0.051283,0.052685
+twin_spoke_3deg,hard,10,5.3641,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.004299,0.004303,,,0.033725,0.03582
+twin_spoke_3deg,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012505,0.0012747,,0.0015418,-0.0023162,0.0042227,,0.0037792
+twin_spoke_3deg,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,174.96,True,True,True,circle,1,1,,,-0.0005757,0.00082629,,0.00082023,-0.010831,0.0042437,,0.011233
+twin_spoke_3deg,typical,9,3,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.00093993,0.0041325,,0.0030716,0.06724,0.01154,,0.067732
+twin_spoke_3deg,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0003567,0.0015215,,,0.030391,0.031189
+twin_spoke_3deg,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00067735,0.00079441,,,-0.034273,0.03498
+twin_spoke_3deg,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0016952,0.0017329,,,0.0065887,0.0096848
+twin_spoke_3deg,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00068169,0.00070617,,,-0.010456,0.012644
+twin_spoke_3deg,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00016419,0.00037721,,,0.013108,0.014739
+twin_spoke_3deg,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00018709,0.00069329,,,-0.019982,0.021084
+twin_spoke_3deg,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0020034,0.0020332,,,0.014556,0.015172
+twin_spoke_3deg,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0011821,0.0011839,,,-0.018459,0.018952
+twin_spoke_3deg,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.001137,0.0024935,,,-0.040436,0.042048
+twin_spoke_3deg,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00090503,0.002269,,,0.034522,0.036398
+twin_spoke_3deg,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0018203,0.0020756,,,-0.034572,0.035158
+twin_spoke_3deg,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.001309,0.0027996,,,0.025664,0.026448
+twin_spoke_3deg,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0014883,0.0015759,,,-0.0020032,0.007178
+twin_spoke_3deg,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00021275,0.0011954,,,-0.0048982,0.0084573
+twin_spoke_3deg,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0014154,0.0014712,,,-0.010248,0.010375
+twin_spoke_3deg,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00086609,0.0012955,,,0.0083381,0.008493
+twin_spoke_3deg,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0019249,0.0022758,,,0.013914,0.0155
+twin_spoke_3deg,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-6.0712e-05,0.0015228,,,-0.018836,0.020039
+twin_spoke_3deg,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0030209,0.0041877,,,-0.039568,0.039779
+twin_spoke_3deg,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0006242,0.00072703,,,0.03363,0.033876
+twin_spoke_3deg,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00031158,0.00033128,,,-0.020869,0.023864
+twin_spoke_3deg,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0022147,0.0041101,,,0.018927,0.022185
+twin_spoke_3deg,typical,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0026803,0.003083,,,-0.0050069,0.0084279
+twin_spoke_3deg,typical,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0022541,0.0036434,,,-0.0019022,0.0070449
+twin_spoke_missing,hard,10,5.5665,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0021848,0.0024655,,0.0027992,-0.00074999,0.014858,,0.010529
+twin_spoke_missing,hard,10,5.5665,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,173.21,True,True,True,circle,1,1,,,0.0012691,0.0026567,,0.0022648,-0.021353,0.014827,,0.023929
+twin_spoke_missing,hard,10,5.5665,1,circle,radius under 10 m,31.41,24.68,True,True,True,circle,1,1,,,-0.0031737,0.0058161,,0.0051308,0.053372,0.030211,,0.056715
+twin_spoke_missing,hard,10,5.5665,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00064297,0.0013672,,,0.0040707,0.0040709
+twin_spoke_missing,hard,10,5.5665,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0037206,0.0037514,,,-0.011485,0.011485
+twin_spoke_missing,hard,10,5.5665,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0011723,0.0012569,,,0.023646,0.023718
+twin_spoke_missing,hard,10,5.5665,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0023777,0.002403,,,-0.036097,0.036144
+twin_spoke_missing,hard,10,5.5665,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0016555,0.0018513,,,0.022613,0.02273
+twin_spoke_missing,hard,10,5.5665,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0015723,0.0015747,,,-0.031185,0.031269
+twin_spoke_missing,hard,10,5.5665,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.0040143,0.0056357,,,-0.05607,0.057088
+twin_spoke_missing,hard,10,5.5665,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.0049454,0.0052196,,,0.042367,0.043706
+twin_spoke_missing,hard,10,5.5665,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.011201,0.012043,,,-0.023041,0.025199
+twin_spoke_missing,hard,10,5.5665,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.0043651,0.0057434,,,0.0084844,0.013268
+twin_spoke_missing,hard,10,5.5665,7,line,path 0.6 m wide,24,22.5,True,False,True,line,1,1,,,,,0.0073419,0.013279,,,-0.0076268,0.016985
+twin_spoke_missing,hard,10,5.5665,7,line,path 0.6 m wide,24,22,True,False,True,line,1,0.966,,,,,0.0078361,0.010318,,,0.006192,0.015334
+twin_spoke_missing,hard,10,5.5665,8,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0029034,0.0041799,,,-0.044078,0.044124
+twin_spoke_missing,hard,10,5.5665,8,line,path 0.6 m wide,24,24,False,True,True,,0,1,1,1,,,,,,,0.034653,0.034712
+twin_spoke_missing,hard,10,5.5665,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.00019289,0.00096116,,,-0.046069,0.046133
+twin_spoke_missing,hard,10,5.5665,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00020812,0.0010372,,,0.030494,0.03059
+twin_spoke_missing,hard,10,5.5665,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.00020779,0.0021019,,,-0.0051457,0.011798
+twin_spoke_missing,hard,10,5.5665,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.00524,0.0052797,,,-0.00054212,0.010633
+twin_spoke_missing,hard,10,5.5665,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.885,,,,,-0.016325,0.022346,,,0.0051782,0.0058191
+twin_spoke_missing,hard,10,5.5665,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.917,,,,,-0.00070208,0.0073238,,,-0.0098584,0.01021
+twin_spoke_missing,hard,10,5.5665,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0058985,0.0074801,,,-0.042709,0.043963
+twin_spoke_missing,hard,10,5.5665,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0020789,0.0021009,,,0.026145,0.028147
+twin_spoke_missing,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012619,0.0012868,,0.001556,-0.0023576,0.0039611,,0.0036613
+twin_spoke_missing,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,175.46,True,True,True,circle,1,1,,,-0.00079537,0.0008601,,0.0010013,-0.0098726,0.0039943,,0.010275
+twin_spoke_missing,typical,9,3,1,circle,radius under 10 m,31.41,24.68,True,True,True,circle,1,1,,,-0.0015059,0.0045884,,0.0036751,0.064239,0.01753,,0.064958
+twin_spoke_missing,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00039207,0.0015455,,,0.029849,0.030429
+twin_spoke_missing,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00070678,0.00083875,,,-0.03473,0.035227
+twin_spoke_missing,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.001718,0.0017412,,,0.0098225,0.0099622
+twin_spoke_missing,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00062739,0.0006655,,,-0.014688,0.01478
+twin_spoke_missing,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0001992,0.00039823,,,0.013625,0.015667
+twin_spoke_missing,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00025129,0.00067499,,,-0.019501,0.020974
+twin_spoke_missing,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0019768,0.0020117,,,0.021612,0.021738
+twin_spoke_missing,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0012385,0.001239,,,-0.025517,0.025624
+twin_spoke_missing,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0018968,0.0021148,,,0.028036,0.029183
+twin_spoke_missing,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.001183,0.0025807,,,-0.035947,0.036848
+twin_spoke_missing,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.001422,0.0015215,,,-0.006514,0.008877
+twin_spoke_missing,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00020602,0.0012147,,,-0.0003877,0.0060447
+twin_spoke_missing,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00057459,0.0005803,,,-0.0070546,0.0072529
+twin_spoke_missing,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00041417,0.0018994,,,0.0021491,0.0027335
+twin_spoke_missing,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0018663,0.0022342,,,0.018609,0.020106
+twin_spoke_missing,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-6.7756e-05,0.0016143,,,-0.023532,0.024734
+twin_spoke_missing,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.002931,0.0038997,,,-0.036396,0.036459
+twin_spoke_missing,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00069628,0.0008045,,,0.030456,0.030531
+twin_spoke_missing,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00061993,0.00062056,,,-0.01369,0.013725
+twin_spoke_missing,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0022,0.0040223,,,0.011745,0.011786
+twin_spoke_missing,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0026529,0.0031015,,,0.0041958,0.0091189
+twin_spoke_missing,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0022867,0.0036388,,,-0.011106,0.013742
+twin_spokes,hard,10,5.2259,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,186.74,True,True,True,circle,1,1,,,0.0023528,0.0027292,,0.00305,-0.00067393,0.014743,,0.010443
+twin_spokes,hard,10,5.2259,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,172.71,True,True,True,circle,1,1,,,0.0011738,0.0021902,,0.0019394,-0.022276,0.014715,,0.024701
+twin_spokes,hard,10,5.2259,1,circle,radius under 10 m,31.41,23.93,True,False,True,circle,1,1,,,-0.0024789,0.0035586,,0.0035319,-0.0025452,0.019887,,0.014295
+twin_spokes,hard,10,5.2259,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0011333,0.0015385,,,0.01654,0.0167
+twin_spokes,hard,10,5.2259,2,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0037303,0.003745,,,-0.024978,0.025084
+twin_spokes,hard,10,5.2259,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.00039596,0.00098118,,,0.013513,0.014058
+twin_spokes,hard,10,5.2259,3,line,path 0.6 m wide,24,24,True,True,True,line,1,0.958,,,,,0.0022679,0.002328,,,-0.025956,0.026244
+twin_spokes,hard,10,5.2259,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,0.0021415,0.0024052,,,0.040198,0.041256
+twin_spokes,hard,10,5.2259,4,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,0.0017338,0.0019082,,,-0.048739,0.049615
+twin_spokes,hard,10,5.2259,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.969,,,,,-0.0033571,0.0052557,,,-0.091747,0.093284
+twin_spokes,hard,10,5.2259,5,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0043283,0.0046571,,,0.077068,0.078892
+twin_spokes,hard,10,5.2259,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.948,,,,,-0.0098618,0.010589,,,-0.014529,0.015321
+twin_spokes,hard,10,5.2259,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.938,,,,,-0.011251,0.01137,,,0.0098406,0.010976
+twin_spokes,hard,10,5.2259,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.011419,0.012391,,,-0.022142,0.023139
+twin_spokes,hard,10,5.2259,7,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0048674,0.0065685,,,0.0065596,0.0093894
+twin_spokes,hard,10,5.2259,8,line,path 0.6 m wide,24,22.5,True,False,True,line,1,1,,,,,0.0045756,0.009872,,,-0.015102,0.017614
+twin_spokes,hard,10,5.2259,8,line,path 0.6 m wide,24,22,True,False,True,line,1,0.977,,,,,0.007911,0.010442,,,0.0044405,0.0053608
+twin_spokes,hard,10,5.2259,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,0.0029897,0.0041862,,,-0.044723,0.044907
+twin_spokes,hard,10,5.2259,9,line,path 0.6 m wide,24,24,True,True,True,line,1,0.927,,,,,0.0078391,0.0081746,,,0.0343,0.034541
+twin_spokes,hard,10,5.2259,10,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.00028841,0.00072752,,,-0.099245,0.099704
+twin_spokes,hard,10,5.2259,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00033125,0.0012551,,,0.081694,0.082252
+twin_spokes,hard,10,5.2259,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.0010605,0.0032652,,,-0.0024888,0.017214
+twin_spokes,hard,10,5.2259,11,line,path 0.6 m wide,24,24,True,True,True,line,1,0.979,,,,,-0.005438,0.0054989,,,-0.0041748,0.017539
+twin_spokes,hard,10,5.2259,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.885,,,,,-0.013169,0.018511,,,-0.015287,0.016072
+twin_spokes,hard,10,5.2259,12,line,path 0.6 m wide,24,24,True,True,True,line,1,0.927,,,,,-0.0028544,0.0097051,,,0.007602,0.0090767
+twin_spokes,hard,10,5.2259,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,0.0048961,0.0061877,,,-0.027605,0.02841
+twin_spokes,hard,10,5.2259,13,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0026431,0.002762,,,0.011018,0.012904
+twin_spokes,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",188.49,188.49,True,True,True,circle,1,1,,,-0.0012419,0.0012429,,0.0015218,-0.0023476,0.0046492,,0.0040398
+twin_spokes,typical,9,3,0,circle,"ring under 1.2 m wide, radius 10 m or more",182.21,174.96,True,True,True,circle,1,1,,,-0.0006359,0.00078119,,0.00084224,-0.010861,0.0046576,,0.011344
+twin_spokes,typical,9,3,1,circle,radius under 10 m,31.41,23.93,True,True,True,circle,1,1,,,-0.0012346,0.0042735,,0.0032662,0.069232,0.0095048,,0.069553
+twin_spokes,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00038187,0.001507,,,0.042331,0.042493
+twin_spokes,typical,9,3,2,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00067193,0.00082362,,,-0.046213,0.04636
+twin_spokes,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0016512,0.0016889,,,0.0086334,0.00866
+twin_spokes,typical,9,3,3,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00065564,0.00067794,,,-0.013498,0.013515
+twin_spokes,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00029972,0.00044077,,,0.014752,0.017337
+twin_spokes,typical,9,3,4,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00019143,0.00068631,,,-0.020627,0.022543
+twin_spokes,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0019967,0.0020177,,,0.018586,0.018807
+twin_spokes,typical,9,3,5,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0011878,0.0011889,,,-0.022491,0.022675
+twin_spokes,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,0.99,,,,,-0.0012308,0.0025288,,,0.011975,0.015321
+twin_spokes,typical,9,3,6,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00072245,0.0023974,,,-0.016895,0.019414
+twin_spokes,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0018627,0.0020853,,,0.017235,0.018166
+twin_spokes,typical,9,3,7,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0013913,0.0027604,,,-0.025147,0.025793
+twin_spokes,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0014216,0.0015077,,,-0.02821,0.028476
+twin_spokes,typical,9,3,8,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00024489,0.0012328,,,0.022307,0.022643
+twin_spokes,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0005516,0.0005722,,,-0.016525,0.016534
+twin_spokes,typical,9,3,9,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00046739,0.0019375,,,0.010622,0.010635
+twin_spokes,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0018795,0.002242,,,0.025103,0.02672
+twin_spokes,typical,9,3,10,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00012395,0.0016297,,,-0.030025,0.031391
+twin_spokes,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0029294,0.0039446,,,-0.037851,0.037965
+twin_spokes,typical,9,3,11,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.00062437,0.00078516,,,0.031911,0.032046
+twin_spokes,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.00055944,0.00057197,,,-0.061355,0.062105
+twin_spokes,typical,9,3,12,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.002291,0.004043,,,0.061407,0.062157
+twin_spokes,typical,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,-0.0026344,0.003071,,,0.0036315,0.0066427
+twin_spokes,typical,9,3,13,line,path 0.6 m wide,24,24,True,True,True,line,1,1,,,,,0.0024108,0.0036851,,,-0.0095436,0.011044
