@@ -323,36 +323,24 @@ def shapes_from(p, seen, least_m, source, deep=0):
 
 
 def _other_kinds(s):
-    """The same stretch of edge as another kind of shape: a line as an arc that may bend, an arc as a line, an arc that goes nearly round as a
-    circle."""
-    sh, f = s.f.sh, s.f
-    L = sh.length()
+    """The same stretch of edge as another kind of shape: a line as the arc its points bend along, a short arc as a line, an arc that goes
+    nearly round as a circle."""
+    sh, side = s.f.sh, s.f.given["flattened_on"]
     if s.kind == "line":
-        P, r = sh.walk(np.array([0.0, L])), 40.0 * max(L, 1.0)
-        t, n = sh._axes()
-        out = []
-        for way in (1, -1):                                     # all but straight, bending either way: the fit finds how much
-            c = P.mean(0) + way * r * n
-            a = sorted((math.atan2(*(q - c)[::-1]) for q in P))
-            if a[1] - a[0] > math.pi:
-                a = [a[1], a[0] + 2 * math.pi]
-            left = f.given["flattened_on"] == "left"
-            out.append({"kind": "arc", "cx": c[0], "cy": c[1], "r": r, "a0": math.degrees(a[0]), "a1": math.degrees(a[1]),
-                        "flattened_on": "inside" if left == (way > 0) else "outside"})
-        return out
-    if s.kind == "arc":
-        out = []
-        sweep = math.degrees(sh.a1 - sh.a0)
-        if sweep < 60:
-            (x0, y0), (x1, y1) = sh.walk(np.array([0.0, L]))        # anticlockwise: the centre is on the left
-            out.append({"kind": "line", "x0": x0, "y0": y0, "x1": x1, "y1": y1, "flattened_on": "left" if f.given["flattened_on"] == "inside" else "right"})
-        if sweep > 200:
-            out.append({"kind": "circle", "cx": sh.x[0], "cy": sh.x[1], "r": sh.x[2], "flattened_on": f.given["flattened_on"]})
-        return out
-    return []
+        q = _bent_line(s)
+        return [q] if q else []
+    if s.kind != "arc":
+        return []
+    out, sweep = [], math.degrees(sh.a1 - sh.a0)
+    if sweep < 60:
+        (x0, y0), (x1, y1) = sh.walk(np.array([0.0, sh.length()]))      # anticlockwise: the centre is on the left
+        out.append({"kind": "line", "x0": x0, "y0": y0, "x1": x1, "y1": y1, "flattened_on": "left" if side == "inside" else "right"})
+    if sweep > 200:
+        out.append({"kind": "circle", "cx": sh.x[0], "cy": sh.x[1], "r": sh.x[2], "flattened_on": side})
+    return out
 
 
-def _bent_line(seen, s):
+def _bent_line(s):
     """The arc that fits a line's own points best, to start from: a line bent by as much as its points are."""
     f = s.f
     on = f.w > 0
@@ -410,8 +398,7 @@ class _Pool:
             new.append(s)
         if kinds:
             for s in (s for s in new if not s.joined):
-                more = _other_kinds(s) if s.kind != "line" else [q for q in [_bent_line(self.seen, s)] if q]
-                for q in more:
+                for q in _other_kinds(s):
                     self.add(q, source, kinds=False)
 
     def matrix(self, price):
