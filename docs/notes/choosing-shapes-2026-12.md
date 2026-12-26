@@ -78,6 +78,9 @@ Written on 2026-12-26, after tuning on seeds 1 to 4 and before any photo of seed
 **Settings that were chosen by looking at tuning photos** (seeds 1 to 4): the 5 m, the cut at 1 m, a line called "along a wheel track" within 1.5 m and 2 degrees
 of one (one hard photo has its tramline marked about 4 degrees off), and the way empty crop is told from hidden crop.
 
+**Frozen** on 2026-12-26 after a rehearsal on seeds 5 and 6, which changed nothing. `choose.py`, `fit.py` and the scorer are not touched between this commit and
+the check on seeds 9 and 10.
+
 ## Scoring it again on a new map
 
 `cropmap.py` was not touched. When the map changes:
