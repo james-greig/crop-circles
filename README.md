@@ -19,6 +19,7 @@ formation the evidence cannot explain stays **unexplained**.
 | [docs/prior-work.md](docs/prior-work.md) | What earlier studies found about where, when and how formations appear (Northcote, Meaden, Hawkins, makers' build times), and which of our tests each bears on |
 | [docs/vectorisation.md](docs/vectorisation.md) | Turning aerial photos into exact geometry (and image embeddings) for the mathematical analysis |
 | [docs/analysis.md](docs/analysis.md) | Every analysis we run on the index, the photos and the geometry, its chance baseline, and the geometry file format |
+| [docs/encoded-content.md](docs/encoded-content.md) | The rules for listing formations that may carry content (grids, rings, diagrams), fixed before the search |
 | [docs/hosting.md](docs/hosting.md) | The public site at mowedbymartians.com: what is published, where it is hosted, and how it is rebuilt from the repo |
 
 ## Phases
