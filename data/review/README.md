@@ -157,3 +157,24 @@ claim or report, each with its own `source_url`. `src/ingest/evidence.py` loads
 them and stops the build on a row that breaks the rules. Claims load after
 those in `decisions.csv`, so earlier claim ids stay the same. Edit a row to
 correct it. `tests/test_evidence.py` checks both files.
+
+## Encoded-content candidates (`encoded_candidates.csv`)
+
+Formations whose design has the shape of something that could carry content: a
+grid, a ring of cells or a diagram. They were found on the exploration side by
+the rules in [docs/encoded-content.md](../../docs/encoded-content.md), and what came out is in
+[docs/notes/encoded-content-candidates.md](../../docs/notes/encoded-content-candidates.md).
+One row per formation and kind.
+
+| Column | Meaning |
+|---|---|
+| `kind`, `diagram_type` | `grid`, `ring`, `diagram` (`orbits`, `stars`, `phases`, `other`), or `other` for a design that is only on the list because a source claims it holds something |
+| `cells`, `cells_how` | How many cells or marks, and whether they were counted or estimated. Empty when they could not be |
+| `repeats` | For grids and rings: `yes` when the pattern repeats or mirrors itself, as decoration does |
+| `certainty` | `clear` or `doubtful`: whether the design fits the rules, not whether it means anything |
+| `photo`, `photo_url`, `picture` | How well the best cached picture can be read, where it is, and whether it is a photo or a drawing |
+| `found_by` | `photo`, `words` or `both` |
+| `t_m1e` | Marked for the sky test, from the shape alone |
+| `claimed_reading`, `claimed_by`, `claim_url` | What somebody else says it means. Not checked |
+
+Nothing here is loaded into the index. `tests/test_encoded.py` checks the file.
