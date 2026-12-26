@@ -37,6 +37,8 @@ SHAPE_FOUND = 0.80                          # of the length of its edges that ca
 MOVE_M = 0.05                               # the proposals are moved this much (sd) for "same answer"
 SAME_M, SAME_END_M = 0.05, 0.5              # ... and a shape comes back if it lies this near everywhere, and its ends this near
 FOUND = {"clean": 0.998, "typical": 0.998, "hard": 0.97}
+SHORT_ARC = 180.0                           # degrees: arcs the design draws for less are judged by their drawn edge (phase-3-plan.md 2.7)
+ARC_TOL = {"clean": 0.05, "typical": 0.05, "hard": 0.10}      # m, from the true edge
 START = "chosen"                            # the name fit_bench.marks knows this run by
 
 
@@ -331,6 +333,38 @@ def shapes_found(r, key):
     return [(sum(e["seen_m"] for e in es if e[key]) >= SHAPE_FOUND * sum(e["seen_m"] for e in es), all(e[key] for e in es)) for es in out.values()]
 
 
+def sweep(r, row):
+    """The angle the design draws a true circular edge for, degrees: 360 for a circle, None for a line."""
+    if row["kind"] == "line":
+        return None
+    s = bench.case_named(r["case"])["design"]["shapes"][row["shape"]]
+    return (s["a1"] - s["a0"]) % 360 or 360.0 if s["type"] == "arc" else 360.0
+
+
+def round_marks(rs, cond):
+    """The marks of docs/phase-3-plan.md 2.7 as changed on 2026-12-27. Short arcs, under SHORT_ARC degrees in the design: the middle distance
+    from drawn edge to true edge and today's (m), over those both found; the share of those found within ARC_TOL; and, not marks, today's share
+    and the middle radius error (%), today's beside it. Rounder edges: the middle radius error (%). Edges planted off round are left out."""
+    apart, radius, longer, near, near_today = [], [], [], [], []
+    for r in rs:
+        for q in r["runs"][0]["rows"]:
+            if q["kind"] == "line" or q["off_true"]:
+                continue
+            t, short = r["today"]["edges"].get(str(q["edge"])), sweep(r, q) < SHORT_ARC
+            if short and "apart" in q:
+                near.append(q["apart"] <= ARC_TOL[cond])
+            if short and t:
+                near_today.append(t["apart"] <= ARC_TOL[cond])
+            if t and "dr" in q:
+                true = fb._radius(r, q)
+                (radius if short else longer).append((100 * q["dr"] / true, 100 * t["dr"] / true))
+                if short:
+                    apart.append((q["apart"], t["apart"]))
+    two = lambda v: [fb._mid(x) for x in zip(*v)] if v else [None, None]  # noqa: E731
+    return {"arc_apart": two(apart), "arcs_both": len(apart), "arc_near": _sum(near), "arc_near_today": _sum(near_today),
+            "arc_radius": two(radius), "longer_radius": two(longer), "longer": len(longer)}
+
+
 def marks(results, cond):
     """Every mark of the note for one condition."""
     rs = [r for r in results if r["condition"] == cond]
@@ -352,9 +386,7 @@ def marks(results, cond):
     m["minutes"] = max((sum(r["seconds"].values()) / 60 for r in rs), default=None)
     m["price"] = [f([r["price"]["price"] for r in rs]) for f in (min, np.median, max)] if rs else None
     m["least"] = sum(r["price"]["price"] <= choose.PRICE_LEAST for r in rs)
-    arcs = [(q["apart"], t["apart"], q["dr"], t["dr"], q["r_true"]) for r in rs for q in r["runs"][0]["rows"] for t in [r["today"]["edges"].get(str(q["edge"]))]
-            if q["kind"] == "arc" and "apart" in q and t]
-    m["arcs"] = [fb._mid(v) for v in zip(*arcs)] + [len(arcs)] if arcs else None
+    m.update(round_marks(rs, cond))
     bare = [r for r in rs if r["case"] == "bare_ring"]
     m["bare"] = [sum(s["on"] not in ("design", "damage") for r in bare for s in r["accepted"]), sum(s["on"] == "damage" for r in bare for s in r["accepted"]), len(bare)]
     gone = [r for r in rs if "nothing_there" in r]
@@ -383,7 +415,8 @@ def report(results):
     ms = {c: marks(results, c) for c in conds}
     L = [f"{len(results)} photos, seeds {sorted({r['seed'] for r in results})}, map version {sorted({r['map_version'] for r in results})}; {len(bad)} failed.", ""]
     L += [f"- {r['key']}: {r['error']}" for r in bad]
-    L += ["Today's figures in brackets, from its trace of the same photos on the same machine, read the same way. ✓ and ✗: the marks of docs/notes/choosing-shapes-2026-12.md.", "",
+    L += ["Today's figures in brackets, from its trace of the same photos on the same machine, read the same way. ✓ and ✗: the marks of docs/notes/choosing-shapes-2026-12.md, "
+          "with short arcs (under half a circle) judged by their drawn edge, as docs/phase-3-plan.md 2.7 has it since 2026-12-27.", "",
           "## The marks", "", "| | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
     num = lambda v, n=3: "–" if v is None else f"{v:.{n}f}"  # noqa: E731
     tick = lambda ok: " ✓" if ok else " ✗"  # noqa: E731
@@ -400,10 +433,14 @@ def report(results):
     add("... or in part accepted (not a mark)", lambda m, c: fb._cell(m["listed2"]))
     add("**Invented**, m of accepted edge where the crop does not change (today)", lambda m, c: f"{m['invented']:.1f} ({m['invented_today']:.1f})"
         + tick(m["invented"] <= (m["invented_today"] if c == "hard" else 0.0)))
-    add("**Middle radius error**, % (today)", lambda m, c: "–" if m["radius_pct"] is None else f"{num(m['radius_pct'])} ({num(m['radius_pct_today'])})" + tick(m["radius_pct"] <= m["radius_pct_today"]))
+    pair = lambda v, k, n: "–" if v[0] is None else f"{k * v[0]:.{n}f} ({k * v[1]:.{n}f})"  # noqa: E731
+    better = lambda v: "" if v[0] is None else tick(v[0] <= v[1])  # noqa: E731
+    add("**Middle radius error**, circles and arcs of half a circle or more, % (today); how many", lambda m, c: pair(m["longer_radius"], 1, 3) + better(m["longer_radius"]) + f"; {m['longer']}")
+    add("**Short arcs: middle distance of drawn edge from true edge**, mm (today); how many", lambda m, c: pair(m["arc_apart"], 1000, 2) + better(m["arc_apart"]) + f"; {m['arcs_both']}")
+    add("**Short arcs found: drawn edge within 5 cm** (10 cm on hard photos)", two("arc_near", lambda c: lambda v: v >= 0.95))
+    add("... short arcs' radius error, % (today) (not a mark)", lambda m, c: pair(m["arc_radius"], 1, 3))
+    add("... radius error, circles and all arcs together, % (today) (the mark until 2026-12-27, not one now)", lambda m, c: pair([m["radius_pct"], m["radius_pct_today"]], 1, 3))
     add("... whole circles only (not a mark)", lambda m, c: f"{num(m['round_pct'])} ({num(m['round_pct_today'])})")
-    add("... arcs only, %, and how far their drawn edge lies from the true one, mm (not marks)", lambda m, c: "–" if not m["arcs"] else
-        f"{m['arcs'][5]} arcs: {100 * m['arcs'][2] / m['arcs'][4]:.3f} ({100 * m['arcs'][3] / m['arcs'][4]:.3f}); {1000 * m['arcs'][0]:.1f} ({1000 * m['arcs'][1]:.1f})")
     add("... drawn edge, every edge found, mm (not a mark)", lambda m, c: " (".join(num(v and 1000 * v, 1) for v in m["apart"]) + ")")
     add("**Circles within tolerance**", two("tolerance", lambda c: lambda v: v >= 0.95))
     add("**Planted departures recovered**", two("departures", lambda c: lambda v: v >= 0.95))
@@ -446,7 +483,7 @@ def report(results):
     return L
 
 
-COLUMNS = ("case", "condition", "seed", "price", "shape", "kind", "size", "length_m", "seen_m", "found", "found_today", "any", "as_", "twice", "pieces", "listed", "listed_or_accepted",
+COLUMNS = ("case", "condition", "seed", "price", "shape", "kind", "size", "sweep", "length_m", "seen_m", "found", "found_today", "any", "as_", "twice", "pieces", "listed", "listed_or_accepted",
            "dr", "dc", "off", "apart", "today_dr", "today_dc", "today_off", "today_apart")
 
 
@@ -462,7 +499,7 @@ def write_csv(results, path):
             by = {q["edge"]: q for q in r["runs"][0]["rows"]}
             for k, e in enumerate(r["edges"]):
                 now = r["today"]["edges"].get(str(k)) or {}
-                d = {**by.get(k, {}), **e, **{x: r[x] for x in ("case", "condition", "seed")}, "price": r["price"]["price"], **{f"today_{x}": v for x, v in now.items()}}
+                d = {**by.get(k, {}), **e, "sweep": sweep(r, e), **{x: r[x] for x in ("case", "condition", "seed")}, "price": r["price"]["price"], **{f"today_{x}": v for x, v in now.items()}}
                 w.writerow({x: f"{d[x]:.5g}" if isinstance(d.get(x), float) else d.get(x) for x in COLUMNS})
 
 

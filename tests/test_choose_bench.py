@@ -5,6 +5,7 @@ import copy
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
@@ -87,6 +88,48 @@ class Scorer(unittest.TestCase):
         self.assertEqual(sorted(s["id"] for s in got), sorted(s["id"] for s in self.true))
         by = {s["id"]: s for s in self.true}
         self.assertLess(max(abs(s["r"] - by[s["id"]]["r"]) for s in got), 0.3)
+
+    @staticmethod
+    def result(case, rows, today, condition="clean"):
+        """A photo's result with only what round_marks reads: rows and today's are {edge: (shape, kind, dr, apart)}, true radius from the design."""
+        of = lambda v: dict(zip(("shape", "kind", "dr", "apart"), v))  # noqa: E731
+        true = [(s["r_in"], s["r_out"]) if "r_out" in s else (s.get("r"),) for s in cb.bench.case_named(case)["design"]["shapes"]]
+        return {"case": case, "condition": condition, "today": {"edges": {str(k): of(v) for k, v in today.items()}},
+                "runs": [{"rows": [dict(of(v), edge=k, off_true=False, r_true=true[v[0]][0]) for k, v in rows.items()]}]}
+
+    def arcs(self):
+        return [k for k, s in enumerate(cb.bench.case_named("pinwheel")["design"]["shapes"]) if s["type"] == "arc"]
+
+    def test_short_arcs_are_judged_by_their_edge_not_their_radius(self):
+        a, b = self.arcs()[:2]
+        r = self.result("pinwheel", {0: (a, "arc", 0.50, 0.002), 1: (b, "arc", 0.50, 0.060)}, {0: (a, "arc", 0.001, 0.004), 1: (b, "arc", 0.001, 0.070)})
+        m = cb.round_marks([r], "clean")
+        self.assertAlmostEqual(m["arc_apart"][0], 0.031)
+        self.assertAlmostEqual(m["arc_apart"][1], 0.037)
+        self.assertEqual(m["arc_near"], (0.5, 2))
+        self.assertGreater(m["arc_radius"][0], 100 * m["arc_radius"][1])              # still reported, and far worse than today's
+        self.assertEqual((m["longer"], m["longer_radius"]), (0, [None, None]))        # and no part of the radius mark
+        self.assertEqual(cb.round_marks([r], "hard")["arc_near"], (1.0, 2))           # 10 cm there
+
+    def test_an_arc_only_one_tracer_found(self):
+        a, b = self.arcs()[:2]
+        m = cb.round_marks([self.result("pinwheel", {0: (a, "arc", 0.1, 0.01)}, {1: (b, "arc", 0.1, 0.01)})], "clean")
+        self.assertEqual((m["arcs_both"], m["arc_near"]), (0, (1.0, 1)))
+
+    def test_half_a_circle_or_more_keeps_the_radius(self):
+        a = self.arcs()[0]
+        case = copy.deepcopy(cb.bench.case_named("pinwheel"))
+        r = self.result("pinwheel", {0: (a, "arc", 0.09, 0.2)}, {0: (a, "arc", 0.18, 0.1)})
+        for wide, longer in ((179.9, 0), (180.0, 1), (300.0, 1)):
+            s = case["design"]["shapes"][a]
+            s["a1"] = (s["a0"] + wide) % 360
+            with mock.patch.object(cb.bench, "case_named", return_value=case):
+                m = cb.round_marks([r], "clean")
+            self.assertEqual((m["longer"], m["arcs_both"]), (longer, 1 - longer))
+
+    def test_the_sweep_of_a_circle_and_a_line(self):
+        self.assertEqual(cb.sweep({"case": "ring_6_discs"}, {"kind": "circle", "shape": 0}), 360.0)
+        self.assertIsNone(cb.sweep({"case": "ring_6_discs"}, {"kind": "line", "shape": 0}))
 
     def test_the_sealed_seeds_are_refused(self):
         with self.assertRaises(SystemExit):

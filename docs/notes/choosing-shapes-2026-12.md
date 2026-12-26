@@ -133,6 +133,27 @@ by area and on the older pictures. Its invented edge is 1,053 m on hard photos a
 - **The mended wave rule** needs photos not yet used. Seeds 1 to 10 are now all used, and 101 to 108 are for the final score.
 - **Today's tracer here** is the one at main 98b42b7. Main has changed since (false arcs, centre of the tidied layer), so today's figures may be better now.
 
+## Short arcs judged by their drawn edge (2026-12-27)
+
+James decided this on 2026-12-26. The rule and its figures are in `docs/phase-3-plan.md`, 2.7, written after the check on seeds 9 and 10 and before
+any photo of seeds 11 or 12 had been scored for this step. The scorer now follows it when it writes a report, so results already saved can be reported again
+without running anything twice. The old radius mark, circles and all arcs together, is still printed, as "not one now".
+
+**Seeds 9 and 10 read again.** This is a report, not a check: the rule came after these results. The table above stands as it was. Worked out
+from the saved table, `choosing-shapes-check-2026-12-26.csv`; the same working gives back the old radius mark's figures exactly as printed above.
+
+| | Clean | Typical | Hard |
+|---|---|---|---|
+| Middle radius error, circles only, % | 0.010 (0.022) ✓ | 0.011 (0.037) ✓ | 0.031 (0.235) ✓ |
+| Short arcs, middle distance of the drawn edge, mm | **2.01 (1.98) ✗** | 2.1 (11.4) ✓ | 6.1 (44.4) ✓ |
+| Short arcs found that lie within 5 cm (10 cm on hard) | 24 of 24 ✓ | 24 of 24 ✓ | 39 of 39 ✓ |
+| Short arcs, radius error, % (not a mark) | 0.292 (0.007) | 0.334 (0.237) | 0.848 (0.672) |
+
+- On clean photos the short arcs miss by 0.04 mm. "No worse than today" was written without a margin, and none is added now that the result is known.
+- The short arcs' radius errors differ a little from the table above. That one divided one middle figure by another; this one
+  takes each arc's own share of its radius first.
+- No design has an arc of half a circle or more, so the radius mark is over whole circles alone.
+
 ## A second check, on seeds 11 and 12
 
 At James's word ("Check on seeds 11 and 12"), 2026-12-26. Written and committed before any of these photos was made.
@@ -183,3 +204,5 @@ The open field is made again by itself. The scorer stops with an error if the ma
 `fit_bench.py prepare-one` (2 to 5 minutes each).
 
 **Tests.** All 822 tests of the repository pass on the final code (54 files, Python 3.11, 2026-12-26).
+
+**Tests.** All 826 tests pass with the short-arc marks in the scorer (Python 3.11, 2026-12-27).
