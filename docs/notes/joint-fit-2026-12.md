@@ -112,13 +112,14 @@ as the camera's error in the size of a metre is not in the stated errors yet (st
 ## What was wrong, and what has been mended
 
 The list below was written after the check on seeds 7 and 8. Faults 2 to 6 have since been worked on (version 2 of `fit.py`, the branch of step 5).
-The results above are version 1's and are left as they were. The new figures are from 91 tuning photos, seeds 1 to 4, old code and new on the
-same photos and machine. Tables: `data/benchmark/joint-fit-mended-2026-12-26.md` and `.csv`.
+The results above are version 1's and are left as they were. The new figures are from 138 tuning photos, seeds 1 to 4.
+Where old and new are compared, both were run on the same photos and machine. Tables: `data/benchmark/joint-fit-mended-2026-12-26.md` and `.csv`.
 
 1. **Short arcs. Not mended, on purpose.** A 40 degree arc alone does not fix its radius. The fit says so (its errors cover the misses), but its middle
-   radius can be 6 to 37 cm out where the edge itself is right to about 1 cm. That fails the clean mark, and still does: 0.023% of the radius against today's
-   0.013%. Whole circles alone: 0.010% against 0.018%. How far the drawn edge lies from the true one, all edges: 1.8 mm against 3.7 mm on
-   clean photos, 1.7 against 10.4 on typical, 5.4 against 25.1 on hard. Arcs are not made to share a centre or a radius, and the mark is not changed.
+   radius can be 6 to 37 cm out where the edge itself is right to about 1 cm. That failed the clean mark, and on the like designs it still does: 0.023% of
+   the radius against today's 0.013% (11 clean photos). On all 25 clean tuning photos it is 0.024% against 0.027%, a pass, but only because those have
+   more designs without arcs. Whole circles alone: 0.017% against 0.038%. How far the drawn edge lies from the true one, all edges: 1.5 mm
+   against 4.5 mm on clean photos, 1.7 against 8.8 on typical, 5.4 against 24.3 on hard. Arcs are not made to share a centre or a radius, and the mark is not changed.
 2. **The width of a band made of arcs. Mended.** It was one radius less the other. It is now measured across the band, from edge to edge: its mean
    (`width_m`) and at each end (`width_ends_m`). Middle error on a 4 m band, before and after: 67 to 1.8 mm on clean photos, 70 to 1.7 on typical, 284
    to 4.9 on hard. The worst went from 1.7 m to 18 mm. At the ends it is 3, 5 and 11 mm, 73 mm at worst. The stated error fell by about 20 times and covers all 60.
@@ -126,14 +127,13 @@ same photos and machine. Tables: `data/benchmark/joint-fit-mended-2026-12-26.md`
    error on its radius fell from 35 to 5 or 6 mm on clean and typical photos, and from 44 to 11 mm on hard ones. The radii themselves have not moved.
    The truth lies within two stated errors for 95 to 100% of radii and 92 to 95% of centres. Before, it was all of them, as the errors were far too wide.
 4. **The end of a band with fewer than six points. Mended.** A line has two numbers to find, not three, so four points will do. What is still not fitted is
-   listed in `not_fitted`, with the reason and how many points lie near it. In tuning 3 of 1,256 edges were not fitted. The one on a typical photo
+   listed in `not_fitted`, with the reason and how many points lie near it. In tuning 4 of 1,695 edges were not fitted. One of them
    is the side of a path that runs along a wheel track, where the map measured almost no edge.
 5. **Time on a long list. Mended.** Free curves are solved in a faster way that gives the same answer, and a shape whose points have not changed is not
    fitted again. 829 suggestions on one photo: 24 s to 4.4 s, on a quiet machine. Circles, lines and arcs come out the same to 0.04 mm. Some free
    curves moved by up to 0.3 m: the old code stopped them after 40 rounds, before they had settled.
 6. **False waves across a long gap. Mended.** The waves are now held back where they would be over twice as large in the stretch not seen as in the
-   stretch seen (`WAVES_HIDDEN`). They are still written down, as `waves_not_told`. An edge truly built off round departs about as much in both. The bad photo of the
-   tuning, a round disc given a false wave of 14 cm, is now held back. All 48 edges built off round kept their waves, the one with a long gap too. The rule
+   stretch seen (`WAVES_HIDDEN`). They are still written down, as `waves_not_told`. An edge truly built off round departs about as much in both. Round edges called not round: 1 of 749 in tuning. On 95 photos given to both, it was 7 of 528 before. The bad photo, a round disc given a false wave of 14 cm, is now held back. All 48 edges built off round kept their waves, the one with a long gap too. The rule
    was tried on 1,920 made-up discs before any photo: false waves were 2.1 to 3 times as large in a gap of 65 degrees or more. True ones with a gap of 65 degrees
    were rarely over 1.8. With a gap of 120 degrees true waves are often held back too, but there they were nearly always read wrong.
 
