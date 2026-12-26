@@ -1,0 +1,59 @@
+# Is 0.4 still the right mark for a symmetry? (2026-12-26)
+
+`SYM_ACCEPT = 0.4` in `src/geometry/vectorise.py` decides when a rotation symmetry is accepted, and so
+whether a design gets a tidied layer. It was set before the tidied layer's centre was corrected.
+
+## What would count as better (written before any result)
+
+This section was committed before the runs. Only four trial runs, made to see how long a run takes, had
+been looked at: `ring_6_discs` was read as 6-fold, the neat spokes twin as 12-fold, `two_in_six` as 3-fold
+and `ragged_and_12_sides` (seed 3, tracer alone) as 2-fold. The last two were already in
+`harder-designs-2026-12.md`.
+
+**The truth.** Each design has two orders. *Layout* is the order it was laid out with. *Exact* is the order
+it really has, with every part counted. They differ where a design has a flaw, or an inner part that
+repeats less often.
+
+| Kind | Layout and exact | Example |
+|---|---|---|
+| symmetric | the same, over 1 | `star` (5) |
+| mixed | both over 1, exact divides layout | `two_in_six` (6 and 2) |
+| flawed | layout over 1, exact 1 | `missing_disc` (6 and 1) |
+| none | both 1 | `pictogram` |
+| round | every order is true | `close_rings` |
+
+**The outcome of a run**, from the order the tracer takes:
+
+- **Right:** the layout order, or the exact order of a mixed design. On a design with none, no order.
+- **Refused:** no order taken, on a design that has one.
+- **Low:** a divisor of the layout order that is neither of the above. It is true but too low.
+- **False:** an order that does not divide the layout order, or any order on a design with none.
+
+A flawed design read at its layout order is counted apart ("flaw averaged away"). No mark can cure it: five
+discs of six look much like six. Refusing a flawed design is not counted as a fault. Round designs are counted
+apart too, as every order is true of them.
+
+**The cost of a mark** is 3 for each false symmetry, 1 for each refused, 1 for each low. A false symmetry draws
+crop that was never there; a refused one leaves the measured trace, which is still a good drawing. So false
+ones weigh more. The weight is a judgement. The result is also given for weights 1 and 10.
+
+**The drawing.** At each mark, take the layer that would be drawn: the tidied one where a symmetry is
+accepted, else the measured one. Its scores are overlap with the true design (`iou`), invented area
+(`stray_m2`, thin pieces included) and lost shapes (parts of the design not found, by `recall`).
+
+**A new mark is recommended only if, on seeds 1 to 4, all of these hold:**
+
+1. its cost is lower than that of 0.4 by at least 6 points and at least 10%;
+2. it is no worse than 0.4 on any one of the four seeds;
+3. the gain comes from at least three different designs;
+4. the drawing is no worse: mean overlap not lower by over 0.002, total invented area not higher by over 5%, lost
+   shapes not more;
+5. seeds 5 and 6, run once afterwards, do not cost more than with 0.4.
+
+If several marks tie, the middle of the longest run of tied marks is taken. If no mark passes, 0.4 stays.
+
+**A separate mark for two-fold** is recommended only if it beats the best single mark by the same rules.
+It may only be stricter than the mark for the rest, as a two-fold score rests on a single turn, and a score from fewer
+turns swings more by chance.
+
+**Marks tried:** 0.20 to 0.80 in steps of 0.02.
