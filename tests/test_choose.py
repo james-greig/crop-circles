@@ -73,9 +73,27 @@ class Choose(unittest.TestCase):
         self.assertLess(gaps[0][1], -5.0)
         self.assertGreater(gaps[1][0], 1.0)
         doc = self.chosen(edges, whole, crop(lambda x, y: (x > -6.5) & (x < 2.5)))
-        self.assertEqual(self.kinds(doc), ["line"])                                      # nobody can say it stops there: one, and it says what is not seen
-        unseen = doc["shapes"]["shapes"][0]["unseen"]
-        self.assertAlmostEqual(max(u["to"] - u["from"] for u in unseen), 8.0, delta=0.8)
+        self.assertEqual(self.kinds(doc), ["line", "line"])                              # 8 m nobody can see: two, and that they may be one is said
+        said = [u for u in doc["undecided"] if u["why"] == choose.WHY_JOINED]
+        self.assertEqual([sorted(u["joins"]) for u in said], [sorted(s["id"] for s in doc["accepted"])])
+
+    def test_a_short_stretch_nobody_can_see_is_crossed(self):
+        edges = [self.side((-20, 0), (-6, 0)), self.side((-2.5, 0), (18, 0))]
+        whole = [line("a", (-20, 0.03), (18, 0.03), "left")]
+        flat = crop()
+        flat["p_flat"][crop(lambda x, y: (x > -6.3) & (x < -2.2))["p_flat"] != 0] = 1.0  # a path 4 m wide crosses
+        for m in (crop(lambda x, y: (x > -6.5) & (x < -2)), flat):
+            doc = self.chosen(edges, whole, m)
+            self.assertEqual(self.kinds(doc), ["line"])
+            unseen = doc["shapes"]["shapes"][0]["unseen"]
+            self.assertAlmostEqual(max(u["to"] - u["from"] for u in unseen), 3.5, delta=0.8)
+
+    def test_a_small_circle_beside_a_wheel_track_is_no_track(self):
+        m = crop()
+        f = CAMERA["frame"]
+        px = lambda x, y: [(f["cx"] + x * f["work"] + 0.5) / f["s"] - 0.5, (f["cy"] - y * f["work"] + 0.5) / f["s"] - 0.5]  # noqa: E731
+        m["tracks"] = [[px(-30, 0.4), px(30, 0.4)]]
+        self.assertEqual(self.kinds(self.chosen([self.disc(0, 0, 3)], [], m)), ["circle"])
 
     def test_an_oval_edge_is_accepted_as_often_as_a_round_one(self):
         """Neutrality: what it is worth more by being round is the two numbers its wave costs, and no more."""

@@ -18,7 +18,9 @@ outline could pass anywhere within fit.START_M. It pays
     bend), it may be, two numbers a wave and one a bend, at the same price. So an edge built oval is not worth less for being so: it pays for
     two more numbers, and is no looser for it. It is still called a circle, and fit.py says how it departs;
   - for any stretch where it says there is an edge and the readable crop shows none. Where that goes on for SPLIT_M it is not one
-    shape but two, each with numbers of its own. Crop nobody can read costs nothing, and is listed as unseen.
+    shape but two, each with numbers of its own. Crop nobody can read costs nothing, and is listed as unseen; so is a stretch flattened on both
+    sides, as where a path crosses. But two pieces in line either side of more than HIDDEN_M of that are not made one: to call them so would be to
+    pay them for lining up.
 
 The list of shapes with the best total is looked for by adding, removing and exchanging. Pieces and joined shapes, lines and arcs, arcs and whole
 circles stand in the list side by side, so exchanging them is splitting, merging and changing kind.
@@ -59,6 +61,10 @@ PRICE_LEAST = 3.0       # the least a number costs (natural logs). A point 1 cm 
 PRICE_OVER = 1.05       # ... and this much over the best that the open field offers
 EMPTY = 3.0             # what each OUTLINE_M of readable crop without the edge takes off
 SPLIT_M = 1.0           # readable crop with no edge for this long: two shapes, not one
+HIDDEN_M = 5.0          # a stretch nobody can see, longer than this: a line or an arc is not carried across it, though what lies either side may line
+                        # up. That it could be one is said ("joined"), and earns nothing
+STOP_M = 0.3            # ... nor across a shorter one, where this much readable crop beside it shows that the edge had stopped
+CIRCLE_SEEN = 0.5       # ... and neither is a circle with less than this share of its length seen
 GAP_LEAST_M = 0.4       # a gap shorter than this is only a corner or the next point, and costs nothing
 BESIDE_M = 0.25         # an edge can be read only where the crop this far either side of it can
 WALK_M = 0.1            # a gap is walked at this step
@@ -76,6 +82,7 @@ FIELD_REACH = 1.6       # the open field is read this many outer radii out
 FIELD_FROM = 1.03       # ... from this many
 
 WHY_TRACK = "it runs along a wheel track"
+WHY_JOINED = "it would run through more than can be seen, or where the crop shows no edge"
 WHY_PRICE = "it explains too little for its numbers at this photo's price, though enough for the least price"
 WHY_BEATEN = "other shapes explain its edge better or for less"
 WHY_WORTH = "it explains less than its own numbers cost"
@@ -91,7 +98,8 @@ class _Seen:
         self.edges, self.cam = edges, fit.Camera(camera)
         self.pts = fit.Points(edges, self.cam)
         self.ppm = 1 / np.maximum(np.sqrt(np.abs(np.linalg.det(self.pts.J))), 1e-9)       # photo px a metre at each point
-        self.known = np.isfinite(m["p_flat"])
+        p = np.asarray(m["p_flat"], float)
+        self.crop = np.where(np.isfinite(p), p > 0.5, np.nan)
         n = len(self.pts.sd)
         self.metres = np.zeros(n)                               # the length of edge each point stands for
         for k, e in enumerate(edges):
@@ -108,16 +116,23 @@ class _Seen:
         return np.stack([((px[:, 0] + 0.5) * c.s - 0.5 - c.cx) / c.work, -((px[:, 1] + 0.5) * c.s - 0.5 - c.cy) / c.work], 1)
 
     def readable(self, Q):
+        return np.isfinite(self.flat(Q))
+
+    def flat(self, Q):
+        """1 where the crop at Q (metres) lies flat, 0 where it stands, nan where it cannot be read."""
         c = self.cam
         j = np.round((c.cx + Q[:, 0] * c.work + 0.5) / c.s - 0.5).astype(int)
         i = np.round((c.cy - Q[:, 1] * c.work + 0.5) / c.s - 0.5).astype(int)
-        h, w = self.known.shape
+        h, w = self.crop.shape
         ok = (i >= 0) & (i < h) & (j >= 0) & (j < w)
-        ok[ok] = self.known[i[ok], j[ok]]
-        return ok
+        out = np.full(len(Q), np.nan)
+        out[ok] = self.crop[i[ok], j[ok]]
+        return out
 
     def along_a_track(self, sh, near_m=TRACK_NEAR_M):
         """Whether a line, or an arc as good as straight, runs along a wheel track. near_m: this near it, or None for anywhere."""
+        if sh.closed:
+            return False
         P = sh.walk(np.linspace(0, sh.length(), 9))
         u = P[-1] - P[0]
         n = np.array([-u[1], u[0]]) / max(math.hypot(*u), 1e-9)
@@ -172,8 +187,14 @@ class _Shape:
         m, stray = seen.metres[self.at] / OUTLINE_M, STRAY_M * f.ppm[on]
         self.told = [(NUMBERS[self.kind] + more, np.maximum(m * (np.log(stray / np.sqrt(v)) - (r ** 2 / v - 1) / 2), 0.0)) for more, r, v in _tellings(f)]
         self.empty_m = 0.0                                      # readable crop along it that shows no edge
+        self.joined = False                                     # it runs through more than can be seen: said, and never accepted
         self.track = seen.along_a_track(f.sh, None if seen.field else TRACK_NEAR_M)
         self.set(PRICE_LEAST)
+
+    @property
+    def aside(self):
+        """Never accepted, whatever it is worth."""
+        return self.track or self.joined
 
     def set(self, price):
         """Tell it in the way that is worth most at this price."""
@@ -198,47 +219,57 @@ def _numbers(sh, kind):
 
 # ---------------------------------------------------------------- from a suggestion to shapes that say only what is seen
 
-def _empty(seen, sh, a, b):
-    """The metres between a and b along a shape where the crop can be read on both sides, and so shows that no edge is there."""
+def _between(seen, f, a, b):
+    """What the crop shows between a and b along a shape, where no edge was measured: (metres that show there is none, metres that hide it).
+    None: it stands on both sides, or the wrong one. Hidden: it cannot be read, or lies flat on both sides, as where a path crosses. What is
+    left shows the edge, though no point was measured on it."""
     if b - a < GAP_LEAST_M:
-        return 0.0
+        return 0.0, 0.0
     s = np.arange(a + WALK_M / 2, b, WALK_M)
-    P = sh.walk(s)
-    d = sh.walk(s + 0.01) - sh.walk(s - 0.01)
+    P = f.sh.walk(s)
+    d = f.sh.walk(s + 0.01) - f.sh.walk(s - 0.01)
     n = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(fit._hypot(d), 1e-12)[:, None]
-    ok = seen.readable(P) & seen.readable(P + BESIDE_M * n) & seen.readable(P - BESIDE_M * n)
-    return float(ok.sum()) * WALK_M
+    n *= 1.0 if f.given["flattened_on"] in ("left", "inside") else -1.0             # into its flattened crop; an arc is walked anticlockwise
+    own, other = seen.flat(P + BESIDE_M * n), seen.flat(P - BESIDE_M * n)
+    hidden = np.isnan(own) | np.isnan(other) | np.isnan(seen.flat(P)) | (own == 1) & (other == 1)
+    return float((~hidden & (own == 0)).sum()) * WALK_M, float(hidden.sum()) * WALK_M
 
 
 def _runs(seen, f):
-    """The stretches of a fitted shape that stand as one: [(from, to, metres of empty crop inside)], split wherever readable crop shows no
-    edge for SPLIT_M. A closed shape with no such stretch is one run, (0, its length)."""
-    spans, L = f.seen(f.w > 0)[1], f.sh.length()
+    """The stretches of a fitted shape that stand as one: ([(from, to, metres of empty crop inside)], whether it is whole, whether it might
+    still be one). Cut wherever readable crop shows no edge for SPLIT_M, or HIDDEN_M cannot be seen. A closed shape with no
+    such stretch is one run, (0, its length)."""
+    share, spans = f.seen(f.w > 0)
+    L = f.sh.length()
     if not spans:
-        return [], False
+        return [], False, False
     gaps = [(a[1], b[0]) for a, b in zip(spans, spans[1:])]
     if f.sh.closed:
         gaps.append((spans[-1][1], spans[0][0] + L))
-    empty = [_empty(seen, f.sh, a, b) for a, b in gaps]
+    between = [_between(seen, f, a, b) for a, b in gaps]
+    empty = [e for e, _ in between]
+    far = HIDDEN_M if not f.sh.closed or share < CIRCLE_SEEN else math.inf
+    cuts = [e >= SPLIT_M or h > far or (not f.sh.closed and h >= SPLIT_M and e >= STOP_M) for e, h in between]
+    # said as one all the same: what only a hidden stretch parts, and a circle that is mostly there
+    one = any(cuts) and (share >= CIRCLE_SEEN if f.sh.closed else all(h > far for c, (_, h) in zip(cuts, between) if c))
     if f.sh.closed:
-        cut = [k for k, e in enumerate(empty) if e >= SPLIT_M]
-        if not cut:
-            return [(0.0, L, sum(empty))], True
-        k0 = cut[0] + 1                                         # start after a cut, and go round once
+        if not any(cuts):
+            return [(0.0, L, sum(empty))], True, False
+        k0 = cuts.index(True) + 1                               # start after a cut, and go round once
         n = len(spans)
         order = [(k0 + k) % n for k in range(n)]
         spans = [(spans[k][0] + (L if k < k0 else 0), spans[k][1] + (L if k < k0 else 0)) for k in order]
-        empty = [empty[k] for k in order]
+        empty, cuts = [empty[k] for k in order], [cuts[k] for k in order]
     out, a, inside = [], spans[0][0], 0.0
     for k, (_, b) in enumerate(spans):
         last = k == len(spans) - 1
-        if last or empty[k] >= SPLIT_M:
+        if last or cuts[k]:
             out.append((a, b, inside))
             if not last:
                 a, inside = spans[k + 1][0], 0.0
         else:
             inside += empty[k]
-    return out, False
+    return out, False, one
 
 
 def _settled(p, seen):
@@ -254,12 +285,17 @@ def shapes_from(p, seen, least_m, source, deep=0):
     if f is None:
         return []
     kind = p["kind"]
-    runs, whole = _runs(seen, f)
+    runs, whole, one = _runs(seen, f)
     if whole:
         s = _Shape(seen, f, source)
         s.empty_m = runs[0][2]
         return [s]
     out = []
+    if one and deep == 0:
+        s = _Shape(seen, f, source)
+        s.joined, s.empty_m = True, sum(e for _, _, e in runs)
+        out.append(s)
+        f = _settled(p, seen)                                   # the pieces are cut from a fit of their own
     to = "arc" if kind == "circle" else kind
     for a, b, empty in runs:
         if b - a < least_m[to]:
@@ -366,14 +402,14 @@ class _Pool:
         self.tried += 1
         new = []
         for s in shapes_from(dict(p, id="c"), self.seen, self.least_m, source):
-            k = _key(s)
+            k = _key(s) + (s.joined,)
             if s.worth <= 0 or k in self.keys:
                 continue
             self.keys[k] = s
             self.all.append(s)
             new.append(s)
         if kinds:
-            for s in new:
+            for s in (s for s in new if not s.joined):
                 more = _other_kinds(s) if s.kind != "line" else [q for q in [_bent_line(self.seen, s)] if q]
                 for q in more:
                     self.add(q, source, kinds=False)
@@ -551,7 +587,7 @@ def _find(seen, proposals, price):
     chosen, S = [], pool.matrix(price)
     for _ in range(ROUNDS):
         pays = np.array([s.pays(price) for s in pool.all])
-        chosen = search(S, pays, chosen, [k for k, s in enumerate(pool.all) if s.track])
+        chosen = search(S, pays, chosen, [k for k, s in enumerate(pool.all) if s.aside])
         explained = (S[chosen] > 0).any(0) if chosen else np.zeros(S.shape[1], bool)
         n = len(pool.all)
         for run in _leftovers(seen, explained):
@@ -607,7 +643,7 @@ def price_from(field, camera):
         return PRICE_LEAST, said, []
     seen = _Seen(field["edges"], camera, field["map"], field=True)
     pool, _, _ = _find(seen, field["proposals"], PRICE_LEAST)
-    on = sorted((s for s in pool.all if not s.track), key=lambda s: -s.bears())
+    on = sorted((s for s in pool.all if not s.aside), key=lambda s: -s.bears())
     best = [{"kind": s.kind, "length_m": s.f.sh.length(), "bears": s.bears(), "scatter_px": fit._spread(s.f.r[s.f.w > 0], s.f.sd[s.f.w > 0]),
              "at": s.f.sh.walk(s.f.sh.length() / 2).tolist()} for s in on[:5]]
     price = max(PRICE_LEAST, PRICE_OVER * best[0]["bears"] if best else 0.0)
@@ -632,7 +668,7 @@ def _alternatives(pool, S, pays, chosen):
     for k in chosen:
         same = [j for j in range(len(S)) if j != k and pool.all[j].kind == pool.all[k].kind and (np.minimum(S[j], S[k]) > 0).any()
                 and _apart(pool.all[k], pool.all[j]) < TIE_APART_M]
-        banned = [k, *same] + [j for j, s in enumerate(pool.all) if s.track]
+        banned = [k, *same] + [j for j, s in enumerate(pool.all) if s.aside]
         ok = np.ones(len(S), bool)
         ok[banned] = False
         ok &= (np.minimum(S, S[k]) > 0).any(1) | np.isin(np.arange(len(S)), chosen)
@@ -641,6 +677,19 @@ def _alternatives(pool, S, pays, chosen):
         got = [int(rows[q]) for q in search(S[rows], pays[rows], [back[c] for c in chosen if c != k and c in back])]
         out[k] = (total - _total(S, pays, got), [j for j in got if j not in chosen], got)
     return out
+
+
+def _joined(pool, S, chosen):
+    """[(row, the chosen rows it would be made of)]: the shapes that run through a stretch that shows no edge, or hides it, and take in nearly all the points of
+    two or more accepted ones of their kind. Of those made of the same ones, the one worth most."""
+    best = {}
+    for j, s in enumerate(pool.all):
+        if s.joined and not s.track:
+            to = ("arc", "circle") if s.kind == "circle" else (s.kind,)
+            of = tuple(c for c in chosen if pool.all[c].kind in to and ((S[c] > 0) & (S[j] > 0)).sum() >= 0.8 * max((S[c] > 0).sum(), 1))
+            if len(of) > 1 and (of not in best or s.worth > pool.all[best[of]].worth):
+                best[of] = j
+    return [(j, of) for of, j in best.items()]
 
 
 def choose(edges, camera, proposals, m, field=None, price=None):
@@ -668,7 +717,12 @@ def choose(edges, camera, proposals, m, field=None, price=None):
     names = {k: f"s{n + 1:03d}" for n, k in enumerate(chosen)}
     names.update({k: f"u{n + 1:03d}" for n, k in enumerate(open_)})
     pool.matrix(price)                                          # each told again as this price has it
-    undecided = [_say(pool.all[k], names[k], price, why=WHY_TRACK if pool.all[k].track else WHY_PRICE) for k in open_]
+    aside = lambda s: WHY_TRACK if s.track else WHY_JOINED if s.joined else WHY_PRICE  # noqa: E731
+    undecided = [_say(pool.all[k], names[k], price, why=aside(pool.all[k])) for k in open_]
+    for k, made_of in _joined(pool, S, chosen):                 # what lies either side of a stretch nobody can see may be one shape
+        if k not in names:
+            names[k] = f"u{sum(v[0] == 'u' for v in names.values()) + 1:03d}"
+            undecided.append(dict(_say(pool.all[k], names[k], price, why=WHY_JOINED), joins=[names[c] for c in made_of]))
     accepted = []
     for k in chosen:
         margin, others = ties[k][:2]
