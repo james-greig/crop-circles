@@ -147,6 +147,11 @@ class Counting(unittest.TestCase):
         self.assertEqual((m["false"], m["refused"], m["cost"]), (0, 0, 0))
         self.assertEqual(sb.at_mark(rs, 0.4, 0.45)["false"], 1)                           # a score at the mark passes, as in the tracer
 
+    def test_the_suggested_rule(self):
+        self.assertEqual(sb.near_best({"2": 0.915, "3": 0.64, "6": 0.703}), (3, 2))        # two_in_six
+        self.assertEqual(sb.near_best({"2": 0.9, "3": 0.88, "6": 0.87}), (6, 6))
+        self.assertEqual(sb.near_best({"2": 0.1, "3": 0.2}), (1, 1))
+
     def test_ties_take_the_middle_of_the_longest_run(self):
         self.assertEqual(sb.middle_best({0.2: 3, 0.3: 1, 0.4: 2, 0.5: 1, 0.6: 1, 0.7: 1}), 0.6)
         self.assertEqual(sb.middle_best({0.2: 3, 0.3: 1, 0.4: 2}), 0.3)

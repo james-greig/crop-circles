@@ -60,3 +60,20 @@ It may only be stricter than the mark for the rest, as a two-fold score rests on
 turns swings more by chance.
 
 **Marks tried:** 0.20 to 0.80 in steps of 0.02.
+
+## The choice, fixed before seeds 5 and 6 were run
+
+Seeds 1 to 4: 64 designs, three kinds of photo, 768 runs, tracer b9aac8c.
+
+- **One mark: keep 0.4.** The lowest cost is at 0.70 (123, against 130 at 0.4). That is 7 points, under the 10% asked for, and
+  worse on seed 1. No other single mark passes the rules either.
+- **A stricter mark for two-fold: not recommended.** The lowest cost is at 0.52 with 0.70 for two-fold (96), but it loses
+  three shapes more, so it fails rule 4. Its neighbour, 0.56 with 0.70, costs 98 and passes rules 1 to 4 against 0.4. It does not pass
+  them against 0.70 for all, the single mark with the lowest cost (more invented area).
+- **Rule 3 turned out too weak.** It asks for a gain on three designs, but not how much on each. 0.56 with 0.70 gains 32
+  points in all, but `unlike_pair` alone gives 36: a design made for this job to fool the test. Without it that pair of
+  marks costs 4 points *more* than 0.4. So I would not recommend it even had it passed.
+
+Checked on seeds 5 and 6: one mark at 0.70, and 0.40 or 0.56 with 0.70 for two-fold, each against 0.4. Also checked: a
+suggested rule that an order must score at least 0.8 of the best order of all, not only of its own divisors.
+It was thought of after seeing `two_in_six` on seeds 1 to 4.

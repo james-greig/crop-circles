@@ -465,6 +465,27 @@ def wrong(rs, t, t2=None):
     return lines
 
 
+def near_best(scores, t=TODAY):
+    """The order taken if one must also score SYM_OVER_DIVISORS of the best order of all, not only of its own divisors: a suggestion,
+    not in the tracer. (order taken now, order taken so)"""
+    s, over = {int(n): v for n, v in scores.items()}, vz.SYM_OVER_DIVISORS
+    ok = [n for n in s if s[n] >= t and s[n] >= over * max([s[d] for d in range(2, n) if n % d == 0 and d in s] + [0])]
+    return max(ok, default=1), max((n for n in ok if s[n] >= over * max(s.values())), default=1)
+
+
+def suggestion(rs):
+    """Markdown lines: every design where near_best takes another order than the tracer's rule."""
+    n = {}
+    for r in rs:
+        was, now = near_best(r["scores"])
+        if was != now:
+            k = (r["case"], was, outcome(r["case"], was), now, outcome(r["case"], now))
+            n[k] = n.get(k, 0) + 1
+    return ["", "## If an order must score nearly as well as the best of all (not in the tracer)", "",
+            "| Design | Order now | Outcome | Order then | Outcome | Runs |", "|---|---|---|---|---|---|"] + [
+            "| " + " | ".join(map(str, k)) + f" | {v} |" for k, v in sorted(n.items())]
+
+
 COLUMNS = ["case", "kind", "condition", "stage", "seed", "ok", "layout", "exact", "chance", "score_layout", "score_exact", "score_2", "score_3",
            "score_4", "best_other", "best_other_order", "order_at_0.4", "rings_at_0.4", "outcome_at_0.4", "orders", "measured_iou",
            "measured_stray_m2", "measured_lost", "tidied_iou", "tidied_stray_m2", "tidied_lost", "error"]
@@ -542,7 +563,8 @@ def main():
         md = tables(rs, json.loads(Path(a.chance).read_text()) if a.chance else ())
         md += ["", "## The choice"] + choice(ok, a.marks) + wrong(ok, TODAY)
         md += ["", "## Without the three many-sided rings"] + choice([r for r in ok if r["case"] not in SIDED], a.marks)
-        md = "\n".join(md) + "\n"
+        md += ["", "## Without unlike_pair and the pictogram"] + choice([r for r in ok if r["case"] not in ("unlike_pair", "pictogram")], a.marks)
+        md = "\n".join(md + suggestion(ok)) + "\n"
         if a.csv:
             with open(a.csv, "w", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
