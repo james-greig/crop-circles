@@ -804,6 +804,8 @@ def report(results):
     L = [f"{len(results)} photos, seeds {sorted({r['seed'] for r in results})}, map version {sorted({r['map_version'] for r in results})}; "
          f"{len(bad)} failed.", ""] + [f"- {r['key']}: {r['error']}" for r in bad]
     for start in STARTS:
+        if not any(q["start"] == start for r in results for q in r["runs"]):
+            continue
         ms = {c: marks(results, c, start) for c in conds}
         L += [f"## The marks, started from {start}", "", "| | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
 
