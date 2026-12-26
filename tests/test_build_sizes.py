@@ -1,6 +1,7 @@
 """The measured sizes of the timed builds, and the measuring itself."""
 import csv
 import math
+import re
 import unittest
 from pathlib import Path
 
@@ -31,6 +32,14 @@ class SizesTable(unittest.TestCase):
                     self.assertLess(float(r[k + "_low"]), float(r[k + "_high"]))
                     self.assertLessEqual(float(r[k + "_low"]), best)
                     self.assertLessEqual(best, float(r[k + "_high"]))
+
+    def test_every_picture_read_is_listed_with_its_build(self):
+        script = (ROOT / "src/geometry/build_sizes.py").read_text()
+        builds = rows("timed_builds.csv")
+        read = re.findall(r'def (tb\d+)\(\):(?:(?!\ndef ).)*?image\("([^"]+)"\)', script, re.S)
+        self.assertEqual(len(read), 3)
+        for b, name in read:
+            self.assertIn("/" + name, builds[b.upper()]["geometry_urls"])
 
     def test_no_shape_is_flatter_than_possible(self):
         # For its area, no shape has less edge than a circle.

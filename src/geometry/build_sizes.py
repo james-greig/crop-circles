@@ -11,8 +11,8 @@ writes data/reference/build_sizes.csv:
   two edges. Tramlines are left out of both.
 
 Each has a best value and a low-high range. The range is the widest given by
-the reported sizes and by the outlines the source allows; it
-is a judged range, not a confidence interval. These are sizes for a work
+the reported sizes and by the outlines the source allows, taken
+together (every outline at the smallest and largest scale); it is a judged range, not a confidence interval. These are sizes for a work
 model, not traces: some shapes are taken as round or square to correct the
 view, and the CSV says where. Nothing here may be used to test geometry.
 
@@ -318,7 +318,7 @@ def tb34():
 BUILDS = {
     "TB03": (tb03, "aerial", "poor", "central disc taken as round; 100 circles counted, sized by group; the reported spans of 150 and 200 ft set the range"),
     "TB04": (tb04, "plan+aerial", "fair", "photo laid over the plan and drawn by hand; the stated length sets the scale, as the stated height (110 ft) does not fit the plan's shape and only sets the low end"),
-    "TB05": (tb05, "plan", "good", "the plan's marked dimensions; narrow paths inside the letter are on the photo, their width judged"),
+    "TB05": (tb05, "plan", "fair", "the plan's marked dimensions, good for area; the edge is unsure: the narrow paths inside the letter are on the photo, their width judged"),
     "TB06": (tb06, "plan", "fair", "the plan's marked radii (100 ft) and its shaded standing shapes"),
     "TB08": (tb08, "aerial", "fair", "square taken as square, after which the outer circle comes out round; equal flattened and standing bands, as on the plan"),
     "TB09": (tb09, "aerial", "fair", "outer circle taken as round; rings and letters drawn by hand; the ground under the pasted newspaper logo taken as flattened"),
@@ -338,6 +338,8 @@ def main():
         if "--save" in sys.argv:
             cv2.imwrite(str(Path(sys.argv[-1]) / f"{bid}.png"), got[0][0] * 255)
         sizes = [size(m, px) for m, px in got]
+        scales = [px for _, px in got]
+        sizes += [size(m, px) for m, _ in got for px in (min(scales), max(scales))]
         area, edge = zip(*sizes)
         r = lambda v: int(float(f"{v:.3g}"))
         rows.append([bid, r(area[0]), r(min(area)), r(max(area)), r(edge[0]), r(min(edge)), r(max(edge)),

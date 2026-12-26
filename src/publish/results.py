@@ -157,8 +157,9 @@ def builds():
     rows = read("data/reference/timed_builds.csv")
     counted = sum(r["counts"] == "yes" for r in rows)
     needed = 10
-    boxes = "".join(f'<i class="{"on" if i < counted else "off"}"></i>' for i in range(max(needed, counted)))
-    return len(rows), counted, needed, f"""<div class="chart boxes" role="img" aria-label="{counted} timed builds found; {needed} needed">{boxes}</div>"""
+    measured = len(read("data/reference/build_sizes.csv"))  # only a build with a size can go into the model
+    boxes = "".join(f'<i class="{"on" if i < measured else "off"}"></i>' for i in range(max(needed, measured)))
+    return len(rows), counted, needed, measured, f"""<div class="chart boxes" role="img" aria-label="{measured} usable timed builds; {needed} needed">{boxes}</div>"""
 
 
 # ---------------------------------------------------------------- the pages
@@ -505,14 +506,14 @@ def page_physical():
 
 
 def page_one_night():
-    considered, counted, needed, chart = builds()
-    assert counted >= needed, "fewer timed builds than the test needs: rewrite the one-night page"
+    considered, counted, needed, measured, chart = builds()
+    assert measured == needed, "more or fewer usable builds than the bare minimum: rewrite the one-night page"
     body = f"""
   <section class="sheet">
     <h2>Where it stands</h2>
-    <p class="lead">We have enough timed builds, and ten of them are measured.</p>
+    <p class="lead">{measured} timed builds can be used, which is exactly the number the test needs.</p>
     {chart}
-    <p class="caption">{counted} timed builds count, and we needed {needed}. Eleven of them are teams from one competition night in 1992. We looked at {considered} builds; the others didn't meet the rules below.</p>
+    <p class="caption">{counted} timed builds meet the rules below, out of {considered} we looked at. The other {counted - measured} are teams from one competition night in 1992, and can't be used until we find out how big their design was.</p>
   </section>
 
   <section class="sheet">
@@ -520,14 +521,14 @@ def page_one_night():
       <h2>What the test will do</h2>
       <p>For each formation with an exact drawing, we'll estimate how much work it took: how much crop was flattened and how much edge was shaped. Then we'll compare that with the hours of darkness on the night it appeared, for the largest team known to have worked together. A formation counts as an outlier only if even the most generous estimate says it couldn't be done in one night.</p>
       <h3>Why we're waiting</h3>
-      <p>The estimate of how fast people work has to come from real builds, not from makers' own claims. We said in advance we'd need at least {needed} builds that meet all of these, and we now have them:</p>
+      <p>The estimate of how fast people work has to come from builds that somebody else saw being made, not from makers' claims alone. Most of the times are still the makers' own. We said in advance we'd need at least {needed} builds that meet all of these:</p>
       <ul>
         <li>made in a standing field crop, not grass, sand or paint;</li>
         <li>by a named person or team, with the crew size stated;</li>
         <li>with that build's time stated;</li>
         <li>watched or filmed by someone other than the makers, such as a broadcaster, the press or a competition organiser.</li>
       </ul>
-      <p>We've now measured how much crop was flattened, and how much edge was shaped, in ten of them, from their plans and from photos taken from the air. The eleven competition teams can't be measured until we find out how big their design was. We haven't yet worked out how fast people work from these, so the test hasn't been run.</p>
+      <p>We've now measured how much crop was flattened, and how much edge was shaped, in {measured} of them, from their plans and from photos taken from the air. That leaves none to spare, and one of the {measured} was filmed for only about its first hour. We haven't yet worked out how fast people work from these, so the test hasn't been run.</p>
     </div>
     <details class="tech">
       <summary>The builds, in full</summary>
@@ -539,7 +540,7 @@ def page_one_night():
     return dict(
         slug="one-night", mark="wait", verdict="Waiting",
         title="Could people make them in one night?",
-        answer=f"Not answered yet. We now have {counted} timed builds by known teams, and have measured ten of them. Next we have to work out from those how fast people work.",
+        answer=f"Not answered yet. We now have {counted} timed builds by known teams, and {measured} of them can be used, just the number the test needs. Next we have to work out from those how fast people work.",
         body=body)
 
 

@@ -449,8 +449,8 @@ that it has been.
 | Julia Set, Stonehenge, 7 July 1996 | 3 (claimed) | 149–151 circles | about 2¾ h from about 02:45, per Dickinson, who said he knew the makers; others say under an hour in daylight | none | Lindemann interview, 1996; Radford, *Skeptical Inquirer* 46(3), 2022 | S |
 
 **Against T-A1's bar** (the counting rule of 2026-12-20 in the
-[change log](hypotheses.md#change-log)): 21 builds count, so the minimum of 10
-is met. They are listed with reasons in
+[change log](hypotheses.md#change-log)): 21 builds count. Ten of them
+have a size and can be used, exactly the minimum. They are listed with reasons in
 [`timed_builds.csv`](../data/reference/timed_builds.csv), which replaces
 earlier counts made from the table above. Eleven are teams at the 1992
 competition; the other ten are Milk Hill 1998, Mitsubishi 1998, Winton 1998,
@@ -465,7 +465,9 @@ the 11 competition times are only upper bounds, for one design on one night;
 and no source states flattened area or edge length. For the ten, both are now
 measured from plans or aerial photographs, with ranges, in
 [`build_sizes.csv`](../data/reference/build_sizes.csv). The competition's plan
-has no dimensions, so its builds cannot be measured until its size is found. Open leads: the 1992 rules sheet; the BBC (1998–2000), NBC
+has no dimensions, so its builds cannot be measured until its size is found.
+
+Open leads: the 1992 rules sheet; the BBC (1998–2000), NBC
 *Unmasked* (1998), Channel 4 *SLAM* (2000, Erddig: filmed throughout, but no
 time stated) and NDR films, to time builds independently; *Science et Vie* 878
 (Nov 1990), on a French daytime build witnessed by a bailiff; *Focus*
