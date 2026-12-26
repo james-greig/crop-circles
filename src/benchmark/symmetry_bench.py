@@ -414,6 +414,57 @@ def tables(rs, strewn_scores=()):
     return lines
 
 
+SIDED = ("ragged_and_9_sides", "ragged_and_12_sides", "ragged_and_16_sides")      # close to round
+
+
+def middle_best(cost):
+    """The mark with the lowest cost, of {mark: cost}: the middle of the longest run of marks that tie."""
+    low, runs = min(cost.values()), [[]]
+    for t in sorted(cost):
+        if cost[t] == low:
+            runs[-1].append(t)
+        elif runs[-1]:
+            runs.append([])
+    longest = max(runs, key=len)
+    return longest[(len(longest) - 1) // 2]
+
+
+def best_marks(rs):
+    """(the best single mark, the best pair: a mark, and a stricter one for two-fold alone)"""
+    grid = rs[0]["grid"]
+    single = middle_best({t: at_mark(rs, t)["cost"] for t in grid})
+    pairs = {(t, t2): at_mark(rs, t, t2)["cost"] for t in grid for t2 in grid if t2 > t}
+    t = middle_best({t: min(c for (a, _), c in pairs.items() if a == t) for t in grid[:-1]})
+    return single, (t, middle_best({b: c for (a, b), c in pairs.items() if a == t}))
+
+
+def choice(rs, marks=()):
+    """Markdown lines: the best marks, and the note's rules 1 to 4 for them and for any others given, as (mark, two-fold's own or None)."""
+    single, pair = best_marks(rs)
+    lines = ["", f"Lowest cost: one mark, {single:.2f}; with a stricter one for two-fold, {pair[0]:.2f} and {pair[1]:.2f}.", "",
+             "| Against | Mark | Two-fold's own | Rule | Kept | Figures |", "|---|---|---|---|---|---|"]
+    for now, new in [((TODAY, None), (single, None)), ((TODAY, None), pair), ((single, None), pair)] + [((TODAY, None), m) for m in marks]:
+        say = lambda m: f"{m[0]:.2f}" + (f" and {m[1]:.2f}" if m[1] else "")  # noqa: E731
+        for rule, (kept, figures) in passes(rs, new, now).items():
+            lines.append(f"| {say(now)} | {new[0]:.2f} | {f'{new[1]:.2f}' if new[1] else '–'} | {rule} | {'yes' if kept else 'no'} | {figures} |")
+    return lines
+
+
+def wrong(rs, t, t2=None):
+    """Markdown lines: every run that is false, refused or low at a mark."""
+    lines = ["", f"Wrong at {t:.2f}" + (f" ({t2:.2f} for two-fold)" if t2 else "") + ".", "",
+             "| Design | Photos | Seed | Layout | Taken | Outcome | Own score | Score of the order taken | Overlap measured | tidied |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rs:
+        a = answer(r, t, t2)
+        o, n = outcome(r["case"], a["order"]), TRUTH[r["case"]][0]
+        if o in WEIGHTS:
+            s = r["scores"]
+            lines.append(f"| {r['case']} | {r['condition']} | {r['seed']} | {n} | {a['order']} | {o} | {s.get(str(n), '–')} | {s.get(str(a['order']), '–')} "
+                         f"| {r['measured']['iou']:.3f} | {drawn(r, a)['iou']:.3f} |" if a["order"] > 1 else
+                         f"| {r['case']} | {r['condition']} | {r['seed']} | {n} | none | {o} | {s.get(str(n), '–')} | – | {r['measured']['iou']:.3f} | – |")
+    return lines
+
+
 COLUMNS = ["case", "kind", "condition", "stage", "seed", "ok", "layout", "exact", "chance", "score_layout", "score_exact", "score_2", "score_3",
            "score_4", "best_other", "best_other_order", "order_at_0.4", "rings_at_0.4", "outcome_at_0.4", "orders", "measured_iou",
            "measured_stray_m2", "measured_lost", "tidied_iou", "tidied_stray_m2", "tidied_lost", "error"]
@@ -462,6 +513,8 @@ def main():
     rp = sub.add_parser("report")
     rp.add_argument("dir")
     rp.add_argument("--chance")
+    rp.add_argument("--marks", type=lambda t: [(float(m.split("+")[0]), float(m.split("+")[1]) if "+" in m else None) for m in t.split(",")],
+                    default=[], help="other marks to hold to the rules, as 0.5 or 0.4+0.6 (0.6 for two-fold alone)")
     rp.add_argument("--csv")
     rp.add_argument("--md")
     a = ap.parse_args()
@@ -485,7 +538,11 @@ def main():
             going = [p for p in going if p.poll() is None]
     else:
         rs = load(a.dir)
-        md = "\n".join(tables(rs, json.loads(Path(a.chance).read_text()) if a.chance else ())) + "\n"
+        ok = [r for r in rs if r["ok"]]
+        md = tables(rs, json.loads(Path(a.chance).read_text()) if a.chance else ())
+        md += ["", "## The choice"] + choice(ok, a.marks) + wrong(ok, TODAY)
+        md += ["", "## Without the three many-sided rings"] + choice([r for r in ok if r["case"] not in SIDED], a.marks)
+        md = "\n".join(md) + "\n"
         if a.csv:
             with open(a.csv, "w", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")

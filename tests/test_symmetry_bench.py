@@ -147,6 +147,10 @@ class Counting(unittest.TestCase):
         self.assertEqual((m["false"], m["refused"], m["cost"]), (0, 0, 0))
         self.assertEqual(sb.at_mark(rs, 0.4, 0.45)["false"], 1)                           # a score at the mark passes, as in the tracer
 
+    def test_ties_take_the_middle_of_the_longest_run(self):
+        self.assertEqual(sb.middle_best({0.2: 3, 0.3: 1, 0.4: 2, 0.5: 1, 0.6: 1, 0.7: 1}), 0.6)
+        self.assertEqual(sb.middle_best({0.2: 3, 0.3: 1, 0.4: 2}), 0.3)
+
     def test_the_rules(self):
         rs = [self.run_of(n, {"2": 0.45}, [2, 2, 1], seed=s) for s in (1, 2) for n in ("pictogram", "crescent", "keyhole")]
         self.assertTrue(all(ok for ok, _ in sb.passes(rs, (0.5, None)).values()))
