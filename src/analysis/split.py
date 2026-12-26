@@ -20,6 +20,11 @@ formation is assigned it never moves. A new formation joins the side its
 group is already on. If later evidence joins two groups from different
 sides, the group's holdout members are excluded from the holdout (they may
 resemble something explored); they are never moved into exploration.
+
+A record merged into another keeps counting here: its side is read through
+the ID it was retired into (id_map.csv). So a holdout formation that absorbs
+an explored record is excluded like any other mix, though only one of the
+two IDs is still in the index.
 """
 
 import argparse
@@ -38,6 +43,7 @@ SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC))
 
 from analysis import ledger  # noqa: E402
+from db.ids import IdRegistry  # noqa: E402
 
 RULE = "cc-holdout-v1"
 HOLDOUT_SHARE = 0.30
@@ -45,9 +51,9 @@ MERGE_M = 1500
 SPLIT_FIELDS = ["formation_id", "split", "group_key", "assigned_at", "rule"]
 # tables keyed by formation, and the column holding the ID
 FORMATION_TABLES = {"formations": "id", "source_records": "formation_id", "observations": "formation_id",
-                    "claims": "formation_id", "encoded_content": "formation_id", "context": "formation_id",
-                    "geometry": "formation_id", "photos": "formation_id",
-                    "hypothesis_scores": "formation_id"}
+                    "claims": "formation_id", "press_reports": "formation_id", "encoded_content": "formation_id",
+                    "context": "formation_id", "geometry": "formation_id", "photos": "formation_id",
+                    "hypothesis_scores": "formation_id", "scope": "formation_id"}
 OTHER_TABLES = ["sources"]
 # files in data/analysis that are not per-formation data and never go in a bundle
 NOT_DATA = {"split.csv", "ideas.csv", "registry.csv", "holdout_results.csv"}
@@ -61,6 +67,7 @@ class Layout:
         self.repo = repo
         self.db = repo / "data" / "index" / "index.sqlite"
         self.matches = repo / "data" / "index" / "matches.csv"
+        self.id_map = repo / "data" / "index" / "id_map.csv"
         self.analysis = repo / "data" / "analysis"
         self.geometry = repo / "data" / "geometry"
         self.split = self.analysis / "split.csv"
@@ -133,6 +140,31 @@ def groups(conn, matches_path):
     return {fid: find(fid) for fid in parent}
 
 
+def _sides(known, key_of, layout):
+    """{key: sides} of every assigned ID, with a merged-away ID counted under the one it was merged into.
+
+    key_of maps today's formation IDs to whatever is being checked (their group, or themselves).
+    """
+    registry = IdRegistry(layout.id_map)
+    out = {}
+    for fid, side in known.items():
+        key = key_of.get(registry.resolve(fid))
+        if key is not None:
+            out.setdefault(key, set()).add(side)
+    return out
+
+
+def labels(layout, formations):
+    """{formation_id: side in split.csv}, or excluded for a holdout formation that absorbed an explored record.
+
+    Looks at merges only, not at the group: membership() is the one that builds bundles.
+    """
+    known = {r["formation_id"]: r["split"] for r in ledger.read(layout.split)}
+    sides = _sides(known, {f: f for f in formations}, layout)
+    return {f: "excluded" if known[f] == "holdout" and len(sides[f]) > 1 else known[f]
+            for f in formations if f in known}
+
+
 def assign(layout, now=None):
     """Append newly seen formations to split.csv. Returns {explore: n, holdout: n} added."""
     if not layout.db.exists():
@@ -150,9 +182,10 @@ def assign(layout, now=None):
         members.setdefault(g, []).append(fid)
 
     new = []
+    group_sides = _sides(known, group_of, layout)
     for g in sorted(members):
         ids = sorted(members[g])
-        sides = {known[f] for f in ids if f in known}
+        sides = group_sides.get(g, set())
         for fid in ids:
             if fid in known:
                 continue
@@ -174,15 +207,12 @@ def membership(layout):
     conn = sqlite3.connect(layout.db)
     group_of = groups(conn, layout.matches)
     conn.close()
-    sides = {}
-    for fid, g in group_of.items():
-        if fid in known:
-            sides.setdefault(g, set()).add(known[fid])
+    sides = _sides(known, group_of, layout)
     out = {}
     for fid, side in known.items():
         g = group_of.get(fid)
         if g is None:
-            continue    # no longer in the index (merged away)
+            continue    # merged away: its side still counts in sides, under the ID it became
         out[fid] = "excluded" if side == "holdout" and len(sides[g]) > 1 else side
     return out
 

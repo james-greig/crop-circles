@@ -236,7 +236,9 @@ if a test written in advance confirms it on them.
   the same country, year and place name). `data/analysis/split.csv` is
   append-only and hash-chained: a formation never changes side. If a later
   merge links a holdout group to an explored one, its holdout members are
-  excluded rather than moved.
+  excluded rather than moved. A record merged into another still counts, on
+  the side it was given: a holdout formation that absorbs an explored record
+  is excluded.
 - **Assigned 2026-12-20**, after the hypotheses were frozen: 4,162
   formations to explore and 1,596 to the holdout, in 1,345 of 4,790 groups
   (28.1%). The rule gives 29.8% on 200,000 random keys, so the shortfall is
@@ -280,7 +282,12 @@ cache directly. The seal is tamper-evident, not secret. For discovery runs:
 | 2026-12-21 | The T-D2 audit (data/review/physical_evidence.csv) read the cached archive pages behind all 116 physical-trace observations, 24 of them on 18 holdout formations, one at a time, to find who measured each trace and whether anyone repeated it. Every item was judged by the same rules whatever its split. The man-made comparison for ICCRA's node and meter tests (Trevor WI 2005, `CC-2005-US-0004`) is a holdout formation | Data curation for a per-item test; nothing was counted or compared by split, and `confirm.py` was not called. No item passes on either side, so no registered or future test is affected |
 | 2026-12-21 | Scoring (`score.py members`) rebuilt the holdout bundle in a temporary folder, as `confirm.py run` does, to list which formations the confirmed H0008 counted: each 100 m-located group's best-located member, picked by the registered sample code from coordinates and location precision (82 formations, the n of the run). It also counted which archives list those 82 (Vigay 81, Crop Decoder 40, Connector 28, cropcirclesonline 12). `score.py run` then read the claims and observations of every formation, both splits, and wrote items with their split | Identifies the formations of a test already run; no test was run and nothing was compared by split. H0007 and H0009, the other tests on this sample, have already run. The archive counts show the archive check applies to H0008 (two archives hold 30 or more), but the check needs per-archive counts the single run did not return, so it is not done (question for James) |
 | 2026-12-23 | To fetch ERA5 for T-C1's holdout before registration (approved by James Greig: "Approve the fetch"), `era5.py plan data/index` read the date, coordinates and location precision of every formation in the full index, both splits, without reading `split.csv` or the groups. Every formation with a day-precise date and a location to 5 km was planned as its own group: 2,989 formations at 631 grid points. Nights already cached for exploration were skipped, leaving 54 requests (369,999 fields, about 0.30 GB). Those counts, set against the exploration's 1,842 groups at 490 points, hint at the size of the holdout's T-C1 sample | Data fetching, applied the same way to every formation; nothing was counted or compared by split. The downloaded files are only stored and checksummed: no holdout weather is decoded or compared with a formation until `confirm.py run`. T-C1 is not yet registered |
+| 2026-12-23 | The archive check of H0008 (`archive_check.py H0008 --holdout`, approved by James Greig: "Run it once") rebuilt the holdout bundle in a temporary folder and ran the frozen H0008 script once on the formations of each archive holding at least 30 of the 82 tested: Vigay (81) and Crop Decoder (40). Only the numbers per archive were kept | The frozen rules require this check of a confirmed result. The rule for "same way" (ratio over 1) was fixed before any per-archive number was seen. H0008 had already had its single run; no other test on this sample is waiting |
 | 2026-12-24 | The T-D2 paper check read published studies and BLT lab reports that give results for named formations on both sides of the split, among them the man-made 1992 West Wycombe contest formation (`CC-1992-GB-0104`), a holdout formation | Curation of T-D2's sources only; no index record was read or changed, nothing was counted or compared by split, and `confirm.py` was not called. No T-D2 decision changed |
+| 2026-12-24 | The scope review (data/review/scope.csv) screened page text and photos for every formation, both sides of the split, for records that are not marks in growing plants or not formations at all. One rule was applied to all, and who or what made a formation was never a reason. 50 records marked. Nothing was counted or compared by split, and no test was run | Data curation, applied the same way to every formation. No registered result changes: analyses do not read `scope` yet |
+| 2026-12-25 | Collecting dated origin claims and press reports ([evidence-collection.md](evidence-collection.md)) searched the cached text of every formation, both sides of the split, for claim words and press names, and reads cached and public pages one at a time against rules committed beforehand. `split.csv` is not read, every origin claim on a page is entered whatever it favours, and nothing is counted or compared by split. Neither T-B1 nor `confirm.py` is run | Data curation, applied the same way to every formation. T-B1 has no registered test yet. The new claims change formation scores, which are recomputed for all formations by the frozen rules |
+| 2026-12-25 | The second duplicate review (data/index/match_overrides.csv, 46 decisions, approved by James Greig: "Make them all") read cached archive pages and photos for formations on both sides of the split, one case at a time. The index went from 5,531 to 5,495 formations. `split.csv` was not read, and nothing was counted or compared by split. Most of the merged records were in different groups when the split was assigned, so some merges will join the two sides. How many was not looked at. `split.py` ignored merged-away records, so it would have left such a formation in the holdout; it now excludes it, as the rule above says, and `score.py` marks its items `excluded` | Data curation, applied the same way to every formation; no test was run, and recorded holdout results stand as run. The holdout for later tests is smaller. Two gaps remain, both from records leaving a group without a merge between them: `CC-2007-GB-0141` lost its link to `CC-2007-GB-0142` when that merged into `CC-2007-GB-0025`, and one page each moved from `CC-2001-GB-0080` to `CC-2001-GB-0084` and from `CC-2002-GB-0086` to `CC-2002-GB-0134`. If those sit on different sides, the rule does not exclude them |
+| 2026-12-25 | The third duplicate review (data/index/match_overrides.csv, 415 decisions, approved by James Greig: "Yes, approve all") read cached archive pages and photos for formations on both sides of the split, one case at a time. It covered all 344 pairs of records where a Crop Decoder page linked a Connector page on another record. The index went from 5,495 to 5,246 formations and the split groups from 4,802 to 4,608. `split.csv` was not read, and nothing was counted or compared by split. 207 of the merged formations join records from different groups, so some will join the two sides. How many was not looked at; `split.py` excludes such a formation from the holdout and `score.py` marks its items `excluded` | Data curation, applied the same way to every pair; no test was run, and recorded holdout results stand as run. The holdout for later tests is smaller. The gap noted in the row above also applies to the 20 records split here, each of which lost a page or photo to another formation without a merge: if the two sit on different sides, the rule does not exclude them. The page moves are the rows of `match_overrides.csv` dated 2026-12-25 that say "different", and [sources.md](sources.md#the-merged-index-2026-12-19) sums them up. Place matching was rerun, so location precision changed slightly for about 1,500 formations that were not merged |
 
 ## Holdout results
 
@@ -362,6 +369,51 @@ confirmed. Hypothesis C predicts links to weather; on this test, at ERA5's
 scale (about 30 km, three-hourly), there is none. The test cannot see
 weather finer than that, such as a local gust or a vortex smaller than a
 grid cell.
+
+### Archive check of H0008
+
+**Status: done. H0008 points the same way in both archives that qualify on
+the holdout, so it does not "depend on the archive".** Run once on the
+holdout on 2026-12-23 at 23:50 UTC, approved by James Greig ("Run it once"),
+after the same check on exploration data. The frozen rules ask that a
+confirmed result point the same way in every archive that holds at least 30
+of the formations tested. `src/analysis/archive_check.py` runs the frozen
+H0008 script, unchanged, on each archive's formations alone.
+"Same way" means the real count is above the random baseline (ratio over 1)
+in every such archive, a reading fixed before any per-archive number was
+seen. The effect threshold and p are reported but do not decide.
+
+| Archive (exploration) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 214 | 252,021 / 216,334 | 1.17× | 0.0001 |
+| Crop Decoder | 108 | 161,979 / 138,692 | 1.17× | 0.0001 |
+| Connector | 86 | 121,756 / 102,697 | 1.19× | 0.0001 |
+| cropcirclesonline | 30 | 54,405 / 45,583 | 1.19× | 0.0004 |
+| Whole sample, today's index | 222 | 255,952 / 220,665 | 1.16× | 0.0001 |
+
+On exploration it points the same way in all four (idea I0027). The archives
+are not independent: 106 of Crop Decoder's 108 formations are also in Vigay,
+so this mostly shows that no one archive's choice of formations makes the
+effect. It says nothing about why formations and monuments sit together.
+
+**On the holdout** two archives hold at least 30 of the 82 formations:
+
+| Archive (holdout) | Formations tested | Real / random | Ratio | p |
+|---|---|---|---|---|
+| Vigay | 81 | 90,789 / 72,377 | 1.25× | 0.0001 |
+| Crop Decoder | 40 | 55,311 / 43,150 | 1.28× | 0.0001 |
+| Whole sample (H0008's run) | 82 | 91,322 / 72,846 | 1.25× | 0.0001 |
+
+Vigay holds all but one of the 82, so its figure is nearly the whole result
+again. Crop Decoder's 40 are the real test, and at least 39 of them are also
+in Vigay, so this is a check on the choice of formations, not a second
+confirmation. The likeliest reading of H0008 does not change: formations sit
+in monument-rich parts of their squares (above).
+
+The look ran outside `confirm.py run` and is in the seal log. The numbers
+are in `data/analysis/archive_checks.csv` (hash-chained; a second run is
+refused). H0008 still scores at half weight, because no copying baseline
+exists.
 
 ## T-D2: do physical anomalies hold up?
 
@@ -841,10 +893,238 @@ Benjamini–Hochberg across every holdout result. Run once on the holdout
 on 2026-12-23 at 23:18 UTC with James's go-ahead ("Merge and run it"),
 from `main` after #60 was merged. It took 4 minutes.
 
+## T-M4a: exploration
+
+**In short: not registered, and not recommended for it.** On photos the test was not computed, because photo
+embeddings follow the photo (this section). On plain **drawings** the embeddings do follow the design, and close
+formations are somewhat more alike than shuffled ones, 1.39 times (p 0.010), under the frozen 1.5
+([T-M4a on drawings](#t-m4a-on-drawings)).
+
+**Status on photos: stopped before the test.** Photo embeddings fail the checks set for them
+below: how alike two photos are follows the circumstances of the photo more than the design. T-M4a
+was therefore **not computed** from them, and nothing in this part says whether formations form series. The
+definitions and checks were written on 2026-12-25 and committed (`0a8257d`) before any similarity
+between two formations was computed; none is adopted. No holdout photo was embedded. Code:
+`src/analysis/series.py` (the test, standard library), `src/analysis/embed.py` (embeddings) and
+`src/analysis/embed_checks.py` (photo kinds and the checks), the last two in the separate
+environment; tests in `tests/test_series.py` and `tests/test_embed.py` (made-up data).
+
+**Frozen setting.** Formations with an image embedding or vector geometry; pairs within 14 days
+and 100 km whose similarity is in the top 5% of all pairs; designs shuffled among formations of
+the same year and country; a result at 1.5 times the shuffled count and above the copying
+baseline. Primary, one-sided.
+
+**Proposed definitions** (what the frozen text leaves open):
+1. **Model.** DINOv2-base (Meta, Apache 2.0), `facebook/dinov2-base` at revision `f9e44c81`,
+   weights sha256 `d73036b5…`, half precision. An embedding is the model's image token, 768
+   numbers scaled to length 1. The whole photo is padded to a square, never cropped or stretched,
+   at 224 pixels.
+2. **Photos.** Files listed for one formation only, at least 200 pixels on the shorter side; at
+   most 12 per formation, photographers in turn, each one's best first by `pick.py`'s score from
+   filename, credit and size.
+3. **Which photos show the design.** 480 random exploration photos, one per formation, were
+   labelled by eye (by the model running this session) as *design* (a real photo from the air with
+   the whole design in view, filling a good part of the frame, nothing drawn on it), *drawing* (one
+   plain drawing of the design) or *other* (ground shots, close-ups, distant views, collages,
+   annotated pictures): `data/analysis/photo_kind_labels.csv`. A linear classifier on the
+   embeddings is fitted on 360 and checked on the other 120. A photo counts as *design* at the
+   lowest of the probabilities 0.5, 0.6, 0.7, 0.8, 0.9 that gives at least 90% precision on the 120.
+4. **The same picture under two formations.** Photos of different formations whose average hashes
+   differ by at most 6 of 64 bits and whose similarity is at least 0.95 are taken as one picture
+   filed twice, and both are dropped.
+5. **One vector per formation.** The mean of each photographer's design photos, then the mean over
+   photographers (uncredited photos count as one), scaled to length 1. Similarity is the dot product.
+6. **Sample.** Date appeared if a source gives it to the day, else date found, to the day; location
+   precision at most 5,000 m; country known; each split group once, at its member with the finest
+   location precision (ties: lowest ID). Location errors (`data/geo/disagreements.csv`) and records
+   marked as not crop formations are left out.
+7. **Close and alike.** Close: dates at most 14 days apart, across a new year too, and at most
+   100 km apart. Alike: similarity in the top 5% of all pairs of the sample, whatever their dates
+   and places.
+8. **Shuffle.** Design vectors shuffled among the sample's formations of the same calendar year and
+   country, 10,000 draws with `confirm.py`'s seed; the baseline is the median count; p is one-sided.
+9. **Copying baseline.** Known teams' formations with plans or footage dated before: 2 in the
+   index when this was written (both footage), 30 needed, so "not available"; a result could score at half
+   weight at most. The first batch of dated claims, merged later on 2026-12-25, brings it to 13 (15 with
+   commissioned ones that name no team), still too few.
+
+**Does an embedding follow the design, or the photo?** The shuffle does not protect against this.
+Formations close in time and place share the photographer, the flight, the crop's ripeness and the
+light, and the shuffle breaks those links along with the designs'. So before T-M4a is computed the
+embeddings must pass three checks, fixed here:
+- **Check 1, made-up photos** (`src/benchmark/render.py`): 8 designs, each in 8 fields (crop colour,
+  light, tramlines, camera). How often is the same design in another field more alike than another
+  design in the same field? Pass: at least 80% (50% means design and field pull equally).
+- **Check 2, real photos:** how often are two photos of one formation by different photographers more
+  alike than two photos by one photographer of different formations within 14 days? Pass: at least
+  80%. The two photos of one formation also share the field, which flatters the embedding, so the
+  same figure is given for the photos' **corners** alone, which hold field and hardly any design.
+- **Check 3, drawings:** for formations with both a design photo and a plain drawing, how much of the
+  photos' similarity between two formations is explained by their drawings' similarity, and how much
+  by the circumstances (likeness of the corners, a shared photographer, the gap in day of the year,
+  the same crop, the same year)? Pass: the drawings add more to the explained variance of the ranks
+  than the circumstances do. Differences in drawing style blur this check, against the embedding.
+
+The checks are run on the whole photo, on the photo without colour and at 448 pixels. If the
+whole photo fails and another view passes all three, that view is proposed instead, a choice made
+by the checks and not by T-M4a's result. If no view passes, the finding is that embeddings follow
+the photo rather than the design, and T-M4a is not computed from them. If T-M4a is computed, the same
+test on the corners alone is its control.
+
+**Sample on the exploration split.** Of 4,003 formations, 1,465 with a day-precise date, a location to
+5 km and a usable photo were shortlisted (10,145 photos). The classifier reached
+95% precision and 82% recall on the 120 check photos for *design* (at probability 0.7), and 90% and
+90% for *drawing* (0.5; only 10 true drawings, so a rough figure). 1,131 formations have at least one
+design photo (3,511 photos) and 591 a plain drawing (1,157); 40 photos were dropped as filed under two
+formations. Under the sample rules that leaves **958 groups** (808 in Great Britain, 1984 to 2026)
+with 2,329 close pairs: ample for the test. The holdout count was not looked at. Left out beforehand:
+41 formations that are location errors or marked as not crop formations. The second list (`scope.csv`,
+50 records, 32 of them in this split, sha256 `3c9bd4f5…`) comes from a review not yet merged; it was
+read as it stood on 2026-12-24.
+
+**Result of the checks (2026-12-25).** No view passes all three. Logged as I0028 to I0030.
+
+| View | 1. Same design beats same field (needs 80%) | 2. Same formation beats same photographer (needs 80%) | 3. Drawings add / circumstances add (drawings must add more) | Passes |
+|---|---|---|---|---|
+| Whole photo, 224 px (proposed) | 60% | 86% | 0.068 / 0.167 | No |
+| Without colour | 70% | 87% | 0.106 / 0.117 | No |
+| 448 px | 92% | 88% | 0.078 / 0.173 | No |
+| Corners only (control) | 0% | 52% | — | — |
+
+Check 2 rests on 427 formations photographed by two or more named photographers and 2,351 pairs of
+formations by one photographer; check 3 on 456 formations with a photo and a drawing (103,740 pairs). The 95%
+intervals of the drawings' lead in check 3, resampling formations, are −0.163 to −0.045 (whole),
+−0.065 to 0.039 (without colour, so a tie) and −0.160 to −0.033 (448 px).
+
+**What this shows.**
+- *Embeddings do see the design.* They recognise a formation across photographers (check 2, where the
+  corners alone are at chance), and a formation's photo picks out its own drawing over another
+  formation's 93% of the time.
+- *But between different formations, likeness follows the photo's look more.* Nearly all of the
+  circumstances' share comes from the corners (0.09 to 0.15); a shared photographer, season, crop and
+  year add under 0.01 each once the corners are known. Without the corners in the comparison the drawings add more
+  (0.09 to 0.13 against 0.03), so check 3 turns on how alike the photos' surroundings, light and framing are.
+- *And that look would pass for a series.* Added after the checks were read (I0031): T-M4a's sums on
+  the **corners alone** give 429 alike close pairs against 241 shuffled, **1.78 times, p 0.0001**, over the
+  1.5 threshold with hardly any design in view. Formations close in time and place share a photographer in 70% of
+  pairs, others of the same year and country in 44%, and the shuffle breaks that link. A high T-M4a
+  count from photo embeddings could therefore not be read as a series.
+
+**Limits.** The labels are one model's reading of small pictures. The made-up photos are plainer than real
+ones, and most share an outer ring, which makes check 1 strict. Where a design fills the frame, the corners
+hold a little of it. Differences in drawing style count against the embeddings in check 3. Only one model
+was tried.
+
+**Recommendation: do not register T-M4a on photo embeddings.** The frozen text also allows vector geometry,
+which holds no field or light, but only 15 formations are traced. The nearer route is embeddings of
+the plain **drawings**: 522 exploration groups have one, with 672 close pairs. They have their own confound,
+the illustrator's style, so they need checks of the same kind, fixed first (next section).
+
+### T-M4a on drawings
+
+**Status: explored, not registered.** The definitions and checks were written on 2026-12-25 and committed
+(`7e7287a`) before any similarity between two drawings was computed (James asked for this follow-up that day);
+none of it is adopted. Exploration split only. Code: `src/analysis/drawing_checks.py`,
+with `series.py`, `embed.py` and `embed_checks.py`. Everything not named here is as above: model, sample,
+close, alike, shuffle and copying baseline.
+
+What was looked at first: who is credited with the drawings, how many there are, and 120 random ones by eye,
+to write the cleaning rules. One hand, Bertold Zugelder with cropcirclecenter.com, has about 30% of them.
+
+**Proposed definitions.**
+1. **Drawings.** The photos classified as *drawing* above, kept if they have an even background and one ink
+   colour (`plain_drawing`: the upper quartile of the border's distance from its median colour is at most
+   25 of 255, the ink's at most 60). This leaves out photographed sketches and coloured artwork: 865 of 1,157 stay,
+   for 531 formations. Of the 120 looked at, 89 stay, of which about five are poor (a star map, a page with two
+   figures, a photographed sketch).
+2. **Views.** *plain* (proposed): the ink alone, black on white, without captions, logos and frames, cropped to
+   the design, at 448 pixels. *turned*: the same at 224 pixels in eight directions, averaged, since which way up a
+   drawing is means little. *sharp*: the drawing as published, at 448 pixels. The first of the three, in this
+   order, that passes every check is used.
+3. **Hand.** Who drew it, from the credit, with cropcirclecenter.com joined to Zugelder and solarstar48 to maya48 (my reading of the credits and the drawing style). One vector
+   per formation: the mean of each hand's drawings, then over hands.
+
+**Checks. A view must pass all four.**
+- **Check 1, made-up drawings:** 8 designs, each in 8 styles like the archives' (black, grey on a gradient, pale
+  grey, green, white on black, outlines, with a scale bar and caption, pencil), turned and scaled. How often is
+  the same design in another style more alike than another design in the same style? Pass: at least 80%.
+- **Check 2, two hands:** how often are two drawings of one formation by different hands more alike than two
+  drawings by one hand of different formations within 14 days? Copies of one drawing under two credits (rule 4
+  above) count once. Pass: at least 80%.
+- **Check 3, photos:** for formations with a drawing and a design photo, how much of the drawings' similarity is
+  explained by the photos' similarity (without colour, the view that followed the design best), and how much by the
+  circumstances (likeness of the drawings' corners, a shared hand, season, crop, year)? Pass: the photos add more.
+- **Check 4, style alone:** T-M4a's sums on the **corners** of the drawings as published, which hold background,
+  caption and logo and little of the design. Pass: under 1.5 times the shuffled count, and p over 0.05. This is the control
+  that the photos would have failed.
+
+**If a view passes,** T-M4a is computed once on it as the primary, then as fixed variants: the other views;
+shuffled only among formations drawn by the same hand; without close pairs under 5 km apart (the location
+limit), which could be one formation recorded twice; Great Britain only; top 2.5% and 10%; 7 and 28 days; 50 km.
+The alike close pairs are then looked at by eye. **Registering is recommended only if** the primary, the same-hand
+shuffle and the version without pairs under 5 km all reach 1.5 times with p under 0.05. If no view passes, T-M4a is
+not computed on drawings.
+
+**Sample on the exploration split:** 474 groups, 552 close pairs.
+
+**Result of the checks.** All three views pass all four, so *plain* is used, as proposed. Logged as I0032 to I0034.
+
+| View | 1. Same design beats same style (needs 80%) | 2. Same formation beats same hand (needs 80%) | 3. Photos add / circumstances add (photos must add more) | 4. Style alone (needs under 1.5, p over 0.05) |
+|---|---|---|---|---|
+| Plain (used) | 98% | 94% | 0.117 / 0.048 | 1.14 times, p 0.09 |
+| Turned | 98% | 95% | 0.131 / 0.071 | the same |
+| As published | 97% | 92% | 0.125 / 0.065 | the same |
+
+Check 2 rests on 149 formations drawn by two or more hands and 767 pairs of formations by one hand; check 3 on 413
+formations (85,078 pairs). The 95% intervals of the photos' lead in check 3 are 0.006 to 0.128 (plain),
+−0.008 to 0.128 (turned) and 0.002 to 0.116 (as published), so that check is passed, but not by a wide margin.
+
+**Result of T-M4a on exploration.** Logged as I0035 (primary) to I0045.
+
+| | Close pairs | Alike | Shuffled (median) | Ratio | p |
+|---|---|---|---|---|---|
+| **Primary** | 552 | 46 | 33 | **1.39** | 0.010 |
+| Shuffled within the same hand too | 552 | 46 | 36 | 1.28 | 0.029 |
+| Without pairs under 5 km apart | 504 | 40 | 30 | 1.33 | 0.035 |
+| View turned | 552 | 39 | 31 | 1.26 | 0.088 |
+| View as published | 552 | 54 | 42 | 1.29 | 0.028 |
+| Great Britain only | 547 | 42 | 30 | 1.40 | 0.022 |
+| Top 2.5% | 552 | 22 | 17 | 1.29 | 0.13 |
+| Top 10% | 552 | 80 | 64 | 1.25 | 0.016 |
+| 7 days | 298 | 31 | 18 | 1.72 | 0.0015 |
+| 28 days | 1,009 | 75 | 62 | 1.21 | 0.036 |
+| 50 km | 389 | 37 | 23 | 1.61 | 0.003 |
+
+**What this shows.**
+- *A weak lean, not a result.* The primary has about 13 more alike pairs than shuffling gives, out of 552. The ratio is over 1 in every
+  variant, but the primary, the same-hand shuffle and the version without near pairs are all under the frozen 1.5.
+- *Closer pairs lean more:* 1.72 times within 7 days, 1.61 within 50 km. These are two of ten variants and were seen here, so
+  they are a reason for a new hypothesis on new data, not for changing this one's window.
+- *Style explains part of it at most.* The two drawings of an alike pair share a main hand in 39% of cases, those of any close pair in
+  36%; shuffling within hands takes the ratio from 1.39 to 1.28.
+- *By eye,* most of the 46 pairs share a type (round, many-fold, equally dense) more than a motif; a few look like families, such as three rayed
+  designs of 2001. One pair, CC-2020-GB-0003 and CC-2020-GB-0004, is the same design on the same day about 1 km apart, so probably
+  one formation recorded twice (merged into `CC-2020-GB-0003` after this run, on 2026-12-25); the version without near pairs leaves it out.
+- *Alike is not a series by one maker.* Fashion within a season, or one team copying another, would give the same count, and the copying
+  baseline that should tell these apart is not available (at most 15 formations by now, 30 needed).
+
+**Could the holdout settle it?** Hardly. The holdout was not looked at; if it has drawings as often as the exploration split, it
+gives about 181 groups, 80 close pairs and 5 alike pairs by shuffling. In 200 random samples of that size from the exploration
+groups, the test reached 1.5 times with p under 0.05 in 12%.
+
+**Limits.** Only formations that someone drew are in: the better known ones, mostly in Great Britain (407 of 474). Drawings are
+readings of a formation, not measurements. The drawing classifier was checked on only 10 true drawings. One model was tried.
+
+**Recommendation: do not register T-M4a on drawings now.** The rule set beforehand is not met, and the holdout is too small to
+settle an effect of this size, so a run would most likely spend it for nothing. It is worth another look once traced geometry covers
+some hundreds of formations, or once enough dated copies are known for the copying baseline. For the tracer, the plain drawings
+are a usable reference: a formation's drawing picks out its own photo over another's in 87% of comparisons.
+
 ## Scoring (Phase 4)
 
-**Status: built 2026-12-21; the eleven mapping questions answered and all
-formations rescored 2026-12-24.**
+**Status: built 2026-12-21; the eleven mapping questions answered 2026-12-24;
+rescored 2026-12-25 on the first batch of
+[dated claims](evidence-collection.md). No rule, weight or reading changed.**
 `src/analysis/score.py` turns claims, observations and confirmed dataset
 results into items and verdicts as the frozen
 [Scoring](hypotheses.md#scoring) section and its
@@ -854,27 +1134,29 @@ with its score, verdict and the items behind it). Every input, scored or
 not, is listed in `data/analysis/score_items.csv` with its rule, status,
 weight and reason. Tests: `tests/test_score.py`.
 
-**What scores.** 683 inputs: 320 score, 13 repeat a fact already counted, 342
-are neutral and 8 wait. Weight is strength × reliability.
+**What scores.** 1,018 inputs (683 before the new claims): 552 score, 98 repeat a
+fact already counted, 360 are neutral and 8 wait. Weight is strength × reliability.
 
 | Input | Items | Marks | Rule |
 |---|---|---|---|
-| Maker's footage or plans dated before the formation | 2 | A+ B− D− | strong, Checked: 3 |
-| Made openly or to order, no plans or footage offered | 7 | A+ B− D− | strong, by who reports it (Q6) |
-| Maker, commission and hoax claims without such evidence | 89 | A+ | weak, by claimant, halved for a stake (Q5) |
+| Maker's footage or plans dated before the formation | 36 | A+ B− D− | strong, Checked: 3 |
+| Made openly or to order, no plans or footage offered | 20 | A+ B− D− | strong, by who reports it (Q6) |
+| Maker, commission and hoax claims without such evidence | 254 | A+ | weak, by claimant, halved for a stake (Q5) |
 | Construction marks found | 8 | A+ C− D− | moderate |
 | Construction marks looked for, none found | 19 | A− C+ D+ | weak (Q3) |
 | Witness accounts of lights | 35 | C+ D+ | weak (Q1) |
-| Physical anomalies that fail T-D2, and lab-test claims on them | 79 | D− | weak, Checked, at most 3 per formation (Q4) |
-| Claims that it was natural, non-human, not human-made or not natural | 12 | C+, D+, A− or C− | weak (Q8) |
+| Physical anomalies that fail T-D2, and lab-test claims on them | 84 | D− | weak, Checked, at most 3 per formation (Q4) |
+| Claims that it was natural, non-human, not human-made or not natural | 112 | C+, D+, A− or C− | weak (Q8) |
 | H0008, for the 82 holdout formations it counted | 82 | M2+ | moderate at half weight: 1 |
-| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 342 | none | neutral (Q2, Q4, Q10) |
+| Report basis; sounds and animals; traces looked for or with no result; claims of kind `other` or that no formation existed | 360 | none | neutral (Q2, Q4, Q10) |
 | Time windows; court convictions; `other` observations | 8 | none | wait: on T-A1 (4), on the court records (2, Q7), on the review queue (2, Q9) |
 
-The B part of Q5 (a claim made after press coverage, with no earlier
-evidence) is not scored for any formation, because the index holds no dates
-of press coverage. **So no input can support B today, and "fits B: 0" says
-nothing for or against it.**
+The B part of Q5 (a claim made after press coverage, with no earlier evidence)
+is still not scored for any formation. The index has held press dates since
+2026-12-25, but the scorer does not compare them yet, and no claim would qualify
+if it did: of the 6 claims whose source says there was no earlier evidence, none
+is dated after a known press report. **So no input supports B today, and "fits
+B: 0" says nothing for or against it.**
 
 **The order things happened in.** The eleven readings were adopted after the
 first verdict counts had been seen (2 fit A, 8 unexplained, 5,521 with no
@@ -883,40 +1165,64 @@ They changed no fit. The twelve further readings the scorer needs (R1–R12,
 `READINGS` in `score.py`) were confirmed the same day, also after the counts
 had been seen, and are in the change log.
 
-**Who or what made it** (5,531 formations):
+**Who or what made it** (5,246 formations):
 
-| Verdict | Formations | Before the readings |
-|---|---|---|
-| fits A | 2 | 2 |
-| fits B, C or D | 0 | 0 |
-| unexplained | 194 | 8 |
-| unexplained (no evidence) | 5,335 | 5,521 |
+| Verdict | Now (2026-12-25) | Before the new claims (2026-12-24) | Before the readings |
+|---|---|---|---|
+| fits A | 17 | 2 | 2 |
+| fits B, C or D | 0 | 0 | 0 |
+| unexplained | 355 | 194 | 8 |
+| unexplained (no evidence) | 4,874 | 5,335 | 5,521 |
 
-The two that fit A are filmed builds (A 3, B −3, D −3): Bower and Chorley's
-demonstration in front of the press in 1991 (`CC-1991-GB-0039`), and the MIT
-students' formation filmed by the Discovery Channel in 2002
-(`CC-2002-US-0026`). For the 194 unexplained, the evidence is too weak to
-settle anything: the highest score is 1.5 for A, 0.6 for C and 0.6 for D,
-against the 3 needed to fit. Of the 5,335 with no evidence, 5 have an input
-that waits. Read literally ("no items at all", counting neutral and waiting
-inputs as items), 4,987 formations have none.
+The first column also follows the merges of 2026-12-25, which took the index
+from 5,531 to 5,246 formations; the other two are for 5,531.
 
-**Does it carry a message**: M1–M4 are **not settled** for all 5,531
+All 17 fit A for the same reason: a source says that plans or filming existed
+before the formation did (A 3 or 3.3, B −3, D −3). Nobody on the project has
+seen the plans or films.
+
+| Formation | What the source says |
+|---|---|
+| `CC-1991-GB-0039` Chilgrove | Bower and Chorley's demonstration in front of the press (scored before) |
+| `CC-2002-US-0026` Careytown | MIT students, filmed by the Discovery Channel (scored before) |
+| `CC-1992-GB-0104` | The 1992 crop circle making competition, to a set design |
+| `CC-1997-NL-0014` Nieuwerkerk | A Dutch team showed its planning and had the farmer's permission |
+| `CC-1998-GB-0069`, `-0070` Milk Hill | Two demonstrations filmed for the BBC's Countryfile |
+| `CC-1998-BE-0006` Huise, Belgium | Ordered by the broadcaster VRT for a programme, and said to have been filmed |
+| `CC-1998-NZ-0001` Winton | Made on camera for NBC |
+| `CC-1999-GB-0071` Avebury | Ordered by the Daily Mail; the makers show the diagrams they carried |
+| `CC-2000-GB-0102` Erddig | Made for Channel 4 and filmed; design published the day before |
+| `CC-2001-GB-0057` Beckhampton | Made for an HTV documentary; surveying diagram shown |
+| `CC-2002-GB-0088` Poynings | Made for a Levellers video, with the band filmed helping |
+| `CC-2004-GB-0009` Yatesbury | Hello Kitty, for Sanrio; construction diagrams shown |
+| `CC-2005-US-0002` Riverside, Missouri | Land art mown in a field for the city |
+| `CC-2009-GB-0053` Yatesbury | Made for National Geographic; working diagram shown |
+| `CC-2010-GB-0071` Yatesbury | The QI logo, for the BBC; photographed being made |
+| `CC-2024-GB-0005` Badbury Rings | A blog says a team published the plan four months earlier; it reports two of them saying that others stole the design and made it |
+
+These are mostly open commissions, so they say little about formations nobody
+claims. For the 355 unexplained, the evidence is too weak to settle anything:
+the highest score is 1.5 for A, 0.6 for C and 0.6 for D, against the 3 needed
+to fit. Of the 4,874 with no evidence, 5 have an input that waits. Read
+literally ("no items at all", counting neutral and waiting inputs as items),
+4,524 formations have none.
+
+**Does it carry a message**: M1–M4 are **not settled** for all 5,246
 formations. Only M2 has items: 82 formations at 1.0 each, under the 3 that
 "evidence of a message" needs. M1, M3 and M4 have no items at all; M1 and
 M4 wait on vector geometry.
 
-**E** is assessed across subsets at the end, not per formation. With 2
-formations fitting anything, there are no subsets to compare.
+**E** is assessed across subsets at the end, not per formation. All 17
+formations that fit anything fit A, so there are no subsets to compare.
 
 **Sensitivity** (each frozen number halved and doubled, one at a time):
 
 | Setting | Halved | Frozen | Doubled |
 |---|---|---|---|
-| Score to fit (3) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
-| Lead (2) | 2 fit A | 2 fit A | 0 fit A (196 unexplained) |
-| Weakening item that blocks (2) | 2 fit A | 2 fit A | 2 fit A |
-| Per-source cap (3) | 0 fit A (196 unexplained) | 2 fit A | 2 fit A |
+| Score to fit (3) | 17 fit A | 17 fit A | 0 fit A (372 unexplained) |
+| Lead (2) | 17 fit A | 17 fit A | 0 fit A (372 unexplained) |
+| Weakening item that blocks (2) | 17 fit A | 17 fit A | 17 fit A |
+| Per-source cap (3) | 0 fit A (372 unexplained) | 17 fit A | 17 fit A |
 | Message threshold (±3) | all M not settled | all M not settled | all M not settled |
 
 No setting gives any formation evidence of a message, or a fit to B, C or D.
@@ -977,6 +1283,11 @@ python3 src/geometry/shapes.py data/geometry/<id>.json   # writes <id>.svg besid
 python3 src/analysis/split.py          # assign the split, rebuild data/analysis/explore/
 python3 -I src/geo/monuments.py        # Historic England scheduled monuments -> $CC_CACHE/context/monuments/
 python3 src/analysis/alignments.py <bundle>   # T-M2a(i), T-M2a(ii), T-M2b on one bundle
+python3 src/analysis/archive_check.py H0008 --bundle <bundle>   # a confirmed result, archive by archive (exploration)
+$PY src/analysis/embed.py <bundle>     # photo embeddings -> $CC_CACHE/embeddings/ ($PY: the separate environment)
+$PY src/analysis/embed_checks.py <bundle> real --view whole   # do they follow the design? (T-M4a)
+$PY src/analysis/drawing_checks.py <bundle> embed --view plain    # the same for drawings: embed, checks, test, pairs
+$PY src/analysis/drawing_checks.py <bundle> checks --view plain
 python3 src/analysis/confirm.py log --idea ... --method ... --result ... --decision dropped
 python3 src/analysis/confirm.py register test.py --idea ... --null ...
 python3 src/analysis/confirm.py run H0001

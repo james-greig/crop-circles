@@ -22,6 +22,7 @@ from analysis import score  # noqa: E402
 from geometry import store as geometry_store  # noqa: E402
 from ingest import photos  # noqa: E402
 from ingest import review  # noqa: E402
+from ingest import evidence  # noqa: E402
 from ingest import (connector_index, cropcirclesonline_index, cropdecoder_index,  # noqa: E402
                     iccra_index, vigay_index)
 
@@ -41,11 +42,13 @@ TABLES = {  # table -> sort key for export
     "source_records": "source, source_ref",
     "observations": "obs_id",
     "claims": "claim_id",
+    "press_reports": "report_id",
     "encoded_content": "content_id",
     "context": "formation_id",
     "geometry": "formation_id",
     "photos": "formation_id, source, source_ref, photo_url",
     "hypothesis_scores": "formation_id, hypothesis",
+    "scope": "formation_id",
 }
 
 
@@ -75,12 +78,21 @@ def build(db_path=DB_PATH, export=True):
     n_obs, n_claims, skipped = review.load(conn)
     print(f"review: {n_obs} observations, {n_claims} claims loaded"
           + (f" ({skipped} skipped: formation no longer in the index)" if skipped else ""))
+    n_dated, dated_skipped = evidence.load_claims(conn)
+    print(f"dated claims: {n_dated} loaded"
+          + (f" ({dated_skipped} skipped: formation no longer in the index)" if dated_skipped else ""))
+    n_press, press_skipped = evidence.load_press(conn)
+    print(f"press reports: {n_press} loaded"
+          + (f" ({press_skipped} skipped: formation no longer in the index)" if press_skipped else ""))
     n_geo, geo_skipped = geometry_store.load(conn, resolve=registry.resolve)
     print(f"geometry: {n_geo} accepted traces loaded with their SVG"
           + (f" ({len(geo_skipped)} skipped: {', '.join(geo_skipped[:5])})" if geo_skipped else ""))
     n_scores, scores_skipped = score.load(conn)
     print(f"scores: {n_scores} hypothesis scores loaded (src/analysis/score.py)"
           + (f" ({scores_skipped} skipped: formation no longer in the index)" if scores_skipped else ""))
+    n_scope, skipped_scope = review.load_scope(conn, resolve=registry.resolve)
+    print(f"scope: {n_scope} formation(s) reviewed as out of scope"
+          + (f" ({skipped_scope} skipped: merged or no longer in the index)" if skipped_scope else ""))
     conn.commit()
     registry.save()
 

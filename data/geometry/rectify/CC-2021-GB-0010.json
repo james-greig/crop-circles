@@ -46,40 +46,244 @@
  },
  "result": {
   "H": [
-   [0.9935362367, 0.0156674698, -1.139144012e-13],
-   [-0.007488044533, 1.014081461, 8.98565344],
-   [-1.648533723e-05, 2.530398205e-05, 1.0]
+   [0.9779309595000257, 0.01593783571410598, 0.935837619658173],
+   [-0.013792832122838909, 1.0065725766904472, 17.309462972454355],
+   [-2.9871007774712825e-05, 2.545770946778415e-05, 1.0]
   ],
-  "out_size": [1216, 949],
+  "out_size": [1219, 959],
+  "ring": {
+   "found": true,
+   "why": null,
+   "outline": [
+    [996.2, 470.0],
+    [994.5, 504.9],
+    [989.8, 539.4],
+    [982.2, 573.5],
+    [971.7, 606.7],
+    [958.3, 638.9],
+    [942.3, 669.8],
+    [923.7, 699.2],
+    [902.6, 726.8],
+    [879.2, 752.6],
+    [853.7, 776.2],
+    [826.2, 797.6],
+    [797.0, 816.5],
+    [766.3, 832.8],
+    [734.3, 846.4],
+    [701.2, 857.2],
+    [667.3, 865.1],
+    [632.8, 870.0],
+    [598.0, 871.9],
+    [563.1, 870.7],
+    [528.4, 866.6],
+    [494.2, 859.4],
+    [460.7, 849.2],
+    [428.2, 836.1],
+    [396.9, 820.2],
+    [367.0, 801.5],
+    [338.9, 780.3],
+    [312.8, 756.7],
+    [288.8, 730.8],
+    [267.1, 702.9],
+    [247.9, 673.1],
+    [231.5, 641.8],
+    [217.8, 609.1],
+    [207.1, 575.3],
+    [199.4, 540.6],
+    [194.7, 505.5],
+    [193.2, 470.0],
+    [194.8, 434.5],
+    [199.5, 399.4],
+    [207.2, 364.8],
+    [218.0, 331.0],
+    [231.6, 298.3],
+    [248.1, 266.9],
+    [267.2, 237.2],
+    [288.8, 209.2],
+    [312.7, 183.3],
+    [338.8, 159.6],
+    [366.9, 138.2],
+    [396.7, 119.5],
+    [427.9, 103.4],
+    [460.4, 90.1],
+    [494.0, 79.7],
+    [528.2, 72.3],
+    [563.0, 67.9],
+    [598.0, 66.6],
+    [633.0, 68.3],
+    [667.6, 73.1],
+    [701.7, 80.9],
+    [735.0, 91.6],
+    [767.2, 105.2],
+    [798.1, 121.6],
+    [827.5, 140.6],
+    [855.1, 162.1],
+    [880.7, 185.9],
+    [904.1, 211.9],
+    [925.2, 239.8],
+    [943.7, 269.4],
+    [959.6, 300.5],
+    [972.8, 332.9],
+    [983.1, 366.3],
+    [990.4, 400.5],
+    [994.8, 435.1]
+   ],
+   "seen": 0.933,
+   "moved_px": [2.44, 5.84],
+   "off_px": 0.48,
+   "half_px": 5.0,
+   "size_apart_pct": 0.04
+  },
+  "circles": [
+   [
+    [994.93, 489.35],
+    [990.74, 531.73],
+    [981.68, 573.33],
+    [968.76, 613.87],
+    [930.43, 689.74],
+    [904.88, 723.75],
+    [876.57, 755.45],
+    [844.71, 783.58],
+    [810.22, 808.39],
+    [773.36, 829.57],
+    [734.35, 846.5],
+    [693.85, 859.55],
+    [652.03, 867.51],
+    [609.63, 871.45],
+    [524.74, 865.19],
+    [483.14, 855.63],
+    [403.71, 823.92],
+    [367.11, 801.43],
+    [332.81, 775.43],
+    [301.87, 745.4],
+    [274.33, 712.19],
+    [250.09, 676.44],
+    [230.29, 638.0],
+    [214.11, 597.86],
+    [201.81, 556.26],
+    [195.6, 513.3],
+    [193.03, 470.0],
+    [195.31, 426.67],
+    [202.05, 383.79],
+    [214.4, 342.24],
+    [228.47, 301.17],
+    [249.57, 263.25],
+    [275.33, 228.56],
+    [301.2, 193.97],
+    [332.8, 164.56],
+    [366.95, 138.33],
+    [403.38, 115.48],
+    [442.21, 97.08],
+    [482.86, 83.41],
+    [524.5, 73.51],
+    [566.89, 67.6],
+    [609.68, 67.06],
+    [652.3, 70.55],
+    [694.2, 79.03],
+    [734.82, 92.2],
+    [774.11, 108.89],
+    [808.17, 127.55],
+    [840.01, 149.82],
+    [869.93, 174.64],
+    [896.84, 202.72],
+    [921.19, 233.05],
+    [941.93, 265.94],
+    [959.89, 300.4],
+    [974.81, 336.31],
+    [985.47, 373.71],
+    [991.75, 412.03]
+   ]
+  ],
+  "lens": {
+   "k": -0.00157234693635188,
+   "centre": [600.0, 470.0],
+   "R": 762.1679604916491
+  },
+  "camera": {
+   "used": true,
+   "pair": true,
+   "even": false,
+   "fit_for_image": "ring_assumed",
+   "px_per_m": 11.934295040045319,
+   "tracks_only": {
+    "k": -0.0016,
+    "k_sd": 0.0,
+    "m_per_px_across": 0.08387140524647647,
+    "across_sd_pct": 0.32,
+    "not_measured": [
+     "a",
+     "b"
+    ],
+    "track_rms": 1.022,
+    "strays": 0.047,
+    "ring_rms_px": null
+   },
+   "ring_assumed": {
+    "k": -0.0016,
+    "k_sd": 0.0,
+    "m_per_px_across": 0.08387141112814277,
+    "across_sd_pct": 0.31,
+    "not_measured": [],
+    "track_rms": 1.022,
+    "strays": 0.047,
+    "ring_rms_px": 1.1,
+    "m_per_px": 0.08392267943891599,
+    "scale_sd_pct": 0.31
+   },
+   "ring_pull": {
+    "track_rms_change": 0.0,
+    "across_shift_pct": 0.0,
+    "k_shift_sd": 0.0
+   },
+   "gauges_m": [1.897, 1.905],
+   "kept": [1, 2],
+   "notes": [
+    "the lens is held at the photo's own measured value: its uncertainty is not in these numbers",
+    "fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
+    "how well the two photos were lined up is not in these numbers either",
+    "2 tramline(s) left out: the two photos put them 0.48 m, 0.51 m apart"
+   ],
+   "assumptions": [
+    "ground flat over the photo",
+    "wheel tracks straight and parallel, one gauge (one machine)",
+    "wheel gauge 1.9 m (sd 0.05 m)",
+    "lens: one radial term, centred",
+    "outer ring a circle (fit 'ring_assumed' only): its roundness is then imposed, not measured",
+    "both photos show the same flat ground"
+   ]
+  },
+  "lens_free_solve": {
+   "projective": "full",
+   "distance_error_pct": 0.26,
+   "tramlines_kept": 4
+  },
+  "auto_tramlines": null,
+  "tramline_finder": "whole field",
   "projective": "full",
-  "constraints": 9,
+  "constraints": 7,
   "spacing": [
    [
-    [0, 4, 1, 2, 3],
-    [1, 1, 1, 1]
+    [0, 3, 1, 2],
+    [1, 1, 1]
    ]
   ],
   "tramlines": [
    [
     [
-     [930.07, 1.81],
-     [1198.83, 211.96]
+     [929.48, 1.0],
+     [1198.0, 211.53]
     ],
     [
-     [1.76, 51.14],
-     [1150.49, 938.03]
+     [1.0, 50.61],
+     [1150.22, 938.0]
     ],
     [
-     [1.37, 442.85],
-     [644.56, 941.87]
+     [1.0, 442.02],
+     [636.88, 938.0]
     ],
     [
-     [-0.1, 842.63],
-     [120.52, 936.48]
-    ],
-    [
-     [432.42, -1.17],
-     [1197.2, 591.25]
+     [435.19, 1.0],
+     [1198.0, 591.67]
     ]
    ]
   ],
@@ -89,134 +293,127 @@
   "tramline_check": {
    "status": "agree",
    "steps": [],
-   "circle_noise_px": 3.0,
-   "tramline_noise_px": [0.878],
+   "circle_noise_px": 0.5,
+   "tramline_noise_px": [0.571],
    "tolerance": [
     {
-     "spread_deg": 0.54,
-     "spacing_pct": 1.61
+     "spread_deg": 0.294,
+     "spacing_pct": 1.056
     }
    ],
-   "circles_out_of_round_vs_alone": 0.04,
+   "circles_out_of_round_vs_alone": 0.94,
    "used": [
     [
      "set 1 marked line 1",
      "set 1 marked line 2",
-     "set 1 marked line 3",
-     "set 1 found line 4",
-     "set 1 found line 5"
+     "set 1 found line 3",
+     "set 1 found line 4"
     ]
    ]
   },
   "snapped": [
    [
     {
-     "half_width_px": 11.18,
-     "channel": "green-red",
-     "sign": -1,
-     "contrast": 19.84,
-     "significance": 9.72,
-     "support": [0.8, 0.95],
-     "ok": true,
+     "significance": 14.79,
      "line": [
-      [930.07, 1.81],
-      [1198.83, 211.96]
+      [929.48, 1.0],
+      [1198.0, 211.53]
      ],
-     "moved_px": 17.99,
-     "turned_deg": 4.906,
-     "rms_px": [0.514, 0.475],
-     "retried": true,
-     "source": "marked"
+     "placed_by": "colour",
+     "support": [1.0, 1.0],
+     "rms_px": [0.323, 0.362],
+     "contrast": 7.31,
+     "ok": true,
+     "half_width_px": 11.27,
+     "channel": "lines",
+     "sign": 1,
+     "source": "marked",
+     "mark": [
+      [871.4, -0.0],
+      [1199.0, 213.7]
+     ],
+     "mark_off_px": 18.1
     },
     {
-     "half_width_px": 11.18,
-     "channel": "green-red",
-     "sign": -1,
-     "contrast": 15.57,
-     "significance": 10.46,
-     "support": [0.97, 0.85],
-     "ok": true,
+     "significance": 17.07,
      "line": [
-      [1.76, 51.14],
-      [1150.49, 938.03]
+      [1.0, 50.61],
+      [1150.22, 938.0]
      ],
-     "moved_px": 12.34,
-     "turned_deg": 3.051,
-     "rms_px": [0.907, 0.828],
-     "source": "marked"
+     "placed_by": "colour",
+     "support": [1.0, 0.98],
+     "rms_px": [0.437, 0.47],
+     "contrast": 6.81,
+     "ok": true,
+     "half_width_px": 11.1,
+     "channel": "lines",
+     "sign": 1,
+     "source": "marked",
+     "mark": [
+      [44.0, 108.5],
+      [1031.6, 790.3]
+     ],
+     "mark_off_px": 12.4
     },
     {
-     "half_width_px": 11.56,
-     "channel": "green-red",
-     "sign": -1,
-     "contrast": 13.67,
-     "significance": 6.87,
-     "support": [0.97, 0.78],
-     "ok": true,
      "line": [
-      [1.37, 442.85],
-      [644.56, 941.87]
+      [0.0, 451.9],
+      [749.9, 939.0]
      ],
-     "moved_px": 29.43,
-     "turned_deg": 4.8,
-     "rms_px": [1.442, 0.564],
-     "retried": true,
-     "source": "marked"
+     "source": "marked",
+     "ok": false,
+     "why": "no pair of wheel tracks found at this mark"
     },
     {
-     "half_width_px": 11.05,
-     "channel": "green-red",
-     "sign": -1,
-     "contrast": 20.37,
-     "significance": 5.27,
-     "support": [0.95, 0.7],
-     "ok": true,
+     "significance": 10.89,
      "line": [
-      [-0.1, 842.63],
-      [120.52, 936.48]
+      [1.0, 442.02],
+      [636.88, 938.0]
      ],
-     "moved_px": 0.59,
-     "turned_deg": -0.138,
-     "rms_px": [0.279, 0.723],
-     "found": true,
+     "placed_by": "colour",
+     "support": [1.0, 0.94],
+     "rms_px": [0.646, 0.326],
+     "contrast": 5.87,
+     "ok": true,
+     "half_width_px": 11.68,
+     "channel": "lines",
+     "sign": 1,
      "source": "found"
     },
     {
-     "half_width_px": 11.24,
-     "channel": "green-red",
-     "sign": -1,
-     "contrast": 10.28,
-     "significance": 6.59,
-     "support": [0.84, 0.87],
-     "ok": true,
+     "significance": 8.59,
      "line": [
-      [432.42, -1.17],
-      [1197.2, 591.25]
+      [435.19, 1.0],
+      [1198.0, 591.67]
      ],
-     "moved_px": 1.63,
-     "turned_deg": -0.26,
-     "rms_px": [0.878, 0.838],
-     "found": true,
+     "placed_by": "colour",
+     "support": [1.0, 0.97],
+     "rms_px": [0.482, 0.571],
+     "contrast": 4.48,
+     "ok": true,
+     "half_width_px": 10.92,
+     "channel": "lines",
+     "sign": 1,
      "source": "found"
     }
    ]
   ],
   "before": {
-   "roundness_pct": [0.179],
-   "tramline_spread_deg": [0.193],
-   "tramline_spacing_pct": [2.716]
+   "roundness_pct": [0.165],
+   "tramline_spread_deg": [0.228],
+   "tramline_spacing_pct": [1.976]
   },
   "after": {
-   "roundness_pct": [0.03],
-   "tramline_spread_deg": [0.159],
-   "tramline_spacing_pct": [0.595]
+   "roundness_pct": [0.117],
+   "tramline_spread_deg": [0.169],
+   "tramline_spacing_pct": [0.573]
   },
-  "noise_px": 0.118,
-  "distance_error_pct": 0.34,
-  "solved_at": "2026-12-20T09:23:59+00:00",
-  "pair": "joint correction (scratch)"
+  "noise_px": 0.47,
+  "distance_error_pct": 0.31,
+  "solved_at": "2026-12-24T05:43:06+00:00",
+  "pair": "joint correction (src/geometry/pair.py)"
  },
  "status": "accepted",
- "note": "",
- "reviewed_at": null
+ "note": "corrected again on 2026-12-24 with the camera, the found ring edge and the field's wheel tracks; James agreed it from before-and-after images",
+ "reviewed_at": "2026-12-24T20:32:18+00:00"
 }

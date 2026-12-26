@@ -122,9 +122,8 @@ READINGS = {
           "one of them, or one that is pending or waits, is not evidence).",
     "R6": "A confirmed dataset result includes the formations of its holdout sample: for T-M2a(ii), "
           "each split group's best-located member, as the test counted them.",
-    "R7": "H0008 scores at half weight because no copying baseline exists. Its archive check was not "
-          "done (it needs per-archive counts the single holdout run did not return), and no second "
-          "halving is applied for that.",
+    "R7": "H0008 scores at half weight because no copying baseline exists. Its archive check found the "
+          "same way in every archive it applies to (archive_checks.csv), so it is not halved for that.",
     "R8": "A weakening item 'of weight 2 or more' is judged on the item's own weight, before the "
           "per-source cap.",
     "R9": "A maker's dated evidence is marked -1 for B, whose text counts claims that 'routinely' come with "
@@ -312,7 +311,7 @@ def from_claim(c, side=""):
                            "offered, so graded by who reports it")
     if kind in PEOPLE_CLAIMS:
         # B would also be +1 if the claim came after press coverage with no earlier evidence; the index holds
-        # no dates of press coverage, so that condition is never shown to be met.
+        # those dates since 2026-12-25 but they are not compared yet (no claim would qualify).
         return Item(rule="people_claim", question="Q5", marks={"A": +1}, strength="weak",
                     stake=stake in PRO_HUMAN_STAKES, fact=f"{fid}:people_claim", **base,
                     reason=f"{kind} claim, evidence {ev or 'none'}, dated before: {before or 'unknown'}"
@@ -363,7 +362,7 @@ RESULTS = {
     "H0010": ("T-C1", {"C": +1}),            # C predicts links to weather
 }
 COPYING_BASELINE = set()     # M tests with a copying baseline available (none: fewer than 30 known-team formations)
-ARCHIVE_CHECK = {}           # test -> "same way" | "depends on the archive"; not run for any test yet (R7)
+ARCHIVE_CHECK = {"H0008": "same way"}     # test -> "same way" | "depends on the archive" (archive_checks.csv, R7)
 
 
 def confirmed_results(layout):
@@ -480,8 +479,8 @@ def read(path):
 def collect(index=INDEX, review=REVIEW, members_path=MEMBERS, layout=None, confirmed=None):
     """({formation_id: [Item]}, [formation_id]) from the committed tables."""
     layout = layout or split.Layout()
-    side = {r["formation_id"]: r["split"] for r in ledger.read(layout.split)}
     formations = [r["id"] for r in read(Path(index) / "formations.csv")]
+    side = split.labels(layout, formations)
     known = set(formations)
     obs = read(Path(index) / "observations.csv")
     by_obs = {o["obs_id"]: o for o in obs}

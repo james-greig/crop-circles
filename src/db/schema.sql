@@ -95,6 +95,17 @@ CREATE TABLE claims (
     reviewed_by   TEXT
 );
 
+CREATE TABLE press_reports (                 -- one row per report; a formation's first press date is its earliest row
+    report_id     INTEGER PRIMARY KEY,
+    formation_id  TEXT NOT NULL REFERENCES formations(id),
+    publication   TEXT NOT NULL,             -- newspaper, agency, or radio or television news
+    published_at  TEXT NOT NULL,             -- the full day
+    says_origin   TEXT,                      -- what the report says about origin, in our words
+    source_url    TEXT NOT NULL,             -- where the report and its date were found
+    reviewed_by   TEXT,
+    UNIQUE (formation_id, publication, published_at)
+);
+
 CREATE TABLE encoded_content (
     content_id    INTEGER PRIMARY KEY,
     formation_id  TEXT NOT NULL REFERENCES formations(id),
@@ -122,7 +133,7 @@ CREATE TABLE geometry (                    -- accepted traces, loaded from data/
     method        TEXT,
     reviewed      TEXT CHECK (reviewed IN ('yes','no')) DEFAULT 'no',
     shapes        INTEGER,                   -- number of shapes in the design
-    across_m      REAL,                      -- the design's width, centre to furthest edge x 2
+    across_m      REAL,                      -- the design's greatest width
     design        TEXT,                      -- the trace JSON (not in the CSV export)
     svg           TEXT                       -- the drawing the site shows (not in the CSV export)
 );
@@ -136,4 +147,16 @@ CREATE TABLE hypothesis_scores (
     weakening     TEXT,
     scored_at     TEXT,
     PRIMARY KEY (formation_id, hypothesis)
+);
+
+-- Records reviewed by hand as outside the study's scope (data/review/scope.csv, src/ingest/review.py).
+-- A formation with no row here is in scope. Rows are kept, not deleted, so the judgement is visible.
+CREATE TABLE scope (
+    formation_id  TEXT PRIMARY KEY REFERENCES formations(id),
+    verdict       TEXT NOT NULL CHECK (verdict IN ('not_crop_formation')),
+    kind          TEXT NOT NULL CHECK (kind IN ('not_in_plants','no_formation_pictured','commentary_page','mistaken_report')),
+    reason        TEXT NOT NULL,             -- in our own words
+    evidence      TEXT,                      -- what was looked at (source and reference)
+    reviewed_by   TEXT,
+    reviewed_at   TEXT
 );

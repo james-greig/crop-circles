@@ -86,7 +86,9 @@ Two kinds of vectors, for two jobs.
 
    Marks, the correction and its figures are saved per formation in
    `data/geometry/rectify/<id>.json`; the corrected image stays in the
-   private cache.
+   private cache. That file is replaced each time. The permanent record of how
+   a correction was made is its evidence record (data-model.md, "Evidence
+   records").
 3. **Set the scale**: from a surveyed diameter, the tramlines, or the
    field boundary from mapping data. `src/geometry/trace.py` takes a given
    outer diameter (`--diameter`), or the evenly spaced tramline set at a
@@ -116,6 +118,13 @@ Two kinds of vectors, for two jobs.
      lines (a step between flattened and standing crop scores nothing). Along
      each track the crop is taken from just beyond it where both sides agree,
      so a design path running along a track survives.
+     One machine makes a field's tramlines, so their tracks are turned alike
+     from the marks. A pair found over 1 degree from the turn that two or
+     more others agree on (within 0.5) is looked for again near that turn
+     (`all_tracks`, since 2026-12-25): on a benchmark design a spoke 6 degrees
+     off had been taken for the track. If nothing is there it stays as found,
+     its place in doubt, and a thin curve lying along it is not drawn
+     (`info.tracks_looked_for_again`, `info.curves_on_loose_tracks`).
    - **Symmetry (idealising)**: designs are laid out from a few repeated
      elements, so a break or a stray patch in one copy should not survive
      when the others show the copy whole. The map, inside the outer ring,
@@ -162,6 +171,24 @@ Two kinds of vectors, for two jobs.
      fell from 8.6% to 7.8% and the centre is a disc ringed by triangles,
      as photographed). Moving its middle ring 0.1 m as well matched the
      map slightly better but broke the trace into small pieces. `info.symmetry.ring_centres` lists them.
+     **Ring orders** (2026-12-25): a part of a design can repeat less often
+     than the rest, and one order for the whole disc outvotes it: the two
+     triangles in the middle of CC-2021-GB-0017, four-fold elsewhere, are in
+     half the copies, and vanished. Each of the three rings is averaged over a
+     lower order dividing the design's where that order is plainly seen in the
+     ring (0.4) and the turns it lacks score under half of it
+     (`band_symmetries`): -0.06 of it round those triangles. Damage lowers
+     them too, but not so far: 0.70 in a damaged ring of the benchmark's
+     six-fold pinwheel, which a looser rule took for two-fold.
+     A ring where no order scores keeps the design's. This only ever averages
+     over fewer copies, never more. `info.symmetry.ring_orders` lists them.
+     An element with no copy at all is still outvoted, as damage is: the two
+     cannot be told apart here, and the measured trace keeps both.
+     **Thin rings about another centre** (2026-12-25): turned about the
+     design's centre such a ring falls beside itself. Where the average keeps
+     under 0.7 of one, it is laid aside and put back as it was seen
+     (`rings_off_centre`, `lay_aside`; CC-2021-GB-0017's outer ring, 1 m wide
+     and 0.9 m off, of which the average kept 0.47).
      `vectorise.py --measured` skips it.
    - **Exact shapes** (after the shapes are fitted, only when a symmetry
      was taken): shapes that are copies of one another under the symmetry
@@ -228,6 +255,9 @@ Two kinds of vectors, for two jobs.
      -0012's outline is one flattened circle painted whole, inside which
      every disc was otherwise out of reach. A hole a disc fills (70%) in an
      area traced round it is left to the disc, drawn after the area.
+     A small or large disc is sized from the pixels its outline runs through
+     only (`on_outline`); with the diagonal ones used to find it, it came out
+     0.14 px small (docs/benchmark.md, "Small discs read too small").
    - **Large discs** (`large_discs`, found before the small ones): a laid
      disc's edge is ragged in the map (CC-2021-GB-0007's eight: 0.17-0.20 m
      rms), more than the circle search's tolerance (about 0.12 m), and discs
@@ -278,7 +308,11 @@ Two kinds of vectors, for two jobs.
      end comes within 2 m of a ring or another path: streaks in a noisy map
      lead nowhere, and the neck where two triangles' points touch meets only
      areas. A slit along a ring's edge (over half its length within 0.4 m of
-     the ring) is the ring's, not a path. The areas then leave the paths
+     the ring) is the ring's, not a path. Nor are paths laid end to
+     end round a circle the search found, where the map's edge beside them lies
+     1.5 times closer (rms, over all of them together) to that circle than to a
+     straight line each (`round_sided`, 2026-12-25; CC-2020-GB-0007): the crop
+     is left to the areas. A ring with straight sides keeps its paths. The areas then leave the paths
      alone, so a joined break is not cut open again. No angle or spacing is
      assumed.
      **Corners** (`join_corners`): where walls meet, the corner is wider than
@@ -364,12 +398,42 @@ Two kinds of vectors, for two jobs.
      clearly enough (the other three run almost along the wheel tracks). No
      curve is found on the other seven test formations, and none of their
      traces changed.
+     On the corrections of 2026-12-24 that stopped working: the curves' copies
+     lie up to 0.6 m out of place, twice their width, so the average smears
+     them, and all six came out 12 m long instead of 25. Since 2026-12-25 the
+     tidied trace starts from the curves seen on the map before averaging, and
+     adds a copy only where the photo shows one too (`curve_copies`): a piece
+     half its length or more was seen, or the ridge there stands out more than
+     anywhere the curve is turned to between its copies. A curve with no copy
+     in the photo is dropped as a stray; the measured trace keeps it.
+     `info.curves_seen` and `info.curves_copied` count them.
+     Since 2026-12-25 two more rules keep out curves that averaging makes
+     itself (docs/notes/false-arcs-2026-12.md). The wheel tracks are painted
+     out with the crop beside them before the colour map is averaged for this
+     search (`fill_tracks`); before, each track left a faint copy at every
+     turn, and those read as curves on designs with none. And a curve found
+     on the averaged map only is drawn only where the photo bears it out: at
+     more than half its places round the design, the ridge must be twice what it
+     is at the places in between (`in_photo`; the middle value along the
+     curve, so that a few bright spots, such as the edges of discs it passes,
+     do not count for the whole) and 2.3 times the noise. Mirror images do not count
+     towards that: averaging over a mirror line gives a curve that has no
+     mirror image a false one. Curves refused so are counted in
+     `info.curves_not_in_photo`; on grainy crop some may be real.
    - **The rest**, flattened or standing, is traced from its outline: corners
      by Douglas-Peucker (0.25 m), holes as shapes of the other fill.
+     A simplified outline must still enclose what was traced (`strays`, since
+     2026-12-25): if a piece over 6.25 m² (more than dropping a bump may) and
+     wider than the 0.8 m an edge may move is taken in or left out, the outline
+     is drawn on every edge it was traced with instead
+     (`info.outlines_kept_plainer`); from 1 m² it is not made a circle. An arc goes round its circle the way its own points go. Before,
+     a disc joined to a flattened band by a neck a few pixels wide could be
+     painted over (CC-2022-GB-0012's largest inner disc).
      Shapes are drawn in order, and a hole is drawn over its area, so a
      hole round the middle (a ring of blades about an inner ring and disc)
-     painted out circles already right; a circle or ring that a later area
-     covers whole is drawn after it, where that matches the map better
+     painted out circles already right; a circle, ring or path that a later area
+     covers whole (an area may itself have been made a circle; 0.25 m of give)
+     is drawn after it, where that matches the map better
      (CC-2020-GB-0021 went from 7.1% to 2.3% of the disc wrong, its inner
      ring and disc back).
    - **Construction lines and circles** (`src/geometry/construct.py`):
@@ -402,6 +466,14 @@ Two kinds of vectors, for two jobs.
      cross. No angle,
      length or symmetry is assumed. Each shape keeps `err`, the rms distance
      of its outline from its supports.
+     An outline lying on a circle that the search found and the circle choice
+     dropped (90% of it within 0.4 m, 90% of the way round), and that would
+     otherwise come out with corners, is made a circle only if one fitted to
+     it explains it clearly better than straight sides do, each number either
+     uses costing the same (`round_outline`, 2026-12-25;
+     CC-2020-GB-0024's second ring). `info.outlines_round` counts them. An
+     edge with 9 or 12 straight sides keeps them; on a ragged edge, about 16
+     sides or more can't be told from a circle.
    On the 12 test formations it takes 4-8 s each. Results below, after the
    line tracer's.
 
@@ -795,7 +867,9 @@ vectoriser imposes the properties the research is meant to measure:
 symmetry averaging removes and invents elements, the outer ring is made
 round twice, and most analyses read the idealised trace. Until the
 vectoriser is rebuilt as a measuring instrument and benchmarked:
-- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`);
+- no trace is accepted or replaced (`trace.ACCEPT_PAUSED`), except the sixteen
+  re-traces James approved on 2026-12-25, one of them replaced again that day
+  (data/geometry/README.md);
 - the analyses read the measured layer only, and leave blank what it cannot
   support (docs/analysis.md);
 - the site keeps showing the intended design (the idealised trace), labelled
