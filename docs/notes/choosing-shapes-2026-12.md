@@ -52,3 +52,39 @@ not share a centre or a radius. The mark stays as it is until James decides.
 **Seeds.** 1 to 6 for tuning. 9 and 10 once, at the end: the photos of step 4's check (clean on seed 9, typical on seed 10, hard on both;
 twins typical on 9 and hard on 10), the nine other designs of the suite without the pictogram (typical on 9, hard on 10), and the bare ring in every
 condition on both. 101 to 108 are not run.
+
+## How it works
+
+Written on 2026-12-26, after tuning on seeds 1 to 4 and before any photo of seeds 5, 6, 9 or 10 was scored.
+
+1. **What a shape is worth.** An edge nobody laid out could run anywhere near a shape. So a shape earns, for every half metre of edge it explains, how
+   much nearer the points lie to it than such an edge would: the log of a likelihood ratio.
+2. **What it pays.** The same price for every number: 3 for a circle, 4 for a line, 5 for an arc. Where an edge departs from its shape, a wave may be
+   taken in for two more numbers and a bend for one, at the same price. So an oval is not worth less for being oval; it pays for the two numbers.
+   It pays also where it says there is an edge and the readable crop shows none.
+3. **The price.** The same search is run on the open field around the formation. The price is 1.05 times what the best thing found there could bear, and
+   never under 3. Wheel tracks in the field are left out of this, as their cause is known. Trampled crop is left in.
+4. **The search.** The proposals, and shapes made from whatever edge they leave over, are fitted, cut to what is seen, and added, removed and
+   exchanged until nothing helps. Pieces and wholes, lines and arcs, arcs and circles stand side by side, so this is also splitting, merging and changing kind.
+   No random numbers are drawn.
+5. **Where one shape stops.** At a metre or more of readable crop with no edge. A stretch flattened on both sides, as where a path crosses, hides the edge and does
+   not end it. But two pieces in line either side of more than 5 m that nobody can see stay two. That they may be one is listed as undecided.
+6. **What comes out.** Accepted shapes with their score, how much worse the next best list is, and near ties. Undecided shapes with the
+   reason: too little for this photo's price, along a wheel track, a near tie, or one shape through a stretch not seen. Everything else measured is
+   kept as outlines, "flattened, origin unknown".
+
+**Not used anywhere:** symmetry, shared centres, equal radii, even spacing, round numbers, corners that meet, or how many other shapes were found.
+
+**Settings that were chosen by looking at tuning photos** (seeds 1 to 4): the 5 m, the cut at 1 m, a line called "along a wheel track" within 1.5 m and 2 degrees
+of one (one hard photo has its tramline marked about 4 degrees off), and the way empty crop is told from hidden crop.
+
+## Scoring it again on a new map
+
+`cropmap.py` was not touched. When the map changes:
+
+    python src/benchmark/fit_bench.py remake <prepared photos>           # map, edges and proposals again; photo and today's trace kept
+    python src/benchmark/choose_bench.py score --seeds 1-6 --jobs 4 --out DIR
+    python src/benchmark/choose_bench.py report DIR --md REPORT.md --csv REPORT.csv
+
+The open field is made again by itself. The scorer stops with an error if the map does not match the edges. A photo is prepared once with
+`fit_bench.py prepare-one` (2 to 5 minutes each).
