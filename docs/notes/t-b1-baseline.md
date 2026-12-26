@@ -90,4 +90,4 @@ T-B1 will find.
   splits, since it is a public list; swap only with formations in the split being
   run; leave out an event with fewer than 5 formations to swap with, and report how
   many; count one source's claims made on one day as one story.
-- **Numbers.** There are 57 groups with a day-dated claim and about 107 are needed.
+- **Numbers.** There are 59 groups with a day-dated claim and about 107 are needed.

@@ -193,6 +193,30 @@ def extent(design, centre=(0.0, 0.0)):
     return far
 
 
+def _reach(shape, u, v):
+    """How far a shape goes in the direction of the unit vector (u, v), measured from the origin."""
+    if shape["type"] in ("circle", "ring"):
+        return shape["cx"] * u + shape["cy"] * v + outer_radius(shape)
+    if shape["type"] == "arc":
+        mid, a0, sw = shape["cx"] * u + shape["cy"] * v, shape["a0"], sweep(shape)
+        way = math.degrees(math.atan2(v, u))
+        if (way - a0) % 360 <= sw:
+            return mid + shape["r_out"]
+        return mid + max(r * math.cos(math.radians(way - a)) for r in (shape["r_in"], shape["r_out"]) for a in (a0, a0 + sw))
+    pts = outline(shape, 0.25) if shape.get("mids") else shape["points"]
+    return max(x * u + y * v for x, y in pts) + shape.get("width", 0) / 2
+
+
+def across(design):
+    """The design's greatest width, whichever way it lies: a round design's diameter, a long one's length.
+
+    Unlike twice the extent it does not depend on where the origin is, so a ring drawn a little off it is not
+    read too wide. Looked for in every direction, a degree apart (short by less than 1 part in 25,000)."""
+    ways = [(math.cos(math.radians(d)), math.sin(math.radians(d))) for d in range(180)]
+    return max(max(_reach(s, u, v) for s in design["shapes"]) + max(_reach(s, -u, -v) for s in design["shapes"])
+               for u, v in ways)
+
+
 def transform(shape, m, origin):
     """Apply the orthogonal 2x2 matrix m about origin to a shape (rotation or reflection)."""
     (a, b), (c, d) = m

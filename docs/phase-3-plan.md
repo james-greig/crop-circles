@@ -1,7 +1,9 @@
 # Phase 3 plan: the evidence record and the fitted layer
 
 Proposed 2026-12-23. **James agreed all eight decisions below, as recommended, on
-2026-12-23.** Nothing is built yet. It follows sections 6–12 of
+2026-12-23.** Step 0, the evidence record, is built (2026-12-25); writing real
+records stays off until one check on the Mac (section 2.9). Step 1, the new
+scores, is built (2026-12-25). It follows sections 6–12 of
 `vectoriser-review-2026-12.md`.
 
 ## The plan in one page
@@ -319,8 +321,8 @@ New files are in `src/geometry/` unless shown. Each step brings its own tests.
 
 | Step | What it gives on its own | Files | Can run beside |
 |---|---|---|---|
-| 0. Evidence record | Results can be remade and checked; no Mac-only step | new `evidence.py`; `rectify.py`, `rectify_page.html`, `cropmap.py` (settings out) | 1, T |
-| 1. New scores | Today's tracer marked on neutrality, margins, planted flaws and empty fields. Also corrects the test pictures, which draw shapes 7–30 mm too large [M] | `src/benchmark/`: `designs.py`, `render.py`, `score.py`, new `twins.py` | 0, 2, T |
+| ✓ 0. Evidence record (built 2026-12-25) | Results can be remade and checked; no Mac-only step | new `evidence.py`; `rectify.py`, `rectify_page.html`, `cropmap.py` (settings out) | 1, T |
+| ✓ 1. New scores (built 2026-12-25) | Today's tracer marked on neutrality, margins, planted flaws and empty fields. Also corrects the test pictures, which draw shapes 7–30 mm too large [M] | `src/benchmark/`: `designs.py`, `render.py`, `score.py`, new `twins.py` | 0, 2, T |
 | 2. Measured edges | A useful record without any shapes | new `boundaries.py` | 1, T; after 0's file format is fixed |
 | T. Wheel-track placement | Removes the size lean | `wheeltracks.py`, `track_bench.py` | everything |
 | 3. Proposers | Today's detectors, able only to suggest | new `propose.py`; `vectorise.py` read, not changed | 4 |
@@ -330,9 +332,29 @@ New files are in `src/geometry/` unless shown. Each step brings its own tests.
 | 7. Leftovers and imperfection | Every square metre accounted for; departures from round | new `leftover.py` | 6 |
 | 8. Side by side, then switch | Final score, your decision, then removals | `run.py`, `trace.py`, `vectorise.py`, `docs/benchmark.md` | – |
 
+Step 1's baseline is in `benchmark.md`, "Corrected pictures and new scores". The
+"Today" column in 2.7 was measured on the oversized pictures; read "no worse than
+today" against that baseline.
+
 Come back to you after steps 2, 5 and 8. `cropmap.py`, `wheeltracks.py`,
 `rectify.py` and `vectorise.py` are being changed by other sessions, so steps 0, T
 and 8 must be timed with them.
+
+**Step 0 as built.** `src/geometry/evidence.py`; the format is in
+[data-model.md](data-model.md), "Evidence records". What differs from the text
+above, or is still open:
+
+- **Off until checked.** `sips` runs only on a Mac, so its images could not be
+  compared with OpenCV's where this was built. `rectify.py compare` does it. Until
+  then a Mac keeps using `sips`, and no real record is written
+  (`evidence.PAUSED`).
+- **Size** [M, synthetic]. 87, 90 and 118 KB on three photos, before a map is
+  added; 1.2 says 40–60 KB. The draws are 47–49 KB of it, and the wheel tracks'
+  points 12–38 KB. For 300 formations that is about 25–35 MB [E], edges not counted.
+- **Time** [M, synthetic]. The 200 draws take about a minute a photo on a cloud
+  machine. Today's correction uses 30, and still does while records are off.
+- **Two photos together.** Records cover one photo. `pair.py`'s corrections have
+  none yet.
 
 ### 2.10 What I have not settled
 

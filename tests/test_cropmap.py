@@ -359,6 +359,31 @@ class WholeDesign(unittest.TestCase):
             with self.subTest(seed=seed):
                 self.assertEqual(cropmap.field_lines(flat.astype(np.uint8), roi, shown, ppm), [])
 
+    def test_a_designs_own_path_is_not_a_line_across_the_field(self):
+        """Cropped to one disc, a design's paths leave the photo on both sides (pictogram, hard, seed 5)."""
+        ppm, roi, shown = 10.0, np.zeros((600, 800), bool), np.ones((600, 800), bool)
+        cv2.circle(disc := np.zeros(roi.shape, np.uint8), (400, 300), 60, 1, -1)
+        roi[200:400, 300:500] = True
+
+        def lines(flat, tracks=()):
+            return cropmap.field_lines(flat, roi, shown, ppm, tracks)
+
+        def across(*ys, slope=0.0):
+            flat = disc.copy()
+            for y in ys:
+                cv2.line(flat, (0, int(y - 400 * slope)), (799, int(y + 399 * slope)), 1, 10)
+            return flat
+        path = across(300)
+        for name, tracks in (("none marked", []), ("marked another way", [((100.0, 0.0), (200.0, 599.0))])):
+            with self.subTest(name):
+                self.assertEqual(lines(path, tracks), [])
+        self.assertEqual(len(lines(path, [((0.0, 100.0), (799.0, 100.0))])), 1)     # runs with a marked tramline
+        self.assertEqual(len(lines(across(290, 310))), 2)                           # a wheel track beside it
+        self.assertEqual(len(lines(across(300) - disc)), 1)                         # nothing broad for it to lead to
+        for slope in (0.0, 0.3, -0.3):                                              # tramlines, whichever way they run
+            with self.subTest(slope=slope):
+                self.assertEqual(len(lines(across(280, 400, slope=slope))), 2)
+
     def test_the_marked_circle_stands_in_for_a_lost_ring(self):
         f = {"cx": 400.0, "cy": 300.0, "s": 1.0, "work": 8.0, "A": None, "Ainv": None}
         circle = [[400.0 + 160 * math.cos(a), 300.0 + 160 * math.sin(a)] for a in np.arange(12) * math.pi / 6]

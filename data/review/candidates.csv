@@ -357,9 +357,9 @@ CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20A
 CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",observations,radiation,radioactivity,no,10,confirmed
 CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",claims,hoax,man-made,no,12,confirmed
 CC-1996-US-0019,iccra,"https://iccra.org/bystate/Illinois/ICCRA%20-%20IL%20-%20Albion,%20Edwards%20County%20(October%2012,%201996).html",claims,hoax,man-made,no,15,confirmed
-CC-1996-US-0020,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,radiation,radiation,no,3,confirmed
-CC-1996-US-0020,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,magnetic,magnetic,no,9,confirmed
-CC-1996-US-0020,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,soil_sample,soil samples,no,9,confirmed
+CC-1996-US-0006,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,radiation,radiation,no,3,confirmed
+CC-1996-US-0006,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,magnetic,magnetic,no,9,confirmed
+CC-1996-US-0006,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Etna%20Troy%20Township-Columbia%20City,%20Whitley%20County%20(July%2014,%201996).html",observations,soil_sample,soil samples,no,9,confirmed
 CC-1996-US-0022,iccra,"https://iccra.org/bystate/Indiana/ICCRA%20-%20IN%20-%20Kewanna,%20Fulton%20County%20(August%207,%201996).html",observations,report_basis,eyewitness report only,no,,confirmed
 CC-1996-US-0025,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Altoona,%20Polk%20County%20(June%201996).html",observations,report_basis,eyewitness report only,no,,confirmed
 CC-1996-US-0026,iccra,"https://iccra.org/bystate/Iowa/ICCRA%20-%20Iowa%20-%20Nevada,%20Story%20County%20(October%208,%201996).html",observations,report_basis,eyewitness report only,no,,confirmed
