@@ -10,6 +10,12 @@ copy. Nothing in the pull requests was changed. James decides every merge.
 | [91](https://github.com/james-greig/crop-circles/pull/91) | Measures those ten builds | **Fix first** | One source is not recorded, the ranges are not what the text says, and the site page overstates two things. |
 | [85](https://github.com/james-greig/crop-circles/pull/85) | Lists designs that may carry content | **Fix first** | It stays on the exploration side. Three formation ids are out of date, and two log entries are missing. |
 
+**Afterwards, the same day:** James Greig agreed to the fixes, and 73, 91 (with 84 in it) and 85 were
+merged in that order. The rest of this note describes them as they were before the fixes. His answers to the questions below:
+Ulsnis counts; an outside witness's time comes first, then one with a start and a finish, then the makers'; and rule 7 is
+accepted. All three are in the change log of `docs/hypotheses.md`. Still open: how much work to count at Poynings
+(TB06), and how the size ranges enter the fit.
+
 None should be closed. **Suggested order: 73, then 84 and 91 together, then 85.** 73 and
 85 share no file with the others, so they can go in at any time.
 
