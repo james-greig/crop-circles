@@ -202,8 +202,8 @@ on six. On the other six it changes a little: CC-2020-GB-0024 fits 0.005 worse
 the rest are within 0.001. The corrections did not change. Known faults:
 
 - CC-2022-GB-0012: a narrow strip of standing crop (`path35`) runs 1 m past the
-  outer circle. It can't be seen in the drawing, but the index's width counts it: 70.67 m, where
-  the circle is 69.64 m across
+  outer circle, where it can't be seen in the drawing. The index's width counts
+  flattened crop only, so it is the circle's own, 69.64 m
 - CC-2020-GB-0014: a tiny false neck below the central pentagon
 - CC-2021-GB-0017: linking arcs are still missing, and the ones drawn may be too narrow
   (docs/notes/false-pieces-2026-12.md)
