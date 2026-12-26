@@ -31,7 +31,7 @@ def row(path, design, formation_id):
         "method": src.get("method", ""),
         "reviewed": "yes" if src.get("reviewed") else "no",
         "shapes": len(design["shapes"]),
-        "across_m": round(2 * shapes.extent(design), 2),
+        "across_m": round(shapes.across(design), 2),
         "design": json.dumps(design, separators=(",", ":")),
         "svg": shapes.to_svg(design, px=SVG_PX, colours=SVG_COLOURS),
     }

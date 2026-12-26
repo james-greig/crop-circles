@@ -70,6 +70,18 @@ class Shapes(unittest.TestCase):
         petal = {"type": "arc", "cx": 26.0, "cy": 0.0, "r_in": 30.0, "r_out": 31.0, "a0": 150.0, "a1": 210.0}
         self.assertAlmostEqual(shapes.extent({"shapes": [petal]}), sampled_reach(petal, (0, 0)), places=3)
         self.assertLess(shapes.extent({"shapes": [petal]}), 16.0)
+
+    def test_width_does_not_depend_on_the_origin(self):
+        ring = {"type": "ring", "cx": 0.7, "cy": -0.4, "r_in": 29.0, "r_out": 30.0}
+        self.assertAlmostEqual(shapes.across({"shapes": [ring]}), 60.0, places=9)
+        path = {"type": "path", "points": [[5.0, 5.0], [35.0, 45.0]], "width": 2.0}       # long, and far from the origin
+        self.assertAlmostEqual(shapes.across({"shapes": [path]}), 52.0, delta=0.003)
+        disc = {"type": "circle", "cx": 40.0, "cy": 0.0, "r": 5.0}
+        self.assertAlmostEqual(shapes.across({"shapes": [ring, disc]}), 40.0 + 5.0 - 0.7 + 30.0, delta=0.01)
+        half = {"type": "arc", "cx": 3.0, "cy": 4.0, "r_in": 8.0, "r_out": 10.0, "a0": 0.0, "a1": 180.0}
+        self.assertAlmostEqual(shapes.across({"shapes": [half]}), 20.0, places=9)
+        lens = {"type": "polygon", "points": [[0.0, 0.0], [6.0, 0.0]], "mids": [[3.0, 3.0], [3.0, -3.0]]}   # a circle
+        self.assertAlmostEqual(shapes.across({"shapes": [lens]}), 6.0, delta=0.01)
         rnd = random.Random(7)
         for _ in range(200):
             a0 = rnd.uniform(0, 360)
@@ -77,6 +89,13 @@ class Shapes(unittest.TestCase):
                    "r_in": rnd.uniform(1, 10), "r_out": rnd.uniform(11, 30), "a0": a0, "a1": a0 + rnd.uniform(1, 359)}
             centre = (rnd.uniform(-10, 10), rnd.uniform(-10, 10))
             self.assertAlmostEqual(shapes.arc_reach(arc, centre), sampled_reach(arc, centre), places=3)
+
+    def test_standing_crop_past_the_edge_does_not_widen_a_design(self):
+        """A standing strip drawn on past the outer circle (CC-2022-GB-0012) can't be seen there."""
+        disc = {"type": "circle", "cx": 1.0, "cy": 0.0, "r": 20.0}
+        strip = {"type": "path", "points": [[10.0, 0.0], [23.0, 0.0]], "width": 1.0, "fill": "standing"}
+        self.assertAlmostEqual(shapes.across({"shapes": [disc, strip]}), 40.0, places=9)
+        self.assertGreater(shapes.across({"shapes": [disc, dict(strip, fill="flat")]}), 42.0)
 
     def test_reflect_arc(self):
         arc = {"type": "arc", "cx": 0, "cy": 0, "r_in": 1, "r_out": 2, "a0": 10, "a1": 40}

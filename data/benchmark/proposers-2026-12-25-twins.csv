@@ -1,0 +1,67 @@
+pair,flaw,condition,seed,neat_edges,neat_proposed,neat_nearest_m,flawed_edges,flawed_proposed,flawed_nearest_m
+centre_10cm,centres apart,clean,1,2,2,0.006,2,2,0.006
+centre_10cm,centres apart,clean,2,2,2,0.005,2,2,0.005
+centre_10cm,centres apart,hard,1,2,2,0.011,2,2,0.01
+centre_10cm,centres apart,hard,2,2,2,0.011,2,2,0.009
+centre_10cm,centres apart,typical,1,2,2,0.005,2,2,0.005
+centre_10cm,centres apart,typical,2,2,2,0.009,2,2,0.009
+centre_20cm,centres apart,clean,1,2,2,0.006,2,2,0.007
+centre_20cm,centres apart,clean,2,2,2,0.005,2,2,0.005
+centre_20cm,centres apart,hard,1,2,2,0.011,2,2,0.01
+centre_20cm,centres apart,hard,2,2,2,0.011,2,2,0.009
+centre_20cm,centres apart,typical,1,2,2,0.005,2,2,0.007
+centre_20cm,centres apart,typical,2,2,2,0.009,2,2,0.008
+centre_30cm,centres apart,clean,1,2,2,0.006,2,2,0.005
+centre_30cm,centres apart,clean,2,2,2,0.005,2,2,0.005
+centre_30cm,centres apart,hard,1,2,2,0.011,2,2,0.007
+centre_30cm,centres apart,hard,2,2,2,0.011,2,2,0.011
+centre_30cm,centres apart,typical,1,2,2,0.005,2,2,0.005
+centre_30cm,centres apart,typical,2,2,2,0.009,2,2,0.009
+radius_2pct,one radius off,clean,1,1,1,0.006,1,1,0.003
+radius_2pct,one radius off,clean,2,1,1,0.005,1,1,0.004
+radius_2pct,one radius off,hard,1,1,1,0.015,1,1,0.017
+radius_2pct,one radius off,hard,2,1,1,0.017,1,1,0.019
+radius_2pct,one radius off,typical,1,1,1,0.006,1,1,0.005
+radius_2pct,one radius off,typical,2,1,1,0.004,1,1,0.007
+radius_3.5pct,one radius off,clean,1,1,1,0.006,1,1,0.003
+radius_3.5pct,one radius off,clean,2,1,1,0.005,1,1,0.005
+radius_3.5pct,one radius off,hard,1,1,1,0.015,1,1,0.016
+radius_3.5pct,one radius off,hard,2,1,1,0.017,1,1,0.016
+radius_3.5pct,one radius off,typical,1,1,1,0.006,1,1,0.006
+radius_3.5pct,one radius off,typical,2,1,1,0.004,1,1,0.008
+radius_5pct,one radius off,clean,1,1,1,0.006,1,1,0.005
+radius_5pct,one radius off,clean,2,1,1,0.005,1,1,0.002
+radius_5pct,one radius off,hard,1,1,1,0.015,1,1,0.008
+radius_5pct,one radius off,hard,2,1,1,0.017,1,1,0.018
+radius_5pct,one radius off,typical,1,1,1,0.006,1,1,0.004
+radius_5pct,one radius off,typical,2,1,1,0.004,1,1,0.006
+oval_10cm,edge made oval,clean,1,1,1,0.004,1,1,0.061
+oval_10cm,edge made oval,clean,2,1,1,0.003,1,1,0.061
+oval_10cm,edge made oval,hard,1,1,1,0.019,1,1,0.064
+oval_10cm,edge made oval,hard,2,1,1,0.019,1,1,0.057
+oval_10cm,edge made oval,typical,1,1,1,0.005,1,1,0.059
+oval_10cm,edge made oval,typical,2,1,1,0.002,1,1,0.059
+oval_20cm,edge made oval,clean,1,1,1,0.004,1,1,0.092
+oval_20cm,edge made oval,clean,2,1,1,0.003,1,1,0.096
+oval_20cm,edge made oval,hard,1,1,1,0.019,1,1,0.082
+oval_20cm,edge made oval,hard,2,1,1,0.019,1,1,0.096
+oval_20cm,edge made oval,typical,1,1,1,0.005,1,1,0.102
+oval_20cm,edge made oval,typical,2,1,1,0.002,1,1,0.108
+spoke_missing,one spoke missing,clean,1,2,2,0.015,0,0,
+spoke_missing,one spoke missing,clean,2,2,2,0.015,0,0,
+spoke_missing,one spoke missing,hard,1,2,2,0.038,0,0,
+spoke_missing,one spoke missing,hard,2,2,2,0.028,0,0,
+spoke_missing,one spoke missing,typical,1,2,2,0.003,0,0,
+spoke_missing,one spoke missing,typical,2,2,2,0.003,0,0,
+spoke_1deg,one spoke turned,clean,1,2,2,0.022,2,2,0.021
+spoke_1deg,one spoke turned,clean,2,2,2,0.013,2,2,0.013
+spoke_1deg,one spoke turned,hard,1,2,2,0.099,2,2,0.099
+spoke_1deg,one spoke turned,hard,2,2,2,0.1,2,2,0.103
+spoke_1deg,one spoke turned,typical,1,2,2,0.033,2,2,0.036
+spoke_1deg,one spoke turned,typical,2,2,2,0.031,2,2,0.03
+spoke_3deg,one spoke turned,clean,1,2,2,0.022,2,2,0.026
+spoke_3deg,one spoke turned,clean,2,2,2,0.013,2,2,0.01
+spoke_3deg,one spoke turned,hard,1,2,2,0.099,2,2,0.099
+spoke_3deg,one spoke turned,hard,2,2,2,0.1,2,2,0.098
+spoke_3deg,one spoke turned,typical,1,2,2,0.033,2,2,0.034
+spoke_3deg,one spoke turned,typical,2,2,2,0.031,2,2,0.028

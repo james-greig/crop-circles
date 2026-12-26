@@ -1137,6 +1137,27 @@ class BandSpecks(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class SeenCircles(unittest.TestCase):
+    """CC-2023-XX-0002: standing segments between a ring and an eight-sided figure, and a circle through their middles."""
+
+    def test_a_circle_through_standing_pieces_is_no_edge(self):
+        n, ppm = 700, 10.0
+        c = n / 2
+        yy, xx = np.mgrid[:n, :n]
+        d, a = np.hypot(xx - c, yy - c), np.arctan2(yy - c, xx - c)
+        side = np.max([d * np.cos(a - k * math.pi / 4) for k in range(8)], 0)
+        flat = ((side < 30 * ppm) | ((d > 32.6 * ppm) & (d < 33.5 * ppm))).astype(np.uint8)
+        inside = np.ones_like(flat)
+        ring = [(c, c, 33.5 * ppm, 360), (c, c, 32.6 * ppm, 360)]
+        false = (c, c, 31.6 * ppm, 360)
+        self.assertLess(vz.circle_seen(flat, false, ppm), vz.CIRCLE_SEEN)
+        self.assertIn(false, vz.choose_circles(flat, ring + [false], inside, ppm))
+        kept = vz.seen_circles(flat, ring + [false], inside, ppm)
+        self.assertNotIn(false, kept)
+        self.assertIn(ring[0], kept)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class StandingWalls(unittest.TestCase):
     """Which standing walls are kept, and the bits along them dropped."""
 
@@ -1150,6 +1171,31 @@ class StandingWalls(unittest.TestCase):
         kept = vz.standing_walls(found, ppm)
         self.assertEqual(len(kept), 3)
         self.assertFalse(any(np.allclose(p, P(20, 20)) for p, _, _ in kept))
+
+    def test_no_wall_across_flattened_crop_on_the_averaged_map(self):
+        """CC-2021-GB-0004: standing triangles about a flattened middle, joined across the gap between two of them."""
+        ppm = 10.0
+        P = lambda *v: np.array(v, float) * ppm  # noqa: E731
+        flat = np.ones((200, 200), np.uint8)
+        flat[95:106, 20:50] = 0
+        flat[95:106, 63:90] = 0                         # 1.3 m flattened between two pieces of about 3 m
+        false = (P(2, 10), P(9, 10), 10.0)
+        self.assertEqual(len(vz.standing_walls([false], ppm)), 1)
+        self.assertEqual(vz.standing_walls([false], ppm, flat), [])
+        flat[95:106, 20:80] = 0
+        flat[95:106, 80:90] = 1                         # the same line, standing for 6 m: that much of it is a wall
+        (p, q, _), = vz.standing_walls([false], ppm, flat)
+        self.assertTrue(np.allclose(p, P(2, 10)) and np.hypot(*(q - P(8, 10))) < 2)
+
+    def test_a_wall_thin_or_ragged_in_places_is_kept_whole(self):
+        ppm = 10.0
+        flat = np.ones((200, 200), np.uint8)
+        flat[95:106, 20:60] = 0
+        flat[99:102, 60:90] = 0                         # tapering, as CC-2021-GB-0015's does
+        flat[95:106, 40:44] = 1                         # 0.4 m lost by the map
+        wall = (np.array([20.0, 100.0]), np.array([90.0, 100.0]), 10.0)
+        (p, q, _), = vz.standing_walls([wall], ppm, flat)
+        self.assertTrue(np.allclose(p, wall[0]) and np.allclose(q, wall[1]))
 
     def test_bits_along_a_wall_dropped(self):
         ppm = 10.0
