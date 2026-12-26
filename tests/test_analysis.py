@@ -90,6 +90,13 @@ class Shapes(unittest.TestCase):
             centre = (rnd.uniform(-10, 10), rnd.uniform(-10, 10))
             self.assertAlmostEqual(shapes.arc_reach(arc, centre), sampled_reach(arc, centre), places=3)
 
+    def test_standing_crop_past_the_edge_does_not_widen_a_design(self):
+        """A standing strip drawn on past the outer circle (CC-2022-GB-0012) can't be seen there."""
+        disc = {"type": "circle", "cx": 1.0, "cy": 0.0, "r": 20.0}
+        strip = {"type": "path", "points": [[10.0, 0.0], [23.0, 0.0]], "width": 1.0, "fill": "standing"}
+        self.assertAlmostEqual(shapes.across({"shapes": [disc, strip]}), 40.0, places=9)
+        self.assertGreater(shapes.across({"shapes": [disc, dict(strip, fill="flat")]}), 42.0)
+
     def test_reflect_arc(self):
         arc = {"type": "arc", "cx": 0, "cy": 0, "r_in": 1, "r_out": 2, "a0": 10, "a1": 40}
         out = shapes.transform(arc, shapes.reflection(0), (0, 0))

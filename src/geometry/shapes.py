@@ -211,10 +211,12 @@ def across(design):
     """The design's greatest width, whichever way it lies: a round design's diameter, a long one's length.
 
     Unlike twice the extent it does not depend on where the origin is, so a ring drawn a little off it is not
-    read too wide. Looked for in every direction, a degree apart (short by less than 1 part in 25,000)."""
+    read too wide. Only flattened crop counts: a standing strip run on past the edge is lost in the standing
+    crop there, and widens nothing (CC-2022-GB-0012). Looked for in every direction, a degree apart (short by
+    less than 1 part in 25,000)."""
+    flat = [s for s in design["shapes"] if fill(s) != "standing"] or design["shapes"]
     ways = [(math.cos(math.radians(d)), math.sin(math.radians(d))) for d in range(180)]
-    return max(max(_reach(s, u, v) for s in design["shapes"]) + max(_reach(s, -u, -v) for s in design["shapes"])
-               for u, v in ways)
+    return max(max(_reach(s, u, v) for s in flat) + max(_reach(s, -u, -v) for s in flat) for u, v in ways)
 
 
 def transform(shape, m, origin):

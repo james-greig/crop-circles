@@ -106,7 +106,7 @@ docs/vectoriser-review-2026-12.md).
 
 Accepting is paused (`trace.ACCEPT_PAUSED`) while the vectoriser is rebuilt:
 no trace is added or replaced until there is a benchmark to judge it by. James
-made exceptions on 2026-12-25 (next section).
+made exceptions on 2026-12-25 and 2026-12-27 (next two sections).
 
 ## Re-traces of 2026-12-25
 
@@ -180,6 +180,38 @@ The trace on the earlier correction was not used: its idealised layer took on
 show (0.640).
 
 The other three of the seven, and CC-2021-GB-0001, keep their earlier records.
+
+## Re-traces of 2026-12-27
+
+Seventeen saved designs were traced again on 2026-12-26, on the same corrections,
+with the tracer now on main at `fbb0160`: it turns the idealised layer about the
+design's own centre and keeps out false arcs and pieces
+(docs/notes/tidied-centre-2026-12.md, docs/notes/false-pieces-2026-12.md).
+James saw each beside its saved trace and had these twelve replaced:
+
+- CC-2020-GB-0007, CC-2020-GB-0014, CC-2020-GB-0021, CC-2020-GB-0024
+- CC-2021-GB-0004, CC-2021-GB-0010, CC-2021-GB-0015, CC-2021-GB-0017,
+  CC-2021-GB-0021
+- CC-2022-GB-0004, CC-2022-GB-0012
+- CC-2023-XX-0002
+
+The drawing the site shows fits the crop map better on eleven, by 0.001 to 0.030 of
+overlap; CC-2022-GB-0004 is level (0.001 lower). The measured layer is the same
+on six. On the other six it changes a little: CC-2020-GB-0024 fits 0.005 worse
+(0.879 to 0.873), CC-2022-GB-0012, which has no idealised layer, 0.001 better, and
+the rest are within 0.001. The corrections did not change. Known faults:
+
+- CC-2022-GB-0012: a narrow strip of standing crop (`path35`) runs 1 m past the
+  outer circle, where it can't be seen in the drawing. The index's width counts
+  flattened crop only, so it is the circle's own, 69.64 m
+- CC-2020-GB-0014: a tiny false neck below the central pentagon
+- CC-2021-GB-0017: linking arcs are still missing, and the ones drawn may be too narrow
+  (docs/notes/false-pieces-2026-12.md)
+
+Three were held back: CC-2020-GB-0005 (a small false gap at one corner of each long
+cell), CC-2020-GB-0023 (the new idealised layer loses most of the straight paths) and
+CC-2022-GB-0011 (to be traced on its correction of 2026-12-24 instead).
+CC-2021-GB-0007 and CC-2021-GB-0014 came out the same but for tiny differences and were left.
 
 ## The index and the site
 
