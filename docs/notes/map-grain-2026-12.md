@@ -142,3 +142,40 @@ by other work by then, so 13 and 14 take the place of 9–10.
   - d. mark 3 is met: no thin path or small disc lost, and crop under 1 m wide found no more than 1 point less than by version 5;
   - e. all tests pass.
 - If any fails, version 7 is not taken up and it goes back to James.
+
+### Result: it holds
+
+All 152 photos were made and scored, none failed, and version 7's code was not changed. Every limit is met:
+
+| | limit | seeds 1–4 | seeds 13–14 |
+|---|---|---|---|
+| a. false crop round specks over version 5, strong grain | at most 2% | 1.0% | 0.2% |
+| a. the same, close grain | at most 2% | 0.5% | 0.5% |
+| b. typical photos: gain of version 6 kept (lean, disc radius, pixels wrong) | at least 85% | 97, 97, 97% | 99, 100, 97% |
+| b. hard photos: the same | at least 85% | 90, 93, 89% | 93, 100, 91% |
+| c. clean photos: pixels wrong, versions 5 and 7 | no more than 5 | 0.233, 0.228% | 0.236, 0.232% |
+| d. thin paths and small discs lost | none | none of 945 | none of 456 |
+| d. crop under 1 m wide found, version 7 less version 5, strong and close | at least −1 point | 0.0, −0.3 | +0.1, −0.4 |
+| e. tests | all pass | 716 | 716 |
+
+The same photos, by version:
+
+| | version 5 | version 6 | version 7 |
+|---|---|---|---|
+| false crop round specks, strong / close, m² | 162.3 / 187.9 | 225.3 / 212.9 | 162.7 / 188.9 |
+| typical: lean / disc radius, mm; pixels wrong | −2.3 / −5.9; 0.292% | −1.2 / −1.8; 0.263% | −1.2 / −1.8; 0.264% |
+| hard: lean / disc radius, mm; pixels wrong | −12.8 / −22.3; 0.827% | −6.2 / −7.1; 0.655% | −6.7 / −7.1; 0.670% |
+
+**The four marks fixed before the cure, on these seeds:** mark 1 is missed again (specks 0.2% and 0.5% over version 5, where none was allowed).
+Mark 2 is missed again, by lean on hard photos only (7.6% worse than version 6, 0.5 mm, where 5% was allowed); the other eight figures are within it.
+Marks 3 and 4 are met. So version 7 is taken up on this check's own, looser limits, not because it met the first marks.
+
+**Not even:** the rise in specks on close grain is nearly all in one design, `standing_islands`: 9% and 14% over version 5 there (3.4 and 4.4 m²),
+and under 1.5% on the other four. Version 6 is 21% and 27% over on the same two photos. The limit was on the mean, so it does not decide the check.
+
+The first start of the run was cut off when the Mac restarted, before any result was read. The scoring scripts were lost with it and were written again;
+they gave the old figures on three photos of seed 1 (one hard, two grain) before the run was started again. They are not in the repository.
+
+**What follows.** The map's stated error, the measured edges, the joint fit and the choosing of shapes were all scored on version 6 and have to be
+scored again on version 7. No saved trace was made with version 6 or 7.
+Figures: `data/benchmark/map-grain-check-2026-12-27.csv` and `map-grain-ordinary-check-2026-12-27.csv`.
