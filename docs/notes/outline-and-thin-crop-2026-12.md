@@ -40,6 +40,17 @@ CC-2020-GB-0023 changes, and has no tidied layer. Overlap with the crop map:
 
 So the gain is over the tidied layer and in the shape of the ring. Against `main`'s measured layer the overlap is slightly lower.
 
+## Benchmark
+
+Default suite and harder set, seeds 1 and 2, stage B, 204 runs. Neither check acted on any of them, so their traces are untouched by this change.
+
+- Rounding was judged on 126 runs. The most it cost the outline was 0.01 in roundness; it takes 0.1 to be turned down.
+- The thin-crop check was made on 163 runs. The least kept was 0.73 (`loose_curves`, hard, harder set, seed 2); under 0.5 is needed to drop
+  the tidied layer.
+
+So the benchmark shows that the checks do no harm there, not that they help: no synthetic design in it has the fault. The evidence that they help
+is one real photo and the tests.
+
 ## Limits
 
 - An outer edge that falls short smoothly on one side, as shade of one depth makes it, looks just like an oval. Such a ring is still made
