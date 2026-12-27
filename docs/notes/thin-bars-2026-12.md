@@ -39,14 +39,14 @@ If no shape vanishes the old way either, the check says nothing about the cure, 
 
 ## Results
 
-All 119 photos gave a trace, and 109 got a tidied layer. The cure changed 18 of the 109 drawings. The first three marks are kept; the fourth is not finished.
+All 119 photos gave a trace, and 109 got a tidied layer. The cure changed 18 of the 109 drawings. All four marks are kept.
 
 | Mark | Kept? | Result |
 |---|---|---|
 | 1. No shape vanishes | Yes | 8 shapes on 5 photos lost over half their area the old way; none does now |
 | 2. No outline is twisted | Yes | None, either way |
 | 3. Drawings get better, not worse | Yes | 7 clearly better, 1 clearly worse (0.9%; the limit was 2%). The largest loss of overlap is 0.002 |
-| 4. Nothing else changes | Not finished | Same order and mirror line on all 109; the measured layer on the sample is still being compared |
+| 4. Nothing else changes | Yes | Same order and mirror line on all 109; measured layer identical on the 49 photos sampled (seeds 1 to 4) |
 
 The old way did lose shapes on these photos, so the check does test the cure.
 
@@ -59,7 +59,12 @@ The old way did lose shapes on these photos, so the check does test the cure.
 ## With today's main
 
 While the check ran, main took in another change to `vectorise.py` (pull request 110: rounding undone where it does harm, and no tidied layer where averaging would lose
-the thin crop). It merges into this branch without conflict. The tests of the two together are still running. The 119 photos were run before that merge and were not run again.
+the thin crop). It merges into this branch without conflict. I drew the 49 sample photos with and
+without it. 48 are the same in both layers. The 119 photos were run before that merge and were not run again.
+
+The other one is `strip_ring` hard 3, where main's new check undoes the rounding. The symmetry is then read rightly (10-fold, where it was 2-fold), but the drawing
+overlaps the true design less: 0.952 to 0.918 for the measured layer, 0.945 to 0.924 for the tidied one. This comes from main's change, not from the mended bars. The note
+on that change (`outline-and-thin-crop-2026-12.md`) says its checks did not act in its own benchmark runs, so this is a case worth looking at.
 
 ## Limits
 
@@ -78,4 +83,4 @@ Keep it. Next, the false mirror lines, with their own marks and new photos. They
 - `src/benchmark/thin_ends_bench.py`: the runs, the old way kept for comparison, and the marks. `tests/test_thin_ends.py`: the tests.
 - `data/benchmark/thin-bars-seeds-6-7-2026-12-27` (`.csv` and `.md`): every run.
 
-The full tests are still running.
+All 870 tests pass with that main merged in, in the tracing environment (Python 3.11), none skipped.
