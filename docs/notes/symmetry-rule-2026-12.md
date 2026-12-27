@@ -159,6 +159,8 @@ edges taken from the wrong layer were not tested one by one; together they can b
 
 The centre comes first: it is the larger part, and it touches every design. Both change what the tidied layer draws, so each needs its own marks, fixed beforehand.
 
+The finer centre has since been built and checked: `finer-centre-2026-12.md`. The mirror lines have not been touched.
+
 ## Limits
 
 - All of this is on synthetic photos. No real photo was used.
