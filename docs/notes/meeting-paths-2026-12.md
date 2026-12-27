@@ -174,6 +174,8 @@ But the marks themselves:
 
 **Said to be open without need?** Four arcs on 100 photos: two on the design, two on damage. No neat pair is.
 
+**What James decided (2026-12-28):** "Clean and typical only". Step 5 goes on for those, and hard photos stay with today's tracer. How a real photo is told to be one or the other: [which-photos-2026-12.md](which-photos-2026-12.md).
+
 **Limits.** Two photos for each flaw and condition, so a figure for hard photos rests on 4 photos for steps and 2 for turns of 3 degrees, and one photo can decide it. The seeds are now used.
 
 **Tests.** All 929 pass or are skipped (62 files, 2 skipped, Python 3.11), on the code checked.
