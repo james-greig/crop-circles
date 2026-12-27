@@ -198,6 +198,8 @@ The old radius mark is shown because this scorer still prints it. Since 27 Decem
 
 **Still untried:** a real photo.
 
+**Tests.** All 918 tests pass on the code that was scored (61 files, Python 3.11, 2026-12-27).
+
 ## Who does what
 
 Section 1 is done on the Mac, section 2 in the cloud, both at the same time where they can be. Photos, corrections, maps and today's traces do not depend on
