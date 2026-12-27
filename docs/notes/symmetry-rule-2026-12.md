@@ -69,7 +69,7 @@ The rule is in `choose_symmetry` in `src/geometry/vectorise.py`. 24 designs, thr
 | 2. Fewer wrong orders | **Yes** | 36 wrong under main, 12 under the rule. |
 | 3. Mends at least two new designs | **NO, a miss** | Only one: `three_in_twelve_rays`. |
 | 4. No tidied layer clearly worse | **NO, a miss** | One run of 25: `strip_ring`, hard photo, seed 3. |
-| 5. Nothing else changes | MARK5 | MARK5TEXT |
+| 5. Nothing else changes | Not yet known | The check is running. |
 
 **What it mends.** Two designs, on all 12 runs each. The figures are averages over the 12.
 
@@ -103,3 +103,79 @@ James to decide.
 
 **One run failed.** `four_one_missing`, hard, seed 1, stops with an error in `src/geometry/trace.py` (`to_design`: a path with no width). The symmetry rule
 has no part in it. It was not mended here.
+
+## Part 2: why the tidied layer fits less well
+
+**The answer.** Two things cause nearly all of it. The centre is found only to the nearest 10 cm, and some designs are given a mirror line they do
+not have. Averaging the copies, and making them exact, cost almost nothing.
+
+**How it was found.** 36 designs, clean and typical photos, seeds 1 and 2. On 108 of the 144 photos the design has a true symmetry and it was read rightly.
+The rest are left out, as there the tidied layer is wrong for another reason. The tracer (with the new rule) was run again on each photo
+with one step changed at a time.
+
+How far each drawing lies below the measured layer, in overlap with the true design (54 photos of 27 designs in each column):
+
+| Drawing | Clean, middle | Clean, mean | Typical, middle | Typical, mean |
+|---|---|---|---|---|
+| Tidied layer today | 0.039 | 0.050 | 0.029 | 0.041 |
+| Given the true centre | 0.001 | 0.017 | 0.004 | 0.019 |
+| No false mirror line | 0.038 | 0.037 | 0.027 | 0.028 |
+| Both | 0.000 | 0.002 | 0.002 | 0.005 |
+| Both, copies not averaged | 0.000 | 0.005 | 0.002 | 0.004 |
+| Both, not made exact | 0.001 | 0.003 | 0.002 | 0.005 |
+
+**How much each cause accounts for**, as a share of the mean:
+
+| Cause | Clean | Typical |
+|---|---|---|
+| Centre out of place | 0.033 (67%) | 0.022 (54%) |
+| False mirror line | 0.014 (29%) | 0.014 (34%) |
+| All the rest: averaging, exact copying, edges, dropped shapes | 0.002 (4%) | 0.005 (12%) |
+
+The centre is mended first here. With the mirror first, the mirror's share is 0.013 on clean photos and 0.012 on typical ones, so the order hardly matters.
+
+**The centre.** `symmetry_centre` tries places 10 cm apart, and stops there. On these photos the centre it finds is off by about 6.5 cm in the middle and 7.5 cm
+at most. The tidied layer then turns every part about the wrong point and puts every ring round it, so the whole design is shifted. A check with no tracer
+in it: the true design itself, drawn about the centre the tracer found, comes out 0.033 below the measured layer on clean photos and 0.025 on typical ones.
+Thin paths and rings suffer most, since a shift of 6 cm is a large part of their width.
+
+**The mirror line.** A mirror line is taken when it scores 0.6 (`SYM_MIRROR`), however well the turns score. Five of the 27 designs have
+none and were given one on every photo: `three_leaves`, `two_horns`, `three_in_twelve`, `three_in_twelve_rays` and `two_in_ten`. Each then has its copies averaged with
+their own mirror images, which bends a leaning shape towards one that does not lean. On these the tidied layer is 0.11 (clean) and 0.10 (typical) below the measured one;
+without the false mirror, 0.04 and 0.03. This breaks the project's own rule: it adds a symmetry that is not there.
+
+**What is left.** `linking_arcs` is still about 0.05 to 0.06 low with both mended. Its cause was not looked into. Without that design the mean left over is
+0.000 on clean photos and 0.003 on typical ones. Dropped shapes and
+edges taken from the wrong layer were not tested one by one; together they can be no more than what is left.
+
+**A suggested cure. Not built.**
+
+1. **Refine the centre.** After the 10 cm steps, go on in steps of 5, 2 and 1 cm to where the order found scores best. Tried here: the centre is then off by under
+   1 cm (1 cm at most), and the middle shortfall falls from 0.039 to 0.002 (clean) and from 0.029 to 0.004 (typical). It is nearly as good as being given the true centre.
+2. **Hold a mirror line to the turns' own score.** Take it only if it scores at least 0.8 of what the turns score, as the new rule does for orders. Tried here with
+   the finer centre, it mends three of the five designs. The mean shortfall is then 0.006 (clean) and 0.008 (typical), against 0.050 and 0.041 today.
+   It does not mend `two_horns` and `three_in_twelve_rays`, whose false mirrors score 0.91 to 0.99 of the turns. In these runs every true mirror scored at least as well
+   as the turns, so a firmer limit looks possible. But that was read from these same designs, so it must be tested on new ones, and on hard photos.
+
+The centre comes first: it is the larger part, and it touches every design. Both change what the tidied layer draws, so each needs its own marks, fixed beforehand.
+
+## Limits
+
+- All of this is on synthetic photos. No real photo was used.
+- The new designs were made for this job, so the counts are not rates to expect on real formations. Four seeds of one design are nearly the same run four times:
+  count the designs, not the runs.
+- **The share due to the centre depends on where the true centre falls between the 10 cm steps.** All these photos are framed alike, and in all of them it falls close to
+  the worst place, in the middle of a square. If it fell anywhere by chance the error would be about 4 cm on average, not 6.5. So expect a smaller loss
+  on real photos, differing from one to the next.
+- Part 2 has no hard photos. There the tidied layer was already better than the measured one by about 0.02 in the middle, as averaging takes out damage.
+- Part 2 uses seeds 1 and 2 only, and there was no second set to check the cures on.
+
+## Files
+
+- `src/benchmark/symmetry_rule_bench.py`: the designs, the runs of both rules and the marks. `src/benchmark/tidied_gap_bench.py`: part 2.
+- `tests/test_symmetry_rule.py`, `tests/test_tidied_gap.py`.
+- `data/benchmark/symmetry-rule-seeds-1-4-2026-12-27` and `data/benchmark/tidied-gap-2026-12-27` (`.csv` and `.md`): every run.
+
+## Tests
+
+The full run is not finished yet.
