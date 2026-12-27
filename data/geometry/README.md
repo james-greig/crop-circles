@@ -222,6 +222,18 @@ traces. Overlap with the crop map is measured there too:
 - CC-2021-GB-0007 (no idealised layer): 0.887 to 0.893. The gap at the bottom of the ring is closed. The smallest
   discs at the top are still ragged pieces, and one stray piece lies beside the centre disc
 
+CC-2020-GB-0023 was replaced last, also at James's word after seeing both, on the same correction and also traced in the
+cloud, once the tracer had been mended for it (docs/notes/outline-and-thin-crop-2026-12.md). It has no idealised layer:
+averaging lost most of its thin paths. So the site shows it as traced. Its measured layer overlaps the crop map 0.807,
+where the old measured layer had 0.795 and the old idealised one 0.714. Most of the false pieces outside the ring are
+gone, and the index's width goes from 67.66 m to 65.73 m. Known faults:
+
+- two of the ten small pentagons are drawn as discs
+- some shaded paths at the top are missing or broken
+- the ring has a few short slits, a thin sliver just outside it on the left and a small lump on the right, and hairline
+  arcs show along its inner edge
+- its size still rests on only two tramlines
+
 ## The index and the site
 
 `python3 src/db/build.py` also loads each accepted trace into the index
