@@ -112,6 +112,10 @@ Two kinds of vectors, for two jobs.
      test photos) an area-keeping affine map makes it round, the same rule
      as the correction itself. Kept as `work.round_affine`; the photo is not
      redrawn.
+     It is undone where a circle then holds clearly less of the outermost
+     edge than before (`rounding_helps`, 2026-12-27; `info.rounding_undone`):
+     on a broken ring the ellipse can be fitted to the wrong edge and stretch
+     a round design (docs/notes/outline-and-thin-crop-2026-12.md).
    - **Wheel tracks**: each tramline's two tracks are searched for over the
      whole photo within 6 degrees and 3.5 m of the marked line (marks were up
      to 4 degrees and a metre off), with a filter that only answers to thin
@@ -140,7 +144,10 @@ Two kinds of vectors, for two jobs.
      is taken. A mirror line is taken only with a rotation, on 0.6 (a swirl
      has none). When an order is taken, the map (and the colour map the
      paths are joined on) is averaged over the turns and mirror images and
-     every later step runs on that. The trace before averaging is kept as
+     every later step runs on that, unless the average has lost over half of
+     the thin crop the map showed (paths that shade hides in most turns):
+     then there is no tidied layer (`thin_kept`, 2026-12-27;
+     `info.symmetry.not_tidied`). The trace before averaging is kept as
      `design.measured.shapes`, and `design.idealised` records the order,
      mirror line, centre and scores. **The symmetry analysis reads the
      measured trace** (`features.py`; `symmetry_imposed` gives the order put

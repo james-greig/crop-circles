@@ -552,6 +552,82 @@ class Symmetry(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class BrokenRing(unittest.TestCase):
+    """A round ring, broken, round standing pieces whose tips come close to its outer edge (CC-2020-GB-0023): the
+    outline runs in through the break and past the tips, and an ellipse through those would stretch the design."""
+
+    def outline(self, squash=1.0, broken=False, r=25.0):
+        ppm, C = trace.px_per_m(F), np.array(trace.to_px(F, (0, 0)))
+        yy, xx = np.mgrid[:N, :N]
+        x, y = (xx - C[0]) / ppm, (yy - C[1]) / ppm / squash
+        flat = (np.hypot(x, y) < r).astype(np.uint8)
+        if broken:
+            tips = []
+            for k in range(40):                                 # tips further out to the left and right than up and down
+                a = 2 * math.pi * k / 40
+                q = 20.5 if k % 2 else (1 - 0.04 * math.sin(a) ** 2) * 23.6
+                tips.append(C + q * ppm * np.array([math.cos(a), math.sin(a)]))
+            cv2.fillPoly(flat, [np.round(np.array(tips)).astype(np.int32)], 0)
+            flat[(np.abs(y - 6) < 0.5) | (np.abs(y + 6) < 0.5)] = 0                 # wheel tracks break the ring
+        return flat, ppm, C
+
+    def helps(self, **k):
+        flat, ppm, C = self.outline(**k)
+        A, out = vz.round_up(flat, C, 25 * ppm)
+        self.assertIsNotNone(A)
+        return vz.rounding_helps(flat, A, C, 25 * ppm, ppm)[0], out
+
+    def test_a_round_ring_is_not_stretched_by_what_is_inside_it(self):
+        helps, out = self.helps(broken=True)
+        self.assertGreater(out, 1.01)                           # the ellipse would stretch it by over 1%
+        self.assertFalse(helps)
+
+    def test_a_ring_out_of_round_is_still_made_round(self):
+        for squash in (0.99, 0.98, 0.96):
+            helps, out = self.helps(squash=squash)
+            self.assertAlmostEqual(out, 1 / squash, delta=0.003)
+            self.assertTrue(helps, f"squash {squash}")
+
+    def test_roundness(self):
+        flat, ppm, C = self.outline()
+        tol = vz.ROUND_ON_M * ppm
+        self.assertGreater(vz.roundness(vz.outline_points(flat, C, 25 * ppm), tol), 0.98)
+        flat[:, int(C[0]):] = 0                                 # half a ring is half round, not all of what is left
+        self.assertAlmostEqual(vz.roundness(vz.outline_points(flat, C, 25 * ppm), tol), 0.5, delta=0.04)
+        self.assertEqual(vz.roundness(np.zeros((0, 2)), tol), 0.0)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class ThinCropKept(unittest.TestCase):
+    """A design whose thin paths the averaging would mostly drop gets no tidied layer."""
+
+    def star(self, shown=range(10), paths=True):
+        ppm, C = trace.px_per_m(F), np.array(trace.to_px(F, (0, 0)))
+        flat = np.zeros((N, N), np.uint8)
+        at = lambda r, a: tuple(int(round(v)) for v in C + r * ppm * np.array([math.cos(a), math.sin(a)]))  # noqa: E731
+        for k in range(10):
+            a = 2 * math.pi * k / 10
+            cv2.circle(flat, at(18, a), int(3 * ppm), 1, -1)
+            if paths and k in shown:
+                cv2.line(flat, at(4, a), at(16, a), 1, int(0.8 * ppm))
+        return flat, ppm, C
+
+    def kept(self, **k):
+        flat, ppm, C = self.star(**k)
+        avg = (vz.symmetrise(flat, C, {"order": 10, "mirror": None}) >= 0.5).astype(np.uint8)
+        return vz.thin_kept(flat, avg, ppm)
+
+    def test_paths_hidden_in_most_turns_are_lost(self):
+        self.assertLess(self.kept(shown=(0, 1, 5, 6)), vz.TIDY_KEEPS)
+
+    def test_a_path_or_two_missing_is_mended(self):
+        self.assertGreater(self.kept(shown=(0, 1, 2, 3, 5, 6, 7, 9)), 0.95)
+
+    def test_no_thin_crop_no_answer(self):
+        self.assertIsNone(self.kept(paths=False))
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class RingCentres(unittest.TestCase):
     """A six-fold design whose inner triangles turn about a point 0.6 m from the outer blades' centre:
     the inner ring gets its own centre, the outer rings keep the design's, and averaging about those
