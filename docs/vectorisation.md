@@ -514,6 +514,11 @@ Two kinds of vectors, for two jobs.
      controls. A path seen along under 60% of its length is marked
      `faint`; one lying along a wider or longer path (a shadow strip) is
      dropped.
+     A thick path's width is the distance between its two edges, where both
+     show at one place. Where they do so nowhere along it (a faint path with
+     soft sides), it carries `"width_uncertain": true`, and its width is only
+     that of its ridge at half its height, which can read narrow (2026-12-27;
+     such a path used to stop the whole trace).
    - flattened areas wider than a path (filled triangles, a centre disc)
      are traced as shapes before any path is searched for: crop more than
      1 m from any standing crop is an area's core, so paths (narrower) have

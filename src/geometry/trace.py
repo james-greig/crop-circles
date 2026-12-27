@@ -1708,7 +1708,8 @@ def trace_image(img, circles, tramlines, debug=None, area_img=None, predicted=()
     tramlines  marked tramlines, ((x1, y1), (x2, y2)) in image px
     Flattened crop must be the brighter in img, which paths are traced on, and in area_img (default img),
     which flattened areas are traced on. Returns rings, areas (polygons), paths (p, u, t ends, kind, width,
-    seen) and tramline tracks, all in image px. Both are smoothed (3 x 3 mean) first against crop texture.
+    seen; width_uncertain where its two edges could not be measured, the width then its ridge's at half height)
+    and tramline tracks, all in image px. Both are smoothed (3 x 3 mean) first against crop texture.
     """
     smooth = lambda g: Image([[g.box(x, y, 1) for x in range(g.w)] for y in range(g.h)])  # noqa: E731
     area_img = smooth(area_img) if area_img is not None else None
@@ -1770,7 +1771,10 @@ def trace_image(img, circles, tramlines, debug=None, area_img=None, predicted=()
 
     for f in lines:
         ch = region.chord(f["p"], f["u"])
-        f["width_px"] = (edge_width(img, region, f, ch[0] + 10, ch[1] - 10) if f["thick"] else f["half_max_px"])
+        w = edge_width(img, region, f, ch[0] + 10, ch[1] - 10) if f["thick"] else f["half_max_px"]
+        # a faint thick path may show both its edges at no one station: its width is then only that of its ridge
+        # at half its height, and says so
+        f["width_px"], f["width_uncertain"] = (f["half_max_px"], True) if w is None else (w, False)
         f["ends"] = None
     # extents twice: the second time each line is crossed only where the others actually run
     for _ in range(2):
@@ -1804,13 +1808,14 @@ def trace_image(img, circles, tramlines, debug=None, area_img=None, predicted=()
                 if near:
                     g, pc = g2, dict(near[0], line=pc["line"])
         ends = [at_t(g["p"], g["u"], t) for t in pc["t"]]
-        if n_pieces == 1:
-            width = f["width_px"]
-        elif f["thick"]:
-            width = edge_width(img, region, g, pc["t"][0] + 6, pc["t"][1] - 6, half=7) or f["width_px"]
-        else:
+        width, unsure = f["width_px"], f["width_uncertain"]
+        if n_pieces > 1 and f["thick"]:
+            own = edge_width(img, region, g, pc["t"][0] + 6, pc["t"][1] - 6, half=7)
+            if own:
+                width, unsure = own, False
+        elif n_pieces > 1:
             width = g["half_max_px"]
-        paths.append({"points": ends, "width_px": width, "thick": f["thick"], "rms": g["rms"],
+        paths.append({"points": ends, "width_px": width, "width_uncertain": unsure, "thick": f["thick"], "rms": g["rms"],
                       "seen": "clear" if pc["shown"] >= 0.6 else "faint", "ends_on": pc["on"],
                       "piece_of_line": pc["line"], "pieces_in_line": n_pieces})
     paths = drop_doubles(paths)
@@ -2049,7 +2054,8 @@ def to_design(res, fid, source, err_m, scale_rel_err, px_per_m=WORK):
         p["points"][1][1] - p["points"][0][1], p["points"][1][0] - p["points"][0][0])) % 180))
     for k, p in enumerate(paths, 1):
         shapes.append({"id": f"path{k:02d}", "type": "path", "points": [m(q) for q in p["points"]],
-                       "width": round(max(p["width_px"], 0.5) / px_per_m, 2), "seen": p["seen"],
+                       "width": round(max(p["width_px"], 0.5) / px_per_m, 2),
+                       **({"width_uncertain": True} if p.get("width_uncertain") else {}), "seen": p["seen"],
                        "ends_on": p["ends_on"], **({"piece": True} if p["pieces_in_line"] > 1 else {})})
     for k, cv in enumerate(res.get("curves") or [], 1):
         cx_, cy_, r = cv["circle"]

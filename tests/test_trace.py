@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -478,6 +479,69 @@ class Curves(unittest.TestCase):
         kinds = sorted(s["type"] for s in d["shapes"])
         self.assertEqual(kinds.count("arc"), 5)          # three arcs of the C design, the broken ring, the curve
         self.assertIn("A", sh.to_svg(d))
+
+
+def draw_soft(paths, breaks=()):
+    """A ring and straight paths whose sides fade over soft px either side: ((a, b), height, half-width full, soft),
+    left undrawn at the shares of their length in breaks (path, from, to)."""
+    rnd = random.Random(3)
+    rows = []
+    for y in range(N):
+        row = []
+        for x in range(N):
+            d = math.hypot(x - C[0], y - C[1])
+            v = FIELD + max(0.0, min(d - R_IN + 0.5, R_OUT - d + 0.5, 1.0)) * (PATH - FIELD)
+            for k, ((a, b), high, full, soft) in enumerate(paths):
+                dd, t = seg_dist(x, y, a, b)
+                if not any(k == j and lo <= t <= hi for j, lo, hi in breaks):
+                    v = max(v, FIELD + high * max(0.0, min(1.0, (full + soft - dd) / soft)))
+            row.append(v + rnd.gauss(0, 1.0))
+        rows.append(row)
+    return tr.Image(rows)
+
+
+class NoWidth(unittest.TestCase):
+    """A thick path so soft that its two edges show together nowhere along it (edge_width gives None). It is still
+    traced, and its width says it is uncertain; a path with sharp edges, in the same photo, says nothing."""
+    SOFT, SHARP = (on_ring(20), on_ring(170)), (on_ring(200), on_ring(340))
+    ACROSS = [(on_ring(a), on_ring(-a)) for a in (72, 111)]     # they cross SOFT a third of the way along, and two thirds
+
+    def trace(self, sharp, breaks):
+        img = draw_soft([(self.SOFT, 40.0, 0.0, 9.0)] + [(s, 110.0, 2.5, 1.0) for s in sharp], breaks)
+        got = []
+        measure = tr.edge_width
+
+        def edge_width(*a, **k):
+            got.append(measure(*a, **k))
+            return got[-1]
+        with mock.patch.object(tr, "edge_width", edge_width):
+            res = tr.trace_image(img, [[on_ring(a, r) for a in range(0, 360, 15)] for r in (R_IN, R_OUT)], [])
+        self.assertIn(None, got)                   # the photo does what the test is about
+        d = tr.to_design(res, "CC-TEST", {}, 0.2, 0.02)
+        sh.validate(d)
+        return res["paths"], d
+
+    def check(self, sharp, breaks, pieces):
+        paths, d = self.trace(sharp, breaks)
+        soft = match(self.SOFT, paths)
+        self.assertEqual((len(soft), len(paths)), (pieces, pieces + len(sharp)))      # none dropped, none added
+        for p in soft:
+            self.assertTrue(p["width_uncertain"])
+            self.assertGreater(p["width_px"], tr.THICK_PX)     # its ridge's width at half height, not a made-up one
+        for s in sharp:
+            self.assertFalse(match(s, paths)[0]["width_uncertain"])
+        drawn = [s for s in d["shapes"] if s["type"] == "path"]
+        self.assertEqual(sorted(s.get("width_uncertain", False) for s in drawn), [False] * len(sharp) + [True] * pieces)
+        self.assertEqual(sum("width_uncertain" in s for s in drawn), pieces)       # a measured width carries no mark
+        return soft
+
+    def test_whole_path_is_kept_and_marked(self):
+        p = self.check([self.SHARP], (), 1)[0]
+        got = sorted(p["points"], key=lambda q: math.dist(q, self.SOFT[0]))
+        self.assertLess(max(math.dist(q, e) for q, e in zip(got, self.SOFT)), 3.0)
+
+    def test_pieces_of_one_are_marked_too(self):
+        self.check([self.SHARP] + self.ACROSS, [(0, 0.33, 0.67)], 2)
 
 
 class Pieces(unittest.TestCase):
