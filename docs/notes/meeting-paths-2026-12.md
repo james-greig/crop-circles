@@ -94,8 +94,8 @@ apart. The bend is not hidden, but it is said to be a curve. The chooser lists a
 
 ### What this means
 
-- The neutrality marks passed on seeds 17 and 18 do not carry over to paths that meet. **Under the plan, a missed neutrality mark may be mended once; if it then fails, the work stops.** Whether to
-  try is for James to decide.
+- The neutrality marks passed on seeds 17 and 18 do not carry over to paths that meet. **Under the plan, a missed neutrality mark may be mended once; if it then fails, the work stops.** One
+  attempt has already gone on another neutrality miss (the oval, version 6). Whether this fault may have its own is for James to decide.
 - A mend, not built: (a) whenever a line or arc is weighed, also weigh it cut in two where its own points break best, so that two shapes compete on price; (b) where one arc and two lines come
   within about 3 numbers, say both; (c) work the margins out again after the last look. None gives credit for neatness, or for a flaw.
 - With (b) the 1 degree pairs would still not be read within two errors as mark 1 asks, only said to be open. Whether that is enough must be settled before the mend is checked.
