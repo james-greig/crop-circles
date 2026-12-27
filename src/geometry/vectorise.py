@@ -149,6 +149,55 @@ def round_up(flat, C, R):
     return np.hstack([M, off[:, None]]), k
 
 
+ROUND_ON_M = 0.25         # the outline is counted as on a circle within this far of it
+ROUND_WORSE = 0.1         # rounding is undone if a circle then holds this much less of the outline, all the way round being 1
+ROUND_TRIES = 2000        # circles tried, each through three points of the outline
+
+
+def outline_points(flat, C, R):
+    """The outermost flattened crop in every 2 degrees about C, none where nothing lies beyond 0.8 R: (n, 2) px."""
+    cs, _ = cv2.findContours(flat, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not cs:
+        return np.zeros((0, 2))
+    p = np.concatenate([c[:, 0, :] for c in cs]).astype(np.float64)
+    v = p - np.asarray(C, float)
+    d, at = np.hypot(*v.T), (np.degrees(np.arctan2(v[:, 1], v[:, 0])) % 360 / 2).astype(int) % 180
+    far = [np.nonzero(at == k)[0] for k in range(180)]
+    far = [q[np.argmax(d[q])] for q in far if len(q)]
+    return p[[i for i in far if d[i] > 0.8 * R]]
+
+
+def roundness(P, tol, seed=0):
+    """The most of an outline (outline_points) that lies on one circle, within tol px: 1 is all the way round."""
+    if len(P) < 3:
+        return 0.0
+    rng = np.random.default_rng(seed)
+    q = P[np.array([rng.choice(len(P), 3, replace=False) for _ in range(ROUND_TRIES)])]
+    q = q[np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1])
+                 - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0])) > 1]        # not three in a line
+    if not len(q):
+        return 0.0
+    s = np.linalg.solve(np.concatenate([2 * q, np.ones((len(q), 3, 1))], 2), (q ** 2).sum(2)[..., None])[..., 0]
+    r = np.sqrt(np.maximum(s[:, 2] + s[:, 0] ** 2 + s[:, 1] ** 2, 0))
+    off = np.abs(np.hypot(P[None, :, 0] - s[:, :1], P[None, :, 1] - s[:, 1:2]) - r[:, None])
+    return float((off < tol).sum(1).max() / 180)
+
+
+def rounding_helps(flat, A, C, R, ppm):
+    """Whether round_up's map A leaves the outline as round as it was: (yes or no, roundness before, after).
+
+    round_up reads the outline of the flattened crop near its usual distance from the centre. Where the ring is broken
+    that outline runs in through the break and along the ring's inner edge too, and if the design inside comes close to
+    the outer edge the ellipse can be fitted to the tips of its standing pieces, the true edge left out: a design that
+    was round is stretched (CC-2020-GB-0023: 3.4%). The outermost edge tells: a circle held most of it before, and holds
+    much less after. An outer edge that itself falls short smoothly on one side, as shade of one depth makes it, looks
+    just like an oval, and this cannot tell: such a ring is still made round."""
+    P = outline_points(flat, C, R)
+    before = roundness(P, ROUND_ON_M * ppm)
+    after = roundness(P @ A[:, :2].T + A[:, 2], ROUND_ON_M * ppm)
+    return after > before - ROUND_WORSE, round(before, 2), round(after, 2)
+
+
 # ---------------------------------------------------------------- wheel tracks
 
 def thin_lines(c, n, ppm, half_m=0.45):
@@ -986,6 +1035,25 @@ def choose_symmetry(scores, accept=SYM_ACCEPT):
     mirror = n > 1 and scores["mirror"][1] >= SYM_MIRROR
     return {"order": n, "mirror": scores["mirror"][0] if mirror else None,
             "score": rot.get(n), "mirror_score": scores["mirror"][1]}
+
+
+TIDY_THIN_M = 1.5         # flattened crop narrower than this is thin: paths, not areas
+TIDY_NEAR_M = 0.25        # thin crop is kept if the averaged map has flattened crop within this far of it
+TIDY_KEEPS = 0.5          # a map whose averaging loses more of the thin crop than it keeps is not tidied ...
+TIDY_LEAST = 0.05         # ... if thin crop is at least this share of the flattened crop (less is specks and ragged edges)
+
+
+def thin_kept(seen, averaged, ppm):
+    """The share of the thin flattened crop in the map as seen that the averaged map still has, or None if there is
+    too little of it to say.
+
+    Averaging outvotes what only a few repeats show. That should be damage, but where shade hides the paths that run
+    one way, the paths are seen in fewer than half the turns, and the average drops all of them (CC-2020-GB-0023)."""
+    disc = lambda m: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(m * ppm) | 1,) * 2)  # noqa: E731
+    thin = (seen > 0) & (cv2.morphologyEx(seen, cv2.MORPH_OPEN, disc(TIDY_THIN_M)) == 0)
+    if thin.sum() < max(1, TIDY_LEAST * (seen > 0).sum()):
+        return None
+    return float((thin & (cv2.dilate(averaged, disc(2 * TIDY_NEAR_M)) > 0)).sum() / thin.sum())
 
 
 def symmetrise(img, C, sym):
@@ -3853,6 +3921,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["map"] = "flattened crop darker"
     A, k = round_up(flat, C, R)
     info["out_of_round_pct"] = round(100 * (k - 1), 2)
+    if A is not None:
+        helps, before, after = rounding_helps(flat, A, C, R, ppm)
+        if not helps:
+            info["rounding_undone"] = {"on_a_circle": before, "after": after}
+            A = None
     to_round = (lambda q: q) if A is None else (lambda q: tuple(A @ np.array([q[0], q[1], 1.0])))
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -3912,8 +3985,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         if thin.any():                  # the cleaning would take the thin crop out again
             thin = (symmetrise_bands(thin, P, sym, bands_c, ppm, syms) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
             flat |= thin
-        info["symmetry"]["applied"] = True
-        info["symmetry"]["rings_as_seen"] = len(off_centre)
+        kept = thin_kept(flat_seen, flat, ppm)
+        if kept is not None and kept < TIDY_KEEPS:
+            flat, c, thin = flat_seen, c_seen, thin_seen        # traced as measured, with no tidied layer
+            info["symmetry"]["not_tidied"] = {"thin_crop_kept": round(kept, 2)}
+        else:
+            info["symmetry"]["applied"] = True
+            info["symmetry"]["rings_as_seen"] = len(off_centre)
     ring_cands = []
     found = find_circles(flat, ppm, R * 1.1, seed, rings=ring_cands)
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
@@ -4314,6 +4392,8 @@ def revectorise(draft, image_path, idealise=True):
     if idealise and res["info"]["symmetry"]["order"] > 1:
         measured = res["shapes"]
         res = vectorise(*args, idealise=True)
+        if not res["info"]["symmetry"]["applied"]:          # averaging would lose too much: one layer, as measured
+            measured = None
     design = dict(draft["design"], shapes=res["shapes"], tramlines=res["tramlines"])
     design.pop("measured", None)
     design.pop("idealised", None)
