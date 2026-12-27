@@ -105,6 +105,56 @@ class CoveredParts(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CentreOfTheTurns(unittest.TestCase):
+    """The centre a symmetric design is averaged about is the design's own (it was half a pixel of the small copy off)."""
+
+    def blades(self, x, y, n=5):
+        turn = lambda q, a: [x + q[0] * math.cos(a) - q[1] * math.sin(a), y + q[0] * math.sin(a) + q[1] * math.cos(a)]  # noqa: E731
+        shapes = [disc(4, x=x, y=y)]
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            shapes.append({"type": "polygon", "points": [turn(q, a) for q in ((8, -3), (30, 1), (8, 5))], "fill": "flat"})
+        return vz.paint(shapes, F, (N, N))
+
+    def test_a_design_turns_about_its_own_centre(self):
+        ppm, C = trace.px_per_m(F), trace.to_px(F, (0, 0))
+        for x, y in ((0.0, 0.0), (0.4, -0.3)):
+            got = vz.symmetry_centre(self.blades(x, y), C, 32 * ppm, ppm)
+            want = trace.to_px(F, (x, y))
+            self.assertLess(math.dist(got, want) / ppm, 0.03, (x, y))
+
+    def test_the_small_copy_turns_onto_itself(self):
+        flat = self.blades(0, 0)
+        copy, inside = vz._disc_map(flat, trace.to_px(F, (0, 0)), 32 * trace.px_per_m(F))
+        self.assertGreater(vz._agree(copy, vz._turn(copy, 72), inside), 0.95)
+
+    def test_the_small_copy_keeps_the_centre_in_its_middle(self):
+        """At both sizes used, and for small and large designs: a disc about C comes out about the point _turn turns
+        about. This is what symmetry_centre, symmetry_scores, _band_score and band_symmetries all rest on."""
+        C = trace.to_px(F, (3.3, -2.1))
+        for size in (128, vz.SYM_PX):
+            for across in (30, 60):
+                R = across / 2 * trace.px_per_m(F)
+                copy, _ = vz._disc_map(vz.paint([disc(across / 4, x=3.3, y=-2.1)], F, (N, N)), C, R, size)
+                yy, xx = np.mgrid[:size, :size]
+                got = [float((v * copy).sum() / copy.sum()) for v in (xx, yy)]
+                self.assertLess(math.dist(got, (size / 2 - 0.5,) * 2), 0.1, (size, across))
+
+    def test_each_ring_turns_about_its_own_centre(self):
+        """Six triangles in the middle about a point 0.6 m from the outer ones' centre: band_centres finds both."""
+        shapes = []
+        for x, tri in ((0.0, ((14, -3), (26, 1), (14, 3))), (0.6, ((3, -0.6), (8, 0.8), (3, 1)))):
+            for i in range(6):
+                a = math.pi * i / 3
+                shapes.append({"type": "polygon", "fill": "flat", "points": [
+                    [x + q[0] * math.cos(a) - q[1] * math.sin(a), q[0] * math.sin(a) + q[1] * math.cos(a)] for q in tri]})
+        ppm, C = trace.px_per_m(F), tuple(trace.to_px(F, (0, 0)))
+        bands = vz.band_centres(vz.paint(shapes, F, (N, N)), C, 31 * ppm, ppm, {"order": 6, "mirror": None})
+        self.assertLess(math.dist(trace.to_m(F, bands[0][2]), (0.6, 0.0)), 0.03)
+        self.assertEqual([b[2] for b in bands[1:]], [C, C])
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class RingOrders(unittest.TestCase):
     """A four-fold design (four discs in a ring round a large flattened disc). What stands in the large disc
     is averaged over the repeats it has itself."""
@@ -250,9 +300,40 @@ class CurveCopies(unittest.TestCase):
         self.assertEqual(self.copies([self.true[0]], self.true[:1])[0], [])
         self.assertEqual(len(self.copies([self.true[0]], self.true[:2])[0]), 2)
 
+    def beside(self, k):
+        """A second line by curve k, as CC-2021-GB-0017's was read: 0.2 m from it at one end, 1.1 m by the middle."""
+        cx, cy, r, t0, t1, w = self.true[k]
+        three = [(cx + (r + off * self.ppm) * math.cos(t), cy + (r + off * self.ppm) * math.sin(t))
+                 for t, off in ((t0, 0.2), (0.5 * (t0 + t1), 1.1), (t1, 1.3))]
+        x, y, R = vz._circ3(*map(np.array, three))
+        a = [math.atan2(q[1] - y, q[0] - x) for q in three]
+        return (x, y, R, a[0], a[0] + (a[2] - a[0]) % (2 * math.pi), 0.8 * w)
+
+    def test_a_line_read_twice_is_drawn_once(self):
+        """CC-2021-GB-0017: a second, weaker ridge 1.1 m beside a curve in one repeat only."""
+        extra = self.beside(1)
+        got, _ = self.copies(self.true + [extra], self.true)
+        self.assertEqual(len(got), 6)
+        self.assertGreater(self.far(extra, got), 0.5)
+        self.assertLess(self.far(self.true[1], got), 0.1)               # the one the photo shows is the one kept
+
+    def test_a_true_double_line_stays_double(self):
+        pairs = self.true + [self.beside(k) for k in range(6)]
+        got, _ = self.copies(pairs, pairs)
+        self.assertEqual(len(got), 12)
+
     def test_none_seen_keeps_what_the_average_gave(self):
         got, copied = self.copies([], self.true, more=self.true[:2])
         self.assertEqual((got, copied), (self.true[:2], 0))
+
+    def test_what_the_average_gave_and_the_photo_does_not_show_is_not_drawn(self):
+        cx, cy, r, t0, t1, w = self.true[0]
+        x, y = np.array([cx, cy]) - self.C
+        a = math.radians(27)
+        between = (self.C[0] + x * math.cos(a) - y * math.sin(a), self.C[1] + x * math.sin(a) + y * math.cos(a), r, t0 + a, t1 + a, w)
+        self.assertEqual(self.copies([], self.true, more=[between, self.true[1]])[0], [self.true[1]])
+        # in one place only: one line in one copy is in the average too
+        self.assertEqual(self.copies([], self.true[:1], more=self.true[:1])[0], [])
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")

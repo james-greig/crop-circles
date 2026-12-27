@@ -21,7 +21,7 @@ What is scored, for one layer of a trace (measured or idealised):
   scale_err_pct     the trace's metres against the ground's; anisotropy_pct: its stretch in one direction
   probes            the case's probes (designs.py), each pass or fail, with what was measured
 The scores behind the pass marks of phase 3 (margins of error, planted departures, empty fields ...) are in
-passmarks.py, and the neutrality test in twins.py.
+passmarks.py, the neutrality test in twins.py, and the harder designs' own kinds of probe in faults.py.
 """
 
 import math
@@ -275,6 +275,9 @@ def score(sc, shapes, to_trace, elems=None):
             probes.append({"name": p["name"], "pass": rp is not None and abs(rp - p["pct"]) <= ROUND_TOL_PCT,
                            "measured": "outer edge not found" if rp is None else f"{rp:.2f}% out of round",
                            "want": f"{p['pct']:.1f}%"})
+        else:                                    # the harder designs' own kinds
+            from benchmark import faults
+            probes.append(faults.probe(p, tm, dm, observed.astype(np.uint8), X, Y, shapes, to_trace))
     out["probes"] = probes
     out["probes_passed"] = sum(p["pass"] for p in probes)
     return plain(out)
