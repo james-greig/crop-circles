@@ -146,7 +146,10 @@ Two kinds of vectors, for two jobs.
      score (a 5-fold star whose points alternate big and small
      scores well at 10, but well short of 5); the highest order that counts
      is taken. A mirror line is taken only with a rotation, on 0.6 (a swirl
-     has none). When an order is taken, the map (and the colour map the
+     has none), and only if the map averaged over the turns alone does not
+     contradict it: no patch of 1 m² or more may be surely flattened there
+     and surely standing in its mirror image (`mirror_denied`, 2026-12-27;
+     `info.symmetry.mirror_refused`). When an order is taken, the map (and the colour map the
      paths are joined on) is averaged over the turns and mirror images and
      every later step runs on that, unless the average has lost over half of
      the thin crop the map showed (paths that shade hides in most turns):

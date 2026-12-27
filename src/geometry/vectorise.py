@@ -1037,6 +1037,48 @@ def choose_symmetry(scores, accept=SYM_ACCEPT):
             "score": rot.get(n), "mirror_score": scores["mirror"][1]}
 
 
+MIRROR_PPM = 10            # a mirror line is held to the averaged turns at this many px to the metre
+MIRROR_SURE = 0.75         # crop is sure where at least this share of the turns agree on it, flattened or standing
+MIRROR_WIDE_M = 0.3        # differences narrower than this are edges a little out of place, not crop the mirror denies
+MIRROR_PATCH_M2 = 1.0      # a mirror line is refused if one patch of sure crop as large as this lies where its image has sure crop of the other kind
+
+
+def mirror_denied(flat, P, R, ppm, n, mirror, lo=0.0):
+    """The largest patch (m2) the turns agree on and the mirror line at `mirror` degrees contradicts, from lo to R px about P.
+
+    The score of a mirror line is one figure for the whole disc: a design whose rings and discs have a mirror line but
+    whose blades all lean one way scores well, and its blades were then averaged with their mirror images, which no
+    longer lean (docs/notes/mirror-lines-2026-12.md). Here the map is averaged over the n turns first. Damage is in one
+    copy and is outvoted, or leaves the turns unsure; a lean is in every copy and stays. If the mirror line is the
+    design's, the average is its own mirror image. The line may be up to a degree out."""
+    size = 2 * int(math.ceil(R / ppm * MIRROR_PPM))
+    F, disc = _disc_map(flat, P, R, size)
+    if lo > 0:
+        yy, xx = np.mgrid[:size, :size]
+        disc &= np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) >= lo / R * size / 2
+    S = sum((_turn(F, 360 * k / n) for k in range(1, n)), F) / n
+    a = float(mirror)
+    for step in (0.5, 0.25, 0.1):
+        a = max((a, a - step, a + step), key=lambda b: _agree(S, _turn(S, 0, b), disc))
+    M = _turn(S, 0, a)
+    hi, no = MIRROR_SURE, 1 - MIRROR_SURE
+    against = ((((S >= hi) & (M <= no)) | ((S <= no) & (M >= hi))) & disc).astype(np.uint8)
+    k = int(round(MIRROR_WIDE_M * MIRROR_PPM))
+    against = cv2.morphologyEx(against, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    count, _, stats, _ = cv2.connectedComponentsWithStats(against, connectivity=4)
+    return float(stats[1:, cv2.CC_STAT_AREA].max()) / MIRROR_PPM ** 2 if count > 1 else 0.0
+
+
+def true_mirror(flat, P, R, ppm, sym):
+    """sym with its mirror line left out if the turns contradict it (mirror_denied); what was left out is kept in it."""
+    if sym["mirror"] is None:
+        return sym
+    patch = mirror_denied(flat, P, R, ppm, sym["order"], sym["mirror"])
+    if patch < MIRROR_PATCH_M2:
+        return sym
+    return dict(sym, mirror=None, mirror_refused={"deg": sym["mirror"], "patch_m2": round(patch, 2)})
+
+
 TIDY_THIN_M = 1.5         # flattened crop narrower than this is thin: paths, not areas
 TIDY_NEAR_M = 0.25        # thin crop is kept if the averaged map has flattened crop within this far of it
 TIDY_KEEPS = 0.5          # a map whose averaging loses more of the thin crop than it keeps is not tidied ...
@@ -1178,6 +1220,8 @@ def band_symmetries(flat, sym, bands, ppm):
             z, a = max((scale([_agree(F, _turn(F, 0, sym["mirror"] + 180 * (j / n + k / d)), band) for k in range(d)]),
                         sym["mirror"] + 180 * j / n) for j in range(n // d))
             mirror = a % 180 if z >= SYM_OVER_DIVISORS * rot[d] else None
+            if mirror is not None and mirror_denied(flat, Q, hi, ppm, d, mirror, lo) >= MIRROR_PATCH_M2:
+                mirror = None
         out.append({"order": d, "mirror": mirror, "score": round(rot[d], 3), "design_order_score": round(rot[n], 3)})
     return out
 
@@ -3958,6 +4002,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
     P = finer_centre(flat, P, R, ppm, sym["order"])
+    sym = true_mirror(flat, P, R, ppm, sym)
     info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
     flat_seen, c_seen, thin_seen = flat, c, thin
     bands_c, syms = [(0.0, float(R) * 2, tuple(P))], [sym]
