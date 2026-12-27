@@ -12,7 +12,9 @@ Overlap hid it, at 0.95 to 0.99.
   edge can hide.
 - **No round edge was read as sided** in about 4,650 readings.
 - **None of the 18 real formations changes,** in either layer.
-- **The tidied layer does not gain.** Its averaging blurs the sides again.
+- **The tidied layer gains only sometimes.** Its averaging can blur the sides again.
+- **Checked again on 27 December** after `main` was merged in: the same result
+  ("Checked again on `main`", below).
 
 ## Cause
 
@@ -98,6 +100,31 @@ Measured layer, the check for the ring's sides:
 The 18 real formations: every shape is the same, in both layers, before and after.
 No circle in them was turned down. No figure from them chose a setting.
 
+## Checked again on `main` (27 December)
+
+`main` at eb928e1 (pull requests 106 and 107 in) against the same with this fix,
+on the same machine. Harder set, seeds 1 and 3; suite, seed 3. These seeds had been
+used before, so this checks the merge and is not new evidence for the fix.
+
+| Ring, check for its sides | Measured, `main` | Measured, fix | Tidied, `main` | Tidied, fix |
+|---|---|---|---|---|
+| 9 sides | 0 of 10 | 10 of 10 | 0 of 2 | 0 of 2 |
+| 12 sides | 0 of 10 | 9 of 10 | 0 of 5 | 3 of 5 |
+| 16 sides | 0 of 10 | 2 of 10 | 0 of 3 | 1 of 3 |
+
+- **Every other design is the same in every figure:** all 191 layers of the suite,
+  and all of the harder set but the 9-, 12- and 16-sided designs.
+- **The 18 real formations:** every shape the same in both layers. No circle turned
+  down, none left unjudged.
+- **Overlap** in the measured layer rises by 0.002 to 0.008 in each run that changed,
+  but one: 16 sides, seed 3, typical, tracer alone, 0.922 to 0.919, as before.
+- **The thin outer ring changes too on seed 3**, though the fix does not touch it
+  (seen in the pictures). With 9 sides, hard, part of it goes from arcs to
+  overlapping straight strips, and false scraps rise from 0.3 to 1.5 m². With 9 sides,
+  typical, tracer alone, much of it goes from strips to arcs, but more of the ring is
+  missed (6.0 to 9.7 m²).
+- All 816 tests pass.
+
 ## What it cannot tell apart
 
 Made-up edges, 25 tries each, whole edge shown, share read as sided:
@@ -121,9 +148,10 @@ Such an edge is far from round, but it is not sided. No design in the benchmark 
 
 ## Faults left
 
-- **The tidied layer still loses the sides.** It was made for five of these runs, all
-  on seed 3, all read as two-fold. All five fail the check, before and after. One
-  that was already wrecked (overlap 0.43) also gains 2 m² of false pieces.
+- **The tidied layer often still loses the sides.** On the first base it was made for
+  five of these runs, all on seed 3, all read as two-fold, and all five failed before
+  and after. On `main` of 27 December it is made for ten, and four now pass. One
+  (12 sides, hard, seed 3) also gains 2 m² of false pieces.
 - **False scraps by the outer ring** change on seed 3, where the picture is
   corrected out of round: from 0.3 to 1.5 m² in one run, 5.0 to 6.1 in another,
   4.8 down to 3.2 in a third. The likely cause is the path search. It samples all
