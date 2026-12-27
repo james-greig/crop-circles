@@ -51,6 +51,25 @@ was made. The branch is `geometry/phase3-map7`: map version 7, step 5 with the s
 **To watch in section 2:** its maps are made in the cloud and these weights were fitted on the Mac. So the share within two stated errors should be reported there too, on seeds
 17 and 18. It is no new mark, and the weights are not to be changed for it.
 
+### The check on seeds 15 and 16: PASSED
+
+**All the marks are met, so section 2 may be scored.** 132 photos, none failed, scored once on 2026-12-27 with the weights of commit `203a003`. Nothing was changed after it.
+
+| | Clean | Typical | Hard | Mark |
+|---|---|---|---|---|
+| **Within two stated errors** | 96.1% | 96.2% | 94.3% | at least 93% |
+| **... on thin paths** | 97.4% | 95.3% | 96.5% | at least 93% |
+| **Stated over real error** | 1.05 | 1.08 | 1.09 | no more than 2.5 |
+| **... on thin paths** | 1.12 | 1.05 | 1.70 | no more than 2.5 |
+| Within two, with version 6's weights | 97.1% | 97.2% | 94.8% | |
+| ... on thin paths | 97.9% | 96.1% | 96.4% | |
+
+- **No edge moved** on any of the 132 photos.
+- **Version 6's weights would have passed as well.** The new ones state a slightly smaller error, and are used because the recipe gives them, not because the old ones failed.
+- On thin paths in hard photos the error is still stated wider than it need be (1.70), as with version 6.
+
+Figures: `data/benchmark/map-error-map7-2026-12-27.csv`.
+
 ## 2. Joint fit and choosing shapes
 
 - **Code and settings frozen** as on `371cd69`; only the map, its edges and the stated error are new. Seeds 1–6 are run first, to see that it works.
