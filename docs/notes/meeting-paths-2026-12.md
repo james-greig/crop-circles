@@ -131,3 +131,12 @@ It was built on the 30 photos above (seeds 1 and 2), so what it does there is no
 
 **For James to decide:** whether "told" is enough for turns of 1 degree, or the first mark must be met. The first is expected to be missed, since one arc stays the cheaper account of such a turn. Both are reported, and neither is
 called a pass for him. Also reported, with no mark: how many true arcs and neat pairs are said to be open.
+
+### James's decision, recorded before any result of the check was opened (2026-12-28, 08:34)
+
+Asked in another session "For 1 degree turns, is it enough that the software says 'one arc or two lines'?", James said "Yes, that's enough" (passed on by that session, and in the project's memory). The check was still running, with 174 of
+its 200 ordinary-photo choices written. This session had counted files and opened none of them; it had read results only of seeds 1 and 2.
+
+- It covers turns of 1 degree only. They are judged by "told". Steps and turns of 3 degrees must still be **read** within two errors on at least 95% of the sides found: being said to be open does not count for them.
+- The first mark, over all flaws together, is reported as it was written. If it is missed, the miss stays on record.
+- Turns of 1 degree, turns of 3 degrees and steps are reported separately, each condition by itself.
