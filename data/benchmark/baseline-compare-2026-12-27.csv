@@ -5,603 +5,804 @@ default,bit_ring,clean,2,measured,better,False,radius_err_med_pct,,0.9928,0.9957
 default,bit_ring,clean,2,tidied,mixed,False,iou lost_m2 radius_err_med_pct,probes_passed invented_m2 stray_m2,0.8177,0.9119,1.0,1.0,5,4,3.7,6.7,8.73,13.45,2.14,0.0,0.97,0.13,8,8
 default,bit_ring,clean,3,measured,better,False,radius_err_med_pct,,0.9843,0.987,1.0,1.0,8,8,0.0,0.0,0.0,0.0,1.44,1.44,0.48,0.08,8,8
 default,bit_ring,clean,3,tidied,mixed,False,iou lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8179,0.9141,1.0,1.0,4,4,4.4,6.8,10.04,13.5,2.06,0.0,0.83,0.03,8,8
+default,bit_ring,clean,4,measured,better,False,radius_err_med_pct,,0.9917,0.9947,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.12,8,8
+default,bit_ring,clean,4,tidied,mixed,False,iou lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8185,0.9135,1.0,1.0,4,4,4.9,7.1,10.81,13.94,1.61,0.0,0.77,0.07,8,8
 default,bit_ring,hard,1,measured,better,False,radius_err_med_pct,,0.8946,0.8952,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,1.47,0.82,8,8
 default,bit_ring,hard,1,tidied,better,False,iou invented_m2 stray_m2,,0.8129,0.8909,0.692,0.692,0,0,3.2,0.0,26.98,15.96,4.2,3.59,0.9,0.8,8,8
 default,bit_ring,hard,2,measured,better,False,radius_err_med_pct,,0.8827,0.8876,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,1.47,0.7,8,8
 default,bit_ring,hard,2,tidied,mixed,False,iou recall probes_passed lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8432,0.8954,0.846,1.0,3,4,0.0,3.4,8.74,10.12,1.79,0.54,2.23,0.73,8,8
 default,bit_ring,hard,3,measured,better,False,iou radius_err_med_pct,,0.8817,0.8871,1.0,1.0,8,8,0.0,0.0,0.37,0.37,0.0,0.0,1.63,0.9,8,8
 default,bit_ring,hard,3,tidied,mixed,False,iou recall probes_passed lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8403,0.8947,0.846,1.0,2,4,0.0,3.4,8.82,9.84,2.13,0.41,2.45,1.22,8,8
+default,bit_ring,hard,4,measured,better,False,radius_err_med_pct,,0.8773,0.8816,0.923,0.923,7,7,0.0,0.0,1.6,1.6,4.5,4.5,1.6,0.9,8,8
+default,bit_ring,hard,4,tidied,mixed,False,iou recall probes_passed stray_m2 lost_m2 radius_err_med_pct,invented_m2,0.8129,0.922,0.769,1.0,1,4,1.8,4.9,22.58,10.79,2.3,0.0,1.47,0.72,8,8
 default,bit_ring,typical,1,measured,better,False,radius_err_med_pct,,0.976,0.9805,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.68,0.18,8,8
 default,bit_ring,typical,1,tidied,mixed,False,iou lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8147,0.9094,1.0,1.0,4,4,4.7,6.8,10.54,13.45,1.94,0.0,1.1,0.37,8,8
 default,bit_ring,typical,2,measured,better,False,radius_err_med_pct,,0.9741,0.9774,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.7,0.15,8,8
 default,bit_ring,typical,2,tidied,mixed,False,iou recall lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8107,0.9062,0.923,1.0,4,4,4.2,7.1,9.33,14.64,4.93,0.0,1.33,0.4,8,8
 default,bit_ring,typical,3,measured,better,False,radius_err_med_pct,,0.9567,0.961,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.72,0.08,8,8
 default,bit_ring,typical,3,tidied,mixed,False,iou recall probes_passed lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8129,0.8985,0.923,1.0,3,4,4.3,6.0,9.83,12.79,2.52,0.0,1.83,0.43,8,8
+default,bit_ring,typical,4,measured,better,False,radius_err_med_pct,,0.9761,0.9802,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.65,0.07,8,8
+default,bit_ring,typical,4,tidied,mixed,False,iou recall probes_passed lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.8092,0.9093,0.846,1.0,2,4,1.2,6.4,9.9,13.0,5.58,0.0,0.47,0.07,8,8
 default,close_rings,clean,1,measured,same,True,,,0.9899,0.9899,1.0,1.0,2,2,0.0,0.0,0.0,0.0,3.33,3.33,0.01,0.01,1,1
 default,close_rings,clean,2,measured,same,True,,,0.9874,0.9874,1.0,1.0,2,2,0.0,0.0,0.0,0.0,3.69,3.69,0.01,0.01,1,1
 default,close_rings,clean,3,measured,same,False,,,0.9854,0.9885,1.0,1.0,2,2,0.0,0.0,0.0,0.0,2.54,2.27,0.01,0.01,1,1
+default,close_rings,clean,4,measured,same,True,,,0.9958,0.9958,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 default,close_rings,hard,1,measured,same,False,,,0.9016,0.8981,1.0,1.0,2,2,0.0,0.0,11.41,11.41,0.0,0.0,0.03,0.03,1,1
 default,close_rings,hard,2,measured,same,True,,,0.9124,0.9124,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 default,close_rings,hard,3,measured,same,True,,,0.928,0.928,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,1,1
+default,close_rings,hard,4,measured,same,True,,,0.9287,0.9287,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,1,1
 default,close_rings,typical,1,measured,same,True,,,0.9774,0.9774,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 default,close_rings,typical,2,measured,same,True,,,0.974,0.974,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 default,close_rings,typical,3,measured,same,True,,,0.9539,0.9539,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
+default,close_rings,typical,4,measured,same,True,,,0.9751,0.9751,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 default,concentric_rings,clean,1,measured,same,True,,,0.968,0.968,1.0,1.0,4,4,0.0,0.0,6.37,6.37,1.93,1.93,0.01,0.01,1,1
 default,concentric_rings,clean,2,measured,same,True,,,0.9926,0.9926,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 default,concentric_rings,clean,3,measured,same,True,,,0.9832,0.9832,1.0,1.0,4,4,0.0,0.0,0.0,0.0,1.44,1.44,0.01,0.01,1,1
+default,concentric_rings,clean,4,measured,same,True,,,0.976,0.976,1.0,1.0,4,4,0.0,0.0,0.0,0.0,3.15,3.15,0.02,0.02,1,1
 default,concentric_rings,hard,1,measured,same,True,,,0.8686,0.8686,1.0,1.0,4,4,0.0,0.0,0.62,0.62,0.0,0.0,0.06,0.06,1,1
 default,concentric_rings,hard,2,measured,same,True,,,0.8655,0.8655,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1,1,1
 default,concentric_rings,hard,3,measured,same,True,,,0.8279,0.8279,1.0,1.0,4,4,0.0,0.0,0.45,0.45,0.0,0.0,0.06,0.06,1,1
+default,concentric_rings,hard,4,measured,worse,False,,iou,0.9055,0.8892,1.0,1.0,4,4,0.0,0.0,0.35,0.35,1.37,1.86,0.05,0.07,1,1
 default,concentric_rings,typical,1,measured,same,True,,,0.9909,0.9909,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,1,1
 default,concentric_rings,typical,2,measured,same,True,,,0.9563,0.9563,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 default,concentric_rings,typical,3,measured,same,True,,,0.9193,0.9193,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,1,1
+default,concentric_rings,typical,4,measured,same,True,,,0.9588,0.9588,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.83,0.83,0.04,0.04,1,1
 harder,covered_disc,clean,1,measured,better,False,radius_err_med_pct,,0.9886,0.9903,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.03,5,5
 harder,covered_disc,clean,1,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8679,0.9543,1.0,1.0,3,4,0.0,0.0,0.0,0.0,0.0,0.0,0.31,0.03,5,5
 harder,covered_disc,clean,2,measured,same,False,,,0.9865,0.9875,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.11,0.11,5,5
 harder,covered_disc,clean,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8644,0.951,1.0,1.0,3,4,0.0,0.0,0.0,0.0,0.0,0.0,0.51,0.09,5,5
 harder,covered_disc,clean,3,measured,better,False,radius_err_med_pct,,0.9807,0.9824,1.0,1.0,4,4,0.0,0.0,0.0,0.0,1.44,1.44,0.27,0.06,5,5
 harder,covered_disc,clean,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8668,0.9541,1.0,1.0,3,4,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.09,5,5
+harder,covered_disc,clean,4,measured,same,False,,,0.9875,0.9891,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.14,0.09,5,5
+harder,covered_disc,clean,4,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8668,0.9539,1.0,1.0,3,4,0.0,0.0,0.0,0.0,0.0,0.0,0.37,0.02,5,5
 harder,covered_disc,hard,1,measured,same,False,,,0.9065,0.9103,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.6,0.54,5,5
 harder,covered_disc,hard,1,tidied,mixed,False,iou probes_passed invented_m2 stray_m2,radius_err_med_pct,0.7923,0.953,1.0,1.0,3,4,14.4,0.0,73.93,0.0,0.0,0.0,0.14,0.37,5,5
 harder,covered_disc,hard,2,measured,same,False,,,0.9112,0.9135,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.51,0.51,5,5
 harder,covered_disc,hard,2,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.812,0.9371,1.0,1.0,2,4,10.4,0.0,49.93,0.0,0.0,0.0,0.51,0.46,5,5
 harder,covered_disc,hard,3,measured,better,False,radius_err_med_pct,,0.911,0.9152,1.0,1.0,4,4,0.0,0.0,0.27,0.27,0.0,0.0,1.31,0.54,5,5
 harder,covered_disc,hard,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8893,0.9418,1.0,1.0,3,4,0.0,0.0,0.0,0.0,0.0,0.0,1.83,0.49,5,5
+harder,covered_disc,hard,4,measured,better,False,radius_err_med_pct,,0.9047,0.907,1.0,1.0,4,4,0.0,0.0,0.0,0.0,3.7,3.7,0.37,0.2,5,5
+harder,covered_disc,hard,4,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.7823,0.9611,1.0,1.0,2,4,3.4,0.0,72.22,0.0,0.0,0.0,0.94,0.63,5,5
 harder,covered_disc,typical,1,measured,better,False,radius_err_med_pct,,0.9744,0.9767,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.31,0.06,5,5
 harder,covered_disc,typical,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8409,0.9492,1.0,1.0,2,4,3.1,0.0,15.07,0.0,0.0,0.0,0.51,0.2,5,5
 harder,covered_disc,typical,2,measured,better,False,radius_err_med_pct,,0.9738,0.976,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.06,5,5
 harder,covered_disc,typical,2,tidied,better,False,iou probes_passed stray_m2 radius_err_med_pct,,0.848,0.9499,1.0,1.0,2,4,0.0,0.0,10.2,0.0,0.0,0.0,0.58,0.11,5,5
 harder,covered_disc,typical,3,measured,better,False,radius_err_med_pct,,0.9615,0.9637,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.17,0.06,5,5
 harder,covered_disc,typical,3,tidied,better,False,iou probes_passed stray_m2 radius_err_med_pct,,0.7831,0.9402,1.0,1.0,2,4,0.0,0.0,57.54,0.0,0.0,0.0,0.91,0.2,5,5
+harder,covered_disc,typical,4,measured,better,False,radius_err_med_pct,,0.9743,0.9765,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.06,5,5
+harder,covered_disc,typical,4,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8636,0.9499,1.0,1.0,3,4,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.06,5,5
 departures,departing_discs,clean,1,measured,same,False,,,0.9792,0.9798,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,8,8
 departures,departing_discs,clean,1,tidied,better,False,iou radius_err_med_pct,,0.8781,0.9509,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.16,0.04,8,8
 departures,departing_discs,clean,2,measured,same,False,,,0.9783,0.9782,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.14,8,8
 departures,departing_discs,clean,2,tidied,better,False,iou,,0.8768,0.9495,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.02,8,8
 departures,departing_discs,clean,3,measured,same,False,,,0.9692,0.9696,1.0,1.0,0,0,0.0,0.0,0.72,0.72,1.95,1.95,0.17,0.1,8,8
 departures,departing_discs,clean,3,tidied,better,False,iou radius_err_med_pct,,0.8768,0.9511,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.29,0.0,0.32,0.08,8,8
+departures,departing_discs,clean,4,measured,same,False,,,0.9783,0.9786,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.06,8,8
+departures,departing_discs,clean,4,tidied,better,False,iou radius_err_med_pct,,0.8781,0.9515,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.59,0.0,0.25,0.06,8,8
 departures,departing_discs,hard,1,measured,better,False,radius_err_med_pct,,0.9077,0.9073,1.0,1.0,0,0,0.0,0.0,6.32,6.2,0.0,0.0,0.61,0.27,8,8
 departures,departing_discs,hard,1,tidied,better,False,iou radius_err_med_pct,,0.9047,0.9472,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.07,8,8
 departures,departing_discs,hard,2,measured,same,False,,,0.9157,0.917,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.25,8,8
 departures,departing_discs,hard,2,tidied,better,False,iou radius_err_med_pct,,0.8969,0.9329,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.32,0.0,0.49,0.09,8,8
 departures,departing_discs,hard,3,measured,better,False,radius_err_med_pct,,0.9125,0.9138,1.0,1.0,0,0,0.0,0.0,0.39,0.39,0.0,0.0,0.32,0.09,8,8
 departures,departing_discs,hard,3,tidied,better,False,iou radius_err_med_pct,,0.8978,0.9393,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.55,0.0,0.54,0.01,8,8
+departures,departing_discs,hard,4,measured,better,False,radius_err_med_pct,,0.9005,0.9019,1.0,1.0,0,0,0.0,0.0,0.0,0.0,7.56,7.56,0.44,0.2,8,8
+departures,departing_discs,hard,4,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8479,0.9535,1.0,1.0,0,0,8.7,0.0,34.73,0.0,0.0,0.0,0.63,0.3,8,8
 departures,departing_discs,typical,1,measured,same,False,,,0.9667,0.9672,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,8,8
 departures,departing_discs,typical,1,tidied,better,False,iou radius_err_med_pct,,0.8749,0.9475,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.32,0.0,0.28,0.01,8,8
 departures,departing_discs,typical,2,measured,same,False,,,0.9655,0.9658,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,8,8
 departures,departing_discs,typical,2,tidied,better,False,iou radius_err_med_pct,,0.8749,0.9475,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.68,0.0,0.52,0.03,8,8
 departures,departing_discs,typical,3,measured,same,False,,,0.9589,0.9593,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,8,8
 departures,departing_discs,typical,3,tidied,better,False,iou radius_err_med_pct,,0.8732,0.9417,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.72,0.0,0.45,0.12,8,8
+departures,departing_discs,typical,4,measured,same,False,,,0.9661,0.9663,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.02,8,8
+departures,departing_discs,typical,4,tidied,better,False,iou,,0.8751,0.9482,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.07,8,8
 departures,departing_edges,clean,1,measured,same,True,,,0.9621,0.9621,1.0,1.0,0,0,0.0,0.0,0.6,0.6,0.0,0.0,0.01,0.01,4,4
 departures,departing_edges,clean,1,tidied,better,False,iou,,0.8569,0.9366,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.01,4,4
 departures,departing_edges,clean,2,measured,same,True,,,0.971,0.971,1.0,1.0,0,0,0.0,0.0,0.43,0.43,0.0,0.0,0.01,0.01,4,4
 departures,departing_edges,clean,2,tidied,better,False,iou,,0.8495,0.9323,1.0,1.0,0,0,0.0,0.0,0.8,0.0,0.0,0.0,0.02,0.01,4,4
 departures,departing_edges,clean,3,measured,same,False,,,0.9588,0.9552,1.0,1.0,0,0,0.0,0.0,0.0,0.0,1.99,1.99,0.01,0.01,4,4
 departures,departing_edges,clean,3,tidied,better,False,iou,,0.8518,0.9375,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.4,0.0,0.05,0.02,4,4
+departures,departing_edges,clean,4,measured,same,False,,,0.9594,0.962,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.54,0.54,0.01,0.01,4,4
+departures,departing_edges,clean,4,tidied,better,False,iou,,0.8456,0.9331,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.59,0.0,0.07,0.02,4,4
 departures,departing_edges,hard,1,measured,same,True,,,0.9001,0.9001,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.92,0.92,0.03,0.03,2,2
 departures,departing_edges,hard,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.7704,0.8898,1.0,1.0,0,0,19.5,1.8,72.57,13.41,0.61,0.0,0.24,0.02,2,2
 departures,departing_edges,hard,2,measured,same,True,,,0.8969,0.8969,1.0,1.0,0,0,0.0,0.0,0.71,0.71,0.0,0.0,0.05,0.05,4,4
 departures,departing_edges,hard,2,tidied,better,False,iou invented_m2 stray_m2,,0.8262,0.9257,1.0,1.0,0,0,10.9,0.0,45.2,0.0,0.0,0.0,0.08,0.0,4,4
 departures,departing_edges,hard,3,measured,same,True,,,0.9046,0.9046,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.98,0.98,0.04,0.04,2,2
 departures,departing_edges,hard,3,tidied,better,False,iou stray_m2 radius_err_med_pct,,0.8155,0.9008,1.0,1.0,0,0,0.0,0.0,29.42,3.69,0.0,0.0,0.27,0.05,2,2
+departures,departing_edges,hard,4,measured,same,False,,,0.9113,0.9076,1.0,1.0,0,0,0.0,0.0,0.33,0.33,0.0,0.0,0.0,0.0,2,2
+departures,departing_edges,hard,4,tidied,better,False,iou stray_m2 radius_err_med_pct,,0.8254,0.9259,1.0,1.0,0,0,0.0,0.0,30.01,4.7,0.67,0.0,0.26,0.05,2,2
 departures,departing_edges,typical,1,measured,same,True,,,0.9643,0.9643,1.0,1.0,0,0,0.0,0.0,0.86,0.86,0.0,0.0,0.01,0.01,4,4
 departures,departing_edges,typical,1,tidied,better,False,iou invented_m2 stray_m2,,0.7553,0.9311,1.0,1.0,0,0,13.4,0.0,78.08,0.0,0.52,0.0,0.06,0.04,4,4
 departures,departing_edges,typical,2,measured,same,True,,,0.9548,0.9548,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,4,4
 departures,departing_edges,typical,2,tidied,better,False,iou recall stray_m2,,0.8317,0.9294,0.875,1.0,0,0,0.0,0.0,6.46,0.0,0.8,0.0,0.04,0.01,4,4
 departures,departing_edges,typical,3,measured,same,True,,,0.9326,0.9326,1.0,1.0,0,0,0.0,0.0,0.33,0.33,0.0,0.0,0.03,0.03,4,4
 departures,departing_edges,typical,3,tidied,better,False,iou radius_err_med_pct,,0.8386,0.9234,1.0,1.0,0,0,0.0,0.0,0.43,0.0,0.0,0.0,0.16,0.02,4,4
+departures,departing_edges,typical,4,measured,same,True,,,0.9493,0.9493,1.0,1.0,0,0,0.0,0.0,0.69,0.69,0.0,0.0,0.04,0.04,4,4
+departures,departing_edges,typical,4,tidied,better,False,iou,,0.849,0.9255,1.0,1.0,0,0,0.0,0.0,0.37,0.0,0.0,0.0,0.1,0.0,4,4
 default,extra_disc,clean,1,measured,better,False,radius_err_med_pct,,0.9952,0.9975,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.11,5,5
 default,extra_disc,clean,1,tidied,better,False,iou radius_err_med_pct,,0.8503,0.941,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.08,7.08,0.3,0.07,5,5
 default,extra_disc,clean,2,measured,better,False,radius_err_med_pct,,0.9935,0.9962,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.09,5,5
 default,extra_disc,clean,2,tidied,better,False,iou radius_err_med_pct,,0.847,0.9377,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.08,7.08,0.38,0.02,5,5
 default,extra_disc,clean,3,measured,better,False,radius_err_med_pct,,0.9853,0.988,1.0,1.0,2,2,0.0,0.0,0.0,0.0,1.44,1.44,0.35,0.11,5,5
 default,extra_disc,clean,3,tidied,better,False,iou radius_err_med_pct,,0.8492,0.9409,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.08,7.08,0.38,0.05,5,5
+default,extra_disc,clean,4,measured,better,False,radius_err_med_pct,,0.9932,0.9962,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.02,5,5
+default,extra_disc,clean,4,tidied,better,False,iou radius_err_med_pct,,0.8496,0.9408,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.08,7.08,0.42,0.08,5,5
 default,extra_disc,hard,1,measured,better,False,radius_err_med_pct,,0.8998,0.9044,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,1.23,0.56,5,5
 default,extra_disc,hard,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8222,0.9354,0.857,0.857,1,1,7.4,0.0,31.62,0.0,7.07,7.07,0.83,0.58,5,5
 default,extra_disc,hard,2,measured,better,False,radius_err_med_pct,,0.9029,0.907,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.63,0.43,5,5
 default,extra_disc,hard,2,tidied,better,False,iou radius_err_med_pct,,0.8755,0.9212,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.07,7.07,1.2,0.4,5,5
 default,extra_disc,hard,3,measured,better,False,radius_err_med_pct,,0.909,0.9128,1.0,1.0,2,2,0.0,0.0,0.27,0.27,0.0,0.0,0.58,0.33,5,5
 default,extra_disc,hard,3,tidied,better,False,iou radius_err_med_pct,,0.8718,0.9206,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.07,7.07,1.53,0.4,5,5
+default,extra_disc,hard,4,measured,better,False,radius_err_med_pct,,0.8833,0.8858,1.0,1.0,2,2,0.0,0.0,0.32,0.32,6.55,6.55,0.74,0.49,5,5
+default,extra_disc,hard,4,tidied,better,False,iou invented_m2 stray_m2,,0.742,0.9469,0.857,0.857,1,1,4.4,0.0,77.77,0.0,7.07,7.07,0.6,0.5,5,5
 default,extra_disc,typical,1,measured,better,False,radius_err_med_pct,,0.9778,0.9813,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.49,0.09,5,5
 default,extra_disc,typical,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8234,0.9355,0.857,0.857,1,1,1.8,0.0,12.81,0.0,7.08,7.08,0.55,0.25,5,5
 default,extra_disc,typical,2,measured,better,False,radius_err_med_pct,,0.977,0.9795,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.28,0.07,5,5
 default,extra_disc,typical,2,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8157,0.936,0.857,0.857,1,1,4.5,0.0,17.52,0.0,7.08,7.08,0.9,0.15,5,5
 default,extra_disc,typical,3,measured,better,False,radius_err_med_pct,,0.961,0.9631,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.23,0.04,5,5
 default,extra_disc,typical,3,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.7562,0.924,0.857,0.857,1,1,6.4,0.0,55.08,0.0,7.08,7.08,0.75,0.1,5,5
+default,extra_disc,typical,4,measured,better,False,radius_err_med_pct,,0.9771,0.9806,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.06,5,5
+default,extra_disc,typical,4,tidied,better,False,iou radius_err_med_pct,,0.8464,0.9365,0.857,0.857,1,1,0.0,0.0,0.0,0.0,7.08,7.08,0.2,0.02,5,5
 default,flower,clean,1,measured,same,True,,,0.9955,0.9955,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,6,6
 default,flower,clean,1,tidied,better,False,iou,,0.9418,0.9809,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.02,6,6
 default,flower,clean,2,measured,same,True,,,0.9938,0.9938,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,6,6
 default,flower,clean,2,tidied,better,False,iou,,0.9402,0.9787,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.02,6,6
 default,flower,clean,3,measured,same,True,,,0.9928,0.9928,1.0,1.0,3,3,0.0,0.0,0.0,0.0,1.44,1.44,0.01,0.01,6,6
 default,flower,clean,3,tidied,better,False,iou,,0.9419,0.9819,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.03,6,6
+default,flower,clean,4,measured,same,True,,,0.9986,0.9986,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,6,6
+default,flower,clean,4,tidied,better,False,iou,,0.9419,0.982,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.02,6,6
 default,flower,hard,1,measured,same,True,,,0.9535,0.9535,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,6,6
 default,flower,hard,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8778,0.9747,1.0,1.0,3,3,22.4,0.0,89.01,0.0,0.0,0.0,0.21,0.05,6,6
 default,flower,hard,2,measured,same,True,,,0.9516,0.9516,1.0,1.0,3,3,0.0,0.0,0.69,0.69,0.0,0.0,0.05,0.05,6,6
 default,flower,hard,2,tidied,better,False,iou,,0.9519,0.9717,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.07,6,6
 default,flower,hard,3,measured,same,True,,,0.9545,0.9545,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.06,6,6
 default,flower,hard,3,tidied,better,False,iou,,0.9517,0.9711,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,6,6
+default,flower,hard,4,measured,same,True,,,0.9583,0.9583,1.0,1.0,3,3,0.0,0.0,0.61,0.61,2.66,2.66,0.09,0.09,6,6
+default,flower,hard,4,tidied,better,False,iou invented_m2 stray_m2,,0.8977,0.9823,1.0,1.0,3,3,9.8,0.0,59.81,0.0,0.0,0.0,0.13,0.03,6,6
 default,flower,typical,1,measured,same,True,,,0.9899,0.9899,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,6,6
 default,flower,typical,1,tidied,better,False,iou stray_m2,,0.9319,0.9789,1.0,1.0,3,3,0.0,0.0,9.66,0.0,0.0,0.0,0.06,0.04,6,6
 default,flower,typical,2,measured,same,True,,,0.9876,0.9876,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,6,6
 default,flower,typical,2,tidied,better,False,iou,,0.9404,0.9788,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.02,6,6
 default,flower,typical,3,measured,same,True,,,0.9851,0.9851,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,6,6
 default,flower,typical,3,tidied,better,False,iou stray_m2,,0.9331,0.9774,1.0,1.0,3,3,0.0,0.0,8.55,0.0,0.0,0.0,0.11,0.01,6,6
+default,flower,typical,4,measured,same,True,,,0.9893,0.9893,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,6,6
+default,flower,typical,4,tidied,better,False,iou,,0.9397,0.9782,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.07,6,6
 harder,gapped_rings,clean,1,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.9186,0.9926,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.0,0.0,0.06,0.03,7,7
 harder,gapped_rings,clean,1,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8444,0.9674,0.875,1.0,5,7,59.1,0.0,61.45,0.0,0.64,0.0,0.09,0.02,7,7
 harder,gapped_rings,clean,2,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.914,0.9874,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.0,0.0,0.04,0.03,7,7
 harder,gapped_rings,clean,2,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8419,0.9609,0.875,1.0,5,7,59.3,0.0,61.45,0.0,0.37,0.0,0.07,0.03,7,7
 harder,gapped_rings,clean,3,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.9173,0.9912,0.875,1.0,5,7,60.4,0.0,61.45,0.0,1.44,1.44,0.05,0.03,7,7
 harder,gapped_rings,clean,3,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8437,0.967,0.875,1.0,5,7,59.7,0.0,61.45,0.0,0.0,0.0,0.06,0.03,7,7
+harder,gapped_rings,clean,4,measured,mixed,False,iou recall probes_passed invented_m2 stray_m2,lost_m2,0.9127,0.9859,0.875,1.0,5,7,60.3,0.0,61.45,0.0,0.96,2.24,0.03,0.03,7,7
+harder,gapped_rings,clean,4,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8416,0.9665,0.875,1.0,5,7,59.9,0.0,61.45,0.0,0.32,0.0,0.11,0.04,7,7
 harder,gapped_rings,hard,1,measured,mixed,False,iou recall probes_passed invented_m2 stray_m2,radius_err_med_pct,0.841,0.934,0.75,0.875,4,7,97.3,0.0,98.3,1.59,19.98,19.98,0.17,0.32,7,7
 harder,gapped_rings,hard,1,tidied,mixed,False,iou recall probes_passed invented_m2 stray_m2,lost_m2,0.823,0.9395,0.75,0.875,4,7,97.3,0.0,96.71,0.0,21.62,23.21,0.23,0.13,7,7
 harder,gapped_rings,hard,2,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8778,0.9441,0.875,1.0,5,7,61.5,0.0,61.84,0.84,2.38,2.49,0.21,0.12,7,7
 harder,gapped_rings,hard,2,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8556,0.9504,0.875,1.0,5,7,61.5,0.0,61.0,0.0,0.35,0.0,0.58,0.09,7,7
 harder,gapped_rings,hard,3,measured,mixed,False,iou recall probes_passed invented_m2 stray_m2,lost_m2,0.8084,0.8911,0.75,0.875,4,7,97.3,0.0,97.97,0.33,23.48,25.81,0.26,0.25,7,7
 harder,gapped_rings,hard,3,tidied,mixed,False,iou recall probes_passed invented_m2 stray_m2 lost_m2,radius_err_med_pct,0.7786,0.8701,0.75,0.875,4,7,97.3,0.0,102.18,0.0,30.78,23.44,0.15,0.29,7,7
+harder,gapped_rings,hard,4,measured,mixed,False,iou recall probes_passed invented_m2 stray_m2 radius_err_med_pct,lost_m2,0.8877,0.9559,0.875,1.0,5,7,60.9,0.0,60.64,0.0,3.17,5.33,0.36,0.23,7,7
+harder,gapped_rings,hard,4,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8608,0.9703,0.875,1.0,5,7,61.1,0.0,60.64,0.0,0.0,0.0,0.18,0.11,7,7
 harder,gapped_rings,typical,1,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.9112,0.9835,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.0,0.0,0.05,0.04,7,7
 harder,gapped_rings,typical,1,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8114,0.9611,0.875,1.0,5,7,60.3,0.0,109.24,0.0,0.34,0.0,0.08,0.07,7,7
 harder,gapped_rings,typical,2,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.9122,0.9846,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.0,0.0,0.03,0.03,7,7
 harder,gapped_rings,typical,2,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8415,0.9634,0.875,1.0,5,7,60.4,0.0,61.79,0.0,0.0,0.0,0.07,0.05,7,7
 harder,gapped_rings,typical,3,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.9084,0.9801,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.0,0.0,0.04,0.04,7,7
 harder,gapped_rings,typical,3,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8413,0.961,0.875,1.0,5,7,59.4,0.0,61.45,0.0,0.28,0.0,0.14,0.04,7,7
+harder,gapped_rings,typical,4,measured,mixed,False,iou recall probes_passed invented_m2 stray_m2,lost_m2,0.9065,0.9784,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.77,2.69,0.03,0.03,7,7
+harder,gapped_rings,typical,4,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8407,0.9612,0.875,1.0,5,7,60.4,0.0,61.45,0.0,0.0,0.0,0.16,0.07,7,7
 default,hand_built_discs,clean,1,measured,better,False,radius_err_med_pct,,0.9949,0.9972,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.24,0.02,8,8
 default,hand_built_discs,clean,1,tidied,better,False,iou lost_m2 radius_err_med_pct,,0.8374,0.9075,1.0,1.0,3,3,0.0,0.0,4.44,3.75,5.42,3.85,1.48,1.15,8,8
 default,hand_built_discs,clean,2,measured,better,False,radius_err_med_pct,,0.9932,0.9966,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.37,0.04,8,8
 default,hand_built_discs,clean,2,tidied,better,False,iou lost_m2 radius_err_med_pct,,0.835,0.9042,1.0,1.0,3,3,0.0,0.0,4.42,3.83,6.57,4.07,1.8,1.18,8,8
 default,hand_built_discs,clean,3,measured,better,False,radius_err_med_pct,,0.9859,0.9886,1.0,1.0,8,8,0.0,0.0,0.0,0.0,1.44,1.44,0.3,0.07,8,8
 default,hand_built_discs,clean,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8339,0.9056,1.0,1.0,2,3,0.0,0.0,4.06,3.89,4.22,3.24,1.57,1.17,8,8
+default,hand_built_discs,clean,4,measured,same,False,,,0.9939,0.9959,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.22,0.15,8,8
+default,hand_built_discs,clean,4,tidied,better,False,iou probes_passed lost_m2 radius_err_med_pct,,0.8279,0.9033,1.0,1.0,0,2,0.0,0.0,4.06,3.8,5.75,4.33,1.52,1.35,8,8
 default,hand_built_discs,hard,1,measured,better,False,radius_err_med_pct,,0.89,0.8938,1.0,1.0,8,8,0.0,0.0,9.66,9.68,0.0,0.0,0.45,0.13,8,8
 default,hand_built_discs,hard,1,tidied,better,False,iou probes_passed,,0.8587,0.8978,1.0,1.0,2,3,0.0,0.0,3.03,2.61,4.68,4.52,1.83,1.75,8,8
 default,hand_built_discs,hard,2,measured,better,False,iou radius_err_med_pct,,0.9042,0.9097,1.0,1.0,8,8,0.0,0.0,0.39,0.39,0.0,0.0,1.29,0.54,8,8
 default,hand_built_discs,hard,2,tidied,better,False,iou probes_passed,,0.8534,0.888,1.0,1.0,1,3,0.0,0.0,2.32,2.4,5.52,4.71,1.85,1.85,8,8
 default,hand_built_discs,hard,3,measured,better,False,iou radius_err_med_pct,,0.9115,0.9174,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,1.24,0.49,8,8
 default,hand_built_discs,hard,3,tidied,better,False,iou probes_passed lost_m2 radius_err_med_pct,,0.8509,0.8916,1.0,1.0,1,3,0.0,0.0,2.74,2.77,6.58,4.47,2.21,1.62,8,8
+default,hand_built_discs,hard,4,measured,better,False,radius_err_med_pct,,0.9014,0.9051,1.0,1.0,8,8,0.0,0.0,0.33,0.33,4.13,4.13,0.91,0.59,8,8
+default,hand_built_discs,hard,4,tidied,mixed,False,iou invented_m2 stray_m2,radius_err_med_pct,0.7474,0.9054,1.0,1.0,2,2,10.3,0.0,75.74,2.59,3.99,4.39,1.56,1.84,8,8
 default,hand_built_discs,typical,1,measured,better,False,radius_err_med_pct,,0.9788,0.9824,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.41,0.06,8,8
 default,hand_built_discs,typical,1,tidied,better,False,iou probes_passed lost_m2 radius_err_med_pct,,0.8271,0.9004,1.0,1.0,2,3,0.0,0.0,3.77,3.46,6.91,4.56,1.82,1.63,8,8
 default,hand_built_discs,typical,2,measured,better,False,radius_err_med_pct,,0.9771,0.9812,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.51,0.07,8,8
 default,hand_built_discs,typical,2,tidied,better,False,iou probes_passed lost_m2 radius_err_med_pct,,0.8274,0.903,1.0,1.0,1,3,0.0,0.0,3.52,3.27,6.41,4.62,1.86,1.38,8,8
 default,hand_built_discs,typical,3,measured,better,False,radius_err_med_pct,,0.9615,0.965,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.47,0.09,8,8
 default,hand_built_discs,typical,3,tidied,better,False,iou probes_passed lost_m2 radius_err_med_pct,,0.8281,0.8942,1.0,1.0,1,3,0.0,0.0,3.54,3.03,6.18,4.46,1.8,1.55,8,8
+default,hand_built_discs,typical,4,measured,better,False,radius_err_med_pct,,0.9777,0.9823,1.0,1.0,8,8,0.0,0.0,0.0,0.0,0.0,0.0,0.51,0.04,8,8
+default,hand_built_discs,typical,4,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.83,0.8977,1.0,1.0,1,2,1.0,0.0,4.69,3.48,4.5,3.65,1.21,1.19,8,8
 harder,linking_arcs,clean,1,measured,better,False,radius_err_med_pct,,0.9954,0.9969,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.12,5,5
 harder,linking_arcs,clean,1,tidied,mixed,False,iou radius_err_med_pct,lost_m2,0.8001,0.9018,0.583,0.583,6,6,0.0,0.0,0.83,0.0,0.69,2.63,0.34,0.19,5,5
 harder,linking_arcs,clean,2,measured,same,False,,,0.9875,0.988,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.1,5,5
 harder,linking_arcs,clean,2,tidied,mixed,False,iou recall,probes_passed lost_m2 radius_err_med_pct,0.7947,0.901,0.583,0.667,6,5,0.0,0.0,0.69,0.0,0.37,1.86,0.26,0.38,5,5
 harder,linking_arcs,clean,3,measured,better,False,radius_err_med_pct,,0.9857,0.9868,1.0,1.0,6,6,0.0,0.0,0.0,0.0,1.44,1.44,0.26,0.04,5,5
 harder,linking_arcs,clean,3,tidied,better,False,iou lost_m2,,0.7969,0.8904,0.583,0.583,6,6,0.0,0.0,0.0,0.0,1.2,0.0,0.12,0.09,5,5
+harder,linking_arcs,clean,4,measured,better,False,radius_err_med_pct,,0.9829,0.984,0.917,0.917,5,5,0.0,0.0,0.0,0.0,3.47,3.47,0.48,0.08,5,5
+harder,linking_arcs,clean,4,tidied,mixed,False,iou probes_passed lost_m2,radius_err_med_pct,0.7891,0.8945,0.583,0.583,3,5,0.0,0.0,0.34,0.0,11.7,6.6,0.14,0.6,5,5
 harder,linking_arcs,hard,1,measured,better,False,radius_err_med_pct,,0.8822,0.8845,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,1.11,0.59,5,5
 harder,linking_arcs,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.7328,0.8868,0.583,0.583,4,6,13.1,0.0,60.63,0.0,3.22,2.4,0.38,0.4,5,5
 harder,linking_arcs,hard,2,measured,worse,False,,radius_err_med_pct,0.8891,0.8876,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.44,5,5
 harder,linking_arcs,hard,2,tidied,mixed,False,iou probes_passed invented_m2 stray_m2,lost_m2,0.7111,0.8831,0.583,0.583,4,5,17.7,0.0,70.59,0.0,0.6,5.62,0.24,0.27,5,5
 harder,linking_arcs,hard,3,measured,better,False,radius_err_med_pct,,0.8916,0.8942,1.0,1.0,5,5,1.4,1.4,2.56,2.56,0.0,0.0,0.86,0.44,5,5
 harder,linking_arcs,hard,3,tidied,better,False,iou probes_passed lost_m2 radius_err_med_pct,,0.8193,0.8754,0.583,0.583,5,6,0.0,0.0,0.0,0.0,5.06,2.08,0.9,0.3,5,5
+harder,linking_arcs,hard,4,measured,same,False,,,0.8814,0.8814,0.917,0.917,5,5,0.0,0.0,0.0,0.0,6.02,6.02,0.18,0.18,5,5
+harder,linking_arcs,hard,4,tidied,better,False,iou probes_passed invented_m2 stray_m2 lost_m2,,0.6848,0.9051,0.583,0.583,1,5,1.4,0.0,79.53,0.0,17.72,4.84,0.32,0.23,5,5
 harder,linking_arcs,typical,1,measured,same,False,,,0.9793,0.9801,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.12,5,5
 harder,linking_arcs,typical,1,tidied,mixed,False,iou invented_m2 stray_m2,lost_m2 radius_err_med_pct,0.7072,0.8908,0.583,0.583,4,4,12.3,0.0,54.85,0.0,2.95,9.64,0.28,0.7,5,5
 harder,linking_arcs,typical,2,measured,better,False,radius_err_med_pct,,0.976,0.9774,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,0.44,0.11,5,5
 harder,linking_arcs,typical,2,tidied,mixed,False,iou,probes_passed lost_m2,0.7963,0.8952,0.583,0.583,6,5,0.0,0.0,0.27,0.0,0.0,5.87,0.13,0.16,5,5
 harder,linking_arcs,typical,3,measured,better,False,radius_err_med_pct,,0.9545,0.9558,1.0,1.0,6,6,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.12,5,5
 harder,linking_arcs,typical,3,tidied,better,False,iou probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6665,0.8791,0.583,0.583,4,6,8.8,0.0,90.13,0.0,2.44,1.07,0.24,0.09,5,5
+harder,linking_arcs,typical,4,measured,better,False,radius_err_med_pct,,0.9674,0.9687,0.917,0.917,5,5,0.0,0.0,0.0,0.0,3.63,3.63,0.5,0.2,5,5
+harder,linking_arcs,typical,4,tidied,mixed,False,iou probes_passed stray_m2 radius_err_med_pct,lost_m2,0.7926,0.893,0.583,0.583,4,6,0.0,0.0,1.22,0.0,1.07,3.7,0.48,0.32,5,5
 harder,loose_curves,clean,1,measured,better,False,radius_err_med_pct,,0.9658,0.9678,1.0,1.0,7,7,0.0,0.0,0.44,0.44,1.9,1.9,0.58,0.08,6,6
 harder,loose_curves,clean,1,tidied,mixed,False,iou stray_m2 lost_m2 radius_err_med_pct,recall,0.7304,0.7841,0.643,0.571,4,4,0.0,0.0,11.3,0.71,14.79,10.09,0.46,0.08,6,6
 harder,loose_curves,clean,2,measured,better,False,radius_err_med_pct,,0.9634,0.9651,0.857,0.857,5,5,0.0,0.0,0.27,0.27,7.57,7.54,0.54,0.08,6,6
 harder,loose_curves,clean,2,tidied,mixed,False,iou recall probes_passed lost_m2 radius_err_med_pct,stray_m2,0.7413,0.799,0.571,0.643,1,4,0.0,0.0,5.35,8.77,17.5,10.59,0.62,0.08,6,6
 harder,loose_curves,clean,3,measured,better,False,radius_err_med_pct,,0.9634,0.9655,1.0,1.0,7,7,0.0,0.0,0.0,0.0,1.16,1.16,0.58,0.08,6,6
 harder,loose_curves,clean,3,tidied,mixed,False,iou radius_err_med_pct,probes_passed lost_m2,0.7265,0.7869,0.571,0.571,4,0,0.0,0.0,11.43,10.74,12.57,31.1,0.54,0.04,6,6
+harder,loose_curves,clean,4,measured,better,False,radius_err_med_pct,,0.9762,0.9787,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.58,0.04,6,6
+harder,loose_curves,clean,4,tidied,mixed,False,iou radius_err_med_pct,probes_passed stray_m2 lost_m2,0.7254,0.8038,0.571,0.571,2,1,0.0,0.0,8.43,12.15,16.1,24.84,0.5,0.08,6,6
 harder,loose_curves,hard,1,measured,same,False,,,0.8841,0.886,0.929,0.929,6,6,0.0,0.0,0.0,0.0,2.74,2.74,0.54,0.54,6,6
 harder,loose_curves,hard,1,tidied,mixed,False,iou probes_passed invented_m2 stray_m2 lost_m2,radius_err_med_pct,0.6658,0.7885,0.571,0.571,0,1,12.0,0.0,56.72,1.05,51.69,21.76,0.27,0.96,6,6
 harder,loose_curves,hard,2,measured,same,False,,,0.8733,0.8754,0.929,0.929,6,6,0.0,0.0,1.07,1.07,3.34,3.34,0.62,0.62,6,6
 harder,loose_curves,hard,2,tidied,mixed,False,iou probes_passed lost_m2 radius_err_med_pct,stray_m2,0.7508,0.7814,0.571,0.571,1,4,0.0,0.0,0.0,1.57,52.12,12.77,2.58,0.42,6,6
 harder,loose_curves,hard,3,measured,better,False,radius_err_med_pct,,0.8696,0.871,1.0,1.0,7,7,0.0,0.0,0.91,0.91,1.73,1.73,1.69,0.88,6,6
 harder,loose_curves,hard,3,tidied,better,False,iou invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6653,0.7785,0.571,0.571,0,0,5.2,0.0,28.57,1.68,66.53,22.36,1.35,0.28,6,6
+harder,loose_curves,hard,4,measured,better,False,radius_err_med_pct,,0.8848,0.8871,1.0,1.0,7,7,0.0,0.0,0.69,0.69,0.32,0.32,0.88,0.62,6,6
+harder,loose_curves,hard,4,tidied,better,False,iou probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6647,0.8037,0.571,0.571,0,5,4.3,0.0,53.01,3.26,53.4,4.69,1.23,0.54,6,6
 harder,loose_curves,typical,1,measured,better,False,radius_err_med_pct,,0.9579,0.9599,0.929,0.929,7,7,0.0,0.0,0.0,0.0,2.47,2.47,0.46,0.12,6,6
 harder,loose_curves,typical,1,tidied,mixed,False,iou stray_m2 radius_err_med_pct,probes_passed lost_m2,0.7229,0.7945,0.571,0.571,3,1,0.0,0.0,9.93,0.0,14.7,24.81,0.58,0.35,6,6
 harder,loose_curves,typical,2,measured,better,False,radius_err_med_pct,,0.9502,0.9523,0.929,0.929,6,6,0.0,0.0,0.0,0.0,4.47,4.47,0.69,0.07,6,6
 harder,loose_curves,typical,2,tidied,mixed,False,iou radius_err_med_pct,recall probes_passed stray_m2 lost_m2,0.7262,0.7923,0.643,0.571,4,3,0.0,0.0,3.73,10.41,3.69,14.64,1.12,0.46,6,6
 harder,loose_curves,typical,3,measured,better,False,radius_err_med_pct,,0.9356,0.9376,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.63,0.63,0.73,0.15,6,6
 harder,loose_curves,typical,3,tidied,mixed,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,lost_m2,0.6805,0.7756,0.571,0.571,0,1,2.6,0.0,34.76,0.0,23.14,37.26,0.6,0.23,6,6
+harder,loose_curves,typical,4,measured,better,False,radius_err_med_pct,,0.965,0.9675,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.73,0.1,6,6
+harder,loose_curves,typical,4,tidied,mixed,False,iou stray_m2 radius_err_med_pct,probes_passed,0.7367,0.7979,0.571,0.571,2,0,0.0,0.0,16.82,9.26,27.94,27.71,0.58,0.46,6,6
 default,missing_disc,clean,1,measured,better,False,radius_err_med_pct,,0.9949,0.998,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.02,6,6
 default,missing_disc,clean,1,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.7804,0.8596,1.0,1.0,0,0,41.4,42.6,48.5,49.87,0.0,0.0,1.72,0.4,6,6
 default,missing_disc,clean,2,measured,better,False,radius_err_med_pct,,0.9938,0.9962,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.28,0.03,6,6
 default,missing_disc,clean,2,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.777,0.8568,1.0,1.0,0,0,41.3,42.6,48.38,49.83,0.0,0.0,1.88,0.45,6,6
 default,missing_disc,clean,3,measured,same,False,,,0.9866,0.988,1.0,1.0,1,1,0.0,0.0,0.0,0.0,1.44,1.44,0.08,0.05,6,6
 default,missing_disc,clean,3,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.7794,0.8598,1.0,1.0,0,0,41.4,42.6,48.48,49.86,0.0,0.0,1.75,0.35,6,6
+default,missing_disc,clean,4,measured,better,False,radius_err_med_pct,,0.994,0.9964,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.03,6,6
+default,missing_disc,clean,4,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.7795,0.8595,1.0,1.0,0,0,41.3,42.6,48.45,49.86,0.0,0.0,1.82,0.45,6,6
 default,missing_disc,hard,1,measured,better,False,radius_err_med_pct,,0.9067,0.9116,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,1.08,0.48,6,6
 default,missing_disc,hard,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.674,0.8546,1.0,1.0,0,0,57.3,42.3,139.3,49.33,0.0,0.0,1.93,0.83,6,6
 default,missing_disc,hard,2,measured,better,False,radius_err_med_pct,,0.9017,0.9067,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,1.03,0.38,6,6
 default,missing_disc,hard,2,tidied,mixed,False,iou radius_err_med_pct,invented_m2,0.8013,0.8399,1.0,1.0,0,0,38.2,38.9,44.72,45.52,0.0,0.0,2.13,1.4,6,6
 default,missing_disc,hard,3,measured,better,False,radius_err_med_pct,,0.8983,0.902,1.0,1.0,1,1,0.0,0.0,0.27,0.27,0.0,0.0,0.45,0.33,6,6
 default,missing_disc,hard,3,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.7941,0.8377,1.0,1.0,0,0,40.7,42.0,47.33,48.4,0.0,0.0,2.7,1.3,6,6
+default,missing_disc,hard,4,measured,better,False,radius_err_med_pct,,0.908,0.912,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.9,0.35,6,6
+default,missing_disc,hard,4,tidied,mixed,False,iou radius_err_med_pct,invented_m2,0.8067,0.8619,1.0,1.0,0,0,41.9,42.4,48.83,49.43,0.0,0.0,1.33,0.73,6,6
 default,missing_disc,typical,1,measured,same,False,,,0.9788,0.9812,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,6,6
 default,missing_disc,typical,1,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.7756,0.8551,1.0,1.0,0,0,41.1,42.4,48.2,49.62,0.0,0.0,2.05,0.62,6,6
 default,missing_disc,typical,2,measured,same,False,,,0.9772,0.9797,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.18,0.08,6,6
 default,missing_disc,typical,2,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.7749,0.8542,1.0,1.0,0,0,40.9,42.4,47.97,49.63,0.26,0.0,2.28,0.6,6,6
 default,missing_disc,typical,3,measured,same,False,,,0.9609,0.9627,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.05,6,6
 default,missing_disc,typical,3,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.773,0.8447,1.0,1.0,0,0,40.9,42.5,47.93,49.7,0.29,0.0,2.3,0.52,6,6
+default,missing_disc,typical,4,measured,better,False,radius_err_med_pct,,0.9775,0.9803,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.08,6,6
+default,missing_disc,typical,4,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.7615,0.8543,1.0,1.0,0,0,42.9,42.5,57.4,49.75,0.0,0.0,1.52,0.5,6,6
 default,moved_disc,clean,1,measured,better,False,radius_err_med_pct,,0.9951,0.9981,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.02,6,6
 default,moved_disc,clean,1,tidied,better,False,iou invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.8422,0.9207,1.0,1.0,0,0,2.4,1.0,5.2,3.52,5.72,3.6,0.6,0.09,6,6
 default,moved_disc,clean,2,measured,better,False,radius_err_med_pct,,0.9941,0.9965,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.15,0.03,6,6
 default,moved_disc,clean,2,tidied,better,False,iou invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.8417,0.9262,1.0,1.0,0,0,2.9,1.7,5.8,4.44,6.29,4.43,0.52,0.02,6,6
 default,moved_disc,clean,3,measured,better,False,radius_err_med_pct,,0.9872,0.989,1.0,1.0,1,1,0.0,0.0,0.0,0.0,1.44,1.44,0.16,0.05,6,6
 default,moved_disc,clean,3,tidied,better,False,iou invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.8416,0.9187,1.0,1.0,0,0,3.4,1.8,6.35,4.49,6.96,4.41,0.65,0.05,6,6
+default,moved_disc,clean,4,measured,better,False,radius_err_med_pct,,0.994,0.9966,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.27,0.02,6,6
+default,moved_disc,clean,4,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.8545,0.9329,1.0,1.0,0,0,0.0,1.5,2.88,4.13,3.25,4.09,0.46,0.04,6,6
 default,moved_disc,hard,1,measured,better,False,radius_err_med_pct,,0.9054,0.9098,1.0,1.0,1,1,0.0,0.0,0.65,0.65,0.0,0.0,0.51,0.29,6,6
 default,moved_disc,hard,1,tidied,better,False,iou invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7303,0.9242,1.0,1.0,0,0,19.0,2.3,95.85,5.01,6.51,5.41,0.96,0.43,6,6
 default,moved_disc,hard,2,measured,better,False,radius_err_med_pct,,0.9038,0.9087,1.0,1.0,1,1,0.0,0.0,0.35,0.35,0.0,0.0,0.68,0.35,6,6
 default,moved_disc,hard,2,tidied,better,False,iou invented_m2 lost_m2 radius_err_med_pct,,0.8631,0.9094,1.0,1.0,0,0,2.5,1.8,5.15,4.44,6.39,4.9,1.43,0.49,6,6
 default,moved_disc,hard,3,measured,better,False,iou radius_err_med_pct,,0.9134,0.9238,1.0,1.0,1,1,0.0,0.0,0.85,0.27,0.0,0.0,0.59,0.31,6,6
 default,moved_disc,hard,3,tidied,mixed,False,iou stray_m2 radius_err_med_pct,invented_m2,0.8589,0.9105,1.0,1.0,0,0,0.0,1.7,8.85,4.3,4.08,4.59,1.29,0.25,6,6
+default,moved_disc,hard,4,measured,better,False,radius_err_med_pct,,0.9021,0.9048,0.857,0.857,1,1,0.0,0.0,0.0,0.0,8.82,8.82,0.54,0.35,6,6
+default,moved_disc,hard,4,tidied,better,False,iou invented_m2 lost_m2 radius_err_med_pct,,0.8718,0.9325,1.0,1.0,0,0,2.9,2.1,5.47,4.73,6.52,5.39,0.89,0.61,6,6
 default,moved_disc,typical,1,measured,better,False,radius_err_med_pct,,0.9802,0.983,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.22,0.05,6,6
 default,moved_disc,typical,1,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.8502,0.9272,1.0,1.0,0,0,0.0,1.5,2.79,4.08,3.39,4.18,0.8,0.14,6,6
 default,moved_disc,typical,2,measured,better,False,radius_err_med_pct,,0.9783,0.9813,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.1,6,6
 default,moved_disc,typical,2,tidied,mixed,False,iou radius_err_med_pct,invented_m2,0.847,0.9224,1.0,1.0,0,0,0.0,1.0,3.29,3.52,4.03,3.62,0.89,0.1,6,6
 default,moved_disc,typical,3,measured,same,False,,,0.9655,0.9671,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.04,6,6
 default,moved_disc,typical,3,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.8509,0.9186,1.0,1.0,0,0,0.0,1.3,2.71,3.88,3.32,3.98,0.75,0.14,6,6
+default,moved_disc,typical,4,measured,better,False,radius_err_med_pct,,0.9782,0.982,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.08,6,6
+default,moved_disc,typical,4,tidied,better,False,iou invented_m2 stray_m2 lost_m2,,0.8435,0.9232,1.0,1.0,0,0,2.4,1.5,5.33,4.09,5.56,4.36,0.28,0.32,6,6
 harder,no_linking_arcs,clean,1,measured,better,False,radius_err_med_pct,,0.9954,0.9974,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.04,5,5
 harder,no_linking_arcs,clean,1,tidied,better,False,iou radius_err_med_pct,,0.8479,0.9506,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.72,0.24,5,5
 harder,no_linking_arcs,clean,2,measured,better,False,radius_err_med_pct,,0.9936,0.9954,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.1,5,5
 harder,no_linking_arcs,clean,2,tidied,better,False,iou radius_err_med_pct,,0.8439,0.9469,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.74,0.1,5,5
 harder,no_linking_arcs,clean,3,measured,better,False,radius_err_med_pct,,0.9847,0.9864,1.0,1.0,3,3,0.0,0.0,0.0,0.0,1.44,1.44,0.26,0.04,5,5
 harder,no_linking_arcs,clean,3,tidied,better,False,iou radius_err_med_pct,,0.8468,0.9503,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.68,0.11,5,5
+harder,no_linking_arcs,clean,4,measured,better,False,radius_err_med_pct,,0.9939,0.9956,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.1,5,5
+harder,no_linking_arcs,clean,4,tidied,better,False,iou radius_err_med_pct,,0.8467,0.9505,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.94,0.06,5,5
 harder,no_linking_arcs,hard,1,measured,better,False,radius_err_med_pct,,0.8843,0.8879,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,1.22,0.74,5,5
 harder,no_linking_arcs,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8042,0.9438,1.0,1.0,2,3,10.1,0.0,39.18,0.0,0.0,0.0,1.0,0.66,5,5
 harder,no_linking_arcs,hard,2,measured,better,False,radius_err_med_pct,,0.8868,0.8865,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.74,0.2,5,5
 harder,no_linking_arcs,hard,2,tidied,better,False,iou radius_err_med_pct,,0.8764,0.9291,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,1.7,0.46,5,5
 harder,no_linking_arcs,hard,3,measured,better,False,radius_err_med_pct,,0.8863,0.8892,1.0,1.0,3,3,0.0,0.0,0.27,0.27,0.0,0.0,1.56,0.92,5,5
 harder,no_linking_arcs,hard,3,tidied,better,False,iou radius_err_med_pct,,0.871,0.9239,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,2.4,0.68,5,5
+harder,no_linking_arcs,hard,4,measured,worse,False,,radius_err_med_pct,0.8862,0.8873,1.0,1.0,3,3,0.0,0.0,0.0,0.0,1.17,1.17,0.74,0.94,5,5
+harder,no_linking_arcs,hard,4,tidied,mixed,False,iou probes_passed invented_m2 stray_m2,radius_err_med_pct,0.7216,0.9581,1.0,1.0,2,3,1.7,0.0,77.83,0.0,0.0,0.0,0.46,0.86,5,5
 harder,no_linking_arcs,typical,1,measured,same,False,,,0.9776,0.9794,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.04,5,5
 harder,no_linking_arcs,typical,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.758,0.945,1.0,1.0,2,3,6.2,0.0,45.15,0.0,0.0,0.0,1.08,0.12,5,5
 harder,no_linking_arcs,typical,2,measured,better,False,radius_err_med_pct,,0.9736,0.9761,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.44,0.09,5,5
 harder,no_linking_arcs,typical,2,tidied,better,False,iou radius_err_med_pct,,0.843,0.9449,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,1.54,0.36,5,5
 harder,no_linking_arcs,typical,3,measured,better,False,radius_err_med_pct,,0.9535,0.9555,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.42,0.06,5,5
 harder,no_linking_arcs,typical,3,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.6992,0.9308,1.0,1.0,2,3,7.7,0.0,82.34,0.0,0.0,0.0,1.6,0.28,5,5
+harder,no_linking_arcs,typical,4,measured,better,False,radius_err_med_pct,,0.9756,0.9775,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.44,0.08,5,5
+harder,no_linking_arcs,typical,4,tidied,better,False,iou,,0.843,0.9454,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.18,5,5
 default,out_of_round,clean,1,measured,same,False,,,0.994,0.9965,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,clean,1,tidied,better,False,iou,,0.8687,0.9547,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,clean,2,measured,same,False,,,0.9939,0.9967,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,clean,2,tidied,better,False,iou,,0.8687,0.9565,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,clean,3,measured,same,False,,,0.9859,0.9876,1.0,1.0,0,0,0.0,0.0,0.0,0.0,2.2,2.2,,,6,6
 default,out_of_round,clean,3,tidied,better,False,iou,,0.8667,0.9559,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
+default,out_of_round,clean,4,measured,same,False,,,0.9933,0.9959,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
+default,out_of_round,clean,4,tidied,better,False,iou,,0.8648,0.9534,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,hard,1,measured,same,False,,,0.8995,0.9036,1.0,1.0,0,0,0.0,0.0,0.89,0.89,0.0,0.0,,,6,6
 default,out_of_round,hard,1,tidied,better,False,iou invented_m2 stray_m2,,0.7253,0.946,1.0,1.0,0,0,23.1,0.0,114.95,0.0,0.0,0.0,,,6,6
 default,out_of_round,hard,2,measured,same,False,,,0.9122,0.9161,1.0,1.0,0,0,0.0,0.0,0.31,0.31,0.0,0.0,,,6,6
 default,out_of_round,hard,2,tidied,better,False,iou invented_m2 stray_m2,,0.8472,0.9481,1.0,1.0,0,0,4.3,0.0,27.48,0.0,0.0,0.0,,,6,6
 default,out_of_round,hard,3,measured,same,False,,,0.9073,0.9109,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,hard,3,tidied,better,False,iou,,0.8904,0.9404,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
+default,out_of_round,hard,4,measured,same,False,,,0.9033,0.9072,1.0,1.0,0,0,0.0,0.0,0.9,0.9,4.49,4.49,,,6,6
+default,out_of_round,hard,4,tidied,better,False,iou invented_m2 stray_m2,,0.8709,0.9676,1.0,1.0,0,0,2.1,0.0,12.54,0.0,0.0,0.0,,,6,6
 default,out_of_round,typical,1,measured,same,False,,,0.9918,0.9947,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,typical,1,tidied,better,False,iou,,0.868,0.9542,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,typical,2,measured,same,False,,,0.9798,0.9816,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,typical,2,tidied,better,False,iou,,0.8667,0.9538,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,typical,3,measured,same,False,,,0.978,0.9808,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,out_of_round,typical,3,tidied,better,False,iou,,0.8631,0.9484,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
+default,out_of_round,typical,4,measured,same,False,,,0.9752,0.9781,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
+default,out_of_round,typical,4,tidied,better,False,iou,,0.8667,0.9545,1.0,1.0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,,,6,6
 default,pictogram,clean,1,measured,same,True,,,0.3988,0.3988,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.08,169.08,0.38,0.38,4,4
 default,pictogram,clean,1,tidied,same,True,,,0.3964,0.3964,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.04,169.04,0.23,0.23,4,4
 default,pictogram,clean,2,measured,same,True,,,0.3986,0.3986,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.08,169.08,0.43,0.43,4,4
 default,pictogram,clean,2,tidied,same,True,,,0.3967,0.3967,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.03,169.03,0.33,0.33,4,4
 default,pictogram,clean,3,measured,same,True,,,0.3991,0.3991,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.08,169.08,0.38,0.38,4,4
 default,pictogram,clean,3,tidied,same,True,,,0.3968,0.3968,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.08,169.08,0.32,0.32,4,4
+default,pictogram,clean,4,measured,same,True,,,0.3983,0.3983,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.09,169.09,0.43,0.43,4,4
+default,pictogram,clean,4,tidied,same,True,,,0.397,0.397,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.08,169.08,0.27,0.27,4,4
 default,pictogram,hard,1,measured,same,True,,,0.2142,0.2142,0.0,0.0,0,0,0.0,0.0,0.0,0.0,213.23,213.23,1.33,1.33,2,2
 default,pictogram,hard,1,tidied,same,True,,,0.2102,0.2102,0.0,0.0,0,0,0.0,0.0,0.0,0.0,214.38,214.38,1.77,1.77,2,2
 default,pictogram,hard,2,measured,same,True,,,0.207,0.207,0.0,0.0,0,0,0.0,0.0,0.0,0.0,215.12,215.12,2.63,2.63,2,2
 default,pictogram,hard,2,tidied,same,True,,,0.2075,0.2075,0.0,0.0,0,0,0.0,0.0,0.0,0.0,215.33,215.33,2.5,2.5,2,2
 default,pictogram,hard,3,measured,same,True,,,0.2154,0.2154,0.0,0.0,0,0,0.0,0.0,0.0,0.0,213.23,213.23,2.55,2.55,2,2
 default,pictogram,hard,3,tidied,worse,False,,radius_err_med_pct,0.2147,0.2163,0.0,0.0,0,0,0.0,0.0,0.0,0.0,213.18,212.67,1.9,2.05,2,2
+default,pictogram,hard,4,measured,same,True,,,0.2402,0.2402,0.0,0.0,0,0,0.0,0.0,0.0,0.0,202.78,202.78,1.85,1.85,2,2
+default,pictogram,hard,4,tidied,mixed,False,radius_err_med_pct,lost_m2,0.2425,0.2423,0.0,0.0,0,0,0.0,0.0,0.0,0.0,200.72,205.38,2.45,1.53,2,2
 default,pictogram,typical,1,measured,same,True,,,0.2364,0.2364,0.0,0.0,0,0,0.0,0.0,0.0,0.0,205.11,205.11,1.5,1.5,2,2
 default,pictogram,typical,1,tidied,same,True,,,0.2249,0.2249,0.0,0.0,0,0,0.0,0.0,0.0,0.0,210.47,210.47,1.72,1.72,2,2
 default,pictogram,typical,2,measured,same,True,,,0.2505,0.2505,0.0,0.0,0,0,0.0,0.0,0.0,0.0,200.47,200.47,1.38,1.38,2,2
 default,pictogram,typical,2,tidied,same,False,,,0.2601,0.2588,0.0,0.0,0,0,0.0,0.0,0.0,0.0,198.76,199.22,1.13,1.13,2,2
 default,pictogram,typical,3,measured,same,True,,,0.3974,0.3974,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.09,169.09,0.3,0.3,4,4
 default,pictogram,typical,3,tidied,same,True,,,0.3962,0.3962,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.13,169.13,0.23,0.23,4,4
+default,pictogram,typical,4,measured,same,True,,,0.3968,0.3968,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.14,169.14,0.47,0.47,4,4
+default,pictogram,typical,4,tidied,same,True,,,0.3958,0.3958,0.2,0.2,1,1,0.0,0.0,0.0,0.0,169.18,169.18,0.43,0.43,4,4
 default,pinwheel,clean,1,measured,same,True,,,0.9971,0.9971,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,6,6
 default,pinwheel,clean,1,tidied,better,False,iou,,0.883,0.9627,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.02,6,6
 default,pinwheel,clean,2,measured,same,True,,,0.9969,0.9969,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,6,6
 default,pinwheel,clean,2,tidied,better,False,iou,,0.8783,0.9586,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.02,6,6
 default,pinwheel,clean,3,measured,same,True,,,0.9918,0.9918,1.0,1.0,2,2,0.0,0.0,0.0,0.0,1.44,1.44,0.02,0.02,6,6
 default,pinwheel,clean,3,tidied,better,False,iou,,0.881,0.9621,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.03,6,6
+default,pinwheel,clean,4,measured,same,False,,,0.9974,0.9973,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,6,6
+default,pinwheel,clean,4,tidied,better,False,iou,,0.8808,0.9619,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.02,6,6
 default,pinwheel,hard,1,measured,same,True,,,0.9404,0.9404,1.0,1.0,2,2,0.0,0.0,0.43,0.43,0.0,0.0,0.05,0.05,6,6
 default,pinwheel,hard,1,tidied,better,False,iou invented_m2 stray_m2,,0.8866,0.9639,1.0,1.0,2,2,5.4,0.0,21.08,0.0,0.0,0.0,0.15,0.09,6,6
 default,pinwheel,hard,2,measured,same,True,,,0.9282,0.9282,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,6,6
 default,pinwheel,hard,2,tidied,better,False,iou,,0.9056,0.9511,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.08,6,6
 default,pinwheel,hard,3,measured,same,True,,,0.9414,0.9414,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,6,6
 default,pinwheel,hard,3,tidied,better,False,iou,,0.9062,0.9588,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.08,6,6
+default,pinwheel,hard,4,measured,same,True,,,0.9427,0.9427,1.0,1.0,2,2,0.0,0.0,1.26,1.26,0.0,0.0,0.04,0.04,6,6
+default,pinwheel,hard,4,tidied,better,False,iou invented_m2 stray_m2,,0.8434,0.9713,1.0,1.0,2,2,10.9,0.0,57.35,0.0,0.0,0.0,0.14,0.07,6,6
 default,pinwheel,typical,1,measured,same,True,,,0.9852,0.9852,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,6,6
 default,pinwheel,typical,1,tidied,better,False,iou invented_m2 stray_m2,,0.8065,0.9584,1.0,1.0,2,2,13.6,0.0,72.9,0.0,0.0,0.0,0.05,0.04,6,6
 default,pinwheel,typical,2,measured,same,True,,,0.9834,0.9834,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,6,6
 default,pinwheel,typical,2,tidied,better,False,iou,,0.8785,0.9582,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.02,6,6
 default,pinwheel,typical,3,measured,same,True,,,0.972,0.972,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,6,6
 default,pinwheel,typical,3,tidied,better,False,iou,,0.8791,0.9541,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.02,6,6
+default,pinwheel,typical,4,measured,same,True,,,0.9838,0.9838,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,6,6
+default,pinwheel,typical,4,tidied,better,False,iou invented_m2 stray_m2,,0.8506,0.9581,1.0,1.0,2,2,7.0,0.0,26.27,0.0,0.0,0.0,0.08,0.07,6,6
 harder,ragged_and_12_sides,clean,1,measured,better,False,probes_passed,,0.9877,0.9919,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_12_sides,clean,2,measured,better,False,probes_passed,,0.9875,0.9919,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_12_sides,clean,3,measured,better,False,probes_passed,,0.9846,0.9889,1.0,1.0,4,5,0.0,0.0,0.0,0.0,1.44,1.44,0.01,0.02,1,1
+harder,ragged_and_12_sides,clean,4,measured,better,False,probes_passed,,0.9874,0.9918,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_12_sides,hard,1,measured,better,False,probes_passed,,0.9506,0.9556,1.0,1.0,4,5,0.0,0.0,0.76,0.43,0.0,0.0,0.04,0.03,1,1
 harder,ragged_and_12_sides,hard,2,measured,better,False,probes_passed,,0.9463,0.949,1.0,1.0,4,5,0.0,0.0,0.72,1.11,0.0,0.0,0.04,0.05,1,1
 harder,ragged_and_12_sides,hard,3,measured,better,False,probes_passed,,0.9409,0.9446,1.0,1.0,4,5,0.0,0.0,0.48,0.42,0.0,0.0,0.08,0.06,2,2
 harder,ragged_and_12_sides,hard,3,tidied,mixed,False,iou probes_passed radius_err_med_pct,stray_m2 lost_m2,0.901,0.9094,1.0,1.0,2,4,0.0,0.0,7.78,13.59,0.0,7.2,0.38,0.22,2,2
+harder,ragged_and_12_sides,hard,4,measured,same,True,,,0.9607,0.9607,1.0,1.0,4,4,0.0,0.0,0.25,0.25,0.0,0.0,0.03,0.03,1,1
 harder,ragged_and_12_sides,typical,1,measured,same,False,,,0.9803,0.978,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.04,1,1
 harder,ragged_and_12_sides,typical,2,measured,same,False,,,0.9795,0.978,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 harder,ragged_and_12_sides,typical,3,measured,better,False,probes_passed,,0.9763,0.9806,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
+harder,ragged_and_12_sides,typical,4,measured,better,False,probes_passed,,0.9801,0.9844,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.03,1,1
 harder,ragged_and_16_sides,clean,1,measured,same,True,,,0.9895,0.9895,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_16_sides,clean,2,measured,same,True,,,0.9895,0.9895,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_16_sides,clean,3,measured,better,False,probes_passed,,0.9866,0.9888,1.0,1.0,4,5,0.0,0.0,0.0,0.0,1.44,1.44,0.01,0.02,1,1
+harder,ragged_and_16_sides,clean,4,measured,same,True,,,0.9891,0.9891,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_16_sides,hard,1,measured,same,True,,,0.954,0.954,1.0,1.0,4,4,0.0,0.0,0.43,0.43,0.0,0.0,0.04,0.04,1,1
 harder,ragged_and_16_sides,hard,2,measured,same,True,,,0.9493,0.9493,1.0,1.0,4,4,0.0,0.0,0.37,0.37,0.0,0.0,0.04,0.04,1,1
 harder,ragged_and_16_sides,hard,3,measured,same,True,,,0.9386,0.9386,1.0,1.0,4,4,0.0,0.0,0.37,0.37,0.0,0.0,0.07,0.07,2,2
 harder,ragged_and_16_sides,hard,3,tidied,mixed,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,lost_m2,0.897,0.9165,1.0,1.0,3,4,3.4,0.0,16.43,0.38,0.31,8.36,0.36,0.12,2,2
+harder,ragged_and_16_sides,hard,4,measured,same,True,,,0.9634,0.9634,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,1,1
 harder,ragged_and_16_sides,typical,1,measured,same,True,,,0.9823,0.9823,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
 harder,ragged_and_16_sides,typical,2,measured,same,True,,,0.9816,0.9816,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,1,1
 harder,ragged_and_16_sides,typical,3,measured,same,True,,,0.9784,0.9784,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,1,1
+harder,ragged_and_16_sides,typical,4,measured,better,False,probes_passed,,0.982,0.9842,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.03,1,1
 harder,ragged_and_9_sides,clean,1,measured,better,False,iou probes_passed,,0.984,0.9916,1.0,1.0,4,5,0.0,0.0,0.76,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_9_sides,clean,2,measured,better,False,iou probes_passed,,0.9838,0.99,1.0,1.0,4,5,0.0,0.0,0.77,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_9_sides,clean,3,measured,better,False,iou probes_passed,,0.9812,0.9894,1.0,1.0,4,5,0.0,0.0,0.0,0.0,1.44,1.44,0.01,0.01,1,1
+harder,ragged_and_9_sides,clean,4,measured,better,False,iou probes_passed,,0.9836,0.9921,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,1,1
 harder,ragged_and_9_sides,hard,1,measured,better,False,iou probes_passed,,0.9492,0.9551,1.0,1.0,4,5,0.0,0.0,0.43,0.43,0.0,0.0,0.03,0.05,1,1
 harder,ragged_and_9_sides,hard,2,measured,better,False,probes_passed,,0.9428,0.9478,1.0,1.0,4,5,0.0,0.0,1.44,0.77,0.0,0.0,0.05,0.07,1,1
 harder,ragged_and_9_sides,hard,3,measured,better,False,iou probes_passed,,0.9337,0.942,1.0,1.0,4,5,0.0,0.0,0.81,0.6,0.0,0.3,0.09,0.09,2,2
 harder,ragged_and_9_sides,hard,3,tidied,mixed,False,iou probes_passed,lost_m2,0.908,0.9154,1.0,1.0,2,3,0.0,0.0,5.21,6.16,0.72,8.17,0.21,0.18,2,2
+harder,ragged_and_9_sides,hard,4,measured,better,False,probes_passed,,0.9608,0.9648,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.03,1,1
 harder,ragged_and_9_sides,typical,1,measured,better,False,iou probes_passed,,0.9765,0.9847,1.0,1.0,4,5,0.0,0.0,0.79,0.0,0.0,0.0,0.03,0.03,1,1
 harder,ragged_and_9_sides,typical,2,measured,better,False,iou probes_passed,,0.9757,0.9842,1.0,1.0,4,5,0.0,0.0,0.8,0.0,0.0,0.0,0.03,0.03,1,1
 harder,ragged_and_9_sides,typical,3,measured,better,False,iou probes_passed,,0.9727,0.9807,1.0,1.0,4,5,0.0,0.0,0.77,0.0,0.0,0.0,0.04,0.03,1,1
+harder,ragged_and_9_sides,typical,4,measured,better,False,iou probes_passed,,0.9764,0.9846,1.0,1.0,4,5,0.0,0.0,0.26,0.0,0.0,0.0,0.02,0.03,1,1
 harder,ragged_gap,clean,1,measured,same,True,,,0.9929,0.9929,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,8,8
 harder,ragged_gap,clean,1,tidied,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8603,0.9753,0.833,1.0,3,5,97.8,0.0,98.73,0.0,0.0,0.0,0.02,0.02,8,8
 harder,ragged_gap,clean,2,measured,same,True,,,0.9918,0.9918,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,8,8
 harder,ragged_gap,clean,2,tidied,better,False,iou probes_passed stray_m2,,0.9223,0.9734,1.0,1.0,4,5,0.0,0.0,1.78,0.0,0.0,0.0,0.03,0.03,8,8
 harder,ragged_gap,clean,3,measured,same,True,,,0.9866,0.9866,1.0,1.0,3,3,0.0,0.0,2.48,2.48,1.44,1.44,0.01,0.01,8,8
 harder,ragged_gap,clean,3,tidied,better,False,iou probes_passed stray_m2,,0.9145,0.9682,1.0,1.0,2,4,0.0,0.0,15.09,2.54,0.0,0.0,0.05,0.03,8,8
+harder,ragged_gap,clean,4,measured,same,True,,,0.988,0.988,1.0,1.0,4,4,0.0,0.0,1.71,1.71,0.0,0.0,0.02,0.02,8,8
+harder,ragged_gap,clean,4,tidied,better,False,iou probes_passed stray_m2,,0.9204,0.9674,1.0,1.0,2,3,0.0,0.0,4.77,2.39,0.0,0.0,0.02,0.02,8,8
 harder,ragged_gap,hard,1,measured,same,True,,,0.9472,0.9472,1.0,1.0,4,4,0.0,0.0,1.64,1.64,1.82,1.82,0.05,0.05,8,8
 harder,ragged_gap,hard,1,tidied,better,False,iou probes_passed stray_m2 lost_m2,,0.9308,0.9596,1.0,1.0,3,5,0.0,0.0,5.02,1.37,1.34,0.0,0.15,0.08,8,8
 harder,ragged_gap,hard,2,measured,same,True,,,0.944,0.944,1.0,1.0,3,3,0.0,0.0,0.6,0.6,2.7,2.7,0.05,0.05,8,8
 harder,ragged_gap,hard,2,tidied,better,False,iou recall invented_m2 stray_m2,,0.8028,0.9546,0.833,1.0,3,3,121.4,0.0,210.65,3.24,0.0,0.0,0.09,0.09,8,8
 harder,ragged_gap,hard,3,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8525,0.9208,0.833,1.0,2,3,98.5,0.0,99.59,1.45,1.87,1.87,0.09,0.11,2,2
 harder,ragged_gap,hard,3,tidied,mixed,False,iou recall invented_m2 stray_m2,lost_m2 radius_err_med_pct,0.8487,0.9217,0.833,1.0,2,2,98.5,0.0,104.51,8.02,2.07,10.86,0.21,0.36,2,2
+harder,ragged_gap,hard,4,measured,better,False,iou recall probes_passed invented_m2 stray_m2,,0.8736,0.9483,0.833,1.0,2,3,95.4,0.0,95.04,0.0,14.11,14.13,0.05,0.05,8,8
+harder,ragged_gap,hard,4,tidied,better,False,iou probes_passed stray_m2,,0.9145,0.9627,1.0,1.0,2,4,0.0,0.0,26.09,2.9,0.62,0.0,0.15,0.08,8,8
 harder,ragged_gap,typical,1,measured,same,True,,,0.9864,0.9864,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,8,8
 harder,ragged_gap,typical,1,tidied,better,False,iou probes_passed stray_m2,,0.9197,0.9663,1.0,1.0,2,4,0.0,0.0,3.79,0.29,0.74,0.0,0.04,0.04,8,8
 harder,ragged_gap,typical,2,measured,same,True,,,0.9824,0.9824,1.0,1.0,4,4,0.0,0.0,1.26,1.26,0.0,0.0,0.03,0.03,8,8
 harder,ragged_gap,typical,2,tidied,better,False,iou probes_passed stray_m2,,0.9203,0.9673,1.0,1.0,3,4,0.0,0.0,3.85,2.08,0.0,0.0,0.05,0.02,8,8
 harder,ragged_gap,typical,3,measured,same,True,,,0.9775,0.9775,1.0,1.0,4,4,0.0,0.0,2.04,2.04,0.0,0.0,0.03,0.03,8,8
 harder,ragged_gap,typical,3,tidied,better,False,iou,,0.9227,0.9673,1.0,1.0,4,4,0.0,0.0,2.25,1.71,0.38,0.0,0.14,0.04,8,8
+harder,ragged_gap,typical,4,measured,same,True,,,0.9855,0.9855,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,8,8
+harder,ragged_gap,typical,4,tidied,better,False,iou probes_passed,,0.9204,0.9674,1.0,1.0,3,4,0.0,0.0,2.02,1.55,0.0,0.0,0.12,0.07,8,8
 default,ring_5_discs,clean,1,measured,better,False,radius_err_med_pct,,0.9959,0.9978,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.22,0.09,5,5
 default,ring_5_discs,clean,1,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8762,0.9602,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.22,0.06,5,5
 default,ring_5_discs,clean,2,measured,better,False,radius_err_med_pct,,0.9946,0.9966,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.23,0.09,5,5
 default,ring_5_discs,clean,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8728,0.9572,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.02,5,5
 default,ring_5_discs,clean,3,measured,better,False,radius_err_med_pct,,0.9874,0.9895,1.0,1.0,2,2,0.0,0.0,0.0,0.0,1.44,1.44,0.22,0.11,5,5
 default,ring_5_discs,clean,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.875,0.9601,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.29,0.06,5,5
+default,ring_5_discs,clean,4,measured,better,False,radius_err_med_pct,,0.9942,0.9965,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.23,0.05,5,5
+default,ring_5_discs,clean,4,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8753,0.9601,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.08,5,5
 default,ring_5_discs,hard,1,measured,same,False,,,0.91,0.9126,1.0,1.0,2,2,0.0,0.0,0.43,0.43,0.0,0.0,0.5,0.5,5,5
 default,ring_5_discs,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8686,0.9568,1.0,1.0,1,2,2.7,0.0,19.51,0.0,0.0,0.0,0.65,0.54,5,5
 default,ring_5_discs,hard,2,measured,same,False,,,0.9094,0.9122,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.18,0.26,5,5
 default,ring_5_discs,hard,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8979,0.9408,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,1.24,0.38,5,5
 default,ring_5_discs,hard,3,measured,better,False,radius_err_med_pct,,0.9196,0.9223,1.0,1.0,2,2,0.0,0.0,0.27,0.27,0.0,0.0,0.25,0.14,5,5
 default,ring_5_discs,hard,3,tidied,better,False,iou radius_err_med_pct,,0.8966,0.946,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,1.48,0.4,5,5
+default,ring_5_discs,hard,4,measured,better,False,radius_err_med_pct,,0.894,0.897,1.0,1.0,2,2,0.0,0.0,0.0,0.0,6.6,6.6,0.61,0.38,5,5
+default,ring_5_discs,hard,4,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.7795,0.9662,1.0,1.0,2,2,4.3,0.0,76.95,0.0,0.0,0.0,0.58,0.44,5,5
 default,ring_5_discs,typical,1,measured,better,False,radius_err_med_pct,,0.9807,0.9835,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.29,0.07,5,5
 default,ring_5_discs,typical,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8483,0.9553,1.0,1.0,0,2,3.5,0.0,14.92,0.0,0.0,0.0,0.49,0.19,5,5
 default,ring_5_discs,typical,2,measured,better,False,radius_err_med_pct,,0.9798,0.9824,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.24,0.04,5,5
 default,ring_5_discs,typical,2,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8379,0.9559,1.0,1.0,1,2,4.5,0.0,22.02,0.0,0.0,0.0,0.63,0.09,5,5
 default,ring_5_discs,typical,3,measured,same,False,,,0.9667,0.9683,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.03,5,5
 default,ring_5_discs,typical,3,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.7296,0.9456,1.0,1.0,1,2,9.3,0.0,105.11,0.0,0.0,0.0,0.74,0.1,5,5
+default,ring_5_discs,typical,4,measured,better,False,radius_err_med_pct,,0.9804,0.983,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.21,0.04,5,5
+default,ring_5_discs,typical,4,tidied,better,False,iou probes_passed,,0.8722,0.9559,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.1,5,5
 default,ring_6_discs,clean,1,measured,better,False,radius_err_med_pct,,0.9955,0.9983,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.02,6,6
 default,ring_6_discs,clean,1,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8815,0.9613,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.02,6,6
 default,ring_6_discs,clean,2,measured,better,False,radius_err_med_pct,,0.9944,0.9968,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.28,0.03,6,6
 default,ring_6_discs,clean,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8783,0.9592,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.05,6,6
 default,ring_6_discs,clean,3,measured,same,False,,,0.9886,0.9903,1.0,1.0,2,2,0.0,0.0,0.0,0.0,1.44,1.44,0.05,0.05,6,6
 default,ring_6_discs,clean,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8806,0.9617,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.03,6,6
+default,ring_6_discs,clean,4,measured,better,False,radius_err_med_pct,,0.9944,0.9967,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.07,6,6
+default,ring_6_discs,clean,4,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8805,0.9617,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.48,0.04,6,6
 default,ring_6_discs,hard,1,measured,better,False,radius_err_med_pct,,0.9156,0.9201,1.0,1.0,2,2,0.0,0.0,0.65,0.65,0.0,0.0,0.9,0.48,6,6
 default,ring_6_discs,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.756,0.9588,1.0,1.0,1,2,18.0,0.0,104.98,0.0,0.0,0.0,0.8,0.3,6,6
 default,ring_6_discs,hard,2,measured,same,False,,,0.9161,0.9197,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.18,0.18,6,6
 default,ring_6_discs,hard,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.9018,0.9433,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,1.15,0.4,6,6
 default,ring_6_discs,hard,3,measured,better,False,radius_err_med_pct,,0.9181,0.9223,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.68,0.2,6,6
 default,ring_6_discs,hard,3,tidied,better,False,iou radius_err_med_pct,,0.9004,0.9472,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,1.48,0.55,6,6
+default,ring_6_discs,hard,4,measured,better,False,radius_err_med_pct,,0.9107,0.9136,0.875,0.875,2,2,0.0,0.0,0.0,0.0,8.58,8.58,0.75,0.33,6,6
+default,ring_6_discs,hard,4,tidied,better,False,iou radius_err_med_pct,,0.9085,0.9684,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.65,0.38,6,6
 default,ring_6_discs,typical,1,measured,better,False,radius_err_med_pct,,0.982,0.9851,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.05,6,6
 default,ring_6_discs,typical,1,tidied,better,False,iou probes_passed stray_m2 radius_err_med_pct,,0.8694,0.957,1.0,1.0,0,2,0.0,0.0,5.09,0.0,0.0,0.0,0.62,0.15,6,6
 default,ring_6_discs,typical,2,measured,better,False,radius_err_med_pct,,0.9806,0.9838,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.08,6,6
 default,ring_6_discs,typical,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8772,0.958,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,0.9,0.15,6,6
 default,ring_6_discs,typical,3,measured,better,False,radius_err_med_pct,,0.9678,0.9711,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.03,6,6
 default,ring_6_discs,typical,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8758,0.9486,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,0.92,0.03,6,6
+default,ring_6_discs,typical,4,measured,better,False,radius_err_med_pct,,0.9817,0.9843,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.05,6,6
+default,ring_6_discs,typical,4,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8652,0.9581,1.0,1.0,0,2,1.5,0.0,8.51,0.0,0.0,0.0,0.2,0.05,6,6
 default,ring_8_discs,clean,1,measured,better,False,radius_err_med_pct,,0.9951,0.9978,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.05,8,8
 default,ring_8_discs,clean,1,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8893,0.9644,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.02,8,8
 default,ring_8_discs,clean,2,measured,better,False,radius_err_med_pct,,0.9948,0.9967,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.1,8,8
 default,ring_8_discs,clean,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8866,0.962,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.02,8,8
 default,ring_8_discs,clean,3,measured,better,False,radius_err_med_pct,,0.989,0.991,1.0,1.0,2,2,0.0,0.0,0.0,0.0,1.44,1.44,0.28,0.02,8,8
 default,ring_8_discs,clean,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8885,0.9642,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.42,0.07,8,8
+default,ring_8_discs,clean,4,measured,better,False,radius_err_med_pct,,0.9947,0.9967,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.07,8,8
+default,ring_8_discs,clean,4,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8885,0.9646,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.02,8,8
 default,ring_8_discs,hard,1,measured,better,False,radius_err_med_pct,,0.9275,0.9318,1.0,1.0,2,2,0.0,0.0,0.5,0.5,0.0,0.0,0.5,0.32,8,8
 default,ring_8_discs,hard,1,tidied,better,False,iou probes_passed radius_err_med_pct,,0.9157,0.9629,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,0.73,0.28,8,8
 default,ring_8_discs,hard,2,measured,better,False,iou radius_err_med_pct,,0.926,0.9313,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.98,0.33,8,8
 default,ring_8_discs,hard,2,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8458,0.9453,1.0,1.0,2,2,11.6,0.0,45.08,0.0,0.0,0.0,0.83,0.58,8,8
 default,ring_8_discs,hard,3,measured,same,False,,,0.9369,0.9411,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.28,0.28,8,8
 default,ring_8_discs,hard,3,tidied,better,False,iou stray_m2 radius_err_med_pct,,0.8967,0.9547,1.0,1.0,2,2,0.0,0.0,8.79,0.0,0.0,0.0,1.4,0.3,8,8
+default,ring_8_discs,hard,4,measured,better,False,radius_err_med_pct,,0.9215,0.9254,1.0,1.0,2,2,0.0,0.0,0.4,0.4,5.16,5.16,0.48,0.33,8,8
+default,ring_8_discs,hard,4,tidied,better,False,iou invented_m2 stray_m2,,0.7949,0.9709,1.0,1.0,2,2,9.8,0.0,94.16,0.0,0.0,0.0,0.22,0.25,8,8
 default,ring_8_discs,typical,1,measured,better,False,radius_err_med_pct,,0.9836,0.9866,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.05,8,8
 default,ring_8_discs,typical,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.872,0.9598,1.0,1.0,0,2,1.7,0.0,10.44,0.0,0.0,0.0,0.6,0.1,8,8
 default,ring_8_discs,typical,2,measured,better,False,radius_err_med_pct,,0.9828,0.9854,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.03,8,8
 default,ring_8_discs,typical,2,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8857,0.9609,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,0.85,0.1,8,8
 default,ring_8_discs,typical,3,measured,better,False,radius_err_med_pct,,0.9733,0.9757,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.05,8,8
 default,ring_8_discs,typical,3,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8841,0.952,1.0,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,0.98,0.1,8,8
+default,ring_8_discs,typical,4,measured,better,False,radius_err_med_pct,,0.9827,0.9859,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.04,8,8
+default,ring_8_discs,typical,4,tidied,better,False,iou probes_passed radius_err_med_pct,,0.8861,0.9611,1.0,1.0,0,2,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.02,8,8
 harder,ring_aside,clean,1,measured,same,False,,,0.9801,0.9815,1.0,1.0,4,4,0.0,0.0,0.0,0.0,6.76,6.76,0.03,0.03,6,6
 harder,ring_aside,clean,1,tidied,better,False,iou recall probes_passed lost_m2 radius_err_med_pct,,0.6651,0.9566,0.889,1.0,1,4,0.0,0.0,0.0,0.0,138.82,0.0,0.5,0.02,6,6
 harder,ring_aside,clean,2,measured,same,False,,,0.9936,0.9945,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.06,6,6
 harder,ring_aside,clean,2,tidied,better,False,iou recall probes_passed stray_m2 lost_m2 radius_err_med_pct,,0.6832,0.9568,0.889,1.0,0,4,0.0,0.0,2.08,0.0,132.99,0.0,0.34,0.02,6,6
 harder,ring_aside,clean,3,measured,same,False,,,0.9875,0.9896,1.0,1.0,4,4,0.0,0.0,0.0,0.0,1.44,1.44,0.13,0.03,6,6
 harder,ring_aside,clean,3,tidied,mixed,False,probes_passed lost_m2 radius_err_med_pct,invented_m2 stray_m2,0.6878,0.6927,0.889,0.889,1,3,0.0,3.5,0.0,38.7,138.82,71.18,0.47,0.22,6,6
+harder,ring_aside,clean,4,measured,same,False,,,0.9934,0.9946,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.02,6,6
+harder,ring_aside,clean,4,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7199,0.9606,0.889,1.0,2,4,1.4,0.0,27.76,0.0,18.83,0.0,0.66,0.06,6,6
 harder,ring_aside,hard,1,measured,same,False,,,0.9072,0.9084,1.0,1.0,4,4,0.0,0.0,1.16,1.16,0.0,0.0,0.49,0.49,6,6
 harder,ring_aside,hard,1,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6728,0.9421,0.889,1.0,0,4,24.7,0.0,68.91,0.0,47.76,0.0,0.91,0.38,6,6
 harder,ring_aside,hard,2,measured,better,False,radius_err_med_pct,,0.8994,0.8993,1.0,1.0,4,4,0.0,0.0,0.7,0.7,0.0,0.0,0.62,0.38,6,6
 harder,ring_aside,hard,2,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6052,0.927,0.889,1.0,0,4,35.8,0.0,99.62,0.0,92.04,0.0,1.75,0.71,6,6
 harder,ring_aside,hard,3,measured,better,False,radius_err_med_pct,,0.8996,0.9029,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.53,0.41,6,6
 harder,ring_aside,hard,3,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6837,0.9256,0.889,1.0,1,4,12.7,0.0,33.6,0.0,37.95,0.0,3.09,1.13,6,6
+harder,ring_aside,hard,4,measured,same,False,,,0.9094,0.9118,0.889,0.889,4,4,0.0,0.0,0.0,0.0,5.38,5.38,0.25,0.24,6,6
+harder,ring_aside,hard,4,tidied,better,False,iou probes_passed stray_m2 lost_m2 radius_err_med_pct,,0.7247,0.9554,1.0,1.0,1,4,0.0,0.0,16.12,0.0,9.89,0.0,1.66,0.59,6,6
 harder,ring_aside,typical,1,measured,same,False,,,0.9752,0.9773,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.04,6,6
 harder,ring_aside,typical,1,tidied,better,False,iou recall probes_passed stray_m2 lost_m2 radius_err_med_pct,,0.7133,0.9526,0.889,1.0,1,4,0.0,0.0,23.71,0.0,21.96,0.0,0.75,0.09,6,6
 harder,ring_aside,typical,2,measured,same,False,,,0.9726,0.9746,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.06,6,6
 harder,ring_aside,typical,2,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6964,0.9518,0.889,1.0,1,4,6.4,0.0,27.44,0.0,40.59,0.0,1.38,0.31,6,6
 harder,ring_aside,typical,3,measured,same,False,,,0.9515,0.9537,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.03,6,6
 harder,ring_aside,typical,3,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.6844,0.9331,0.889,1.0,0,4,3.5,0.0,30.93,0.0,57.17,0.0,1.25,0.06,6,6
+harder,ring_aside,typical,4,measured,same,False,,,0.9745,0.9763,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,6,6
+harder,ring_aside,typical,4,tidied,better,False,iou recall probes_passed lost_m2 radius_err_med_pct,,0.6855,0.9487,0.889,1.0,1,4,0.0,0.0,0.0,0.0,138.82,0.0,0.59,0.31,6,6
 default,small_disc,clean,1,measured,better,False,radius_err_med_pct,,0.9949,0.9982,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.35,0.02,6,6
 default,small_disc,clean,1,tidied,mixed,False,iou probes_passed radius_err_med_pct,invented_m2 stray_m2,0.8433,0.9251,1.0,1.0,0,1,3.3,4.2,10.05,11.55,0.0,0.0,1.85,0.36,6,6
 default,small_disc,clean,2,measured,better,False,radius_err_med_pct,,0.9934,0.9966,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.03,6,6
 default,small_disc,clean,2,tidied,mixed,False,iou probes_passed radius_err_med_pct,invented_m2 stray_m2,0.8398,0.922,1.0,1.0,0,1,3.5,4.1,10.0,11.48,0.0,0.0,1.92,0.45,6,6
 default,small_disc,clean,3,measured,better,False,radius_err_med_pct,,0.9864,0.9889,1.0,1.0,2,2,0.0,0.0,0.0,0.0,1.44,1.44,0.16,0.04,6,6
 default,small_disc,clean,3,tidied,mixed,False,iou probes_passed radius_err_med_pct,invented_m2 stray_m2,0.8418,0.9249,1.0,1.0,0,1,3.1,4.1,9.89,11.54,0.0,0.0,2.02,0.39,6,6
+default,small_disc,clean,4,measured,better,False,radius_err_med_pct,,0.9935,0.9965,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.04,6,6
+default,small_disc,clean,4,tidied,mixed,False,iou probes_passed radius_err_med_pct,invented_m2 stray_m2,0.8416,0.9249,1.0,1.0,0,1,3.1,4.2,9.95,11.56,0.0,0.0,1.99,0.35,6,6
 default,small_disc,hard,1,measured,better,False,radius_err_med_pct,,0.9042,0.9084,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.59,0.36,6,6
 default,small_disc,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.7585,0.9188,1.0,1.0,0,1,12.6,3.9,74.83,10.82,0.0,0.0,1.83,0.96,6,6
 default,small_disc,hard,2,measured,better,False,radius_err_med_pct,,0.9036,0.908,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.63,0.31,6,6
 default,small_disc,hard,2,tidied,mixed,False,iou probes_passed stray_m2 radius_err_med_pct,invented_m2,0.8449,0.9044,1.0,1.0,0,1,3.6,3.8,14.06,10.74,0.0,0.0,2.48,1.01,6,6
 default,small_disc,hard,3,measured,better,False,radius_err_med_pct,,0.9124,0.9172,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.79,0.31,6,6
 default,small_disc,hard,3,tidied,mixed,False,iou probes_passed radius_err_med_pct,invented_m2,0.8615,0.9041,1.0,1.0,0,1,3.0,3.9,9.76,10.75,0.0,0.0,2.01,0.99,6,6
+default,small_disc,hard,4,measured,better,False,radius_err_med_pct,,0.8899,0.8923,0.857,0.857,2,2,0.0,0.0,0.0,0.0,8.82,8.82,0.54,0.35,6,6
+default,small_disc,hard,4,tidied,mixed,False,iou probes_passed radius_err_med_pct,invented_m2,0.87,0.9265,1.0,1.0,0,1,3.3,3.8,9.7,10.62,0.0,0.0,1.96,1.08,6,6
 default,small_disc,typical,1,measured,better,False,radius_err_med_pct,,0.9791,0.9822,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.05,6,6
 default,small_disc,typical,1,tidied,better,False,iou probes_passed stray_m2 radius_err_med_pct,,0.8213,0.92,1.0,1.0,0,1,4.0,4.0,19.95,11.33,0.0,0.0,2.16,0.55,6,6
 default,small_disc,typical,2,measured,better,False,radius_err_med_pct,,0.9761,0.9801,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.11,6,6
 default,small_disc,typical,2,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.8364,0.9182,1.0,1.0,1,1,2.4,3.8,9.52,11.18,0.0,0.0,2.38,0.74,6,6
 default,small_disc,typical,3,measured,better,False,radius_err_med_pct,,0.9624,0.9652,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.03,6,6
 default,small_disc,typical,3,tidied,mixed,False,iou radius_err_med_pct,invented_m2 stray_m2,0.835,0.9088,1.0,1.0,1,1,2.7,3.8,9.52,11.21,0.31,0.0,2.39,0.72,6,6
+default,small_disc,typical,4,measured,better,False,radius_err_med_pct,,0.9776,0.9814,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.09,6,6
+default,small_disc,typical,4,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8249,0.9209,1.0,1.0,0,1,5.7,4.1,19.59,11.52,0.29,0.0,1.5,0.4,6,6
 default,spokes,clean,1,measured,mixed,False,iou invented_m2 stray_m2,lost_m2,0.8695,0.898,0.857,0.857,2,2,1.8,0.0,23.66,15.81,19.41,22.21,0.05,0.06,12,12
 default,spokes,clean,1,tidied,better,False,iou recall,,0.7645,0.9065,0.857,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.03,12,12
 default,spokes,clean,2,measured,better,False,iou recall lost_m2,,0.9502,0.9718,0.929,1.0,2,2,0.0,0.0,0.0,0.0,2.2,0.0,0.06,0.04,12,12
 default,spokes,clean,2,tidied,better,False,iou recall,,0.7363,0.9259,0.643,1.0,2,2,0.0,0.0,0.43,0.0,0.47,0.0,0.05,0.04,12,12
 default,spokes,clean,3,measured,better,False,iou invented_m2 stray_m2,,0.9289,0.9496,0.929,0.929,2,2,1.4,0.0,9.65,0.0,4.77,4.77,0.07,0.07,12,12
 default,spokes,clean,3,tidied,better,False,iou recall,,0.7508,0.933,0.714,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,12,12
+default,spokes,clean,4,measured,same,False,,,0.968,0.9673,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,12,12
+default,spokes,clean,4,tidied,better,False,iou recall probes_passed,,0.7604,0.9295,0.786,1.0,1,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.04,12,12
 default,spokes,hard,1,measured,same,False,,,0.8393,0.8386,0.929,0.929,2,2,0.0,0.0,0.0,0.0,1.85,1.81,0.05,0.05,12,12
 default,spokes,hard,1,tidied,better,False,iou recall invented_m2 stray_m2,,0.7627,0.9363,0.857,1.0,2,2,8.0,0.0,27.32,0.0,0.0,0.0,0.17,0.11,12,12
 default,spokes,hard,2,measured,same,False,,,0.8724,0.8711,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.69,0.69,0.1,0.1,12,12
 default,spokes,hard,2,tidied,better,False,iou recall,,0.8152,0.864,0.929,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.11,12,12
 default,spokes,hard,3,measured,same,True,,,0.8226,0.8226,1.0,1.0,2,2,0.0,0.0,0.38,0.38,0.0,0.0,0.09,0.09,12,12
 default,spokes,hard,3,tidied,better,False,iou recall,,0.7811,0.86,0.929,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.1,12,12
+default,spokes,hard,4,measured,same,False,,,0.8804,0.8795,1.0,1.0,2,2,0.0,0.0,0.29,0.29,0.0,0.0,0.08,0.08,12,12
+default,spokes,hard,4,tidied,better,False,iou recall invented_m2 stray_m2,,0.7541,0.9421,0.929,1.0,2,2,2.2,0.0,28.2,0.0,0.0,0.0,0.16,0.07,12,12
 default,spokes,typical,1,measured,same,False,,,0.9471,0.9464,0.929,0.929,2,2,0.0,0.0,0.0,0.0,5.35,5.35,0.06,0.06,12,12
 default,spokes,typical,1,tidied,better,False,iou recall invented_m2 stray_m2,,0.5841,0.8965,0.571,1.0,2,2,19.2,0.0,103.64,0.0,0.3,0.0,0.08,0.05,12,12
 default,spokes,typical,2,measured,same,False,,,0.9522,0.9515,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,12,12
 default,spokes,typical,2,tidied,better,False,iou recall,,0.7638,0.9072,0.786,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.03,12,12
 default,spokes,typical,3,measured,same,False,,,0.946,0.9452,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.06,12,12
 default,spokes,typical,3,tidied,better,False,iou recall,,0.7346,0.8707,0.714,0.857,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.15,0.09,12,12
+default,spokes,typical,4,measured,same,False,,,0.9613,0.9605,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,12,12
+default,spokes,typical,4,tidied,better,False,iou recall,,0.7544,0.9197,0.643,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.14,0.07,12,12
 default,spokes_one_missing,clean,1,measured,mixed,False,iou invented_m2 stray_m2,lost_m2,0.8669,0.8926,0.846,0.846,1,1,1.7,0.0,23.32,15.28,19.41,22.21,0.08,0.07,12,12
 default,spokes_one_missing,clean,1,tidied,better,False,iou recall,,0.7585,0.8816,0.846,1.0,0,0,0.0,0.0,13.94,13.94,0.0,0.0,0.02,0.01,12,12
 default,spokes_one_missing,clean,2,measured,same,False,,,0.9699,0.9692,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,12,12
 default,spokes_one_missing,clean,2,tidied,better,False,iou recall,,0.7384,0.8699,0.769,1.0,0,0,0.0,0.0,13.96,13.96,0.0,0.0,0.03,0.02,12,12
 default,spokes_one_missing,clean,3,measured,same,False,,,0.9565,0.9562,0.923,0.923,1,1,0.0,0.0,0.0,0.0,6.11,6.11,0.04,0.04,12,12
 default,spokes_one_missing,clean,3,tidied,better,False,iou recall,,0.739,0.8868,0.769,1.0,0,0,0.0,0.0,13.94,13.91,0.0,0.0,0.05,0.03,12,12
+default,spokes_one_missing,clean,4,measured,same,False,,,0.9678,0.9671,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,12,12
+default,spokes_one_missing,clean,4,tidied,better,False,iou recall,,0.7366,0.8908,0.769,0.923,0,0,0.0,0.0,14.86,13.96,0.95,0.0,0.05,0.02,12,12
 default,spokes_one_missing,hard,1,measured,same,False,,,0.8453,0.8444,0.923,0.923,1,1,0.0,0.0,0.0,0.0,1.85,1.81,0.07,0.07,12,12
 default,spokes_one_missing,hard,1,tidied,better,False,iou recall invented_m2 stray_m2 radius_err_med_pct,,0.731,0.9059,0.846,1.0,0,0,11.5,0.0,47.56,10.77,0.0,0.0,0.19,0.08,12,12
 default,spokes_one_missing,hard,2,measured,same,True,,,0.8655,0.8655,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.91,0.91,0.08,0.08,12,12
 default,spokes_one_missing,hard,2,tidied,better,False,iou recall,,0.7976,0.8513,0.923,1.0,0,0,0.0,0.0,14.12,13.83,0.0,0.0,0.07,0.09,12,12
 default,spokes_one_missing,hard,3,measured,same,False,,,0.8575,0.8568,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,12,12
 default,spokes_one_missing,hard,3,tidied,better,False,iou recall invented_m2 stray_m2,,0.7585,0.8616,0.846,1.0,0,0,1.3,0.0,22.65,13.89,0.0,0.0,0.05,0.07,12,12
+default,spokes_one_missing,hard,4,measured,same,False,,,0.8704,0.8695,1.0,1.0,1,1,0.0,0.0,0.35,0.35,0.0,0.0,0.09,0.09,12,12
+default,spokes_one_missing,hard,4,tidied,better,False,iou recall invented_m2 stray_m2,,0.7444,0.9042,0.923,1.0,0,0,3.4,0.0,42.6,13.8,0.0,0.0,0.13,0.08,12,12
 default,spokes_one_missing,typical,1,measured,same,False,,,0.9526,0.9518,0.923,0.923,1,1,0.0,0.0,0.0,0.0,5.35,5.35,0.06,0.06,12,12
 default,spokes_one_missing,typical,1,tidied,better,False,iou recall stray_m2,,0.6687,0.8785,0.769,1.0,0,0,0.0,0.0,69.41,13.92,0.0,0.0,0.04,0.03,12,12
 default,spokes_one_missing,typical,2,measured,same,False,,,0.9568,0.9561,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,12,12
 default,spokes_one_missing,typical,2,tidied,better,False,iou recall,,0.7398,0.8826,0.769,1.0,0,0,0.0,0.0,13.91,13.89,0.0,0.0,0.02,0.02,12,12
 default,spokes_one_missing,typical,3,measured,same,False,,,0.9414,0.9408,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.05,12,12
 default,spokes_one_missing,typical,3,tidied,better,False,iou recall,,0.7183,0.8543,0.692,0.846,0,0,0.0,0.0,13.95,13.92,0.0,0.0,0.15,0.08,12,12
+default,spokes_one_missing,typical,4,measured,same,False,,,0.9623,0.9616,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.06,12,12
+default,spokes_one_missing,typical,4,tidied,better,False,iou recall,,0.7248,0.889,0.615,0.923,0,0,0.0,0.0,13.96,13.96,0.0,0.0,0.14,0.07,12,12
 default,standing_islands,clean,1,measured,same,True,,,0.9995,0.9995,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,7,7
 default,standing_islands,clean,1,tidied,better,False,iou radius_err_med_pct,,0.983,0.995,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.17,7,7
 default,standing_islands,clean,2,measured,same,True,,,0.9994,0.9994,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,7,7
 default,standing_islands,clean,2,tidied,better,False,iou radius_err_med_pct,,0.9823,0.9941,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.47,0.13,7,7
 default,standing_islands,clean,3,measured,same,True,,,0.9996,0.9996,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,7,7
 default,standing_islands,clean,3,tidied,better,False,iou radius_err_med_pct,,0.9826,0.9944,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.37,0.1,7,7
+default,standing_islands,clean,4,measured,same,True,,,0.9996,0.9996,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,7,7
+default,standing_islands,clean,4,tidied,better,False,iou,,0.9826,0.9945,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.27,0.17,7,7
 default,standing_islands,hard,1,measured,same,True,,,0.996,0.996,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.17,0.17,7,7
 default,standing_islands,hard,1,tidied,better,False,iou radius_err_med_pct,,0.9873,0.9953,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.27,0.13,7,7
 default,standing_islands,hard,2,measured,same,True,,,0.9945,0.9945,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.13,7,7
 default,standing_islands,hard,2,tidied,better,False,iou,,0.9867,0.9935,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.03,7,7
 default,standing_islands,hard,3,measured,same,True,,,0.9953,0.9953,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.25,7,7
 default,standing_islands,hard,3,tidied,better,False,iou radius_err_med_pct,,0.987,0.9945,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.57,0.33,7,7
+default,standing_islands,hard,4,measured,same,True,,,0.9945,0.9945,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.43,0.43,7,7
+default,standing_islands,hard,4,tidied,better,False,iou radius_err_med_pct,,0.987,0.9959,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.57,0.07,7,7
 default,standing_islands,typical,1,measured,same,True,,,0.9995,0.9995,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,7,7
 default,standing_islands,typical,1,tidied,better,False,iou,,0.9823,0.9942,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.37,0.3,7,7
 default,standing_islands,typical,2,measured,same,True,,,0.9977,0.9977,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1,7,7
 default,standing_islands,typical,2,tidied,better,False,iou radius_err_med_pct,,0.9825,0.9941,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.33,0.13,7,7
 default,standing_islands,typical,3,measured,same,True,,,0.9961,0.9961,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,7,7
 default,standing_islands,typical,3,tidied,better,False,iou,,0.9822,0.9928,1.0,1.0,2,2,0.0,0.0,0.43,0.0,0.0,0.0,0.27,0.27,7,7
+default,standing_islands,typical,4,measured,same,True,,,0.9979,0.9979,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,7,7
+default,standing_islands,typical,4,tidied,better,False,iou radius_err_med_pct,,0.9823,0.9939,1.0,1.0,2,2,0.0,0.0,0.0,0.0,0.0,0.0,0.57,0.1,7,7
 default,star,clean,1,measured,same,True,,,0.985,0.985,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,5,5
 default,star,clean,1,tidied,better,False,iou,,0.8931,0.9588,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,5,5
 default,star,clean,2,measured,same,True,,,0.9841,0.9841,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,5,5
 default,star,clean,2,tidied,better,False,iou,,0.892,0.9605,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.02,5,5
 default,star,clean,3,measured,same,True,,,0.9752,0.9752,1.0,1.0,3,3,0.0,0.0,0.0,0.0,1.44,1.44,0.01,0.01,5,5
 default,star,clean,3,tidied,better,False,iou,,0.8926,0.9575,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.02,5,5
+default,star,clean,4,measured,same,False,,,0.9815,0.9807,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,5,5
+default,star,clean,4,tidied,better,False,iou,,0.8922,0.9594,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.02,5,5
 default,star,hard,1,measured,same,True,,,0.9004,0.9004,1.0,1.0,3,3,0.0,0.0,1.21,1.21,0.0,0.0,0.1,0.1,5,5
 default,star,hard,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8041,0.9328,1.0,1.0,3,3,19.6,0.0,79.45,0.0,0.0,0.0,0.25,0.03,5,5
 default,star,hard,2,measured,better,False,iou lost_m2,,0.8605,0.8821,1.0,1.0,3,3,0.0,0.0,0.0,0.0,9.42,0.0,0.17,0.17,5,5
 default,star,hard,2,tidied,better,False,iou stray_m2,,0.8731,0.9011,1.0,1.0,3,3,0.0,0.0,7.34,0.0,0.0,0.0,0.14,0.1,5,5
 default,star,hard,3,measured,same,True,,,0.9077,0.9077,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.07,5,5
 default,star,hard,3,tidied,better,False,iou,,0.9049,0.9328,1.0,1.0,3,3,0.0,0.0,0.46,0.0,0.0,0.0,0.06,0.1,5,5
+default,star,hard,4,measured,same,True,,,0.92,0.92,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.11,0.11,5,5
+default,star,hard,4,tidied,better,False,iou stray_m2,,0.8665,0.956,1.0,1.0,3,3,0.0,0.0,31.93,0.0,0.0,0.0,0.1,0.03,5,5
 default,star,typical,1,measured,same,True,,,0.9707,0.9707,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,5,5
 default,star,typical,1,tidied,better,False,iou invented_m2 stray_m2,,0.8352,0.9562,1.0,1.0,3,3,5.7,0.0,42.17,0.0,0.0,0.0,0.05,0.04,5,5
 default,star,typical,2,measured,same,True,,,0.9689,0.9689,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,5,5
 default,star,typical,2,tidied,better,False,iou invented_m2 stray_m2,,0.8471,0.9542,1.0,1.0,3,3,4.0,0.0,33.25,0.0,0.0,0.0,0.03,0.01,5,5
 default,star,typical,3,measured,same,True,,,0.9687,0.9687,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,5,5
 default,star,typical,3,tidied,better,False,iou,,0.8905,0.9533,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.0,5,5
+default,star,typical,4,measured,same,True,,,0.9667,0.9667,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.04,5,5
+default,star,typical,4,tidied,better,False,iou,,0.8906,0.9561,1.0,1.0,3,3,0.0,0.0,0.0,0.0,0.0,0.0,0.15,0.07,5,5
 harder,strip_ring,clean,1,measured,same,True,,,0.9967,0.9967,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,10,10
 harder,strip_ring,clean,1,tidied,better,False,iou probes_passed,,0.9314,0.9742,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,10,10
 harder,strip_ring,clean,2,measured,same,True,,,0.9969,0.9969,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,10,10
 harder,strip_ring,clean,2,tidied,better,False,iou probes_passed,,0.931,0.9771,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,10,10
 harder,strip_ring,clean,3,measured,same,True,,,0.9928,0.9928,1.0,1.0,5,5,0.0,0.0,0.0,0.0,1.44,1.44,0.02,0.02,10,10
 harder,strip_ring,clean,3,tidied,better,False,iou probes_passed,,0.9326,0.9787,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,10,10
+harder,strip_ring,clean,4,measured,same,True,,,0.9958,0.9958,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.77,0.77,0.02,0.02,10,10
+harder,strip_ring,clean,4,tidied,better,False,iou probes_passed,,0.932,0.9736,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.02,10,10
 harder,strip_ring,hard,1,measured,same,True,,,0.9642,0.9642,1.0,1.0,5,5,0.0,0.0,0.63,0.63,0.0,0.0,0.04,0.04,10,10
 harder,strip_ring,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.8933,0.9739,1.0,1.0,4,5,12.1,0.0,89.33,0.0,0.0,0.0,0.15,0.09,10,10
 harder,strip_ring,hard,2,measured,same,True,,,0.9611,0.9611,1.0,1.0,5,5,0.0,0.0,1.02,1.02,0.0,0.0,0.05,0.05,10,10
 harder,strip_ring,hard,2,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.9359,0.9699,1.0,1.0,3,5,3.8,0.0,15.42,0.0,0.0,0.0,0.12,0.08,10,10
 harder,strip_ring,hard,3,measured,same,True,,,0.9517,0.9517,1.0,1.0,5,5,0.0,0.0,1.01,1.01,0.0,0.0,0.15,0.15,5,5
 harder,strip_ring,hard,3,tidied,better,False,iou probes_passed stray_m2 lost_m2,,0.9126,0.9229,1.0,1.0,3,5,0.0,0.0,3.59,0.0,2.95,0.35,0.12,0.09,5,5
+harder,strip_ring,hard,4,measured,same,True,,,0.9725,0.9725,1.0,1.0,5,5,0.0,0.0,0.0,0.0,1.43,1.43,0.05,0.05,10,10
+harder,strip_ring,hard,4,tidied,better,False,iou,,0.949,0.9838,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.04,10,10
 harder,strip_ring,typical,1,measured,same,True,,,0.9909,0.9909,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,10,10
 harder,strip_ring,typical,1,tidied,better,False,iou probes_passed,,0.9307,0.9764,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.03,10,10
 harder,strip_ring,typical,2,measured,same,True,,,0.9902,0.9902,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.06,10,10
 harder,strip_ring,typical,2,tidied,better,False,iou probes_passed,,0.9303,0.9767,1.0,1.0,4,5,0.0,0.0,0.35,0.0,0.0,0.0,0.02,0.02,10,10
 harder,strip_ring,typical,3,measured,same,True,,,0.9874,0.9874,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,10,10
 harder,strip_ring,typical,3,tidied,better,False,iou probes_passed,,0.9303,0.9745,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.11,0.02,10,10
+harder,strip_ring,typical,4,measured,same,True,,,0.9894,0.9894,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.47,0.47,0.04,0.04,10,10
+harder,strip_ring,typical,4,tidied,better,False,iou probes_passed,,0.93,0.9721,1.0,1.0,4,5,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.06,10,10
 default,thin_outer_ring,clean,1,measured,better,False,radius_err_med_pct,,0.9939,0.9976,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.36,0.04,6,6
 default,thin_outer_ring,clean,1,tidied,better,False,iou recall radius_err_med_pct,,0.8688,0.9575,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.49,0.09,6,6
 default,thin_outer_ring,clean,2,measured,better,False,radius_err_med_pct,,0.9943,0.9968,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.31,0.11,6,6
 default,thin_outer_ring,clean,2,tidied,better,False,iou recall radius_err_med_pct,,0.8647,0.9543,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.33,0.02,6,6
 default,thin_outer_ring,clean,3,measured,better,False,radius_err_med_pct,,0.9944,0.9983,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.04,6,6
 default,thin_outer_ring,clean,3,tidied,better,False,iou recall radius_err_med_pct,,0.8681,0.9574,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.36,0.02,6,6
+default,thin_outer_ring,clean,4,measured,better,False,radius_err_med_pct,,0.9954,0.9973,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.24,0.13,6,6
+default,thin_outer_ring,clean,4,tidied,better,False,iou recall radius_err_med_pct,,0.8664,0.9527,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.42,0.07,6,6
 default,thin_outer_ring,hard,1,measured,same,False,,,0.9252,0.93,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.56,0.47,6,6
 default,thin_outer_ring,hard,1,tidied,mixed,False,iou recall stray_m2,radius_err_med_pct,0.8256,0.9822,0.875,1.0,1,1,0.0,0.0,41.91,0.0,0.0,0.0,0.31,0.42,6,6
 default,thin_outer_ring,hard,2,measured,better,False,iou radius_err_med_pct,,0.9233,0.9303,1.0,1.0,1,1,0.0,0.0,0.97,0.97,0.0,0.0,0.78,0.27,6,6
 default,thin_outer_ring,hard,2,tidied,better,False,iou radius_err_med_pct,,0.8964,0.9759,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,1.22,0.38,6,6
 default,thin_outer_ring,hard,3,measured,better,False,iou radius_err_med_pct,,0.9306,0.9365,1.0,1.0,1,1,0.0,0.0,0.28,0.28,0.0,0.0,0.98,0.5,6,6
 default,thin_outer_ring,hard,3,tidied,better,False,iou recall invented_m2 stray_m2 radius_err_med_pct,,0.8518,0.9763,0.875,1.0,1,1,2.4,0.0,18.51,0.0,0.0,0.0,1.89,0.58,6,6
+default,thin_outer_ring,hard,4,measured,better,False,radius_err_med_pct,,0.9039,0.9081,0.875,0.875,1,1,0.0,0.0,0.0,0.0,11.68,11.68,0.96,0.51,6,6
+default,thin_outer_ring,hard,4,tidied,better,False,iou recall invented_m2 stray_m2 radius_err_med_pct,,0.8479,0.9814,0.875,1.0,1,1,2.4,0.0,25.91,0.0,0.0,0.0,0.78,0.4,6,6
 default,thin_outer_ring,typical,1,measured,better,False,radius_err_med_pct,,0.9755,0.979,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.31,0.04,6,6
 default,thin_outer_ring,typical,1,tidied,better,False,iou recall stray_m2 radius_err_med_pct,,0.8372,0.9518,0.875,1.0,1,1,0.0,0.0,17.43,0.0,0.0,0.0,0.53,0.05,6,6
 default,thin_outer_ring,typical,2,measured,better,False,radius_err_med_pct,,0.9912,0.9949,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.42,0.04,6,6
 default,thin_outer_ring,typical,2,tidied,better,False,iou recall radius_err_med_pct,,0.8612,0.9536,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.07,6,6
 default,thin_outer_ring,typical,3,measured,better,False,radius_err_med_pct,,0.9759,0.9797,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.02,6,6
 default,thin_outer_ring,typical,3,tidied,better,False,iou recall radius_err_med_pct,,0.8642,0.9503,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.93,0.07,6,6
+default,thin_outer_ring,typical,4,measured,better,False,radius_err_med_pct,,0.9912,0.9951,1.0,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.07,6,6
+default,thin_outer_ring,typical,4,tidied,better,False,iou recall radius_err_med_pct,,0.8662,0.9548,0.875,1.0,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.16,0.04,6,6
 harder,three_in_six,clean,1,measured,better,False,radius_err_med_pct,,0.989,0.9908,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.09,3,3
 harder,three_in_six,clean,1,tidied,better,False,iou,,0.8564,0.9475,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,3,3
 harder,three_in_six,clean,2,measured,better,False,radius_err_med_pct,,0.9817,0.9842,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.41,0.09,3,3
 harder,three_in_six,clean,2,tidied,better,False,iou stray_m2 radius_err_med_pct,,0.8507,0.9441,1.0,1.0,7,7,0.0,0.0,1.33,0.0,0.0,0.0,0.75,0.03,3,3
 harder,three_in_six,clean,3,measured,better,False,iou probes_passed stray_m2 radius_err_med_pct,,0.9619,0.9754,1.0,1.0,6,7,0.0,0.0,6.0,0.0,1.44,1.44,0.34,0.08,3,3
 harder,three_in_six,clean,3,tidied,better,False,iou radius_err_med_pct,,0.8541,0.9456,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.97,0.0,0.47,0.06,3,3
+harder,three_in_six,clean,4,measured,better,False,radius_err_med_pct,,0.987,0.9882,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.06,3,3
+harder,three_in_six,clean,4,tidied,better,False,iou radius_err_med_pct,,0.8561,0.9442,1.0,1.0,7,7,0.0,0.0,0.42,0.0,0.0,0.0,0.38,0.03,3,3
 harder,three_in_six,hard,1,measured,better,False,radius_err_med_pct,,0.8995,0.9036,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.34,3,3
 harder,three_in_six,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.7337,0.9087,1.0,1.0,3,6,24.7,1.9,107.29,11.34,0.0,0.0,0.84,0.72,3,3
 harder,three_in_six,hard,2,measured,better,False,radius_err_med_pct,,0.8985,0.9017,1.0,1.0,7,7,0.0,0.0,0.38,0.38,0.0,0.0,0.56,0.34,3,3
 harder,three_in_six,hard,2,tidied,better,False,iou radius_err_med_pct,,0.8783,0.9258,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,1.63,0.63,3,3
 harder,three_in_six,hard,3,measured,better,False,radius_err_med_pct,,0.9045,0.9086,1.0,1.0,7,7,0.0,0.0,0.31,0.31,0.0,0.0,1.13,0.47,3,3
 harder,three_in_six,hard,3,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8511,0.9326,1.0,1.0,6,7,5.0,0.0,17.83,0.0,0.0,0.0,1.91,0.81,3,3
+harder,three_in_six,hard,4,measured,better,False,radius_err_med_pct,,0.9,0.9027,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,1.22,1.0,3,3
+harder,three_in_six,hard,4,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.8333,0.9539,1.0,1.0,6,7,4.7,0.0,31.08,0.0,0.0,0.0,1.41,0.72,3,3
 harder,three_in_six,typical,1,measured,better,False,radius_err_med_pct,,0.9709,0.9742,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.53,0.06,3,3
 harder,three_in_six,typical,1,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.6696,0.9396,1.0,1.0,6,7,7.7,0.0,143.99,0.0,0.0,0.0,0.59,0.28,3,3
 harder,three_in_six,typical,2,measured,better,False,radius_err_med_pct,,0.9706,0.9733,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.53,0.16,3,3
 harder,three_in_six,typical,2,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.6905,0.9431,1.0,1.0,4,7,15.3,0.0,123.89,0.0,0.0,0.0,1.06,0.28,3,3
 harder,three_in_six,typical,3,measured,better,False,radius_err_med_pct,,0.9524,0.9547,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.53,0.06,3,3
 harder,three_in_six,typical,3,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.7713,0.9301,1.0,1.0,6,7,2.1,0.0,53.76,0.0,0.0,0.0,0.44,0.09,3,3
+harder,three_in_six,typical,4,measured,better,False,radius_err_med_pct,,0.9681,0.9699,1.0,1.0,7,7,0.0,0.0,0.0,0.0,0.0,0.0,0.22,0.06,3,3
+harder,three_in_six,typical,4,tidied,better,False,iou,,0.8497,0.9416,1.0,1.0,7,7,0.0,0.0,0.66,0.0,0.92,0.0,0.06,0.06,3,3
 harder,two_in_eight,clean,1,measured,better,False,radius_err_med_pct,,0.994,0.9968,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.03,8,8
 harder,two_in_eight,clean,1,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7975,0.9569,0.818,1.0,2,5,3.0,0.0,8.92,0.0,35.48,0.0,0.53,0.08,8,8
 harder,two_in_eight,clean,2,measured,better,False,radius_err_med_pct,,0.9933,0.9958,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.39,0.04,8,8
 harder,two_in_eight,clean,2,tidied,better,False,iou recall probes_passed stray_m2 lost_m2 radius_err_med_pct,,0.7905,0.9553,0.818,1.0,2,5,0.0,0.0,7.85,0.0,39.17,0.0,0.71,0.08,8,8
 harder,two_in_eight,clean,3,measured,better,False,radius_err_med_pct,,0.9865,0.9896,1.0,1.0,5,5,0.0,0.0,0.0,0.0,1.44,1.44,0.46,0.03,8,8
 harder,two_in_eight,clean,3,tidied,better,False,iou recall probes_passed stray_m2 lost_m2 radius_err_med_pct,,0.7965,0.9576,0.818,1.0,2,5,0.0,0.0,8.58,0.0,32.01,0.0,0.67,0.03,8,8
+harder,two_in_eight,clean,4,measured,better,False,radius_err_med_pct,,0.9935,0.9954,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.06,8,8
+harder,two_in_eight,clean,4,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7969,0.9502,0.818,1.0,2,5,4.0,0.0,9.92,0.0,34.87,0.0,0.5,0.02,8,8
 harder,two_in_eight,hard,1,measured,better,False,radius_err_med_pct,,0.9183,0.9206,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,1.28,0.58,2,2
 harder,two_in_eight,hard,1,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.8069,0.9554,1.0,1.0,4,5,14.0,0.0,57.56,0.0,0.0,0.0,0.46,0.36,2,2
 harder,two_in_eight,hard,2,measured,better,False,radius_err_med_pct,,0.9118,0.9162,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,1.03,0.44,2,2
 harder,two_in_eight,hard,2,tidied,better,False,iou probes_passed invented_m2 stray_m2 radius_err_med_pct,,0.763,0.9367,1.0,1.0,4,5,16.3,0.0,85.77,0.0,0.0,0.0,1.08,0.35,2,2
 harder,two_in_eight,hard,3,measured,better,False,radius_err_med_pct,,0.9248,0.9276,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.56,0.28,2,2
 harder,two_in_eight,hard,3,tidied,better,False,iou probes_passed stray_m2 radius_err_med_pct,,0.8455,0.9414,1.0,1.0,4,5,0.0,0.0,22.92,0.0,0.0,0.0,1.28,0.19,2,2
+harder,two_in_eight,hard,4,measured,better,False,radius_err_med_pct,,0.9139,0.9176,1.0,1.0,5,5,0.0,0.0,0.26,0.26,3.59,3.59,1.15,0.78,2,2
+harder,two_in_eight,hard,4,tidied,better,False,iou probes_passed invented_m2 stray_m2,,0.7778,0.9649,1.0,1.0,4,5,24.2,0.0,90.19,0.0,0.0,0.0,0.57,0.5,2,2
 harder,two_in_eight,typical,1,measured,better,False,radius_err_med_pct,,0.9812,0.9847,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.56,0.12,8,8
 harder,two_in_eight,typical,1,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7927,0.9522,0.818,1.0,2,5,4.1,0.0,10.65,0.0,33.86,0.0,0.86,0.08,8,8
 harder,two_in_eight,typical,2,measured,better,False,radius_err_med_pct,,0.9794,0.9825,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.08,8,8
 harder,two_in_eight,typical,2,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7931,0.9533,0.818,1.0,2,5,3.2,0.0,9.08,0.0,35.55,0.0,1.08,0.32,8,8
 harder,two_in_eight,typical,3,measured,better,False,radius_err_med_pct,,0.9666,0.9699,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.53,0.14,4,8
 harder,two_in_eight,typical,3,tidied,better,False,iou probes_passed invented_m2 stray_m2 lost_m2 radius_err_med_pct,,0.7847,0.9394,1.0,1.0,2,5,19.5,0.0,50.66,0.0,2.88,0.0,0.94,0.11,4,8
+harder,two_in_eight,typical,4,measured,better,False,radius_err_med_pct,,0.9809,0.9837,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.28,0.06,8,8
+harder,two_in_eight,typical,4,tidied,better,False,iou recall probes_passed invented_m2 stray_m2 lost_m2,,0.7942,0.9546,0.818,1.0,2,5,3.0,0.0,9.44,0.0,34.83,0.0,0.15,0.08,8,8
 harder,two_in_six,clean,1,measured,better,False,radius_err_med_pct,,0.9973,0.9983,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.03,3,3
 harder,two_in_six,clean,1,tidied,better,False,iou,,0.8625,0.9136,0.8,0.8,2,2,43.2,43.2,43.18,43.18,0.0,0.0,0.05,0.06,3,3
 harder,two_in_six,clean,2,measured,better,False,radius_err_med_pct,,0.9963,0.9976,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.41,0.03,3,3
 harder,two_in_six,clean,2,tidied,better,False,iou radius_err_med_pct,,0.8604,0.9122,0.8,0.8,2,2,43.2,43.2,43.18,43.18,0.0,0.0,0.22,0.03,3,3
 harder,two_in_six,clean,3,measured,better,False,radius_err_med_pct,,0.992,0.993,1.0,1.0,5,5,0.0,0.0,0.0,0.0,1.44,1.44,0.28,0.06,3,3
 harder,two_in_six,clean,3,tidied,better,False,iou radius_err_med_pct,,0.8616,0.9136,0.8,0.8,2,2,43.2,43.2,43.18,43.18,0.0,0.0,0.38,0.06,3,3
+harder,two_in_six,clean,4,measured,same,False,,,0.997,0.9976,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.06,3,3
+harder,two_in_six,clean,4,tidied,better,False,iou radius_err_med_pct,,0.8616,0.9137,0.8,0.8,2,2,43.2,43.2,43.18,43.18,0.0,0.0,0.34,0.06,3,3
 harder,two_in_six,hard,1,measured,same,False,,,0.946,0.948,1.0,1.0,5,5,0.0,0.0,1.42,1.42,0.0,0.0,0.34,0.34,3,3
 harder,two_in_six,hard,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8015,0.9102,0.8,0.8,2,2,68.8,43.0,125.97,43.02,0.0,0.0,0.81,0.56,3,3
 harder,two_in_six,hard,2,measured,better,False,radius_err_med_pct,,0.9421,0.9441,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,1.06,0.41,3,3
 harder,two_in_six,hard,2,tidied,better,False,iou radius_err_med_pct,,0.8748,0.9004,0.8,0.8,2,2,43.0,43.0,43.04,43.04,0.0,0.0,1.41,0.69,3,3
 harder,two_in_six,hard,3,measured,better,False,radius_err_med_pct,,0.9437,0.9462,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,1.13,0.56,3,3
 harder,two_in_six,hard,3,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8567,0.9048,0.8,0.8,2,2,48.0,43.0,60.72,43.04,0.0,0.0,1.78,0.34,3,3
+harder,two_in_six,hard,4,measured,worse,False,,radius_err_med_pct,0.9508,0.9523,1.0,1.0,4,4,0.0,0.0,0.0,0.0,0.0,0.0,0.56,0.69,3,3
+harder,two_in_six,hard,4,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8227,0.9078,0.8,0.8,2,2,49.4,39.5,91.95,44.72,0.0,0.0,0.63,0.41,3,3
 harder,two_in_six,typical,1,measured,better,False,radius_err_med_pct,,0.987,0.9886,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.47,0.06,3,3
 harder,two_in_six,typical,1,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.8067,0.9107,0.8,0.8,2,2,49.0,43.2,103.99,43.18,0.0,0.0,0.56,0.25,3,3
 harder,two_in_six,typical,2,measured,better,False,radius_err_med_pct,,0.986,0.9879,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.53,0.16,3,3
 harder,two_in_six,typical,2,tidied,better,False,iou invented_m2 stray_m2,,0.7544,0.9111,0.8,0.8,2,2,65.6,43.2,173.36,43.18,0.0,0.0,0.41,0.31,3,3
 harder,two_in_six,typical,3,measured,better,False,radius_err_med_pct,,0.9812,0.9825,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.19,0.06,3,3
 harder,two_in_six,typical,3,tidied,better,False,iou invented_m2 stray_m2 radius_err_med_pct,,0.7986,0.9069,0.8,0.8,2,2,48.7,43.2,114.21,43.18,0.0,0.0,0.31,0.02,3,3
+harder,two_in_six,typical,4,measured,better,False,radius_err_med_pct,,0.9869,0.9882,1.0,1.0,5,5,0.0,0.0,0.0,0.0,0.0,0.0,0.28,0.06,3,3
+harder,two_in_six,typical,4,tidied,better,False,iou,,0.8599,0.9112,0.8,0.8,2,2,43.2,43.2,43.18,43.18,0.0,0.0,0.09,0.06,3,3
