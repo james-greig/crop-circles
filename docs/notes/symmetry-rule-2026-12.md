@@ -69,7 +69,7 @@ The rule is in `choose_symmetry` in `src/geometry/vectorise.py`. 24 designs, thr
 | 2. Fewer wrong orders | **Yes** | 36 wrong under main, 12 under the rule. |
 | 3. Mends at least two new designs | **NO, a miss** | Only one: `three_in_twelve_rays`. |
 | 4. No tidied layer clearly worse | **NO, a miss** | One run of 25: `strip_ring`, hard photo, seed 3. |
-| 5. Nothing else changes | Not yet known | The check is running. |
+| 5. Nothing else changes | **Yes** | Main's own code and the rule's own code were run on the same 49 photos. The measured layer is identical on all 49. The order changes on 5, all listed runs; on the other 44 the tidied layer is identical too. |
 
 **What it mends.** Two designs, on all 12 runs each. The figures are averages over the 12.
 
@@ -178,4 +178,4 @@ The centre comes first: it is the larger part, and it touches every design. Both
 
 ## Tests
 
-The full run is not finished yet.
+All 846 tests pass on this branch in the tracing environment (Python 3.11), none skipped.

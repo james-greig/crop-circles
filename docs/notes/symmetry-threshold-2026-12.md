@@ -1,5 +1,7 @@
 # Is 0.4 still the right mark for a symmetry? (2026-12-26)
 
+*Later, 2026-12-27: the rule suggested here (0.8 of the best order of all) is now built and tested in `symmetry-rule-2026-12.md`. Two of its five marks were missed.*
+
 `SYM_ACCEPT = 0.4` in `src/geometry/vectorise.py` decides when a rotation symmetry is accepted, and so
 whether a design gets a tidied layer. It was set before the tidied layer's centre was corrected.
 
