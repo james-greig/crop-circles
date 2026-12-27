@@ -1452,12 +1452,21 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
     return made
 
 
+def _stays_apart(i, ci, j, own, member, P, G, mean):
+    """Whether point i, put at cluster ci's mean under map j, stays apart from the points of its own shape already there:
+    at least half as far from each as it was."""
+    q = G[j].T @ mean
+    return all(np.hypot(*(q - G[member[o][1]].T @ mean)) >= 0.5 * np.hypot(*(P[i] - P[o]))
+               for o in own if member[o] is not None and member[o][0] == ci)
+
+
 def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=None):
     """Put every corner, curved edge's middle, path end and off-centre circle centre at its exact place
     under the symmetry: each point's copies under the group's maps are gathered with those of points
     within tol, their mean taken in one repeat, and copied back round. Circles and rings about the
     centre (within tol) get it exactly; circles whose centres are one corner's copies share the mean
-    radius. Shapes are changed in place. Returns {"points", "distinct"}: how many points the design has,
+    radius. Two points of one shape are never put in one place, however near (_stays_apart): a bar narrower
+    than tol would lose its ends, and so its area. Shapes are changed in place. Returns {"points", "distinct"}: how many points the design has,
     and how many it takes to draw them all (the rest are copies)."""
     O = np.asarray(centre, float)
     G = _group(n, mirror_dir)
@@ -1477,28 +1486,42 @@ def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=Non
     if not pts:
         return {"points": 0, "distinct": 0}
     P = np.asarray(pts, float) - O
-    clusters = []       # [sum of aligned points, count, first aligned point]
-    member = []         # (cluster, map g with g p ~ cluster point)
-    for p in P:
-        if np.hypot(*p) < tol:
-            member.append((None, None))
-            continue
-        imgs = [g @ p for g in G]
-        best = None
-        for ci, (tot, cnt, first) in enumerate(clusters):
-            m = tot / cnt
-            d = [float(np.hypot(*(q - m))) for q in imgs]
-            j = int(np.argmin(d))
-            if d[j] < tol and (best is None or d[j] < best[0]):
-                best = (d[j], ci, j)
-        if best is None:
-            clusters.append([imgs[0].copy(), 1, imgs[0]])
-            member.append((len(clusters) - 1, 0))
-        else:
-            _, ci, j = best
-            clusters[ci][0] += imgs[j]
-            clusters[ci][1] += 1
-            member.append((ci, j))
+    clusters = []       # [sum of aligned points, count]
+    member = [None] * len(P)    # (cluster, map g with g p ~ cluster point); (None, None) at the centre
+    for si in dict.fromkeys(r[0] for r in refs):
+        own = [i for i, r in enumerate(refs) if r[0] == si]
+        central = [i for i in own if np.hypot(*P[i]) < tol]
+        if len(central) == 1:
+            member[central[0]] = (None, None)
+        left = {i for i in own if member[i] is None}
+        imgs = np.stack([P[own] @ g.T for g in G], 1)           # own points x maps x 2
+
+        def far(ci):                                            # of every image from cluster ci's mean; tol or more is no match
+            d = np.hypot(*np.moveaxis(imgs - clusters[ci][0] / clusters[ci][1], 2, 0))
+            d[[i not in left for i in own]] = np.inf
+            return d
+        D = [far(ci) for ci in range(len(clusters))]
+        while left:                                             # nearest first, so a bar's two corners each find their own copies
+            ci = min(range(len(D)), key=lambda c: D[c].min(), default=None)
+            if ci is None or D[ci].min() >= tol:
+                i, j = min(left), 0
+                ci = len(clusters)
+                clusters.append([imgs[own.index(i), 0].copy(), 1])
+                D.append(None)
+            else:
+                w, j = (int(v) for v in np.unravel_index(np.argmin(D[ci]), D[ci].shape))
+                i = own[w]
+                if not _stays_apart(i, ci, j, own, member, P, G, clusters[ci][0] / clusters[ci][1]):
+                    D[ci][w, j] = np.inf
+                    continue
+                clusters[ci][0] = clusters[ci][0] + imgs[w, j]
+                clusters[ci][1] += 1
+            member[i] = (ci, j)
+            left.discard(i)
+            for d in D:
+                if d is not None:
+                    d[own.index(i)] = np.inf
+            D[ci] = far(ci)
     radii = {}
     for (si, key, k), (ci, j) in zip(refs, member):
         if key == "centre" and ci is not None:

@@ -203,7 +203,9 @@ Two kinds of vectors, for two jobs.
      best is kept, only if it fits at least as well as the shapes did.
      Then every corner, curved edge's middle and circle centre is put
      exactly where the symmetry puts it (copies within 0.5 m are averaged
-     and turned back round; circles about the centre get it exactly), and
+     and turned back round; circles about the centre get it exactly; two
+     points of one shape are never put in one place, or a bar under 0.5 m
+     wide would lose its ends), and
      corners within 0.12 m of a straight line between their neighbours are
      dropped. `info.exact` records how many points the design has and how
      many it takes to draw them (CC-2021-GB-0010: 185 and 18;
