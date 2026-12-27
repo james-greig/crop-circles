@@ -213,6 +213,15 @@ cell), CC-2020-GB-0023 (the new idealised layer loses most of the straight paths
 CC-2022-GB-0011 (to be traced on its correction of 2026-12-24 instead).
 CC-2021-GB-0007 and CC-2021-GB-0014 came out the same but for tiny differences and were left.
 
+Two of those left out were replaced later that day at James's word, on the same corrections and with the same
+tracer, but traced in the cloud, where the photo is read with OpenCV and not `sips`. He saw both beside the saved
+traces. Overlap with the crop map is measured there too:
+
+- CC-2020-GB-0005: idealised layer 0.663 to 0.717, measured layer 0.781 to 0.791. This trace does not have the false
+  corner gaps of the one held back
+- CC-2021-GB-0007 (no idealised layer): 0.887 to 0.893. The gap at the bottom of the ring is closed. The smallest
+  discs at the top are still ragged pieces, and one stray piece lies beside the centre disc
+
 ## The index and the site
 
 `python3 src/db/build.py` also loads each accepted trace into the index
