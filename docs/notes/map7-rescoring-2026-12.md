@@ -161,7 +161,7 @@ Version 6 was checked on other photos (seeds 9 and 10), so a difference here can
    - The mended wave rule, which had never been tried on fresh photos, holds here: both ovals are read within two of their errors, on typical and hard photos.
    - The joint fit alone is started three ways: from the truth nudged, from the nearest proposals and from the furthest. From the first two, all 10 flaws on hard photos come back within two errors.
      **From the furthest it is 9 of 10, a miss.** A spoke turned by 1 degree was read as 0.91, give or take 0.04. That is 2.3 of its errors.
-   - The same flaw was read as 0.86, give or take 0.03, on one tuning photo (seed 2, hard), from the same start. So it has now happened twice. The cause was not looked into, and nothing was changed.
+   - The same flaw was read as 0.86, give or take 0.03, on one tuning photo (seed 2, hard), from the same start. So it has now happened twice. Nothing was changed. The cause was found afterwards (below).
    - Version 6's check on seeds 9 and 10 shows no figures from this start, so the two cannot be compared on it.
 
 #### What fails
@@ -199,6 +199,25 @@ The old radius mark is shown because this scorer still prints it. Since 27 Decem
 **Still untried:** a real photo.
 
 **Tests.** All 918 tests pass on the code that was scored (61 files, Python 3.11, 2026-12-27).
+
+### The joint fit's neutrality miss, looked into afterwards (2026-12-27, at James's word)
+
+This is a diagnosis made after the check. No code, setting or mark was changed, and **the miss stays on record as a miss**.
+
+**Cause: the fit was given one line for two spokes.** The furthest proposal for one side of the turned spoke runs on across the centre and along the opposite spoke. One is turned by 1 degree and
+the other is not, so one straight line through both comes out in between. That pulls the reading towards the neat design.
+
+| Turned by 1 degree; hard photos | As given (the long line) | The same line cut at the spoke's end | From the nudged truth |
+|---|---|---|---|
+| Seed 2 (tuning) | 0.857 ± 0.028 | 0.996 ± 0.035 | 0.995 ± 0.035 |
+| Seed 18 (check) | 0.909 ± 0.040 | 1.025 ± 0.035 | 1.025 ± 0.035 |
+
+- **The measured edges and the new map are not to blame.** The same edges give the right angle once the line covers one spoke.
+- **The fit does show that something is wrong.** It reports the long line as bowed by about 10 cm, 4 to 5 times that figure's own error, with nearly 10 m in the middle where no edge is seen. But the
+  stated error of the angle does not grow to cover it, and the scorer reads only the angle. The fit takes the shapes it is given; splitting one is the chooser's work.
+- **The chooser did not make this mistake.** Over all 46 photos of designs with spokes (seeds 1 to 6, 17 and 18), none of its 1,071 accepted lines runs through two spokes, though such lines were among its
+  proposals. It ends a line at a metre or more of readable crop with no edge. It read this flaw within two of its errors on all six photos that have it.
+- **What this does not show.** Here the spokes stop well short of the centre. Where two paths nearly in line meet, or cross flattened crop, there is no such gap to end the line at. No design here tests that.
 
 ## Who does what
 
