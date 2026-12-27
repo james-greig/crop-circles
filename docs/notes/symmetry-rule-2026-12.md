@@ -54,3 +54,52 @@ A missed mark stays a miss.
 To find why, the tracer is run again on the same corrected photos with one step changed at a time: the true centre given, a finer centre,
 the averaging left out, the edges put back where the photo shows them, the exact copying left out, and so on. Each change shows how much of
 the gap that step makes. No tracer code changes for this part.
+
+# Results
+
+Everything above this line was committed before any result and has not been changed.
+
+## Part 1: the rule
+
+The rule is in `choose_symmetry` in `src/geometry/vectorise.py`. 24 designs, three kinds of photo, seeds 1 to 4: 288 runs, of which 287 gave a trace.
+
+| Mark | Kept? | What was found |
+|---|---|---|
+| 1. No right order lost | **Yes** | Main reads 251 runs rightly. The rule reads all of them rightly too. |
+| 2. Fewer wrong orders | **Yes** | 36 wrong under main, 12 under the rule. |
+| 3. Mends at least two new designs | **NO, a miss** | Only one: `three_in_twelve_rays`. |
+| 4. No tidied layer clearly worse | **NO, a miss** | One run of 25: `strip_ring`, hard photo, seed 3. |
+| 5. Nothing else changes | MARK5 | MARK5TEXT |
+
+**What it mends.** Two designs, on all 12 runs each. The figures are averages over the 12.
+
+| Design | Order, main | Order, rule | True | Overlap, main | Overlap, rule | Invented, main | Invented, rule | Shapes lost, main | Shapes lost, rule |
+|---|---|---|---|---|---|---|---|---|---|
+| `two_in_six` | 3 | 2 | 2 | 0.910 | 0.968 | 43 m² | 0 m² | 2 | 0 |
+| `three_in_twelve_rays` | 4 | 3 | 3 | 0.752 | 0.919 | 183 m² | 21 m² | 0 | 0 |
+
+`two_in_six` is where the idea came from, so it is no fresh evidence. `three_in_twelve_rays` is. Its tidied layer is still a good deal worse than the
+measured one (0.99 on clean and typical photos), and still invents about 20 m².
+
+**The miss on mark 3.** Main already reads 19 of the 22 new designs rightly every time. Two more, `three_and_four` and `five_round_a_bar`, are wrong
+for another reason (below). So only one new design shows the fault at all. I expected the nested designs to show the fault more often than they
+do. So the rule is right where it acts, but the fresh evidence for it is one design, not two.
+
+**The miss on mark 4.** `strip_ring` is truly 10-fold. On this one photo main read 5-fold and the rule reads 2-fold. Both are too low. The overlap is better under
+the rule (0.942 against 0.923), but it invents 3.4 m² where main invents none, and it passes 4 of the design's 5 planted checks where main passes all 5.
+A 2-fold tidying averages two copies, a 5-fold one five, so marks from damage are probably voted out less well. That was not tested.
+
+**What it does not mend.** Twelve wrong orders stay wrong.
+
+- `three_and_four` has no symmetry and is read as 4-fold on 10 of 12 runs, at scores of 0.40 to 0.47. This is about `SYM_ACCEPT`, not about this rule.
+- `five_round_a_bar` has none and is read as 5-fold on one clean photo, at a score of 0.40.
+- The `strip_ring` run above.
+
+**How near the rule comes to doing harm.** The danger is a true high order refused because a lower one scores better. The closest is `strip_ring` on a
+hard photo: 10-fold scores 0.87 of 2-fold. The limit is 0.8. All the 14 closest runs are on hard photos, and in all of them the better one is 2-fold.
+
+**My view.** Keep the rule. It mended 24 runs, spoiled the marks on one, and lost no right order. But the two misses stand, and whether to merge is for
+James to decide.
+
+**One run failed.** `four_one_missing`, hard, seed 1, stops with an error in `src/geometry/trace.py` (`to_design`: a path with no width). The symmetry rule
+has no part in it. It was not mended here.
