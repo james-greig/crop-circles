@@ -14,7 +14,8 @@ SYM_ACCEPT itself, read by band_symmetries. accept_at() sets both.
 
 The designs are the suite, the harder set, the twins and extra() below, which has what the others lack: designs whose
 true order is 2, 3 or 4, and designs with no symmetry at all. TRUTH says each one's order. How a mark is judged was
-settled before any result: docs/notes/symmetry-threshold-2026-12.md.
+settled before any result: docs/notes/symmetry-threshold-2026-12.md. The runs of that note were made before the tracer held an
+order to the best of all (2026-12-27); made again, they take the order that rule gives.
 """
 
 import argparse
@@ -466,23 +467,23 @@ def wrong(rs, t, t2=None):
 
 
 def near_best(scores, t=TODAY):
-    """The order taken if one must also score SYM_OVER_DIVISORS of the best order of all, not only of its own divisors: a suggestion,
-    not in the tracer. (order taken now, order taken so)"""
+    """The order taken if one must score SYM_OVER_DIVISORS only of its own divisors, as in the tracer until 2026-12-27, and of the best
+    order of all, as since (symmetry_rule_bench.py): (order taken then, order taken now)"""
     s, over = {int(n): v for n, v in scores.items()}, vz.SYM_OVER_DIVISORS
     ok = [n for n in s if s[n] >= t and s[n] >= over * max([s[d] for d in range(2, n) if n % d == 0 and d in s] + [0])]
     return max(ok, default=1), max((n for n in ok if s[n] >= over * max(s.values())), default=1)
 
 
 def suggestion(rs):
-    """Markdown lines: every design where near_best takes another order than the tracer's rule."""
+    """Markdown lines: every design where near_best takes another order by the two rules."""
     n = {}
     for r in rs:
         was, now = near_best(r["scores"])
         if was != now:
             k = (r["case"], was, outcome(r["case"], was), now, outcome(r["case"], now))
             n[k] = n.get(k, 0) + 1
-    return ["", "## If an order must score nearly as well as the best of all (not in the tracer)", "",
-            "| Design | Order now | Outcome | Order then | Outcome | Runs |", "|---|---|---|---|---|---|"] + [
+    return ["", "## If an order must score nearly as well as the best of all (in the tracer since 2026-12-27)", "",
+            "| Design | Order by its own divisors | Outcome | By the best of all | Outcome | Runs |", "|---|---|---|---|---|---|"] + [
             "| " + " | ".join(map(str, k)) + f" | {v} |" for k, v in sorted(n.items())]
 
 

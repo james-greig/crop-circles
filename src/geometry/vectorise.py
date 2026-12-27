@@ -930,7 +930,7 @@ def symmetry_scores(flat, C, R, ppm):
             "chance": round(base, 3)}
 
 
-SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of its best divisor
+SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of the best order, its divisors included
 SYM_RING_OTHERS = 0.5      # ... and one ring of the design a lower order, if the turns that lacks score under this of it
 SYM_MIRROR = 0.6           # a mirror line is taken (with a rotation) when it scores this
 
@@ -939,17 +939,18 @@ def choose_symmetry(scores, accept=SYM_ACCEPT):
     """The rotation order the map supports, and whether a mirror line is supported too.
 
     Every divisor of a design's order scores about as well as the order itself, and its multiples do
-    not. So an order counts if it scores `accept` and nearly as well as its best divisor (a 5-fold
+    not. So an order counts if it scores `accept` and nearly as well as the best order of all (a 5-fold
     design whose points alternate big and small scores well at 10, but well short of 5); the highest
-    that counts is the design's. A mirror line is only taken with a rotation (a design mirrored once
+    that counts is the design's. Held to its own divisors only (until 2026-12-27), an order that is no
+    turn of the design could be taken over a better one: two standing triangles inside six discs were
+    read as 3-fold, as 6 fell short of 2 and nothing held 3 to it (docs/notes/symmetry-rule-2026-12.md).
+    The best order always counts if it scores `accept`, so this never leaves a design without one that
+    had one. A mirror line is only taken with a rotation (a design mirrored once
     and not turned is rare, and a mirror line is easily a wheel track) and on a firmer score, since a
     swirl has none."""
     rot = scores["rotation"]
-
-    def counts(n):
-        divs = [rot[d] for d in range(2, n) if n % d == 0 and d in rot]
-        return rot[n] >= accept and (not divs or rot[n] >= SYM_OVER_DIVISORS * max(divs))
-    ok = [n for n in rot if counts(n)]
+    best = max(rot.values(), default=0.0)
+    ok = [n for n in rot if rot[n] >= accept and rot[n] >= SYM_OVER_DIVISORS * best]
     n = max(ok) if ok else 1
     mirror = n > 1 and scores["mirror"][1] >= SYM_MIRROR
     return {"order": n, "mirror": scores["mirror"][0] if mirror else None,
