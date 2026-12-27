@@ -79,6 +79,24 @@ Figures: `data/benchmark/map-error-map7-2026-12-27.csv`.
   stand: under 95% of shapes found on hard photos, and any neutrality mark missed. Today's tracer is run on the same photos on the same machine.
 - The results on version 6 stay on record as they are.
 
+### Seeds 1–6: it works (written before any photo of seeds 17 and 18 was scored)
+
+239 photos, the same designs, conditions and seeds as step 5's tuning. None failed, and nothing was tuned or changed. `fit.py`, `choose.py` and both scorers are
+byte for byte those of `371cd69`. Maps, edges and proposals were made again with section 1's weights before anything was scored. Tables:
+`data/benchmark/choosing-shapes-map7-tuning-2026-12-27.md` and `joint-fit-map7-tuning-2026-12-27.md`.
+
+| | Clean | Typical | Hard |
+|---|---|---|---|
+| True shapes found, map version 7 | 99.6% | 98.6% | 93.9% |
+| ... map version 6 | 99.6% | 98.6% | 95.1% |
+| ... today's tracer | 85.7% | 91.2% | 86.5% |
+
+On hard photos 784 of 835 shapes are found, where version 6 gave 794. Every neutrality mark passes on these seeds, as it did on version 6.
+
+**The check, set out beforehand.** 100 photos: those of step 5's first check, with seed 17 in place of 9 and 18 in place of 10. Code frozen at this commit. Scored once,
+by `choose_bench.py` and by `fit_bench.py`. The photos have been made, and nothing about them has been looked at but that the files are there. The share of the map's
+positions within two stated errors is reported too, as section 1 asks. It is not a mark.
+
 ## Who does what
 
 Section 1 is done on the Mac, section 2 in the cloud, both at the same time where they can be. Photos, corrections, maps and today's traces do not depend on
