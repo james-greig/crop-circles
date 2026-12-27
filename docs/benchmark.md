@@ -2258,6 +2258,26 @@ The idealised layer draws 15-18 arcs on designs that have none, with the old cod
 Reports: `disc-size-base-2026-12-25` (old) and `disc-size-2026-12-25` (new) in
 `data/benchmark/`. Tests: `DiscSizes` in `tests/test_vectorise.py`.
 
+## A path with no width (2026-12-27)
+
+One run in 288 (`four_one_missing`, hard, seed 1, in the symmetry-rule bench)
+stopped with a `TypeError`: the line tracer found a faint thick path whose two
+edges showed together at no one place along it, so it had no width. The path is
+now kept with the width of its ridge at half height and marked
+`"width_uncertain": true` (docs/vectorisation.md). That width can read narrow.
+The run now gives a trace.
+
+Nothing else changes. Old and new code were run on the same machine:
+
+- The line tracer alone, on 25 synthetic photos (11 designs, seeds 1 and 2):
+  every number is the same. 9 of the photos have straight paths, 48 in all,
+  and none was marked.
+- None of those paths is in pieces. The tracer's own test image has eight that
+  are, and they are the same too.
+- The whole pipeline, 6 runs (seed 1): results and scores are the same.
+
+No real photo was traced. Tests: `NoWidth` in `tests/test_trace.py`.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
