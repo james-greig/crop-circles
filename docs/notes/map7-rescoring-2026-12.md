@@ -15,6 +15,42 @@ was made. The branch is `geometry/phase3-map7`: map version 7, step 5 with the s
 - **Marks, as before:** at least 93% of the map's positions within two stated errors on clean, typical and hard photos and on the thin paths of each;
   stated over real error no more than 2.5. No edge may move when the weights change.
 
+### What seeds 1–4 gave (written before any photo of seeds 15 and 16 was made)
+
+**The script does not give version 6's weights back on this Mac. The cause is the machine, not the script or the code.**
+
+| | Blunt edge | Shading | Grain | Narrow crop | Borrowed level | Raised by |
+|---|---|---|---|---|---|---|
+| Version 6, as fitted in the cloud | 0.192 | 0.256 | 1.18 | 1.61 | 0.614 | 1.3 |
+| Version 6, fitted again on the Mac | 0.066 | 0.300 | 1.15 | 2.04 | 0.636 | 1.25 |
+| **Version 7, fitted on the Mac** | **0.123** | **0.321** | **1.15** | **2.09** | **0.643** | **1.25** |
+
+- **The first script was found**, in the record of the session that wrote it, so nothing had to be guessed. It shows that "equal say" means six groups: the
+  three thin designs together, and all the others, on each kind of photo. The thin designs are `thin_outer_ring`, `spokes` and `spokes_one_missing`. My
+  first attempt had both of these differently; it was put right before version 7 was fitted. The first script, run word for word on the Mac's points, gives the
+  same weights as the new one.
+- **The code is not the cause.** The commit that set version 6's weights (`a0abc2c`), run on the Mac, gives the same photos, corrections and maps as today's code
+  on all 8 photos tried.
+- **The machine is.** That same old code gives slightly different figures here from those it gave in the cloud. The map's middle error on `bit_ring`, clean, seed 1, is
+  0.066 px here and 0.072 there. What differs (processor or libraries) was not looked into.
+- **It is not the random draw of points either.** Over 30 draws on the Mac the blunt-edge weight stayed at 0.14 or below, and the narrow-crop one at 1.87 or above.
+- **The difference is small in what it does.** The two weights can trade places at almost no cost to the fit. Version 6's own weights still put 94.8% or more within two
+  stated errors in every group of the Mac's photos.
+
+**The weights for version 7** are 0.15, 0.40, 1.44, 2.61 and 0.80. Hard photos set the common factor. On the photos they were fitted to:
+
+| | Clean | Typical | Hard |
+|---|---|---|---|
+| Within two stated errors | 96.0% | 96.0% | 94.3% |
+| ... on thin paths | 97.5% | 95.3% | 94.4% |
+| Stated over real error | 1.06 | 1.05 | 1.14 |
+| ... on thin paths | 1.12 | 1.02 | 1.52 |
+
+**No edge moved:** on all 264 photos everything but the map's stated error is identical with the old weights and the new.
+
+**To watch in section 2:** its maps are made in the cloud and these weights were fitted on the Mac. So the share within two stated errors should be reported there too, on seeds
+17 and 18. It is no new mark, and the weights are not to be changed for it.
+
 ## 2. Joint fit and choosing shapes
 
 - **Code and settings frozen** as on `371cd69`; only the map, its edges and the stated error are new. Seeds 1–6 are run first, to see that it works.
