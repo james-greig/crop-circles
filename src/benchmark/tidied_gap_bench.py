@@ -110,6 +110,9 @@ def no_mirror(scores, accept=vz.SYM_ACCEPT, was=vz.choose_symmetry):
     return dict(was(scores, accept), mirror=None)
 
 
+AS_FOUND = lambda flat, P, *a: P  # noqa: E731
+
+
 def changes(k, false_mirror):
     """{name: what is put in the tracer's place}"""
     O = trace.to_px(dict(k["args"][1], A=None, Ainv=None), k["centre"])
@@ -117,9 +120,11 @@ def changes(k, false_mirror):
     mirror = {"choose_symmetry": no_mirror} if false_mirror else {}
     average = {"symmetrise_bands": lambda img, *a, **q: img.astype(np.float32)}
     exact = {"replicate": lambda *a, **q: 0, "exact_arcs": lambda *a, **q: 0, "exact_symmetry": lambda *a, **q: {"points": 0, "distinct": 0}}
-    return {"today": {}, "true centre": centre, "no false mirror": mirror, "true centre, no false mirror": {**centre, **mirror},
+    out = {"today": {}, "true centre": centre, "no false mirror": mirror, "true centre, no false mirror": {**centre, **mirror},
             "both, not averaged": {**centre, **mirror, **average}, "both, not made exact": {**centre, **mirror, **exact},
             "finer centre": {"symmetry_centre": finer_centre}, "finer centre, firmer mirror": {"symmetry_centre": finer_centre, "choose_symmetry": firmer_mirror}}
+    # the tracer has followed the centre on by itself since 2026-12-27 (vz.finer_centre): "today" is the day before
+    return {name: dict(p, finer_centre=AS_FOUND) for name, p in out.items()}
 
 
 def run_one(path, out_dir):

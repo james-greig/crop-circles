@@ -894,6 +894,37 @@ def symmetry_centre(flat, C, R, ppm):
     return at
 
 
+SYM_CENTRE_STEPS_M = (0.05, 0.02, 0.01)     # once an order is taken, its centre is followed on from the 0.1 m grid in these steps
+SYM_CENTRE_NEAR_M = 0.15    # ... no further than this: a grid 0.1 m apart has a point within 0.07 m of any place
+
+
+def finer_centre(flat, P, R, ppm, order):
+    """symmetry_centre's point P, followed on in steps of SYM_CENTRE_STEPS_M to where the turns of `order` match best.
+
+    Everything the tidied layer draws goes round this point, so the 0.07 m the grid can leave shifted the whole
+    of it (docs/notes/symmetry-rule-2026-12.md, part 2). Only for an order already taken at P: matches score higher
+    about a finer centre, and a design with no symmetry could then pass a mark that was set without it
+    (docs/notes/finer-centre-2026-12.md)."""
+    if order < 2:
+        return P
+    memo = {}
+
+    def score(at):                      # at: whole hundredths of a metre from P
+        if at not in memo:
+            memo[at] = _centre_score(flat, (P[0] + at[0] * 0.01 * ppm, P[1] + at[1] * 0.01 * ppm), R, ppm, SYM_PX, (order,))[0]
+        return memo[at]
+    at = (0, 0)
+    for step in SYM_CENTRE_STEPS_M:
+        k = int(round(step * 100))
+        while True:
+            near = [(at[0] + i * k, at[1] + j * k) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+            best = max([at] + [q for q in near if math.hypot(*q) <= SYM_CENTRE_NEAR_M * 100 + 1e-9], key=score)
+            if best == at:
+                break
+            at = best
+    return (P[0] + at[0] * 0.01 * ppm, P[1] + at[1] * 0.01 * ppm)
+
+
 def _agree(F, G, disc):
     """Overlap of the flattened crop in F and G inside the disc (intersection over union)."""
     a, b = F[disc], G[disc]
@@ -3830,6 +3861,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     blur = photo_blur(flat, bright, ppm)
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
+    P = finer_centre(flat, P, R, ppm, sym["order"])
     info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
     flat_seen, c_seen, thin_seen = flat, c, thin
     bands_c, syms = [(0.0, float(R) * 2, tuple(P))], [sym]

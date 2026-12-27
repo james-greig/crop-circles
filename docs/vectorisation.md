@@ -134,8 +134,12 @@ Two kinds of vectors, for two jobs.
      all turns, 0) to a perfect match (1). The design's centre is searched
      for within 1.2 m of the marked one (0.3 m, then 0.1 m steps), since
      turning about a point a metre off moves every copy off its partner.
-     An order counts if it scores 0.4 and at least 0.8 of its best
-     divisor's score (a 5-fold star whose points alternate big and small
+     Once an order is taken, the centre is followed on in 5, 2 and 1 cm
+     steps to where that order's turns match best (`finer_centre`,
+     2026-12-27); the order and the mirror line are settled before that, so
+     a finer centre can't add a symmetry.
+     An order counts if it scores 0.4 and at least 0.8 of the best order's
+     score (a 5-fold star whose points alternate big and small
      scores well at 10, but well short of 5); the highest order that counts
      is taken. A mirror line is taken only with a rotation, on 0.6 (a swirl
      has none). When an order is taken, the map (and the colour map the
