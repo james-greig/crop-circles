@@ -43,7 +43,7 @@ sys.path.insert(0, str(SRC / "ingest"))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from benchmark import designs, passmarks, render, score, twins  # noqa: E402
+from benchmark import designs, meeting, passmarks, render, score, twins  # noqa: E402
 from geometry import rectify, trace  # noqa: E402
 from geometry import vectorise as vz  # noqa: E402
 import photo_fetch  # noqa: E402
@@ -354,7 +354,8 @@ def seeds_arg(text):
 
 
 CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths, "departures": designs.departures,
-             "twins": twins.cases, "empty": designs.empty_fields, "harder": designs.harder}
+             "twins": twins.cases, "empty": designs.empty_fields, "harder": designs.harder,
+             "meeting": meeting.cases}
 
 
 def suite(seeds=(1,), conditions=None, cases="suite", stages=None):
