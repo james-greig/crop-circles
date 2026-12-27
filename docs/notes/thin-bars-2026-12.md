@@ -36,3 +36,46 @@ on this branch, no shape loses half its area either way, and the drawings that c
 4. **Nothing else changes.** No order and no mirror line changes, and the measured layer is identical on a sample of photos.
 
 If no shape vanishes the old way either, the check says nothing about the cure, and this note will say so. A missed mark stays a miss.
+
+## Results
+
+All 119 photos gave a trace, and 109 got a tidied layer. The cure changed 18 of the 109 drawings. The first three marks are kept; the fourth is not finished.
+
+| Mark | Kept? | Result |
+|---|---|---|
+| 1. No shape vanishes | Yes | 8 shapes on 5 photos lost over half their area the old way; none does now |
+| 2. No outline is twisted | Yes | None, either way |
+| 3. Drawings get better, not worse | Yes | 7 clearly better, 1 clearly worse (0.9%; the limit was 2%). The largest loss of overlap is 0.002 |
+| 4. Nothing else changes | Not finished | Same order and mirror line on all 109; the measured layer on the sample is still being compared |
+
+The old way did lose shapes on these photos, so the check does test the cure.
+
+- **Where it helps:** thin bars and blades. The largest gains in overlap are `six_needles` hard 6 (0.860 to 0.901), `twelve_slivers` hard 7 (0.853 to 0.884) and
+  `five_slats_aside` typical 7 (0.834 to 0.857).
+- **The one that is worse:** `three_and_four` typical 6 has 1.2 m² more invented area (8.9 to 10.1 m²). Its overlap is level. This drawing was already poor:
+  0.74 against 0.98 for the measured layer, as the whole design is tidied as 4-fold and has a 3-fold part.
+- **The 59 older designs:** hardly touched. Of the 55 with a tidied layer, 3 change, and none loses over 0.001 of overlap.
+
+## With today's main
+
+While the check ran, main took in another change to `vectorise.py` (pull request 110: rounding undone where it does harm, and no tidied layer where averaging would lose
+the thin crop). It merges into this branch without conflict. The tests of the two together are still running. The 119 photos were run before that merge and were not run again.
+
+## Limits
+
+- Synthetic photos only, one or two seeds. No real photo was used, and no saved trace was drawn again.
+- The lost shapes came from three designs: `five_slats_aside`, `eight_spokes` and `twelve_slivers`.
+- The cure stops this one step from destroying thin shapes. It does not make thin shapes accurate. The scorer still counts the bars of `five_slats_aside` and
+  `three_slats` as lost on clean and typical photos, in the measured layer as well as the tidied one. Those bars are 0.4 to 0.45 m wide.
+- On typical photos `eight_spokes` still fits worse tidied than measured (0.82 against 0.89 on seed 7), the same before and after. I did not look into why.
+
+## What I suggest
+
+Keep it. Next, the false mirror lines, with their own marks and new photos. They add a symmetry that is not there, and they are most of what is left of the tidied layer's loss.
+
+## Files
+
+- `src/benchmark/thin_ends_bench.py`: the runs, the old way kept for comparison, and the marks. `tests/test_thin_ends.py`: the tests.
+- `data/benchmark/thin-bars-seeds-6-7-2026-12-27` (`.csv` and `.md`): every run.
+
+The full tests are still running.

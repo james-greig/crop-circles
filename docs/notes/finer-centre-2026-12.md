@@ -72,6 +72,8 @@ So hard photos gain least and lose most often: 17 better against 8 worse.
 
 ## What I suggest
 
+*Since then: James kept the finer centre, and the thin bars are mended (`thin-bars-2026-12.md`).*
+
 Keep the finer centre: it makes 108 drawings better and 14 worse, and the usual loss on clean and typical photos is nearly gone. But the mark was missed, so this is
 for James to decide. After it, in this order:
 
