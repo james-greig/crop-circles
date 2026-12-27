@@ -282,6 +282,49 @@ too, but on its own.
 | Truly round edges called not round | not recorded | at most 5% | at most 5% |
 | Size in metres, middle lean | −0.07% / −0.57% | within 0.2% | within 0.2% (needs the track fix) |
 
+**Change to the marks, 2026-12-27: short arcs.** James decided that from step 5
+on, short arcs are judged by how close the drawn edge lies to the true edge, not
+by radius. Whole circles keep the radius marks above.
+
+- *Short arc*: a true circular edge that the design draws for less than half a
+  circle (under 180 degrees). The design's own angle counts, not how much of the
+  edge the photo shows or how a tracer drew it, so a circle partly hidden is still a
+  circle. An arc of 180 degrees or more keeps the radius mark, with the circles.
+- *Why half a circle*: a shorter arc holds no full width of its circle, so its
+  radius has to be worked out from how much it bends. A small error in the edge
+  then becomes a large one in the radius: about 2 times at 120 degrees and 17
+  times at 40. The arcs in the test designs run from 40 to 119 degrees, so all of
+  them are short, and none is near the limit.
+- *Distance*: the root mean square distance on the ground between the drawn edge
+  and the true one, along what can be seen of the true edge (`apart` in
+  `src/benchmark/fit_bench.py`, on the step 4 and 5 branches).
+
+| Short arcs | Pass: clean and typical | Pass: hard |
+|---|---|---|
+| Middle distance, over the arcs both tracers found | no worse than today | no worse than today |
+| Arcs found that lie close enough | 95% within 0.05 m | 95% within 0.10 m |
+
+Both must pass, for each kind of photo on its own. "Today" is today's tracer on
+the same photos and the same machine. An arc not found counts against "True shapes
+found", as a circle does. Edges planted as not truly round stay under "Planted
+departures". The two figures are the plan's own radius marks carried over to
+distance, without the allowance of 0.5% or 1% of the radius; none was chosen from
+a result.
+
+The short arcs' radius error, today's beside it, is still reported in every table,
+marked "not a mark". The middle radius mark is then taken over whole circles and
+arcs of 180 degrees or more.
+
+*What stays as it was.* Step 4's middle radius error on clean photos, 0.031%
+against today's 0.015%, stays a miss.
+
+*What was known when this was written.* Step 5 had already been scored once, on
+seeds 9 and 10 (2026-12-26), with short arcs under the old radius mark. The writer
+had not opened its result tables, but knew its headline figures from project notes,
+among them that on clean photos the arcs' middle distance was 2.0 mm, the same as
+today's. So this rule is fixed in advance only for photos not yet scored. Seeds 9 and
+10 read again under it can be reported, but not counted as a check.
+
 Also:
 - **Neutrality.** Pairs of designs alike but for one flaw: centres 10–30 cm
   apart, one radius 2–5% off, one spoke missing or turned, an edge made oval. The

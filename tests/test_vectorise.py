@@ -997,6 +997,36 @@ class LargeDiscs(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class DiscSizes(unittest.TestCase):
+    """The two disc searches read a disc's radius right, at any size and wherever its centre falls among
+    the pixels: on average within a tenth of a pixel. Both read 0.14 px small until 2026-12-25, as some
+    pixels they took for its edge lie further into the disc than edge_out allows for."""
+
+    def _mean_error(self, find, ppm, radii_m):
+        rng = np.random.default_rng(1)
+        errs = []
+        for r_m in radii_m:
+            for _ in range(8):
+                r = r_m * ppm
+                n = int(2 * r + 8 * ppm)
+                cx, cy = n / 2 + rng.uniform(-0.5, 0.5, 2)
+                yy, xx = np.mgrid[:n, :n]
+                flat = (np.hypot(xx - cx, yy - cy) <= r).astype(np.uint8)
+                found = find(flat, np.zeros_like(flat), ppm, np.ones_like(flat))
+                self.assertEqual(len(found), 1, f"{r_m} m at {ppm} px/m: {found}")
+                errs.append(found[0][2] - r)
+        return float(np.mean(errs))
+
+    def test_small_discs(self):
+        for ppm in (7.0, 11.0):
+            self.assertLess(abs(self._mean_error(vz.small_discs, ppm, (1.8, 2.5, 3.2))), 0.1)
+
+    def test_large_discs(self):
+        for ppm in (7.0, 11.0):
+            self.assertLess(abs(self._mean_error(vz.large_discs, ppm, (4.0, 5.0, 7.0))), 0.1)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class WallsInFlattenedCrop(unittest.TestCase):
     """CC-2022-GB-0012's kind: the outline a flattened disc painted whole, a standing band in it with
     small flattened discs (r 1.1 m) along it, and standing walls in a V between band and outline. The
