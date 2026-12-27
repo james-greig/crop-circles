@@ -107,3 +107,27 @@ Today's tracer draws 58 of these flawed sides as one line, so it is no better; i
 **Tests.** All 924 pass (62 files, Python 3.11, 2026-12-28).
 
 Files: `data/benchmark/meeting-paths-2026-12-28.csv` (every side of every pair, the chooser's and today's).
+
+## The mend (2026-12-28): what was built, and its marks, fixed before its check
+
+James asked for the mend on 2026-12-28. It is treated as the one attempt the plan allows for this fault: if a neutrality mark is missed again, the work on step 5 stops and goes back to him.
+
+**Built** (`src/geometry/choose.py`, version 2):
+- Every line, and every arc that turns less than 60 degrees, that is chosen is also offered as two lines, cut at the one place where its own points break best (`cut_in_two`). It is done for every
+  shape, in the open field too, where the price is set. The two pay for all their numbers.
+- A shape is changed for its two lines where the pair makes the better list (`_swapped`). The search puts in one shape at a time and could stop short of that.
+- Where one arc is accepted and its two lines would cost at most 3 numbers more (`CUT_TIE`, what two lines need over a plain arc), the arc carries `or_two_lines`: which two lines, and how much more they cost.
+- The margins are worked out again if the last look changed the list. That was the crash.
+
+It was built on the 30 photos above (seeds 1 and 2), so what it does there is no evidence. There, 79 of 96 flawed sides are read rightly on clean photos, 80 of 96 on typical, 64 of 93 on hard; with those said to be open, 94, 95 and
+89. The first version of `CUT_TIE` counted an arc's extra pieces against it, and was changed after seeing those photos. On 12 ordinary photos (seed 1, typical and hard) old and new accept the same shapes.
+
+**The check, once, on seeds 37 and 38,** which nothing in the records has used (19 to 36 have been). Old chooser (commit `3b0f459`) and new on the same photos:
+- *Meeting paths:* the same 30 designs and conditions. The three marks above stand as they are, each condition by itself. A fourth is added, **"told"**: at least 95% of the flawed sides found are read within two errors, or are said
+  to be open between the accepted shape and two lines that are read within two errors.
+- *Step 5's photos:* the 100 of its last check, with 37 for 17 and 38 for 18. The marks of `choosing-shapes-2026-12.md`, as changed in the plan, 2.7. The stop rules are at least 95% of true shapes found on hard photos, and every neutrality mark.
+- *No worse:* the new chooser finds no fewer true shapes than the old in any condition, and invents no more.
+- A photo that stops with an error counts as a miss, and is not run again with changed code.
+
+**For James to decide:** whether "told" is enough for turns of 1 degree, or the first mark must be met. The first is expected to be missed, since one arc stays the cheaper account of such a turn. Both are reported, and neither is
+called a pass for him. Also reported, with no mark: how many true arcs and neat pairs are said to be open.

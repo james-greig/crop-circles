@@ -127,6 +127,19 @@ def read_side(first, second, shapes, at, flaw, size, scale=1.0):
     return dict(row, ok=all(abs(got[w][0] - want[w]) <= SIGMAS * got[w][1] for w in asked), **{"as": "two lines"})
 
 
+def told(first, second, shapes, at, flaw, size, scale=1.0):
+    """read_side, and "told": read rightly, or said to be open between what was accepted and two lines that are read rightly ("or" of a shape: those lines)."""
+    row = read_side(first, second, shapes, at, flaw, size, scale)
+    row["told"] = row["ok"]
+    if row["ok"] is False:
+        for s in shapes:
+            if len(s.get("or") or []) == 2 and min(follows(e, s["X"], s["M"]) for e in (first, second)) >= HALF:
+                other = read_side(first, second, s["or"], at, flaw, size, scale)
+                if other["as"] == "two lines":
+                    row.update(told=bool(other["ok"]), or_value=other["value"], or_sd=other["sd"])
+    return row
+
+
 def read(tr, shapes):
     """[row] for each side of each pair of a photo."""
     out = []
@@ -137,7 +150,7 @@ def read(tr, shapes):
             if not edge["a"] or not edge["b"]:
                 continue
             out.append({"joint": j["name"], "side": side, "flaw": j["flaw"], "size": abs(j["size"]),
-                        **read_side(edge["a"][0], edge["b"][0], shapes, np.array(j["at"]), j["flaw"], j["size"], tr.size)})
+                        **told(edge["a"][0], edge["b"][0], shapes, np.array(j["at"]), j["flaw"], j["size"], tr.size)})
     return out
 
 
@@ -152,8 +165,12 @@ def score_one(folder, key):
     doc = choose_bench.choices(path, again=False)["doc"]
     mine = [s for s in doc["shapes"]["shapes"] if s["fitted"]]
     ends = lambda s: tr.to_ground(np.array([[s["x0"], s["y0"]], [s["x1"], s["y1"]]])) if s["kind"] == "line" else None  # noqa: E731
-    ours = [{"kind": s["kind"], "X": X, "M": M, "ends": ends(s), "covariance": s["covariance"], "bow": s.get("bow")}
-            for s, (X, M) in zip(mine, choose_bench.ground_lines(tr, mine))]
+    as_read = lambda ss: [{"id": s["id"], "kind": s["kind"], "X": X, "M": M, "ends": ends(s), "covariance": s["covariance"], "bow": s.get("bow")}  # noqa: E731
+                          for s, (X, M) in zip(ss, choose_bench.ground_lines(tr, ss))]
+    ours, late = as_read(mine), {s["id"]: s for s in as_read([s for s in doc["undecided_shapes"] if s["fitted"]])}
+    for s, a in zip(ours, (next(a for a in doc["accepted"] if a["id"] == s["id"]) for s in ours)):
+        ids = (a.get("or_two_lines") or {}).get("ids") or a["alternatives"]       # said beside it: two lines instead
+        s["or"] = [late[i] for i in ids if i in late and late[i]["kind"] == "line"] if len(ids) == 2 else []
     now = [{"kind": k, "X": X, "M": M, "ends": [X[0], X[-1]]} for k, X, M in fb.today_edges(tr)]
     pairs = choose_bench.read_edges(tr, [(s["X"], s["M"]) for s in ours], [s["kind"] for s in ours])
     out = {"key": key, "case": tr.about["case"], "condition": tr.about["condition"], "seed": tr.about["seed"], "map_version": tr.about["map_version"],
@@ -177,6 +194,7 @@ def marks(rows):
     share = lambda rs, f: sum(map(f, rs)) / len(rs) if rs else float("nan")  # noqa: E731
     a, b, c = share(seen(bad), lambda r: r["ok"]), share(seen(neat), lambda r: r["ok"]), [100 * share(q, lambda r: r["as"] != "not found") for q in (neat, bad)]
     return {"flaw read within two of its errors": (f"{sum(r['ok'] for r in seen(bad))} of {len(seen(bad))}", a >= RECOVERED),
+            "... or said to be open between that and another": (f"{sum(bool(r.get('told')) for r in seen(bad))} of {len(seen(bad))}", share(seen(bad), lambda r: bool(r.get("told"))) >= RECOVERED),
             "nothing read where all is in line": (f"{sum(r['ok'] for r in seen(neat))} of {len(seen(neat))}", b >= RECOVERED),
             "neat and flawed found alike": (f"{c[0]:.1f}%, {c[1]:.1f}%", abs(c[0] - c[1]) <= EQUAL_POINTS)}
 
@@ -233,12 +251,12 @@ def main():
             import csv
             with open(a.csv, "w", newline="") as f:
                 w = csv.writer(f)
-                w.writerow(["case", "condition", "seed", "tracer", "joint", "side", "flaw", "size", "as", "value", "sd", "ok", "bow_m", "bow_sd_m"])
+                w.writerow(["case", "condition", "seed", "tracer", "joint", "side", "flaw", "size", "as", "value", "sd", "ok", "told", "bow_m", "bow_sd_m"])
                 for q in results:
                     for who in ("rows", "today"):
                         for r in q[who]:
                             w.writerow([q["case"], q["condition"], q["seed"], "chooser" if who == "rows" else "today", r["joint"], r["side"], r["flaw"], r["size"], r["as"],
-                                        *(None if r[k] is None else round(r[k], 5) for k in ("value", "sd")), r["ok"], *([round(v, 5) for v in r["bow"]] if r["bow"] else [None, None])])
+                                        *(None if r[k] is None else round(r[k], 5) for k in ("value", "sd")), r["ok"], r.get("told"), *([round(v, 5) for v in r["bow"]] if r["bow"] else [None, None])])
 
 
 if __name__ == "__main__":

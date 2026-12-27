@@ -70,8 +70,8 @@ class Reading(unittest.TestCase):
         self.assertEqual((got["as"], got["ok"]), ("not found", None))
 
     def test_marks(self):
-        r = {"flaw": "bend", "as": "two lines", "ok": True}
-        one = dict(r, ok=False, **{"as": "one line"})
+        r = {"flaw": "bend", "as": "two lines", "ok": True, "told": True}
+        one = dict(r, ok=False, told=False, **{"as": "one line"})
         neat = {"flaw": "none", "as": "one line", "ok": True}
         self.assertTrue(all(ok for _, ok in meeting.marks([r] * 19 + [one] + [neat]).values()))
         self.assertFalse(meeting.marks([r] * 18 + [one] * 2 + [neat])["flaw read within two of its errors"][1])

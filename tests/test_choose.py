@@ -4,6 +4,7 @@ import json
 import math
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -205,6 +206,57 @@ class Choose(unittest.TestCase):
         if a["near_tie"]:
             self.assertTrue(a["alternatives"])
             self.assertTrue(set(a["alternatives"]) <= {u["id"] for u in doc["undecided"]})
+
+    def meeting(self, over=0.0, turn=0.0, noise=0.05):
+        """One measured edge, straight for 12 m and then set over, or turned, for another 12; suggested as one long line."""
+        a = math.radians(turn)
+        Q = np.vstack([segment((-12, 0), (0, 0)), np.array([0, over]) + segment((0.01, 0), (12 * math.cos(a), 12 * math.sin(a)))])
+        self.n += 1
+        e = edge(self.cam, Q, (-12, 0.3), rng=self.rng, name=f"e{self.n}", noise=noise)
+        return self.chosen([e], [line("a", (-12, over / 2), (12, over / 2), "left")])
+
+    def test_two_paths_that_meet_out_of_line_are_two_lines(self):
+        for k in ({"over": 0.1}, {"over": -0.2}, {"turn": 3.0}, {"turn": -3.0}):
+            doc = self.meeting(**k)
+            self.assertEqual(self.kinds(doc), ["line", "line"], k)
+            a, b = sorted(doc["shapes"]["shapes"], key=lambda s: s["x0"])
+            turned = (b["angle_deg"] - a["angle_deg"] + 90) % 180 - 90
+            self.assertAlmostEqual(turned, k.get("turn", 0.0), delta=3 * math.hypot(a["sd"]["angle_deg"], b["sd"]["angle_deg"]) + 0.05)
+
+    def test_two_paths_in_line_are_one_line(self):
+        doc = self.meeting()
+        self.assertEqual(self.kinds(doc), ["line"])
+        self.assertNotIn("or_two_lines", doc["accepted"][0])
+
+    def test_a_slight_turn_is_two_lines_or_an_arc_that_says_so(self):
+        for noise in (0.05, 0.2, 0.4):
+            doc = self.meeting(turn=1.0, noise=noise)
+            if self.kinds(doc) != ["line", "line"]:
+                self.assertEqual(self.kinds(doc), ["arc"])
+                two = doc["accepted"][0]["or_two_lines"]
+                self.assertLessEqual(two["costs_more"], 3.0)
+                self.assertEqual([u["kind"] for u in doc["undecided"] if u["id"] in two["ids"]], ["line", "line"])
+
+    def test_a_round_arc_is_not_said_to_be_two_lines(self):
+        doc = self.chosen([self.disc(0, 0, 30, 60, 40)], [])
+        self.assertEqual(self.kinds(doc), ["arc"])
+        self.assertNotIn("or_two_lines", doc["accepted"][0])
+
+    def test_the_list_still_changing_at_the_last_look(self):
+        """The margins are those of the list that is given out, though every look at them finds a better one."""
+        real, rounds = choose._alternatives, []
+
+        def look(pool, S, pays, chosen):
+            out = real(pool, S, pays, chosen)
+            rounds.append(sorted(chosen))
+            if len(rounds) <= choose.ROUNDS:                    # drops the last shape each time, and says that is better
+                k = sorted(chosen)[-1]
+                out[k] = (-1.0, [], sorted(chosen)[:-1])
+            return out
+        edges = [self.disc(12 * k - 30, 0, 3 + 0.2 * k) for k in range(6)]
+        with unittest.mock.patch.object(choose, "_alternatives", look):
+            doc = self.chosen(edges, [])
+        self.assertEqual(len(doc["accepted"]), 6 - choose.ROUNDS)
 
 
 if __name__ == "__main__":

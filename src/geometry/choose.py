@@ -23,7 +23,9 @@ outline could pass anywhere within fit.START_M. It pays
     pay them for lining up.
 
 The list of shapes with the best total is looked for by adding, removing and exchanging. Pieces and joined shapes, lines and arcs, arcs and whole
-circles stand in the list side by side, so exchanging them is splitting, merging and changing kind.
+circles stand in the list side by side, so exchanging them is splitting, merging and changing kind. Every line and gentle arc that is chosen is also
+offered cut in two lines where its own points break best (cut_in_two), as nothing else suggests that where two paths meet and no gap shows. The two pay
+for all their numbers. Where one arc is chosen, but the two lines follow the points about as well and lose only by needing more numbers (CUT_TIE), both readings are said.
 
 The price. The same search is run on the open field, where nothing was laid out. The price is set so that nothing it finds there would be
 accepted, and never under PRICE_LEAST. Trampled crop in the field counts: the photo cannot tell it from design. A wheel track is flattened crop of known
@@ -51,7 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from geometry import fit  # noqa: E402
 
-NAME, VERSION = "src/geometry/choose.py", 1
+NAME, VERSION = "src/geometry/choose.py", 2
 FORMAT = "crop-circles chosen shapes"
 NUMBERS = {"circle": 3, "line": 4, "arc": 5}    # what each kind of shape needs to be told: its place, its size and its ends
 
@@ -71,6 +73,8 @@ WALK_M = 0.1            # a gap is walked at this step
 SAME_M = 0.01           # two shapes whose numbers all agree this nearly are the same one
 TIE = 0.75              # another reading is a near tie when it costs at most this many numbers more. (An arc can always stand for a line: for one)
 TIE_APART_M = 0.05      # ... and lies this far from the first one somewhere, or is of another kind: otherwise it is the same reading
+CUT_TIE = 3.0           # one arc is said to be perhaps two lines where they cost at most this many numbers more: what two lines (8) need over a plain arc (5)
+CUT_SWEEP_DEG = 60.0    # an arc that turns less than this may be two lines instead
 PIECE_M = 1.0           # leftover edge at least this long is offered to the search as shapes of its own
 BEND_M = (0.08, 0.2)    # ... cut where it leaves a straight line by this much
 ROUNDS = 4              # of offering leftovers and searching again
@@ -85,6 +89,7 @@ WHY_TRACK = "it runs along a wheel track"
 WHY_JOINED = "it would run through more than can be seen, or where the crop shows no edge"
 WHY_PRICE = "it explains too little for its numbers at this photo's price, though enough for the least price"
 WHY_BEATEN = "other shapes explain its edge better or for less"
+WHY_CUT = "two lines follow these points about as well as the one arc, and lose only by needing more numbers: the photo can hardly tell which it is"
 WHY_WORTH = "it explains less than its own numbers cost"
 
 
@@ -332,7 +337,7 @@ def _other_kinds(s):
     if s.kind != "arc":
         return []
     out, sweep = [], math.degrees(sh.a1 - sh.a0)
-    if sweep < 60:
+    if sweep < CUT_SWEEP_DEG:
         (x0, y0), (x1, y1) = sh.walk(np.array([0.0, sh.length()]))      # anticlockwise: the centre is on the left
         out.append({"kind": "line", "x0": x0, "y0": y0, "x1": x1, "y1": y1, "flattened_on": "left" if side == "inside" else "right"})
     if sweep > 200:
@@ -365,6 +370,48 @@ def _bent_line(s):
             "flattened_on": "inside" if left == (way > 0) else "outside"}
 
 
+def cut_in_two(s, least_m):
+    """The two lines, either side of the one place where a line's or a gentle arc's own points break best, to start from: [] where neither part would be
+    least_m long. Whether they are worth their numbers is for the search to say."""
+    f = s.f
+    if s.kind == "circle" or s.kind == "arc" and math.degrees(f.sh.a1 - f.sh.a0) >= CUT_SWEEP_DEG:
+        return []
+    on = np.nonzero(f.w > 0)[0]
+    P0, P1 = f.sh.walk(np.array([0.0, f.sh.length()]))
+    L = math.dist(P0, P1)
+    if L < 2 * least_m or len(on) < 2 * fit.MIN_POINTS_LINE:
+        return []
+    u = (P1 - P0) / L
+    n = np.array([-u[1], u[0]])
+    Q = f.pts.Q[f.near[on]] - P0
+    x, y = Q @ u, Q @ n
+    i = np.argsort(x, kind="stable")
+    x, y, w = x[i], y[i], (f.ppm[on] ** 2 / f.v[on])[i]
+    T = np.cumsum(np.stack([w, w * x, w * y, w * x * x, w * x * y, w * y * y], 1), 0)
+
+    def left(A):
+        """What straight lines leave unexplained, and the lines (place at x = 0, slope), from these sums."""
+        W, X, Y, XX, XY, YY = A.T
+        d = np.maximum(W * XX - X * X, 1e-12)
+        b = (W * XY - X * Y) / d
+        a = (Y - b * X) / W
+        return YY - a * Y - b * XY, a, b
+    k = np.arange(fit.MIN_POINTS_LINE - 1, len(x) - fit.MIN_POINTS_LINE)       # the last point of the first part
+    k = k[(x[k] - x[0] >= least_m) & (x[-1] - x[k + 1] >= least_m)]
+    if not len(k):
+        return []
+    (ra, a, b), (rb, c, d) = left(T[k]), left(T[-1] - T[k])
+    q = int((ra + rb).argmin())
+    at = lambda xx, p, m: P0 + xx * u + (p + m * xx) * n  # noqa: E731
+    out = []
+    side = f.given["flattened_on"]
+    side = ("left" if side == "inside" else "right") if s.kind == "arc" else side        # an arc is walked anticlockwise
+    for xa, xb, p, m in ((x[0], x[k[q]], a[q], b[q]), (x[k[q] + 1], x[-1], c[q], d[q])):
+        A, B = at(float(xa), p, m), at(float(xb), p, m)
+        out.append({"kind": "line", "x0": A[0], "y0": A[1], "x1": B[0], "y1": B[1], "flattened_on": side})
+    return out
+
+
 def _key(s):
     n = _numbers(s.f.sh, s.kind)
     if s.kind == "arc":                                         # by where it lies, as its centre and radius are loose
@@ -382,6 +429,7 @@ class _Pool:
 
     def __init__(self, seen):
         self.seen, self.all, self.keys, self.tried = seen, [], {}, 0
+        self.cuts = {}                                          # row -> the rows of the two lines it was cut in
         # nothing shorter can save its own numbers at the least price, with points as sure as any are
         best = math.log(STRAY_M * float(np.median(seen.ppm)) / fit.LEAN_PX) if len(seen.pts.sd) else 1.0
         self.least_m = {k: n * PRICE_LEAST * OUTLINE_M / best for k, n in NUMBERS.items()}
@@ -400,6 +448,23 @@ class _Pool:
             for s in (s for s in new if not s.joined):
                 for q in _other_kinds(s):
                     self.add(q, source, kinds=False)
+
+    def cut(self, k):
+        """Offer row k cut in two, once."""
+        if k in self.cuts or self.all[k].aside:
+            return
+        rows = []
+        for p in cut_in_two(self.all[k], self.least_m["line"]):
+            self.tried += 1
+            for s in shapes_from(dict(p, id="c"), self.seen, self.least_m, "cut in two"):
+                key = _key(s) + (s.joined,)
+                if s.worth <= 0 or s.joined:
+                    continue
+                if key not in self.keys:
+                    self.keys[key] = s
+                    self.all.append(s)
+                rows.append(next(j for j, q in enumerate(self.all) if q is self.keys[key]))
+        self.cuts[k] = rows
 
     def matrix(self, price):
         S = np.zeros((len(self.all), len(self.seen.pts.sd)))
@@ -565,6 +630,19 @@ def _offers(seen, run):
     return out
 
 
+def _swapped(pool, S, pays, chosen):
+    """chosen, with a shape changed for the two lines it was cut in wherever that is the better list. search() puts one in or takes one out at a time, and
+    can stop at a shape where only the two together are better."""
+    chosen, total = list(chosen), _total(S, pays, chosen)
+    for k in list(chosen):
+        two = [j for j in pool.cuts.get(k, []) if not pool.all[j].aside]
+        trial = [c for c in chosen if c != k] + [j for j in two if j not in chosen]
+        t = _total(S, pays, trial) if two else -math.inf
+        if t > total + 1e-6:
+            chosen, total = trial, t
+    return sorted(chosen)
+
+
 def _find(seen, proposals, price):
     """The whole search on one set of edges: (pool, matrix, chosen rows). proposals, then whatever nothing explains, offered as well."""
     pool = _Pool(seen)
@@ -574,15 +652,18 @@ def _find(seen, proposals, price):
     chosen, S = [], pool.matrix(price)
     for _ in range(ROUNDS):
         pays = np.array([s.pays(price) for s in pool.all])
-        chosen = search(S, pays, chosen, [k for k, s in enumerate(pool.all) if s.aside])
+        chosen = _swapped(pool, S, pays, search(S, pays, chosen, [k for k, s in enumerate(pool.all) if s.aside]))
         explained = (S[chosen] > 0).any(0) if chosen else np.zeros(S.shape[1], bool)
         n = len(pool.all)
         for run in _leftovers(seen, explained):
             for q in _offers(seen, run):
                 pool.add(q, "leftover edge")
+        for k in chosen:
+            pool.cut(k)
         if len(pool.all) == n:
             break
         S = pool.matrix(price)
+    chosen = _swapped(pool, S, np.array([s.pays(price) for s in pool.all]), chosen)         # what the last round offered
     return pool, S, chosen
 
 
@@ -666,6 +747,20 @@ def _alternatives(pool, S, pays, chosen):
     return out
 
 
+def _as_well_cut(pool, S, pays, chosen, price):
+    """{chosen arc: (how much worse the list is with it cut in two, the rows of the two lines)}, where they cost at most CUT_TIE numbers more: what
+    two lines need over a plain arc, so that but for being two they would do about as well."""
+    total, out = _total(S, pays, chosen), {}
+    for k in chosen:
+        two = pool.cuts.get(k, [])
+        if pool.all[k].kind != "arc" or len(two) != 2 or set(two) & set(chosen) or any(pool.all[j].aside for j in two):
+            continue
+        worse = total - _total(S, pays, [c for c in chosen if c != k] + two)
+        if worse <= CUT_TIE * price:
+            out[k] = (worse, two)
+    return out
+
+
 def _joined(pool, S, chosen):
     """[(row, the chosen rows it would be made of)]: the shapes that run through a stretch that shows no edge, or hides it, and take in nearly all the points of
     two or more accepted ones of their kind. Of those made of the same ones, the one worth most."""
@@ -695,7 +790,10 @@ def choose(edges, camera, proposals, m, field=None, price=None):
         worst = min(ties.values(), key=lambda t: t[0], default=(0.0,))
         if worst[0] >= -1e-6:
             break
-        chosen = sorted(worst[2])                               # looking for the second best list found a better one
+        chosen = _swapped(pool, S, pays, worst[2])              # looking for the second best list found a better one
+    else:
+        ties = _alternatives(pool, S, pays, chosen)             # the last look changed the list: its margins are worked out for the list as it is
+    cut = _as_well_cut(pool, S, pays, chosen, price)
     explained = (S[chosen] > 0).any(0) if chosen else np.zeros(S.shape[1], bool)
     # what is left, looked at again at the least price, and lines along wheel tracks: undecided
     rest = pool.matrix(PRICE_LEAST) * ~explained
@@ -718,7 +816,14 @@ def choose(edges, camera, proposals, m, field=None, price=None):
             if j not in names:
                 names[j] = f"u{sum(v[0] == 'u' for v in names.values()) + 1:03d}"
                 undecided.append(_say(pool.all[j], names[j], price, why=f"a near tie with {names[k]}"))
-        accepted.append(dict(_say(pool.all[k], names[k], price), margin=margin / price, near_tie=near, alternatives=[names[j] for j in others] if near else []))
+        said_so = dict(_say(pool.all[k], names[k], price), margin=margin / price, near_tie=near, alternatives=[names[j] for j in others] if near else [])
+        if k in cut:
+            for j in cut[k][1]:
+                if j not in names:
+                    names[j] = f"u{sum(v[0] == 'u' for v in names.values()) + 1:03d}"
+                    undecided.append(_say(pool.all[j], names[j], price, why=WHY_CUT))
+            said_so["or_two_lines"] = {"ids": [names[j] for j in cut[k][1]], "costs_more": cut[k][0] / price}
+        accepted.append(said_so)
     starts = [pool.all[k].start(names[k]) for k in chosen]
     late = [pool.all[k].start(v) for k, v in names.items() if v[0] == "u"]
     doc = fit.fit(edges, camera, starts)
