@@ -132,7 +132,7 @@ It was built on the 30 photos above (seeds 1 and 2), so what it does there is no
 **For James to decide:** whether "told" is enough for turns of 1 degree, or the first mark must be met. The first is expected to be missed, since one arc stays the cheaper account of such a turn. Both are reported, and neither is
 called a pass for him. Also reported, with no mark: how many true arcs and neat pairs are said to be open.
 
-### James's decision, recorded before any result of the check was opened (2026-12-28, 08:34)
+### James's decision, recorded before any result of the check was opened (2026-12-28, 08:33)
 
 Asked in another session "For 1 degree turns, is it enough that the software says 'one arc or two lines'?", James said "Yes, that's enough" (passed on by that session, and in the project's memory). The check was still running, with 174 of
 its 200 ordinary-photo choices written. This session had counted files and opened none of them; it had read results only of seeds 1 and 2.
@@ -140,3 +140,42 @@ its 200 ordinary-photo choices written. This session had counted files and opene
 - It covers turns of 1 degree only. They are judged by "told". Steps and turns of 3 degrees must still be **read** within two errors on at least 95% of the sides found: being said to be open does not count for them.
 - The first mark, over all flaws together, is reported as it was written. If it is missed, the miss stays on record.
 - Turns of 1 degree, turns of 3 degrees and steps are reported separately, each condition by itself.
+
+## Results of the check (2026-12-28, seeds 37 and 38, run once)
+
+**The mend works on clean and typical photos and fails on hard ones. Two stop rules are met, so step 5 stops and goes back to James.** No code was changed after the marks were committed.
+
+| Read within two errors, new chooser (old) | Clean | Typical | Hard |
+|---|---|---|---|
+| Steps of 10 and 20 cm: at least 95% | 48 of 48 (36 of 48) ✓ | 48 of 48 (39 of 48) ✓ | **44 of 48, 91.7%** (24 of 24) ✗ |
+| Turns of 3 degrees: at least 95% | 24 of 24 (24 of 24) ✓ | 24 of 24 (24 of 24) ✓ | **12 of 24, 50%** (4 of 12) ✗ |
+| Turns of 1 degree: at least 95% "told", as James decided | 24 of 24 ✓ | 24 of 24 ✓ | 23 of 24 ✓ |
+| ... of those, read | 7 of 24 (5) | 8 of 24 (6) | 4 of 24 (4) |
+
+The old chooser's figures on hard photos cover fewer sides, as it stopped with the `KeyError` on three of the 30 photos (`bend_3` hard 38, `step_10cm` hard 37 and 38). The new one stopped on none.
+
+| The marks as first written | Clean | Typical | Hard |
+|---|---|---|---|
+| Flaw read within two errors, all flaws, 95% | 79 of 96 ✗ | 80 of 96 ✗ | 60 of 96 ✗ |
+| "Told", all flaws, 95% | 96 of 96 ✓ | 96 of 96 ✓ | 93 of 96 ✓ |
+| Nothing read where all is in line | 24 of 24 ✓ | 24 of 24 ✓ | 24 of 24 ✓ |
+| Neat and flawed found alike | ✓ | ✓ | ✓ |
+
+**What is left on hard photos.** The 12 turns of 3 degrees are each drawn as one arc, and each says it may be two lines that are read rightly. All four missed steps are of 10 cm and on one photo (`step_10cm` hard 37): three drawn as one line, one as an
+arc. Two of the four say nothing of the right reading. A number costs 4.8 to 6.8 on these photos, against 3 at least, because the open field there offers more false shapes: the price, and not the search, is the likely cause, but
+that was not tested.
+
+**Step 5's 100 photos.** Old and new chooser give the same figures for every mark; 99 of 100 photos have the same shapes, and one (`out_of_round` hard 38) loses two accepted shapes, as its price rose from 4.05 to 4.40. So the mend is no worse.
+But the marks themselves:
+- **True shapes found on hard photos: 370 of 394, 93.9%, under the 95% of the stop rule, for the old chooser and the new alike.** It was 95.9% on seeds 17 and 18: the two checks lie either side of the line. Most of the edges missed are on `pinwheel` (41
+  of 55), and the rest mostly thin rings and spokes 0.6 m wide.
+- Every neutrality mark of this set passes. Found on clean photos 97.0%, on typical 99.7% (today's tracer 81.0%, 92.9% and, on hard, 87.6%).
+- Also missed, by both: missed edges listed (typical 3 of 4, hard 48 of 55); planted departures on typical photos (10 of 11).
+
+**Said to be open without need?** Four arcs on 100 photos: two on the design, two on damage. No neat pair is.
+
+**Limits.** Two photos for each flaw and condition, so a figure for hard photos rests on 4 photos for steps and 2 for turns of 3 degrees, and one photo can decide it. The seeds are now used.
+
+**Tests.** All 929 pass or are skipped (62 files, 2 skipped, Python 3.11), on the code checked.
+
+Files: `data/benchmark/meeting-paths-check-2026-12-28.csv`, `meeting-paths-check-old-chooser-2026-12-28.csv`, `choosing-shapes-mend-check-2026-12-28.csv`.
