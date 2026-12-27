@@ -24,6 +24,12 @@ was made. The branch is `geometry/phase3-map7`: map version 7, step 5 with the s
   stand: under 95% of shapes found on hard photos, and any neutrality mark missed. Today's tracer is run on the same photos on the same machine.
 - The results on version 6 stay on record as they are.
 
+## Who does what
+
+Section 1 is done on the Mac, section 2 in the cloud, both at the same time where they can be. Photos, corrections, maps and today's traces do not depend on
+the stated error, so section 2's photos can be made first; their edges and proposals are then made again (`fit_bench.py remake`) with section 1's weights,
+**and nothing of section 2 is scored before those weights are committed and have passed their check.** All of section 2, today's tracer included, runs on one machine.
+
 ## What this does not decide
 
 Whether to go on if a stop rule is met again is James's to decide. No real photo is used here: the real run comes after, once, with its own marks.
