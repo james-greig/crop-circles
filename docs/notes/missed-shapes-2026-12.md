@@ -138,3 +138,36 @@ The two false paths cost overlap: `out_of_round` hard seed 2, 0.918 to 0.907; `t
 A large gain on free-standing straight paths in rough crop, almost none on the formations saved so far, and two faults: it still hides some small discs, and
 now and then it draws trampled ground as a clean straight path. Not merged. To mend first: look for a disc at a path's ends too, and tell a trampled trail
 from a path.
+
+## The third version: both faults mended
+
+James's word on 29 December: "Mend them first". Worked out on photos already used (seeds 109-146, and 61 hard photos of the ordinary designs, seeds 1-4
+and 1-8 for `bare_ring`).
+
+**Discs.** A disc where two paths end could not be seen, because the other path's own strip had been cut out of the crop looked at. Paths on the same
+line are now left in, the crop is looked at to 1 m past each end, and how far it reaches past both edges is averaged over 1.2 m; 0.26 m is the limit. An
+end that runs into a wide area is still left out. Of 71 paths with a disc on them this catches 87% while holding back 5% of the 512 without; the old
+rule caught 49% at the same cost.
+
+**Trodden trails.** Length, width and contrast do not tell a trail from a path. Its crookedness does: the middle of the crop strays 0.18-0.35 m (rms) from the
+straight line on 6 of 8 false paths, and 0.17 m or less on 95% of true ones, in crop this rough. That is the limit (`ALONE_STRAY_M`), and the least
+length goes from 5 m to 6 m. A stretch of trail that is straight for 6 m still passes.
+
+| Seeds 128-146, the 66 photos where such a path is found | before | second version | third |
+|---|---|---|---|
+| Shapes found, of 1,074 | 295 | 545 | 520 |
+| Small discs with a line round them, of 57 | 31 | 20 | 29 |
+
+**Today's tracer already does the second thing far more.** On the 61 hard photos it draws 222 false straight paths, 1,132 m in all, nearly all of them trails that
+touch a ring; the second version drew 228, the third 224.
+
+On the 17 saved formations both layers are the same as main's in every shape, so no saved trace gains from this. Running them caught a mistake: a new function had the
+name of an older one and replaced it, which changed ten tidied layers. `tests/test_names_once.py` now fails if a name is defined twice.
+
+## The third check: marks set before it was run
+
+Once, on seeds never used: rough photos, seeds 147-165 (114), marks 1 to 5 as in the second check; and hard photos of the 20 designs of the ordinary
+suite, seeds 147-148, with `bare_ring`, seeds 147-150 (44 photos):
+
+6. False straight paths (under 35% of the edge by the design's): no more than 2% more metres of them than today's tracer draws.
+7. Shapes found on the hard photos: no fewer.

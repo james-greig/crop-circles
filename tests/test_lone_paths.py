@@ -63,6 +63,11 @@ class LonePaths(unittest.TestCase):
     def test_a_short_streak_is_not_a_path(self):
         self.assertEqual(found(self.strip((10, 12), (13, 15))), [])
 
+    def test_a_trodden_trail_is_not_a_path(self):
+        # swings 0.3 m to either side every few metres, as the trails on the synthetic photos do
+        x = np.arange(10, 24, 1.5)
+        self.assertEqual(found(self.strip(*[(a, 25 + (0.3 if k % 2 else -0.3)) for k, a in enumerate(x)], width=0.6)), [])
+
     def test_a_piece_of_a_ring_is_not_straightened(self):
         # as long, wide and round as the pieces between the spokes of CC-2020-GB-0007
         t = np.radians(np.linspace(-10, 10, 60))
@@ -82,6 +87,16 @@ class LonePaths(unittest.TestCase):
     def test_a_small_disc_on_it_is_not_hidden(self):
         flat = self.strip((8, 25), (42, 25))
         cv2.circle(flat, tuple(int(v) for v in px((25, 25))[0]), int(1.0 * PPM), 1, -1)
+        self.assertEqual(found(flat), [])
+
+    def test_a_small_disc_where_two_paths_end_is_not_hidden(self):
+        flat = self.strip((8, 25), (24.5, 25)) | self.strip((25.5, 25.2), (42, 25.2))
+        cv2.circle(flat, tuple(int(v) for v in px((25, 25))[0]), int(1.0 * PPM), 1, -1)
+        self.assertEqual(found(flat), [])
+
+    def test_a_small_disc_at_a_free_end_is_not_hidden(self):
+        flat = self.strip((8, 25), (42, 25))
+        cv2.circle(flat, tuple(int(v) for v in px((42, 25))[0]), int(1.0 * PPM), 1, -1)
         self.assertEqual(found(flat), [])
 
     def test_a_tuft_on_one_side_is_not_a_disc(self):
