@@ -143,7 +143,7 @@ class TracksOutOfPlace(unittest.TestCase):
         cv2.polylines(on, [np.round(pts * 16).astype(np.int32)], False, 1, 3, cv2.LINE_8, 4)
         c[(on > 0) & (self.flat == 0)] += 35
         inside = (np.hypot(*(np.mgrid[:N, :N] - self.C[::-1, None, None])) < 31 * self.ppm).astype(np.uint8)
-        return vz.thin_curves(c, self.flat, self.flat, self.ppm, inside, k.get("loose", []), **k)
+        return vz.thin_curves(c, self.flat, self.flat, self.ppm, inside, k.pop("tracks", k.get("loose", [])), **k)
 
     def test_a_track_beside_its_usual_place_is_no_curve(self):
         pts = self.arc(65.0, 12.0, 18.0, 9.0)                              # slightly bent, as a faint track reads
@@ -157,6 +157,20 @@ class TracksOutOfPlace(unittest.TestCase):
         pts = self.C + self.ppm * curve(0) * [1, -1]
         over = self.C + self.ppm * np.array([[-40.0, -9.0], [40.0, 9.0]])
         self.assertEqual(len(self.curves(pts, loose=[tuple(over)])), 1)
+
+    def test_the_edge_of_a_track_that_was_found_is_no_curve(self):
+        pts = self.arc(65.0, 12.0, 18.0, 9.0)
+        beside = self.C + self.ppm * np.array([[12.7, -40.0], [12.7, 40.0]])     # 0.7 to 1.3 m off, all along the ridge
+        dropped = []
+        self.assertEqual(self.curves(pts, tracks=[tuple(beside)], dropped=dropped), [])
+        self.assertGreaterEqual(len(dropped), 1)
+        away = beside + [4.0 * self.ppm, 0]                            # the same ridge, clear of the track: a curve
+        self.assertEqual(len(self.curves(pts, tracks=[tuple(away)])), 1)
+
+    def test_a_curve_across_a_found_track_is_kept(self):
+        pts = self.C + self.ppm * curve(0) * [1, -1]
+        over = self.C + self.ppm * np.array([[-40.0, -9.0], [40.0, 9.0]])
+        self.assertEqual(len(self.curves(pts, tracks=[tuple(over)])), 1)
 
     def test_a_line_found_alone_in_another_direction_is_looked_for_again(self):
         c = self.c * 0 + np.random.default_rng(4).normal(0, 6, (N, N)).astype(np.float32)
