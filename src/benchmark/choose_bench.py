@@ -188,8 +188,8 @@ def _followed(e, lines):
     return float(ok[see].mean())
 
 
-def under(tr, lines):
-    """What lies under each line, in metres of it: {"design" (within CLOSE_M of a true edge, seen or hidden), "damage", "wheel track", "nothing"}.
+def under_points(tr, lines):
+    """What lies under each point of each line: "design" (within CLOSE_M of a true edge, seen or hidden), "damage", "wheel track" or "nothing".
     Nothing: the crop does not change there. Where two fit, the first."""
     a = tr.about
     gppm, half = a["gppm"], a["half"]
@@ -214,6 +214,14 @@ def under(tr, lines):
         on[hurt[i, j]] = "damage"
         near = tree.query(X)[0] <= math.hypot(CLOSE_M, STEP_M / 2) if tree else np.zeros(len(X), bool)
         on[near | d_rim[i, j]] = "design"
+        out.append(on)
+    return out
+
+
+def under(tr, lines):
+    """under_points in metres of each line: {"design", "damage", "wheel track", "nothing"}."""
+    out = []
+    for (X, _), on in zip(lines, under_points(tr, lines)):
         step = float(np.median(np.hypot(*np.diff(X, axis=0).T))) if len(X) > 1 else 0.0
         out.append({k: round(float((on == k).sum()) * step, 2) for k in ("design", "damage", "wheel track", "nothing")})
     return out
