@@ -50,7 +50,7 @@ If the old way gives false lines to fewer than three of the seven leaning design
 
 ## Results
 
-All 153 photos gave a trace, and 149 got a tidied layer. A mirror line was refused on 56 of them. Three marks are kept, one is missed, and one is not finished. The missed one turned out to be a fault in how I set
+All 153 photos gave a trace, and 149 got a tidied layer. A mirror line was refused on 56 of them. Four marks are kept and one is missed. The missed one turned out to be a fault in how I set
 the check, not in the tracer, but it stays a miss.
 
 | Mark | Kept? | Result |
@@ -59,7 +59,7 @@ the check, not in the tracer, but it stays a miss.
 | 2. True lines stay | **No** | Two of 67 lost the line they had: `four_steps` hard 8 and `two_long_bars` typical 8 |
 | 3. Clean and typical photos | Yes | 39 better, none worse, of 99 |
 | 4. Hard photos | Yes | 16 better, 1 worse, of 50 |
-| 5. Nothing else changes | Not finished | Same orders, and every tidied layer kept. The measured layer is still being compared |
+| 5. Nothing else changes | Yes | Same orders, and every tidied layer kept. The measured layer, order and centre are identical on the 49 photos sampled (seeds 1 to 4) |
 
 On the 39 photos of leaning designs that lost a false line (middle overlap with the true design; mean invented area):
 
@@ -93,4 +93,4 @@ not changed.
 - `src/benchmark/mirror_bench.py`: the designs, the runs and the marks. `tests/test_mirror_lines.py`: the tests.
 - `data/benchmark/mirror-lines-seeds-8-9-2026-12-28` (`.csv` and `.md`): every run.
 
-The full tests are still running.
+All 879 tests pass on this branch, which holds main as of pull request 110, in the tracing environment (Python 3.11), none skipped.
