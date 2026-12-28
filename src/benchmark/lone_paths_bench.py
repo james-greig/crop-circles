@@ -10,12 +10,14 @@ true edges in line counts for neither. "any line" leaves none out."""
 import argparse
 import csv
 import json
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import cv2  # noqa: E402
+import numpy as np  # noqa: E402
 
 from benchmark import choose_bench as cb, false_lines_bench as fl, fit_bench as fb, score  # noqa: E402
 from geometry import vectorise as vz  # noqa: E402
@@ -34,6 +36,18 @@ def read(tr, shapes, A, curves):
             "metres": {u: m["curves"][u] + m["rest"][u] for u in fl.UNDER}}
 
 
+def false_paths(tr, shapes, A):
+    """The length (m) of every straight path of which under 35% of its edges lies by the design's."""
+    out = []
+    for s in shapes:
+        if s["type"] != "path":
+            continue
+        E = [(G, M) for _, G, M in fb.today_edges(tr, [s], A) if len(G) > 1]
+        if E and (np.concatenate(cb.under_points(tr, E)) == "design").mean() < 0.35:
+            out.append(sum(math.dist(a, b) for a, b in zip(s["points"], s["points"][1:])))
+    return out
+
+
 def one(key, photos, old, folder):
     name, cond, seed = key.rsplit(".", 2)
     path = Path(photos) / f"{key}.npz"
@@ -42,7 +56,7 @@ def one(key, photos, old, folder):
     tr, row, kept = fb.Truth(fb.load(path)), {"key": key}, {}
     for which, tracer in (("old", fl.older(old)), ("new", vz)):
         kept[which], A, curves = fl.trace_again(tr, path, tracer)
-        row[which] = read(tr, kept[which], A, curves)
+        row[which] = dict(read(tr, kept[which], A, curves), false_paths=false_paths(tr, kept[which], A))
     row["same"] = json.dumps(score.plain(kept["old"]), sort_keys=True) == json.dumps(score.plain(kept["new"]), sort_keys=True)
     row["traces"] = kept
     Path(folder).mkdir(parents=True, exist_ok=True)
@@ -62,6 +76,9 @@ def report(folder, out=None):
               f"small discs on a path with a line along half their edge: {sum(a >= 0.5 for a in disc)} of {len(disc)}")
         print(f"{v}: thin straight edges {sum(e[1] for e in es if e[0] in THIN)} of {len(es) - len(rest)}, other edges {sum(e[1] for e in rest)} of {len(rest)}, "
               f"followed {100 * sum(e[2] * e[3] for e in es) / sum(e[3] for e in es):.1f}%, metres " + ", ".join(f"{u} {sum(r[v]['metres'][u] for r in rows):.0f}" for u in fl.UNDER))
+        if all("false_paths" in r[v] for r in rows):
+            f = [x for r in rows for x in r[v]["false_paths"]]
+            print(f"{v}: false straight paths {len(f)}, {sum(f):.0f} m in all")
     print("photos with fewer shapes found:", [r["key"] for r in rows if sum(r["new"]["shapes"]) < sum(r["old"]["shapes"])], "same trace:", sum(r["same"] for r in rows))
     if out:
         with open(out, "w", newline="") as f:
