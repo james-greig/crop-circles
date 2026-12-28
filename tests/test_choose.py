@@ -242,6 +242,30 @@ class Choose(unittest.TestCase):
         self.assertEqual(self.kinds(doc), ["arc"])
         self.assertNotIn("or_two_lines", doc["accepted"][0])
 
+    def test_the_kind_of_photo_is_said_and_changes_no_shape(self):
+        edges = [self.disc(0, 0, 8), self.side((-20, -10), (-8, -14))]
+        seen = choose._Seen(edges, CAMERA, crop())
+        good = {"field_m2": 4000.0}
+        k = choose.kind_of(seen, good, choose.PRICE_LEAST)
+        ppm = seen.pts.px_per_m(np.arange(len(seen.pts.sd)), seen.pts.N)
+        self.assertAlmostEqual(k["px_per_m"], float(np.quantile(ppm, 0.1)), delta=0.05 * float(np.median(ppm)))
+        limit = {"RANGE_PX_PER_M": k["px_per_m"] * 0.99, "RANGE_ERROR_M": k["edge_error_m"] * 1.01}
+        with unittest.mock.patch.multiple(choose, **limit):
+            self.assertEqual(choose.kind_of(seen, good, choose.PRICE_LEAST)["why_not"], [])
+            self.assertTrue(choose.kind_of(seen, good, choose.PRICE_LEAST)["in_range"])
+            for said, price in ((good, 3.2), ({"field_m2": 200.0}, 3.0), ({"field_m2": None}, 3.0), ({}, 3.0)):
+                self.assertEqual(len(choose.kind_of(seen, said, price)["why_not"]), 1)
+            few = choose.kind_of(choose._Seen([], CAMERA, crop()), good, 3.0)
+            self.assertFalse(few["in_range"])
+        for name, v in (("RANGE_PX_PER_M", k["px_per_m"] * 1.01), ("RANGE_ERROR_M", k["edge_error_m"] * 0.99)):
+            with unittest.mock.patch.multiple(choose, **dict(limit, **{name: v})):
+                self.assertEqual(len(choose.kind_of(seen, good, 3.0)["why_not"]), 1)
+        a = self.chosen(edges, [])
+        with unittest.mock.patch.multiple(choose, **limit):
+            b = self.chosen(edges, [])
+        self.assertEqual(a["accepted"], b["accepted"])
+        self.assertFalse(a["photo"]["in_range"])                                # no open field was given
+
     def test_the_list_still_changing_at_the_last_look(self):
         """The margins are those of the list that is given out, though every look at them finds a better one."""
         real, rounds = choose._alternatives, []

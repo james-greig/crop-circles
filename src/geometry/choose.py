@@ -39,6 +39,9 @@ What comes out: {"accepted": [ids], "undecided": [...], "rejected": [...], "shap
 same for the undecided, "outlines": every stretch of measured edge that no accepted shape explains, "flattened, origin unknown", "price": ...}. An accepted
 shape says how much worse the best reading without it is ("margin", in numbers at this photo's price), and which other readings come within a near tie of it ("alternatives").
 
+"photo" says whether the photo is of the kind this chooser was found to read rightly (kind_of). It changes nothing that is chosen: whoever uses the shapes
+must look at it. Where "in_range" is false they are not to be drawn as measured shapes (docs/notes/which-photos-2026-12.md).
+
 Needs numpy; field_of() needs the tracing environment (README.md).
 """
 
@@ -53,7 +56,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from geometry import fit  # noqa: E402
 
-NAME, VERSION = "src/geometry/choose.py", 2
+NAME, VERSION = "src/geometry/choose.py", 3
 FORMAT = "crop-circles chosen shapes"
 NUMBERS = {"circle": 3, "line": 4, "arc": 5}    # what each kind of shape needs to be told: its place, its size and its ends
 
@@ -82,6 +85,9 @@ TRACK_NEAR_M = 1.5      # a line this near a wheel track or a line across the wh
 TRACK_DEG = 2.0         # ... and this nearly along it (cropmap.TRACK_TURN_DEG) runs along it
 TRACK_BOW_M = 0.3       # an arc that bows less than this is as good as a line there
 TRACK_LEAST_M = 8.0     # in the open field a line this long, along the tramlines' way, is a wheel track, wherever it lies
+RANGE_FIELD_M2 = 1000.0 # a photo is in range only where at least this much open field was read ...
+RANGE_ERROR_M = 0.011   # ... and offers nothing over the least price; where half its edge, by length, is placed at least this surely (one stated error) ...
+RANGE_PX_PER_M = 7.5    # ... and all but a tenth of it is shown at this many photo px a metre or more, across the edge
 FIELD_REACH = 1.6       # the open field is read this many outer radii out
 FIELD_FROM = 1.03       # ... from this many
 
@@ -721,6 +727,31 @@ def price_from(field, camera):
     return price, said, tracks
 
 
+def kind_of(seen, said, price):
+    """Whether the photo is of the kind the chooser reads rightly, from what can be told of a real one: {"in_range", "why_not": [...], and the measures}."""
+    pts, w = seen.pts, seen.pts.step
+    out = {"field_m2": said.get("field_m2"), "price": price, "edge_error_m": None, "px_per_m": None}
+    why = []
+    if out["field_m2"] is None or out["field_m2"] < RANGE_FIELD_M2:
+        why.append("too little open field was read to tell what chance offers")
+    elif price > PRICE_LEAST:
+        why.append("the open field offers shapes of its own, over the least price")
+    if not w.sum() > 0:
+        return dict(out, in_range=False, why_not=why + ["no edge was measured"])
+    ppm = pts.px_per_m(np.arange(len(pts.sd)), pts.N)
+
+    def reach(v, share):
+        """The value that this share of the edge, by length, is at or under."""
+        i = np.argsort(v, kind="stable")
+        return float(v[i][np.searchsorted(np.cumsum(w[i]), share * w.sum())])
+    out.update(edge_error_m=reach(pts.sd / ppm, 0.5), px_per_m=reach(ppm, 0.1))
+    if out["edge_error_m"] > RANGE_ERROR_M:
+        why.append("its edges are not sharp enough")
+    if out["px_per_m"] < RANGE_PX_PER_M:
+        why.append("it shows the crop too small")
+    return dict(out, in_range=not why, why_not=why)
+
+
 # ---------------------------------------------------------------- the choice
 
 def _apart(a, b):
@@ -832,6 +863,7 @@ def choose(edges, camera, proposals, m, field=None, price=None):
         "format": FORMAT, "version": VERSION, "coordinates": fit.COORDINATES,
         "method": {"name": NAME, "version": VERSION, "settings": settings()},
         "price": dict(said, price=price, unit="natural logs of likelihood, for one number"),
+        "photo": kind_of(seen, said, price),
         "accepted": accepted, "undecided": undecided, "rejected": sorted(rejected, key=lambda s: -s["bears"]),
         "tried": pool.tried, "score": _total(S, pays, chosen) / price,
         "shapes": doc, "undecided_shapes": fit.fit(edges, camera, late)["shapes"] if late else [],
