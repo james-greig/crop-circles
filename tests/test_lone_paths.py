@@ -79,6 +79,20 @@ class LonePaths(unittest.TestCase):
         cv2.rectangle(flat, *[tuple(int(v) for v in q) for q in px((5, 18), (15, 32))], 1, -1)
         self.assertEqual(len(found(flat)), 1)
 
+    def test_a_small_disc_on_it_is_not_hidden(self):
+        flat = self.strip((8, 25), (42, 25))
+        cv2.circle(flat, tuple(int(v) for v in px((25, 25))[0]), int(1.0 * PPM), 1, -1)
+        self.assertEqual(found(flat), [])
+
+    def test_a_tuft_on_one_side_is_not_a_disc(self):
+        flat = self.strip((8, 25), (42, 25))
+        cv2.circle(flat, tuple(int(v) for v in px((25, 25.4))[0]), int(0.6 * PPM), 1, -1)
+        self.assertEqual(len(found(flat)), 1)
+
+    def test_a_path_that_crosses_it_is_not_a_disc(self):
+        flat = self.strip((8, 25), (42, 25)) | self.strip((25, 10), (25, 40))
+        self.assertAlmostEqual(max(map(length, found(flat))), 34, delta=1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2573,6 +2573,8 @@ ALONE_LAID = 0.8      # ... the map has flattened crop along this share of it (t
                       # to the areas it comes out as a ragged outline), ...
 ALONE_BOW_M = 0.15    # ... its centre line bows no further than this off straight, and it does not run from one wide area
                       # to another: the pieces of a ring between the spokes of CC-2020-GB-0007 bow 0.3 m
+ALONE_SWELL_M = 0.35  # ... and nowhere clear of its ends does the crop reach this much past both its edges at once: something
+                      # else is there (a small disc on the path), and one straight path would hide it
 JOIN_M = 3.5          # two pieces on one line, this far apart at most, are one path if the photo shows it between
 JOIN_RIDGE = 0.35     # ... the crop there standing out from both sides by this share of how much the
                       # pieces themselves do
@@ -2880,6 +2882,26 @@ def _bow(t, off):
     return abs(k) * (t.max() - t.min()) ** 2 / 4
 
 
+def _swell(flat, p, q, w, ppm):
+    """How far flattened crop reaches past both edges of the path p->q (px) at once, at the place where it does so most (px;
+    the middle of 0.8 m along it). Its last 1.5 m at each end, where it may run into something, are left out."""
+    L = float(np.hypot(*(q - p)))
+    u = (q - p) / max(L, 1e-9)
+    n = np.array([-u[1], u[0]])
+    off = np.arange(0, 2.0 * ppm + 0.5, 0.5)
+    h, w_ = flat.shape
+
+    def reach(side):
+        X = np.round(p + np.arange(0, L + 0.5)[:, None, None] * u + side * off[None, :, None] * n).astype(int)
+        gap = flat[np.clip(X[..., 1], 0, h - 1), np.clip(X[..., 0], 0, w_ - 1)] == 0
+        return np.where(gap.any(1), gap.argmax(1), len(off)) * 0.5
+    a, b = reach(1), reach(-1)
+    k, end = max(3, int(0.8 * ppm)) // 2, 1.5 * ppm
+    both = [min(np.median(a[max(0, i - k):i + k + 1]), np.median(b[max(0, i - k):i + k + 1]))
+            for i in range(len(a)) if end < i < len(a) - 1 - end]
+    return max(both) - w / 2 if both else 0.0
+
+
 def extend_ends(c, paths, painted, wide, ppm, flat=None, alone=()):
     """Carry each path's ends on to whatever flattened crop they run into: another path, a circle's band,
     or a wide area, EXTEND_M at most, where the map along the way still stands out as the path does.
@@ -2890,7 +2912,8 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None, alone=()):
     does). A path is kept only if one of its ends comes within EXTEND_M of a ring or another path:
     streaks in a noisy map (lodged crop, drill rows) are as straight and as bright as a path but lead
     nowhere, and the narrow neck where two areas' points touch, or an area's point, meets only areas. One that
-    meets neither is kept only if alone says the map leaves no doubt of it, and not between two wide areas.
+    meets neither is kept only if alone says the map leaves no doubt of it, not between two wide areas, and only if it
+    hides nothing wider lying on it (_swell).
     Returns [(p, q, width)]."""
     h, w_ = painted.shape
     out = [[np.asarray(p, float), np.asarray(q, float), w, ref] for p, q, w, ref in paths]
@@ -2927,8 +2950,12 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None, alone=()):
         for i in join_corners(out, ends_free, flat, ppm):
             meets[i] = True
     # a path is walked from a ring or another path, or stands alone where the photo leaves no doubt of it
-    for i, sure in enumerate(alone):
-        meets[i] = meets[i] or (sure and on_wide[i] < 2)
+    lone = [i for i, sure in enumerate(alone) if sure and not meets[i] and on_wide[i] < 2]
+    kept = [i for i in range(len(out)) if meets[i] or i in lone]
+    for i in lone:
+        rest = paint_paths(np.zeros_like(painted), [out[j][:3] for j in kept if j != i])
+        left = (flat > 0) & (painted == 0) & (cv2.dilate(rest, np.ones((3, 3), np.uint8)) == 0)
+        meets[i] = _swell(left, *out[i][:3], ppm) < ALONE_SWELL_M * ppm
     return [(p, q, w) for (p, q, w, _), m in zip(out, meets) if m]
 
 

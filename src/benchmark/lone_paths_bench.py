@@ -3,7 +3,9 @@
     python src/benchmark/lone_paths_bench.py one KEY --photos DIR --old OLD_VECTORISE.py --out DIR
     python src/benchmark/lone_paths_bench.py report DIR [--csv FILE]
 
-A shape and an edge are found as in choose_bench.py; the metres are of line that shows, by what is under it."""
+A shape and an edge are found as in choose_bench.py; the metres are of line that shows, by what is under it. choose_bench's
+share of an edge followed leaves out a line of which less than half runs along that edge, so one path drawn right over two
+true edges in line counts for neither. "any line" leaves none out."""
 
 import argparse
 import csv
@@ -26,7 +28,8 @@ def read(tr, shapes, A, curves):
     got = cb.read_edges(tr, [(G, M) for _, G, M in E], [k for k, _, _ in E])
     es = [dict(e, found=q["by"] is not None) for e, q in zip(tr.edges, got)]
     m = fl.metres(tr, shapes, A, curves)
-    return {"shapes": [bool(a) for a, _ in cb.shapes_found({"edges": es}, "found")],
+    lines = [(G, M) for _, G, M in E if len(G) > 1]
+    return {"any": [cb._followed(e, lines) for e in tr.edges], "shapes": [bool(a) for a, _ in cb.shapes_found({"edges": es}, "found")],
             "edges": [[e["size"], e["found"], q["pieces"], e["seen_m"]] for e, q in zip(es, got)],
             "metres": {u: m["curves"][u] + m["rest"][u] for u in fl.UNDER}}
 
@@ -54,6 +57,9 @@ def report(folder, out=None):
     for v in ("old", "new"):
         es = [e for r in rows for e in r[v]["edges"]]
         rest = [e for e in es if e[0] not in THIN]
+        disc = [r[v]["any"][k] for r in rows for k, e in enumerate(r[v]["edges"]) if r["key"].startswith("meeting") and e[0] == "radius under 3 m" and e[3] < 6]
+        print(f"{v}: any line {100 * sum(a * e[3] for r in rows for a, e in zip(r[v]['any'], r[v]['edges'])) / sum(e[3] for e in es):.1f}%, "
+              f"small discs on a path with a line along half their edge: {sum(a >= 0.5 for a in disc)} of {len(disc)}")
         print(f"{v}: thin straight edges {sum(e[1] for e in es if e[0] in THIN)} of {len(es) - len(rest)}, other edges {sum(e[1] for e in rest)} of {len(rest)}, "
               f"followed {100 * sum(e[2] * e[3] for e in es) / sum(e[3] for e in es):.1f}%, metres " + ", ".join(f"{u} {sum(r[v]['metres'][u] for r in rows):.0f}" for u in fl.UNDER))
     print("photos with fewer shapes found:", [r["key"] for r in rows if sum(r["new"]["shapes"]) < sum(r["old"]["shapes"])], "same trace:", sum(r["same"] for r in rows))

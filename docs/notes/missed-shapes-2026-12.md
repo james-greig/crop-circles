@@ -41,7 +41,9 @@ The other eight designs hardly change, so the size of the gain says as much abou
 The measured and the shown layer are the same on 16. On CC-2020-GB-0023 one path 7.5 m long, drawn in two broken pieces before, is one path; the
 outline beside it is cut differently at the junction. Nothing saved has been replaced.
 
-## The check: marks set before it was run
+## The first check (seeds 109-127): one mark missed
+
+Marks, set before it was run:
 
 Seeds 109-127, never used, once: `rough_bench.py keys --seeds 109-127` (114 photos). Old tracer (`f56507a`) and new on the same photo, by
 `src/benchmark/lone_paths_bench.py`.
@@ -50,3 +52,35 @@ Seeds 109-127, never used, once: `rough_bench.py keys --seeds 109-127` (114 phot
 2. Edges that are not of thin straight paths: no fewer found, less 1% of those found before.
 3. Line on nothing is no more than before, and true edge followed by some line falls by no more than 1 point.
 4. No design has fewer shapes found.
+
+Result: shapes found 491 to 748 of 1,450 (33.9% to 51.6%); other edges 497 and 497; line on nothing 2,210 to 1,816 m; no design with fewer. **True edge
+followed fell from 89.6% to 88.3%, over the 1 point allowed: a miss, and it stays one.**
+
+Looking into it, on those photos:
+
+- The measure leaves out a line of which less than half runs along the edge. A path 24 m long whose two halves are two true edges, drawn as one path
+  within 0.1 m of both, counts for neither. With no line left out, the share rises from 92.6% to 94.0%.
+- **But one loss was real.** A disc 2 m across on a 0.8 m path (`small disc` in meeting.py) is found as a disc by neither tracer, but the old ragged
+  outline went round it on 28 of 57 photos. The one straight path did on 4: it hid something that is there.
+
+## The second version
+
+A path that stands alone is now left as it was if, clear of its ends and of other paths, the flattened crop reaches 0.35 m or more past both its
+edges at once (`ALONE_SWELL_M`). On the used photos (seeds 41-59) that holds back 21 of the 25 such paths with a disc and 12 of 295 without.
+
+| Seeds 41-59 | before | first version | second |
+|---|---|---|---|
+| Shapes found, of 1,450 | 500 | 773 | 757 |
+| True edge with any line along it | 92.4% | 94.0% | 93.9% |
+| Small discs with a line along half their edge, of 57 | 37 | 14 | 32 |
+| Line on nothing, m | 2,206 | 1,826 | 1,872 |
+
+## The second check: marks set before it was run
+
+Seeds 128-146, never used, once, in the same way (114 photos).
+
+1. Shapes found rise by at least 10 points.
+2. Edges that are not of thin straight paths: no fewer found, less 1% of those found before.
+3. Line on nothing is no more than before, and true edge with any line along it does not fall. (The share by the first check's measure is reported too.)
+4. No design has fewer shapes found.
+5. Small discs on a path with a line along half their edge: at least 80% as many as before.
