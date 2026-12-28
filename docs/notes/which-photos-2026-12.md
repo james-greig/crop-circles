@@ -84,3 +84,30 @@ No real photo has been looked at with this rule. How many pass is not known, and
 **Tests.** 932 run, none fails, 2 are skipped (63 files, Python 3.11), on the code checked.
 
 File: `data/benchmark/which-photos-check-2026-12-28.csv`.
+
+## The real photos counted (2026-12-28, after the check)
+
+**None of the 20 saved real photos is in range.** So under "clean and typical only" the new layer would draw none of them. Only the rule's own measures were worked out (`range_bench.py real`); no shape of a real design was proposed or chosen.
+
+| | Synthetic, let in | The 20 real photos | Limit | Real photos that keep it |
+|---|---|---|---|---|
+| Open field read, m2 | 3,500 and more | 1,049–5,293; none on CC-2022-GB-0007 | 1,000 | 19 |
+| Price | 3.00 | 3.00–14.43 | 3.00 | 5, and CC-2022-GB-0007, where no field was read |
+| Middle stated error of the edge, mm | 7.8–10.7 | **28–259** | 11 | **0** |
+| Photo px a metre | 7.7–11.0 | 8.3–16.1; 1.4 on CC-2022-GB-0007 | 7.5 | 19 |
+
+**Scale is not the trouble; the edges are.** It is not a fault of loading: each photo matched its record's checksum and size. Two things add up:
+- Where the photo itself places the edge, it is sure to 0.33–0.79 px, 26–72 mm (middle of each photo). On two synthetic photos put beside them it is 0.09 px, 9 mm (typical), and 0.10 px, 16 mm (hard). So the real photos are three to eight times less
+  sure than the hard synthetic ones, in pixels.
+- On a real photo 7 to 92% of the edge can be placed by the photo at all, against 95 to 97% on the synthetic. The commonest reason is that the two crops are too alike in brightness; the rest leans on the map, sure to 1.2–2.9 px.
+
+**What it means.**
+- No change of the limits would help: the best real photo is at 2.6 times the limit, and the best at a usable scale at 3.7 times. A rule loose enough to let them in would say nothing, as no check has been made at such errors.
+- The synthetic photos are too easy. Even "hard" is much sharper at its edges than any of the real ones. Every pass of the chooser, and of the joint fit, was won on edges that real photos do not have. What the chooser does at an edge error of 40 to 70 mm is not known.
+- The same benchmark judges today's tracer, whose figures may be flattered in the same way. That was not measured.
+- The stated errors of real edges were not checked against a truth, as there is none. If they are too wide, real photos are better than this says.
+
+**Suggested, not built:** first make synthetic photos whose edges are as uncertain as the real ones, matched on the measures above (error in pixels, share of the edge placed, price of the field), then score the chooser and today's tracer on them side by side. Only that can say
+whether the new layer is worth having for these photos.
+
+File: `data/benchmark/which-photos-real-2026-12-28.csv`.

@@ -6,11 +6,13 @@ photos that were let in.
 
     range_bench.py one KEY --out DIR        KEY: design.condition.seed
     range_bench.py keys --seeds 39,40       the check's photos
+    range_bench.py real FID --out DIR       a saved formation's own photo: only whether it would be let in. No shape is chosen
     range_bench.py report DIR [--csv FILE]
 """
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -64,6 +66,33 @@ def one(key, folder):
     (folder / "scores" / f"{key}.json").write_text(json.dumps(score.plain(r)))
 
 
+def real(fid, folder):
+    """kind_of for a saved formation's photo, on its saved correction. Its shapes are neither proposed nor chosen."""
+    import cv2
+    from geometry import boundaries, choose, cropmap, rectify
+    from ingest import photo_fetch
+    rec = rectify.load(fid)
+    m, image = cropmap.for_formation(fid)
+    with open(photo_fetch.MANIFEST) as f:
+        found = [photo_fetch.DIR / q["path"] for q in map(json.loads, f) if q.get("sha256") == rec["photo_sha256"] and q.get("path")]
+    found = [q for q in found if q.exists() and hashlib.sha256(q.read_bytes()).hexdigest() == rec["photo_sha256"]]
+    if not found:
+        raise SystemExit(f"{fid}: its photo is not in the cache")
+    bgr = cv2.imread(str(found[0]), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+    if [bgr.shape[1], bgr.shape[0]] != list(rec["photo_size"]):
+        raise SystemExit(f"{fid}: the photo is {bgr.shape[1]} x {bgr.shape[0]}, its correction was made at {rec['photo_size']}")
+    res, given = rec["result"], dict(m["inputs"])
+    cam = {"H": res["H"], "lens": res.get("lens"), "frame": given.pop("frame")}
+    sm = cropmap.seen(cam["H"], cam["lens"], rec["photo_size"], res.get("out_size") or (image.shape[1], image.shape[0]))
+    edges, _ = boundaries.measure(bgr, m, cam["H"], cam["lens"])
+    field = choose.field_of(bgr, image, cam, given, sm)
+    price, said, tracks = choose.price_from(field, cam)
+    out = {"key": fid, "photo": choose.kind_of(choose._Seen(edges, cam, m, tracks=tracks), said, price), "photo_size": rec["photo_size"]}
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    (Path(folder) / f"{fid}.json").write_text(json.dumps(score.plain(out)))
+    return out
+
+
 def tally(rs):
     """{what: (right, of)} over these photos."""
     rows = [q for r in rs for q in r.get("rows", [])]
@@ -99,6 +128,9 @@ def main():
     o = sub.add_parser("one")
     o.add_argument("key")
     o.add_argument("--out", required=True)
+    q = sub.add_parser("real")
+    q.add_argument("fid")
+    q.add_argument("--out", required=True)
     k = sub.add_parser("keys")
     k.add_argument("--seeds", required=True)
     r = sub.add_parser("report")
@@ -107,6 +139,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "one":
         return one(a.key, a.out)
+    if a.cmd == "real":
+        return print(real(a.fid, a.out))
     if a.cmd == "keys":
         return print("\n".join(keys([int(s) for s in a.seeds.split(",")])))
     rs = [json.loads(p.read_text()) for p in sorted((Path(a.dir) / "scores").glob("*.json"))]
