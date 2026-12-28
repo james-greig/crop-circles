@@ -138,11 +138,18 @@ Two kinds of vectors, for two jobs.
      all turns, 0) to a perfect match (1). The design's centre is searched
      for within 1.2 m of the marked one (0.3 m, then 0.1 m steps), since
      turning about a point a metre off moves every copy off its partner.
-     An order counts if it scores 0.4 and at least 0.8 of its best
-     divisor's score (a 5-fold star whose points alternate big and small
+     Once an order is taken, the centre is followed on in 5, 2 and 1 cm
+     steps to where that order's turns match best (`finer_centre`,
+     2026-12-27); the order and the mirror line are settled before that, so
+     a finer centre can't add a symmetry.
+     An order counts if it scores 0.4 and at least 0.8 of the best order's
+     score (a 5-fold star whose points alternate big and small
      scores well at 10, but well short of 5); the highest order that counts
      is taken. A mirror line is taken only with a rotation, on 0.6 (a swirl
-     has none). When an order is taken, the map (and the colour map the
+     has none), and only if the map averaged over the turns alone does not
+     contradict it: no patch of 1 m² or more may be surely flattened there
+     and surely standing in its mirror image (`mirror_denied`, 2026-12-27;
+     `info.symmetry.mirror_refused`). When an order is taken, the map (and the colour map the
      paths are joined on) is averaged over the turns and mirror images and
      every later step runs on that, unless the average has lost over half of
      the thin crop the map showed (paths that shade hides in most turns):
@@ -206,7 +213,9 @@ Two kinds of vectors, for two jobs.
      best is kept, only if it fits at least as well as the shapes did.
      Then every corner, curved edge's middle and circle centre is put
      exactly where the symmetry puts it (copies within 0.5 m are averaged
-     and turned back round; circles about the centre get it exactly), and
+     and turned back round; circles about the centre get it exactly; two
+     points of one shape are never put in one place, or a bar under 0.5 m
+     wide would lose its ends), and
      corners within 0.12 m of a straight line between their neighbours are
      dropped. `info.exact` records how many points the design has and how
      many it takes to draw them (CC-2021-GB-0010: 185 and 18;
