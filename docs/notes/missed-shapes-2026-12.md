@@ -36,7 +36,7 @@ Tried and dropped: judging how even a path's width is by thirds of its length (1
 No photo has fewer shapes found. **All but one of the 273 gained are on the three designs made of free-standing straight paths** (`meeting_*`), which are half the photos.
 The other eight designs hardly change, so the size of the gain says as much about the test's designs as about the tracer.
 
-## On the 17 saved formations
+## On the 17 saved formations (first version)
 
 The measured and the shown layer are the same on 16. On CC-2020-GB-0023 one path 7.5 m long, drawn in two broken pieces before, is one path; the
 outline beside it is cut differently at the junction. Nothing saved has been replaced.
@@ -133,7 +133,7 @@ a false outline. The area is small, but a clean straight path looks more like a 
 
 The two false paths cost overlap: `out_of_round` hard seed 2, 0.918 to 0.907; `thin_outer_ring` hard seed 2, 0.938 to 0.932.
 
-## Where this leaves it
+## Where the second version left it
 
 A large gain on free-standing straight paths in rough crop, almost none on the formations saved so far, and two faults: it still hides some small discs, and
 now and then it draws trampled ground as a clean straight path. Not merged. To mend first: look for a disc at a path's ends too, and tell a trampled trail
@@ -162,7 +162,7 @@ length goes from 5 m to 6 m. A stretch of trail that is straight for 6 m still p
 touch a ring; the second version drew 228, the third 224.
 
 On the 17 saved formations both layers are the same as main's in every shape, so no saved trace gains from this. Running them caught a mistake: a new function had the
-name of an older one and replaced it, which changed ten tidied layers. `tests/test_names_once.py` now fails if a name is defined twice.
+name of an older one and replaced it, which changed eleven tidied layers. `tests/test_names_once.py` now fails if a name is defined twice.
 
 ## The third check: marks set before it was run
 
@@ -171,3 +171,32 @@ suite, seeds 147-148, with `bare_ring`, seeds 147-150 (44 photos):
 
 6. False straight paths (under 35% of the edge by the design's): no more than 2% more metres of them than today's tracer draws.
 7. Shapes found on the hard photos: no fewer.
+
+Result: all seven marks met, two of them narrowly (5 and 6).
+
+| Seeds 147-165, 114 rough photos | before | after | mark |
+|---|---|---|---|
+| Shapes found, of 1,450 | 498 (34.3%) | 706 (48.7%) | 1: pass |
+| Edges not of thin straight paths found, of 1,050 | 500 | 500 | 2: pass |
+| Line on nothing, m | 2,173 | 1,915 | 3: pass |
+| True edge with any line along it | 92.2% | 93.3% | 3: pass |
+| Designs, and photos, with fewer shapes found | | none | 4: pass |
+| Small discs with a line along half their edge, of 57 | 32 | 26 | 5: pass (81%, 80% needed) |
+| **44 hard photos** | | | |
+| False straight paths, m | 670 | 681 | 6: pass (1.6% more, 2% allowed) |
+| Shapes found, of 330 | 254 | 254 | 7: pass |
+
+The faults are smaller, not gone: six fewer discs have a line round them, and one false path, 11.7 m long, is new on one hard photo of a bare ring.
+206 of the 208 shapes gained are on the three `meeting_*` designs. By the first check's measure the true edge followed went from 89.2% to 89.0%.
+The check ran on the branch with the scorer, whose crop map is a later version than main's; the tracer does not read that map, and `vectorise.py` is the same file.
+Each photo's numbers are in `data/benchmark/missed-shapes-2026-12-29-third.csv`.
+
+## The ordinary benchmark and the tests, third version
+
+Stage B, typical and hard. The sets' measured scores are the same as main's on all 80 suite photos, 56 `harder`, 8 `departures` and 16 `bare_ring` (seeds
+1-8): the four false paths of the second version are gone. On `thin`, 2 of 12 have one true path more, as before. All 915 tests: none failed, 2 skipped.
+
+## Where this leaves it
+
+A large gain on free-standing straight paths in rough crop, none on the formations saved so far. A disc on a path can still be hidden, and a trail
+straight for 6 m can still be drawn as a path; today's tracer draws many of those already. Whether to merge is James's decision.
