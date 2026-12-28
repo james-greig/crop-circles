@@ -76,3 +76,27 @@ Seeds 79-97, never used, once: `rough_bench.py keys --seeds 79-97` (114 photos o
 3. Every other shape is the same, on all 152.
 
 If the old tracer draws under 100 m of false curve on the 114, mark 1 tells nothing and is to be called so.
+
+## What came out (seeds 79-97, run once, 152 photos)
+
+**All three marks are met.** Metres of edge that shows:
+
+| Mark | Old | New | |
+|---|---|---|---|
+| 1. False line in the late curves, 114 photos | 924 | 0 | met (at least 80% less) |
+| 2. True line in the late curves, 38 photos | 4,530 | 4,457 (98.4%) | met (at least 95%) |
+| 3. Every other shape the same | | 152 of 152 | met |
+
+- **It mends one cause, not all false line.** In the whole drawing, over the 114, false line falls from 5,474 to 4,550 m, by 17%. What is left is mostly
+  outlines that wobble off a real edge and paths along damage, as above.
+- **The false curves are lumped**: nearly all are on three crops (CC-2023-GB-0005, CC-2022-GB-0011, CC-2021-GB-0007). On most crops the rule does nothing.
+- **Some true curve is lost** on designs with thin curves: 36 m on `loose_curves.rough.86` and 23 m on `thin_curves.rough.93` are the most.
+- **Some false curve is left** there: 176 m of 425.
+
+## The 17 real formations
+
+Traced on the Mac with the old tracer and the new, in the private cache. All 17 tidied layers are the same. The measured layers are the same but for one
+false bow on CC-2021-GB-0017, now left out; its four real thin arcs stay, and so do the six curves of CC-2020-GB-0021. No saved trace was replaced.
+
+All 1,011 tests ran: 2 skipped, none failed. Each photo's figures: `data/benchmark/false-lines-check-2026-12-28.csv`. Photos, pictures and scripts: the
+private cache, `benchmark/false-lines-2026-12-28`.

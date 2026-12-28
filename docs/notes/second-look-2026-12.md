@@ -92,3 +92,5 @@ Not tried: any real trace. There the truth is not known, so it can only be judge
 
 Each photo's figures: `data/benchmark/second-look-check-2026-12-28.csv` (the trial's: `second-look-trial-2026-12-28.csv`). Photos and pictures: the private cache,
 `benchmark/second-look-2026-12-28`.
+
+Later (28 December 2026): the false line here counts line painted over by a later piece; 4,896 of the 6,254 m shows. See [false-lines-2026-12.md](false-lines-2026-12.md).

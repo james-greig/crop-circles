@@ -96,3 +96,5 @@ Limits: the photos match real ones in the measures above and in nothing else tha
 half of these photos are of the thin paths that meet. It is not the share of a real formation's shapes that is found.
 
 Each photo's figures: `data/benchmark/rough-photos-check-2026-12-28.csv`. Photos, scores, pictures and scripts: the private cache, `benchmark/rough-2026-12-28`.
+
+Later (28 December 2026): the 3,758 m counts line painted over by a later piece; 2,625 m of it shows. See [false-lines-2026-12.md](false-lines-2026-12.md).
