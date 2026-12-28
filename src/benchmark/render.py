@@ -51,6 +51,8 @@ CONDITIONS = {
     "hard": {"tilt": 30.0, "ppm": 7.0, "lens": -0.08, "gradient": 0.15, "sheen": 0.18, "clouds": 3,
              "damage": 3, "noise": 10.0, "jpeg": 75},
 }
+# "rough": the camera of a typical photo, over crop with the colours and the texture of one saved real photo (rough.py), another for each seed
+ROUGH = dict(CONDITIONS["typical"], noise=0.0, jpeg=95, damage=1, rough=True)
 PHOTO_SIZE = (1200, 900)
 FOCAL_PX = 1400.0
 
@@ -233,18 +235,32 @@ def _noise_field(rng, shape, sigma_px, sd):
     return cv2.GaussianBlur(rng.normal(0, 1, shape).astype(np.float32), (0, 0), sigma_px) * sd * sigma_px * 2
 
 
+def settings(name, seed=0):
+    """The settings of a condition for one seed. Only "rough" differs by seed: "crop" is the real photo its crop is taken from."""
+    if name != "rough":
+        return CONDITIONS[name]
+    from benchmark import rough
+    return dict(ROUGH, crop=rough.crop(seed))
+
+
 def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
     """BGR float image of the field. flat: the share of each pixel that is flattened (cover)."""
     n = flat.shape[0]
+    standing, laid_flat, soil = STANDING_BGR, FLAT_BGR, SOIL_BGR
+    if cond.get("crop"):                                # the texture is added in the photo (rough.add)
+        standing, laid_flat = (np.array(cond["crop"][k]["bgr"]) for k in ("stand", "flat"))
+        soil = SOIL_BGR * standing.mean() / STANDING_BGR.mean()
     tex = (_noise_field(rng, (n, n), 0.3 * ppm, 0.03) + _noise_field(rng, (n, n), 2.0 * ppm, 0.02)
            + _noise_field(rng, (n, n), 8.0 * ppm, 0.02) + rng.normal(0, 0.04, (n, n)).astype(np.float32))
+    if cond.get("crop"):
+        tex = np.zeros_like(tex)
     sheen = np.where(np.isnan(lay), 0.0, np.cos(2 * (np.nan_to_num(lay) - 0.6))) * cond["sheen"]
-    img = STANDING_BGR.astype(np.float32) * (1 + tex)[..., None]
-    img[tracks] = SOIL_BGR * (1 + tex[tracks, None])
+    img = standing.astype(np.float32) * (1 + tex)[..., None]
+    img[tracks] = soil * (1 + tex[tracks, None])
     f = flat > 0
-    laid = FLAT_BGR.astype(np.float32) * (1 + tex + sheen.astype(np.float32))[f][:, None]
+    laid = laid_flat.astype(np.float32) * (1 + tex + sheen.astype(np.float32))[f][:, None]
     under = tracks[f]                                   # tracks under flattened crop show faintly
-    laid[under] = laid[under] * 0.85 + SOIL_BGR * 0.15
+    laid[under] = laid[under] * 0.85 + soil * 0.15
     share = flat[f][:, None]
     img[f] = img[f] * (1 - share) + laid * share
     if cond["gradient"]:
@@ -316,8 +332,12 @@ def ground_extent(cond):
     return GROUND_PPM, HALF_M
 
 
-def _shoot(ground, to_ground, size, ppm_out, cond, rng, gppm, half):
-    """Sample the ground image at every output pixel (to_ground: px -> metres), then noise and JPEG."""
+def _shoot(ground, to_ground, size, ppm_out, cond, rng, gppm, half, flat=None):
+    """Sample the ground image at every output pixel (to_ground: px -> metres), then noise and JPEG. flat: for rough crop, the share of
+    each ground pixel that is flattened."""
+    if cond.get("crop"):
+        from benchmark import rough
+        return rough.shoot(ground, flat, to_ground, size, ppm_out, cond, rng, gppm, half)
     blurred = cv2.GaussianBlur(ground, (0, 0), max(0.5, 0.5 * gppm / ppm_out))
     u, v = np.meshgrid(np.arange(size[0], dtype=np.float64), np.arange(size[1], dtype=np.float64))
     X, Y = to_ground(u, v)
@@ -334,7 +354,7 @@ def _shoot(ground, to_ground, size, ppm_out, cond, rng, gppm, half):
 
 def scene(case, cond_name, seed=0):
     """The ground truth of one case under one condition: masks, lay, tramlines, ground image."""
-    cond = CONDITIONS[cond_name]
+    cond = settings(cond_name, seed)
     rng = np.random.default_rng(seed)
     shapes = case["design"]["shapes"]
     gppm, half = ground_extent(cond)
@@ -348,7 +368,7 @@ def scene(case, cond_name, seed=0):
     flat = np.maximum(cover(shapes, gppm, half, build=case["build"]), dmg)
     img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm)
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
-            "damage_mask": dmg, "tramlines": lines, "ground": img, "rng": rng, "gppm": gppm, "half": half}
+            "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "rng": rng, "gppm": gppm, "half": half}
 
 
 def outer_edge(case):
@@ -370,11 +390,11 @@ def _built(case, x, y):
 
 def photo(sc, size=PHOTO_SIZE):
     """A camera photo of the scene, the camera, and the marks a person would click on it."""
-    cond = CONDITIONS[sc["cond"]]
+    cond = settings(sc["cond"], sc["seed"])
     rng = sc["rng"]
     cam = camera(cond, rng, size)
     img = _shoot(sc["ground"], lambda u, v: photo_to_ground(cam, u, v), size, cond["ppm"], cond, rng,
-                 sc["gppm"], sc["half"])
+                 sc["gppm"], sc["half"], sc["flat"])
     cx, cy, r = outer_edge(sc["case"])
     pts = []
     for k in range(12):
@@ -412,10 +432,10 @@ def frame_to_ground(f, u, v):
 
 def overhead(sc, size=PHOTO_SIZE):
     """The exact corrected image the vectoriser expects (no camera error), with its frame and tramlines."""
-    cond = CONDITIONS[sc["cond"]]
+    cond = settings(sc["cond"], sc["seed"])
     f = overhead_frame(cond["ppm"], size)
     img = _shoot(sc["ground"], lambda u, v: frame_to_ground(f, u, v), size, cond["ppm"], cond, sc["rng"],
-                 sc["gppm"], sc["half"])
+                 sc["gppm"], sc["half"], sc["flat"])
     trams = []
     for k, (p, u) in enumerate(sc["tramlines"]):
         a, b = p - 70 * u, p + 70 * u
