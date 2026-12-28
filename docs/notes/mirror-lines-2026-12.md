@@ -47,3 +47,50 @@ decided from this trial, before the check.
 5. **Nothing else changes.** No order changes, no design loses its tidied layer, and the measured layer is identical on a sample of photos.
 
 If the old way gives false lines to fewer than three of the seven leaning designs, the check says little about the cure, and this note will say so. A missed mark stays a miss.
+
+## Results
+
+All 153 photos gave a trace, and 149 got a tidied layer. A mirror line was refused on 56 of them. Three marks are kept, one is missed, and one is not finished. The missed one turned out to be a fault in how I set
+the check, not in the tracer, but it stays a miss.
+
+| Mark | Kept? | Result |
+|---|---|---|
+| 1. False lines go | Yes | The old way gave the seven leaning designs a false mirror line on 39 of 42 photos. Now none has one |
+| 2. True lines stay | **No** | Two of 67 lost the line they had: `four_steps` hard 8 and `two_long_bars` typical 8 |
+| 3. Clean and typical photos | Yes | 39 better, none worse, of 99 |
+| 4. Hard photos | Yes | 16 better, 1 worse, of 50 |
+| 5. Nothing else changes | Not finished | Same orders, and every tidied layer kept. The measured layer is still being compared |
+
+On the 39 photos of leaning designs that lost a false line (middle overlap with the true design; mean invented area):
+
+| Photos | Runs | Measured layer | Tidied, old | Tidied, new | Invented, old | Invented, new |
+|---|---|---|---|---|---|---|
+| Clean | 14 | 0.995 | 0.925 | 0.994 | 30.7 m² | 0.0 m² |
+| Typical | 14 | 0.986 | 0.921 | 0.985 | 30.7 m² | 0.0 m² |
+| Hard | 11 | 0.925 | 0.899 | 0.959 | 22.2 m² | 2.9 m² |
+
+**The miss on mark 2.** The check called both designs mirrored, and they are not. I looked at their exact shapes afterwards. At its best line, `four_steps` still differs from its mirror
+image by a strip of 2.1 m² (a step of 0.4 m in one side of each box), and `two_long_bars` by a patch of 2.0 m² (its bars reach further at one end). The bench calls a design mirrored if
+under 2% of its area is out of place (`has_mirror`), and both fall under that. The tracer refused their lines on patches of 1.2 and 1.8 m², and both drawings came out better
+(0.945 to 0.963, and 0.945 to 0.962). So the tracer was right and the label was wrong. No design whose mirror line is exact lost it. I found this only after seeing the result, so the mark is
+not changed.
+
+**The one that is worse.** `three_thin_swirl` hard 8: 2.3 m² more invented area (12.7 to 15.0 m²). Its overlap is better, 0.895 to 0.912.
+
+**The two that hardly lean.** All 12 photos of `six_blades_4_degrees` and `eight_with_a_speck` had a false line the old way, and none has now.
+
+## Limits
+
+- Synthetic photos only, one or two seeds. No real photo was used, and no saved trace was drawn again. A saved trace with a mirror line may lose it when it is traced again.
+- A lean smaller than a patch of 1 m² cannot be refused, so a small one can still be mirrored away. `hand_built_discs` and `six_one_square` differ from their mirror images in one part
+  only, which is not in every copy: that is left to the turns, as before.
+- Where the order itself is false, or one copy is unlike the rest, the mirror line is not refused. Four drawings in the check are like that: `three_and_four`, `three_one_turned`, `extra_disc`
+  and `moved_disc`.
+- Without a mirror line fewer copies are averaged, so less damage is taken out. In the trial that cost `two_horns` 0.03 on one hard photo.
+
+## Files
+
+- `src/benchmark/mirror_bench.py`: the designs, the runs and the marks. `tests/test_mirror_lines.py`: the tests.
+- `data/benchmark/mirror-lines-seeds-8-9-2026-12-28` (`.csv` and `.md`): every run.
+
+The full tests are still running.
