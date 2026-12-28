@@ -2258,6 +2258,34 @@ The idealised layer draws 15-18 arcs on designs that have none, with the old cod
 Reports: `disc-size-base-2026-12-25` (old) and `disc-size-2026-12-25` (new) in
 `data/benchmark/`. Tests: `DiscSizes` in `tests/test_vectorise.py`.
 
+## Rough photos (2026-12-28)
+
+The other synthetic photos are too easy at edges: they place an edge to about 0.1 px, real photos to 0.33 to 0.79 px. The condition `rough` gives the
+synthetic crop the colours, texture and edge shading measured in 19 saved real photos, a different one for each seed. Judge tracer changes on these photos too.
+
+```bash
+PY=~/research/crop-circles-env/bin/python
+$PY src/benchmark/rough_bench.py keys --seeds 41-59          # the list of photos, six for each seed
+$PY src/benchmark/rough_bench.py one star.rough.45 --out <dir>   # make, trace and score one: 1 to 2 minutes
+$PY src/benchmark/rough_bench.py report <dir> --csv <file>
+$PY src/benchmark/rough_bench.py compare <old dir> <new dir>     # the same keys, run from two checkouts
+```
+
+**What it measures**, for the whole pipeline's measured layer:
+
+- true shapes found (at least 80% of the length of a shape's visible edges is followed) and edges found;
+- the middle distance of the drawn edge from the true edge, and circles' radius error, over the edges that are at least half drawn;
+- metres of line that shows in the finished drawing, by what is under it: the design, damage, a wheel track or nothing.
+
+`compare` takes the distances over the edges both tracers drew, and refuses photos that are not the same.
+
+**Baseline**, 114 photos, seeds 41-59, the tracer before the thin-curve change (pull request 113), so run it again before comparing: 500 of 1,450 shapes found (34.5%); drawn edge 64 mm from the true one over the
+814 edges that the unfinished new layer found too, 79 mm over all 2,584 it drew itself (the figure `report` gives); 2,625 m of line on nothing.
+
+**Limits.** The photos match real ones only in the measures listed in [the note](notes/rough-photos-2026-12.md). Half of them are of thin paths that meet, so
+the share found is not that of a real formation. The table of crop measurements (`data/benchmark/rough-crop.json`) cannot be made again from main. Seeds 0-97
+have been used, and 101-108 are refused.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings

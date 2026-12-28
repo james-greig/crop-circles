@@ -43,7 +43,7 @@ sys.path.insert(0, str(SRC / "ingest"))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from benchmark import designs, passmarks, render, score, twins  # noqa: E402
+from benchmark import designs, meeting, passmarks, render, score, twins  # noqa: E402
 from geometry import rectify, trace  # noqa: E402
 from geometry import vectorise as vz  # noqa: E402
 import photo_fetch  # noqa: E402
@@ -354,7 +354,8 @@ def seeds_arg(text):
 
 
 CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths, "departures": designs.departures,
-             "twins": twins.cases, "empty": designs.empty_fields, "harder": designs.harder}
+             "twins": twins.cases, "empty": designs.empty_fields, "harder": designs.harder,
+             "meeting": meeting.cases}
 
 
 def suite(seeds=(1,), conditions=None, cases="suite", stages=None):
@@ -649,7 +650,7 @@ def main():
     al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
     al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
     al.add_argument("--set", choices=list(CASE_SETS), default="suite", help="thin: the ladder of thin features; departures, "
-                    "twins, empty, harder: see above")
+                    "twins, empty, harder, meeting: see above")
     al.add_argument("--stages", type=lambda t: t.split(","), help="A, B (default both)")
     al.add_argument("--measured", action="store_true", help="the measured layer only")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
