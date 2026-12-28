@@ -336,8 +336,12 @@ Two kinds of vectors, for two jobs.
      areas. One that meets neither is kept too, since 2026-12-28, where the
      map leaves no doubt of it: at least 5 m long, flattened along 80% of it,
      bowing no more than 0.15 m off straight, and not running from one wide
-     area to another. Before, it came out as a ragged outline
-     (`docs/notes/missed-shapes-2026-12.md`). A slit along a ring's edge (over half its length within 0.4 m of
+     area to another. Nor may flattened crop reach 0.35 m past both its edges
+     at once, more than 1.5 m from its ends: one path would hide a small disc
+     lying on it. A disc at a path's end, or one that shows less, is still
+     hidden (checked twice, one mark missed each time:
+     `docs/notes/missed-shapes-2026-12.md`). Before, it came out as a ragged
+     outline. A slit along a ring's edge (over half its length within 0.4 m of
      the ring) is the ring's, not a path. Nor are paths laid end to
      end round a circle the search found, where the map's edge beside them lies
      1.5 times closer (rms, over all of them together) to that circle than to a
