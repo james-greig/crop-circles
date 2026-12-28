@@ -59,3 +59,40 @@ Reported, and not marks: steps and 3 degree turns read, pairs in line read so, c
 
 A trial of six photos on used seeds, at an earlier setting (wander 0.6 px, no extra texture), was seen before these marks were set: the chooser found
 40 of 82 shapes and today's tracer 46, so mark 1 was then missed; 2, 3 and 4 were then met (27 against 31 mm; 26 against 268 m; 91.5%).
+
+## What came out (seeds 41-59, run once, 114 photos)
+
+**Two of the four marks are met and two missed**, so by the rule above the new layer is not worth having, as it stands, on photos like the real ones.
+
+| Mark | Chooser | Today's tracer | |
+|---|---|---|---|
+| 1. True shapes found | 381 of 1,450 (26.3%) | 500 of 1,450 (34.5%) | **missed** |
+| 2. Drawn edge from true edge, middle, over 814 edges both found | 51.7 mm | 64.2 mm | met |
+| 3. Drawn where nothing changes in the crop | 659 m | 3,758 m | met |
+| 4. Within two stated errors | 1,823 of 2,031 (89.8%) | - | **missed** (90%) |
+
+Not marks:
+
+| | Chooser | Today's tracer |
+|---|---|---|
+| Edges found | 844 of 2,756 (30.6%) | 885 of 2,756 (32.1%) |
+| Circles' radius error, middle | 21 mm | 34 mm |
+| Drawn along wheel tracks | 70 m | 635 m |
+| Steps and 3 degree turns read | 11 of 456 (2.4%) | 0 of 456 |
+| ... or said to be open | 26 of 456 (5.7%) | - |
+| Pairs in line, read so | 98 of 228 (43.0%) | 9 of 228 (3.9%) |
+
+- **Both do badly.** Neither finds much more than a third of the true shapes. A shape counts as found only when at least 80% of its visible edge is followed, on both
+  sides of a path, so many that are drawn in part count as missed. Over half of the edges are those of 0.8 m paths.
+- **What the chooser misses it mostly lists.** Most missed edges lie, for 80% or more of their length, along something it lists as undecided or as
+  crop it cannot read (826 of the 1,057 missed sides of 0.8 m paths). Today's tracer has no such list.
+- **Where the crop is worst the chooser gives nothing** or nearly: 0 shapes on the crops of CC-2021-GB-0001 and CC-2021-GB-0007, where today's finds 21 each.
+- **None of the 114 photos is in range** by `choose.kind_of`, as with the real ones: the rule holds the chooser back from just these photos.
+- The open field did raise the price here on some crops (to 16.3 and 12.1), so that kindness to the chooser is smaller than was said above.
+
+- **What the chooser draws is more reliable:** 98.5% of its line follows the design (56 km in all), 93.0% of today's (79 km).
+
+Limits: the photos match real ones in the measures above and in nothing else that was checked. The share found depends on the designs chosen, and
+half of these photos are of the thin paths that meet. It is not the share of a real formation's shapes that is found.
+
+Each photo's figures: `data/benchmark/rough-photos-check-2026-12-28.csv`. Photos, scores, pictures and scripts: the private cache, `benchmark/rough-2026-12-28`.
