@@ -2568,6 +2568,13 @@ PATH_MIN_M = 2.0      # ... at least this long
 PATH_EVEN = 0.45      # ... and about as wide all along it (middle 80% of its widths within this share of the
                       # median, and 2.5 px for the widths' rounding to pixels): a triangle's narrow tip widens
                       # steadily, and is left to the areas
+ALONE_MIN_M = 5.0     # a path that meets no ring and no other path is one too if it is at least this long ...
+ALONE_LAID = 0.8      # ... the map has flattened crop along this share of it (that crop is drawn whatever happens, and left
+                      # to the areas it comes out as a ragged outline), ...
+ALONE_BOW_M = 0.15    # ... its centre line bows no further than this off straight, and it does not run from one wide area
+                      # to another: the pieces of a ring between the spokes of CC-2020-GB-0007 bow 0.3 m
+ALONE_SWELL_M = 0.35  # ... and nowhere clear of its ends does the crop reach this much past both its edges at once: something
+                      # else is there (a small disc on the path), and one straight path would hide it
 JOIN_M = 3.5          # two pieces on one line, this far apart at most, are one path if the photo shows it between
 JOIN_RIDGE = 0.35     # ... the crop there standing out from both sides by this share of how much the
                       # pieces themselves do
@@ -2618,7 +2625,7 @@ def _beside(painted, p, q, off):
     return float(np.mean(hit))
 
 
-def thin_paths(c, flat, painted, ppm, inside):
+def thin_paths(c, flat, painted, ppm, inside, alone=False):
     """Straight paths [(p, q, width px)] in what the circles leave unexplained, joined across breaks.
 
     The map loses a path narrower than a metre or so in places (it is a few pixels wide, and the
@@ -2644,7 +2651,7 @@ def thin_paths(c, flat, painted, ppm, inside):
     near = 0.35 * ppm
     runs = [(np.array(sg[:2], float), np.array(sg[2:], float)) for sg in np.asarray(segs).reshape(-1, 4)]
     runs.sort(key=lambda r: -np.hypot(*(r[1] - r[0])))
-    out = []
+    out, lone = [], []
     # one path at a time, longest run first; each claims the centre-line pixels along it, so a wall
     # the search found at several nearby angles comes out once
     for a, b in runs:
@@ -2707,8 +2714,11 @@ def thin_paths(c, flat, painted, ppm, inside):
             if _beside(painted, m + t0 * u, m + t1 * u, mid / 2 + 0.4 * ppm) > 0.5:
                 continue                    # a sliver along a ring's edge the circle leaves, not a path
             out.append((m + t0 * u, m + t1 * u, float(mid), ref))
+            lone.append(alone and t1 - t0 >= ALONE_MIN_M * ppm and _laid_along(cand, m + t0 * u, m + t1 * u) >= ALONE_LAID
+                        and _bow(tt[i:j + 1], (skp[on_idx[i:j + 1]] - m) @ n) <= ALONE_BOW_M * ppm)
             free[on_idx[i:j + 1]] = False
-    return extend_ends(c, out, painted, cand & (2 * dt > THIN_M * ppm), ppm, flat=(flat == 1) & (inside > 0))
+    return extend_ends(c, out, painted, cand & (2 * dt > THIN_M * ppm), ppm, flat=(flat == 1) & (inside > 0),
+                       alone=lone)
 
 
 WALL_MIN_M = 5.0      # a standing wall (thin_paths on the map turned over) at least this long: a laid band's
@@ -2857,7 +2867,42 @@ def join_corners(out, ends_free, flat, ppm):
     return joined
 
 
-def extend_ends(c, paths, painted, wide, ppm, flat=None):
+def _laid_along(flat, p, q):
+    """The share of p->q (px) that lies on flattened crop, or within a pixel of it."""
+    L = float(np.hypot(*(q - p)))
+    X = np.round(p + np.linspace(0, 1, max(2, int(L)))[:, None] * (q - p)).astype(int)
+    m = cv2.dilate(flat.astype(np.uint8), np.ones((3, 3), np.uint8))
+    h, w = m.shape
+    return float(m[np.clip(X[:, 1], 0, h - 1), np.clip(X[:, 0], 0, w - 1)].mean())
+
+
+def _bow(t, off):
+    """How far a centre line bows off straight: the height, at its middle, of the parabola that fits it best."""
+    k = np.polyfit(t - t.mean(), off, 2)[0]
+    return abs(k) * (t.max() - t.min()) ** 2 / 4
+
+
+def _swell(flat, p, q, w, ppm):
+    """How far flattened crop reaches past both edges of the path p->q (px) at once, at the place where it does so most (px;
+    the middle of 0.8 m along it). Its last 1.5 m at each end, where it may run into something, are left out."""
+    L = float(np.hypot(*(q - p)))
+    u = (q - p) / max(L, 1e-9)
+    n = np.array([-u[1], u[0]])
+    off = np.arange(0, 2.0 * ppm + 0.5, 0.5)
+    h, w_ = flat.shape
+
+    def reach(side):
+        X = np.round(p + np.arange(0, L + 0.5)[:, None, None] * u + side * off[None, :, None] * n).astype(int)
+        gap = flat[np.clip(X[..., 1], 0, h - 1), np.clip(X[..., 0], 0, w_ - 1)] == 0
+        return np.where(gap.any(1), gap.argmax(1), len(off)) * 0.5
+    a, b = reach(1), reach(-1)
+    k, end = max(3, int(0.8 * ppm)) // 2, 1.5 * ppm
+    both = [min(np.median(a[max(0, i - k):i + k + 1]), np.median(b[max(0, i - k):i + k + 1]))
+            for i in range(len(a)) if end < i < len(a) - 1 - end]
+    return max(both) - w / 2 if both else 0.0
+
+
+def extend_ends(c, paths, painted, wide, ppm, flat=None, alone=()):
     """Carry each path's ends on to whatever flattened crop they run into: another path, a circle's band,
     or a wide area, EXTEND_M at most, where the map along the way still stands out as the path does.
 
@@ -2866,12 +2911,15 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None):
     meet as they do in the field (carried on only where the map along the way stands out as the path
     does). A path is kept only if one of its ends comes within EXTEND_M of a ring or another path:
     streaks in a noisy map (lodged crop, drill rows) are as straight and as bright as a path but lead
-    nowhere, and the narrow neck where two areas' points touch, or an area's point, meets only areas.
+    nowhere, and the narrow neck where two areas' points touch, or an area's point, meets only areas. One that
+    meets neither is kept only if alone says the map leaves no doubt of it, not between two wide areas, and only if it
+    hides nothing wider lying on it (_swell).
     Returns [(p, q, width)]."""
     h, w_ = painted.shape
     out = [[np.asarray(p, float), np.asarray(q, float), w, ref] for p, q, w, ref in paths]
     meets = [False] * len(out)
     ends_free = set()
+    on_wide = [0] * len(out)
     for i, (p, q, w, ref) in enumerate(out):
         others = painted.copy()
         others |= wide.astype(np.uint8)
@@ -2890,6 +2938,7 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None):
                     break
                 if others[yi, xi]:
                     met = not wide[yi, xi]
+                    on_wide[i] += not met
                     meets[i] = meets[i] or met
                     r = _ridge(c, start, x, w, ppm)
                     if k * max(1.0, 0.1 * ppm) < 0.5 * ppm or (len(r) and float(np.median(r)) > JOIN_RIDGE * ref):
@@ -2900,7 +2949,13 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None):
     if flat is not None:
         for i in join_corners(out, ends_free, flat, ppm):
             meets[i] = True
-    # a path is walked from a ring or another path
+    # a path is walked from a ring or another path, or stands alone where the photo leaves no doubt of it
+    lone = [i for i, sure in enumerate(alone) if sure and not meets[i] and on_wide[i] < 2]
+    kept = [i for i in range(len(out)) if meets[i] or i in lone]
+    for i in lone:
+        rest = paint_paths(np.zeros_like(painted), [out[j][:3] for j in kept if j != i])
+        left = (flat > 0) & (painted == 0) & (cv2.dilate(rest, np.ones((3, 3), np.uint8)) == 0)
+        meets[i] = _swell(left, *out[i][:3], ppm) < ALONE_SWELL_M * ppm
     return [(p, q, w) for (p, q, w, _), m in zip(out, meets) if m]
 
 
@@ -4093,7 +4148,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     info["small_discs"] = len(small)
     if large:
         info["large_discs"] = len(large)
-    paths = thin_paths(c, flat, on_circles, ppm, inside)
+    paths = thin_paths(c, flat, on_circles, ppm, inside, alone=True)
     if paths:
         paths, bends = round_sided(paths, flat, unused + round_side, ppm)
         if bends:

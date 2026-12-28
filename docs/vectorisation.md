@@ -333,7 +333,11 @@ Two kinds of vectors, for two jobs.
      along the way stands out as the path does. A path is kept only if one
      end comes within 2 m of a ring or another path: streaks in a noisy map
      lead nowhere, and the neck where two triangles' points touch meets only
-     areas. A slit along a ring's edge (over half its length within 0.4 m of
+     areas. One that meets neither is kept too, since 2026-12-28, where the
+     map leaves no doubt of it: at least 5 m long, flattened along 80% of it,
+     bowing no more than 0.15 m off straight, and not running from one wide
+     area to another. Before, it came out as a ragged outline
+     (`docs/notes/missed-shapes-2026-12.md`). A slit along a ring's edge (over half its length within 0.4 m of
      the ring) is the ring's, not a path. Nor are paths laid end to
      end round a circle the search found, where the map's edge beside them lies
      1.5 times closer (rms, over all of them together) to that circle than to a
