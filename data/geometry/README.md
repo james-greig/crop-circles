@@ -106,7 +106,7 @@ docs/vectoriser-review-2026-12.md).
 
 Accepting is paused (`trace.ACCEPT_PAUSED`) while the vectoriser is rebuilt:
 no trace is added or replaced until there is a benchmark to judge it by. James
-made exceptions on 2026-12-25 and 2026-12-27 (next two sections).
+made exceptions on 2026-12-25, 2026-12-27 and 2026-12-28 (next three sections).
 
 ## Re-traces of 2026-12-25
 
@@ -221,6 +221,40 @@ traces. Overlap with the crop map is measured there too:
   corner gaps of the one held back
 - CC-2021-GB-0007 (no idealised layer): 0.887 to 0.893. The gap at the bottom of the ring is closed. The smallest
   discs at the top are still ragged pieces, and one stray piece lies beside the centre disc
+
+CC-2020-GB-0023 was replaced last, also at James's word after seeing both, on the same correction and also traced in the
+cloud, once the tracer had been mended for it (docs/notes/outline-and-thin-crop-2026-12.md). It has no idealised layer:
+averaging lost most of its thin paths. So the site shows it as traced. Its measured layer overlaps the crop map 0.807,
+where the old measured layer had 0.795 and the old idealised one 0.714. Most of the false pieces outside the ring are
+gone, and the index's width goes from 67.66 m to 65.73 m. Known faults:
+
+- two of the ten small pentagons are drawn as discs
+- some shaded paths at the top are missing or broken
+- the ring has a few short slits, a thin sliver just outside it on the left and a small lump on the right, and hairline
+  arcs show along its inner edge
+- its size still rests on only two tramlines
+
+## Re-traces of 2026-12-28
+
+The seventeen were traced again on the same corrections and photos, with the tracer
+on main at `7fa613c`: it finds the centre of the turning more finely and keeps thin bars
+of the tidied design apart (docs/notes/finer-centre-2026-12.md, docs/notes/thin-bars-2026-12.md).
+James saw each beside its saved trace and had these four replaced. Overlap of the drawing the
+site shows with the crop map, before and after:
+
+- CC-2020-GB-0014: 0.843 to 0.845. Rounder curves, and small false notches gone. Known faults: the
+  tiny false neck below the central pentagon is still there, and one notch has moved from right to left
+- CC-2020-GB-0021: 0.869 to 0.868. The crescents' edges are smooth, as in the photo, not faceted
+- CC-2020-GB-0024: 0.857 to 0.857. Sharper petal tips and rounder round ends
+- CC-2022-GB-0004: 0.850 to 0.851. The false knobs at the inner points are gone. Known fault: the
+  outer corners are very slightly clipped
+
+Their measured layers, symmetry orders, mirror lines and corrections did not change, and no index width
+moves by more than 0.01 m.
+
+Seven were held back, because the new drawing has faults the saved one does not: CC-2020-GB-0005,
+CC-2021-GB-0004, CC-2021-GB-0010, CC-2021-GB-0015, CC-2021-GB-0017, CC-2022-GB-0011 and CC-2023-XX-0002.
+The other six showed no real change and were left.
 
 ## The index and the site
 

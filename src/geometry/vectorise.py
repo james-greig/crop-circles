@@ -149,6 +149,55 @@ def round_up(flat, C, R):
     return np.hstack([M, off[:, None]]), k
 
 
+ROUND_ON_M = 0.25         # the outline is counted as on a circle within this far of it
+ROUND_WORSE = 0.1         # rounding is undone if a circle then holds this much less of the outline, all the way round being 1
+ROUND_TRIES = 2000        # circles tried, each through three points of the outline
+
+
+def outline_points(flat, C, R):
+    """The outermost flattened crop in every 2 degrees about C, none where nothing lies beyond 0.8 R: (n, 2) px."""
+    cs, _ = cv2.findContours(flat, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not cs:
+        return np.zeros((0, 2))
+    p = np.concatenate([c[:, 0, :] for c in cs]).astype(np.float64)
+    v = p - np.asarray(C, float)
+    d, at = np.hypot(*v.T), (np.degrees(np.arctan2(v[:, 1], v[:, 0])) % 360 / 2).astype(int) % 180
+    far = [np.nonzero(at == k)[0] for k in range(180)]
+    far = [q[np.argmax(d[q])] for q in far if len(q)]
+    return p[[i for i in far if d[i] > 0.8 * R]]
+
+
+def roundness(P, tol, seed=0):
+    """The most of an outline (outline_points) that lies on one circle, within tol px: 1 is all the way round."""
+    if len(P) < 3:
+        return 0.0
+    rng = np.random.default_rng(seed)
+    q = P[np.array([rng.choice(len(P), 3, replace=False) for _ in range(ROUND_TRIES)])]
+    q = q[np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1])
+                 - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0])) > 1]        # not three in a line
+    if not len(q):
+        return 0.0
+    s = np.linalg.solve(np.concatenate([2 * q, np.ones((len(q), 3, 1))], 2), (q ** 2).sum(2)[..., None])[..., 0]
+    r = np.sqrt(np.maximum(s[:, 2] + s[:, 0] ** 2 + s[:, 1] ** 2, 0))
+    off = np.abs(np.hypot(P[None, :, 0] - s[:, :1], P[None, :, 1] - s[:, 1:2]) - r[:, None])
+    return float((off < tol).sum(1).max() / 180)
+
+
+def rounding_helps(flat, A, C, R, ppm):
+    """Whether round_up's map A leaves the outline as round as it was: (yes or no, roundness before, after).
+
+    round_up reads the outline of the flattened crop near its usual distance from the centre. Where the ring is broken
+    that outline runs in through the break and along the ring's inner edge too, and if the design inside comes close to
+    the outer edge the ellipse can be fitted to the tips of its standing pieces, the true edge left out: a design that
+    was round is stretched (CC-2020-GB-0023: 3.4%). The outermost edge tells: a circle held most of it before, and holds
+    much less after. An outer edge that itself falls short smoothly on one side, as shade of one depth makes it, looks
+    just like an oval, and this cannot tell: such a ring is still made round."""
+    P = outline_points(flat, C, R)
+    before = roundness(P, ROUND_ON_M * ppm)
+    after = roundness(P @ A[:, :2].T + A[:, 2], ROUND_ON_M * ppm)
+    return after > before - ROUND_WORSE, round(before, 2), round(after, 2)
+
+
 # ---------------------------------------------------------------- wheel tracks
 
 def thin_lines(c, n, ppm, half_m=0.45):
@@ -894,6 +943,37 @@ def symmetry_centre(flat, C, R, ppm):
     return at
 
 
+SYM_CENTRE_STEPS_M = (0.05, 0.02, 0.01)     # once an order is taken, its centre is followed on from the 0.1 m grid in these steps
+SYM_CENTRE_NEAR_M = 0.15    # ... no further than this: a grid 0.1 m apart has a point within 0.07 m of any place
+
+
+def finer_centre(flat, P, R, ppm, order):
+    """symmetry_centre's point P, followed on in steps of SYM_CENTRE_STEPS_M to where the turns of `order` match best.
+
+    Everything the tidied layer draws goes round this point, so the 0.07 m the grid can leave shifted the whole
+    of it (docs/notes/symmetry-rule-2026-12.md, part 2). Only for an order already taken at P: matches score higher
+    about a finer centre, and a design with no symmetry could then pass a mark that was set without it
+    (docs/notes/finer-centre-2026-12.md)."""
+    if order < 2:
+        return P
+    memo = {}
+
+    def score(at):                      # at: whole hundredths of a metre from P
+        if at not in memo:
+            memo[at] = _centre_score(flat, (P[0] + at[0] * 0.01 * ppm, P[1] + at[1] * 0.01 * ppm), R, ppm, SYM_PX, (order,))[0]
+        return memo[at]
+    at = (0, 0)
+    for step in SYM_CENTRE_STEPS_M:
+        k = int(round(step * 100))
+        while True:
+            near = [(at[0] + i * k, at[1] + j * k) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+            best = max([at] + [q for q in near if math.hypot(*q) <= SYM_CENTRE_NEAR_M * 100 + 1e-9], key=score)
+            if best == at:
+                break
+            at = best
+    return (P[0] + at[0] * 0.01 * ppm, P[1] + at[1] * 0.01 * ppm)
+
+
 def _agree(F, G, disc):
     """Overlap of the flattened crop in F and G inside the disc (intersection over union)."""
     a, b = F[disc], G[disc]
@@ -930,7 +1010,7 @@ def symmetry_scores(flat, C, R, ppm):
             "chance": round(base, 3)}
 
 
-SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of its best divisor
+SYM_OVER_DIVISORS = 0.8    # an order is taken only if it scores at least this share of the best order, its divisors included
 SYM_RING_OTHERS = 0.5      # ... and one ring of the design a lower order, if the turns that lacks score under this of it
 SYM_MIRROR = 0.6           # a mirror line is taken (with a rotation) when it scores this
 
@@ -939,21 +1019,83 @@ def choose_symmetry(scores, accept=SYM_ACCEPT):
     """The rotation order the map supports, and whether a mirror line is supported too.
 
     Every divisor of a design's order scores about as well as the order itself, and its multiples do
-    not. So an order counts if it scores `accept` and nearly as well as its best divisor (a 5-fold
+    not. So an order counts if it scores `accept` and nearly as well as the best order of all (a 5-fold
     design whose points alternate big and small scores well at 10, but well short of 5); the highest
-    that counts is the design's. A mirror line is only taken with a rotation (a design mirrored once
+    that counts is the design's. Held to its own divisors only (until 2026-12-27), an order that is no
+    turn of the design could be taken over a better one: two standing triangles inside six discs were
+    read as 3-fold, as 6 fell short of 2 and nothing held 3 to it (docs/notes/symmetry-rule-2026-12.md).
+    The best order always counts if it scores `accept`, so this never leaves a design without one that
+    had one. A mirror line is only taken with a rotation (a design mirrored once
     and not turned is rare, and a mirror line is easily a wheel track) and on a firmer score, since a
     swirl has none."""
     rot = scores["rotation"]
-
-    def counts(n):
-        divs = [rot[d] for d in range(2, n) if n % d == 0 and d in rot]
-        return rot[n] >= accept and (not divs or rot[n] >= SYM_OVER_DIVISORS * max(divs))
-    ok = [n for n in rot if counts(n)]
+    best = max(rot.values(), default=0.0)
+    ok = [n for n in rot if rot[n] >= accept and rot[n] >= SYM_OVER_DIVISORS * best]
     n = max(ok) if ok else 1
     mirror = n > 1 and scores["mirror"][1] >= SYM_MIRROR
     return {"order": n, "mirror": scores["mirror"][0] if mirror else None,
             "score": rot.get(n), "mirror_score": scores["mirror"][1]}
+
+
+MIRROR_PPM = 10            # a mirror line is held to the averaged turns at this many px to the metre
+MIRROR_SURE = 0.75         # crop is sure where at least this share of the turns agree on it, flattened or standing
+MIRROR_WIDE_M = 0.3        # differences narrower than this are edges a little out of place, not crop the mirror denies
+MIRROR_PATCH_M2 = 1.0      # a mirror line is refused if one patch of sure crop as large as this lies where its image has sure crop of the other kind
+
+
+def mirror_denied(flat, P, R, ppm, n, mirror, lo=0.0):
+    """The largest patch (m2) the turns agree on and the mirror line at `mirror` degrees contradicts, from lo to R px about P.
+
+    The score of a mirror line is one figure for the whole disc: a design whose rings and discs have a mirror line but
+    whose blades all lean one way scores well, and its blades were then averaged with their mirror images, which no
+    longer lean (docs/notes/mirror-lines-2026-12.md). Here the map is averaged over the n turns first. Damage is in one
+    copy and is outvoted, or leaves the turns unsure; a lean is in every copy and stays. If the mirror line is the
+    design's, the average is its own mirror image. The line may be up to a degree out."""
+    size = 2 * int(math.ceil(R / ppm * MIRROR_PPM))
+    F, disc = _disc_map(flat, P, R, size)
+    if lo > 0:
+        yy, xx = np.mgrid[:size, :size]
+        disc &= np.hypot(xx - size / 2 + 0.5, yy - size / 2 + 0.5) >= lo / R * size / 2
+    S = sum((_turn(F, 360 * k / n) for k in range(1, n)), F) / n
+    a = float(mirror)
+    for step in (0.5, 0.25, 0.1):
+        a = max((a, a - step, a + step), key=lambda b: _agree(S, _turn(S, 0, b), disc))
+    M = _turn(S, 0, a)
+    hi, no = MIRROR_SURE, 1 - MIRROR_SURE
+    against = ((((S >= hi) & (M <= no)) | ((S <= no) & (M >= hi))) & disc).astype(np.uint8)
+    k = int(round(MIRROR_WIDE_M * MIRROR_PPM))
+    against = cv2.morphologyEx(against, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    count, _, stats, _ = cv2.connectedComponentsWithStats(against, connectivity=4)
+    return float(stats[1:, cv2.CC_STAT_AREA].max()) / MIRROR_PPM ** 2 if count > 1 else 0.0
+
+
+def true_mirror(flat, P, R, ppm, sym):
+    """sym with its mirror line left out if the turns contradict it (mirror_denied); what was left out is kept in it."""
+    if sym["mirror"] is None:
+        return sym
+    patch = mirror_denied(flat, P, R, ppm, sym["order"], sym["mirror"])
+    if patch < MIRROR_PATCH_M2:
+        return sym
+    return dict(sym, mirror=None, mirror_refused={"deg": sym["mirror"], "patch_m2": round(patch, 2)})
+
+
+TIDY_THIN_M = 1.5         # flattened crop narrower than this is thin: paths, not areas
+TIDY_NEAR_M = 0.25        # thin crop is kept if the averaged map has flattened crop within this far of it
+TIDY_KEEPS = 0.5          # a map whose averaging loses more of the thin crop than it keeps is not tidied ...
+TIDY_LEAST = 0.05         # ... if thin crop is at least this share of the flattened crop (less is specks and ragged edges)
+
+
+def thin_kept(seen, averaged, ppm):
+    """The share of the thin flattened crop in the map as seen that the averaged map still has, or None if there is
+    too little of it to say.
+
+    Averaging outvotes what only a few repeats show. That should be damage, but where shade hides the paths that run
+    one way, the paths are seen in fewer than half the turns, and the average drops all of them (CC-2020-GB-0023)."""
+    disc = lambda m: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(m * ppm) | 1,) * 2)  # noqa: E731
+    thin = (seen > 0) & (cv2.morphologyEx(seen, cv2.MORPH_OPEN, disc(TIDY_THIN_M)) == 0)
+    if thin.sum() < max(1, TIDY_LEAST * (seen > 0).sum()):
+        return None
+    return float((thin & (cv2.dilate(averaged, disc(2 * TIDY_NEAR_M)) > 0)).sum() / thin.sum())
 
 
 def symmetrise(img, C, sym):
@@ -1078,6 +1220,8 @@ def band_symmetries(flat, sym, bands, ppm):
             z, a = max((scale([_agree(F, _turn(F, 0, sym["mirror"] + 180 * (j / n + k / d)), band) for k in range(d)]),
                         sym["mirror"] + 180 * j / n) for j in range(n // d))
             mirror = a % 180 if z >= SYM_OVER_DIVISORS * rot[d] else None
+            if mirror is not None and mirror_denied(flat, Q, hi, ppm, d, mirror, lo) >= MIRROR_PATCH_M2:
+                mirror = None
         out.append({"order": d, "mirror": mirror, "score": round(rot[d], 3), "design_order_score": round(rot[n], 3)})
     return out
 
@@ -1420,12 +1564,21 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
     return made
 
 
+def _stays_apart(i, ci, j, own, member, P, G, mean):
+    """Whether point i, put at cluster ci's mean under map j, stays apart from the points of its own shape already there:
+    at least half as far from each as it was."""
+    q = G[j].T @ mean
+    return all(np.hypot(*(q - G[member[o][1]].T @ mean)) >= 0.5 * np.hypot(*(P[i] - P[o]))
+               for o in own if member[o] is not None and member[o][0] == ci)
+
+
 def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=None):
     """Put every corner, curved edge's middle, path end and off-centre circle centre at its exact place
     under the symmetry: each point's copies under the group's maps are gathered with those of points
     within tol, their mean taken in one repeat, and copied back round. Circles and rings about the
     centre (within tol) get it exactly; circles whose centres are one corner's copies share the mean
-    radius. Shapes are changed in place. Returns {"points", "distinct"}: how many points the design has,
+    radius. Two points of one shape are never put in one place, however near (_stays_apart): a bar narrower
+    than tol would lose its ends, and so its area. Shapes are changed in place. Returns {"points", "distinct"}: how many points the design has,
     and how many it takes to draw them all (the rest are copies)."""
     O = np.asarray(centre, float)
     G = _group(n, mirror_dir)
@@ -1445,28 +1598,42 @@ def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=Non
     if not pts:
         return {"points": 0, "distinct": 0}
     P = np.asarray(pts, float) - O
-    clusters = []       # [sum of aligned points, count, first aligned point]
-    member = []         # (cluster, map g with g p ~ cluster point)
-    for p in P:
-        if np.hypot(*p) < tol:
-            member.append((None, None))
-            continue
-        imgs = [g @ p for g in G]
-        best = None
-        for ci, (tot, cnt, first) in enumerate(clusters):
-            m = tot / cnt
-            d = [float(np.hypot(*(q - m))) for q in imgs]
-            j = int(np.argmin(d))
-            if d[j] < tol and (best is None or d[j] < best[0]):
-                best = (d[j], ci, j)
-        if best is None:
-            clusters.append([imgs[0].copy(), 1, imgs[0]])
-            member.append((len(clusters) - 1, 0))
-        else:
-            _, ci, j = best
-            clusters[ci][0] += imgs[j]
-            clusters[ci][1] += 1
-            member.append((ci, j))
+    clusters = []       # [sum of aligned points, count]
+    member = [None] * len(P)    # (cluster, map g with g p ~ cluster point); (None, None) at the centre
+    for si in dict.fromkeys(r[0] for r in refs):
+        own = [i for i, r in enumerate(refs) if r[0] == si]
+        central = [i for i in own if np.hypot(*P[i]) < tol]
+        if len(central) == 1:
+            member[central[0]] = (None, None)
+        left = {i for i in own if member[i] is None}
+        imgs = np.stack([P[own] @ g.T for g in G], 1)           # own points x maps x 2
+
+        def far(ci):                                            # of every image from cluster ci's mean; tol or more is no match
+            d = np.hypot(*np.moveaxis(imgs - clusters[ci][0] / clusters[ci][1], 2, 0))
+            d[[i not in left for i in own]] = np.inf
+            return d
+        D = [far(ci) for ci in range(len(clusters))]
+        while left:                                             # nearest first, so a bar's two corners each find their own copies
+            ci = min(range(len(D)), key=lambda c: D[c].min(), default=None)
+            if ci is None or D[ci].min() >= tol:
+                i, j = min(left), 0
+                ci = len(clusters)
+                clusters.append([imgs[own.index(i), 0].copy(), 1])
+                D.append(None)
+            else:
+                w, j = (int(v) for v in np.unravel_index(np.argmin(D[ci]), D[ci].shape))
+                i = own[w]
+                if not _stays_apart(i, ci, j, own, member, P, G, clusters[ci][0] / clusters[ci][1]):
+                    D[ci][w, j] = np.inf
+                    continue
+                clusters[ci][0] = clusters[ci][0] + imgs[w, j]
+                clusters[ci][1] += 1
+            member[i] = (ci, j)
+            left.discard(i)
+            for d in D:
+                if d is not None:
+                    d[own.index(i)] = np.inf
+            D[ci] = far(ci)
     radii = {}
     for (si, key, k), (ci, j) in zip(refs, member):
         if key == "centre" and ci is not None:
@@ -3798,6 +3965,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["map"] = "flattened crop darker"
     A, k = round_up(flat, C, R)
     info["out_of_round_pct"] = round(100 * (k - 1), 2)
+    if A is not None:
+        helps, before, after = rounding_helps(flat, A, C, R, ppm)
+        if not helps:
+            info["rounding_undone"] = {"on_a_circle": before, "after": after}
+            A = None
     to_round = (lambda q: q) if A is None else (lambda q: tuple(A @ np.array([q[0], q[1], 1.0])))
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -3829,6 +4001,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     blur = photo_blur(flat, bright, ppm)
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
+    P = finer_centre(flat, P, R, ppm, sym["order"])
+    sym = true_mirror(flat, P, R, ppm, sym)
     info["symmetry"] = dict(sym, centre=[round(v, 3) for v in trace.to_m(f, P)], applied=False)
     flat_seen, c_seen, thin_seen = flat, c, thin
     bands_c, syms = [(0.0, float(R) * 2, tuple(P))], [sym]
@@ -3856,8 +4030,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         if thin.any():                  # the cleaning would take the thin crop out again
             thin = (symmetrise_bands(thin, P, sym, bands_c, ppm, syms) >= 0.5).astype(np.uint8) & inside.astype(np.uint8) & (1 - flat)
             flat |= thin
-        info["symmetry"]["applied"] = True
-        info["symmetry"]["rings_as_seen"] = len(off_centre)
+        kept = thin_kept(flat_seen, flat, ppm)
+        if kept is not None and kept < TIDY_KEEPS:
+            flat, c, thin = flat_seen, c_seen, thin_seen        # traced as measured, with no tidied layer
+            info["symmetry"]["not_tidied"] = {"thin_crop_kept": round(kept, 2)}
+        else:
+            info["symmetry"]["applied"] = True
+            info["symmetry"]["rings_as_seen"] = len(off_centre)
     ring_cands = []
     found = find_circles(flat, ppm, R * 1.1, seed, rings=ring_cands)
     if thin.any():                      # thin lines joining a disc break up its edge: looked for without them too
@@ -4258,6 +4437,8 @@ def revectorise(draft, image_path, idealise=True):
     if idealise and res["info"]["symmetry"]["order"] > 1:
         measured = res["shapes"]
         res = vectorise(*args, idealise=True)
+        if not res["info"]["symmetry"]["applied"]:          # averaging would lose too much: one layer, as measured
+            measured = None
     design = dict(draft["design"], shapes=res["shapes"], tramlines=res["tramlines"])
     design.pop("measured", None)
     design.pop("idealised", None)
