@@ -334,13 +334,15 @@ Two kinds of vectors, for two jobs.
      end comes within 2 m of a ring or another path: streaks in a noisy map
      lead nowhere, and the neck where two triangles' points touch meets only
      areas. One that meets neither is kept too, since 2026-12-28, where the
-     map leaves no doubt of it: at least 5 m long, flattened along 80% of it,
+     map leaves no doubt of it: at least 6 m long, flattened along 80% of it,
      bowing no more than 0.15 m off straight, and not running from one wide
-     area to another. Nor may flattened crop reach 0.35 m past both its edges
-     at once, more than 1.5 m from its ends: one path would hide a small disc
-     lying on it. A disc at a path's end, or one that shows less, is still
-     hidden (checked twice, one mark missed each time:
-     `docs/notes/missed-shapes-2026-12.md`). Before, it came out as a ragged
+     area to another. The middle of the crop may stray no more than 0.17 m
+     (rms) from the straight line: a trodden trail is more crooked than that,
+     though one that is straight for 6 m still passes. Nor may the crop reach
+     0.26 m past both its edges at once, averaged over 1.2 m and looked for to
+     1 m past its ends: one path would hide a small disc lying on it. On fresh rough
+     photos 26 such discs had a line round them, against 32 before
+     (`docs/notes/missed-shapes-2026-12.md`). Before, it came out as a ragged
      outline. A slit along a ring's edge (over half its length within 0.4 m of
      the ring) is the ring's, not a path. Nor are paths laid end to
      end round a circle the search found, where the map's edge beside them lies

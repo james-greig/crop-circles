@@ -72,4 +72,4 @@ before the thin-curve change (`CURVE_CLEAR_M`, pull request 113). Four of the 11
 The photos match real ones in the measures above and in nothing else that was checked. The share found depends on the designs chosen, and
 half of these photos are of the thin paths that meet. It is not the share of a real formation's shapes that is found. Real designs may also be laid less exactly than ours.
 
-**Seeds already used**: 0-97, and 109-146 (`missed-shapes-2026-12.md`). A check of a change needs seeds that no one has looked at; 101-108 are kept for the final score and refused.
+**Seeds already used**: 0-97, and 109-165 (`missed-shapes-2026-12.md`). A check of a change needs seeds that no one has looked at; 101-108 are kept for the final score and refused.
