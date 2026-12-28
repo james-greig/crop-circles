@@ -59,3 +59,36 @@ The **whole list** (any flag) is worth having if it catches at least 80% of the 
 6. This was missed on the trial (31%) and is expected to be missed again.
 
 A miss stays a miss. Reported besides: each flag by itself, how much false line both draw, and which kinds of false line are caught.
+
+## What came out (seeds 60-78, run once, 114 photos)
+
+Today's tracer draws 80,606 m of true line there and 6,254 m of false.
+
+| Mark | Result | |
+|---|---|---|
+| 1. At least half of the "nothing" flag's line is false | 69.7% | met |
+| 2. It flags at most 2% of the true line | 0.7% | met |
+| 3. At most 5 places a photo, in the middle | 3 (16 at most; none on 16 photos) | met |
+| 4. It catches at least 15% of the false line | 19.6% | met |
+| 5. At most 3% of the supported line is false | 1.3% | met |
+| 6. The whole list: 80% caught, at most 10% of the true line flagged | 88.6%, but 31.4% | **missed**, as expected |
+
+| Flag | False line caught | True line flagged by mistake | Of what is flagged, false | Places a photo (middle) |
+|---|---|---|---|---|
+| any of the three | 88.6% | 31.4% | 18.0% | 18.5 |
+| undecided | 59.4% | 26.6% | 14.8% | 11.5 |
+| unreadable | 9.6% | 4.1% | 15.2% | 1 |
+| nothing | 19.6% | 0.7% | 69.7% | 3 |
+
+So the "nothing" flag meets its marks, and the whole list does not. Limits, found after the marks were read:
+
+- **The catches are lumped.** 468 m of the 1,229 m caught are on one crop, CC-2023-GB-0005, and 208 m on another, CC-2022-GB-0011. Without the first the flag catches
+  14.1%, under mark 4, and 60% of what it flags is false. On 10 of the 19 crops most of the line it flags is true.
+- **By places it is weaker than by metres:** 210 of its 435 places are mostly false, about one in two.
+- **What it catches:** 977 of 3,875 m drawn where the crop does not change (25%), 237 of 848 m along wheel tracks (28%), 14 of 1,530 m along damage (1%).
+- **Both layers draw the same false line** in 711 m, 11% of all the false line. No flag shows it.
+
+Not tried: any real trace. There the truth is not known, so it can only be judged by looking.
+
+Each photo's figures: `data/benchmark/second-look-check-2026-12-28.csv` (the trial's: `second-look-trial-2026-12-28.csv`). Photos and pictures: the private cache,
+`benchmark/second-look-2026-12-28`.
