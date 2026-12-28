@@ -50,3 +50,37 @@ Over all the photos **let in**, taken together:
 And: every clean and typical photo is let in, and no hard one. A photo that stops with an error is a miss. Each kind is also reported by itself, with no mark. If a mark is missed, the limits are not moved to suit these photos.
 
 No real photo has been looked at with this rule. How many pass is not known, and is to be counted only after this check.
+
+## Results of the check (2026-12-28, seeds 39 and 40, run once)
+
+**Every mark is met.** 112 photos, 80 let in; none stopped with an error. The rule and its limits are as committed before it (`b575d52`).
+
+| On the photos let in | | Needed |
+|---|---|---|
+| Steps and turns of 3 degrees read within two errors | 239 of 240 | 95% |
+| Turns of 1 degree read, or said to be open | 120 of 120 | 95% |
+| In line, and read so | 120 of 120 | 95% |
+| True shapes found | 339 of 340 | 95% |
+| Clean and typical photos let in | 32 of 32 | all |
+| Hard photos let in | 0 of 4 | none |
+
+| Photos | Let in | Steps and 3 degree turns read | True shapes found | Error, mm | Px a metre | Price |
+|---|---|---|---|---|---|---|
+| clean | 16 of 16 | 48 of 48 | 68 of 68 | 7.8–8.1 | 11.0 | 3.00 |
+| typical | 16 of 16 | 47 of 48 | 68 of 68 | 8.3–9.6 | 9.4–9.7 | 3.00 |
+| shaded | 16 of 16 | 48 of 48 | 67 of 68 | 7.8–10.2 | 9.4–9.7 | 3.00 |
+| grainy | 16 of 16 | 48 of 48 | 68 of 68 | 9.4–10.7 | 9.4–9.7 | 3.00 |
+| tilted | 16 of 16 | 48 of 48 | 68 of 68 | 8.7–10.2 | 7.7–8.3 | 3.00 |
+| near | 0 of 16 | 47 of 48 | 67 of 68 | 11.0–13.3 | 7.3–7.7 | 3.00 |
+| coarse | 0 of 4 | 44 of 48 | – | 13.8–14.2 | 6.4 | 3.00 |
+| damaged | 0 of 4 | 47 of 48 | – | 8.3–8.5 | 9.6–9.7 | 4.95–6.77 |
+| undamaged | 0 of 4 | 41 of 48 | – | 15.0–16.0 | 5.5 | 3.00 |
+| hard | 0 of 4 | 34 of 48 | – | 16.2–16.6 | 5.6 | 5.14–6.76 |
+
+**The rule is strict.** It keeps out photos that are read well: those near the limits (47 of 48) and the merely damaged ones (47 of 48). The limits are not moved for that here: to widen them needs its own trial and its own check on unused seeds.
+
+**Limits.** Synthetic photos, and few of each kind; those let in resemble one another. All those kept out for the price are damaged in the same way.
+
+**Tests.** 932 run, none fails, 2 are skipped (63 files, Python 3.11), on the code checked.
+
+File: `data/benchmark/which-photos-check-2026-12-28.csv`.

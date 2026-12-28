@@ -1,0 +1,113 @@
+photo,condition,in_range,why_not,field_m2,price,edge_error_m,px_per_m,steps and 3 degree turns read: right,steps and 3 degree turns read: of,"1 degree turns read, or said to be open: right","1 degree turns read, or said to be open: of","in line, and read so: right","in line, and read so: of",true shapes found: right,true shapes found: of
+concentric_rings.clean.39,clean,True,,3504.24462,3.0,0.00791,10.99272,0,0,0,0,0,0,5,5
+concentric_rings.grainy.39,grainy,True,,3637.05925,3.0,0.01051,9.67178,0,0,0,0,0,0,5,5
+concentric_rings.near.39,near,False,its edges are not sharp enough,3809.75103,3.0,0.01259,7.51244,0,0,0,0,0,0,5,5
+concentric_rings.shaded.39,shaded,True,,3577.72287,3.0,0.00929,9.6677,0,0,0,0,0,0,5,5
+concentric_rings.tilted.39,tilted,True,,3722.1868,3.0,0.00961,8.05709,0,0,0,0,0,0,5,5
+concentric_rings.typical.39,typical,True,,3636.11607,3.0,0.00916,9.66622,0,0,0,0,0,0,5,5
+departing_edges.clean.39,clean,True,,3501.67128,3.0,0.008,10.99268,0,0,0,0,0,0,8,8
+departing_edges.grainy.39,grainy,True,,3637.06749,3.0,0.0107,9.58227,0,0,0,0,0,0,8,8
+departing_edges.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3810.08404,3.0,0.01314,7.45532,0,0,0,0,0,0,8,8
+departing_edges.shaded.39,shaded,True,,3573.9848,3.0,0.01019,9.57474,0,0,0,0,0,0,8,8
+departing_edges.tilted.39,tilted,True,,3722.38278,3.0,0.01003,7.95435,0,0,0,0,0,0,8,8
+departing_edges.typical.39,typical,True,,3636.12432,3.0,0.00957,9.58245,0,0,0,0,0,0,8,8
+flower.clean.39,clean,True,,3501.55544,3.0,0.008,10.99266,0,0,0,0,0,0,8,8
+flower.grainy.39,grainy,True,,3636.96858,3.0,0.01049,9.4097,0,0,0,0,0,0,8,8
+flower.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3834.44298,3.0,0.0129,7.29941,0,0,0,0,0,0,8,8
+flower.shaded.39,shaded,True,,3596.24852,3.0,0.00983,9.41341,0,0,0,0,0,0,8,8
+flower.tilted.39,tilted,True,,3722.40727,3.0,0.00995,7.69468,0,0,0,0,0,0,8,8
+flower.typical.39,typical,True,,3636.01718,3.0,0.00936,9.40776,0,0,0,0,0,0,8,8
+meeting_bend_1.clean.39,clean,True,,3497.52582,3.0,0.008,10.99279,0,0,12,12,0,0,0,0
+meeting_bend_1.clean.40,clean,True,,3502.79462,3.0,0.00789,11.02125,0,0,12,12,0,0,0,0
+meeting_bend_1.grainy.39,grainy,True,,3636.95209,3.0,0.00935,9.53793,0,0,12,12,0,0,0,0
+meeting_bend_1.grainy.40,grainy,True,,3668.43342,3.0,0.00944,9.55111,0,0,12,12,0,0,0,0
+meeting_bend_1.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3827.98015,3.0,0.01143,7.46016,0,0,11,12,0,0,0,0
+meeting_bend_1.near.40,near,False,its edges are not sharp enough; it shows the crop too small,3961.72929,3.0,0.01107,7.45096,0,0,12,12,0,0,0,0
+meeting_bend_1.shaded.39,shaded,True,,3598.08461,3.0,0.008,9.53235,0,0,12,12,0,0,0,0
+meeting_bend_1.shaded.40,shaded,True,,3641.75261,3.0,0.0078,9.59767,0,0,12,12,0,0,0,0
+meeting_bend_1.tilted.39,tilted,True,,3722.42361,3.0,0.00876,7.94568,0,0,12,12,0,0,0,0
+meeting_bend_1.tilted.40,tilted,True,,3735.08644,3.0,0.00972,7.96709,0,0,12,12,0,0,0,0
+meeting_bend_1.typical.39,typical,True,,3636.03366,3.0,0.00835,9.53826,0,0,12,12,0,0,0,0
+meeting_bend_1.typical.40,typical,True,,3662.33515,3.0,0.0085,9.56032,0,0,12,12,0,0,0,0
+meeting_bend_3.clean.39,clean,True,,3496.35085,3.0,0.00809,10.99279,12,12,0,0,0,0,0,0
+meeting_bend_3.clean.40,clean,True,,3503.1238,3.0,0.0078,11.02121,12,12,0,0,0,0,0,0
+meeting_bend_3.coarse.39,coarse,False,its edges are not sharp enough; it shows the crop too small,3955.81075,3.0,0.01409,6.36766,12,12,0,0,0,0,0,0
+meeting_bend_3.coarse.40,coarse,False,its edges are not sharp enough; it shows the crop too small,3955.19485,3.0,0.01392,6.37917,11,12,0,0,0,0,0,0
+meeting_bend_3.damaged.39,damaged,False,"the open field offers shapes of its own, over the least price",3654.2184,6.76705,0.0085,9.65922,11,12,0,0,0,0,0,0
+meeting_bend_3.damaged.40,damaged,False,"the open field offers shapes of its own, over the least price",3656.52824,4.95159,0.00828,9.61872,12,12,0,0,0,0,0,0
+meeting_bend_3.grainy.39,grainy,True,,3636.95209,3.0,0.00938,9.53793,12,12,0,0,0,0,0,0
+meeting_bend_3.grainy.40,grainy,True,,3668.44166,3.0,0.00949,9.55111,12,12,0,0,0,0,0,0
+meeting_bend_3.hard.39,hard,False,"the open field offers shapes of its own, over the least price; its edges are not sharp enough; it shows the crop too small",3941.36355,6.75517,0.0163,5.61386,6,12,0,0,0,0,0,0
+meeting_bend_3.hard.40,hard,False,"the open field offers shapes of its own, over the least price; its edges are not sharp enough; it shows the crop too small",3962.65897,5.30803,0.0166,5.58872,9,12,0,0,0,0,0,0
+meeting_bend_3.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3828.15282,3.0,0.01141,7.46016,11,12,0,0,0,0,0,0
+meeting_bend_3.near.40,near,False,its edges are not sharp enough; it shows the crop too small,3961.93775,3.0,0.01121,7.45096,12,12,0,0,0,0,0,0
+meeting_bend_3.shaded.39,shaded,True,,3598.12578,3.0,0.00799,9.53235,12,12,0,0,0,0,0,0
+meeting_bend_3.shaded.40,shaded,True,,3641.75261,3.0,0.00787,9.59767,12,12,0,0,0,0,0,0
+meeting_bend_3.tilted.39,tilted,True,,3722.42361,3.0,0.00873,7.94463,12,12,0,0,0,0,0,0
+meeting_bend_3.tilted.40,tilted,True,,3735.09458,3.0,0.00957,7.96709,12,12,0,0,0,0,0,0
+meeting_bend_3.typical.39,typical,True,,3636.07487,3.0,0.0084,9.53826,11,12,0,0,0,0,0,0
+meeting_bend_3.typical.40,typical,True,,3662.33515,3.0,0.00846,9.56032,12,12,0,0,0,0,0,0
+meeting_bend_3.undamaged.39,undamaged,False,its edges are not sharp enough; it shows the crop too small,3956.66543,3.0,0.01602,5.51652,7,12,0,0,0,0,0,0
+meeting_bend_3.undamaged.40,undamaged,False,its edges are not sharp enough; it shows the crop too small,3959.88358,3.0,0.01502,5.5139,11,12,0,0,0,0,0,0
+meeting_neat.clean.39,clean,True,,3496.26811,3.0,0.00809,10.99279,0,0,0,0,12,12,0,0
+meeting_neat.clean.40,clean,True,,3503.3213,3.0,0.0078,11.02122,0,0,0,0,12,12,0,0
+meeting_neat.grainy.39,grainy,True,,3636.95209,3.0,0.00939,9.53793,0,0,0,0,12,12,0,0
+meeting_neat.grainy.40,grainy,True,,3668.42517,3.0,0.00945,9.55111,0,0,0,0,12,12,0,0
+meeting_neat.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3827.78281,3.0,0.01144,7.45798,0,0,0,0,12,12,0,0
+meeting_neat.near.40,near,False,its edges are not sharp enough; it shows the crop too small,3961.93775,3.0,0.0111,7.45096,0,0,0,0,12,12,0,0
+meeting_neat.shaded.39,shaded,True,,3598.17518,3.0,0.00797,9.53323,0,0,0,0,12,12,0,0
+meeting_neat.shaded.40,shaded,True,,3641.75261,3.0,0.00782,9.59209,0,0,0,0,12,12,0,0
+meeting_neat.tilted.39,tilted,True,,3722.42361,3.0,0.00873,7.94463,0,0,0,0,12,12,0,0
+meeting_neat.tilted.40,tilted,True,,3735.09458,3.0,0.00959,7.96709,0,0,0,0,12,12,0,0
+meeting_neat.typical.39,typical,True,,3636.08311,3.0,0.00837,9.53826,0,0,0,0,12,12,0,0
+meeting_neat.typical.40,typical,True,,3662.38454,3.0,0.00848,9.55784,0,0,0,0,12,12,0,0
+meeting_step_10cm.clean.39,clean,True,,3496.21846,3.0,0.00809,10.99279,12,12,0,0,0,0,0,0
+meeting_step_10cm.clean.40,clean,True,,3502.79462,3.0,0.00789,11.02125,12,12,0,0,0,0,0,0
+meeting_step_10cm.coarse.39,coarse,False,its edges are not sharp enough; it shows the crop too small,3955.74966,3.0,0.01417,6.36766,11,12,0,0,0,0,0,0
+meeting_step_10cm.coarse.40,coarse,False,its edges are not sharp enough; it shows the crop too small,3955.19485,3.0,0.01378,6.37511,10,12,0,0,0,0,0,0
+meeting_step_10cm.damaged.39,damaged,False,"the open field offers shapes of its own, over the least price",3654.13605,6.77028,0.00848,9.65922,12,12,0,0,0,0,0,0
+meeting_step_10cm.damaged.40,damaged,False,"the open field offers shapes of its own, over the least price",3656.51178,4.95159,0.0083,9.61872,12,12,0,0,0,0,0,0
+meeting_step_10cm.grainy.39,grainy,True,,3636.95209,3.0,0.00943,9.53793,12,12,0,0,0,0,0,0
+meeting_step_10cm.grainy.40,grainy,True,,3668.43342,3.0,0.00943,9.55111,12,12,0,0,0,0,0,0
+meeting_step_10cm.hard.39,hard,False,"the open field offers shapes of its own, over the least price; its edges are not sharp enough; it shows the crop too small",3942.92037,6.75625,0.01622,5.61386,9,12,0,0,0,0,0,0
+meeting_step_10cm.hard.40,hard,False,"the open field offers shapes of its own, over the least price; its edges are not sharp enough; it shows the crop too small",3962.85736,5.13917,0.01625,5.58943,10,12,0,0,0,0,0,0
+meeting_step_10cm.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3828.06649,3.0,0.0114,7.46133,12,12,0,0,0,0,0,0
+meeting_step_10cm.near.40,near,False,it shows the crop too small,3961.93775,3.0,0.01098,7.45365,12,12,0,0,0,0,0,0
+meeting_step_10cm.shaded.39,shaded,True,,3598.13401,3.0,0.00799,9.53235,12,12,0,0,0,0,0,0
+meeting_step_10cm.shaded.40,shaded,True,,3641.75261,3.0,0.00784,9.59131,12,12,0,0,0,0,0,0
+meeting_step_10cm.tilted.39,tilted,True,,3722.40727,3.0,0.00869,7.94568,12,12,0,0,0,0,0,0
+meeting_step_10cm.tilted.40,tilted,True,,3735.10272,3.0,0.00965,7.96709,12,12,0,0,0,0,0,0
+meeting_step_10cm.typical.39,typical,True,,3636.08311,3.0,0.00837,9.53826,12,12,0,0,0,0,0,0
+meeting_step_10cm.typical.40,typical,True,,3662.33515,3.0,0.00849,9.56032,12,12,0,0,0,0,0,0
+meeting_step_10cm.undamaged.39,undamaged,False,its edges are not sharp enough; it shows the crop too small,3955.26514,3.0,0.0158,5.51467,12,12,0,0,0,0,0,0
+meeting_step_10cm.undamaged.40,undamaged,False,its edges are not sharp enough; it shows the crop too small,3959.84307,3.0,0.01533,5.51591,11,12,0,0,0,0,0,0
+pinwheel.clean.39,clean,True,,3501.5058,3.0,0.008,10.99272,0,0,0,0,0,0,14,14
+pinwheel.grainy.39,grainy,True,,3636.78723,3.0,0.01035,9.56684,0,0,0,0,0,0,14,14
+pinwheel.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3828.91751,3.0,0.01253,7.48258,0,0,0,0,0,0,13,14
+pinwheel.shaded.39,shaded,True,,3587.02686,3.0,0.00958,9.57554,0,0,0,0,0,0,13,14
+pinwheel.tilted.39,tilted,True,,3722.4971,3.0,0.00965,7.98963,0,0,0,0,0,0,14,14
+pinwheel.typical.39,typical,True,,3636.08311,3.0,0.00927,9.57819,0,0,0,0,0,0,14,14
+ring_6_discs.clean.39,clean,True,,3501.29066,3.0,0.008,10.99267,0,0,0,0,0,0,8,8
+ring_6_discs.grainy.39,grainy,True,,3636.96858,3.0,0.01049,9.4411,0,0,0,0,0,0,8,8
+ring_6_discs.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3826.15477,3.0,0.01268,7.33225,0,0,0,0,0,0,8,8
+ring_6_discs.shaded.39,shaded,True,,3592.72452,3.0,0.00962,9.43549,0,0,0,0,0,0,8,8
+ring_6_discs.tilted.39,tilted,True,,3722.48077,3.0,0.00977,7.73619,0,0,0,0,0,0,8,8
+ring_6_discs.typical.39,typical,True,,3636.11607,3.0,0.00938,9.44063,0,0,0,0,0,0,8,8
+spokes.clean.39,clean,True,,3501.53392,3.0,0.00791,10.99299,0,0,0,0,0,0,14,14
+spokes.grainy.39,grainy,True,,3636.52934,3.0,0.01073,9.73952,0,0,0,0,0,0,14,14
+spokes.near.39,near,False,its edges are not sharp enough,3807.01551,3.0,0.01331,7.69343,0,0,0,0,0,0,14,14
+spokes.shaded.39,shaded,True,,3569.1335,3.0,0.01014,9.7321,0,0,0,0,0,0,14,14
+spokes.tilted.39,tilted,True,,3722.14489,3.0,0.01016,8.32906,0,0,0,0,0,0,14,14
+spokes.typical.39,typical,True,,3635.99357,3.0,0.00957,9.73385,0,0,0,0,0,0,14,14
+star.clean.39,clean,True,,3500.73628,3.0,0.00801,10.99267,0,0,0,0,0,0,3,3
+star.grainy.39,grainy,True,,3636.72129,3.0,0.00972,9.43003,0,0,0,0,0,0,3,3
+star.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3870.11187,3.0,0.01144,7.32091,0,0,0,0,0,0,3,3
+star.shaded.39,shaded,True,,3609.20824,3.0,0.00839,9.42448,0,0,0,0,0,0,3,3
+star.tilted.39,tilted,True,,3722.35011,3.0,0.009,7.70956,0,0,0,0,0,0,3,3
+star.typical.39,typical,True,,3635.85236,3.0,0.00864,9.42834,0,0,0,0,0,0,3,3
+thin_outer_ring.clean.39,clean,True,,3500.22141,3.0,0.00782,10.99277,0,0,0,0,0,0,8,8
+thin_outer_ring.grainy.39,grainy,True,,3637.65041,3.0,0.01001,9.42287,0,0,0,0,0,0,8,8
+thin_outer_ring.near.39,near,False,its edges are not sharp enough; it shows the crop too small,3801.62385,3.0,0.01213,7.33106,0,0,0,0,0,0,8,8
+thin_outer_ring.shaded.39,shaded,True,,3553.42319,3.0,0.00967,9.42248,0,0,0,0,0,0,8,8
+thin_outer_ring.tilted.39,tilted,True,,3721.80071,3.0,0.00931,7.72224,0,0,0,0,0,0,8,8
+thin_outer_ring.typical.39,typical,True,,3635.11525,3.0,0.00885,9.42305,0,0,0,0,0,0,8,8
