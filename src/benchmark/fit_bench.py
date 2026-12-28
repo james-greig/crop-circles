@@ -287,20 +287,45 @@ def _points(s, n=240):
     return sh.walk((np.arange(n) + 0.5) / n * sh.length())
 
 
-def today_edges(tr):
-    """Every edge of today's trace on the ground: [(kind, points, unit normals into the flattened crop)]."""
-    t = tr.about["today"]
-    go = bench._to_trace(bench._corrected(tr.cam, tr.about["H"], tr.about["lens"]), t["frame"], t["A"])
+def shape_lines(shapes):
+    """Every edge of a trace's shapes, in the trace's metres: [(which shape, edge)] (propose_bench.shape_edges)."""
     from geometry import shapes as shp
     out = []
-    for s in t["shapes"]:
+    for i, s in enumerate(shapes):
         if s["type"] == "polygon" and s.get("mids"):
             s = dict(s, points=shp.outline(s, 0.02))
-        for q in propose_bench.shape_edges(s):
-            G = score.to_ground(go, q["P"])
-            M = score.to_ground(go, q["P"] + 0.05 * q["N"]) - G
-            out.append((q["kind"], G, M / np.maximum(np.hypot(*M.T), 1e-12)[:, None]))
+        out += [(i, q) for q in propose_bench.shape_edges(s)]
     return out
+
+
+def today_edges(tr, shapes=None, A=None):
+    """Every edge of today's trace on the ground: [(kind, points, unit normals into the flattened crop)]. shapes, A: of
+    another trace of the same photo."""
+    t = tr.about["today"]
+    shapes, A = (t["shapes"], t["A"]) if shapes is None else (shapes, A)
+    go = bench._to_trace(bench._corrected(tr.cam, tr.about["H"], tr.about["lens"]), t["frame"], A)
+    out = []
+    for _, q in shape_lines(shapes):
+        G = score.to_ground(go, q["P"])
+        M = score.to_ground(go, q["P"] + 0.05 * q["N"]) - G
+        out.append((q["kind"], G, M / np.maximum(np.hypot(*M.T), 1e-12)[:, None]))
+    return out
+
+
+SHOWN_M = 0.13                              # an edge shows if the drawing differs this far to either side of it
+
+
+def shown(shapes):
+    """For each of shape_lines, which of its points show in the drawing: pieces are painted one over another (a gap in a ring
+    is standing crop painted over a whole circle), and an edge under a later piece is not in the picture."""
+    edges = [q for _, q in shape_lines(shapes)]
+    half = max([1.0] + [float(np.abs(q["P"]).max()) for q in edges if len(q["P"])]) + 2
+    n = int(32 * half)
+    drawn = vz.paint(shapes, {"cx": n / 2, "cy": n / 2, "s": 1.0, "work": 16.0, "A": None, "Ainv": None}, (n, n)) > 0
+
+    def at(P):
+        return drawn[np.clip(np.round(n / 2 - P[:, 1] * 16).astype(int), 0, n - 1), np.clip(np.round(n / 2 + P[:, 0] * 16).astype(int), 0, n - 1)]
+    return [at(q["P"] + SHOWN_M * q["N"]) != at(q["P"] - SHOWN_M * q["N"]) for q in edges]
 
 
 def read_today(tr):

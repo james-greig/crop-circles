@@ -128,7 +128,10 @@ Two kinds of vectors, for two jobs.
      (`all_tracks`, since 2026-12-25): on a benchmark design a spoke 6 degrees
      off had been taken for the track. If nothing is there it stays as found,
      its place in doubt, and a thin curve lying along it is not drawn
-     (`info.tracks_looked_for_again`, `info.curves_on_loose_tracks`).
+     (`info.tracks_looked_for_again`, `info.curves_on_tracks`).
+     Since 2026-12-28 a thin curve must also run 4 m clear of every track that
+     was found: on rough crop the edges of a track read as long false bows
+     (docs/notes/false-lines-2026-12.md).
    - **Symmetry (idealising)**: designs are laid out from a few repeated
      elements, so a break or a stray patch in one copy should not survive
      when the others show the copy whole. The map, inside the outer ring,

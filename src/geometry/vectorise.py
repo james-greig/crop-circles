@@ -2921,6 +2921,8 @@ CURVE_R_M = (3.0, 80.0)   # ... on a circle of radius between these
 CURVE_RUN_Z = 1.2     # the ridge (noise units, averaged over a metre) stays this far above the noise's ...
 CURVE_MEAN_Z = 3.0    # ... and is this on average
 CURVE_TRACK_M = 0.6   # no ridge is counted this close to a wheel track
+CURVE_CLEAR_M = 4.0   # this much of a curve must run further from every wheel track than ...
+CURVE_BESIDE_M = 1.3  # ... this: a track's own edge, beside the corridor nothing is read in, is ridge enough on rough crop
 CURVE_EDGE_M = 0.35   # nor this close to flattened crop (a ridge filter answers an edge too)
 CURVE_GAP_M = 1.5     # a curve carries on across a dip in the ridge this long (and across any wheel track)
 CURVE_EXTEND_M = 4.0  # its ends are carried on this far, at most, to the flattened crop they run into; one must
@@ -3079,7 +3081,11 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0, loose=(), dropped
     loose: those of the tracks the photo did not show where they were looked for, put in their usual place. The
     track itself is then somewhere beside it, outside the corridor nothing is read in, and gives a ridge of its own
     (spokes, clean, seed 3: a 14.7 m arc of 67 m radius). A curve running along one (_along_track) is that track. Those
-    left out for it are added to dropped, if given."""
+    left out for it are added to dropped, if given.
+
+    A curve carries on across what a track hides, so its length is no evidence there, and the edges of a track that was
+    found make a ridge of their own. One that does not run CURVE_CLEAR_M clear of every track is left out too
+    (docs/notes/false-lines-2026-12.md)."""
     from skimage.filters import apply_hysteresis_threshold
     stand = (flat == 0) & (inside > 0)
     if stand.sum() < 100:
@@ -3091,6 +3097,11 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0, loose=(), dropped
         cv2.line(near_track, (int(round(a[0])), int(round(a[1]))), (int(round(b[0])), int(round(b[1]))), 1,
                  max(1, int(round(2 * CURVE_TRACK_M * ppm))))
     known = (near_track == 0).astype(np.float32)
+    beside = np.zeros(flat.shape, np.uint8)
+    for a, b in tracks:
+        cv2.line(beside, (int(round(a[0])), int(round(a[1]))), (int(round(b[0])), int(round(b[1]))), 1,
+                 max(1, int(round(2 * CURVE_BESIDE_M * ppm))))
+    clear = beside == 0
     zz = np.where(far & (near_track == 0), np.maximum(z, 0), 0).astype(np.float32)
     zd = cv2.dilate(zz, np.ones((3, 3), np.uint8))
     # the ridge along a curve must stay this far above what the standing crop's noise reads
@@ -3179,7 +3190,11 @@ def thin_curves(c, flat, painted, ppm, inside, tracks, seed=0, loose=(), dropped
         yq = np.clip(np.round(cy + r * np.sin(tq)).astype(int), 0, h - 1)
         if float((dist[yq, xq] < CURVE_ALONG_M * ppm).mean()) > CURVE_ALONG_SHARE:
             continue
-        if any(_along_track((cx, cy, r, t0, t1), a, b, ppm) for a, b in loose):
+        tq = np.arange(t0, t1, 0.1 * ppm / r)
+        xq = np.clip(np.round(cx + r * np.cos(tq)).astype(int), 0, w - 1)
+        yq = np.clip(np.round(cy + r * np.sin(tq)).astype(int), 0, h - 1)
+        clear_m = 0.1 * float(clear[yq, xq].sum())
+        if clear_m < CURVE_CLEAR_M or any(_along_track((cx, cy, r, t0, t1), a, b, ppm) for a, b in loose):
             if dropped is not None:
                 dropped.append((cx, cy, r, t0, t1))
             continue
@@ -4190,8 +4205,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         info["curves_seen"], info["curves_copied"] = len(seen), copied
         if refused:                 # found on the averaged map, but too faint in the photo to be told from chance
             info["curves_not_in_photo"] = len(refused)
-    if on_track:                    # a wheel track not found where it was marked, read as a curve: left out, and said
-        info["curves_on_loose_tracks"] = len(on_track)
+    if on_track:                    # a wheel track read as a curve, or a curve mostly hidden by one: left out, and said
+        info["curves_on_tracks"] = len(on_track)
     shapes += [dict(curve_shape(a, M, ppm), curve=True) for a in curves]
     info["widths"] = dict(measure_widths(shapes, f, bright, blur, ppm), blur_px=None if blur is None else round(blur, 2))
     for s in shapes:
