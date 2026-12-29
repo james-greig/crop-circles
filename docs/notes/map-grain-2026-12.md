@@ -179,3 +179,9 @@ they gave the old figures on three photos of seed 1 (one hard, two grain) before
 **What follows.** The map's stated error, the measured edges, the joint fit and the choosing of shapes were all scored on version 6 and have to be
 scored again on version 7. No saved trace was made with version 6 or 7.
 Figures: `data/benchmark/map-grain-check-2026-12-27.csv` and `map-grain-ordinary-check-2026-12-27.csv`.
+
+## On main of 29 December 2026
+
+Merged with main (`e0b2882`) for James to decide on, with no change to the map's code but a comment. Versions 5 and 7 were scored again on seeds 1-4, which is a
+repeat and not a new check: the 40 grain photos give the same figures to the last digit, and on ordinary photos the gain is the same (hard photos: pixels wrong 0.849 → 0.697%).
+Both misses stand. Figures and what gets worse: `docs/benchmark.md`, "The crop map, version 7". Still to be run: a short check on the 20 real photos.

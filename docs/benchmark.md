@@ -2287,6 +2287,33 @@ $PY src/benchmark/rough_bench.py compare <old dir> <new dir>     # the same keys
 the share found is not that of a real formation. The table of crop measurements (`data/benchmark/rough-crop.json`) cannot be made again from main. Seeds 0-97
 and 109-165 have been used, and 101-108 are refused.
 
+## The crop map, version 7 (2026-12-29)
+
+Main goes from map version 5 to version 7. The tracer does not read the map, so no drawing changes: 24 traces of 8 designs, made by both
+versions of the code, are identical in every shape of both layers.
+
+**What changed in the map.** Beside an edge, each crop's brightness is read within about 0.7 m, not 3 m, as version 5's way read
+flattened crop slightly small ([why](notes/map-lean-2026-12.md), version 6). Narrow pieces that may be only grain do not set their own level,
+because version 6 added false flattened crop round specks on 5 of 20 real grainy photos ([the cure](notes/map-grain-2026-12.md), version 7).
+
+**Scored again on main** (`e0b2882`), one machine, both versions on the same trace of each photo. 22 designs, whole pipeline, seeds 1-4, 88 photos of
+each kind, field light, means (`data/benchmark/map-v5-v7-main-2026-12-29.csv`; the December 26 figures are from another machine):
+
+| Photos | Pixels wrong, 5 → 7 | The same, 26 December | Flattened area read / true | Better / worse |
+|---|---|---|---|---|
+| clean | 0.232 → 0.229% | 0.233 → 0.228% | 0.9994 → 0.9996 | 73 / 8, by 0.004 points at most |
+| typical | 0.285 → 0.256% | 0.286 → 0.257% | 0.9969 → 0.9983 | 85 / 2, by 0.002 points at most |
+| hard | 0.849 → 0.697% | 0.866 → 0.706% | 0.9934 → 0.9990 | 88 / 0 |
+
+- **Grainy photos** (`grain_bench.py`, seeds 1-4): false flattened crop round specks 167.0 → 168.7 m² (strong grain) and 196.7 → 197.8 m² (close grain).
+  Every figure on all 40 photos is the same as on 26 December.
+- **What gets worse:** on hard photos, open field read as flattened goes from 0.007 to 0.011%, mostly on two photos. With local light three
+  hard photos are worse, close_rings on seed 1 by 0.19 points.
+- **Marks.** Version 7 missed two of the four marks set before it was built, and missed them again on seeds 13-14: false crop round specks no more than
+  version 5's (0.2 and 0.5% over there), and within 5% of version 6 on ordinary photos. It passed its one check on looser limits set beforehand.
+- **Not measured again:** the lean in millimetres and disc radii, whose scripts are not in the repository, and version 6. A short check of this code on
+  the 20 real photos is still to be run.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
