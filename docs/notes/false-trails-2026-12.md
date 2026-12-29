@@ -19,14 +19,15 @@ paths, 1,940 m, on the hard photos, 33 (157 m) on the rough and none on the typi
 
 | | false, hard | true, hard | false, rough | true, rough | 20 real formations (412 paths, truth not known) |
 |---|---|---|---|---|---|
-| Length, m | 4.4 (2.7-9.4) | 25.2 (4.7-25.6) | 4.5 (2.3-7.8) | 9.9 (2.7-25.2) | |
-| Straying of the crop's middle, m rms | 0.18 (0.10-0.30) | 0.05 (0.03-0.14) | 0.17 (0.12-0.24) | 0.14 (0.09-0.21) | 0.10 (0.03-0.25) |
+| Length, m | 4.4 (2.7-9.4) | 25.2 (4.7-25.6) | 4.5 (2.3-7.8) | 9.9 (2.7-25.2) | 4.9 (2.7-14.4) |
+| Straying of the crop's middle, m rms | 0.18 (0.10-0.30) | 0.05 (0.03-0.14) | 0.17 (0.12-0.24) | 0.14 (0.09-0.21) | 0.16 (0.08-0.30) |
 | Width, m | 0.58 | 0.59 | 0.52 | 0.63 | |
 | Contrast | 22 | 23 | 14 | 20 | |
 
 **What does not tell them apart.**
 
-- Straying with one limit for all photos: 0.17 m on every path would take out 23% of the paths on the real formations, on three of them over a third.
+- Straying with one limit for all photos: 0.17 m on every path would take out 46% of the paths on the real formations, and over a third on eight of
+  the eleven that have any.
 - Straying read over 0.5, 0.8 or 1.2 m, or against its own jitter: trails and true paths in rough crop overlap as much.
 - Crop that carries on crookedly past the path's end: 27% of the trails, but also 20% of the paths on real formations.
 - Width, contrast, and how much of the path is flattened.

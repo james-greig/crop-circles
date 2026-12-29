@@ -343,7 +343,13 @@ Two kinds of vectors, for two jobs.
      1 m past its ends: one path would hide a small disc lying on it. On fresh rough
      photos 26 such discs had a line round them, against 32 before
      (`docs/notes/missed-shapes-2026-12.md`). Before, it came out as a ragged
-     outline. A slit along a ring's edge (over half its length within 0.4 m of
+     outline. **Trodden trails** (`leave_trails`, 2026-12-29) touch rings as
+     paths do. In the measured layer a path under 15 m long is left to the
+     areas, whatever it meets, if its crop strays more than those 0.17 m and
+     more than twice as far as the crop's edge strays from the circles found;
+     its ends are kept in `info["trails"]`. In crop as rough as most real
+     photos' true paths stray as far as trails, so there it does nothing
+     (`docs/notes/false-trails-2026-12.md`). A slit along a ring's edge (over half its length within 0.4 m of
      the ring) is the ring's, not a path. Nor are paths laid end to
      end round a circle the search found, where the map's edge beside them lies
      1.5 times closer (rms, over all of them together) to that circle than to a
