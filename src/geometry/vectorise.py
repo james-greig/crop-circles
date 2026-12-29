@@ -3673,6 +3673,9 @@ SHADE_MID = (0.25, 0.75)   # another shade if the step across its edge is under 
                       # synthetic photos the false ones read a step of 0.3-0.5, standing crop 0.65-1.1
                       # (docs/notes/wobbly-outlines-2026-12.md)
 SHADE_NEAR_M = (0.1, 0.6)  # ... the step read between these distances either side of the edge
+SHADE_EVEN = 1.25     # ... and it is no more uneven inside than this many times the flattened crop round it. Rows of
+SHADE_ROUND_M = 3.0   # standing crop left between flattened ones read as a shade on average: CC-2021-GB-0017's striped
+                      # cells, 1.5-2 times as uneven as the crop within this far of them. Shades: 0.2-0.9
 
 
 def crop_colours(colour, flat, inside, ppm):
@@ -3689,8 +3692,10 @@ def crop_colours(colour, flat, inside, ppm):
 
 
 def only_shade(colour, flat, c, colours, ppm):
-    """Whether a standing piece (its outline c, px) is only a shade in flattened crop: no step at its edge, and a colour between the two crops'."""
-    pad = int(math.ceil(SHADE_NEAR_M[1] * ppm)) + 2
+    """Whether a standing piece (its outline c, px) is only a shade in flattened crop: no step at its edge, and a colour between the two crops',
+    evenly."""
+    k = int(round(SHADE_ROUND_M * ppm))
+    pad = k + 2
     x, y, bw, bh = cv2.boundingRect(c)
     x0, y0 = max(0, x - pad), max(0, y - pad)
     x1, y1 = min(flat.shape[1], x + bw + pad), min(flat.shape[0], y + bh + pad)
@@ -3708,7 +3713,12 @@ def only_shade(colour, flat, c, colours, ppm):
     gap = colours[1] - colours[0]
     step = float(C[beyond].mean() - C[within].mean()) / gap
     level = float(C[body].mean() - colours[0]) / gap
-    return step < SHADE_STEP and SHADE_MID[0] < level < SHADE_MID[1]
+    if step >= SHADE_STEP or not SHADE_MID[0] < level < SHADE_MID[1]:
+        return False
+    # the crop round it, clear of the map's edges
+    clear = cv2.erode(F.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=2) > 0
+    about = clear & (m == 0) & (cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1))) > 0)
+    return bool(about.sum() > 20 and C[body].std() <= SHADE_EVEN * C[about].std())
 
 
 def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, discs=None, rims=None, filled=None,
@@ -4364,7 +4374,9 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             rims[1][y1:y2, x1:x2] |= dd < LARGE_RIM_M * ppm
     pieces = leftover_pieces(flat, painted, ppm, circles, keep=on_paths, keep_standing=on_walls, discs=disc_only if small else None, rims=rims,
                              filled=disc_mask if discs else None, colour=c, dropped=dropped,
-                             wall_sides=wall_sides, colours=crop_colours(c, flat, inside, ppm))
+                             wall_sides=wall_sides,
+                             # on a map averaged over the symmetry every step is blurred: not judged there
+                             colours=None if info["symmetry"]["applied"] else crop_colours(c, flat, inside, ppm))
     if "specks" in dropped:
         info["specks_dropped"] = dropped["specks"]
     if "shades" in dropped:             # said, not silent: where each was, in metres, and its size
