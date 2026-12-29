@@ -104,7 +104,7 @@ On ten of the thirteen the drawing is off by the same or up to 0.10 points more.
 
 ## Is each of the seven now as good as the saved one?
 
-By my eye, beside the photo, on drawings made in the cloud. James decides from the Mac's.
+By my eye, beside the photo, on drawings made in the cloud. The Mac's drawings, which count, agree on six of the seven and not on CC-2021-GB-0017: see the next section.
 
 | Formation | As good as saved? | Why |
 |---|---|---|
@@ -120,6 +120,27 @@ By my eye, beside the photo, on drawings made in the cloud. James decides from t
   has it. Causes 1 and 2 do not act there. I did not find a general cure.
 - **CC-2021-GB-0017's outer ring** lies about 0.7 m off the design's centre in the photo. `rings_off_centre` draws it where it is seen, on purpose, with and without the finer centre.
   That is an observation and not a false detail, so I left it.
+
+## The Mac's verdicts
+
+Added on 2026-12-29, after the check. The saved formations were traced on the owner's Mac with this branch merged with `main` (`651f630`), and the tidied drawings compared with the saved
+ones by eye. Where the two differ, the Mac's verdict stands over the cloud's.
+
+| Formation | Cloud | Mac |
+|---|---|---|
+| CC-2020-GB-0005 | Not as good | Not better |
+| CC-2021-GB-0004 | Better | Better |
+| CC-2021-GB-0010 | As good | Better |
+| CC-2021-GB-0015 | Not as good | Not better |
+| CC-2021-GB-0017 | As good, with two notes | **Not better** |
+| CC-2022-GB-0011 | As good, on its saved correction | Better, on the newer agreed correction |
+| CC-2023-XX-0002 | Better | Better |
+
+- So three of the seven are still not good enough: CC-2020-GB-0005, CC-2021-GB-0015 and CC-2021-GB-0017. What the Mac's drawing of CC-2021-GB-0017 gets wrong was not written down
+  where this session could read it.
+- Four others are also better on the Mac: CC-2020-GB-0014, CC-2020-GB-0024, CC-2021-GB-0021 and CC-2022-GB-0004.
+- The measured layers of all 17 are identical to those of `main` there too. All 933 tests ran, none failed and 2 were skipped.
+- No saved trace is replaced by this. James decides on each.
 
 ## Limits
 
