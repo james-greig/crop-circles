@@ -2577,6 +2577,11 @@ ALONE_STRAY_M = 0.17  # ... the middle of that crop strays no further than this 
                       # side to side of it (0.18-0.35 m); of true paths in the roughest crop, 95% stay within it
 ALONE_SWELL_M = 0.26  # ... and nowhere, over 1.2 m along it, does the crop reach this much past both its edges on average:
                       # something else is there (a small disc on the path), and one straight path would hide it
+TRAIL_MAX_M = 15.0    # a path shorter than this, whatever it meets, is a trodden trail and no path if it strays further than
+                      # ALONE_STRAY_M and ...
+TRAIL_ROUGH = 2.0     # ... than this many times the straying of the crop's edge along the circles found (edge_rough): in
+                      # crop that rough a true path strays as far, so nothing is told from it
+ROUGH_NEAR_M = 0.6    # the crop's edge this close to a circle's is that circle's edge
 SWELL_WIDE_M = 1.6    # crop reaching this far to one side near a path's end is a wide area it runs into, not a small disc
 JOIN_M = 3.5          # two pieces on one line, this far apart at most, are one path if the photo shows it between
 JOIN_RIDGE = 0.35     # ... the crop there standing out from both sides by this share of how much the
@@ -2983,6 +2988,28 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None, alone=()):
         meets[i] = (_stray(flat, painted, *out[i][:2], ppm) <= ALONE_STRAY_M * ppm
                     and _swell(left, *out[i][:3], ppm) < ALONE_SWELL_M * ppm)
     return [(p, q, w) for (p, q, w, _), m in zip(out, meets) if m]
+
+
+def edge_rough(flat, painted, ppm):
+    """How far the flattened crop's edge strays from the circles painted: 1.48 times the middle distance off the middle one
+    (px), or None where there is too little of it to say."""
+    if not painted.any():
+        return None
+    on, f = (painted > 0).astype(np.uint8), (flat > 0).astype(np.uint8)
+    off = cv2.distanceTransform(1 - on, cv2.DIST_L2, 5) - cv2.distanceTransform(on, cv2.DIST_L2, 5)
+    d = off[(f - cv2.erode(f, np.ones((3, 3), np.uint8)) > 0) & (np.abs(off) < ROUGH_NEAR_M * ppm)]
+    return 1.48 * float(np.median(np.abs(d - np.median(d)))) if len(d) >= 100 else None
+
+
+def leave_trails(paths, flat, painted, ppm):
+    """The paths without the short crooked ones, and those: trails visitors trod, which touch a ring as paths do. Their crop
+    is left to the areas. Where no circle shows how rough the crop's edge is, none is left out."""
+    rough = edge_rough(flat, painted, ppm) if paths else None
+    if rough is None:
+        return paths, []
+    limit = max(ALONE_STRAY_M * ppm, TRAIL_ROUGH * rough)
+    trail = [math.dist(p, q) < TRAIL_MAX_M * ppm and _stray(flat, painted, p, q, ppm) > limit for p, q, _ in paths]
+    return [x for x, t in zip(paths, trail) if not t], [x for x, t in zip(paths, trail) if t]
 
 
 def _lies_across(a, b):
@@ -4181,6 +4208,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if large:
         info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside, alone=True)
+    if not info["symmetry"]["applied"]:
+        paths, trails = leave_trails(paths, flat, on_circles, ppm)
+        if trails:
+            info["trails"] = [[[round(v, 2) for v in trace.to_m(f, e)] for e in t[:2]] for t in trails]
     if paths:
         paths, bends = round_sided(paths, flat, unused + round_side, ppm)
         if bends:
