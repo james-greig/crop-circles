@@ -2271,6 +2271,10 @@ $PY src/benchmark/run.py all --set trial --seeds 340 --jobs 2 --out <dir> [--con
 $PY src/benchmark/run.py report <dir> --csv <file> --md <file>
 ```
 
+`--extent` (off by default) also marks an outline round the whole design, `marks["extent"]`, for a tracer that reads parts outside the ring only within
+such an outline: the tightest one without hollows that is 3 m clear of every shape, or 1.4 times the ring's radius on the controls. Main's tracer leaves
+it out. Nothing else in the photo or the marks changes. Keep runs with and without it in separate folders: their files have the same names.
+
 The report's first tables give found, missed and false shapes inside and outside the ring, apart (`src/benchmark/outside.py`; columns `in_...` and
 `out_...`). Use these, not `invented_m2` or `stray_m2`, for the bare field: those look no further than 3 m beyond the design. Seeds 340-349 are for work;
 350-359 are kept unrun for a final check.

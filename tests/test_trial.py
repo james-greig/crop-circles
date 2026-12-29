@@ -14,6 +14,7 @@ try:
     import numpy as np
     from benchmark import outside, render, score, trial
     from benchmark import run as bench
+    from geometry import rectify
 except ImportError:                                   # the tracing environment only (README.md)
     trial = None
 
@@ -56,6 +57,34 @@ class Designs(unittest.TestCase):
                     cam = render.camera(render.settings(cond, seed), np.random.default_rng(seed))
                     u, v = render.ground_to_photo(cam, P[:, 0], P[:, 1])
                     self.assertTrue((u.min() > 5) and (v.min() > 5) and (u.max() < 1195) and (v.max() < 895), (c["name"], cond, seed))
+
+    def test_the_extent_is_clear_of_the_design_and_a_wider_circle_on_controls(self):
+        for c in trial.cases():
+            E = render.extent(c)
+            x, y, r = render.outer_edge(c)
+            if "control" in c["tags"]:
+                np.testing.assert_allclose(np.hypot(E[:, 0] - x, E[:, 1] - y), 1.4 * r, atol=0.01)
+                continue
+            P = np.concatenate([P for P, v in render.outlines(c["design"]["shapes"]) if v])
+            near = np.array([np.hypot(*(P - e).T).min() for e in E])
+            self.assertGreater(near.min(), 2.95, c["name"])
+            self.assertLess(near.min(), 3.05, c["name"])
+
+    def test_the_extent_is_marked_only_when_asked_for_and_changes_nothing_else(self):
+        img = np.zeros((560, 560, 3), np.float32)
+        case = bench.case_named("disc_chain")
+
+        def shot(**more):
+            sc = {"case": case, "cond": "typical", "seed": 3, "ground": img, "flat": None, "tramlines": [(np.zeros(2), np.array([1.0, 0.0]))],
+                  "rng": np.random.default_rng(3), "gppm": 4.0, "half": 70.0}
+            return render.photo(dict(sc, **more))
+        a, b = shot(), shot(extent=True)
+        self.assertNotIn("extent", a["marks"])
+        self.assertTrue((a["image"] == b["image"]).all())
+        got = np.array(b["marks"].pop("extent"))
+        self.assertEqual(a["marks"], b["marks"])
+        self.assertTrue((got >= 0).all() and (got[:, 0] < 1200).all() and (got[:, 1] < 900).all())
+        rectify.clean_marks(dict(b["marks"], extent=got.tolist()), *b["size"])          # taken, whether or not this tracer knows the mark
 
     def test_the_controls_differ_only_in_their_field(self):
         a, b, c = (bench.case_named(n) for n in ("nothing_outside", "nothing_outside_trails", "nothing_outside_patchy"))

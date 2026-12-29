@@ -322,14 +322,14 @@ def rescore(path, out_dir):
     return r
 
 
-def run_one(name, cond, stage, seed, out_dir, idealise=True):
+def run_one(name, cond, stage, seed, out_dir, idealise=True, extent=False):
     case = case_named(name)
     key = f"{name}.{cond}.{stage}.{seed}"
     t0 = time.time()
     result = {"case": name, "family": case["family"], "tags": case["tags"], "condition": cond, "stage": stage,
-              "seed": seed}
+              "seed": seed, **({"extent": True} if extent else {})}
     try:
-        sc = render.scene(case, cond, seed)
+        sc = dict(render.scene(case, cond, seed), extent=extent)
         if stage == "A":
             layers, info = stage_a(sc, idealise)
         else:
@@ -369,7 +369,7 @@ def suite(seeds=(1,), conditions=None, cases="suite", stages=None):
             for cond in conds if not conditions or cond in conditions]
 
 
-def run_all(out_dir, jobs=6, seeds=(1,), conditions=None, cases="suite", stages=None, idealise=True):
+def run_all(out_dir, jobs=6, seeds=(1,), conditions=None, cases="suite", stages=None, idealise=True, extent=False):
     BENCH_ROOT.mkdir(parents=True, exist_ok=True)
     todo = [r for r in suite(seeds, conditions, cases, stages) if not (out_dir / f"{r[0]}.{r[1]}.{r[2]}.{r[3]}.json").exists()]
     procs, done = [], 0
@@ -377,7 +377,7 @@ def run_all(out_dir, jobs=6, seeds=(1,), conditions=None, cases="suite", stages=
         while todo and len(procs) < jobs:
             name, cond, stage, s = todo.pop(0)
             procs.append(subprocess.Popen([sys.executable, __file__, "one", name, cond, stage, "--seed", str(s),
-                                           "--out", str(out_dir)] + ([] if idealise else ["--measured"]), stdout=subprocess.DEVNULL,
+                                           "--out", str(out_dir)] + ([] if idealise else ["--measured"]) + (["--extent"] if extent else []), stdout=subprocess.DEVNULL,
                                           stderr=subprocess.DEVNULL))
         time.sleep(1)
         for p in [p for p in procs if p.poll() is not None]:
@@ -657,6 +657,9 @@ def main():
     one.add_argument("--out", default=str(BENCH_ROOT / "results"))
     one.add_argument("--measured", action="store_true", help="the measured layer only")
     al = sub.add_parser("all")
+    for q in (one, al):
+        q.add_argument("--extent", action="store_true", help="mark an outline round the whole design too (render.extent); stage B only. "
+                       "A tracer that does not know this mark leaves it out")
     al.add_argument("--jobs", type=int, default=6)
     al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
     al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
@@ -674,10 +677,10 @@ def main():
     rp.add_argument("--md", help="write the summary tables to this file")
     a = ap.parse_args()
     if a.command == "one":
-        r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out), not a.measured)
+        r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out), not a.measured, a.extent)
         print(json.dumps({k: v for k, v in r.items() if k not in ("traceback",)})[:2000])
     elif a.command == "all":
-        run_all(Path(a.out), a.jobs, a.seeds, a.conditions, a.set, a.stages, not a.measured)
+        run_all(Path(a.out), a.jobs, a.seeds, a.conditions, a.set, a.stages, not a.measured, a.extent)
     elif a.command == "rescore":
         for p in sorted(Path(a.dir).glob("*.json")):
             rescore(p, Path(a.out))

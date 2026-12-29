@@ -396,8 +396,29 @@ def _built(case, x, y):
     return B[0, 0] * x + B[0, 1] * y, B[1, 0] * x + B[1, 1] * y
 
 
+EXTENT_CLEAR_M, EXTENT_BARE = 3.0, 1.4      # an extent runs this far outside the design; on a bare control, at this many times the ring's radius
+
+
+def extent(case):
+    """The outline (n, 2), in ground metres, a person might put round the whole design: the tightest one without hollows that lies EXTENT_CLEAR_M clear
+    of every flattened shape. On a control with nothing outside the ring, a circle at EXTENT_BARE times its radius."""
+    x, y, r = outer_edge(case)
+    if "control" in case["tags"]:
+        P = _round(x, y, EXTENT_BARE * r)
+    else:
+        P = np.concatenate([P for P, v in outlines(case["design"]["shapes"]) if v] or [_round(x, y, r)])
+        P = (P[:, None] + _round(0, 0, EXTENT_CLEAR_M)[None]).reshape(-1, 2)
+    if case["build"] is not None:
+        P = P @ np.array(case["build"], float).T
+    P = cv2.convexHull(P.astype(np.float32))[:, 0].astype(float)
+    R = np.vstack([P, P[:1]])                                            # a point a metre along it, so that it stays true through a lens
+    far = np.r_[0, np.cumsum(np.hypot(*np.diff(R, axis=0).T))]
+    return np.stack([np.interp(np.arange(0, far[-1], 1.0), far, R[:, k]) for k in (0, 1)], 1)
+
+
 def photo(sc, size=PHOTO_SIZE):
-    """A camera photo of the scene, the camera, and the marks a person would click on it."""
+    """A camera photo of the scene, the camera, and the marks a person would click on it. With sc["extent"] True the marks also hold an "extent", the
+    outline extent() in photo px, held to the photo's edge: nothing else in the photo or the marks changes by it."""
     cond = settings(sc["cond"], sc["seed"])
     rng = sc["rng"]
     cam = camera(cond, rng, size)
@@ -423,6 +444,9 @@ def photo(sc, size=PHOTO_SIZE):
                       [float(b[0] + rng.normal(0, 3)), float(b[1] + rng.normal(0, 3))]])
     lines = sorted(lines, key=lambda ln: -math.dist(*ln))[:3]
     marks = {"circles": [pts], "tramlines": [lines] if lines else [], "even": [bool(lines)]}
+    if sc.get("extent"):
+        u, v = ground_to_photo(cam, *extent(sc["case"]).T)
+        marks["extent"] = np.stack([np.clip(u, 0, size[0] - 1), np.clip(v, 0, size[1] - 1)], 1).tolist()
     return {"image": img, "camera": cam, "marks": marks, "size": size}
 
 
