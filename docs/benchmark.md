@@ -2284,7 +2284,7 @@ $PY src/benchmark/rough_bench.py compare <old dir> <new dir>     # the same keys
 
 **Limits.** The photos match real ones only in the measures listed in [the note](notes/rough-photos-2026-12.md). Half of them are of thin paths that meet, so
 the share found is not that of a real formation. The table of crop measurements (`data/benchmark/rough-crop.json`) cannot be made again from main. Seeds 0-97
-have been used, and 101-108 are refused.
+and 109-165 have been used, and 101-108 are refused.
 
 ## History
 

@@ -2568,6 +2568,16 @@ PATH_MIN_M = 2.0      # ... at least this long
 PATH_EVEN = 0.45      # ... and about as wide all along it (middle 80% of its widths within this share of the
                       # median, and 2.5 px for the widths' rounding to pixels): a triangle's narrow tip widens
                       # steadily, and is left to the areas
+ALONE_MIN_M = 6.0     # a path that meets no ring and no other path is one too if it is at least this long ...
+ALONE_LAID = 0.8      # ... the map has flattened crop along this share of it (that crop is drawn whatever happens, and left
+                      # to the areas it comes out as a ragged outline), ...
+ALONE_BOW_M = 0.15    # ... its centre line bows no further than this off straight, and it does not run from one wide area
+                      # to another: the pieces of a ring between the spokes of CC-2020-GB-0007 bow 0.3 m
+ALONE_STRAY_M = 0.17  # ... the middle of that crop strays no further than this from the line (rms): a trail visitors trod swings from
+                      # side to side of it (0.18-0.35 m); of true paths in the roughest crop, 95% stay within it
+ALONE_SWELL_M = 0.26  # ... and nowhere, over 1.2 m along it, does the crop reach this much past both its edges on average:
+                      # something else is there (a small disc on the path), and one straight path would hide it
+SWELL_WIDE_M = 1.6    # crop reaching this far to one side near a path's end is a wide area it runs into, not a small disc
 JOIN_M = 3.5          # two pieces on one line, this far apart at most, are one path if the photo shows it between
 JOIN_RIDGE = 0.35     # ... the crop there standing out from both sides by this share of how much the
                       # pieces themselves do
@@ -2618,7 +2628,7 @@ def _beside(painted, p, q, off):
     return float(np.mean(hit))
 
 
-def thin_paths(c, flat, painted, ppm, inside):
+def thin_paths(c, flat, painted, ppm, inside, alone=False):
     """Straight paths [(p, q, width px)] in what the circles leave unexplained, joined across breaks.
 
     The map loses a path narrower than a metre or so in places (it is a few pixels wide, and the
@@ -2644,7 +2654,7 @@ def thin_paths(c, flat, painted, ppm, inside):
     near = 0.35 * ppm
     runs = [(np.array(sg[:2], float), np.array(sg[2:], float)) for sg in np.asarray(segs).reshape(-1, 4)]
     runs.sort(key=lambda r: -np.hypot(*(r[1] - r[0])))
-    out = []
+    out, lone = [], []
     # one path at a time, longest run first; each claims the centre-line pixels along it, so a wall
     # the search found at several nearby angles comes out once
     for a, b in runs:
@@ -2707,8 +2717,11 @@ def thin_paths(c, flat, painted, ppm, inside):
             if _beside(painted, m + t0 * u, m + t1 * u, mid / 2 + 0.4 * ppm) > 0.5:
                 continue                    # a sliver along a ring's edge the circle leaves, not a path
             out.append((m + t0 * u, m + t1 * u, float(mid), ref))
+            lone.append(alone and t1 - t0 >= ALONE_MIN_M * ppm and _laid_along(cand, m + t0 * u, m + t1 * u) >= ALONE_LAID
+                        and _bow(tt[i:j + 1], (skp[on_idx[i:j + 1]] - m) @ n) <= ALONE_BOW_M * ppm)
             free[on_idx[i:j + 1]] = False
-    return extend_ends(c, out, painted, cand & (2 * dt > THIN_M * ppm), ppm, flat=(flat == 1) & (inside > 0))
+    return extend_ends(c, out, painted, cand & (2 * dt > THIN_M * ppm), ppm, flat=(flat == 1) & (inside > 0),
+                       alone=lone)
 
 
 WALL_MIN_M = 5.0      # a standing wall (thin_paths on the map turned over) at least this long: a laid band's
@@ -2857,7 +2870,63 @@ def join_corners(out, ends_free, flat, ppm):
     return joined
 
 
-def extend_ends(c, paths, painted, wide, ppm, flat=None):
+def _laid_along(flat, p, q):
+    """The share of p->q (px) that lies on flattened crop, or within a pixel of it."""
+    L = float(np.hypot(*(q - p)))
+    X = np.round(p + np.linspace(0, 1, max(2, int(L)))[:, None] * (q - p)).astype(int)
+    m = cv2.dilate(flat.astype(np.uint8), np.ones((3, 3), np.uint8))
+    h, w = m.shape
+    return float(m[np.clip(X[:, 1], 0, h - 1), np.clip(X[:, 0], 0, w - 1)].mean())
+
+
+def _bow(t, off):
+    """How far a centre line bows off straight: the height, at its middle, of the parabola that fits it best."""
+    k = np.polyfit(t - t.mean(), off, 2)[0]
+    return abs(k) * (t.max() - t.min()) ** 2 / 4
+
+
+def _stray(flat, painted, p, q, ppm):
+    """How far the middle of the flattened crop within 1 m of p->q (px) strays from a line along it (px, rms), where no
+    circle is drawn as near."""
+    L = float(np.hypot(*(q - p)))
+    u = (q - p) / max(L, 1e-9)
+    e = np.arange(-ppm, ppm + 0.1, 0.5)
+    X = np.round(p + np.arange(0, L, 0.5)[:, None, None] * u + e[None, :, None] * np.array([-u[1], u[0]])).astype(int)
+    h, w_ = flat.shape
+    y, x = np.clip(X[..., 1], 0, h - 1), np.clip(X[..., 0], 0, w_ - 1)
+    on, clear = flat[y, x] > 0, ~(painted[y, x] > 0).any(1)
+    use = on.any(1) & (clear if clear.sum() >= 10 else True)
+    if not use.any():
+        return 0.0
+    mid = (on[use] * e).sum(1) / on[use].sum(1)
+    return float(np.sqrt(np.mean((mid - np.median(mid)) ** 2)))
+
+
+def _swell(flat, p, q, w, ppm):
+    """How far flattened crop reaches past both edges of the path p->q (px) at once, averaged over the 1.2 m along it where it
+    does so most (px). Looked for to 1 m past its ends too, as a disc may lie where two paths end; the last 1.5 m at an end
+    is left out where the path runs into a wide area there."""
+    L = float(np.hypot(*(q - p)))
+    u = (q - p) / max(L, 1e-9)
+    n = np.array([-u[1], u[0]])
+    off = np.arange(0, (SWELL_WIDE_M + 0.5) * ppm, 0.5)
+    h, w_ = flat.shape
+    along = np.arange(-ppm, L + ppm + 0.5)
+
+    def reach(side):
+        X = np.round(p + along[:, None, None] * u + side * off[None, :, None] * n).astype(int)
+        gap = flat[np.clip(X[..., 1], 0, h - 1), np.clip(X[..., 0], 0, w_ - 1)] == 0
+        return np.where(gap.any(1), gap.argmax(1), len(off)) * 0.5
+    a, b = reach(1), reach(-1)
+    end, wide = int(2.5 * ppm), np.maximum(a, b) > SWELL_WIDE_M * ppm
+    first = end if wide[:end].any() else 0
+    last = len(a) - (end if wide[-end:].any() else 0)
+    k = max(3, int(1.2 * ppm)) | 1
+    both = np.convolve(np.pad(np.minimum(a, b), k // 2, mode="edge"), np.ones(k) / k, mode="valid")[first:last]
+    return float(both.max()) - w / 2 if len(both) else 0.0
+
+
+def extend_ends(c, paths, painted, wide, ppm, flat=None, alone=()):
     """Carry each path's ends on to whatever flattened crop they run into: another path, a circle's band,
     or a wide area, EXTEND_M at most, where the map along the way still stands out as the path does.
 
@@ -2866,12 +2935,15 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None):
     meet as they do in the field (carried on only where the map along the way stands out as the path
     does). A path is kept only if one of its ends comes within EXTEND_M of a ring or another path:
     streaks in a noisy map (lodged crop, drill rows) are as straight and as bright as a path but lead
-    nowhere, and the narrow neck where two areas' points touch, or an area's point, meets only areas.
+    nowhere, and the narrow neck where two areas' points touch, or an area's point, meets only areas. One that
+    meets neither is kept only if alone says the map leaves no doubt of it, not between two wide areas, only if the crop
+    keeps to its line (_stray), and only if it hides nothing wider lying on it (_swell).
     Returns [(p, q, width)]."""
     h, w_ = painted.shape
     out = [[np.asarray(p, float), np.asarray(q, float), w, ref] for p, q, w, ref in paths]
     meets = [False] * len(out)
     ends_free = set()
+    on_wide = [0] * len(out)
     for i, (p, q, w, ref) in enumerate(out):
         others = painted.copy()
         others |= wide.astype(np.uint8)
@@ -2890,6 +2962,7 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None):
                     break
                 if others[yi, xi]:
                     met = not wide[yi, xi]
+                    on_wide[i] += not met
                     meets[i] = meets[i] or met
                     r = _ridge(c, start, x, w, ppm)
                     if k * max(1.0, 0.1 * ppm) < 0.5 * ppm or (len(r) and float(np.median(r)) > JOIN_RIDGE * ref):
@@ -2900,8 +2973,22 @@ def extend_ends(c, paths, painted, wide, ppm, flat=None):
     if flat is not None:
         for i in join_corners(out, ends_free, flat, ppm):
             meets[i] = True
-    # a path is walked from a ring or another path
+    # a path is walked from a ring or another path, or stands alone where the photo leaves no doubt of it
+    lone = [i for i, sure in enumerate(alone) if sure and not meets[i] and on_wide[i] < 2]
+    kept = [i for i in range(len(out)) if meets[i] or i in lone]
+    for i in lone:
+        # what a path across it covers is that path's; one on the same line may end at the same disc, and is left in
+        rest = paint_paths(np.zeros_like(painted), [out[j][:3] for j in kept if j != i and _lies_across(out[i], out[j])])
+        left = (flat > 0) & (painted == 0) & (cv2.dilate(rest, np.ones((3, 3), np.uint8)) == 0)
+        meets[i] = (_stray(flat, painted, *out[i][:2], ppm) <= ALONE_STRAY_M * ppm
+                    and _swell(left, *out[i][:3], ppm) < ALONE_SWELL_M * ppm)
     return [(p, q, w) for (p, q, w, _), m in zip(out, meets) if m]
+
+
+def _lies_across(a, b):
+    """Whether two paths (p, q, ...) run more than 20 degrees apart."""
+    u, v = a[1] - a[0], b[1] - b[0]
+    return abs(float(u @ v)) < math.cos(math.radians(20)) * float(np.hypot(*u) * np.hypot(*v))
 
 
 def paint_paths(painted, paths):
@@ -4093,7 +4180,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     info["small_discs"] = len(small)
     if large:
         info["large_discs"] = len(large)
-    paths = thin_paths(c, flat, on_circles, ppm, inside)
+    paths = thin_paths(c, flat, on_circles, ppm, inside, alone=True)
     if paths:
         paths, bends = round_sided(paths, flat, unused + round_side, ppm)
         if bends:
