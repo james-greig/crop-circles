@@ -1,0 +1,81 @@
+# Trodden trails drawn as straight paths (December 2026)
+
+Visitors trample trails across a formation. The tracer drew short straight pieces of them as clean paths. This is what keeps them, what tells them from
+true paths and what does not, the mend, and its check.
+
+A **false path** here is a straight path of which under 35% of the edges lie by the design's. Everything is judged on synthetic photos, where the design
+is known. Hard photos have three trails each, rough ones one, typical ones none.
+
+## The cause, on used seeds
+
+150 used photos (116 hard, 28 rough, 6 typical), traced by main's tracer (`e0b2882`; `vectorise.py` is the same file in `74d4121`). It draws 392 false
+paths, 1,940 m, on the hard photos, 33 (157 m) on the rough and none on the typical.
+
+- **What keeps them.** `thin_paths` finds a run straight for 2 m or more; `extend_ends` then keeps it if one end comes within 2 m of a ring or another
+  path. No test of straightness follows: that of pull request 115 (`_stray`) is only for paths that meet nothing.
+- **What they touch.** Of 368 on the hard photos, 169 touch a ring at one end and nothing at the other, 53 another path, 34 a ring and something else;
+  112 have both ends just short of touching.
+- **What they are like**, middle value and the middle 90%:
+
+| | false, hard | true, hard | false, rough | true, rough | 20 real formations (412 paths, truth not known) |
+|---|---|---|---|---|---|
+| Length, m | 4.4 (2.7-9.4) | 25.2 (4.7-25.6) | 4.5 (2.3-7.8) | 9.9 (2.7-25.2) | |
+| Straying of the crop's middle, m rms | 0.18 (0.10-0.30) | 0.05 (0.03-0.14) | 0.17 (0.12-0.24) | 0.14 (0.09-0.21) | 0.10 (0.03-0.25) |
+| Width, m | 0.58 | 0.59 | 0.52 | 0.63 | |
+| Contrast | 22 | 23 | 14 | 20 | |
+
+**What does not tell them apart.**
+
+- Straying with one limit for all photos: 0.17 m on every path would take out 23% of the paths on the real formations, on three of them over a third.
+- Straying read over 0.5, 0.8 or 1.2 m, or against its own jitter: trails and true paths in rough crop overlap as much.
+- Crop that carries on crookedly past the path's end: 27% of the trails, but also 20% of the paths on real formations.
+- Width, contrast, and how much of the path is flattened.
+
+**What does, on sharp photos only.** Straying against how rough the photo's own crop edges are. The edge along the circles found strays 0 to 0.25 m on
+hard photos, 0.26 to 0.32 m on rough ones and 0.14 to 0.37 m on the 20 real formations. Where that is small, a path that strays is a trail. Where it is
+large, nothing found here tells the two apart.
+
+## The mend
+
+`leave_trails` in `src/geometry/vectorise.py`, measured layer only. A path is left out if it is under 15 m long (no false one was longer) and the middle of
+its crop strays more than 0.17 m, the limit already there, **and** more than twice as far as the crop's edge strays from the circles found
+(`edge_rough`). With no circle to say how rough the crop is, nothing is left out.
+
+Its crop is not hidden: it goes to the areas and comes out as a ragged outline, which is what damage looks like. The ends of each path left out are kept in
+the trace's `info["trails"]`. The search for thin curves still treats that crop as spoken for: in a first version it drew a 26 m false curve there.
+
+The tidied layer does not use the rule. Averaging smooths the ring's edge, so it reads as sharp whatever the crop: on three real formations the rule would
+have taken 10 paths from the tidied layer.
+
+On the used photos (the limits were chosen on them, so this is no check):
+
+| 116 hard photos | before | after |
+|---|---|---|
+| False straight paths | 392, 1,940 m | 184, 829 m |
+| Other straight paths, m | 7,097 | 7,081 |
+| Shapes found, of 1,004 | 793 | 793 |
+| Edges found | 1,351 | 1,351 |
+| Line on nothing, m | 1,013 | 969 |
+| Line on damage, m | 5,756 | 6,006 |
+| Small discs with a line along half their edge, of 8 | 6 | 5 |
+
+The 28 rough and 6 typical photos are traced exactly as before.
+
+## The check: marks set before it was run
+
+Once, on seeds never used, 166-184: 152 photos. Old tracer and new on the same photo, on one machine, by
+`lone_paths_bench.py` of the branch `geometry/missed-shapes`.
+
+- hard (96): the 20 designs of the suite, seeds 166-168; `bare_ring`, seeds 169-184; the five `meeting_*` designs, 169-172
+- rough (36): `rough_bench.py keys --seeds 173-178`
+- typical (20): the suite, seed 179
+
+Marks:
+
+1. Metres of false straight path on the hard photos fall by at least 40%.
+2. Shapes found: no fewer on the hard, rough or typical photos, and on no design.
+3. Edges found: no fewer on any of the three.
+4. Metres of the other straight paths on the hard photos fall by no more than 1%.
+5. Line on nothing: no more on any of the three.
+6. Small discs (radius under 3 m, under 6 m of edge to see) with a line along half their edge: no fewer. (On the used photos one was lost.)
+7. False path on the rough photos: no more.
