@@ -2804,7 +2804,8 @@ BEND_SD_M = 0.05        # ... by this much at least, or by what it strays from a
 BEND_PRICE = 3.0        # every number a line takes costs this much (as chi squared), straight pieces and arcs alike
 BEND_BETTER = 6.0       # arcs must beat straight pieces by this much: straight paths came to 1.4 at most on the photos tried, true curves to 11 as a rule
 BEND_MIN_M = 8.0        # a curve is at least this long, ...
-BEND_STRAY_M = 0.15     # ... its centre line within this of the arcs (rms): a trodden trail swings more
+BEND_STRAY_M = 0.07     # ... its centre line within this of the arcs (rms): real petals keep within 0.05, trodden trails swing 0.06 to 0.17
+BEND_R_M = 5.0          # ... and none of its arcs of a smaller radius: a line that turns so tightly has run on into a trail or a side path
 BEND_FLAT_R_M = 1000.0  # an arc straighter than this is drawn on a circle of this radius (it bows 5 cm in 20 m)
 
 
@@ -3028,7 +3029,7 @@ def _curve_of(P, s, ppm):
     if best is None or lines - best[0] < BEND_BETTER:
         return None
     _, p, cuts, along, off = best
-    if math.sqrt(float((off ** 2).mean())) > BEND_STRAY_M * ppm or np.abs(p[3:]).max() * CURVE_R_M[0] * ppm > 1:
+    if math.sqrt(float((off ** 2).mean())) > BEND_STRAY_M * ppm or np.abs(p[3:]).max() * BEND_R_M * ppm > 1:
         return None
     return p, cuts, along
 

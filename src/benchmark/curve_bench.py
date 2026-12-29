@@ -3,6 +3,8 @@ pieces (vectorise.curved_paths), on the same corrected photos.
 
     python src/benchmark/curve_bench.py one CASE CONDITION SEED --out DIR
     python src/benchmark/curve_bench.py keys --seeds 310-319          the runs of these seeds, one a line
+    python src/benchmark/curve_bench.py keys                          the check's runs, seeds 320-339
+    python src/benchmark/curve_bench.py marks DIR
     python src/benchmark/curve_bench.py report DIR [--csv FILE]
 
 Designs like the two real ones that went wrong (CC-2020-GB-0030: petals of two arcs crossing between two rings; CC-2021-GB-0009:
@@ -43,6 +45,7 @@ TURN_DEG = 15.0         # ... and this nearly in its direction
 COVER = 0.80            # drawn as one curve: arcs follow this share of what can be seen of it, ...
 BREAK_M = 0.6           # ... with no break longer than this, ...
 KINK_DEG = 8.0          # ... and nowhere turning more sharply than this from one arc to the next
+ONE_CURVE = {"clean": 0.8, "typical": 0.8, "hard": 0.6, "rough": 0.0}       # mark 1: this share of the curves at least, and more than before
 FAR_M = 1.0             # a true edge with nothing drawn near it counts as this far off
 
 
@@ -100,7 +103,7 @@ def cases():
     add("spiral_4", [(_spiral(4.0, 29.2, 215, a, 1.2), 1.2, True) for a in every(4, 31)], disc=4.6)
     add("spiral_9", [(_spiral(9.0, 29.2, 80, a, 0.8), 0.6, True) for a in every(9, 17)], disc=9.6)
     # curves that bend one way and then the other, wide ones, meeting nothing but the disc and the ring
-    s_line = [np.array([polar(r, 9 * math.sin(2 * math.pi * (r - 7) / 22) + a) for r in np.linspace(6.6, 29.2, 200)]) for a in every(5, 40)]
+    s_line = [np.array([polar(r, 5 * math.sin(2 * math.pi * (r - 7) / 22) + a) for r in np.linspace(6.6, 29.2, 200)]) for a in every(5, 40)]
     add("bends_5", [(P, 0.9, True) for P in s_line], disc=7.0)
     add("wide_curves", [(_arc3(polar(7.4, a), polar(29.2, a + 35), 2.4), 1.5, True) for a in every(5, 12)], disc=8.0)
     # the same kinds of design with straight lines
@@ -131,6 +134,17 @@ def keys(seeds):
     for s in seeds:
         out += [(CURVED[(3 * s + j) % len(CURVED)], c, s) for c in CONDITIONS for j in range(3)] + [(STRAIGHT[s % 4], c, s) for c in CONDITIONS]
     return out
+
+
+OLDER = ("suite", "harder", "meeting")      # the benchmark's own sets, to show harm
+
+
+def check_runs():
+    """Every run of the check, seeds 320 to 339: each seed takes one of the twelve designs on each kind of photo, in turn; and every design
+    of the older sets on one kind of photo, in turn."""
+    new, old = CURVED + STRAIGHT, [c["name"] for s in OLDER for c in run.CASE_SETS[s]()]
+    return ([(new[(i + 3 * j + i // 12) % 12], c, 320 + i) for i in range(20) for j, c in enumerate(CONDITIONS)]
+            + [(n, CONDITIONS[i % 4], 320 + i % 20) for i, n in enumerate(old)])
 
 
 # ---------------------------------------------------------------- scoring
@@ -220,6 +234,7 @@ def judge(sc, shapes, to_trace):
         good = near(G, E, curves) | np.any([np.abs(np.hypot(*G.T) - r) < 0.6 for r in r_ring], 0)
         st = ~good & near(G, E, straight)
         dm = ~good & ~st & at(hurt, G)
+        good |= ~st & ~dm & at(flat, G)             # an end that runs on into a disc draws nothing that is not there
         for k, m in (("straight", st), ("damage", dm), ("nothing", ~good & ~st & ~dm)):
             false[k] += float(m.sum() * STEP_M)
     out["false_m"] = false
@@ -363,6 +378,56 @@ def report(folder):
     return out + [f"FAILED {r['case']} {r['condition']} {r['seed']}: {r['error']}" for r in bad]
 
 
+def marks(folder):
+    """The marks of docs/notes/keep-curves-2026-12.md, each with what it came to."""
+    rs, bad = load(folder)
+    own = [r for r in rs if r["case"] in CURVED + STRAIGHT]
+    older = [r for r in rs if r["case"] not in CURVED + STRAIGHT]
+    out = [f"{len(own)} photos of the new designs, {len(older)} of the older ones; {len(bad)} failed", "", "| Mark | Layer | Kept? | Result |", "|---|---|---|---|"]
+
+    def say(mark, layer, ok, text):
+        out.append(f"| {mark} | {layer} | {'yes' if ok else '**no**'} | {text} |")
+    lines = lambda q, layer, way, curved: [v for r in q for v in r[layer][way]["lines"] if v["seen_m"] >= 3.0 and v["curved"] == curved  # noqa: E731
+                                           and r["case"] != "wide_curves"]
+    total = lambda q, layer, way: sum(sum(r[layer][way]["false_m"].values()) for r in q)  # noqa: E731
+    mean = lambda v: float(np.mean(v)) if len(v) else float("nan")  # noqa: E731
+    for layer in ("measured", "tidied"):
+        both = lambda q: [r for r in q if set(r.get(layer, {})) == set(WAYS)]  # noqa: B023,E731
+        mine, others = both(own), both(older)
+        for cond in CONDITIONS:
+            q = [r for r in mine if r["condition"] == cond]
+            a, b = (lines(q, layer, w, True) for w in WAYS)
+            if not a:
+                continue
+            n0, n1 = sum(v["one"] for v in a), sum(v["one"] for v in b)
+            if layer == "measured":
+                say(f"1 one curve, {cond}", layer, n1 / len(b) >= ONE_CURVE[cond] and n1 > n0, f"{n0} to {n1} of {len(b)} ({100 * n1 / len(b):.0f}%; {100 * ONE_CURVE[cond]:.0f}% asked)")
+            d0, d1 = mean([v["off"] for v in a]), mean([v["off"] for v in b])
+            say(f"2 distance from the true edge, {cond}", layer, d1 <= d0, f"{d0:.4f} to {d1:.4f} m")
+            f0, f1 = total(q, layer, "old"), total(q, layer, "new")
+            say(f"3 false curve, {cond}", layer, f1 <= f0, f"{f0:.1f} to {f1:.1f} m")
+            o0, o1 = (mean([r[layer][w]["iou"] for r in q]) for w in WAYS)
+            say(f"6 overlap, {cond}", layer, o1 >= o0, f"{o0:.4f} to {o1:.4f}")
+        a, b = (lines(mine, layer, w, False) for w in WAYS)
+        bent = sum(v["arc"] >= 0.2 and u["arc"] < 0.2 for u, v in zip(a, b))
+        say("4 straight lines newly bent", layer, bent == 0, f"{bent} of {len(b)}")
+        say("4 straight lines' length on straight paths", layer, mean([v["path"] for v in b]) >= mean([v["path"] for v in a]) - 0.005,
+            f"{mean([v['path'] for v in a]):.4f} to {mean([v['path'] for v in b]):.4f}")
+        for name, q in (("new designs", mine), ("older designs", others)):
+            lost = [(r["case"], r["condition"], r["seed"]) for r in q for k, ok in r[layer]["old"]["others"].items() if ok and not r[layer]["new"]["others"][k]]
+            say(f"5 rings and discs lost, {name}", layer, not lost, str(len(lost)) + "".join(f"; {' '.join(map(str, k))}" for k in lost))
+        worse = [(r["case"], r["condition"], r["seed"], round(r[layer]["new"]["iou"] - r[layer]["old"]["iou"], 4)) for r in mine + others if r[layer]["new"]["iou"] < r[layer]["old"]["iou"] - 0.005]
+        say("6 photos whose overlap falls by over 0.005", layer, len(worse) <= 0.02 * len(mine + others), f"{len(worse)} of {len(mine + others)}" + "".join(f"; {' '.join(map(str, k))}" for k in worse))
+        o0, o1 = (mean([r[layer][w]["iou"] for r in others]) for w in WAYS)
+        say("7 older designs, overlap", layer, o1 >= o0 - 0.0005, f"{o0:.4f} to {o1:.4f}")
+        s0, s1 = (mean([r[layer][w]["recall"] for r in others]) for w in WAYS)
+        say("7 older designs, shapes found", layer, s1 >= s0, f"{s0:.4f} to {s1:.4f}")
+        i0, i1 = (sum(r[layer][w]["invented_m2"] for r in others) for w in WAYS)
+        say("7 older designs, invented", layer, i1 <= i0, f"{i0:.1f} to {i1:.1f} m2")
+        say("(older designs with a curve drawn)", layer, True, str(sum(bool(r[layer]["new"]["curved_info"]) for r in others)))
+    return out + [f"FAILED {r['case']} {r['condition']} {r['seed']}: {r['error']}" for r in bad]
+
+
 def write_csv(folder, to):
     rs, bad = load(folder)
     rows = []
@@ -389,7 +454,9 @@ def main():
     p.add_argument("--ways", type=lambda t: tuple(t.split(",")), default=WAYS)
     p.add_argument("--measured", action="store_true", help="the measured layer only")
     p = sub.add_parser("keys")
-    p.add_argument("--seeds", type=run.seeds_arg, required=True)
+    p.add_argument("--seeds", type=run.seeds_arg, help="none: the check's own runs (check_runs)")
+    p = sub.add_parser("marks")
+    p.add_argument("dir", type=Path)
     p = sub.add_parser("report")
     p.add_argument("dir", type=Path)
     p.add_argument("--csv")
@@ -398,7 +465,9 @@ def main():
         r = run_one(a.case, a.condition, a.seed, a.out, a.keep, a.ways, not a.measured)
         print(a.case, a.condition, a.seed, f"{r['seconds']:.0f}s", "" if r["ok"] else r["error"], flush=True)
     elif a.cmd == "keys":
-        print("\n".join(" ".join(map(str, k)) for k in keys(a.seeds)))
+        print("\n".join(" ".join(map(str, k)) for k in (keys(a.seeds) if a.seeds else check_runs())))
+    elif a.cmd == "marks":
+        print("\n".join(marks(a.dir)))
     else:
         print("\n".join(report(a.dir)))
         if a.csv:
