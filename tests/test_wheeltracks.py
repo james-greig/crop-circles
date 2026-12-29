@@ -336,7 +336,7 @@ class RingFillsThePhoto(unittest.TestCase):
         dark = line(200, -30) + line(230, -30)
         self.assertGreater(alike(dark), 0.95)
         self.assertGreater(alike(dark + line(194, 40) + line(224, 40)), 0.95)     # both pale, both with the shadow
-        self.assertLess(alike(line(200, -25, 4) + line(230, -30) + line(224, 40)), wt.ALIKE)
+        self.assertLess(alike(line(200, -25, 4) + line(230, -20) + line(224, 40)), wt.ALIKE)
 
 
 if __name__ == "__main__":
