@@ -243,8 +243,9 @@ def settings(name, seed=0):
     return dict(ROUGH, crop=rough.crop(seed))
 
 
-def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
-    """BGR float image of the field. flat: the share of each pixel that is flattened (cover)."""
+def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM, tint=None):
+    """BGR float image of the field. flat: the share of each pixel that is flattened (cover). tint: uneven standing crop, how far each pixel
+    goes towards flattened crop's colour (trial.field)."""
     n = flat.shape[0]
     standing, laid_flat, soil = STANDING_BGR, FLAT_BGR, SOIL_BGR
     if cond.get("crop"):                                # the texture is added in the photo (rough.add)
@@ -256,6 +257,8 @@ def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
         tex = np.zeros_like(tex)
     sheen = np.where(np.isnan(lay), 0.0, np.cos(2 * (np.nan_to_num(lay) - 0.6))) * cond["sheen"]
     img = standing.astype(np.float32) * (1 + tex)[..., None]
+    if tint is not None:
+        img += tint[..., None] * (laid_flat - standing).astype(np.float32)
     img[tracks] = soil * (1 + tex[tracks, None])
     f = flat > 0
     laid = laid_flat.astype(np.float32) * (1 + tex + sheen.astype(np.float32))[f][:, None]
@@ -362,11 +365,16 @@ def scene(case, cond_name, seed=0):
     lay = lay_angle(shapes, gppm, half, build=case["build"])
     lines = tramlines(rng, half)
     dmg = damage_mask(rng, design, cond["damage"], gppm, half) if cond["damage"] else np.zeros_like(design)
+    tint = None
+    if case.get("field"):
+        from benchmark import trial
+        trod, tint = trial.field(case, lines, seed, gppm, half)
+        dmg = dmg | trod
     dmg = dmg & (1 - design)
     observed = design | dmg
     lay = np.where(dmg.astype(bool), 0.3, lay)
     flat = np.maximum(cover(shapes, gppm, half, build=case["build"]), dmg)
-    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm)
+    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm, tint)
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
             "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "rng": rng, "gppm": gppm, "half": half}
 

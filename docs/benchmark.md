@@ -2259,6 +2259,22 @@ The idealised layer draws 15-18 arcs on designs that have none, with the old cod
 Reports: `disc-size-base-2026-12-25` (old) and `disc-size-2026-12-25` (new) in
 `data/benchmark/`. Tests: `DiscSizes` in `tests/test_vectorise.py`.
 
+## The faults of ten real formations (2026-12-30)
+
+`--set trial` (`src/benchmark/trial.py`) has designs with the faults seen when ten new real formations were traced. So far: parts outside the main
+ring, and three controls with nothing there but crop, tramlines, trampled trails or uneven crop. It runs the whole pipeline (stage B), on rough photos
+too, and marks the main ring only.
+
+```
+$PY src/benchmark/run.py one outer_discs typical B --seed 340 --out <dir> --measured     # one photo: a minute or two
+$PY src/benchmark/run.py all --set trial --seeds 340 --jobs 2 --out <dir> [--conditions typical,rough] [--measured]
+$PY src/benchmark/run.py report <dir> --csv <file> --md <file>
+```
+
+The report's first tables give found, missed and false shapes inside and outside the ring, apart (`src/benchmark/outside.py`; columns `in_...` and
+`out_...`). Use these, not `invented_m2` or `stray_m2`, for the bare field: those look no further than 3 m beyond the design. Seeds 340-349 are for work;
+350-359 are kept unrun for a final check.
+
 ## Rough photos (2026-12-28)
 
 The other synthetic photos are too easy at edges: they place an edge to about 0.1 px, real photos to 0.33 to 0.79 px. The condition `rough` gives the

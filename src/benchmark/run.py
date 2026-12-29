@@ -6,6 +6,8 @@
     python src/benchmark/run.py all --set departures|twins|empty ...  # edges built off true; the neutrality test's
                                                                  # pairs (twins.py); fields with no formation
     python src/benchmark/run.py all --set harder --seeds 1-4 ...  # the shapes that went wrong on real photos
+    python src/benchmark/run.py all --set trial --seeds 340 ...   # the faults of ten real formations traced in December
+                                                                 # 2026; clean, typical, hard and rough photos, stage B
     python src/benchmark/run.py rescore DIR --out DIR2           # saved stage B traces scored again, not traced again
     python src/benchmark/run.py report DIR                        # tables from a run's results
 
@@ -43,7 +45,7 @@ sys.path.insert(0, str(SRC / "ingest"))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from benchmark import designs, meeting, passmarks, render, score, twins  # noqa: E402
+from benchmark import designs, meeting, outside, passmarks, render, score, trial, twins  # noqa: E402
 from geometry import rectify, trace  # noqa: E402
 from geometry import vectorise as vz  # noqa: E402
 import photo_fetch  # noqa: E402
@@ -51,6 +53,7 @@ import photo_fetch  # noqa: E402
 REPO = SRC.parent
 BENCH_ROOT = photo_fetch.CACHE_ROOT / "benchmark"
 STAGES = {"A": ("clean", "typical"), "B": ("clean", "typical", "hard")}
+TRIAL_STAGES = {"B": STAGES["B"] + ("rough",)}      # the trial set is run on rough photos too (rough.py)
 SUPPORTED_FID = "CC-0000-BM-{:04d}"
 
 
@@ -294,6 +297,8 @@ def score_layers(sc, layers, info):
         out[k] = dict(score.score(sc, sh, to, elems), **score.plain(stray(sc, sh, to)))
         out[k]["marks"] = passmarks.marks(sc, sh, to, elems, (sc.get("said") or {}).get(k))
         out[k]["size_sd_pct"] = (info.get("correction") or {}).get("distance_error_pct")
+        if "trial" in case["tags"]:
+            out[k]["sides"] = outside.marks(sc, sh, to, elems)
         if "twins" in case["tags"]:
             out[k]["twins"] = twins.marks(sc, sh, to, elems)
         if case.get("thin"):
@@ -307,7 +312,7 @@ def rescore(path, out_dir):
     r = json.loads(Path(path).read_text())
     if r["ok"] and r["stage"] == "B":
         sc = render.scene(case_named(r["case"]), r["condition"], r["seed"])
-        cam = render.camera(render.CONDITIONS[r["condition"]], sc["rng"])                  # as render.photo does first
+        cam = render.camera(render.settings(r["condition"], r["seed"]), sc["rng"])                  # as render.photo does first
         t = r["info"]["traced"]
         sc["to_photo"], sc["said"] = lambda X, Y: render.ground_to_photo(cam, X, Y), t.get("said")
         go = _to_trace(_corrected(cam, t["H"], t["lens"]), t["frame"], t["A"])
@@ -355,12 +360,12 @@ def seeds_arg(text):
 
 CASE_SETS = {"suite": designs.library, "thin": designs.thin_widths, "departures": designs.departures,
              "twins": twins.cases, "empty": designs.empty_fields, "harder": designs.harder,
-             "meeting": meeting.cases}
+             "meeting": meeting.cases, "trial": trial.cases}
 
 
 def suite(seeds=(1,), conditions=None, cases="suite", stages=None):
     return [(c["name"], cond, stage, seed) for seed in seeds for c in CASE_SETS[cases]()
-            for stage, conds in STAGES.items() if not stages or stage in stages
+            for stage, conds in (TRIAL_STAGES if cases == "trial" else STAGES).items() if not stages or stage in stages
             for cond in conds if not conditions or cond in conditions]
 
 
@@ -405,6 +410,7 @@ def rows(out_dir):
         for layer, s in r["layers"].items():
             out.append(dict(base, layer=layer, **{k: s.get(k) for k in COLUMNS + EMPTY_COLUMNS if k in s and k != "probes"},
                             probes=len(s.get("probes", [])), **(passmarks.columns(s) if s.get("marks") else {}),
+                            **(outside.columns(s["sides"]) if s.get("sides") else {}),
                             **({"probes_failed": "; ".join(f"{p['name']} ({p['measured']})" for p in s["probes"] if not p["pass"])}
                                if "harder" in r["tags"] else {})))
     return out
@@ -446,6 +452,11 @@ def _range(vals, nd=1):
     return "–" if not vals else (f"{min(vals):.{nd}f}" if len(vals) == 1 else f"{min(vals):.{nd}f} to {max(vals):.{nd}f}")
 
 
+def orders(results):
+    """[(stage, condition)] for the tables: those of STAGES, and rough photos where there are any."""
+    return [(st, c) for st, cs in STAGES.items() for c in cs] + [("B", "rough")] * any(r["condition"] == "rough" for r in results)
+
+
 def stray_md(results):
     """Table: what was traced where nothing is, and what was lost, by stage and condition (stray), m2 over all runs."""
     lines = ["Totals, thin pieces included (`stray` in run.py; precision and invented m² above cannot see a line "
@@ -453,7 +464,7 @@ def stray_md(results):
              "Damage: visitors' damage traced as design.", "",
              "| Stage | Condition | Layer | Runs | Stray m² | of it on wheel tracks | Worst run's stray | Damage m² | Lost m² |",
              "|---|---|---|---|---|---|---|---|---|"]
-    for st, cond in [(st, c) for st, cs in STAGES.items() for c in cs]:
+    for st, cond in orders(results):
         for layer in ("measured", "idealised"):
             ls = [(r["layers"][layer], r) for r in results if r["stage"] == st and r["condition"] == cond and r["ok"]
                   and "stray_m2" in r["layers"].get(layer, {})]
@@ -552,11 +563,11 @@ def summary_md(out_dir):
     results = [r for r in results if "empty" not in r["tags"]]
     if not results:
         return "\n".join(empty_md(empties) + failed_md(empties)) + "\n"
-    head = (empty_md(empties) if empties else []) + twins.table(results) + passmarks_md(results) + departures_md(results)
+    order = orders(results)
+    head = (empty_md(empties) if empties else []) + outside.table(results, order) + twins.table(results) + passmarks_md(results) + departures_md(results)
     lines = head + ["| Stage | Condition | Layer | Runs | Recall | Precision | Missed m² | Invented m² | Area err % "
              "| Edge median m | Radius err median % | Roundness % | Scale err % | Probes passed |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    order = [(st, c) for st, cs in STAGES.items() for c in cs]
     for st, cond in order:
         rs = [r for r in results if r["stage"] == st and r["condition"] == cond]
         failed = sum(not r["ok"] for r in rs)
@@ -640,7 +651,7 @@ def main():
     sub = ap.add_subparsers(dest="command", required=True)
     one = sub.add_parser("one")
     one.add_argument("case")
-    one.add_argument("condition", choices=list(render.CONDITIONS))
+    one.add_argument("condition", choices=[*render.CONDITIONS, "rough"])
     one.add_argument("stage", choices=list(STAGES))
     one.add_argument("--seed", type=int, default=1)
     one.add_argument("--out", default=str(BENCH_ROOT / "results"))
@@ -650,7 +661,7 @@ def main():
     al.add_argument("--seeds", type=seeds_arg, default=[1], help="e.g. 1-4 or 1,3")
     al.add_argument("--conditions", type=lambda t: t.split(","), help="e.g. typical,hard (default all)")
     al.add_argument("--set", choices=list(CASE_SETS), default="suite", help="thin: the ladder of thin features; departures, "
-                    "twins, empty, harder, meeting: see above")
+                    "twins, empty, harder, meeting, trial: see above")
     al.add_argument("--stages", type=lambda t: t.split(","), help="A, B (default both)")
     al.add_argument("--measured", action="store_true", help="the measured layer only")
     al.add_argument("--out", default=str(BENCH_ROOT / "results"))
