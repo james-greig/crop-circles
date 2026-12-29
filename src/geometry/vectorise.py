@@ -4208,6 +4208,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if large:
         info["large_discs"] = len(large)
     paths = thin_paths(c, flat, on_circles, ppm, inside, alone=True)
+    trails = []
     if not info["symmetry"]["applied"]:
         paths, trails = leave_trails(paths, flat, on_circles, ppm)
         if trails:
@@ -4307,7 +4308,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # on a map averaged over the symmetry the ridge under a track is read from the other repeats
     on_track = []
     if not info["symmetry"]["applied"]:
-        curves = thin_curves(c, flat, painted, ppm, inside, tracks, seed=seed, loose=unsure, dropped=on_track)
+        curves = thin_curves(c, flat, paint_paths(painted, trails), ppm, inside, tracks, seed=seed, loose=unsure,   # nor a trail
+                             dropped=on_track)
     else:
         curves = thin_curves(c_curves, flat, painted, ppm, inside, [], seed=seed)
     if info["symmetry"]["applied"]:
