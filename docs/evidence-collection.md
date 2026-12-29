@@ -273,7 +273,8 @@ few reports to rank them (below).
 
 ## Can T-B1 reach 30 groups in each split?
 
-**Not from the sources we may collect from.** T-B1 has not been run. This counts
+**Not from the sources we may collect from**, so on 2026-12-29 T-B1 was recorded as
+not run ([notes/t-b1-definitions.md](notes/t-b1-definitions.md)). This counts
 only groups, and does not look at which split any of them is in.
 
 | | Groups |
