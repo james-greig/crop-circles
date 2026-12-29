@@ -8,6 +8,10 @@ Reads data/index/index.sqlite and writes (rebuilt each time, not committed):
     site/public/geometry/<id>.svg       the drawing stored with each trace in the geometry table
     site/public/geometry/<id>.json      the trace itself, without its photo URL
 
+New traces nobody has accepted yet (status "draft" in data/geometry/drafts/) are shown too, marked as
+drafts with their known faults, so they can be looked at on the site. They are read here only: they
+never enter the index, so no count, export or test uses them.
+
 The home page, the catalogue (site/public/index.html), searches formations.json in
 the browser, so the site needs no database of its own. Raw archive records
 and photos never go in: only each archive's name, its ID and its page's URL.
@@ -26,6 +30,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 DB_PATH = REPO / "data" / "index" / "index.sqlite"
 PUBLIC = REPO / "site" / "public"
+DRAFTS = REPO / "data" / "geometry" / "drafts"
+sys.path.insert(0, str(REPO / "src"))
+
+from geometry import store  # noqa: E402
 
 # Short names for the archive links; the full ones are in the sources table.
 SOURCE_LABELS = {
@@ -68,6 +76,18 @@ def public_design(design_json):
     return d
 
 
+def new_drafts(drafts_dir, formations, accepted):
+    """{formation id: its row, as the geometry table's, with the draft's faults} for each trace still
+    waiting to be looked at. A formation with an accepted trace, or not in the catalogue, has none."""
+    ids = {f["id"] for f in formations} - set(accepted)
+    out = {}
+    for p in sorted(Path(drafts_dir).glob("CC-*.json")):
+        d = json.loads(p.read_text())
+        if d.get("status") == "draft" and d["formation_id"] in ids:
+            out[d["formation_id"]] = dict(store.row(p, d["design"], d["formation_id"]), faults=d.get("note", ""))
+    return out
+
+
 def check(formations, by_table):
     counts = Counter(f["id"] for f in formations)
     problems = [f"duplicate formation id {i}" for i, n in sorted(counts.items()) if n > 1]
@@ -86,7 +106,7 @@ def commit():
         return ""
 
 
-def build(db_path=DB_PATH, public=PUBLIC):
+def build(db_path=DB_PATH, public=PUBLIC, drafts_dir=DRAFTS):
     if not Path(db_path).exists():
         raise SystemExit(f"{db_path} not found: run python3 src/db/build.py first")
     conn = sqlite3.connect(db_path)
@@ -113,18 +133,21 @@ def build(db_path=DB_PATH, public=PUBLIC):
         o["negated"] = str(r["negated"]) == "1"
         by[r["formation_id"]]["observations"].append(o)
     traces = {r["formation_id"]: r for r in linked["geometry"]}
+    drafts = new_drafts(drafts_dir, formations, traces)
 
     out_rows = []
     for f in formations:
         row = dict(f)
         row.update(by[f["id"]])
-        t = traces.get(f["id"])
+        t = traces.get(f["id"]) or drafts.get(f["id"])
         if t:
             # the drawing is the intended design where the trace was idealised (symmetry, shared radii and
             # exact copies inferred from the photo), else the trace as measured; the JSON keeps both
             row["trace"] = {"shapes": t["shapes"], "across_m": t["across_m"],
                             "reviewed": t["reviewed"] == "yes",
                             "drawing": "intended" if json.loads(t["design"]).get("idealised") else "traced"}
+            if f["id"] in drafts:
+                row["trace"].update(draft=True, faults=t["faults"])
         out_rows.append(compact(row))
 
     # The geometry folder holds only what this build writes, so clear it first.
@@ -132,9 +155,12 @@ def build(db_path=DB_PATH, public=PUBLIC):
     geo_out.mkdir(parents=True, exist_ok=True)
     for p in list(geo_out.glob("CC-*.svg")) + list(geo_out.glob("CC-*.json")):
         p.unlink()
-    for fid, t in traces.items():
+    for fid, t in {**traces, **drafts}.items():
+        design = public_design(t["design"])
+        if fid in drafts:
+            design = {"status": "draft, not accepted", "known_faults": t["faults"], **design}
         (geo_out / f"{fid}.svg").write_text(t["svg"] + "\n")
-        (geo_out / f"{fid}.json").write_text(json.dumps(public_design(t["design"]), indent=1) + "\n")
+        (geo_out / f"{fid}.json").write_text(json.dumps(design, indent=1) + "\n")
 
     data = {
         "built_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -145,7 +171,7 @@ def build(db_path=DB_PATH, public=PUBLIC):
     out = Path(public) / "data" / "formations.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
-    return {"formations": len(out_rows), "traced": len(traces), "left_out": len(out_of_scope),
+    return {"formations": len(out_rows), "traced": len(traces), "drafts": len(drafts), "left_out": len(out_of_scope),
             "bytes": out.stat().st_size}
 
 
@@ -153,5 +179,5 @@ if __name__ == "__main__":
     import results  # the result pages, from the committed ledgers
     results.build()
     r = build()
-    print(f"{r['formations']} formations, {r['traced']} traced, {r['left_out']} left out as not crop formations; "
+    print(f"{r['formations']} formations, {r['traced']} traced, {r['drafts']} drafts, {r['left_out']} left out as not crop formations; "
           f"site/public/data/formations.json {r['bytes'] / 1e6:.1f} MB")

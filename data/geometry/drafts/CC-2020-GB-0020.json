@@ -1,0 +1,399 @@
+{
+ "formation_id": "CC-2020-GB-0020",
+ "status": "draft",
+ "note": "Everything outside the outer ring is missing: the outer halves of the two small rings, the ringed half-moon and the separate disc. The third ring stops short at the lower right.",
+ "traced_at": "2026-12-29T21:33:37+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.9471667782141839,
+  "centre_px": [535.6031166469593, 437.2284291577548],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 2.83,
+   "brightness_separation_sd": 2.02,
+   "weights_rgb": [-0.583, 0.791, -0.185],
+   "band_px": [318.7, 325.2]
+  },
+  "h_out": [
+   [1.058475186, 0.05367259377, 15.85771292],
+   [0.008621705758, 1.125541502, 12.54242682],
+   [2.052635862e-05, 8.63853171e-05, 1.0]
+  ],
+  "image": "trial_2026-12-30_ten/images/CC-2020-GB-0020.jpg",
+  "lines_tracer_shapes": 29,
+  "round_affine": [
+   [0.999711138815868, 0.0016976030744993177, -0.6200114176091347],
+   [0.001697603074499431, 1.0002918273379209, -1.094637319542926]
+  ],
+  "vectorise": {
+   "out_of_round_pct": 0.35,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 48495,
+    "placed_px": 45094,
+    "moved_px": 7224,
+    "net_px": -3608
+   },
+   "tracks_looked_for_again": 3,
+   "tracks_not_found": [
+    "tramline4"
+   ],
+   "thin_crop": {
+    "length_m": 24.6,
+    "added_px": 1115,
+    "lines_m": 378.2,
+    "dark_lines_m": 4.7,
+    "as_weak_as_grain_m": 19.0,
+    "wandering_m": 31.3
+   },
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.448,
+    "centre": [0.2, -0.3],
+    "applied": false
+   },
+   "small_discs": 0,
+   "paths": 0,
+   "specks_dropped": 1,
+   "widths": {
+    "measured": 0,
+    "uncertain": 2,
+    "blur_px": 2.23
+   },
+   "curves": 0,
+   "disagree_pct": 3.1,
+   "construction_found": {
+    "lines": 18,
+    "circles": 14
+   },
+   "shared_lines": 1,
+   "shared_arcs": 10,
+   "edge_rms_m": 0.1,
+   "circles": [38.61, 28.11, 37.75, 27.34, 19.4, 18.67, 9.34, 8.54, 7.78],
+   "left_to_polygons": 0.0211
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": 0.207,
+    "cy": -0.294,
+    "r": 28.117,
+    "used_m": 3.4,
+    "rms_m": 0.11
+   },
+   {
+    "type": "circle",
+    "cx": 0.137,
+    "cy": -0.223,
+    "r": 27.336,
+    "used_m": 8.9,
+    "rms_m": 0.122
+   },
+   {
+    "type": "circle",
+    "cx": 0.241,
+    "cy": -0.334,
+    "r": 19.398,
+    "used_m": 0.4,
+    "rms_m": 0.087
+   },
+   {
+    "type": "circle",
+    "cx": -0.033,
+    "cy": 0.119,
+    "r": 37.741,
+    "used_m": 31.2,
+    "rms_m": 0.135
+   },
+   {
+    "type": "circle",
+    "cx": 0.187,
+    "cy": -0.338,
+    "r": 9.352,
+    "used_m": 1.4,
+    "rms_m": 0.077
+   },
+   {
+    "type": "line",
+    "points": [
+     [7.881, -5.959],
+     [29.72, -22.872]
+    ],
+    "used_m": 24.7,
+    "rms_m": 0.121
+   },
+   {
+    "type": "circle",
+    "cx": -22.2,
+    "cy": -31.129,
+    "r": 6.989,
+    "used_m": 19.5,
+    "rms_m": 0.09
+   },
+   {
+    "type": "circle",
+    "cx": 22.577,
+    "cy": 30.803,
+    "r": 6.913,
+    "used_m": 19.1,
+    "rms_m": 0.087
+   },
+   {
+    "type": "circle",
+    "cx": 11.248,
+    "cy": -8.922,
+    "r": 4.259,
+    "used_m": 10.0,
+    "rms_m": 0.069
+   },
+   {
+    "type": "circle",
+    "cx": 26.651,
+    "cy": -20.732,
+    "r": 4.272,
+    "used_m": 11.5,
+    "rms_m": 0.081
+   },
+   {
+    "type": "circle",
+    "cx": 19.617,
+    "cy": -14.704,
+    "r": 4.261,
+    "used_m": 10.8,
+    "rms_m": 0.078
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2020-GB-0020",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.84,
+  "scale_rel_err": 0.10893227253665463,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2020/07/2.-Luxenborough-Stonehenge-Wilts-16-07-20-OH2S.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (0.35% out); camera fitted to the wheel tracks of 4 tramlines (src/geometry/camera.py; lens k -0.0235, scale sd 2.2%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 2.16
+  },
+  "shapes": [
+   {
+    "type": "ring",
+    "cx": -0.03,
+    "cy": 0.066,
+    "r_in": 37.746,
+    "r_out": 38.609,
+    "id": "ring01"
+   },
+   {
+    "type": "ring",
+    "cx": 0.161,
+    "cy": -0.255,
+    "r_in": 27.338,
+    "r_out": 28.108,
+    "width_uncertain": true,
+    "id": "ring02"
+   },
+   {
+    "type": "ring",
+    "cx": 0.262,
+    "cy": -0.297,
+    "r_in": 18.668,
+    "r_out": 19.401,
+    "id": "ring03"
+   },
+   {
+    "type": "ring",
+    "cx": 0.183,
+    "cy": -0.308,
+    "r_in": 8.538,
+    "r_out": 9.345,
+    "width_uncertain": true,
+    "id": "ring04"
+   },
+   {
+    "type": "circle",
+    "cx": 0.215,
+    "cy": -0.381,
+    "r": 7.777,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [16.478, 34.057],
+     [27.102, 25.577],
+     [28.276, 25.08]
+    ],
+    "fill": "flat",
+    "mids": [
+     [18.265, 25.4],
+     null,
+     [22.822, 30.153]
+    ],
+    "err": 0.072,
+    "id": "area01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [-25.543, -24.853],
+     [-26.983, -26.054],
+     [-25.547, -27.797],
+     [-21.877, -30.757],
+     [-15.647, -34.183],
+     [-15.158, -30.215],
+     [-15.876, -27.831],
+     [-17.306, -25.927],
+     [-19.689, -24.496],
+     [-21.972, -24.136]
+    ],
+    "fill": "flat",
+    "err": 0.095,
+    "id": "area02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [6.989, -6.768],
+     [12.391, -13.122],
+     [15.374, -11.762],
+     [7.741, -5.851]
+    ],
+    "fill": "flat",
+    "mids": [
+     [7.947, -11.613],
+     null,
+     null,
+     null
+    ],
+    "err": 0.104,
+    "id": "area03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [23.391, -17.971],
+     [28.504, -24.581],
+     [29.832, -22.958]
+    ],
+    "fill": "flat",
+    "mids": [
+     [23.272, -23.346],
+     null,
+     null
+    ],
+    "err": 0.085,
+    "id": "area04"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [16.373, -11.94],
+     [15.776, -11.951],
+     [15.718, -12.028],
+     [21.876, -16.797],
+     [23.802, -13.906]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     null,
+     null,
+     [22.885, -15.382],
+     [20.706, -10.585]
+    ],
+    "err": 0.121,
+    "id": "area05"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [18.36, -20.599],
+     [18.904, -21.295],
+     [21.703, -18.419],
+     [21.82, -18.351],
+     [22.141, -16.442]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     [20.355, -19.907],
+     null,
+     null,
+     [20.358, -18.618]
+    ],
+    "err": 0.124,
+    "id": "area06"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [129.685, 138.31],
+     [-83.38, -170.389]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [128.302, 139.597],
+     [-85.115, -169.523]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [105.786, 157.393],
+     [-109.644, -154.72]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline4",
+    "type": "path",
+    "points": [
+     [78.952, 172.5],
+     [-133.718, -134.41]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline5",
+    "type": "path",
+    "points": [
+     [76.987, 173.392],
+     [-134.96, -133.161]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline6",
+    "type": "path",
+    "points": [
+     [149.773, 116.246],
+     [-56.096, -181.3]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}

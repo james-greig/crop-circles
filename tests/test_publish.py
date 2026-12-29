@@ -87,6 +87,40 @@ class Publish(unittest.TestCase):
             self.assertNotIn("photo", published["source"])
             self.assertEqual(published["shapes"], DESIGN["shapes"])
 
+    def test_shows_new_drafts_marked_and_never_in_place_of_an_accepted_trace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn, db, geo = index(tmp)
+            store.load(conn, geometry_dir=geo)
+            conn.commit()
+            drafts = Path(tmp) / "drafts"
+            drafts.mkdir()
+
+            def draft(fid, status):
+                (drafts / f"{fid}.json").write_text(json.dumps(
+                    {"formation_id": fid, "status": status, "note": "a petal is missing",
+                     "design": {**DESIGN, "formation_id": fid}}))
+            draft("CC-2001-GB-0001", "draft")       # has an accepted trace
+            draft("CC-2001-GB-0002", "draft")
+            draft("CC-1999-GB-0099", "draft")       # not in the catalogue
+            public = Path(tmp) / "public"
+            r = build.build(db_path=db, public=public, drafts_dir=drafts)
+            self.assertEqual((r["traced"], r["drafts"]), (1, 1))
+            rows = {f["id"]: f for f in json.loads((public / "data" / "formations.json").read_text())["formations"]}
+            self.assertNotIn("draft", rows["CC-2001-GB-0001"]["trace"])
+            self.assertEqual(rows["CC-2001-GB-0002"]["trace"],
+                             {"shapes": 2, "across_m": 46.0, "reviewed": True, "drawing": "traced",
+                              "draft": True, "faults": "a petal is missing"})
+            published = json.loads((public / "geometry" / "CC-2001-GB-0002.json").read_text())
+            self.assertEqual((published["status"], published["known_faults"]),
+                             ("draft, not accepted", "a petal is missing"))
+            self.assertNotIn("photo", published["source"])
+            self.assertEqual(conn.execute("SELECT count(*) FROM geometry").fetchone()[0], 1)
+            conn.close()
+
+            draft("CC-2001-GB-0002", "rejected")
+            self.assertEqual(build.build(db_path=db, public=public, drafts_dir=drafts)["drafts"], 0)
+            self.assertFalse((public / "geometry" / "CC-2001-GB-0002.svg").exists())
+
     def test_leaves_out_records_that_are_not_crop_formations(self):
         with tempfile.TemporaryDirectory() as tmp:
             conn, db, geo = index(tmp)

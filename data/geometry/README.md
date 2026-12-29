@@ -92,6 +92,18 @@ perspective correction, before a person has checked it.
 | `work` | how to map the design back onto the corrected image: `px_per_m` (8), `scale_from_corrected`, `centre_px` (the outermost ring's centre), `round_affine` (when the vectoriser made the outer ring round: corrected px to rounded px, undone last; metres are in the rounded frame), `h_out` (photo to corrected image) and the image's place in the private cache; also `method` (`mask` or `lines`), and from the vectoriser `vectorise` (how far out of round, tramlines whose tracks were not found, circles kept, construction lines and circles found, shared lines and arcs, median edge rms, `disagree_pct`: how much of the disc the shapes and the flattened-crop map disagree on), `construction` (the construction lines, each by the stretch its edges cover, and circles, in metres, with `used_m` and `rms_m`) and `lines_tracer_shapes` |
 | `design` | the vector, in the format in docs/analysis.md, with the tramlines in their own layer |
 
+The website shows each trace with status `draft` whose formation has no accepted
+trace, marked as a new draft with its `note` as its known faults
+(`src/publish/build.py`; at James's word of 2026-12-30, so that he can look at new
+drawings there). A draft never enters the index, its counts or any test. To take one
+off the site, set its status to `rejected`.
+
+The first ten came from a trial on 2026-12-30: photos chosen by eye before any was
+traced, corrected and traced by main 05eeecd. In CC-2020-GB-0009, CC-2020-GB-0020,
+CC-2020-GB-0030 and CC-2023-GB-0003 whole parts are missing because the tracer reads
+nothing outside the outermost marked ring. Their corrections were not reviewed by a
+person and are kept in the private cache only (`trial_2026-12-30_ten`).
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true
