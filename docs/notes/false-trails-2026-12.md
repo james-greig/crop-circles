@@ -108,3 +108,32 @@ them straight paths.
 
 The mend was not changed after this. The used photos had shown a loss of 0.2%, and give nothing to choose a better limit by; choosing one from these nine
 paths would be tuning on the check. So the reserve seeds, 185-203, are not used.
+
+## The ordinary benchmark, old against new
+
+`run.py all`, stage B, seed 1, sets suite, thin, harder, departures and empty: 123 photos, both tracers on one machine. Per layer:
+`data/benchmark/false-trails-ordinary-2026-12-29.csv`.
+
+- **Tidied layer**: the same in every photo.
+- **Measured layer, clean and typical**: the same but for `thin_curves` on one photo of each. There straight pieces drawn along a thin curve go (9 to 7 and
+  7 to 4 paths) and the overlap rises by 0.009 and 0.010.
+- **Measured layer, hard**: 37 of 40 change. Overlap with the design is better on 22 and worse on 14, by 0.008 at most either way; the mean moves
+  by under 0.001. **The distance of the worst tenth of the edges is worse on 17 and better on 8** (mean on the suite 1.42 to 1.46 m, on the harder set 0.49
+  to 0.63 m), and more trampled crop is drawn on 23, less on 12: ragged outlines again.
+- **One probe is lost**: on `ragged_gap`, hard, 2.5 m² in two pieces is drawn as flattened inside the ragged ring where the crop stands (before: none).
+- The empty fields fail as before: no circle is found where one was marked.
+
+## Real formations
+
+The 20 saved formations, traced old against new from the same corrected photos and maps: **every shape in both layers is the same on all 20**, and
+no path is left out. So the mend changes no saved trace, and helps none of them either.
+
+## Limits
+
+- It helps only on photos with crop sharper than on nearly all the real ones held. That it helps at all is seen on synthetic photos only.
+- The trails' wobble is the generator's own: a real trail may stray more or less than these do.
+- On hard photos 152 false paths of 327 stay: those that stray little, or in photos with no clear circle or a rough one.
+- Some true paths are lost (mark 4). James decides whether that is worth it.
+- A trail left out is drawn as a ragged outline, not removed.
+
+**Seeds.** Chosen on: 150 photos with seeds from 0-97 and 109-165. Check: 166-184, once, now used. 185-203 not touched. 98-100 and 101-108 not used.
