@@ -2806,6 +2806,8 @@ BEND_BETTER = 6.0       # arcs must beat straight pieces by this much: straight 
 BEND_MIN_M = 8.0        # a curve is at least this long, ...
 BEND_STRAY_M = 0.07     # ... its centre line within this of the arcs (rms): real petals keep within 0.05, trodden trails swing 0.06 to 0.17
 BEND_R_M = 5.0          # ... and none of its arcs of a smaller radius: a line that turns so tightly has run on into a trail or a side path
+BEND_TOLD = 0.8         # a line is told by others that lie along this share of it, ...
+BEND_TOLD_M = 0.4       # ... within this of its middle
 BEND_FLAT_R_M = 1000.0  # an arc straighter than this is drawn on a circle of this radius (it bows 5 cm in 20 m)
 
 
@@ -3080,6 +3082,25 @@ def curved_paths(c, flat, painted, ppm, inside):
         if chain is not None:
             out.append(chain)
     return out
+
+
+def longer_told(curved, arcs, ppm):
+    """(the curves, the arcs) left when each path is told once. arcs: pieces drawn by the steps before (ring_arcs, thin_arcs). A curve
+    that they already tell along BEND_TOLD of its length is left to them. The pieces that lie along BEND_TOLD of their length on a curve
+    that stays are left out."""
+    def along(a):
+        cx, cy, r0, r1, t0, t1 = a
+        t = np.linspace(t0, t1, max(3, int((t1 - t0) * r1 / (BEND_STEP_M * ppm))))
+        return np.array([cx, cy]) + (r0 + r1) / 2 * np.stack([np.cos(t), np.sin(t)], 1)
+
+    def on(P, those):                                # the share of the points P with a point of those lines near
+        from scipy.spatial import cKDTree
+        return float((cKDTree(np.concatenate(those)).query(P)[0] < BEND_TOLD_M * ppm).mean()) if those else 0.0
+    pieces = [along(a) for a in arcs]
+    lines = [np.concatenate([along(a) for a in chain]) for chain in curved]
+    stay = [on(P, pieces) < BEND_TOLD for P in lines]
+    lines = [P for P, s in zip(lines, stay) if s]
+    return [chain for chain, s in zip(curved, stay) if s], [a for a, P in zip(arcs, pieces) if on(P, lines) < BEND_TOLD]
 
 
 def _carried_on(p, cuts, width, laid, painted, ppm):
@@ -4560,15 +4581,24 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # a thin ring whose edges were found but not kept: not round enough after correction for two circles
     # to explain it, or broken; traced as the arcs the map shows of it
     arcs = [a for ring in thin_ring_pairs(flat, found, circles, ppm, ring_cands) for a in ring_arcs(flat, ring, ppm)]
-    if arcs:
-        painted = np.maximum(painted, paint_arcs(flat.shape, arcs))
-        info["ring_arcs"] = len(arcs)
     # thin lines that bend, each on its own circle (the ones a ring or circle does not explain). Not on a map
     # averaged over the symmetry: they are where the photo shows them, not where the average puts them
-    bent = thin_arcs(lines, rel, flat, painted, ppm) if not info["symmetry"]["applied"] else []
+    with_arcs = np.maximum(painted, paint_arcs(flat.shape, arcs))
+    bent = thin_arcs(lines, rel, flat, with_arcs, ppm) if not info["symmetry"]["applied"] else []
+    # paths that bend, on the map without either: those often tell half of such a path, up to where another crosses it.
+    # And before the search for straight ones, which would cut them into straight pieces
+    curved = curved_paths(c, flat, painted, ppm, inside)
+    if curved and (arcs or bent):
+        curved, left = longer_told(curved, arcs + bent, ppm)
+        arcs, bent = [a for a in arcs if a in left], [a for a in bent if a in left]
+    on_curved = paint_arcs(flat.shape, [a for chain in curved for a in chain])
+    if curved:
+        info["curved_paths"] = len(curved)
+    if arcs:
+        info["ring_arcs"] = len(arcs)
     if bent:
-        painted = np.maximum(painted, paint_arcs(flat.shape, bent))
         info["thin_arcs"] = len(bent)
+    painted = np.maximum(painted, paint_arcs(flat.shape, arcs + bent))
     on_circles = painted.copy()
     def disc_paint(ds):
         m = np.zeros_like(painted)
@@ -4584,11 +4614,6 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     info["small_discs"] = len(small)
     if large:
         info["large_discs"] = len(large)
-    # paths that bend first: the search for straight ones would cut them into straight pieces
-    curved = curved_paths(c, flat, on_circles, ppm, inside)
-    on_curved = paint_arcs(flat.shape, [a for chain in curved for a in chain])
-    if curved:
-        info["curved_paths"] = len(curved)
     paths = thin_paths(c, flat, np.maximum(on_circles, on_curved), ppm, inside, alone=True)
     if paths:
         paths, bends = round_sided(paths, flat, unused + round_side, ppm)

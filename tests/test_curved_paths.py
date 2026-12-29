@@ -110,6 +110,14 @@ class CurvedPaths(unittest.TestCase):
         c, m, _, ppm, inside = field([arc((-9, -3), (8, 5), 3.0)])
         self.assertEqual(vz.curved_paths(c, m, cv2.dilate(m, np.ones((3, 3), np.uint8)), ppm, inside), [])
 
+    def test_a_path_is_told_once(self):
+        chain = [(400.0, 400.0, 195.0, 205.0, 0.0, 1.2), (400.0, 400.0, 195.0, 205.0, 1.2, 2.0)]
+        half, elsewhere = (400.0, 400.0, 195.0, 206.0, 0.05, 0.9), (400.0, 400.0, 100.0, 110.0, 0.0, 2.0)
+        self.assertEqual(vz.longer_told([chain], [half, elsewhere], PPM), ([chain], [elsewhere]))
+        # a ring told by its pieces already is left to them
+        pieces = [(400.0, 400.0, 195.0, 206.0, a, a + 0.5) for a in (0.0, 0.5, 1.0, 1.5)]
+        self.assertEqual(vz.longer_told([chain], pieces, PPM), ([], pieces))
+
     def test_empty_map(self):
         self.assertEqual(vz.curved_paths(*field([])), [])
 
