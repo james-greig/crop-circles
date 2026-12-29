@@ -214,6 +214,10 @@ Two kinds of vectors, for two jobs.
      goes round the centre is cut into its repeats and rebuilt from one.
      Each copy is tried as the one copied, and the one that fits the map
      best is kept, only if it fits at least as well as the shapes did.
+     For areas (since 2026-12-29) "fits" leaves out the map near the
+     copy's own corners, which averaging blunts, and of copies that can't
+     be told apart the one with fewest corners is taken (`copy_price`):
+     before, one copy's false knob could be spread to all of them.
      Then every corner, curved edge's middle and circle centre is put
      exactly where the symmetry puts it (copies within 0.5 m are averaged
      and turned back round; circles about the centre get it exactly; two

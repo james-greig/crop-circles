@@ -1487,7 +1487,65 @@ def _apart(A, B):
     return 0.5 * (float(d.min(1).mean()) + float(d.min(0).mean()))
 
 
-def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
+def copy_price(f, flat, C, R):
+    """A function (trial, places, was, corners) giving what one repeat's outline costs, to choose which copy stands for a set of
+    polygons (replicate). places: the set's indices in trial; was: the set's shapes before; corners: how many one repeat has.
+
+    The Bayesian information criterion, as in round_outline: twice the evidence (one grain every ROUND_GRAIN_M of one
+    copy's outline) times the log of how far the outline lies from the averaged map's edge, and the log of the evidence
+    for both numbers of every corner. Near its own corners an outline is not judged: the copies' corners never fall quite
+    together, so averaging blunts every corner and pares every point (up to SHORT_M), and a copy with a false knob at its
+    point fits that better than one with a clean point does (CC-2021-GB-0004, docs/notes/held-drawings-2026-12.md). Never
+    more than a quarter of the shorter side at the corner is let off, or a copy with many corners would escape judgement."""
+    ppm = trace.px_per_m(f)
+    h, w = flat.shape
+    yy, xx = np.mgrid[:h, :w]
+    disc = np.hypot(xx - C[0], yy - C[1]) < R
+    k = int(round(SHORT_M * ppm)) * 2 + 1
+    ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+    seen = {}
+
+    def price(trial, places, was, corners):
+        key = tuple(places)
+        if key not in seen:
+            near = cv2.dilate(paint([dict(s, fill="flat") for s in was], f, flat.shape), ker) > 0
+            around = [_perimeter(s) for s in was]
+            seen[key] = near & disc, float(np.sum(around)), float(np.median(around))
+        near, around, one = seen[key]
+        blunt = min(SHORT_M, 0.05 * one)
+        off = np.zeros(flat.shape, np.uint8)
+        left = around
+        for j in places:
+            P = np.asarray(trial[j]["points"], float)
+            side = np.hypot(*(np.roll(P, -1, axis=0) - P).T)
+            reach = np.minimum(blunt, np.minimum(side, np.roll(side, 1)) / 4)
+            for p, r in zip(P, reach):
+                x, y = trace.to_px(f, p)
+                cv2.circle(off, (int(round(x * 16)), int(round(y * 16))), int(round(r * ppm * 16)), 1, -1, cv2.LINE_8, 4)
+            Q = np.asarray(shp.outline(trial[j], 0.1), float)
+            D = np.hypot(Q[:, None, 0] - P[None, :, 0], Q[:, None, 1] - P[None, :, 1]) < reach
+            left -= around / len(places) * float(D.any(1).mean())
+        # thin curves are narrower than the map can show: left out, as in disagreement
+        drawn = paint([s for s in trial if s["type"] != "arc"], f, flat.shape)
+        miss = float(((drawn != flat) & near & (off == 0)).sum()) / ppm ** 2 / max(left, 0.1 * around)
+        grains = max(one / ROUND_GRAIN_M, 2.0)
+        return 2 * grains * math.log(max(miss, 0.01)) + 2 * corners * math.log(grains)
+    return price
+
+
+def _perimeter(sh):
+    P = np.asarray(shp.outline(sh, 0.3), float)
+    return float(np.hypot(*(P - np.roll(P, 1, axis=0)).T).sum())
+
+
+def _plainest(tried):
+    """Of [(price, what, corners)] the one with fewest corners, of those the least price can't be told from (within
+    ROUND_BETTER of it): a copy with more corners than another has to show that they are there. None of none."""
+    least = min((q[0] for q in tried), default=0.0)
+    return min((q for q in tried if q[0] <= least + ROUND_BETTER), key=lambda q: (q[2], q[0]), default=None)
+
+
+def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None, price=None):
     """Make repeated shapes exact copies of one of their copies, where that fits as well.
 
     Shapes are gathered into sets of copies: same type and fill, similar size, and one of the symmetry's
@@ -1496,7 +1554,9 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
     each n-th of a polygon going round the centre (_one_round); the one that fits the map best
     (score(shapes), lower better) is kept if it fits at least as well as the shapes did. Copies of a path
     first all get the set's middle width, among those the photo could tell: a copy painted in by the
-    averaging has no flattened crop of its own to read a width from. only: the
+    averaging has no flattened crop of its own to read a width from. price (copy_price): which copy stands
+    for a set of polygons, or which n-th of one going round, is settled by it and not by score, if the shapes as they were
+    do not cost less by ROUND_BETTER. only: the
     indices of the shapes to consider (default all). Returns how many sets were made exact."""
     O = np.asarray(centre, float)
     G = _group(n, mirror_dir)
@@ -1508,14 +1568,13 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
             continue
         if s["type"] == "polygon" and _winds(s, O):
             done[i] = True
-            now = score(shapes)
-            best = None
+            now = price(shapes, [i], [s], len(s["points"]) / n) if price else score(shapes)
+            tried = []
             for t in _one_round(s, O, n):
                 trial = shapes[:i] + [t] + shapes[i + 1:]
-                z = score(trial)
-                if best is None or z < best[0]:
-                    best = (z, t)
-            if best is not None and best[0] <= now:
+                tried.append((price(trial, [i], [s], len(t["points"]) / n) if price else score(trial), t, len(t["points"])))
+            best = _plainest(tried) if price else min(tried, key=lambda q: q[0], default=None)
+            if best is not None and best[0] <= now + (ROUND_BETTER if price else 0):
                 shapes[i] = best[1]
                 made += 1
             continue
@@ -1539,8 +1598,10 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
         for j in members if told else []:
             shapes[j]["width"] = round(float(np.median(told)), 3)
             shapes[j].pop("width_uncertain", None)
-        now = score(shapes)
-        best = None
+        priced = price if s["type"] == "polygon" else None
+        was = [shapes[j] for j in members]
+        now = priced(shapes, members, was, np.mean([len(t["points"]) for t in was])) if priced else score(shapes)
+        tried = []
         samples = {j: _samples(shapes[j]) for j in members}
         for r in members:
             rep = shapes[r]
@@ -1555,10 +1616,10 @@ def replicate(shapes, centre, n, mirror_dir=None, score=None, only=None):
                     t = _mapped(rep, O, G[k])
                     t["id"] = shapes[j].get("id", t.get("id"))
                     trial[j] = t
-            z = score(trial)
-            if best is None or z < best[0]:
-                best = (z, trial)
-        if best is not None and best[0] <= now:
+            z = priced(trial, members, was, len(rep["points"])) if priced else score(trial)
+            tried.append((z, trial, len(rep["points"]) if priced else 0))
+        best = _plainest(tried) if priced else min(tried, key=lambda q: q[0])
+        if best[0] <= now + (ROUND_BETTER if priced else 0):
             shapes[:] = best[1]
             made += 1
     return made
@@ -3806,7 +3867,7 @@ def round_outline(P, circles, ppm):
     return fitted if strays(P, "circle", fitted, ppm) < MIN_AREA_M2 else None
 
 
-def smooth(loops, ppm, given=(), unused=()):
+def smooth(loops, ppm, given=(), unused=(), averaged=False):
     """Fit every edge of every outline to the fewest shared supports, then put each corner where its two
     edges' supports cross.
 
@@ -3820,6 +3881,8 @@ def smooth(loops, ppm, given=(), unused=()):
     else, so edges of shapes far apart share it exactly.
     unused: circles found that the circle choice dropped. An outline that would come out with corners though
     it is one of them (round_outline) is a circle, and its edges set no line for others to share.
+    averaged: the map is averaged over the symmetry, which rounds every point off a little, as the copies' points never
+    fall quite together. A curved edge there no longer than half round a circle SHORT_M across is a bump like a straight one.
     Returns ([(corners px, mids px or None per edge, rms px)] per loop, supports)."""
     tol = LINE_TOL_M * ppm
     sups = [dict(e, pts=[], fixed=True, given=True) for e in given]
@@ -3839,7 +3902,7 @@ def smooth(loops, ppm, given=(), unused=()):
 
     is_round = [None] * len(loops)
     if unused:
-        plain = smooth(loops, ppm, given)
+        plain = smooth(loops, ppm, given, averaged=averaged)
         if len(plain[0]) == len(loops):
             is_round = [None if kind == "circle" else round_outline(np.vstack([e["pts"][:-1] for e in loop]), unused, ppm)
                         for loop, (kind, _, _) in zip(loops, plain[0])]
@@ -3933,14 +3996,18 @@ def smooth(loops, ppm, given=(), unused=()):
         # when it lies on no construction line but both neighbours do (a notch where shapes touch)
         merged = [dict(e) for e in full]
         changed = True
-        while changed and len(merged) > 3:
+        while changed and len(merged) > 2:
             changed = False
             for i, e in enumerate(merged):
                 prv, nxt = merged[i - 1], merged[(i + 1) % len(merged)]
                 free = (not sups[e["sup"]].get("given") and sups[prv["sup"]].get("given")
                         and sups[nxt["sup"]].get("given"))
                 L = float(np.hypot(*(e["pts"][-1] - e["pts"][0])))
-                if sups[e["sup"]]["kind"] != "line" or L > (FREE_GAP_M if free else SHORT_M) * ppm or prv["sup"] == nxt["sup"]:
+                blunt = (averaged and e["circle"] is None
+                         and np.hypot(*np.diff(e["pts"], axis=0).T).sum() <= math.pi / 2 * SHORT_M * ppm)
+                if len(merged) == 3 and not (averaged and "circle" in (sups[prv["sup"]]["kind"], sups[nxt["sup"]]["kind"])):
+                    break                   # two edges left enclose something only if one is curved
+                if not (sups[e["sup"]]["kind"] == "line" or blunt) or L > (FREE_GAP_M if free else SHORT_M) * ppm or prv["sup"] == nxt["sup"]:
                     continue
                 q = _meet(sups[prv["sup"]], sups[nxt["sup"]], e["pts"][len(e["pts"]) // 2])
                 if q is not None and np.hypot(*(q - e["pts"][len(e["pts"]) // 2])) < max(2 * SHORT_M * ppm, 1.5 * L):
@@ -3956,7 +4023,8 @@ def smooth(loops, ppm, given=(), unused=()):
             if strays(P, "polygon", geo, ppm) >= KEPT_M2:
                 geo = (_as_traced(loop) or (None, geo))[1]
         pts, mids = geo
-        if len({(round(float(q[0])), round(float(q[1]))) for q in pts}) < 3:
+        lens = averaged and len(pts) == 2 and any(m is not None for m in mids)
+        if len({(round(float(q[0])), round(float(q[1]))) for q in pts}) < (2 if lens else 3):
             # the corners collapsed (fewer than three apart): the outline as traced, not a shape with no area
             raw = _as_traced(loop)
             if raw is not None:
@@ -4249,7 +4317,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         for h in holes:
             loops.append(h)
             fills.append(1 - val)
-    traced, sups = smooth(loops, ppm, given=elems, unused=unused)
+    traced, sups = smooth(loops, ppm, given=elems, unused=unused, averaged=info["symmetry"]["applied"])
     rounded = sum(bool(q.get("outline")) for q in sups)
     if rounded:
         info["outlines_round"] = rounded
@@ -4331,7 +4399,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             only = {i for i, w in enumerate(which) if rings_m[w][2] == key and shapes[i]["type"] != "arc"}
             arcs_exact += exact_arcs(shapes, Qm, order, mdir,
                                only={i for i, w in enumerate(which) if rings_m[w][2] == key and shapes[i]["type"] == "arc"})
-            sets += replicate(shapes, Qm, order, mdir, score=lambda sh: disagreement(sh, f, flat, C, R), only=only)
+            sets += replicate(shapes, Qm, order, mdir, score=lambda sh: disagreement(sh, f, flat, C, R), only=only,
+                              price=copy_price(f, flat, C, R))
             e = exact_symmetry(shapes, Qm, order, mdir, only=only)
             ex = {k: ex[k] + e[k] for k in ex}
         drop_straight(shapes)
