@@ -20,6 +20,7 @@ baseline, and how far the old numbers still hold, are in
 ~/research/crop-circles-env/bin/python src/benchmark/repeat.py report <dir> --csv <file> --md <file>
 ~/research/crop-circles-env/bin/python src/benchmark/map_bench.py all --jobs 6 --seeds 1-4 --out <dir>   # the probability map
 ~/research/crop-circles-env/bin/python src/benchmark/map_bench.py report <dir> --csv <file> --md <file>
+~/research/crop-circles-env/bin/python src/benchmark/grain_bench.py --seeds 1-4 --jobs 4 --out <dir>    # the same, on coarse grain
 ~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py all --jobs 6 --seeds 1-4 --out <dir>  # two photos together
 ~/research/crop-circles-env/bin/python src/benchmark/pair_bench.py report <dir> --csv <file> --md <file>
 ~/research/crop-circles-env/bin/python src/benchmark/ring_bench.py all --jobs 6 --seeds 1-4 --out <dir>  # the outer ring's edge

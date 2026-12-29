@@ -7,6 +7,7 @@ Needs numpy and OpenCV (the tracing environment, README.md); skipped otherwise:
 
 import functools
 import math
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -288,6 +289,25 @@ class Grain(unittest.TestCase):
 
     def test_without_grain_every_piece_counts(self):
         self.assertFalse(cropmap.doubtful(self.flat, np.zeros_like(self.flat), self.fit).any())
+
+
+@unittest.skipIf(cropmap is None, "needs numpy and OpenCV")
+class NotReadByTheTracer(unittest.TestCase):
+    def test_both_layers_are_drawn_with_the_map_out_of_reach(self):
+        """The map is evidence only: with cropmap.py made impossible to load, a corrected image
+        still becomes shapes, measured and tidied. A change to the map cannot change a drawing while this holds."""
+        code = """
+import sys
+sys.path.insert(0, "src")
+sys.modules["geometry.cropmap"] = None                  # any import of it now fails
+from benchmark import designs, render
+from benchmark import run as bench
+from geometry import rectify, trace, vectorise
+layers, info = bench.stage_a(render.scene(designs.by_name()["ring_5_discs"], "clean", 1))
+assert sorted(layers) == ["idealised", "measured"] and all(shapes for shapes, _ in layers.values()), layers
+"""
+        r = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
 
 
 @unittest.skipIf(cropmap is None, "needs numpy and OpenCV")

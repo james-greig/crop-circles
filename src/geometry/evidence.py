@@ -749,8 +749,25 @@ def record_correction(rec, details, why=None, root=None):
     return ref
 
 
+def map_differs(record):
+    """Why this code would not make a record's crop map as it was made, in words: another map version, other settings.
+    Empty when it would, or when the record has no map. Read off the record; nothing in it is changed."""
+    from geometry import cropmap
+    m = record["map"]
+    if not m:
+        return ""
+    was = {f"{k}.{s}": v for k, d in m["settings"].items() for s, v in d.items() if s != "VERSION"}
+    now_ = {f"{k}.{s}": v for k, d in cropmap.settings().items() for s, v in d.items() if s != "VERSION"}
+    other = [k for k in sorted(set(was) | set(now_)) if was.get(k) != now_.get(k)]
+    said = [f"made by map version {m['version']}, and this code makes version {cropmap.VERSION}"
+            ] if m["version"] != cropmap.VERSION else []
+    return "; ".join(said + (["other settings (" + ", ".join(other) + ")"] if other else []))
+
+
 def record_map(fid, light="field", why=None, root=None):
     """Make the crop map of a formation from its current record's correction and the draft traced on it, and add it.
+    Where the record has a map already, the new record says what made the old one different (map_differs); the old
+    record stays as it was.
     Refused where the saved correction, the image or the draft is not that record's. Returns (ref, digest)."""
     from geometry import cropmap, rectify, trace
     allow(fid, root)
@@ -758,7 +775,8 @@ def record_map(fid, light="field", why=None, root=None):
     rec, draft = rectify.load(fid), trace.load_draft(fid)
     if not was or not rec or not draft:
         raise ValueError(f"{fid}: needs an evidence record, a saved correction and a draft")
-    c = read(was, root)["correction"]
+    old = read(was, root)
+    c = old["correction"]
     image = rectify.IMAGES / f"{fid}.jpg"
     if rec["result"]["H"] != c["H"] or draft["work"]["h_out"] != c["H"] or file_sha256(image) != c["image"]["file_sha256"]:
         raise ValueError(f"{fid}: the saved correction, its image or the draft is not the current record's")
@@ -767,7 +785,9 @@ def record_map(fid, light="field", why=None, root=None):
     with tempfile.TemporaryDirectory() as tmp:
         cropmap.save(m, Path(tmp) / "map.npz")
         keep(Path(tmp) / "map.npz", fid, digest)
-    ref = add(fid, {"map": _map_section(m, digest, c["image"]["file_sha256"])}, why or "crop map added",
+    said = "crop map made again: the old one was " + (map_differs(old) or "made by the same map version and settings")
+    ref = add(fid, {"map": _map_section(m, digest, c["image"]["file_sha256"])},
+              why or (said if old["map"] else "crop map added"),
               ["evidence", "cropmap", "vectorise", "trace", "rectify", "homography"], root=root)
     return ref, digest
 
@@ -843,10 +863,15 @@ def correction_again(record, camera_section_=None):
 
 
 def map_again(record, image):
-    """The hash of the crop map made again from the record and its corrected image."""
+    """The hash of the crop map made again from the record and its corrected image. Refused, saying why, where this
+    code makes another version of the map or has other settings: its hash would differ, with nothing wrong in the record."""
     import cv2
     from geometry import cropmap
     m, c = record["map"], record["correction"]
+    if map_differs(record):
+        run = next(h for h in record["how_made"] if "map" in h["sections"])
+        raise ValueError(f"{record['formation_id']}: its crop map cannot be checked with this code: {map_differs(record)}. "
+                         f"That is no fault in the record. It was made at commit {run['code']['commit']}")
     if file_sha256(image) != m["made_from"]["corrected_image_sha256"]:
         raise ValueError(f"{image}: not the corrected image the map was made from")
     bgr = cv2.imread(str(image))
@@ -1031,7 +1056,8 @@ def summary(record):
     else:
         lines.append(f"  camera not fitted: {cam['why_not']}")
     lines += [f"  {i + 1}. {s['step']}: {s['did']}" for i, s in enumerate(record["correction"]["steps"])]
-    lines.append(f"  map: {record['map']['sha256'][:16] if record['map'] else 'none'}; "
+    m = record["map"]
+    lines.append(f"  map: {m['sha256'][:16] + ' (map version ' + str(m['version']) + ')' if m else 'none'}; "
                  f"edges: {record['edges']['sha256'][:16] if record['edges'] else 'none'}")
     lines += [f"  not measured: {n['item']} ({n['reason']}): {n['effect']}" for n in record["not_measured"]]
     return "\n".join(lines)
@@ -1083,6 +1109,8 @@ def main():
                     for c in got["checks"] if c["difference"]))
     if got["settings_differ"]:
         print("  settings that differ: " + ", ".join(got["settings_differ"]))
+    if record["map"]:
+        print("  crop map: not made again" + (f" ({map_differs(record)})" if map_differs(record) else ""))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,8 @@
 # Why the crop map read flattened crop small (December 2026)
 
+**Version 6, described here, was never merged by itself.** Its fault on grainy photos ("Correction" below) is mended in
+version 7: `map-grain-2026-12.md`.
+
 Map version 6 (`src/geometry/cropmap.py`). The map is still evidence only: the
 tracer does not read it, so no trace changes.
 

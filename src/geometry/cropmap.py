@@ -117,7 +117,7 @@ VERSION = 7             # 2: brightness places the edges, low contrast per area,
                         # 4: local light no longer follows the crop; lines across the whole field are not followed
                         # 5: those lines run with the marked tramlines; a design's own path is not one of them
                         # 6: at an edge, each crop's brightness is read beside that edge
-                        # 7: ... but not by narrow pieces that may be grain (on trial: docs/notes/map-grain-2026-12.md)
+                        # 7: ... but not by narrow pieces that may be grain (docs/notes/map-grain-2026-12.md)
 
 ASSUMPTIONS = [
     "flattened and standing crop each have one brightness distribution (normal), with a shared spread",

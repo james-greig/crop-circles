@@ -331,6 +331,26 @@ within a tenth of their own stated error. The camera and the correction can also
 be worked out again from the record alone, without the photo (`camera_again`,
 `correction_again`).
 
+### When the crop map's version changes
+
+The map's code has a version (`cropmap.VERSION`, now 7; main went from 5 to 7), and
+the same photo can give another map, with another hash, under each. So:
+
+- **A record keeps the map it was made with.** Its hash, version and settings stay
+  as written. `check` finds nothing wrong with it for being older.
+- **An older map is not called a mismatch.** `map_again` makes a map again only
+  where this code has the version and the settings the record names. Otherwise it
+  refuses and says which differ, and at which commit the map was made; to check
+  the map itself, use that commit. `map_differs` gives the reason alone, `show`
+  gives the map's version, and `again`, which never makes the map again, says so.
+- **A new map is a new record.** `map <id>` adds one beside the old and gives the
+  reason: "crop map made again: the old one was made by map version 5, and this
+  code makes version 7". Measured edges found with the old map stay with the old
+  record and are not carried to the new one.
+
+When version 7 came in, no evidence record had been saved in the repository, so none
+was affected.
+
 ### Corrections with no record
 
 The corrections saved before this are **legacy**. That is read off them
