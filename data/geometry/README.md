@@ -105,6 +105,10 @@ CC-2020-GB-0030 and CC-2023-GB-0003 whole parts are missing because the tracer r
 nothing outside the outermost marked ring. Their corrections were not reviewed by a
 person and are kept in the private cache only (`trial_2026-12-30_ten`).
 
+Those four were traced again the same day with an extent marked round the whole
+design (`docs/notes/outside-ring-2026-12.md`), on the same corrections, and their
+drafts replaced.
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true
