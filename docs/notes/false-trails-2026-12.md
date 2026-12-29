@@ -137,3 +137,9 @@ no path is left out. So the mend changes no saved trace, and helps none of them 
 - A trail left out is drawn as a ragged outline, not removed.
 
 **Seeds.** Chosen on: 150 photos with seeds from 0-97 and 109-165. Check: 166-184, once, now used. 185-203 not touched. 98-100 and 101-108 not used.
+
+## Tests
+
+On this branch: 921 tests run, none fails, 2 skipped. Main has since taken the work on the held-back drawings, which changes `vectorise.py` too. In a trial
+merge with that main (`3c40772`): no conflict; 939 tests run, none fails; the 20 real formations come out as that main draws them, in both layers; on 19 of the
+check's hard photos the measured layer is the one this branch draws.
