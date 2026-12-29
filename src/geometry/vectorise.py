@@ -2785,6 +2785,341 @@ def thin_paths(c, flat, painted, ppm, inside, alone=False):
                        alone=lone)
 
 
+# ---------------------------------------------------------------- curved paths
+
+BEND_SPUR_M = 0.8       # a side branch of a centre line shorter than this is the path's ragged edge: cut off
+BEND_PART_M = 1.2       # a stretch between two junctions shorter than this belongs to a crossing, and is not followed
+BEND_CUT_M = 0.4        # ... and the last of a stretch, this far, is drawn aside into what it meets: left out
+BEND_CLEAR_M = 0.7      # no centre line is read this close to a circle or ring already drawn: it is the ring's edge, or turns along it
+BEND_WIDER = 1.8        # two stretches of one line are not this many times as wide as each other
+BEND_CORNER_DEG = 45.0  # a centre line turning this much within BEND_SPUR_M either way of a point has a corner there: cut
+BEND_TURN_DEG = 40.0    # two stretches may be one line if each points at the other within this ...
+BEND_READ_M = 4.0       # ... and one arc fits the last of both, this far back, ...
+BEND_LINK_M = 0.10      # ... within this (rms), across flattened crop or where the photo shows the path between (JOIN_M, JOIN_RIDGE)
+BEND_STEP_M = 0.25      # a line is read at places this far apart
+BEND_NODE_M = 1.0       # ... and may change from one straight piece or arc to the next at places this far apart
+BEND_PIECE_M = 3.0      # ... a straight piece at least this long, and no more arcs than one for each this many metres
+BEND_GRAIN_M = 1.0      # a centre line strays independently of itself this far on
+BEND_SD_M = 0.05        # ... by this much at least, or by what it strays from a smooth line within a few metres
+BEND_PRICE = 3.0        # every number a line takes costs this much (as chi squared), straight pieces and arcs alike
+BEND_BETTER = 6.0       # arcs must beat straight pieces by this much: straight paths came to 1.4 at most on the photos tried, true curves to 11 as a rule
+BEND_MIN_M = 8.0        # a curve is at least this long, ...
+BEND_STRAY_M = 0.15     # ... its centre line within this of the arcs (rms): a trodden trail swings more
+BEND_FLAT_R_M = 1000.0  # an arc straighter than this is drawn on a circle of this radius (it bows 5 cm in 20 m)
+
+
+def _prune(sk, ppm):
+    """The centre lines sk without the short side branches a ragged edge gives them (BEND_SPUR_M)."""
+    sk = sk.astype(np.uint8)
+    around = np.ones((3, 3), np.uint8)
+    for _ in range(2):
+        nb = cv2.filter2D(sk, -1, np.ones((3, 3), np.float32), borderType=cv2.BORDER_CONSTANT) - sk
+        knots = cv2.dilate(((sk > 0) & (nb >= 3)).astype(np.uint8), around)
+        ends = (sk > 0) & (nb == 1)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(sk & (1 - knots), connectivity=8)
+        at_knot = np.zeros(n, bool)
+        at_knot[np.unique(lab[cv2.dilate(knots, around) > 0])] = True
+        at_end = np.zeros(n, bool)
+        at_end[np.unique(lab[ends])] = True
+        cut = at_knot & at_end & (st[:, cv2.CC_STAT_AREA] < BEND_SPUR_M * ppm)
+        cut[0] = False
+        if not cut.any():
+            break
+        sk = _skeleton(sk & ~cut[lab]).astype(np.uint8)
+    return sk > 0
+
+
+def _cut_corners(chain, ppm):
+    """A stretch of centre line cut where it turns sharply (BEND_CORNER_DEG): where two lines meet it may run from one into the other."""
+    k = max(2, int(BEND_SPUR_M * ppm))
+    if len(chain) <= 2 * k:
+        return [chain]
+    a, b = chain[k:-k] - chain[:-2 * k], chain[2 * k:] - chain[k:-k]
+    turn = np.degrees(np.abs(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1))))
+    out = []
+    while len(turn) and turn.max() > BEND_CORNER_DEG:
+        at = int(np.argmax(turn))
+        turn[max(0, at - k):at + k + 1] = 0
+        out.append(at + k)
+    cuts = [0] + sorted(out) + [len(chain)]
+    return [chain[p:q] for p, q in zip(cuts, cuts[1:])]
+
+
+def _followed(chains, widths, c, flat, ppm):
+    """The stretches of centre line (px points in order) that run on into each other, as one: [points]. Two are one line where
+    each points at the other, one arc fits the ends of both (a straight line is one too), they are about as wide (widths, px),
+    and there is flattened crop between, or the map stands out there as a path does. Each end is joined to one other, the best
+    fits first."""
+    ends = []
+    for i, q in enumerate(chains):
+        k = min(len(q) - 1, max(3, int(1.5 * ppm)))
+        for e, p in enumerate((q, q[::-1])):
+            u = p[0] - p[k]
+            ends.append((i, e, p[0], u / max(np.hypot(*u), 1e-9), p[:int(BEND_READ_M * ppm)]))
+    pairs, least = [], math.cos(math.radians(BEND_TURN_DEG))
+    for n, (i, ei, a, u, p) in enumerate(ends):
+        for j, ej, b, v, q in ends[n + 1:]:
+            gap = b - a
+            far = float(np.hypot(*gap))
+            if i == j or far > JOIN_M * ppm or max(widths[i], widths[j]) > BEND_WIDER * min(widths[i], widths[j]):
+                continue
+            if far > 0.4 * ppm and min(u @ gap, -(v @ gap)) < least * far or -(u @ v) < math.cos(math.radians(2 * BEND_TURN_DEG)):
+                continue
+            both = np.concatenate([p, q])
+            cx, cy, r = fit_circle(both)
+            stray = math.sqrt(float(((np.hypot(both[:, 0] - cx, both[:, 1] - cy) - r) ** 2).mean()))
+            if r < CURVE_R_M[0] * ppm or stray > BEND_LINK_M * ppm:
+                continue
+            if _flat_along(flat, a, b) < JOIN_CORNER_FLAT:
+                w = (widths[i] + widths[j]) / 2
+                ref = float(np.median(np.concatenate([_ridge(c, x[0], x[-1], w, ppm) for x in (p, q)])))
+                between = _ridge(c, a, b, w, ppm)
+                if ref <= 0 or not len(between) or float(np.median(between)) <= JOIN_RIDGE * ref:
+                    continue
+            pairs.append((stray + 0.02 * far, (i, ei), (j, ej)))
+    mate = {}
+    for _, a, b in sorted(pairs):
+        if a not in mate and b not in mate:
+            mate[a], mate[b] = b, a
+    out, used = [], set()
+    for i, e in sorted(((i, e) for i in range(len(chains)) for e in (0, 1)), key=lambda q: (q in mate, q)):
+        if i in used:
+            continue
+        parts = []
+        while i not in used:
+            used.add(i)
+            parts.append(chains[i] if e == 0 else chains[i][::-1])
+            if (i, 1 - e) not in mate:
+                break
+            i, e = mate[(i, 1 - e)]
+        out.append(np.concatenate(parts))
+    return out
+
+
+def _arc_chain(p, cuts, s):
+    """Places s along a smooth chain of arcs, and the way it runs there. p: where it starts (x, y), which way (radians) and
+    each arc's curvature; cuts: how far along it one arc gives way to the next (0 first, one more than arcs)."""
+    X, th = np.zeros((len(s), 2)), np.zeros(len(s))
+    x, a = np.array(p[:2], float), p[2]
+    m = len(p) - 3
+    for k in range(m):
+        on = (s >= cuts[k] if k else s > -np.inf) & (s < cuts[k + 1] if k < m - 1 else s < np.inf)
+        kap = p[3 + k]
+
+        def step(d):
+            h = kap * d / 2
+            return d * np.sinc(h / np.pi), a + h                 # the chord, and the way it runs
+        chord, way = step(s[on] - cuts[k])
+        X[on] = x + chord[:, None] * np.stack([np.cos(way), np.sin(way)], 1)
+        th[on] = a + kap * (s[on] - cuts[k])
+        chord, way = step(cuts[k + 1] - cuts[k])
+        x = x + chord * np.array([math.cos(way), math.sin(way)])
+        a = a + kap * (cuts[k + 1] - cuts[k])
+    return X, th
+
+
+def _fit_arcs(P, s, m, start=None):
+    """(the smooth chain of m equally long arcs nearest to the points P (_arc_chain), where one gives way to the next, s along it, how far
+    each point lies off to its side). start: such a chain of fewer arcs to begin from."""
+    from scipy.optimize import least_squares
+    cuts = np.linspace(0, s[-1], m + 1)
+    if start is None:
+        cx, cy, r = fit_circle(P)
+        k, j = min(len(P) - 1, 6), len(P) // 2
+        d, u, v = P[k] - P[0], P[-1] - P[0], np.array([cx, cy]) - P[j]
+        bend = math.copysign(1 / max(r, 1.0), u[0] * v[1] - u[1] * v[0])
+        p = np.array([*P[0], math.atan2(d[1], d[0]) - bend * float(s[k] - s[0]) / 2, bend])
+    else:
+        old, at = start
+        p = np.r_[old[:3], np.interp((cuts[1:] + cuts[:-1]) / 2, (at[1:] + at[:-1]) / 2, old[3:])]
+
+    def off(p, s, held=True):
+        X, th = _arc_chain(p, cuts, s)
+        d = P - X
+        side = d[:, 1] * np.cos(th) - d[:, 0] * np.sin(th)
+        # how far off to the side says nothing of where along itself the chain lies: held by the mean of that
+        return np.r_[side, (d[:, 0] * np.cos(th) + d[:, 1] * np.sin(th)).mean()] if held else side
+    scale = np.r_[1.0, 1.0, 0.01, np.full(m, 1e-4)]
+    for _ in range(3):
+        p = least_squares(off, p, x_scale=scale, args=(s,), max_nfev=40).x
+        X, th = _arc_chain(p, cuts, s)               # where along the chain each point lies, now that it has moved
+        s = s + (P[:, 0] - X[:, 0]) * np.cos(th) + (P[:, 1] - X[:, 1]) * np.sin(th)
+    return p, cuts, s, off(p, s, False)
+
+
+def _line_cuts(P, s, nodes, most):
+    """[where to cut the points P into 1, 2, ... most straight pieces, each at least BEND_PIECE_M long (nodes' numbers)], each the best
+    of its number."""
+    n = len(nodes)
+    first = np.searchsorted(s, nodes)
+    first[-1] = len(s)
+    S = np.cumsum(np.r_[[np.zeros(6)], np.stack([np.ones(len(P)), *P.T, P[:, 0] ** 2, P[:, 1] ** 2, P[:, 0] * P[:, 1]], 1)], 0)
+    least = max(1, int(math.ceil(BEND_PIECE_M / BEND_NODE_M)))
+    miss = np.full((n, n), np.inf)                  # the squares left by one line from node to node
+    for i in range(n):
+        for j in range(i + least, n):
+            c, x, y, xx, yy, xy = S[first[j]] - S[first[i]]
+            if c >= 4:
+                a, b, d = xx - x * x / c, yy - y * y / c, xy - x * y / c
+                miss[i, j] = max(0.0, (a + b) / 2 - math.hypot((a - b) / 2, d))
+    cost, back, out = miss[0].copy(), [], []
+    for m in range(1, most + 1):
+        if m > 1:
+            tot = cost[:, None] + miss
+            back.append(tot.argmin(0))
+            cost = tot.min(0)
+        if not np.isfinite(cost[-1]):
+            break
+        cuts = [n - 1]
+        for b in back[::-1]:
+            cuts.append(int(b[cuts[-1]]))
+        out.append([0] + cuts[::-1])
+    return out
+
+
+def _fit_corners(P, s, cuts):
+    """How far each of the points P lies off the nearest line of straight pieces that meet at corners, one corner at each of cuts."""
+    k = np.clip(np.searchsorted(cuts, s, side="right") - 1, 0, len(cuts) - 2)
+    t = (s - cuts[k]) / (cuts[k + 1] - cuts[k])
+    V = np.stack([np.interp(cuts, s, P[:, a]) for a in (0, 1)], 1)
+    for _ in range(4):
+        d = np.diff(V, axis=0)
+        N = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-9)[:, None]
+        A = np.zeros((len(P) + 2 * len(V), 2 * len(V)))
+        r = np.arange(len(P))
+        for a in (0, 1):
+            A[r, 2 * k + a], A[r, 2 * k + 2 + a] = (1 - t) * N[k, a], t * N[k, a]
+        A[len(P):] = 0.03 * np.eye(2 * len(V))      # a corner of hardly any turn may lie anywhere along the line: held where it was
+        V = np.linalg.lstsq(A, np.r_[(P * N[k]).sum(1), 0.03 * V.ravel()], rcond=None)[0].reshape(-1, 2)
+    d = np.diff(V, axis=0)
+    N = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-9)[:, None]
+    return ((P - V[k]) * N[k]).sum(1)
+
+
+def _curve_of(P, s, ppm):
+    """(p, cuts, s) of the smooth chain of arcs along the points P (_fit_arcs) if it tells what they do better than straight pieces
+    that meet at corners, by BEND_BETTER, and they keep within BEND_STRAY_M of it; else None.
+
+    Both are one unbroken line, with the same freedom: m straight pieces take 2 m numbers, m arcs running smoothly on 2 m + 1. Each
+    number costs BEND_PRICE, and how far the points lie off counts by its square, in units of what a centre line strays by itself."""
+    L = s[-1]
+    nodes = np.linspace(0, L, max(2, int(round(L / (BEND_NODE_M * ppm))) + 1))
+    # what it strays: from a smooth line within 2 m either way
+    near, stray = 2.0 * ppm, []
+    for a in np.arange(near, L - near + 1, near):
+        k = np.abs(s - a) <= near
+        if k.sum() >= 8:
+            X = np.stack([np.ones(k.sum()), s[k] - a, (s[k] - a) ** 2], 1)
+            stray.append(((P[k] - X @ np.linalg.lstsq(X, P[k], rcond=None)[0]) ** 2).sum(1).mean())
+    sd = max(BEND_SD_M * ppm, math.sqrt(float(np.median(stray))) if stray else 0.0)
+    each = BEND_STEP_M / BEND_GRAIN_M / sd ** 2
+    lines = min(float((_fit_corners(P, s, nodes[c]) ** 2).sum()) * each + 2 * (len(c) - 1) * BEND_PRICE
+                for c in _line_cuts(P, s, nodes, max(1, int(L / (BEND_PIECE_M * ppm)))))
+    best, last = None, None
+    for m in range(1, max(1, int(L / (BEND_PIECE_M * ppm))) + 1):
+        price = (2 * m + 1) * BEND_PRICE
+        if price >= (lines - BEND_BETTER if best is None else best[0]):
+            break
+        p, cuts, along, off = _fit_arcs(P, s, m, last)
+        last = p, cuts
+        v = float((off ** 2).sum()) * each + price
+        if best is None or v < best[0]:
+            best = v, p, cuts, along, off
+    if best is None or lines - best[0] < BEND_BETTER:
+        return None
+    _, p, cuts, along, off = best
+    if math.sqrt(float((off ** 2).mean())) > BEND_STRAY_M * ppm or np.abs(p[3:]).max() * CURVE_R_M[0] * ppm > 1:
+        return None
+    return p, cuts, along
+
+
+def curved_paths(c, flat, painted, ppm, inside):
+    """Curved paths in what the circles leave unexplained, each a smooth chain of arcs: [[(cx, cy, r_in, r_out, t0, t1)]] (px, as
+    ring_arcs gives them).
+
+    thin_paths looks for straight lines only, and thin_curves only in crop the map shows standing: a curved path the map does show
+    came out as a string of straight pieces 7 to 9 m long, each as long as fits within its reach of the curve, with gaps and corners
+    between (CC-2020-GB-0030's petals). Here the same centre lines are followed across crossings and short gaps, and each is told
+    twice: as a smooth chain of arcs, and as straight pieces that meet at corners (_curve_of). It is a curve only if the arcs tell it
+    better by BEND_BETTER, it bows CURVE_SAG_M at least and strays no more than BEND_STRAY_M from them; everything else is left as it
+    was, to thin_paths. Nothing about a design's radii, centres or symmetry is assumed. docs/notes/keep-curves-2026-12.md."""
+    cand = ((flat == 1) & (painted == 0) & (inside > 0)).astype(np.uint8)
+    if cand.sum() == 0:
+        return []
+    dt = cv2.distanceTransform(cand, cv2.DIST_L2, 5)
+    clear = cv2.distanceTransform((painted == 0).astype(np.uint8), cv2.DIST_L2, 5) > BEND_CLEAR_M * ppm
+    sk = _prune(_skeleton(cand) & (2 * dt <= THIN_M * ppm) & (dt > 0), ppm) & clear
+    laid = ((flat == 1) & (inside > 0)).astype(np.uint8)
+    cut = int(BEND_CUT_M * ppm)
+    parts = [q[cut:-cut] for whole in _chains(sk) for q in _cut_corners(whole, ppm) if len(q) >= max(BEND_PART_M * ppm, 2 * cut + 4)]
+    widths = [float(np.median(2 * dt[q[:, 1].astype(int), q[:, 0].astype(int)])) + 1 for q in parts]
+    out = []
+    for P in _followed(parts, widths, c, laid, ppm):
+        if np.hypot(*np.diff(P, axis=0).T).sum() < BEND_MIN_M * ppm:
+            continue
+        wide = 2 * dt[P[:, 1].astype(int), P[:, 0].astype(int)] + 1
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+        # one place each BEND_STEP_M: the mean of the centre line's points there. None where it has none (a gap)
+        bins = (s / (BEND_STEP_M * ppm)).astype(int)
+        n = np.bincount(bins)
+        Q = np.stack([np.bincount(bins, v)[n > 0] / n[n > 0] for v in (*P.T, wide)], 1)
+        Q, wide = Q[:, :2], Q[:, 2]
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
+        if len(Q) < 12:
+            continue
+        got = _curve_of(Q, s, ppm)
+        if got is None:
+            continue
+        p, cuts, along = got
+        lo, mid, hi = np.percentile(wide, [10, 50, 90])
+        if hi - lo > PATH_EVEN * mid + 2.5 or mid > THIN_M * ppm:
+            continue
+        cuts[0], cuts[-1] = float(along.min()), float(along.max())
+        chain = _carried_on(p, cuts, float(mid), laid, painted, ppm)
+        if chain is not None:
+            out.append(chain)
+    return out
+
+
+def _carried_on(p, cuts, width, laid, painted, ppm):
+    """The chain of arcs p (_arc_chain) with its ends carried on over flattened crop to what they run into, as arcs (px); None if it
+    bows too little, or runs along a circle already painted: the sliver a ring's edge leaves."""
+    h, w = laid.shape
+    at = lambda m, X: m[np.clip(np.round(X[:, 1]).astype(int), 0, h - 1), np.clip(np.round(X[:, 0]).astype(int), 0, w - 1)] > 0  # noqa: E731
+    s = np.arange(cuts[0], cuts[-1], 1.0)
+    X, th = _arc_chain(p, np.r_[0.0, cuts[1:]], s)
+    N = np.stack([-np.sin(th), np.cos(th)], 1)
+    chord = (X[-1] - X[0]) / max(np.hypot(*(X[-1] - X[0])), 1e-9)
+    if np.abs((X - X[0]) @ np.array([-chord[1], chord[0]])).max() < CURVE_SAG_M * ppm:
+        return None
+    off = width / 2 + 0.4 * ppm
+    if np.any([at(painted, X + k * off * N) for k in (-1, -0.5, 0.5, 1)], 0).mean() > 0.5:
+        return None
+    ends = [cuts[0], cuts[-1]]
+    base = np.r_[0.0, cuts[1:]]
+    for e, sgn in ((0, -1), (1, 1)):
+        far = ends[e] + sgn * np.arange(1, int(EXTEND_M * ppm) + 1)
+        Y, _ = _arc_chain(p, base, far)
+        ok = at(laid, Y)
+        stop = np.nonzero(at(painted, Y))[0]
+        run = len(ok) if ok.all() else int(np.argmin(ok))
+        if len(stop) and stop[0] <= run:
+            ends[e] = float(far[stop[0]]) + sgn * 0.5 * width        # into the ring it runs to
+        elif run:
+            ends[e] = float(far[run - 1])
+    edges = np.r_[ends[0], base[1:-1], ends[1]]
+    arcs = []
+    for k in range(len(p) - 3):
+        r = 1 / max(abs(p[3 + k]), 1 / (BEND_FLAT_R_M * ppm))
+        (a, b, m), (ta, tb, tm) = _arc_chain(p, base, np.array([edges[k], edges[k + 1], (edges[k] + edges[k + 1]) / 2]))
+        side = 1.0 if p[3 + k] >= 0 else -1.0
+        o = m + side * r * np.array([-math.sin(tm), math.cos(tm)])
+        half = (edges[k + 1] - edges[k]) / 2 / r
+        mid = math.atan2(m[1] - o[1], m[0] - o[0])
+        arcs.append((float(o[0]), float(o[1]), r - width / 2, r + width / 2, mid - half, mid + half))
+    return arcs
+
+
 WALL_MIN_M = 5.0      # a standing wall (thin_paths on the map turned over) at least this long: a laid band's
                       # ragged edge leaves standing specks a few metres long (CC-2021-GB-0007's outer ring: 2.4-4.9 m;
                       # CC-2022-GB-0012's star walls run 5-14 m)
@@ -4248,12 +4583,17 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     info["small_discs"] = len(small)
     if large:
         info["large_discs"] = len(large)
-    paths = thin_paths(c, flat, on_circles, ppm, inside, alone=True)
+    # paths that bend first: the search for straight ones would cut them into straight pieces
+    curved = curved_paths(c, flat, on_circles, ppm, inside)
+    on_curved = paint_arcs(flat.shape, [a for chain in curved for a in chain])
+    if curved:
+        info["curved_paths"] = len(curved)
+    paths = thin_paths(c, flat, np.maximum(on_circles, on_curved), ppm, inside, alone=True)
     if paths:
         paths, bends = round_sided(paths, flat, unused + round_side, ppm)
         if bends:
             info["paths_round"] = bends
-    on_paths = paint_paths(np.zeros_like(painted), paths)
+    on_paths = np.maximum(paint_paths(np.zeros_like(painted), paths), on_curved)
     painted = np.maximum(painted, on_paths)
     # standing walls in flattened crop (the dark lines of CC-2022-GB-0012's star): the same search on the
     # map turned over, in standing crop that a circle painted flattened leaves unexplained
@@ -4280,6 +4620,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         shapes.append({"type": "circle", "cx": x, "cy": y, "r": round(r / ppm, 3), "fill": "flat"})
     shapes += [ring_arc_shape(a, M, ppm) for a in arcs]
     shapes += [dict(ring_arc_shape(a, M, ppm), curve=True) for a in bent]
+    shapes += [dict(ring_arc_shape(a, M, ppm), curve=True) for chain in curved for a in chain]
     for p, q, w in paths:
         shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3)})
     for p, q, w in walls:

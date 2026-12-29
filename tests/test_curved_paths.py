@@ -1,0 +1,118 @@
+"""Thin curved paths are drawn as curves, and straight ones stay straight (docs/notes/keep-curves-2026-12.md).
+
+Each on a made-up crop map whose right answer is known. Needs numpy, scipy and OpenCV (the tracing environment, README.md);
+skipped otherwise.
+"""
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+try:
+    import numpy as np
+    import cv2
+    import scipy  # noqa: F401
+    from geometry import vectorise as vz
+except ImportError:
+    np = cv2 = vz = None
+
+PPM, N = 12.0, 760                     # px a metre, map's side
+
+
+def arc(a, b, bow, n=120):
+    """Points (m, from the map's middle) of the arc from a to b whose middle lies bow metres off the straight line."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    if not bow:
+        return a + np.linspace(0, 1, n)[:, None] * (b - a)
+    L = np.hypot(*(b - a))
+    u = (b - a) / L
+    v = np.array([-u[1], u[0]]) * math.copysign(1, bow)
+    r = (L * L / 4 + bow * bow) / (2 * abs(bow))
+    t = np.linspace(-1, 1, n) * 2 * math.atan2(2 * abs(bow), L)
+    return (a + b) / 2 + v * (abs(bow) - r) + r * (np.sin(t)[:, None] * u + np.cos(t)[:, None] * v)
+
+
+def field(lines, width=0.9, seed=0, ragged=0.05):
+    """curved_paths' arguments: a map in which these paths (points, m) are flattened, their middle lines straying by ragged (m):
+    about what they do on real photos."""
+    m = np.zeros((N, N), np.uint8)
+    for P in lines:
+        cv2.polylines(m, [np.round((np.asarray(P) * PPM + N / 2) * 16).astype(np.int32)], False, 1, int(width * PPM), cv2.LINE_8, 4)
+    rng = np.random.default_rng(seed)
+    dx, dy = (cv2.GaussianBlur(rng.normal(0, 1, (N, N)).astype(np.float32), (0, 0), 0.3 * PPM) for _ in range(2))
+    dx, dy = (d * ragged * PPM / d.std() for d in (dx, dy))
+    y, x = np.mgrid[:N, :N].astype(np.float32)
+    m = cv2.remap(m, x + dx, y + dy, cv2.INTER_NEAREST)
+    c = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5) * 2 - 1
+    return c, m, np.zeros_like(m), PPM, np.ones_like(m)
+
+
+def off(chains, P):
+    """How far (m) the drawn middle lines lie from the points P, at the most, and how much of P has one within 0.3 m."""
+    at = []
+    for cx, cy, r0, r1, t0, t1 in (a for chain in chains for a in chain):
+        t = np.linspace(t0, t1, 200)
+        at.append((np.array([cx, cy]) - N / 2 + (r0 + r1) / 2 * np.stack([np.cos(t), np.sin(t)], 1)) / PPM)
+    d = np.hypot(*(np.concatenate(at)[:, None] - np.asarray(P)[None]).transpose(2, 0, 1))
+    return d.min(1).max(), (d.min(0) < 0.3).mean()
+
+
+@unittest.skipIf(vz is None, "needs numpy, scipy and OpenCV")
+class CurvedPaths(unittest.TestCase):
+    def test_an_arc_is_drawn_as_one_curve(self):
+        for seed in range(4):
+            P = arc((-9, -3), (8, 5), 3.0)
+            got = vz.curved_paths(*field([P], seed=seed))
+            self.assertEqual(len(got), 1)
+            far, share = off(got, P)
+            self.assertLess(far, 0.5)
+            self.assertGreater(share, 0.95)
+            a = got[0][0]
+            self.assertAlmostEqual((a[3] - a[2]) / PPM, 0.9, delta=0.2)
+
+    def test_two_curves_that_cross_are_two_curves(self):
+        two = [arc((-10, -6), (10, 6), 3.0), arc((-10, 6), (10, -6), 3.0)]
+        for seed in range(3):
+            got = vz.curved_paths(*field(two, seed=seed))
+            self.assertEqual(len(got), 2)
+            for P in two:
+                self.assertGreater(off(got, P)[1], 0.9)
+
+    def test_a_curve_of_changing_curvature_is_a_chain_that_runs_smoothly(self):
+        t = np.linspace(0, 1, 300)
+        r, a = 4 + 21 * t ** 1.4, math.radians(170) * t
+        P = np.stack([r * np.cos(a), r * np.sin(a)], 1)
+        got = vz.curved_paths(*field([P]))
+        self.assertEqual(len(got), 1)
+        self.assertGreater(len(got[0]), 1)
+        self.assertGreater(off(got, P)[1], 0.95)
+        for one, two in zip(got[0], got[0][1:]):
+            ends = [[(q[0] + (q[2] + q[3]) / 2 * math.cos(t), q[1] + (q[2] + q[3]) / 2 * math.sin(t)) for t in q[4:]] for q in (one, two)]
+            self.assertLess(min(math.dist(p, q) for p in ends[0] for q in ends[1]), 0.05 * PPM)
+
+    def test_straight_paths_do_not_bend(self):
+        for seed in range(6):
+            lines = [arc((-20, -8), (20, 9), 0), arc((-15, 12), (12, -14), 0)]
+            for ragged in (0.05, 0.12):
+                self.assertEqual(vz.curved_paths(*field(lines, seed=seed, ragged=ragged)), [])
+
+    def test_a_path_with_corners_does_not_bend(self):
+        C = [(-18, -6), (-12, -2.5), (-5.5, -1), (1, -1.8), (7, -4.6)]       # 6 to 7 m a piece, corners of 16 to 20 degrees
+        P = np.concatenate([arc(p, q, 0) for p, q in zip(C, C[1:])])
+        for seed in range(6):
+            for ragged in (0.05, 0.12):
+                self.assertEqual(vz.curved_paths(*field([P], seed=seed, ragged=ragged)), [])
+
+    def test_a_curve_along_a_ring_already_drawn_is_left(self):
+        c, m, _, ppm, inside = field([arc((-9, -3), (8, 5), 3.0)])
+        self.assertEqual(vz.curved_paths(c, m, cv2.dilate(m, np.ones((3, 3), np.uint8)), ppm, inside), [])
+
+    def test_empty_map(self):
+        self.assertEqual(vz.curved_paths(*field([])), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
