@@ -36,3 +36,14 @@ without an extent 3 m clear of the design (controls: 1.4 times the ring's radius
 3. False flattened crop drawn outside the ring on the bare controls: none on clean
    and typical photos; on hard and rough ones no more, for its area, than is falsely
    drawn on standing crop inside the ring.
+
+Changed after a practice run on seed 258 (typical and rough photos) and before the
+check:
+
+- Mark 3 counts false pieces drawn on standing crop or on a wheel track. Pieces drawn
+  on visitors' trampled trails and patches are reported apart, not counted: that crop
+  is flattened, the tracer draws it inside the ring too, and nothing in the change
+  could tell it from design. The practice run drew 1 to 6 such pieces on the controls.
+- Seeds 250-252 in place of 250-257, as four jobs share the Mac: 108 photos with an
+  extent, and the 72 of them that are not controls again without one. Marks are read
+  on the measured layer.
