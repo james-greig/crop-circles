@@ -374,7 +374,7 @@ def scene(case, cond_name, seed=0):
     observed = design | dmg
     lay = np.where(dmg.astype(bool), 0.3, lay)
     flat = np.maximum(cover(shapes, gppm, half, build=case["build"]), dmg)
-    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm, tint)
+    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm, **({} if tint is None else {"tint": tint}))
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
             "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "rng": rng, "gppm": gppm, "half": half}
 
