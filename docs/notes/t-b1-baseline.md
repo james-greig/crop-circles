@@ -2,7 +2,8 @@
 
 **Adopted by James Greig on 2026-12-25 ("Adopt it"), as drafted.** The change is in
 the [change log](../hypotheses.md#change-log). T-B1 has not been run or registered.
-The open definitions at the end are not adopted.
+The open definitions at the end were settled on 2026-12-29, when T-B1 was recorded as
+not run, for too little data: [t-b1-definitions.md](t-b1-definitions.md).
 
 T-B1 asks whether hoax and maker stories bunch in the 14 days after an event: the
 20 formations with the most press, and official UFO statements. The first
