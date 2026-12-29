@@ -47,3 +47,32 @@ check:
 - Seeds 250-252 in place of 250-257, as four jobs share the Mac: 108 photos with an
   extent, and the 72 of them that are not controls again without one. Marks are read
   on the measured layer.
+
+## Result (30 December 2026, run once)
+
+180 photos, none failed. **Not all marks are met.** Shapes found, measured layer:
+
+| Photos | Outside, with an extent | Outside, without | Inside, with | Inside, without |
+|---|---|---|---|---|
+| clean | 143 of 150 (95%) | 1 of 150 | 60 of 60 | 60 of 60 |
+| typical | 146 of 150 (97%) | 0 of 150 | 59 of 60 | 58 of 60 |
+| hard | 142 of 150 (95%) | 2 of 150 | 59 of 60 | 58 of 60 |
+| rough | 108 of 150 (72%) | 2 of 150 | 56 of 60 | 52 of 60 |
+
+1. Shapes outside: met on clean, typical and hard photos; **missed on rough ones**
+   (72%, where the mark was 83%). All but one of the 42 missed parts are thin curved
+   petals (34 of 66 found) or small rings across the main ring (9 of 18), mostly
+   drawn with gaps. Discs, points and the crossing ring were all found.
+2. Shapes inside: met on every kind of photo.
+3. Nothing false on the bare controls: met on clean and typical photos; **missed on
+   hard and rough ones**. Hard: 2 pieces, 16.4 m2 outside and none inside. Rough: 6
+   pieces, 16.8 m2 outside and 4.7 m2 inside, over areas of 1,231 and 960 m2 a photo.
+   That is about 0.15% of the bare field looked at (9 photos each). All but one
+   (13.6 m2) lie within about 2 m of the main ring.
+
+On visitors' trampled crop, which the marks do not count, the controls drew 62 m2
+(clean), 64 (typical), 204 (hard) and 97 (rough) outside the ring.
+
+So an extent brings in parts that were lost before and costs nothing inside the ring,
+but a person has to look at what it drew in the field, and thin paths on rough photos
+still come out with gaps.
