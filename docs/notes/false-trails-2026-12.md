@@ -80,3 +80,31 @@ Marks:
 5. Line on nothing: no more on any of the three.
 6. Small discs (radius under 3 m, under 6 m of edge to see) with a line along half their edge: no fewer. (On the used photos one was lost.)
 7. False path on the rough photos: no more.
+
+## The check: result
+
+Run once, 29 December 2026, code as of `3b5c6a7`. **Six marks are met and one, mark 4, is missed.** Per photo: `data/benchmark/false-trails-2026-12-29.csv`.
+
+| Mark | | before | after | |
+|---|---|---|---|---|
+| 1 | False straight path, hard, m | 1,492 (327) | 658 (152) | met: 56% less |
+| 2 | Shapes found: hard, of 845 / rough, of 455 / typical, of 163 | 628 / 230 / 141 | 628 / 230 / 141 | met; no design down |
+| 3 | Edges found: hard / rough / typical | 1,061 / 417 / 219 | 1,061 / 417 / 219 | met |
+| 4 | Other straight paths, hard, m | 3,712 | 3,654 | **missed: 1.6% less, 1% allowed** |
+| 5 | Line on nothing: hard / rough / typical, m | 405 / 440 / 23 | 397 / 440 / 23 | met |
+| 6 | Small discs with a line: hard, of 20 / rough, of 18 | 18 / 8 | 18 / 8 | met |
+| 7 | False path, rough, m | 192 | 192 | met |
+
+All 36 rough and 20 typical photos are traced exactly as before, so marks 5 to 7 are met there because nothing changes. Line on damage on the hard photos
+rises from 4,939 to 5,229 m: the trails' crop is now drawn as ragged outlines. So the mend does not remove the trails from the drawing; it stops calling
+them straight paths.
+
+**The miss.** Nine paths that do not count as false are left out, 58 m in all, on 8 of the 96 hard photos:
+
+- Five, 42 m, follow the design: a 13.2 m piece (70% of its edges by the design's) on `spokes` seed 168, and pieces of 6.0 to 10.2 m (99 or 100%) on
+  `spokes` and `spokes_one_missing` seed 167, `flower` seed 166 and `meeting_bend_3` seed 172. These are real losses: true paths no longer drawn
+  as paths. No shape or edge is lost by the scorer's count, as their crop is still drawn, as an outline.
+- Four, 16 m, have 35 to 44% of their edges by the design's and most of the rest on damage: just over the line that defines a false path.
+
+The mend was not changed after this. The used photos had shown a loss of 0.2%, and give nothing to choose a better limit by; choosing one from these nine
+paths would be tuning on the check. So the reserve seeds, 185-203, are not used.
