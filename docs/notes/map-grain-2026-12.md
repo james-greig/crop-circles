@@ -184,4 +184,28 @@ Figures: `data/benchmark/map-grain-check-2026-12-27.csv` and `map-grain-ordinary
 
 Merged with main (`e0b2882`) for James to decide on, with no change to the map's code but a comment. Versions 5 and 7 were scored again on seeds 1-4, which is a
 repeat and not a new check: the 40 grain photos give the same figures to the last digit, and on ordinary photos the gain is the same (hard photos: pixels wrong 0.849 → 0.697%).
-Both misses stand. Figures and what gets worse: `docs/benchmark.md`, "The crop map, version 7". Still to be run: a short check on the 20 real photos.
+Both misses stand. Figures and what gets worse: `docs/benchmark.md`, "The crop map, version 7".
+
+### The 20 real photos again, with the code on main
+
+Run on 29 December 2026 with versions 5, 6 (as a control) and 7, in both lights, on one Mac: 120 maps, none failed. The rule is the one above: a photo is
+affected when the added round specks come to at least 1% of version 5's flattened crop and are on average nearer standing crop's brightness.
+
+**Version 7 affects none of the 20 in either light. Version 6 affects 7 in field light and 6 in local light.** Every photo where version 6 adds 1% or more:
+
+| Added round specks, % of version 5's flattened crop | version 6, field | version 7, field | version 6, local | version 7, local |
+|---|---|---|---|---|
+| CC-2021-GB-0017 | 6.65 | 0.24 | 6.95 | 0.22 |
+| CC-2023-GB-0005 (not affected: brightness 0.56 and 0.64) | 4.58 | 0.10 | 2.77 | 0.11 |
+| CC-2020-GB-0023 | 3.71 | 0.62 | 3.37 | 0.38 |
+| CC-2020-GB-0005 | 2.21 | 0.58 | 2.21 | 0.77 |
+| CC-2023-XX-0002 (under 1% in local light) | 2.20 | 0.26 | 0.97 | 0.29 |
+| CC-2022-GB-0007 | 2.04 | 0.39 | 2.44 | 0.43 |
+| CC-2022-GB-0004 | 1.41 | 0.08 | 1.27 | 0.08 |
+| CC-2020-GB-0007 | 1.29 | 0.32 | 1.28 | 0.33 |
+
+- On the other 12, version 7 adds 0.49% at most. Its total flattened area is within 0.54% of version 5's on all 20.
+- Close-ups of six photos were looked at, and agree: version 6 scatters false flattened crop over standing crop, version 7 leaves small patches.
+- **Not the same figures as the first count above.** That count's script was not kept, so "broad" flattened crop was defined again, before any figure was seen:
+  what is left of version 5's after an opening with a disc of 0.5 m radius. That is why the affected photos of version 6 differ. Compare versions within one count only.
+- It settles only this fault: no truth is known on real photos, so it does not show that version 7's edges are right.

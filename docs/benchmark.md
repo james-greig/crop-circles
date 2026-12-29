@@ -2311,8 +2311,10 @@ each kind, field light, means (`data/benchmark/map-v5-v7-main-2026-12-29.csv`; t
   hard photos are worse, close_rings on seed 1 by 0.19 points.
 - **Marks.** Version 7 missed two of the four marks set before it was built, and missed them again on seeds 13-14: false crop round specks no more than
   version 5's (0.2 and 0.5% over there), and within 5% of version 6 on ordinary photos. It passed its one check on looser limits set beforehand.
-- **Not measured again:** the lean in millimetres and disc radii, whose scripts are not in the repository, and version 6. A short check of this code on
-  the 20 real photos is still to be run.
+- **Not measured again:** the lean in millimetres and disc radii, whose scripts are not in the repository, and version 6 on synthetic photos.
+- **The 20 real photos** (29 December, one Mac, field and local light): version 7 adds false flattened crop round specks of at most 0.62% (field) and
+  0.77% (local) of version 5's flattened crop, against a limit of 1%, so no photo is affected. Version 6, run as a control, adds up to 6.65% and 6.95%.
+  No truth is known there. [Table and limits](notes/map-grain-2026-12.md#the-20-real-photos-again-with-the-code-on-main).
 
 ## History
 
