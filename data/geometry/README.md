@@ -106,7 +106,7 @@ docs/vectoriser-review-2026-12.md).
 
 Accepting is paused (`trace.ACCEPT_PAUSED`) while the vectoriser is rebuilt:
 no trace is added or replaced until there is a benchmark to judge it by. James
-made exceptions on 2026-12-25, 2026-12-27 and 2026-12-28 (next three sections).
+made exceptions on 2026-12-25, 2026-12-27, 2026-12-28 and 2026-12-29 (next four sections).
 
 ## Re-traces of 2026-12-25
 
@@ -179,7 +179,8 @@ The trace on the earlier correction was not used: its idealised layer took on
 10-fold symmetry, lost the straight paths and gained a ring the photo doesn't
 show (0.640).
 
-The other three of the seven, and CC-2021-GB-0001, keep their earlier records.
+The other three of the seven, and CC-2021-GB-0001, kept their earlier records then
+(CC-2022-GB-0011 was replaced on 2026-12-29).
 
 ## Re-traces of 2026-12-27
 
@@ -255,6 +256,33 @@ moves by more than 0.01 m.
 Seven were held back, because the new drawing has faults the saved one does not: CC-2020-GB-0005,
 CC-2021-GB-0004, CC-2021-GB-0010, CC-2021-GB-0015, CC-2021-GB-0017, CC-2022-GB-0011 and CC-2023-XX-0002.
 The other six showed no real change and were left.
+
+## Re-traces of 2026-12-29
+
+The seventeen were traced again with the tracer on main at `548ed8a`, which keeps one copy's
+flaw from being spread to every repeat of the tidied design (docs/notes/held-drawings-2026-12.md).
+James saw each beside its saved trace and had these eight replaced. Overlap of the drawing the site
+shows with the crop map, before and after:
+
+- CC-2020-GB-0014: 0.845 to 0.844. The false neck below the central pentagon is gone
+- CC-2020-GB-0024: 0.856 to 0.855. The petals' round ends are rounder
+- CC-2021-GB-0004: 0.876 to 0.872. The false notches round the central shape are gone
+- CC-2021-GB-0010: 0.883 to 0.881. The small bumps round the central disc are gone
+- CC-2021-GB-0021: 0.932 to 0.931. The central disc is round, not many-sided
+- CC-2022-GB-0004: 0.851 to 0.849. Cleaner inner points
+- CC-2023-XX-0002: 0.824 to 0.824. The points and the thin gaps inside the ring are cleaner
+- CC-2022-GB-0011: 0.881 to 0.889, each against the map of its own corrected photo, so the two do
+  not compare exactly (measured layer 0.912 to 0.908). Traced on its correction of 2026-12-24, which
+  replaces the earlier one. The inner triangles come out whole. The index's width goes from 69.17 m
+  to 69.46 m. Known faults: small kinks where some triangles meet, and some narrow tips are cut short
+
+The drawings were chosen by eye: the overlap falls slightly on most, as a clean point fits a slightly
+blunted map a little worse. On the other seven the corrections and measured layers did not change,
+and no index width moves by more than 0.07 m.
+
+Three were held back: CC-2020-GB-0005 (a gap at one corner of each long cell), CC-2021-GB-0015 (a false
+strip at the left) and CC-2021-GB-0017 (eight of the sixteen cells get one round end where the photo is
+square). The other six showed no real change and were left.
 
 ## The index and the site
 
