@@ -322,6 +322,12 @@ Two kinds of vectors, for two jobs.
      map 4.01 → 4.28% (the speckles are in the map, not the photo's
      design); on CC-2022-GB-0012, two small pieces (1.5 and 2.3 m²),
      5.86 → 5.94%. The other six test formations' traces did not change.
+   - **Shades** (`only_shade`): flattened crop that is only darker than the
+     rest was traced as an island of standing crop. In the measured layer, a
+     standing piece whose edge steps under half as far as the photo's two
+     crops lie apart, whose colour lies between them and which is no more
+     uneven than the crop round it is left out, and listed in the record
+     (`shades_dropped`). See notes/wobbly-outlines-2026-12.md.
    - **Thin paths**: flattened crop narrower than 1.3 m that the circles leave
      is a path, a centre line and a width, not an outline. Such a path is a
      few pixels wide and the map loses it in places, so as outlines the walls

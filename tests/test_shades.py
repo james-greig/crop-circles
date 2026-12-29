@@ -3,6 +3,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -71,6 +72,24 @@ class Shades(unittest.TestCase):
 
     def test_no_crop_of_one_kind_no_judgement(self):
         self.assertIsNone(vz.crop_colours(self.noise, self.inside, self.inside, PPM))
+
+    def test_what_the_measured_layer_left_out_stays_in_the_record(self):
+        """The saved record is the tidied trace's, which leaves no shade out."""
+        ring = {"type": "circle", "x": 0.0, "y": 0.0, "r": 10.0, "fill": "flat"}
+        gone = [{"at": [1.0, 2.0], "m2": 3.0}]
+
+        def traced(*a, idealise=False):
+            info = {"symmetry": {"order": 6, "mirror": None, "centre": [0, 0], "score": 1, "mirror_score": 0, "applied": idealise}}
+            if not idealise:
+                info["shades_dropped"] = gone
+            return {"shapes": [ring], "tramlines": [], "info": info, "round_affine": None, "construction": None}
+        draft = {"formation_id": "CC-2000-GB-0001", "design": {"shapes": [ring]}, "work": {}}
+        with mock.patch.object(vz, "vectorise", traced), mock.patch.object(vz, "outer_ring", lambda d: (9, 10)), \
+                mock.patch.object(vz.cv2, "imread", lambda p: np.zeros((4, 4, 3), np.uint8)), \
+                mock.patch.object(vz.trace, "frame", lambda d: {}), mock.patch("geometry.shapes.validate"):
+            vz.revectorise(draft, "x.jpg")
+        self.assertIn("measured", draft["design"])
+        self.assertEqual(draft["work"]["vectorise"]["shades_dropped"], gone)
 
 
 if __name__ == "__main__":

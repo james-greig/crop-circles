@@ -4677,10 +4677,12 @@ def revectorise(draft, image_path, idealise=True):
     res = vectorise(*args)
     measured = None
     if idealise and res["info"]["symmetry"]["order"] > 1:
-        measured = res["shapes"]
+        measured, shades = res["shapes"], res["info"].get("shades_dropped")
         res = vectorise(*args, idealise=True)
         if not res["info"]["symmetry"]["applied"]:          # averaging would lose too much: one layer, as measured
             measured = None
+        elif shades:          # left out of the measured layer (the tidied one is not judged): the record kept is the tidied one's
+            res["info"]["shades_dropped"] = shades
     design = dict(draft["design"], shapes=res["shapes"], tramlines=res["tramlines"])
     design.pop("measured", None)
     design.pop("idealised", None)
