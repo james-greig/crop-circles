@@ -155,6 +155,47 @@ class Vectorise(unittest.TestCase):
         self.assertLess(wrong, 0.03)
 
 
+@unittest.skipIf(vz is None, "needs numpy and OpenCV")
+class Extent(unittest.TestCase):
+    """Parts outside the main ring: read only within an outline marked round the whole design."""
+    OUT = [(-31.0, 8.0, 3.0), (31.0, 8.0, 2.5)]              # two discs clear of the ring (x, y, r)
+
+    @classmethod
+    def setUpClass(cls):
+        m = truth_mask()
+        for x, y, r in cls.OUT:
+            c = tuple(int(round(v * 16)) for v in trace.to_px(F, (x, y)))
+            cv2.circle(m, c, int(round(r * K * 16)), 1, -1, cv2.LINE_8, 4)
+        box = [trace.to_px(F, q) for q in ((-36, 20), (0, 28), (36, 20), (36, -20), (0, -28), (-36, -20))]
+        img = photo(m)
+        cls.without = vz.vectorise(img, F, None, RING, TRAM)
+        cls.within = vz.vectorise(img, F, None, RING, TRAM, extent=box)
+        cls.bare = vz.vectorise(photo(truth_mask()), F, None, RING, TRAM, extent=box)
+
+    def discs(self, res):
+        return [s for s in res["shapes"] if s["type"] == "circle" and math.hypot(s["cx"], s["cy"]) > 26]
+
+    def test_discs_outside_found_in_the_extent(self):
+        got = self.discs(self.within)
+        self.assertEqual(len(got), 2)
+        for x, y, r in self.OUT:
+            near = min(got, key=lambda s: math.dist((s["cx"], s["cy"]), (x, y)))
+            self.assertLess(math.dist((near["cx"], near["cy"]), (x, y)), 0.15)
+            self.assertAlmostEqual(near["r"], r, delta=0.15)
+        self.assertAlmostEqual(self.within["info"]["beyond_ring"]["reach_m"], 35, delta=0.5)
+
+    def test_nothing_read_outside_without_one(self):
+        self.assertEqual(self.discs(self.without), [])
+        self.assertNotIn("beyond_ring", self.without["info"])
+
+    def test_bare_field_stays_bare(self):
+        """Nothing outside the ring, a wheel track and uneven light there: nothing is drawn there."""
+        drawn = vz.paint(self.bare["shapes"], F, (N, N)).astype(bool)
+        yy, xx = np.mgrid[:N, :N]
+        cx, cy = trace.to_px(F, (0, 0))
+        self.assertEqual(int((drawn & (np.hypot(xx - cx, yy - cy) > 26.5 * K)).sum()), 0)
+
+
 class Frame(unittest.TestCase):
     def test_round_trip_with_rounding(self):
         A = [[1.01, 0.002, -3.0], [0.002, 0.99, 2.5]]
