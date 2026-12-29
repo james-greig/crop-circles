@@ -310,6 +310,7 @@ Benjamini–Hochberg decisions across all of them).
 | H0008 T-M2a(ii) alignments with scheduled monuments | 2026-12-21 | 255,599 vs 219,793, 1.16×, p 0.0001 (222 groups) | 91,322 vs 72,846, 1.25×, p 0.0001 (82 groups) | **Confirmed** |
 | H0009 T-M2b bearings and distance ratios | 2026-12-21 | 91 vs 102, 0.89×, p 0.82 (222 groups) | 4 vs 4, 1.00×, p 0.54 (82 groups) | Not confirmed |
 | H0010 T-C1 weather (CAPE on the night) | 2026-12-23 | mean rank 0.493 among own baseline nights (needs 0.667), p 0.83 (1,842 groups) | mean rank 0.477, p 0.99 (740 groups) | Not confirmed |
+| T-B1 debunking stories around events | — | not run: 59 groups with a day-dated hoax or maker claim, about 107 needed; no usable list of events (change log, 2026-12-29) | — | Not run |
 | T-D2 physical anomalies (per item) | 2026-12-21, per item, not through `confirm.py` | 0 of 63 anomaly items hold up (50 groups) | 0 of 14 (12 groups) | No item holds up ([T-D2](#t-d2-do-physical-anomalies-hold-up)) |
 
 **What H0001 shows.** The exploration excess did not repeat strongly
