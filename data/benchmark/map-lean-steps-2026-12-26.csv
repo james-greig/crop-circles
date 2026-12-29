@@ -1,0 +1,162 @@
+trial,photos,edge,map,points,lean_mm,middle_mm,rms_mm,found_pct
+one step of the map changed,22,disc,version 5,23682,-21.1,-1.8,68.7,96.9
+one step of the map changed,22,disc,no edge step (colour mix alone),23682,0.2,17.5,85.7,96.8
+one step of the map changed,22,disc,local light,23682,-21.3,-1.8,69.1,96.8
+one step of the map changed,22,disc,no 1 px blur of the colour mix,23682,-20.8,-1.6,68.3,96.5
+one step of the map changed,22,disc,levels within 6 m,23682,-25.0,-1.7,78.5,96.6
+one step of the map changed,22,disc,levels within 1.5 m,23682,-11.6,-2.5,42.0,97.3
+one step of the map changed,22,disc,levels within 1 m,23682,-6.8,-2.2,32.4,97.3
+one step of the map changed,22,disc,band 1 px,23682,-15.3,1.4,68.3,97.1
+one step of the map changed,22,disc,band 3 px,23682,-20.7,-1.7,67.8,96.5
+one step of the map changed,22,disc,true flattened level,23682,-3.7,-2.7,23.9,97.3
+one step of the map changed,22,disc,true standing level,23682,-22.2,-2.6,68.5,97.0
+one step of the map changed,22,disc,both levels true,23682,-4.7,-3.8,23.4,97.3
+one step of the map changed,22,disc,"both levels true, band 4 px",23682,-3.5,-3.4,20.9,97.4
+one step of the map changed,22,disc,right reading to start from,23682,-18.5,-1.0,63.5,97.4
+one step of the map changed,22,disc,"right reading, both levels true",23682,-3.4,-3.4,20.7,97.4
+one step of the map changed,22,ring,version 5,73091,-5.2,-1.8,37.7,96.9
+one step of the map changed,22,ring,no edge step (colour mix alone),73091,21.6,32.4,90.0,96.6
+one step of the map changed,22,ring,local light,73091,0.1,0.2,37.1,97.5
+one step of the map changed,22,ring,no 1 px blur of the colour mix,73091,-3.9,-1.0,38.1,95.8
+one step of the map changed,22,ring,levels within 6 m,73091,-17.0,-4.9,52.8,97.0
+one step of the map changed,22,ring,levels within 1.5 m,73091,-1.2,-0.0,37.3,97.0
+one step of the map changed,22,ring,levels within 1 m,73091,-1.2,-0.1,38.7,97.2
+one step of the map changed,22,ring,band 1 px,73091,1.4,4.9,47.3,97.0
+one step of the map changed,22,ring,band 3 px,73091,-9.1,-2.2,63.1,96.5
+one step of the map changed,22,ring,true flattened level,73091,-1.7,-1.1,23.2,97.6
+one step of the map changed,22,ring,true standing level,73091,-6.7,-3.3,36.6,96.9
+one step of the map changed,22,ring,both levels true,73091,-3.2,-2.4,22.8,97.6
+one step of the map changed,22,ring,"both levels true, band 4 px",73091,-2.8,-2.3,20.5,97.9
+one step of the map changed,22,ring,right reading to start from,73091,-1.2,0.8,30.4,98.3
+one step of the map changed,22,ring,"right reading, both levels true",73091,-2.7,-2.3,20.0,98.7
+one step of the map changed,22,standing,version 5,2956,-5.2,-0.4,32.3,99.0
+one step of the map changed,22,standing,no edge step (colour mix alone),2956,8.3,18.1,80.1,98.2
+one step of the map changed,22,standing,local light,2956,-5.1,-0.2,31.7,99.1
+one step of the map changed,22,standing,no 1 px blur of the colour mix,2956,-5.2,-0.3,31.3,98.1
+one step of the map changed,22,standing,levels within 6 m,2956,-9.2,0.0,43.4,99.0
+one step of the map changed,22,standing,levels within 1.5 m,2956,-1.9,0.6,27.7,99.0
+one step of the map changed,22,standing,levels within 1 m,2956,-0.9,0.6,26.3,99.0
+one step of the map changed,22,standing,band 1 px,2956,-1.6,3.7,42.5,98.6
+one step of the map changed,22,standing,band 3 px,2956,-5.7,-0.6,32.3,99.1
+one step of the map changed,22,standing,true flattened level,2956,-0.4,-0.2,21.9,98.9
+one step of the map changed,22,standing,true standing level,2956,-5.5,-1.1,30.4,99.0
+one step of the map changed,22,standing,both levels true,2956,-0.8,-0.4,21.4,98.9
+one step of the map changed,22,standing,"both levels true, band 4 px",2956,-0.7,-0.3,20.5,99.0
+one step of the map changed,22,standing,right reading to start from,2956,-4.0,0.3,30.1,99.1
+one step of the map changed,22,standing,"right reading, both levels true",2956,-0.7,-0.3,20.5,99.0
+one step of the map changed,22,thin path,version 5,9670,12.6,27.4,76.9,91.0
+one step of the map changed,22,thin path,no edge step (colour mix alone),9670,59.2,72.9,102.4,95.3
+one step of the map changed,22,thin path,local light,9670,12.4,25.6,76.3,90.4
+one step of the map changed,22,thin path,no 1 px blur of the colour mix,9670,12.0,31.3,77.8,90.7
+one step of the map changed,22,thin path,levels within 6 m,9670,-3.9,25.2,80.3,92.2
+one step of the map changed,22,thin path,levels within 1.5 m,9670,17.0,23.1,80.2,94.4
+one step of the map changed,22,thin path,levels within 1 m,9670,19.4,21.9,78.4,95.6
+one step of the map changed,22,thin path,band 1 px,9670,11.8,20.8,67.9,95.7
+one step of the map changed,22,thin path,band 3 px,9670,26.3,40.1,87.4,91.1
+one step of the map changed,22,thin path,true flattened level,9670,2.6,1.9,29.9,98.0
+one step of the map changed,22,thin path,true standing level,9670,11.5,27.3,76.8,91.0
+one step of the map changed,22,thin path,both levels true,9670,1.3,0.4,29.8,98.0
+one step of the map changed,22,thin path,"both levels true, band 4 px",9670,2.3,0.5,27.7,98.7
+one step of the map changed,22,thin path,right reading to start from,9670,-13.8,7.4,86.3,97.1
+one step of the map changed,22,thin path,"right reading, both levels true",9670,1.5,0.5,23.5,99.1
+one step of the map changed,22,path,version 5,514,16.5,13.2,26.9,38.7
+one step of the map changed,22,path,no edge step (colour mix alone),514,42.0,34.3,51.7,38.7
+one step of the map changed,22,path,local light,514,16.5,13.2,26.9,38.7
+one step of the map changed,22,path,no 1 px blur of the colour mix,514,17.6,14.5,27.6,38.7
+one step of the map changed,22,path,levels within 6 m,514,21.6,19.7,27.2,38.7
+one step of the map changed,22,path,levels within 1.5 m,514,9.6,5.9,23.3,38.7
+one step of the map changed,22,path,levels within 1 m,514,6.8,4.1,20.6,38.7
+one step of the map changed,22,path,band 1 px,514,18.5,13.9,30.6,38.7
+one step of the map changed,22,path,band 3 px,514,28.3,26.7,33.6,38.7
+one step of the map changed,22,path,true flattened level,514,3.8,2.9,17.6,38.7
+one step of the map changed,22,path,true standing level,514,15.9,12.7,25.9,38.7
+one step of the map changed,22,path,both levels true,514,3.3,2.9,17.9,38.7
+one step of the map changed,22,path,"both levels true, band 4 px",514,3.3,2.9,17.9,38.7
+one step of the map changed,22,path,right reading to start from,514,19.3,16.3,29.1,38.7
+one step of the map changed,22,path,"right reading, both levels true",514,3.3,2.9,17.9,38.7
+one step of the map changed,22,other,version 5,7676,-3.4,-0.9,36.9,99.3
+one step of the map changed,22,other,no edge step (colour mix alone),7676,8.0,21.6,83.6,97.9
+one step of the map changed,22,other,local light,7676,-2.7,-0.6,35.6,99.4
+one step of the map changed,22,other,no 1 px blur of the colour mix,7676,-2.6,-0.5,36.7,98.4
+one step of the map changed,22,other,levels within 6 m,7676,-6.8,-1.4,43.3,99.2
+one step of the map changed,22,other,levels within 1.5 m,7676,-3.7,-0.8,37.4,99.2
+one step of the map changed,22,other,levels within 1 m,7676,-2.9,-0.9,32.3,99.4
+one step of the map changed,22,other,band 1 px,7676,-2.2,2.8,48.0,98.9
+one step of the map changed,22,other,band 3 px,7676,-2.1,-0.6,37.1,99.3
+one step of the map changed,22,other,true flattened level,7676,-3.7,-2.5,30.3,99.4
+one step of the map changed,22,other,true standing level,7676,-4.7,-1.8,35.9,99.4
+one step of the map changed,22,other,both levels true,7676,-4.8,-3.6,30.4,99.4
+one step of the map changed,22,other,"both levels true, band 4 px",7676,-3.8,-3.3,27.8,99.4
+one step of the map changed,22,other,right reading to start from,7676,-1.5,-0.3,36.9,99.3
+one step of the map changed,22,other,"right reading, both levels true",7676,-3.8,-3.3,27.8,99.4
+one step of the map changed,22,all,version 5,117589,-6.9,-0.6,49.2,96.4
+one step of the map changed,22,all,no edge step (colour mix alone),117589,19.1,31.2,89.5,96.4
+one step of the map changed,22,all,local light,117589,-3.6,0.9,48.9,96.7
+one step of the map changed,22,all,no 1 px blur of the colour mix,117589,-6.0,0.0,49.4,95.5
+one step of the map changed,22,all,levels within 6 m,117589,-16.7,-2.8,60.6,96.4
+one step of the map changed,22,all,levels within 1.5 m,117589,-2.0,0.3,43.1,96.8
+one step of the map changed,22,all,levels within 1 m,117589,-0.7,0.1,41.6,97.0
+one step of the map changed,22,all,band 1 px,117589,-1.4,5.2,54.0,96.8
+one step of the map changed,22,all,band 3 px,117589,-8.0,-0.1,64.3,96.1
+one step of the map changed,22,all,true flattened level,117589,-1.8,-1.2,24.4,97.5
+one step of the map changed,22,all,true standing level,117589,-8.2,-2.0,48.5,96.4
+one step of the map changed,22,all,both levels true,117589,-3.2,-2.5,24.1,97.5
+one step of the map changed,22,all,"both levels true, band 4 px",117589,-2.5,-2.3,21.8,97.7
+one step of the map changed,22,all,right reading to start from,117589,-5.7,0.7,45.9,97.9
+one step of the map changed,22,all,"right reading, both levels true",117589,-2.5,-2.3,21.1,98.3
+one thing about the photo changed,22,disc,version 5,23682,-21.1,-1.8,68.7,96.9
+one thing about the photo changed,22,disc,no shading by lay,23682,-2.1,-1.4,21.5,97.2
+one thing about the photo changed,22,disc,half the shading by lay,23682,-5.7,-2.2,31.2,97.2
+one thing about the photo changed,22,disc,"no clouds, no gradient",23682,-21.3,-2.1,68.6,96.9
+one thing about the photo changed,22,disc,no camera noise,23682,-22.1,-2.0,65.8,97.1
+one thing about the photo changed,22,disc,JPEG 95,23682,-19.8,-1.8,65.0,97.2
+one thing about the photo changed,22,disc,no shading at all,23682,-2.0,-1.8,21.7,97.4
+one thing about the photo changed,22,disc,none of these,23682,-1.8,-1.5,13.5,97.7
+one thing about the photo changed,22,ring,version 5,73091,-5.2,-1.8,37.7,96.9
+one thing about the photo changed,22,ring,no shading by lay,73091,2.0,1.2,28.0,96.3
+one thing about the photo changed,22,ring,half the shading by lay,73091,0.1,0.4,30.5,98.2
+one thing about the photo changed,22,ring,"no clouds, no gradient",73091,-6.4,-2.4,39.3,96.9
+one thing about the photo changed,22,ring,no camera noise,73091,-3.8,-1.3,33.9,96.9
+one thing about the photo changed,22,ring,JPEG 95,73091,-4.7,-1.5,38.3,97.9
+one thing about the photo changed,22,ring,no shading at all,73091,1.0,0.7,26.3,98.6
+one thing about the photo changed,22,ring,none of these,73091,3.8,1.3,21.0,99.2
+one thing about the photo changed,22,standing,version 5,2956,-5.2,-0.4,32.3,99.0
+one thing about the photo changed,22,standing,no shading by lay,2956,-0.5,0.3,21.8,99.0
+one thing about the photo changed,22,standing,half the shading by lay,2956,-0.8,0.6,23.1,98.9
+one thing about the photo changed,22,standing,"no clouds, no gradient",2956,-5.3,-0.2,32.9,98.9
+one thing about the photo changed,22,standing,no camera noise,2956,-5.7,-1.0,26.8,99.0
+one thing about the photo changed,22,standing,JPEG 95,2956,-4.9,-0.7,31.1,99.5
+one thing about the photo changed,22,standing,no shading at all,2956,-0.5,0.4,21.1,98.9
+one thing about the photo changed,22,standing,none of these,2956,0.2,0.4,14.5,99.4
+one thing about the photo changed,22,thin path,version 5,9670,12.6,27.4,76.9,91.0
+one thing about the photo changed,22,thin path,no shading by lay,9670,22.2,13.5,48.0,95.9
+one thing about the photo changed,22,thin path,half the shading by lay,9670,18.0,18.4,56.3,96.8
+one thing about the photo changed,22,thin path,"no clouds, no gradient",9670,9.0,26.9,79.1,92.6
+one thing about the photo changed,22,thin path,no camera noise,9670,10.3,24.9,77.3,91.3
+one thing about the photo changed,22,thin path,JPEG 95,9670,11.5,28.7,77.1,92.4
+one thing about the photo changed,22,thin path,no shading at all,9670,20.3,12.0,44.6,98.2
+one thing about the photo changed,22,thin path,none of these,9670,25.1,13.0,43.3,99.1
+one thing about the photo changed,22,path,version 5,514,16.5,13.2,26.9,38.7
+one thing about the photo changed,22,path,no shading by lay,514,1.7,0.3,18.4,38.7
+one thing about the photo changed,22,path,half the shading by lay,514,9.9,6.5,21.4,38.7
+one thing about the photo changed,22,path,"no clouds, no gradient",514,15.7,12.6,26.5,38.7
+one thing about the photo changed,22,path,no camera noise,514,14.9,15.2,22.2,38.7
+one thing about the photo changed,22,path,JPEG 95,514,16.4,13.7,27.0,38.7
+one thing about the photo changed,22,path,no shading at all,514,4.2,4.2,18.0,38.7
+one thing about the photo changed,22,path,none of these,514,4.1,2.6,13.8,38.7
+one thing about the photo changed,22,other,version 5,7676,-3.4,-0.9,36.9,99.3
+one thing about the photo changed,22,other,no shading by lay,7676,-2.2,-1.3,24.7,99.3
+one thing about the photo changed,22,other,half the shading by lay,7676,-1.3,-0.3,28.3,99.3
+one thing about the photo changed,22,other,"no clouds, no gradient",7676,-3.7,-0.8,37.3,99.3
+one thing about the photo changed,22,other,no camera noise,7676,-4.3,-1.6,34.1,99.3
+one thing about the photo changed,22,other,JPEG 95,7676,-3.3,-0.9,34.3,99.6
+one thing about the photo changed,22,other,no shading at all,7676,-2.3,-1.6,25.6,99.3
+one thing about the photo changed,22,other,none of these,7676,-2.0,-1.0,18.5,99.6
+one thing about the photo changed,22,all,version 5,117589,-6.9,-0.6,49.2,96.4
+one thing about the photo changed,22,all,no shading by lay,117589,2.5,1.3,28.7,96.4
+one thing about the photo changed,22,all,half the shading by lay,117589,0.3,0.9,33.2,97.7
+one thing about the photo changed,22,all,"no clouds, no gradient",117589,-8.0,-1.1,50.3,96.5
+one thing about the photo changed,22,all,no camera noise,117589,-6.4,-0.7,46.5,96.4
+one thing about the photo changed,22,all,JPEG 95,117589,-6.4,-0.5,48.4,97.2
+one thing about the photo changed,22,all,no shading at all,117589,1.7,0.8,27.3,98.1
+one thing about the photo changed,22,all,none of these,117589,4.0,1.1,22.2,98.7

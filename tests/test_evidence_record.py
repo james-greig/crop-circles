@@ -573,11 +573,47 @@ class Synthetic(Folder):
         cache = self.root / "cache" / "evidence" / FID
         self.assertEqual(cropmap.digest(cropmap.load(cache / f"{digest[:16]}.npz")), digest)
         self.assertEqual(ev.map_again(r, cache / f"{r['correction']['image']['file_sha256'][:16]}.jpg"), digest)
+        three, _ = ev.record_map(FID)
+        self.assertEqual(ev.read(three)["replaces"]["why"],
+                         "crop map made again: the old one was made by the same map version and settings")
         other = self.draft()
         other["work"]["h_out"] = IDENTITY                                   # traced on another correction
         trace.save_draft(other)
         with self.assertRaisesRegex(ValueError, "not the current record's"):
             ev.record_map(FID)
+
+
+    def test_a_map_of_an_older_version_stays_as_made_and_is_never_called_a_mismatch(self):
+        one = ev.record_correction(self.rec, self.kept)
+        rf.save(dict(self.rec, evidence=one))
+        trace.save_draft(self.draft())
+        newer = {"EDGE_NEAR_M", "EDGE_PRIOR", "EDGE_BLUR_PX", "NARROW_SHOWN", "CHANCE"}         # version 5 had none of them
+        now, had = cropmap.settings(), cropmap.settings()
+        had["cropmap"] = dict({k: v for k, v in had["cropmap"].items() if k not in newer}, VERSION=5)
+        with mock.patch.object(cropmap, "VERSION", 5), mock.patch.object(cropmap, "settings", lambda: had):
+            two, digest = ev.record_map(FID)
+        before = self.path(two).read_bytes()
+        old = ev.read(two)
+        self.assertEqual((old["map"]["version"], old["map"]["sha256"]), (5, digest))
+        self.assertEqual(ev.check(), [])                                    # whole, whatever version this code makes
+        said = ev.map_differs(old)
+        self.assertRegex(said, rf"^made by map version 5, and this code makes version {now['cropmap']['VERSION']}; ")
+        self.assertIn("cropmap.EDGE_NEAR_M", said)
+        self.assertIn("map version 5", ev.summary(old))
+        image = self.root / "cache" / "evidence" / FID / f"{old['correction']['image']['file_sha256'][:16]}.jpg"
+        with self.assertRaisesRegex(ValueError, "made by map version 5.*no fault in the record.*made at commit"):
+            ev.map_again(old, image)
+        self.assertEqual(ev.current(FID), two)                              # looking changes nothing
+        three, _ = ev.record_map(FID)
+        new = ev.read(three)
+        self.assertEqual((new["map"]["version"], ev.map_differs(new)), (cropmap.VERSION, ""))
+        self.assertEqual(new["replaces"], dict(two, why=f"crop map made again: the old one was {said}"))
+        self.assertIn("map version", ev.compare(old, new)["settings_differ"])
+        self.assertEqual(self.path(two).read_bytes(), before)
+        self.assertEqual(ev.check(), [])
+
+    def path(self, ref):
+        return self.root / "evidence" / f"{ref['record']}.json"
 
 
 @unittest.skipIf(np is None, "needs numpy, SciPy and OpenCV (the tracing environment)")
