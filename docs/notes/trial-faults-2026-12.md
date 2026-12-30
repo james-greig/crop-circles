@@ -3,7 +3,9 @@
 Ten new real formations were traced on 30 December 2026 and none came out fault-free. This adds 16 invented designs, with known shapes, whose
 photos show the same kinds of fault, and records how today's tracer does on them. Nothing in the tracer was changed.
 
-"Today's tracer" is `main` at the point this branch was cut; `src/geometry` is the same. Figures are for the measured layer (the trace as read from
+"Today's tracer" is `main` at `10bbc09`. Pull request 123 has since been merged (`061bfcd`): it draws parts outside the ring, but only within an outline
+marked round the whole design. No outline is marked here, and eight of these photos, one from each of eight designs, gave identical results on the newer
+`main`. To test that change, run the set with `--extent`. Figures are for the measured layer (the trace as read from
 the photo) unless they say otherwise. There are 256 photos: 16 designs, seeds 340-343, clean, typical, hard and rough.
 
 ## In short
