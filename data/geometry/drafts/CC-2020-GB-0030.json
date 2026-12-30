@@ -1,8 +1,8 @@
 {
  "formation_id": "CC-2020-GB-0030",
  "status": "draft",
- "note": "The curved petals are drawn as straight lines, some out of place.",
- "traced_at": "2026-12-29T22:01:28+00:00",
+ "note": "The petals are now curves. In the measured layer three of their sides are still straight pieces.",
+ "traced_at": "2026-12-30T20:28:28+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.518401316101374,
@@ -19,56 +19,56 @@
    [0.006479514381, 1.042560796, -1.221421123],
    [1.366353887e-05, 3.564550428e-05, 1.0]
   ],
-  "image": "outside_ring_2026-12-30/images/CC-2020-GB-0030.jpg",
+  "image": "curve_drafts_2026-12-31/images/CC-2020-GB-0030.jpg",
   "extent": [
-   [1053.5, 490.6],
-   [1049.0, 545.5],
-   [1037.4, 599.3],
-   [1019.0, 651.0],
-   [993.9, 699.9],
-   [962.8, 745.1],
-   [926.1, 785.9],
-   [884.4, 821.7],
-   [838.5, 852.0],
-   [789.0, 876.0],
-   [736.8, 893.6],
-   [682.7, 904.5],
-   [627.8, 908.3],
-   [572.7, 905.1],
-   [518.4, 894.8],
-   [465.8, 877.8],
-   [415.9, 854.1],
-   [369.4, 824.1],
-   [327.1, 788.4],
-   [289.8, 747.5],
-   [258.2, 702.1],
-   [232.7, 652.8],
-   [213.8, 600.6],
-   [202.1, 546.3],
-   [197.6, 490.8],
-   [200.5, 435.0],
-   [210.8, 380.1],
-   [228.4, 326.9],
-   [252.9, 276.3],
-   [284.0, 229.3],
-   [321.1, 186.8],
-   [363.6, 149.4],
-   [410.9, 117.9],
-   [461.8, 93.0],
-   [515.7, 74.9],
-   [571.5, 64.0],
-   [628.2, 60.6],
-   [684.8, 64.6],
-   [740.4, 76.1],
-   [793.8, 94.6],
-   [844.3, 120.0],
-   [890.8, 151.7],
-   [932.7, 189.1],
-   [969.1, 231.5],
-   [999.6, 278.2],
-   [1023.6, 328.4],
-   [1040.7, 381.1],
-   [1050.7, 435.4]
+   [1053.2, 490.6],
+   [1048.7, 545.4],
+   [1037.0, 599.3],
+   [1018.7, 650.9],
+   [993.6, 699.7],
+   [962.5, 744.9],
+   [925.9, 785.6],
+   [884.2, 821.5],
+   [838.4, 851.7],
+   [788.9, 875.8],
+   [736.7, 893.3],
+   [682.6, 904.2],
+   [627.8, 908.0],
+   [572.7, 904.8],
+   [518.5, 894.5],
+   [465.9, 877.6],
+   [416.0, 853.8],
+   [369.6, 823.8],
+   [327.3, 788.2],
+   [290.0, 747.3],
+   [258.5, 701.9],
+   [232.9, 652.7],
+   [214.0, 600.5],
+   [202.4, 546.2],
+   [197.9, 490.8],
+   [200.8, 435.0],
+   [211.1, 380.2],
+   [228.7, 327.1],
+   [253.2, 276.5],
+   [284.3, 229.5],
+   [321.3, 187.0],
+   [363.8, 149.6],
+   [411.1, 118.2],
+   [461.9, 93.3],
+   [515.8, 75.2],
+   [571.6, 64.3],
+   [628.2, 60.9],
+   [684.7, 64.9],
+   [740.3, 76.4],
+   [793.6, 94.9],
+   [844.1, 120.3],
+   [890.6, 152.0],
+   [932.5, 189.3],
+   [968.8, 231.7],
+   [999.4, 278.4],
+   [1023.3, 328.5],
+   [1040.4, 381.2],
+   [1050.4, 435.4]
   ],
   "lines_tracer_shapes": 24,
   "round_affine": [
@@ -79,10 +79,10 @@
    "out_of_round_pct": 1.1,
    "edges": {
     "edges": "placed by brightness within 2 px of the colour map's edges",
-    "edge_px": 88267,
-    "placed_px": 38596,
-    "moved_px": 9892,
-    "net_px": 1416
+    "edge_px": 88049,
+    "placed_px": 38560,
+    "moved_px": 9874,
+    "net_px": 1402
    },
    "tracks_not_found": [],
    "thin_crop": "not looked for: brightness does not tell the crops apart",
@@ -100,24 +100,26 @@
     "applied": true,
     "rings_as_seen": 0
    },
+   "curved_paths": 16,
    "small_discs": 0,
    "large_discs": 8,
-   "paths": 37,
+   "paths": 0,
    "curves_seen": 0,
    "curves_copied": 0,
    "widths": {
-    "measured": 18,
-    "uncertain": 19,
+    "measured": 7,
+    "uncertain": 9,
     "blur_px": 2.25
    },
    "curves": 0,
    "exact": {
-    "points": 85,
-    "distinct": 14,
-    "sets_made_exact": 6,
-    "disagree_pct_before": 5.44
+    "points": 11,
+    "distinct": 2,
+    "sets_made_exact": 1,
+    "arcs_made_exact": 16,
+    "disagree_pct_before": 8.33
    },
-   "disagree_pct": 5.09,
+   "disagree_pct": 8.32,
    "construction_found": {
     "lines": 41,
     "circles": 12
@@ -126,7 +128,7 @@
    "shared_arcs": 0,
    "edge_rms_m": 0,
    "circles": [19.04, 18.27, 9.52, 6.88, 10.31],
-   "left_to_polygons": 0.0141
+   "left_to_polygons": 0.0076
   },
   "construction": [],
   "method": "mask"
@@ -136,14 +138,14 @@
   "units": "m",
   "north_deg": null,
   "err_m": 0.2,
-  "scale_rel_err": 0.10020459071320037,
+  "scale_rel_err": 0.10074145125021776,
   "source": {
    "photo": "https://temporarytemples.co.uk/wp-content/uploads/2020/08/DJI_0005-Heytesbury-Wilts-07-08-20-OH.jpg",
-   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.1% out); idealised: map averaged over 8-fold turns and mirror lines; camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k +0.0024, scale sd 0.3%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 10% uncertain",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.1% out); idealised: map averaged over 8-fold turns and mirror lines; camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k +0.0024, scale sd 0.6%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 10% uncertain",
    "by": "trace.py (automatic draft)",
    "reviewed": false,
    "evidence": "legacy: no evidence record",
-   "correction_distance_error_pct": 0.32
+   "correction_distance_error_pct": 0.61
   },
   "shapes": [
    {
@@ -172,402 +174,243 @@
    },
    {
     "type": "circle",
-    "cx": -15.658,
-    "cy": 16.205,
-    "r": 3.15,
+    "cx": -15.66,
+    "cy": 16.211,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle02"
    },
    {
     "type": "circle",
-    "cx": 16.435,
-    "cy": 15.928,
-    "r": 3.15,
+    "cx": 16.441,
+    "cy": 15.93,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle03"
    },
    {
     "type": "circle",
-    "cx": 16.158,
-    "cy": -16.165,
-    "r": 3.15,
+    "cx": 16.16,
+    "cy": -16.171,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle04"
    },
    {
     "type": "circle",
-    "cx": -15.935,
-    "cy": -15.888,
-    "r": 3.15,
+    "cx": -15.941,
+    "cy": -15.89,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle05"
    },
    {
     "type": "circle",
-    "cx": 0.446,
-    "cy": 22.713,
-    "r": 3.15,
+    "cx": 0.449,
+    "cy": 22.719,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle06"
    },
    {
     "type": "circle",
-    "cx": -22.443,
-    "cy": 0.216,
-    "r": 3.15,
+    "cx": -22.449,
+    "cy": 0.219,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle07"
    },
    {
     "type": "circle",
-    "cx": 22.943,
-    "cy": -0.176,
-    "r": 3.15,
+    "cx": 22.949,
+    "cy": -0.179,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle08"
    },
    {
     "type": "circle",
-    "cx": 0.054,
-    "cy": -22.673,
-    "r": 3.15,
+    "cx": 0.051,
+    "cy": -22.679,
+    "r": 3.152,
     "fill": "flat",
     "id": "circle09"
    },
    {
-    "type": "path",
-    "points": [
-     [18.91, -0.355],
-     [14.27, -4.963]
-    ],
-    "width": 0.604,
-    "id": "path01"
+    "type": "arc",
+    "cx": -6.695,
+    "cy": 6.508,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 209.18,
+    "a1": 267.32,
+    "fill": "flat",
+    "id": "arc01"
    },
    {
-    "type": "path",
-    "points": [
-     [-6.739, 7.117],
-     [-4.881, 13.737]
-    ],
-    "width": 0.662,
-    "id": "path02"
+    "type": "arc",
+    "cx": -0.239,
+    "cy": -9.472,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 136.68,
+    "a1": 194.82,
+    "fill": "flat",
+    "id": "arc02"
    },
    {
-    "type": "path",
-    "points": [
-     [-6.861, -6.954],
-     [-5.12, -13.605]
-    ],
-    "width": 0.662,
-    "id": "path03"
+    "type": "arc",
+    "cx": -6.807,
+    "cy": -6.346,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 91.68,
+    "a1": 149.82,
+    "fill": "flat",
+    "id": "arc03"
    },
    {
-    "type": "path",
-    "points": [
-     [-6.847, -6.969],
-     [-13.467, -5.111]
-    ],
-    "width": 0.662,
-    "id": "path04"
+    "type": "arc",
+    "cx": -0.073,
+    "cy": 9.519,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 164.18,
+    "a1": 222.32,
+    "fill": "flat",
+    "id": "arc04"
    },
    {
-    "type": "path",
-    "points": [
-     [7.224, -7.091],
-     [13.875, -5.35]
-    ],
-    "width": 0.662,
-    "id": "path05"
+    "type": "arc",
+    "cx": -9.249,
+    "cy": -0.303,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 254.18,
+    "a1": 312.32,
+    "fill": "flat",
+    "id": "arc05"
    },
    {
-    "type": "path",
-    "points": [
-     [0.326, 9.98],
-     [6.321, 13.348]
-    ],
-    "width": 0.662,
-    "id": "path06"
+    "type": "arc",
+    "cx": -9.242,
+    "cy": 0.509,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 46.68,
+    "a1": 104.82,
+    "fill": "flat",
+    "id": "arc06"
    },
    {
-    "type": "path",
-    "points": [
-     [-6.724, 7.131],
-     [-13.375, 5.39]
-    ],
-    "width": 0.662,
-    "id": "path07"
+    "type": "arc",
+    "cx": 6.616,
+    "cy": -7.037,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 181.68,
+    "a1": 239.82,
+    "fill": "flat",
+    "id": "arc07"
    },
    {
-    "type": "path",
-    "points": [
-     [-9.71, 0.118],
-     [-13.181, -5.817]
-    ],
-    "width": 0.662,
-    "id": "path08"
+    "type": "arc",
+    "cx": 6.738,
+    "cy": 6.965,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 119.18,
+    "a1": 177.32,
+    "fill": "flat",
+    "id": "arc08"
    },
    {
-    "type": "path",
-    "points": [
-     [4.178, 15.636],
-     [5.603, 12.495]
-    ],
-    "width": 0.491,
-    "id": "path09"
+    "type": "arc",
+    "cx": -6.238,
+    "cy": -6.925,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 299.18,
+    "a1": 357.32,
+    "fill": "flat",
+    "id": "arc09"
    },
    {
-    "type": "path",
-    "points": [
-     [5.505, 12.536],
-     [7.541, 7.544]
-    ],
-    "width": 0.501,
-    "id": "path10"
+    "type": "arc",
+    "cx": -6.116,
+    "cy": 7.077,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 1.68,
+    "a1": 59.82,
+    "fill": "flat",
+    "id": "arc10"
    },
    {
-    "type": "path",
-    "points": [
-     [10.21, -0.056],
-     [13.578, -6.051]
-    ],
-    "width": 0.662,
-    "id": "path11"
+    "type": "arc",
+    "cx": 9.742,
+    "cy": -0.469,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 226.68,
+    "a1": 284.82,
+    "fill": "flat",
+    "id": "arc11"
    },
    {
-    "type": "path",
-    "points": [
-     [13.924, -8.485],
-     [12.766, -5.235]
-    ],
-    "width": 0.491,
-    "id": "path12"
+    "type": "arc",
+    "cx": 9.749,
+    "cy": 0.343,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 74.18,
+    "a1": 132.32,
+    "fill": "flat",
+    "id": "arc12"
    },
    {
-    "type": "path",
-    "points": [
-     [-18.413, -0.029],
-     [-13.855, -4.718]
-    ],
-    "width": 0.604,
-    "id": "path13"
+    "type": "arc",
+    "cx": 7.307,
+    "cy": 6.386,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 271.68,
+    "a1": 329.82,
+    "fill": "flat",
+    "id": "arc13"
    },
    {
-    "type": "path",
-    "points": [
-     [-0.125, -18.64],
-     [-4.733, -14.0]
-    ],
-    "width": 0.604,
-    "id": "path14"
+    "type": "arc",
+    "cx": 0.573,
+    "cy": -9.479,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 344.18,
+    "a1": 402.32,
+    "fill": "flat",
+    "id": "arc14"
    },
    {
-    "type": "path",
-    "points": [
-     [5.905, -12.89],
-     [-1.725, -20.917]
-    ],
-    "width": 0.791,
-    "width_uncertain": true,
-    "id": "path15"
+    "type": "arc",
+    "cx": 7.195,
+    "cy": -6.468,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 29.18,
+    "a1": 87.32,
+    "fill": "flat",
+    "id": "arc15"
    },
    {
-    "type": "path",
-    "points": [
-     [0.152, -9.94],
-     [6.087, -13.411]
-    ],
-    "width": 0.662,
-    "id": "path16"
-   },
-   {
-    "type": "path",
-    "points": [
-     [0.348, 9.98],
-     [-5.587, 13.451]
-    ],
-    "width": 0.662,
-    "id": "path17"
-   },
-   {
-    "type": "path",
-    "points": [
-     [0.625, 18.68],
-     [5.233, 14.04]
-    ],
-    "width": 0.604,
-    "id": "path18"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-13.424, 8.525],
-     [-12.266, 5.275]
-    ],
-    "width": 0.491,
-    "id": "path19"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-12.225, 5.373],
-     [-10.221, 0.368]
-    ],
-    "width": 0.501,
-    "id": "path20"
-   },
-   {
-    "type": "path",
-    "points": [
-     [0.174, -9.94],
-     [-5.821, -13.308]
-    ],
-    "width": 0.662,
-    "id": "path21"
-   },
-   {
-    "type": "path",
-    "points": [
-     [13.179, -13.439],
-     [6.64, -13.418]
-    ],
-    "width": 0.604,
-    "id": "path22"
-   },
-   {
-    "type": "path",
-    "points": [
-     [10.305, 6.681],
-     [17.204, 2.598]
-    ],
-    "width": 0.816,
-    "width_uncertain": true,
-    "id": "path23"
-   },
-   {
-    "type": "path",
-    "points": [
-     [0.201, 18.683],
-     [-4.488, 14.125]
-    ],
-    "width": 0.604,
-    "id": "path24"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-18.41, 0.395],
-     [-13.77, 5.003]
-    ],
-    "width": 0.604,
-    "id": "path25"
-   },
-   {
-    "type": "path",
-    "points": [
-     [14.07, 8.285],
-     [12.856, 5.055]
-    ],
-    "width": 0.491,
-    "id": "path26"
-   },
-   {
-    "type": "path",
-    "points": [
-     [10.21, -0.078],
-     [13.681, 5.857]
-    ],
-    "width": 0.662,
-    "id": "path27"
-   },
-   {
-    "type": "path",
-    "points": [
-     [7.239, -7.077],
-     [5.381, -13.697]
-    ],
-    "width": 0.662,
-    "id": "path28"
-   },
-   {
-    "type": "path",
-    "points": [
-     [13.482, -13.142],
-     [13.574, -6.603]
-    ],
-    "width": 0.604,
-    "id": "path29"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-12.912, -13.212],
-     [-6.373, -13.304]
-    ],
-    "width": 0.604,
-    "id": "path30"
-   },
-   {
-    "type": "path",
-    "points": [
-     [18.913, 0.069],
-     [15.933, 3.675]
-    ],
-    "width": 0.591,
-    "id": "path31"
-   },
-   {
-    "type": "path",
-    "points": [
-     [13.412, 13.252],
-     [6.873, 13.344]
-    ],
-    "width": 0.604,
-    "id": "path32"
-   },
-   {
-    "type": "path",
-    "points": [
-     [13.709, 12.949],
-     [13.688, 6.41]
-    ],
-    "width": 0.604,
-    "id": "path33"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-13.209, -12.909],
-     [-13.188, -6.37]
-    ],
-    "width": 0.604,
-    "id": "path34"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-12.679, 13.479],
-     [-6.14, 13.458]
-    ],
-    "width": 0.604,
-    "id": "path35"
-   },
-   {
-    "type": "path",
-    "points": [
-     [7.361, 6.994],
-     [10.97, 6.017]
-    ],
-    "width": 0.766,
-    "id": "path36"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-12.982, 13.182],
-     [-13.424, 8.525]
-    ],
-    "width": 0.591,
-    "id": "path37"
+    "type": "arc",
+    "cx": 0.739,
+    "cy": 9.512,
+    "r_in": 12.701,
+    "r_out": 13.384,
+    "a0": 316.68,
+    "a1": 374.82,
+    "fill": "flat",
+    "id": "arc16"
    }
   ],
   "tramlines": [
@@ -712,326 +555,40 @@
     {
      "type": "path",
      "points": [
-      [-18.873, 0.44],
-      [-13.285, -5.065]
+      [5.749, -12.799],
+      [0.627, -18.722]
      ],
-     "width": 0.622,
+     "width": 0.816,
+     "width_uncertain": true,
      "id": "path01"
     },
     {
      "type": "path",
      "points": [
-      [7.415, -6.099],
-      [5.486, -13.395]
+      [5.703, -12.758],
+      [7.345, -6.083]
      ],
-     "width": 0.627,
+     "width": 0.653,
      "id": "path02"
     },
     {
      "type": "path",
      "points": [
-      [-13.554, -12.785],
-      [-5.405, -12.804]
+      [5.635, 7.505],
+      [13.321, 5.254]
      ],
-     "width": 0.835,
+     "width": 0.972,
+     "width_uncertain": true,
      "id": "path03"
     },
     {
      "type": "path",
      "points": [
-      [-12.657, 13.592],
-      [-3.963, 13.183]
+      [16.493, 2.769],
+      [18.935, -0.361]
      ],
-     "width": 0.788,
+     "width": 0.699,
      "id": "path04"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-7.39, -5.392],
-      [-5.005, -14.299]
-     ],
-     "width": 0.505,
-     "id": "path05"
-    },
-    {
-     "type": "path",
-     "points": [
-      [0.699, 18.599],
-      [5.853, 13.196]
-     ],
-     "width": 0.576,
-     "id": "path06"
-    },
-    {
-     "type": "path",
-     "points": [
-      [5.305, 13.723],
-      [7.435, 6.701]
-     ],
-     "width": 0.713,
-     "width_uncertain": true,
-     "id": "path07"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-0.508, 18.582],
-      [-5.426, 12.406]
-     ],
-     "width": 0.634,
-     "width_uncertain": true,
-     "id": "path08"
-    },
-    {
-     "type": "path",
-     "points": [
-      [13.38, 7.48],
-      [13.4, 4.831]
-     ],
-     "width": 0.829,
-     "width_uncertain": true,
-     "id": "path09"
-    },
-    {
-     "type": "path",
-     "points": [
-      [13.475, -5.149],
-      [13.534, -12.995]
-     ],
-     "width": 0.842,
-     "width_uncertain": true,
-     "id": "path10"
-    },
-    {
-     "type": "path",
-     "points": [
-      [16.942, -3.326],
-      [9.865, -6.746]
-     ],
-     "width": 0.787,
-     "id": "path11"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-13.394, 8.269],
-      [-12.292, 5.477]
-     ],
-     "width": 0.533,
-     "id": "path12"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-12.296, 5.486],
-      [-10.368, 0.601]
-     ],
-     "width": 0.498,
-     "id": "path13"
-    },
-    {
-     "type": "path",
-     "points": [
-      [18.933, 0.098],
-      [15.989, -3.655]
-     ],
-     "width": 0.842,
-     "width_uncertain": true,
-     "id": "path14"
-    },
-    {
-     "type": "path",
-     "points": [
-      [13.38, 5.622],
-      [10.308, -0.106]
-     ],
-     "width": 0.323,
-     "id": "path15"
-    },
-    {
-     "type": "path",
-     "points": [
-      [5.509, -13.37],
-      [0.41, -18.649]
-     ],
-     "width": 0.816,
-     "width_uncertain": true,
-     "id": "path16"
-    },
-    {
-     "type": "path",
-     "points": [
-      [10.071, 0.025],
-      [13.18, -5.287]
-     ],
-     "width": 0.894,
-     "width_uncertain": true,
-     "id": "path17"
-    },
-    {
-     "type": "path",
-     "points": [
-      [13.518, 13.199],
-      [5.401, 13.133]
-     ],
-     "width": 0.835,
-     "id": "path18"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-13.675, -4.826],
-      [-5.801, -7.171]
-     ],
-     "width": 0.739,
-     "id": "path19"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-5.083, 12.527],
-      [-6.84, 7.344]
-     ],
-     "width": 0.526,
-     "id": "path20"
-    },
-    {
-     "type": "path",
-     "points": [
-      [5.435, -13.225],
-      [13.251, -13.397]
-     ],
-     "width": 0.833,
-     "id": "path21"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-5.249, -13.781],
-      [-0.277, -18.653]
-     ],
-     "width": 0.654,
-     "id": "path22"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-13.877, -10.205],
-      [-12.413, -2.987]
-     ],
-     "width": 0.463,
-     "id": "path23"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-13.541, -9.743],
-      [-13.24, -12.832]
-     ],
-     "width": 0.401,
-     "id": "path24"
-    },
-    {
-     "type": "path",
-     "points": [
-      [13.722, 12.612],
-      [13.88, 6.429]
-     ],
-     "width": 0.842,
-     "width_uncertain": true,
-     "id": "path25"
-    },
-    {
-     "type": "path",
-     "points": [
-      [1.606, -11.106],
-      [5.679, -12.989]
-     ],
-     "width": 0.693,
-     "id": "path26"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-9.729, -0.058],
-      [-12.442, -3.649]
-     ],
-     "width": 0.621,
-     "id": "path27"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-13.074, 13.059],
-      [-13.09, 7.962]
-     ],
-     "width": 0.495,
-     "id": "path28"
-    },
-    {
-     "type": "path",
-     "points": [
-      [5.745, 12.664],
-      [1.836, 11.292]
-     ],
-     "width": 0.771,
-     "id": "path29"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-1.711, -10.952],
-      [-5.605, -12.327]
-     ],
-     "width": 0.735,
-     "id": "path30"
-    },
-    {
-     "type": "path",
-     "points": [
-      [16.593, 2.861],
-      [18.768, -0.383]
-     ],
-     "width": 0.717,
-     "id": "path31"
-    },
-    {
-     "type": "path",
-     "points": [
-      [5.646, 7.561],
-      [13.285, 5.113]
-     ],
-     "width": 0.69,
-     "id": "path32"
-    },
-    {
-     "type": "path",
-     "points": [
-      [-4.983, 13.127],
-      [1.167, 9.382]
-     ],
-     "width": 0.712,
-     "width_uncertain": true,
-     "id": "path33"
-    },
-    {
-     "type": "polygon",
-     "points": [
-      [-12.174, 6.143],
-      [-11.394, 5.572],
-      [-6.81, 7.539],
-      [-6.552, 7.784]
-     ],
-     "fill": "flat",
-     "mids": [
-      [-11.966, 5.632],
-      null,
-      null,
-      null
-     ],
-     "err": 0.16,
-     "id": "area01"
     },
     {
      "type": "polygon",
@@ -1049,52 +606,167 @@
       null
      ],
      "err": 0.069,
-     "id": "area02"
+     "id": "area01"
     },
     {
-     "type": "polygon",
-     "points": [
-      [-14.606, 4.708],
-      [-16.203, 3.091],
-      [-15.129, 3.1],
-      [-14.564, 4.019],
-      [-12.554, 5.06],
-      [-12.693, 5.724]
-     ],
+     "type": "arc",
+     "cx": -6.672,
+     "cy": 6.951,
+     "r_in": 13.019,
+     "r_out": 13.658,
+     "a0": 208.46,
+     "a1": 266.05,
      "fill": "flat",
-     "mids": [
-      null,
-      null,
-      [-15.018, 3.645],
-      null,
-      null,
-      null
-     ],
-     "err": 0.105,
-     "id": "area03"
+     "id": "arc01"
     },
     {
-     "type": "polygon",
-     "points": [
-      [8.492, -6.052],
-      [7.735, -7.158],
-      [9.231, -7.061],
-      [9.681, -5.96]
-     ],
+     "type": "arc",
+     "cx": -6.225,
+     "cy": -7.344,
+     "r_in": 13.976,
+     "r_out": 14.662,
+     "a0": 93.72,
+     "a1": 148.31,
      "fill": "flat",
-     "err": 0.03,
-     "id": "area04"
+     "id": "arc02"
     },
     {
-     "type": "polygon",
-     "points": [
-      [-16.383, 3.419],
-      [-16.194, 3.722],
-      [-16.166, 3.447]
-     ],
+     "type": "arc",
+     "cx": -1.034,
+     "cy": -9.214,
+     "r_in": 12.264,
+     "r_out": 12.761,
+     "a0": 134.84,
+     "a1": 198.06,
      "fill": "flat",
-     "err": 0.325,
-     "id": "area05"
+     "width_uncertain": true,
+     "id": "arc03"
+    },
+    {
+     "type": "arc",
+     "cx": 1.206,
+     "cy": 9.961,
+     "r_in": 14.067,
+     "r_out": 14.61,
+     "a0": 166.58,
+     "a1": 219.51,
+     "fill": "flat",
+     "id": "arc04"
+    },
+    {
+     "type": "arc",
+     "cx": -9.39,
+     "cy": 0.106,
+     "r_in": 12.643,
+     "r_out": 13.411,
+     "a0": 251.24,
+     "a1": 309.79,
+     "fill": "flat",
+     "id": "arc05"
+    },
+    {
+     "type": "arc",
+     "cx": -9.071,
+     "cy": 1.27,
+     "r_in": 11.849,
+     "r_out": 12.682,
+     "a0": 45.34,
+     "a1": 107.41,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc06"
+    },
+    {
+     "type": "arc",
+     "cx": 6.743,
+     "cy": -6.937,
+     "r_in": 13.053,
+     "r_out": 13.679,
+     "a0": 181.79,
+     "a1": 240.03,
+     "fill": "flat",
+     "id": "arc07"
+    },
+    {
+     "type": "arc",
+     "cx": 7.947,
+     "cy": 6.148,
+     "r_in": 14.183,
+     "r_out": 14.759,
+     "a0": 121.74,
+     "a1": 174.37,
+     "fill": "flat",
+     "id": "arc08"
+    },
+    {
+     "type": "arc",
+     "cx": -5.221,
+     "cy": 7.734,
+     "r_in": 11.561,
+     "r_out": 12.254,
+     "a0": 359.62,
+     "a1": 421.81,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc09"
+    },
+    {
+     "type": "arc",
+     "cx": 9.729,
+     "cy": 0.128,
+     "r_in": 13.148,
+     "r_out": 13.954,
+     "a0": 227.64,
+     "a1": 286.43,
+     "fill": "flat",
+     "id": "arc10"
+    },
+    {
+     "type": "arc",
+     "cx": 9.732,
+     "cy": -0.499,
+     "r_in": 13.372,
+     "r_out": 14.183,
+     "a0": 73.82,
+     "a1": 130.27,
+     "fill": "flat",
+     "id": "arc11"
+    },
+    {
+     "type": "arc",
+     "cx": 8.005,
+     "cy": 5.373,
+     "r_in": 11.441,
+     "r_out": 12.352,
+     "a0": 268.43,
+     "a1": 331.0,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc12"
+    },
+    {
+     "type": "arc",
+     "cx": 1.23,
+     "cy": -9.248,
+     "r_in": 11.959,
+     "r_out": 12.802,
+     "a0": 342.48,
+     "a1": 403.95,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc13"
+    },
+    {
+     "type": "arc",
+     "cx": 1.017,
+     "cy": 9.379,
+     "r_in": 12.407,
+     "r_out": 13.245,
+     "a0": 315.34,
+     "a1": 375.72,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc14"
     }
    ]
   }

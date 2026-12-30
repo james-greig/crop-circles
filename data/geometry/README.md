@@ -114,6 +114,13 @@ with the tractor tracks found by version 2 of the finder
 (`docs/notes/missed-tracks-2026-12.md`): their main rings went from 61.7 to 54.2 m and
 from 70.2 to 64.8 m across.
 
+The drafts of CC-2020-GB-0009, CC-2020-GB-0030, CC-2021-GB-0009 and CC-2023-GB-0003 were
+corrected and traced again on 2026-12-31 by main 631baed, which draws bending paths as curves
+(`docs/notes/keep-curves-2026-12.md`) and states wider size errors
+(`docs/notes/sure-sizes-2026-12.md`). The petals of CC-2020-GB-0030 are now curves; the tidied
+drawings of the two numbered 0009 look the same, and CC-2023-GB-0003 is no better overall.
+No main ring changed by more than 0.1%.
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true

@@ -2,7 +2,7 @@
  "formation_id": "CC-2020-GB-0009",
  "status": "draft",
  "note": "The upper ring has a gap at its upper left, and the disc in it is broken up. The small discs on the left are ragged, and the left side of the main ring is drawn too thin.",
- "traced_at": "2026-12-30T05:26:20+00:00",
+ "traced_at": "2026-12-30T20:28:21+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.48468698353032286,
@@ -19,7 +19,7 @@
    [-0.01095347194, 1.014198922, 2.45169636],
    [-1.358661845e-05, 1.046872926e-05, 1.0]
   ],
-  "image": "resize_2026-12-30/images/CC-2020-GB-0009.jpg",
+  "image": "curve_drafts_2026-12-31/images/CC-2020-GB-0009.jpg",
   "extent": [
    [1065.5, 683.0],
    [1060.5, 749.1],
@@ -267,15 +267,15 @@
   "formation_id": "CC-2020-GB-0009",
   "units": "m",
   "north_deg": null,
-  "err_m": 0.2,
-  "scale_rel_err": 0.1003037387139682,
+  "err_m": 0.59,
+  "scale_rel_err": 0.10869572208693404,
   "source": {
    "photo": "https://temporarytemples.co.uk/wp-content/uploads/2020/06/DJI_0053-Hunts-Down-nr-Wilton-Wilts-17-06-20-OH.jpg",
-   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (0.75% out); camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k +0.0168, scale sd 0.4%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 10% uncertain; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (0.75% out); camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k +0.0168, scale sd 2.1%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
    "by": "trace.py (automatic draft)",
    "reviewed": false,
    "evidence": "legacy: no evidence record",
-   "correction_distance_error_pct": 0.39
+   "correction_distance_error_pct": 2.13
   },
   "shapes": [
    {
