@@ -229,7 +229,7 @@ def camera_section(sol, entries, n_set, even_asked, why):
         "used": not why, "why_not": why, "version": camera.VERSION, "settings": settings_of(camera),
         "tramline_set": n_set, "tramlines_offered": offered, "tramlines_fitted": fitted, "even_asked": even_asked,
         "fit_for_image": None if why else "ring_assumed", "formation_at_px": sol["at"],
-        "fits": fits, "ring_pull": said.get("ring_pull"),
+        "fits": fits, "ring_pull": said.get("ring_pull"), "possible_shift_pct": said.get("possible_shift_pct"),
         "draws": dict({"count": len(sol["samples"]), "seed": sol["seed"], "columns": list(camera.CAMERA + camera.RING)},
                       **draws),
         "leave_one_out": dict({"tramline_left_out": fitted if sol["jackknife"] else [],
