@@ -1,0 +1,1424 @@
+{
+ "formation_id": "CC-2023-GB-0023",
+ "status": "draft",
+ "note": "The top one of the three small rings is missing from the tidied drawing, though the measured layer has it. One of the short links has a false branch in the measured layer.",
+ "traced_at": "2026-12-30T22:31:01+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.6793666221814344,
+  "centre_px": [342.6808494330295, 257.6745058586207],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 2.4,
+   "brightness_separation_sd": 1.28,
+   "weights_rgb": [0.806, -0.515, -0.292],
+   "band_px": [296.0, 305.1]
+  },
+  "h_out": [
+   [1.010608473, 0.01030036012, 10.53516722],
+   [-0.01049945789, 1.032607141, 18.31269415],
+   [-7.166156474e-06, 3.508229688e-05, 1.0]
+  ],
+  "image": "trial_2026-12-31_small/images/CC-2023-GB-0023.jpg",
+  "lines_tracer_shapes": 11,
+  "round_affine": [
+   [0.9931905797078061, 0.0019202820506478066, 2.6940387320249783],
+   [0.0019202820506478214, 1.0068598191671856, -3.5551320814705036]
+  ],
+  "vectorise": {
+   "out_of_round_pct": 1.43,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 44997,
+    "placed_px": 44997,
+    "moved_px": 12917,
+    "net_px": -5261
+   },
+   "tracks_not_found": [
+    "tramline5"
+   ],
+   "thin_crop": {
+    "length_m": 3.2,
+    "added_px": 152,
+    "lines_m": 12.1,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 220.8,
+    "wandering_m": 28.0
+   },
+   "symmetry": {
+    "order": 3,
+    "mirror": null,
+    "score": 0.532,
+    "mirror_score": 0.599,
+    "centre": [-0.04, -0.0],
+    "applied": true,
+    "rings_as_seen": 0
+   },
+   "curved_paths": 1,
+   "ring_arcs": 48,
+   "small_discs": 0,
+   "paths": 3,
+   "curves_seen": 0,
+   "curves_copied": 0,
+   "widths": {
+    "measured": 4,
+    "uncertain": 12,
+    "blur_px": 2.24
+   },
+   "curves": 0,
+   "exact": {
+    "points": 10,
+    "distinct": 4,
+    "sets_made_exact": 1,
+    "arcs_made_exact": 48,
+    "disagree_pct_before": 6.63
+   },
+   "disagree_pct": 8.03,
+   "construction_found": {
+    "lines": 5,
+    "circles": 10
+   },
+   "shared_lines": 0,
+   "shared_arcs": 0,
+   "edge_rms_m": 0,
+   "circles": [25.82, 25.12, 16.18, 15.47, 9.19, 9.92],
+   "left_to_polygons": 0.0086
+  },
+  "construction": [],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2023-GB-0023",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.48,
+  "scale_rel_err": 0.10655627621121151,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2023/08/DSC5626-Waylands-Smithy-04-08-2023-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.43% out); idealised: map averaged over 3-fold turns; camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k -0.0203, scale sd 1.8%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 1.84
+  },
+  "shapes": [
+   {
+    "type": "ring",
+    "cx": -0.04,
+    "cy": -0.0,
+    "r_in": 25.122,
+    "r_out": 25.823,
+    "id": "ring01"
+   },
+   {
+    "type": "ring",
+    "cx": -0.04,
+    "cy": -0.0,
+    "r_in": 15.468,
+    "r_out": 16.175,
+    "id": "ring02"
+   },
+   {
+    "type": "circle",
+    "cx": 0.199,
+    "cy": 15.848,
+    "r": 9.556,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "circle",
+    "cx": 0.199,
+    "cy": 15.848,
+    "r": 9.556,
+    "fill": "standing",
+    "id": "circle02"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.217,
+    "r_out": 9.865,
+    "a0": 240.25,
+    "a1": 255.04,
+    "fill": "flat",
+    "id": "arc01"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.201,
+    "r_out": 9.912,
+    "a0": 225.47,
+    "a1": 240.26,
+    "fill": "flat",
+    "id": "arc02"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.174,
+    "r_out": 9.88,
+    "a0": 210.68,
+    "a1": 225.47,
+    "fill": "flat",
+    "id": "arc03"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.206,
+    "r_out": 9.868,
+    "a0": 195.89,
+    "a1": 210.68,
+    "fill": "flat",
+    "id": "arc04"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.221,
+    "r_out": 9.933,
+    "a0": 180.59,
+    "a1": 195.89,
+    "fill": "flat",
+    "id": "arc05"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.183,
+    "r_out": 9.92,
+    "a0": 165.81,
+    "a1": 180.59,
+    "fill": "flat",
+    "id": "arc06"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.185,
+    "r_out": 9.885,
+    "a0": 151.02,
+    "a1": 165.81,
+    "fill": "flat",
+    "id": "arc07"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.218,
+    "r_out": 9.897,
+    "a0": 136.23,
+    "a1": 151.02,
+    "fill": "flat",
+    "id": "arc08"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.188,
+    "r_out": 9.905,
+    "a0": 121.45,
+    "a1": 136.23,
+    "fill": "flat",
+    "id": "arc09"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.181,
+    "r_out": 9.968,
+    "a0": 106.15,
+    "a1": 121.45,
+    "fill": "flat",
+    "id": "arc10"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.225,
+    "r_out": 9.969,
+    "a0": 91.36,
+    "a1": 106.15,
+    "fill": "flat",
+    "id": "arc11"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.22,
+    "r_out": 9.91,
+    "a0": 76.57,
+    "a1": 91.35,
+    "fill": "flat",
+    "id": "arc12"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.102,
+    "r_out": 9.904,
+    "a0": 61.79,
+    "a1": 76.58,
+    "fill": "flat",
+    "id": "arc13"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.182,
+    "r_out": 9.901,
+    "a0": 47.0,
+    "a1": 61.79,
+    "fill": "flat",
+    "id": "arc14"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.163,
+    "r_out": 9.883,
+    "a0": 31.7,
+    "a1": 47.0,
+    "fill": "flat",
+    "id": "arc15"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.182,
+    "r_out": 9.966,
+    "a0": 16.91,
+    "a1": 31.7,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc16"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.203,
+    "r_out": 9.931,
+    "a0": 2.13,
+    "a1": 16.92,
+    "fill": "flat",
+    "id": "arc17"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.159,
+    "r_out": 10.319,
+    "a0": 347.34,
+    "a1": 362.12,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc18"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.118,
+    "r_out": 10.079,
+    "a0": 332.55,
+    "a1": 347.33,
+    "fill": "flat",
+    "id": "arc19"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.195,
+    "r_out": 9.953,
+    "a0": 317.26,
+    "a1": 332.55,
+    "fill": "flat",
+    "id": "arc20"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.332,
+    "r_out": 10.099,
+    "a0": 302.47,
+    "a1": 317.25,
+    "fill": "flat",
+    "id": "arc21"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.342,
+    "r_out": 9.933,
+    "a0": 287.67,
+    "a1": 302.46,
+    "fill": "flat",
+    "id": "arc22"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.284,
+    "r_out": 9.912,
+    "a0": 272.89,
+    "a1": 287.68,
+    "fill": "flat",
+    "id": "arc23"
+   },
+   {
+    "type": "arc",
+    "cx": 13.56,
+    "cy": -8.124,
+    "r_in": 9.198,
+    "r_out": 9.878,
+    "a0": 257.59,
+    "a1": 272.89,
+    "fill": "flat",
+    "id": "arc24"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.217,
+    "r_out": 9.865,
+    "a0": 120.25,
+    "a1": 135.04,
+    "fill": "flat",
+    "id": "arc25"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.201,
+    "r_out": 9.912,
+    "a0": 105.47,
+    "a1": 120.26,
+    "fill": "flat",
+    "id": "arc26"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.174,
+    "r_out": 9.88,
+    "a0": 90.68,
+    "a1": 105.47,
+    "fill": "flat",
+    "id": "arc27"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.206,
+    "r_out": 9.868,
+    "a0": 75.89,
+    "a1": 90.68,
+    "fill": "flat",
+    "id": "arc28"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.221,
+    "r_out": 9.933,
+    "a0": 60.59,
+    "a1": 75.89,
+    "fill": "flat",
+    "id": "arc29"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.183,
+    "r_out": 9.92,
+    "a0": 45.81,
+    "a1": 60.59,
+    "fill": "flat",
+    "id": "arc30"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.185,
+    "r_out": 9.885,
+    "a0": 31.02,
+    "a1": 45.81,
+    "fill": "flat",
+    "id": "arc31"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.218,
+    "r_out": 9.897,
+    "a0": 16.23,
+    "a1": 31.02,
+    "fill": "flat",
+    "id": "arc32"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.188,
+    "r_out": 9.905,
+    "a0": 1.45,
+    "a1": 16.23,
+    "fill": "flat",
+    "id": "arc33"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.181,
+    "r_out": 9.968,
+    "a0": 346.15,
+    "a1": 361.45,
+    "fill": "flat",
+    "id": "arc34"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.225,
+    "r_out": 9.969,
+    "a0": 331.36,
+    "a1": 346.15,
+    "fill": "flat",
+    "id": "arc35"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.22,
+    "r_out": 9.91,
+    "a0": 316.57,
+    "a1": 331.35,
+    "fill": "flat",
+    "id": "arc36"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.102,
+    "r_out": 9.904,
+    "a0": 301.79,
+    "a1": 316.58,
+    "fill": "flat",
+    "id": "arc37"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.182,
+    "r_out": 9.901,
+    "a0": 287.0,
+    "a1": 301.79,
+    "fill": "flat",
+    "id": "arc38"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.163,
+    "r_out": 9.883,
+    "a0": 271.7,
+    "a1": 287.0,
+    "fill": "flat",
+    "id": "arc39"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.182,
+    "r_out": 9.966,
+    "a0": 256.91,
+    "a1": 271.7,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc40"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.203,
+    "r_out": 9.931,
+    "a0": 242.13,
+    "a1": 256.92,
+    "fill": "flat",
+    "id": "arc41"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.159,
+    "r_out": 10.319,
+    "a0": 227.34,
+    "a1": 242.12,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc42"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.118,
+    "r_out": 10.079,
+    "a0": 212.55,
+    "a1": 227.33,
+    "fill": "flat",
+    "id": "arc43"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.195,
+    "r_out": 9.953,
+    "a0": 197.26,
+    "a1": 212.55,
+    "fill": "flat",
+    "id": "arc44"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.332,
+    "r_out": 10.099,
+    "a0": 182.47,
+    "a1": 197.25,
+    "fill": "flat",
+    "id": "arc45"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.342,
+    "r_out": 9.933,
+    "a0": 167.67,
+    "a1": 182.46,
+    "fill": "flat",
+    "id": "arc46"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.284,
+    "r_out": 9.912,
+    "a0": 152.89,
+    "a1": 167.68,
+    "fill": "flat",
+    "id": "arc47"
+   },
+   {
+    "type": "arc",
+    "cx": -13.875,
+    "cy": -7.716,
+    "r_in": 9.198,
+    "r_out": 9.878,
+    "a0": 137.59,
+    "a1": 152.89,
+    "fill": "flat",
+    "id": "arc48"
+   },
+   {
+    "type": "path",
+    "points": [
+     [4.938, 7.513],
+     [8.833, 0.211]
+    ],
+    "width": 0.587,
+    "id": "path01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-9.035, 0.555],
+     [-4.659, 7.579]
+    ],
+    "width": 0.587,
+    "id": "path02"
+   },
+   {
+    "type": "path",
+    "points": [
+     [3.977, -8.068],
+     [-4.294, -7.79]
+    ],
+    "width": 0.587,
+    "id": "path03"
+   },
+   {
+    "type": "arc",
+    "cx": -0.097,
+    "cy": 0.043,
+    "r_in": 15.455,
+    "r_out": 16.162,
+    "a0": 53.63,
+    "a1": 124.42,
+    "fill": "flat",
+    "id": "arc49"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [93.491, 54.698],
+     [-98.965, -43.776]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [92.683, 56.089],
+     [-99.711, -42.013]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [103.996, 29.597],
+     [-84.894, -67.557]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline4",
+    "type": "path",
+    "points": [
+     [104.559, 27.51],
+     [-83.853, -68.879]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline5",
+    "type": "path",
+    "points": [
+     [73.959, 79.671],
+     [-107.26, -13.445]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ],
+  "idealised": {
+   "rotation": 3,
+   "mirror_deg": null,
+   "centre": [-0.04, -0.0],
+   "score": 0.532,
+   "mirror_score": 0.599
+  },
+  "measured": {
+   "shapes": [
+    {
+     "type": "ring",
+     "cx": -0.114,
+     "cy": -0.015,
+     "r_in": 25.108,
+     "r_out": 25.806,
+     "id": "ring01"
+    },
+    {
+     "type": "ring",
+     "cx": -0.059,
+     "cy": 0.005,
+     "r_in": 15.475,
+     "r_out": 16.17,
+     "id": "ring02"
+    },
+    {
+     "type": "circle",
+     "cx": 0.198,
+     "cy": 15.943,
+     "r": 9.891,
+     "fill": "flat",
+     "id": "circle01"
+    },
+    {
+     "type": "circle",
+     "cx": 0.255,
+     "cy": 15.927,
+     "r": 9.19,
+     "fill": "standing",
+     "id": "circle02"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.16,
+     "r_out": 10.076,
+     "a0": 119.84,
+     "a1": 133.04,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc01"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 8.933,
+     "r_out": 10.016,
+     "a0": 106.63,
+     "a1": 119.83,
+     "fill": "flat",
+     "id": "arc02"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.091,
+     "r_out": 10.047,
+     "a0": 93.43,
+     "a1": 106.63,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc03"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.215,
+     "r_out": 9.781,
+     "a0": 77.18,
+     "a1": 91.39,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc04"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.109,
+     "r_out": 9.843,
+     "a0": 62.96,
+     "a1": 77.18,
+     "fill": "flat",
+     "id": "arc05"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.218,
+     "r_out": 9.864,
+     "a0": 48.74,
+     "a1": 62.96,
+     "fill": "flat",
+     "id": "arc06"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.2,
+     "r_out": 9.837,
+     "a0": 34.02,
+     "a1": 48.74,
+     "fill": "flat",
+     "id": "arc07"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.202,
+     "r_out": 9.85,
+     "a0": 19.8,
+     "a1": 34.02,
+     "fill": "flat",
+     "id": "arc08"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.122,
+     "r_out": 9.833,
+     "a0": 5.58,
+     "a1": 19.8,
+     "fill": "flat",
+     "id": "arc09"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.166,
+     "r_out": 9.96,
+     "a0": 351.36,
+     "a1": 365.58,
+     "fill": "flat",
+     "id": "arc10"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.155,
+     "r_out": 9.965,
+     "a0": 336.64,
+     "a1": 351.36,
+     "fill": "flat",
+     "id": "arc11"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.215,
+     "r_out": 10.035,
+     "a0": 322.42,
+     "a1": 336.64,
+     "fill": "flat",
+     "id": "arc12"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.17,
+     "r_out": 10.151,
+     "a0": 308.21,
+     "a1": 322.42,
+     "fill": "flat",
+     "id": "arc13"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.14,
+     "r_out": 10.056,
+     "a0": 293.48,
+     "a1": 308.2,
+     "fill": "flat",
+     "id": "arc14"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.209,
+     "r_out": 10.01,
+     "a0": 279.26,
+     "a1": 293.48,
+     "fill": "flat",
+     "id": "arc15"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.197,
+     "r_out": 10.003,
+     "a0": 265.05,
+     "a1": 279.26,
+     "fill": "flat",
+     "id": "arc16"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.244,
+     "r_out": 9.956,
+     "a0": 250.83,
+     "a1": 265.05,
+     "fill": "flat",
+     "id": "arc17"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.284,
+     "r_out": 9.892,
+     "a0": 236.11,
+     "a1": 250.83,
+     "fill": "flat",
+     "id": "arc18"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.118,
+     "r_out": 10.249,
+     "a0": 221.89,
+     "a1": 236.11,
+     "fill": "flat",
+     "id": "arc19"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.135,
+     "r_out": 9.973,
+     "a0": 207.68,
+     "a1": 221.9,
+     "fill": "flat",
+     "id": "arc20"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.19,
+     "r_out": 9.99,
+     "a0": 193.46,
+     "a1": 207.68,
+     "fill": "flat",
+     "id": "arc21"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.174,
+     "r_out": 10.283,
+     "a0": 178.73,
+     "a1": 193.46,
+     "fill": "flat",
+     "id": "arc22"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.162,
+     "r_out": 10.117,
+     "a0": 164.52,
+     "a1": 178.74,
+     "fill": "flat",
+     "id": "arc23"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.078,
+     "r_out": 10.072,
+     "a0": 150.3,
+     "a1": 164.52,
+     "fill": "flat",
+     "id": "arc24"
+    },
+    {
+     "type": "arc",
+     "cx": -13.834,
+     "cy": -7.75,
+     "r_in": 9.141,
+     "r_out": 9.843,
+     "a0": 135.58,
+     "a1": 150.3,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc25"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.923,
+     "r_out": 10.211,
+     "a0": 300.34,
+     "a1": 311.14,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc26"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.235,
+     "r_out": 9.832,
+     "a0": 269.48,
+     "a1": 278.74,
+     "fill": "flat",
+     "width_uncertain": true,
+     "id": "arc27"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.276,
+     "r_out": 9.919,
+     "a0": 259.71,
+     "a1": 269.48,
+     "fill": "flat",
+     "id": "arc28"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.141,
+     "r_out": 9.885,
+     "a0": 241.2,
+     "a1": 255.6,
+     "fill": "flat",
+     "id": "arc29"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.206,
+     "r_out": 9.782,
+     "a0": 226.8,
+     "a1": 241.2,
+     "fill": "flat",
+     "id": "arc30"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.131,
+     "r_out": 9.772,
+     "a0": 212.4,
+     "a1": 226.8,
+     "fill": "flat",
+     "id": "arc31"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.149,
+     "r_out": 9.769,
+     "a0": 198.0,
+     "a1": 212.4,
+     "fill": "flat",
+     "id": "arc32"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.177,
+     "r_out": 9.808,
+     "a0": 183.6,
+     "a1": 198.0,
+     "fill": "flat",
+     "id": "arc33"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.087,
+     "r_out": 9.822,
+     "a0": 169.2,
+     "a1": 183.6,
+     "fill": "flat",
+     "id": "arc34"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.088,
+     "r_out": 9.813,
+     "a0": 154.8,
+     "a1": 169.2,
+     "fill": "flat",
+     "id": "arc35"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.07,
+     "r_out": 9.858,
+     "a0": 140.4,
+     "a1": 154.8,
+     "fill": "flat",
+     "id": "arc36"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.065,
+     "r_out": 9.93,
+     "a0": 126.0,
+     "a1": 140.4,
+     "fill": "flat",
+     "id": "arc37"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.111,
+     "r_out": 9.959,
+     "a0": 111.6,
+     "a1": 126.0,
+     "fill": "flat",
+     "id": "arc38"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.16,
+     "r_out": 9.929,
+     "a0": 97.2,
+     "a1": 111.6,
+     "fill": "flat",
+     "id": "arc39"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.219,
+     "r_out": 9.882,
+     "a0": 82.8,
+     "a1": 97.2,
+     "fill": "flat",
+     "id": "arc40"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.1,
+     "r_out": 9.885,
+     "a0": 68.4,
+     "a1": 82.8,
+     "fill": "flat",
+     "id": "arc41"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.186,
+     "r_out": 9.731,
+     "a0": 54.0,
+     "a1": 68.4,
+     "fill": "flat",
+     "id": "arc42"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.147,
+     "r_out": 9.765,
+     "a0": 39.6,
+     "a1": 54.0,
+     "fill": "flat",
+     "id": "arc43"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.229,
+     "r_out": 9.77,
+     "a0": 25.2,
+     "a1": 39.6,
+     "fill": "flat",
+     "id": "arc44"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.222,
+     "r_out": 9.75,
+     "a0": 10.8,
+     "a1": 25.2,
+     "fill": "flat",
+     "id": "arc45"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.147,
+     "r_out": 9.726,
+     "a0": 356.4,
+     "a1": 370.8,
+     "fill": "flat",
+     "id": "arc46"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.162,
+     "r_out": 10.211,
+     "a0": 342.0,
+     "a1": 356.4,
+     "fill": "flat",
+     "id": "arc47"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.277,
+     "r_out": 10.008,
+     "a0": 327.6,
+     "a1": 342.0,
+     "fill": "flat",
+     "id": "arc48"
+    },
+    {
+     "type": "arc",
+     "cx": 13.434,
+     "cy": -8.089,
+     "r_in": 9.111,
+     "r_out": 10.003,
+     "a0": 312.68,
+     "a1": 327.6,
+     "fill": "flat",
+     "id": "arc49"
+    },
+    {
+     "type": "arc",
+     "cx": -6.312,
+     "cy": -0.145,
+     "r_in": 5.175,
+     "r_out": 5.532,
+     "a0": 96.22,
+     "a1": 137.62,
+     "fill": "flat",
+     "id": "arc50"
+    },
+    {
+     "type": "path",
+     "points": [
+      [4.995, 7.673],
+      [8.761, 0.395]
+     ],
+     "width": 0.518,
+     "id": "path01"
+    },
+    {
+     "type": "path",
+     "points": [
+      [-3.545, 7.229],
+      [-7.647, 4.996]
+     ],
+     "width": 0.458,
+     "width_uncertain": true,
+     "id": "path02"
+    },
+    {
+     "type": "path",
+     "points": [
+      [-4.237, -7.784],
+      [3.933, -8.115]
+     ],
+     "width": 0.585,
+     "id": "path03"
+    },
+    {
+     "type": "path",
+     "points": [
+      [-7.108, 3.425],
+      [-9.324, 0.553]
+     ],
+     "width": 0.614,
+     "id": "path04"
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [-6.794, 5.17],
+      [-6.763, 3.399],
+      [-5.477, 5.681]
+     ],
+     "fill": "flat",
+     "mids": [
+      [-7.323, 4.247],
+      null,
+      null
+     ],
+     "err": 0.175,
+     "id": "area01"
+    },
+    {
+     "type": "arc",
+     "cx": -0.133,
+     "cy": 0.425,
+     "r_in": 15.174,
+     "r_out": 15.83,
+     "a0": 52.43,
+     "a1": 124.6,
+     "fill": "flat",
+     "id": "arc51"
+    }
+   ]
+  }
+ }
+}

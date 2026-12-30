@@ -79,3 +79,19 @@ Fourteen formations, most of the largest losses among them, were laid beside the
 - Fine crop texture at full size seems to do harm that shrinking takes away. Tracing from a somewhat smaller copy may better some full-size drawings. Not tested as such.
 - Ordinary JPEG compression (quality 85) can wreck a trace. It matters for sources that compress.
 - At 550 px one formation in 27 came out inside out. Nothing in the record warned of it.
+
+## Ten real ones
+
+Ten of the 59 were chosen by eye before any was traced, for a mix of bold, thin and finely patterned designs, 600 to 761 px, from 1997 to 2026.
+**Nine give a usable drawing**, now drafts on the site with their faults noted. CC-2015-GB-0008 has no fault that was seen; CC-2026-GB-0013 and CC-2023-GB-0013 are close to their photos.
+
+**One fails: CC-1997-GB-0125.** The finder took one tramline of five, and the correction made from it is badly wrong (the ring 9.7 m across). The five marked by hand
+gave nothing more ("no pair of wheel tracks found at this mark"). Its stated error, 789%, says that it cannot be used. It is not published.
+
+Faults that came up more than once:
+
+- the tidied drawing leaves out parts that the measured layer has: a whole ring in CC-2023-GB-0023, most of the thin paths in CC-2024-GB-0007;
+- tractor tracks are drawn as design where they run through or beside it (CC-2013-GB-0029, CC-2017-GB-0006, the measured layer of CC-2024-GB-0007);
+- the sizes of two are uncertain by 10 to 14%, and say so.
+
+So photos of 600 px and more can be used: 49 of the 59 are left. The 134 of 500 to 599 px have not been tried.
