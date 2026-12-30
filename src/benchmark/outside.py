@@ -19,7 +19,7 @@ inside.
 import cv2
 import numpy as np
 
-from benchmark import render, score
+from benchmark import light, render, score
 
 SPLIT, IN_VIEW, SWALLOWED = 0.2, 0.8, 0.5
 FALSE_M2, FRINGE_M = 0.25, 1.0
@@ -57,6 +57,7 @@ def parts(sc, elems=None):
     x, y, r = render.outer_edge(case)
     beyond, view = np.hypot(X - x, Y - y) > r, in_view(sc, X, Y)
     design, damage = sc["design_mask"].astype(bool), sc["damage_mask"].astype(bool)
+    tufts = None if sc.get("tufts") is None else sc["tufts"] > 0        # small tufts in a part are counted apart (light.tuft_marks)
     out = []
     for i, fill, vis in score.elements(case, ppm, sc["half"], case["build"]) if elems is None else elems:
         share = beyond[vis].mean()
@@ -67,8 +68,11 @@ def parts(sc, elems=None):
             o = own[i0:i1, j0:j1]
             d = _far(o, ppm)
             near = (d > ROUND_M[0]) & (d <= ROUND_M[1]) & (design[i0:i1, j0:j1] != (fill == "flat")) & ~damage[i0:i1, j0:j1]
+            core = _middle(o, ppm)
+            if tufts is not None:
+                core, near = core & ~tufts[i0:i1, j0:j1], near & ~tufts[i0:i1, j0:j1]
             out.append({"shape": i, "side": side, "fill": fill, "m2": round(float(own.sum()) / ppm ** 2, 2), "box": (i0, i1, j0, j1),
-                        "core": _middle(o, ppm), "round": near, "cut": bool(view[own].mean() < IN_VIEW)})
+                        "core": core, "round": near, "cut": bool(view[own].mean() < IN_VIEW)})
     return out
 
 
@@ -127,6 +131,8 @@ def marks(sc, shapes, to_trace, elems=None):
                      "fringe_m2": round(fringe[side], 1),
                      "iou": round(float((t & design & here).sum() / union.sum()), 4) if some else None,
                      "edge_med_m": round(float(np.median(off[edge])), 3) if some and edge.any() else None}
+    if sc["case"].get("tufts"):
+        out["tufts"] = light.tuft_marks(sc, t)
     return score.plain(out)
 
 
@@ -134,7 +140,8 @@ def marks(sc, shapes, to_trace, elems=None):
 
 def columns(m):
     """The numbers of marks() as columns of the results table: in_parts, out_parts, in_found ..."""
-    return {f"{'in' if side == 'inside' else 'out'}_{k}": v for side in SIDES for k, v in m[side].items()}
+    return {f"{'in' if side == 'inside' else 'out'}_{k}": v for side in SIDES for k, v in m[side].items()} | (
+        {f"tuft_{k}": v for k, v in m["tufts"].items()} if m.get("tufts") else {})
 
 
 def _row(ms, side):
@@ -163,4 +170,21 @@ def table(results, conditions):
     for name in dict.fromkeys(r["case"] for r in rs):
         ms = [r["layers"]["measured"]["sides"] for r in rs if r["case"] == name]
         lines += [f"| {name} | {len(ms)} | {side} | {_row(ms, side)} |" for side in SIDES]
-    return lines + [""]
+    return lines + [""] + tuft_table(rs, conditions)
+
+
+def tuft_table(results, conditions):
+    """Markdown: cells filled with small standing tufts (light.py), by stage and condition."""
+    lines = ["Cells filled with small standing tufts. Shown: the trace is standing at the tuft's middle, so a cell left standing whole shows all of its "
+             "tufts: read it with the last column, the flattened crop round them that is left standing.", "",
+             "| Design | Stage | Condition | Layer | Runs | Tufts shown | Crop round them left standing, middle (worst) |", "|---|---|---|---|---|---|---|"]
+    for name in dict.fromkeys(r["case"] for r in results):
+        for st, c in conditions:
+            for layer in ("measured", "idealised"):
+                ms = [r["layers"][layer]["sides"]["tufts"] for r in results if (r["case"], r["stage"], r["condition"]) == (name, st, c)
+                      and "tufts" in r["layers"].get(layer, {}).get("sides", {})]
+                if ms:
+                    shares = [100 * m["standing_share"] for m in ms]
+                    lines.append(f"| {name} | {st} | {c} | {layer} | {len(ms)} | {sum(m['shown'] for m in ms)} of {sum(m['tufts'] for m in ms)} | "
+                                 f"{np.median(shares):.0f}% ({max(shares):.0f}%) |")
+    return lines + [""] if len(lines) > 4 else []

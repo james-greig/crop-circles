@@ -8,6 +8,12 @@ Part 1, parts outside the main ring:
   nothing_outside, nothing_outside_trails, nothing_outside_patchy                          controls: the same design with a bare field round it,
                                                                                            with trampled trails, and with uneven crop
 
+Parts 2 to 5, all inside the ring (light.py draws the light, the tracks and the tufts):
+  diamonds, diamonds_shadow                  blocks of small diamonds, without and with a low sun: shadow along edges and patches of shade
+  light_tracks, changing_tracks              nothing_outside once more, whose tracks are dark, with light tracks and with tracks that come and go
+  curved_petals, spiral_arms                 thin curved path
+  diamonds_tufts                             diamonds once more, a third of the cells filled with small standing tufts
+
 The main ring is the design's largest circle, and only it is marked for the tracer (render.photo), as a person would mark it. outside.py scores what
 lies inside and outside it apart.
 
@@ -20,7 +26,7 @@ import math
 
 import numpy as np
 
-from benchmark import designs
+from benchmark import designs, light
 from benchmark.designs import arc, circle, path, polar, polygon, ring
 
 TRAIL_M = (0.4, 0.7)          # a trail's width
@@ -92,8 +98,43 @@ def _outside():
     return out
 
 
+def _lit():
+    """Parts 2 to 5: low sun, light tracks, thin curves and fine texture."""
+    out = []
+
+    def add(name, shapes, tag, **more):
+        out.append(dict(designs.case(name, "light, tracks and texture", shapes, tags=("trial", tag)), **more))
+
+    # blocks of three diamonds, seven of them: one diamond flattened, one flattened (or filled with tufts), one left standing
+    side, step = 4.4, 4.4 * math.sqrt(3) + 0.7
+    plain, second, stand = [], [], []
+    for x, y in [(0.0, 0.0)] + [polar(step, 60 * k + 8) for k in range(6)]:
+        c = [polar(side, 60 * k + 38, (x, y)) for k in range(6)]
+        for k, cells in enumerate((plain, second, stand)):
+            cells.append([(x, y), c[2 * k], c[2 * k + 1], c[(2 * k + 2) % 6]])
+    blocks = [ring(17.6, 19.8)] + [polygon(P) for P in plain + second] + [dict(polygon(P), fill="standing") for P in stand]
+    add("diamonds", blocks, "shadow")
+    add("diamonds_shadow", blocks, "shadow", shadow=True)
+    add("diamonds_tufts", blocks, "tufts", tufts=light.tufts([[round(v, 4) for v in p] for p in P] for P in second))
+    # light tracks across the design of the controls of part 1, whose tracks are dark
+    bare = next(c for c in _outside() if c["name"] == "nothing_outside")["design"]["shapes"]
+    add("light_tracks", bare, "tracks", tracks="light")
+    add("changing_tracks", bare, "tracks", tracks="changing")
+    # petals of thin curved path between two rings, each crossing its neighbours
+    petals = []
+    for k in range(9):
+        a = 40 * k + 7
+        tip = polar(20.2, a)
+        petals += [bent(polar(8.6, a - 28), tip, -2.4, 0.6), bent(polar(8.6, a + 28), tip, 2.4, 0.6)]
+    add("curved_petals", [ring(20.0, 20.9), ring(8.0, 8.9), circle(0, 0, 4.0)] + petals, "curves")
+    # spiral arms of thin path, a wide one and a narrow one in turn, each a third of a turn
+    arms = [path([polar(4.2 + 15.0 * (t / 24) ** 1.25, 45 * k + 125 * t / 24) for t in range(25)], 0.7 if k % 2 == 0 else 0.4) for k in range(8)]
+    add("spiral_arms", [ring(19.0, 20.4), circle(0, 0, 4.6)] + arms, "curves")
+    return out
+
+
 def cases():
-    return _outside()
+    return _outside() + _lit()
 
 
 # ---------------------------------------------------------------- the field round them

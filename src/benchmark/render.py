@@ -143,8 +143,8 @@ def paint_design(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
     return m
 
 
-def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
-    """The share of each ground pixel that is flattened, 0 to 1, by SUB x SUB samples."""
+def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None, holes=False):
+    """The share of each ground pixel that is flattened, 0 to 1, by SUB x SUB samples. holes: the share covered by any shape, standing ones too."""
     _, n = ground_frame(ppm, half)
     out = np.zeros((n, n), np.float32)
     todo = _paint_px(shapes, ppm, half, build)
@@ -157,7 +157,7 @@ def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
         return out
     m = np.zeros(((i1 - i0) * SUB, (j1 - j0) * SUB), np.uint8)
     for P, v in todo:
-        fill(m, (P - [j0, i0]) * SUB, v)
+        fill(m, (P - [j0, i0]) * SUB, 1 if holes else v)
     rows = m.reshape(i1 - i0, SUB, -1).sum(1, dtype=np.uint8)
     out[i0:i1, j0:j1] = rows.reshape(i1 - i0, j1 - j0, SUB).sum(2, dtype=np.uint16) / np.float32(SUB * SUB)
     return out
@@ -371,12 +371,28 @@ def scene(case, cond_name, seed=0):
         trod, tint = trial.field(case, lines, seed, gppm, half)
         dmg = dmg | trod
     dmg = dmg & (1 - design)
+    tufts = None
+    if case.get("tufts"):                               # left standing: in the true design's map, though no shapes of it (light.py)
+        from benchmark import light
+        tufts = cover(light.tuft_shapes(case), gppm, half, case["build"], holes=True)
+        design = np.where(paint_design([dict(s, fill="flat") for s in light.tuft_shapes(case)], gppm, half, case["build"]) > 0, 0, design).astype(np.uint8)
+        dmg = np.where(tufts > 0, 0, dmg).astype(np.uint8)
     observed = design | dmg
     lay = np.where(dmg.astype(bool), 0.3, lay)
     flat = np.maximum(cover(shapes, gppm, half, build=case["build"]), dmg)
-    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm, **({} if tint is None else {"tint": tint}))
+    if tufts is not None:
+        flat = flat * (1 - tufts)
+    wheels = track_mask(lines, gppm, half)
+    img = ground_image(flat, lay, np.zeros_like(wheels) if case.get("tracks") else wheels, cond, rng, gppm, **({} if tint is None else {"tint": tint}))
+    if case.get("tracks") or case.get("shadow"):
+        from benchmark import light
+        colours = [np.array(cond["crop"][k]["bgr"]) for k in ("stand", "flat")] if cond.get("crop") else [STANDING_BGR, FLAT_BGR]
+        if case.get("tracks"):
+            light.tracks(img, flat, lines, case["tracks"], colours, seed, gppm, half)
+        if case.get("shadow"):
+            light.shade(img, flat, colours[0], seed, gppm, half)
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
-            "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "rng": rng, "gppm": gppm, "half": half}
+            "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "tufts": tufts, "rng": rng, "gppm": gppm, "half": half}
 
 
 def outer_edge(case):

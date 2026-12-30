@@ -12,7 +12,7 @@ from geometry import shapes as shp  # noqa: E402
 
 try:
     import numpy as np
-    from benchmark import outside, render, score, trial
+    from benchmark import light, outside, render, score, trial
     from benchmark import run as bench
     from geometry import rectify
 except ImportError:                                   # the tracing environment only (README.md)
@@ -27,8 +27,11 @@ def scene(case, ppm=20.0, half=42.0, damage=None):
     """What the scorer needs of a scene, without the picture: seen from straight above, 11 px a metre."""
     m = render.paint_design(case["design"]["shapes"], ppm, half)
     d = np.zeros_like(m) if damage is None else render.paint_design(damage, ppm, half) & (1 - m)
+    tufts = render.cover(light.tuft_shapes(case), ppm, half, holes=True) if case.get("tufts") else None
+    if tufts is not None:
+        m = m & (tufts < 0.5)
     w, h = render.PHOTO_SIZE
-    return {"case": case, "cond": "clean", "seed": 1, "design_mask": m, "observed_mask": m | d, "damage_mask": d, "tramlines": [], "gppm": ppm,
+    return {"case": case, "tufts": tufts, "cond": "clean", "seed": 1, "design_mask": m, "observed_mask": m | d, "damage_mask": d, "tramlines": [], "gppm": ppm,
             "half": half, "to_photo": lambda X, Y: (w / 2 + 11 * X, h / 2 - 11 * Y)}
 
 
@@ -120,6 +123,89 @@ class Designs(unittest.TestCase):
             mid = np.array(polar(r, s["a0"] + shp.sweep(s) / 2, c)) - [6.5, 3.5]
             self.assertAlmostEqual(float(mid @ [-5.0, 7.0]) / 74 ** 0.5, rise, places=2)
 
+    def test_versions_of_a_design_differ_only_in_what_is_drawn_on_it(self):
+        for a, b in (("diamonds", "diamonds_shadow"), ("diamonds", "diamonds_tufts"), ("nothing_outside", "light_tracks"), ("nothing_outside", "changing_tracks")):
+            self.assertEqual(bench.case_named(a)["design"], bench.case_named(b)["design"])
+
+
+@unittest.skipIf(trial is None, "needs the tracing environment")
+class Light(unittest.TestCase):
+    """light.py: a low sun, light tracks and tufts."""
+    PPM, HALF = 10.0, 30.0
+
+    def low(self, *shapes):
+        return render.paint_design(list(shapes), self.PPM, self.HALF).astype(bool)
+
+    def test_a_shadow_falls_on_flattened_crop_on_one_side_only(self):
+        low = self.low(circle(0, 0, 12.0))
+        X, Y = render.ground_xy(self.PPM, self.HALF)
+        for seed in (340, 341, 342):
+            shaded, dark, bright = light.shadow(low, seed, self.PPM, self.HALF)
+            self.assertFalse((shaded & ~low).any())
+            self.assertLess(np.hypot(X, Y)[shaded].min(), 12.0)
+            self.assertGreater(np.hypot(X, Y)[shaded].min(), 12.0 - 1.6 * light.SHADOW_M[1])
+            a = np.arctan2(Y[shaded], X[shaded])
+            mid = np.angle(np.exp(1j * a).mean())
+            off = np.abs(np.angle(np.exp(1j * (a - mid))))
+            self.assertLess(np.percentile(off, 99), np.pi / 2 + 0.05)                  # half the rim, but for a pixel or two at its ends
+            self.assertTrue(light.SHADOW_DARK[0] <= dark <= light.SHADOW_DARK[1])
+            self.assertTrue((bright > 0.4).all() and (bright < 1.35).all())
+
+    def test_no_shadow_where_no_crop_was_flattened(self):
+        shaded, _, _ = light.shadow(self.low(), 340, self.PPM, self.HALF)
+        self.assertFalse(shaded.any())
+
+    def test_shade_is_the_same_every_time(self):
+        flat = self.low(circle(0, 0, 9.0)).astype(np.float32)
+        a, b = (light.shade(np.full((600, 600, 3), 100.0, np.float32), flat, render.STANDING_BGR, 341, self.PPM, self.HALF) for _ in range(2))
+        np.testing.assert_array_equal(a, b)
+
+    def tracks(self, kind, seed):
+        img = np.tile(render.STANDING_BGR.astype(np.float32), (600, 600, 1))
+        lines = [(np.zeros(2), np.array([1.0, 0.0]))]
+        light.tracks(img, np.zeros((600, 600), np.float32), lines, kind, (render.STANDING_BGR, render.FLAT_BGR), seed, self.PPM, self.HALF)
+        return img.mean(2) / render.STANDING_BGR.mean(), render.track_mask(lines, self.PPM, self.HALF)
+
+    def test_light_tracks_are_light_with_one_dark_edge(self):
+        for seed in (340, 341):
+            img, on = self.tracks("light", seed)
+            self.assertGreater(img[on].min(), 1.3)
+            self.assertAlmostEqual(float(img[~on].min()), light.LIGHT_EDGE, places=2)
+            rows = np.nonzero((img < 0.9).all(1))[0]                                 # two edges, each along the whole of its track, on the same side
+            self.assertEqual(int((np.diff(rows) > 1).sum()), 1)
+
+    def test_changing_tracks_go_from_light_to_dark(self):
+        img, on = self.tracks("changing", 340)
+        self.assertGreater(img[on].max(), 1.2)
+        self.assertLess(img[on].min(), 0.8)
+        self.assertGreater((np.abs(img[on] - 1) < 0.1).mean(), 0.05)                 # and in places are hardly to be seen
+
+    def test_tufts_stand_clear_in_their_cells(self):
+        cells = [[(0, 0), (5, 0), (6, 4), (1, 4)], [(9, 0), (9, 5), (14, 5), (14, 0)]]          # one laid out each way round
+        T = light.tufts(cells)
+        self.assertEqual(T, light.tufts(cells))
+        for x, y, r in T:
+            self.assertGreater(max(light.clear(P, (x, y)) for P in cells), light.TUFT_CLEAR_M)
+        Q = np.array(T)[:, :2]
+        apart = np.hypot(*(Q[:, None] - Q[None]).T) + 9 * np.eye(len(Q))
+        self.assertGreater(apart.min(), 0.4)
+        self.assertGreater(len(T) / (20 + 25), 1.3)                                  # a m2
+
+    def test_tufts_are_left_standing_on_the_ground_and_kept_out_of_the_parts(self):
+        c = bench.case_named("diamonds_tufts")
+        sc = scene(c)
+        x, y, _ = c["tufts"][0]
+        i, j = int((sc["half"] - y) * 20), int((x + sc["half"]) * 20)
+        self.assertEqual(int(sc["design_mask"][i, j]), 0)
+        m = outside.marks(sc, c["design"]["shapes"], same)                           # the cells drawn flattened whole: found, their tufts not shown
+        self.assertEqual((m["inside"]["missed"], m["inside"]["false"], m["tufts"]["shown"], m["tufts"]["standing_share"]), (0, 0, 0, 0.0))
+        lost = [s for k, s in enumerate(c["design"]["shapes"]) if not 8 <= k <= 14]
+        m = outside.marks(sc, lost, same)                                            # the cells not drawn at all
+        self.assertEqual((m["inside"]["missed"], m["tufts"]["standing_share"]), (7, 1.0))
+        r = {"case": c["name"], "stage": "B", "condition": "hard", "seed": 340, "ok": True, "layers": {"measured": {"sides": m}}}
+        self.assertIn(f"| {len(c['tufts'])} of {len(c['tufts'])} | 100% (100%) |", "\n".join(outside.table([r], bench.orders([r]))))
+        self.assertEqual(outside.columns(m)["tuft_tufts"], len(c["tufts"]))
+
 
 @unittest.skipIf(trial is None, "needs the tracing environment")
 class Scorer(unittest.TestCase):
@@ -132,13 +218,16 @@ class Scorer(unittest.TestCase):
     def test_the_truth_has_no_fault(self):
         for c in trial.cases():
             for ppm in (20.0, 14.0):
-                if c["name"].startswith("nothing_outside_"):
-                    continue                                                    # the same design as nothing_outside
+                if c["name"].startswith("nothing_outside_") or c["name"] in ("light_tracks", "changing_tracks", "diamonds_shadow"):
+                    continue                                                    # the same design as nothing_outside, or diamonds
                 with self.subTest(c["name"], ppm=ppm):
-                    m = outside.marks(scene(c, ppm), c["design"]["shapes"], same)
+                    m = outside.marks(scene(c, ppm), c["design"]["shapes"] + light.tuft_shapes(c), same)
                     for s in outside.SIDES:
                         self.assertEqual([m[s][k] for k in ("missed", "cut", "false", "fringe_m2")], [0, 0, 0, 0.0], m[s])
-                    self.assertEqual(m["outside"]["parts"] > 0, "control" not in c["tags"])
+                    self.assertEqual(m["outside"]["parts"] > 0, "outside" in c["tags"] and "control" not in c["tags"])
+                    self.assertEqual("tufts" in m, "tufts" in c)
+                    if "tufts" in m:
+                        self.assertEqual((m["tufts"]["shown"], m["tufts"]["standing_share"] < 0.02), (m["tufts"]["tufts"], True), m["tufts"])
 
     def test_nothing_drawn_outside(self):
         m = self.sides("outer_discs", self.true("outer_discs")[:3])
