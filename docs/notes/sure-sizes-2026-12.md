@@ -18,7 +18,7 @@ stated error of about 1% (`missed-tracks-2026-12.md`). 136 synthetic photos alre
 
 1. `UNLIKE = 0.25`: a pair whose two tracks look less alike than this is refused on every photo. (It is not 0.6 everywhere: a real tramline on CC-2020-GB-0022, one track pale and one dark, scores 0.38.)
 2. `GAUGE_OFF = 0.02`: with only two tramlines, each one's gauge is allowed to be 2% off, and what that does to the size is added to the stated error.
-3. `impossible`: the fit is made once more, held to a camera that can be, and the distance between the two sizes is added to the stated error. Over 5%, the notes say so.
+3. `impossible`: the fit is made once more, held to a camera that can be, and the distance between the two sizes is added to the stated error. With two tramlines, so is half of what their gauges still disagree by under that camera. Over 5%, the notes say so.
 
 The size itself is not changed by 2 or 3. Only a refused pair changes it. A single tramline's size stays as it was, with its very wide stated error.
 

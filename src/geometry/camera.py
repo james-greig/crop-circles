@@ -479,9 +479,15 @@ def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0, 
         can = fit(tracks, ring_pts, width, height, even=even, ring=True, sd=sd, start=ringed, hold_k=hold_k, possible=True)
         _moved(unseen["ring"], ringed, can, pt)
         shift = 100 * (_numbers(can, pt)["overall"] / _numbers(ringed, pt)["overall"] - 1)
-        if abs(shift) > IMPOSSIBLE_PCT and len(tracks) > 1:
+        left = 0.0
+        if len(tracks) == 2:                                     # held so, the two gauges can still disagree: either may be right
+            g = sorted(x["gauge_units"] for x in gauges(can, tracks, sd))
+            left = 100 * (g[1] / g[0] - 1) / 2
+            for key in ("across", "overall"):
+                unseen["ring"][key].append(left / 100 * _numbers(ringed, pt)[key])
+        if max(abs(shift), left) > IMPOSSIBLE_PCT and len(tracks) > 1:
             notes.append(f"no camera could squeeze the ring and draw the tramlines together as these marks say; one that could "
-                         f"would make the size {shift:+.0f}%: a tramline is probably on the wrong tracks or badly measured")
+                         f"moves the size by {shift:+.0f}% and leaves their gauges {2 * left:.0f}% apart: a tramline is probably on the wrong tracks or badly measured")
     rng = np.random.default_rng(seed)
     draws = []
     for _ in range(samples):
