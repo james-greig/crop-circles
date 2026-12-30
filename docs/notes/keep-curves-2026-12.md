@@ -62,3 +62,37 @@ A curve is *drawn as one* when arcs follow at least 80% of what can be seen of i
 7. **The older sets**: overlap down by at most 0.0005 on average, no fewer shapes found, no more invented.
 
 A missed mark stays a miss.
+
+## Results of the check
+
+Run once, on 435574b: 119 photos, none failed. All scores: `data/benchmark/keep-curves-2026-12-30.md` and `.csv`. **Mark 3, no more false curve, is missed in three places. Every other mark is met.**
+
+| Measured layer | Clean | Typical | Hard | Rough |
+|---|---|---|---|---|
+| Curves drawn as one curve, before | 0 of 128 | 1 of 90 | 37 of 120 | 1 of 139 |
+| Curves drawn as one curve, now | 117 | 80 | 92 | 2 |
+| Asked | 80%: 91% | 80%: 89% | 60%: 77% | more than before |
+| Drawn line from the true edge, m, before and now | 0.083, 0.019 | 0.076, 0.011 | 0.049, 0.027 | 0.187, 0.182 |
+| False curve, m, before and now | 0, 0 | 9.8, **10.0** | 183.2, **183.5** | 23.5, 23.5 |
+
+- **The misses.** In the measured layer 0.25 m more false curve on typical photos and 0.25 m more on hard ones: the end of one true curve on each of two photos (bends_5 typical 334, petals_10 hard 328) runs on
+  one step too far. In the tidied layer 159.5 m became 166.5 m on hard photos: all of it is one line across an empty middle (petals_6 hard 338) that the step for faint curves, `thin_curves`,
+  drew before too, 16 m long, and now draws 23 m long. `curved_paths` does not draw it, but changes what that step has left to look at.
+- **Straight paths**: none of 393 newly bent, in either layer, and their length on straight paths is the same to four figures.
+- **Nothing lost**: no ring or disc on any photo. No photo's overlap fell by more than 0.005 (the largest fall is 0.003).
+- **The older sets** (39 photos): overlap, shapes found and invented crop unchanged in the measured layer. A curve was drawn on one of them.
+
+**Still not mended.** On rough photos curves stay straight pieces (2 of 139). Of the lines that bend both ways (bends_5) 13 of 30 are drawn as one curve: three or four straight pieces tell many of them about as well, and the margin
+then leaves them straight. Curves 1.5 m wide are drawn as outlines, as before.
+
+## Two faults the real formations showed, and a second check
+
+The check above has no wheels and no large standing areas inside an outline, so it missed two faults that the real formations showed at once:
+
+- **A curve painted out.** Curves were drawn before the areas. On CC-2021-GB-0009 the standing middle, an area drawn later, painted out an arm that had become a curve. Curves are now drawn after the areas.
+- **A wheel's rim and hub taken for curves.** On CC-2020-GB-0007 (an accepted trace) two stretches of rim between blades, and the whole ring round the hub, were cut out as curves. Two hub circles were lost
+  and stubs were left where the blades meet. A line that runs into crop over 2.6 m wide at both ends (there 3.7 to 4.1 m; at petals' ends 1.8 m at most) is now left to the area's outline, and a line that goes
+  round one circle for 300 degrees is left to the steps that find rings. That formation is now traced exactly as before.
+
+The marks were met or missed by code that has since changed. So the same 119 runs are made once more on seeds nobody has used, 360 to 379, with **the same marks**. This section was committed before any of
+those photos was made. The first check's misses stand as they are.

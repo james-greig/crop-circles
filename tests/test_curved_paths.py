@@ -110,6 +110,21 @@ class CurvedPaths(unittest.TestCase):
         c, m, _, ppm, inside = field([arc((-9, -3), (8, 5), 3.0)])
         self.assertEqual(vz.curved_paths(c, m, cv2.dilate(m, np.ones((3, 3), np.uint8)), ppm, inside), [])
 
+    def test_a_whole_ring_is_left_to_the_ring_search(self):
+        a = np.linspace(0, 2 * math.pi, 300)
+        P = 10 * np.stack([np.cos(a), np.sin(a)], 1)
+        self.assertEqual(vz.curved_paths(*field([P])), [])
+        self.assertEqual(len(vz.curved_paths(*field([P[:200]]))), 1)            # two thirds of one is a curve
+
+    def test_a_rim_between_two_wide_areas_is_left_to_their_outline(self):
+        P = arc((-9, -3), (8, 5), 3.0)
+        for both in (True, False):
+            c, m, painted, ppm, inside = field([P])
+            for q in (P[0], P[-1])[:2 if both else 1]:
+                cv2.circle(m, tuple(int(v) for v in q * PPM + N / 2), int(3 * PPM), 1, -1)
+            c = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5) * 2 - 1
+            self.assertEqual(len(vz.curved_paths(c, m, painted, ppm, inside)), 0 if both else 1)      # an arm out of one area stays a curve
+
     def test_a_path_is_told_once(self):
         chain = [(400.0, 400.0, 195.0, 205.0, 0.0, 1.2), (400.0, 400.0, 195.0, 205.0, 1.2, 2.0)]
         half, elsewhere = (400.0, 400.0, 195.0, 206.0, 0.05, 0.9), (400.0, 400.0, 100.0, 110.0, 0.0, 2.0)

@@ -233,6 +233,28 @@ class Order(unittest.TestCase):
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CurveInAnArea(unittest.TestCase):
+    """A thin curved path in the standing middle of a wide flattened area that no circle tells: drawn over that middle, not painted out
+    by it (an arm of CC-2021-GB-0009 was)."""
+
+    def test_curve_is_seen(self):
+        m = np.zeros((N, N), np.uint8)
+        P = lambda p: tuple(int(round(v * 16)) for v in trace.to_px(F, p))  # noqa: E731
+        for r, v in ((RING[1], 1), (RING[0], 0)):
+            cv2.circle(m, P((0, 0)), int(r * K * 16), v, -1, cv2.LINE_8, 4)
+        for q, v in (([(-18, -13), (16, -15), (19, 9), (-3, 20), (-20, 8)], 1), ([(-14, -9), (12, -11), (14.5, 7), (-3, 15.5), (-16, 6)], 0)):
+            cv2.fillPoly(m, [np.array([P(p) for p in q])], v, cv2.LINE_8, 4)
+        a = np.radians(np.linspace(25, 155, 100))
+        line = np.stack([8 * np.cos(a), 8 * np.sin(a) - 2], 1)
+        cv2.polylines(m, [np.array([P(p) for p in line])], False, 1, int(0.9 * K), cv2.LINE_8, 4)
+        res = vz.vectorise(photo(m), F, None, RING, TRAM)
+        self.assertEqual(res["info"].get("curved_paths"), 1)
+        drawn = vz.paint(res["shapes"], F, (N, N))
+        at = np.array([trace.to_px(F, p) for p in line[5:-5]]).round().astype(int)
+        self.assertGreater(drawn[at[:, 1], at[:, 0]].mean(), 0.95)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class ThinRings(unittest.TestCase):
     """A thin ring whose outer edge was found from edge points: its inner edge, broken where paths join it,
     is found about the same centre; a disc far inside it is not taken for part of it."""

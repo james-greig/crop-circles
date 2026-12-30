@@ -139,12 +139,12 @@ def keys(seeds):
 OLDER = ("suite", "harder", "meeting")      # the benchmark's own sets, to show harm
 
 
-def check_runs():
-    """Every run of the check, seeds 320 to 339: each seed takes one of the twelve designs on each kind of photo, in turn; and every design
+def check_runs(first=320):
+    """Every run of the check, seeds 320 to 339 (or twenty from another first one): each seed takes one of the twelve designs on each kind of photo, in turn; and every design
     of the older sets on one kind of photo, in turn."""
     new, old = CURVED + STRAIGHT, [c["name"] for s in OLDER for c in run.CASE_SETS[s]()]
-    return ([(new[(i + 3 * j + i // 12) % 12], c, 320 + i) for i in range(20) for j, c in enumerate(CONDITIONS)]
-            + [(n, CONDITIONS[i % 4], 320 + i % 20) for i, n in enumerate(old)])
+    return ([(new[(i + 3 * j + i // 12) % 12], c, first + i) for i in range(20) for j, c in enumerate(CONDITIONS)]
+            + [(n, CONDITIONS[i % 4], first + i % 20) for i, n in enumerate(old)])
 
 
 # ---------------------------------------------------------------- scoring
@@ -455,6 +455,7 @@ def main():
     p.add_argument("--measured", action="store_true", help="the measured layer only")
     p = sub.add_parser("keys")
     p.add_argument("--seeds", type=run.seeds_arg, help="none: the check's own runs (check_runs)")
+    p.add_argument("--check-from", type=int, default=320, help="the first of the check's twenty seeds")
     p = sub.add_parser("marks")
     p.add_argument("dir", type=Path)
     p = sub.add_parser("report")
@@ -465,7 +466,7 @@ def main():
         r = run_one(a.case, a.condition, a.seed, a.out, a.keep, a.ways, not a.measured)
         print(a.case, a.condition, a.seed, f"{r['seconds']:.0f}s", "" if r["ok"] else r["error"], flush=True)
     elif a.cmd == "keys":
-        print("\n".join(" ".join(map(str, k)) for k in (keys(a.seeds) if a.seeds else check_runs())))
+        print("\n".join(" ".join(map(str, k)) for k in (keys(a.seeds) if a.seeds else check_runs(a.check_from))))
     elif a.cmd == "marks":
         print("\n".join(marks(a.dir)))
     else:

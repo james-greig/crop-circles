@@ -2807,6 +2807,9 @@ BEND_BETTER = 6.0       # arcs must beat straight pieces by this much: straight 
 BEND_MIN_M = 8.0        # a curve is at least this long, ...
 BEND_STRAY_M = 0.07     # ... its centre line within this of the arcs (rms): real petals keep within 0.05, trodden trails swing 0.06 to 0.17
 BEND_R_M = 5.0          # ... and none of its arcs of a smaller radius: a line that turns so tightly has run on into a trail or a side path
+BEND_WIDE = 2.0         # a line that runs at both ends into crop this many times THIN_M wide which no circle explains is part of
+BEND_WIDE_M = 1.5       # ... (looked for this far round an end) that area's edge, a rim between two blades: left to its outline
+BEND_RING_DEG = 300.0   # a line this far round one circle is a ring: left to the steps that find rings
 BEND_TOLD = 0.8         # a line is told by others that lie along this share of it, ...
 BEND_TOLD_M = 0.4       # ... within this of its middle
 BEND_FLAT_R_M = 1000.0  # an arc straighter than this is drawn on a circle of this radius (it bows 5 cm in 20 m)
@@ -3037,6 +3040,37 @@ def _curve_of(P, s, ppm):
     return p, cuts, along
 
 
+def _along(chain, n=60):
+    """Points along the middle of a chain of arcs (px), n to each arc."""
+    return np.concatenate([np.array(a[:2]) + (a[2] + a[3]) / 2 * np.stack([np.cos(t), np.sin(t)], 1)
+                           for a in chain for t in [np.linspace(a[4], a[5], n)]])
+
+
+def _of_an_area(chain, dt, ppm):
+    """Whether a chain of arcs (px) runs at both ends into a wide area of the crop whose distance map is dt (BEND_WIDE): the rim of
+    a wheel between two of its blades (CC-2020-GB-0007) is thin crop, but one outline with them tells it, and cutting it out broke that."""
+    h, w = dt.shape
+    k = int(round(BEND_WIDE_M * ppm))
+    y, x = np.mgrid[-k:k + 1, -k:k + 1]
+    near = np.hypot(x, y) <= k
+    x, y = x[near], y[near]
+    # an arc's points run anticlockwise, whichever way the chain goes: its open end is the one further from the next arc's
+    tips = [_along([a])[[0, -1]] for a in chain]
+    ends = tips[0] if len(tips) == 1 else [max(one, key=lambda p: min(math.dist(p, q) for q in two))
+                                           for one, two in ((tips[0], tips[1]), (tips[-1], tips[-2]))]
+    return all(2 * dt[np.clip(np.int32(b + y), 0, h - 1), np.clip(np.int32(a + x), 0, w - 1)].max() > BEND_WIDE * THIN_M * ppm
+               for a, b in ends)
+
+
+def _a_ring(chain):
+    """Whether a chain of arcs (px) goes round one circle for BEND_RING_DEG or more."""
+    if math.degrees(sum(a[5] - a[4] for a in chain)) < BEND_RING_DEG:
+        return False
+    X = _along(chain)
+    cx, cy, r = fit_circle(X)
+    return bool(np.abs(np.hypot(X[:, 0] - cx, X[:, 1] - cy) - r).max() < chain[0][3] - chain[0][2])
+
+
 def curved_paths(c, flat, painted, ppm, inside):
     """Curved paths in what the circles leave unexplained, each a smooth chain of arcs: [[(cx, cy, r_in, r_out, t0, t1)]] (px, as
     ring_arcs gives them).
@@ -3045,8 +3079,9 @@ def curved_paths(c, flat, painted, ppm, inside):
     came out as a string of straight pieces 7 to 9 m long, each as long as fits within its reach of the curve, with gaps and corners
     between (CC-2020-GB-0030's petals). Here the same centre lines are followed across crossings and short gaps, and each is told
     twice: as a smooth chain of arcs, and as straight pieces that meet at corners (_curve_of). It is a curve only if the arcs tell it
-    better by BEND_BETTER, it bows CURVE_SAG_M at least and strays no more than BEND_STRAY_M from them; everything else is left as it
-    was, to thin_paths. Nothing about a design's radii, centres or symmetry is assumed. docs/notes/keep-curves-2026-12.md."""
+    better by BEND_BETTER, it bows CURVE_SAG_M at least and strays no more than BEND_STRAY_M from them, and it is neither a whole ring
+    (_a_ring) nor the edge of a wide area (_of_an_area); everything else is left as it was, to thin_paths.
+    Nothing about a design's radii, centres or symmetry is assumed. docs/notes/keep-curves-2026-12.md."""
     cand = ((flat == 1) & (painted == 0) & (inside > 0)).astype(np.uint8)
     if cand.sum() == 0:
         return []
@@ -3080,7 +3115,7 @@ def curved_paths(c, flat, painted, ppm, inside):
             continue
         cuts[0], cuts[-1] = float(along.min()), float(along.max())
         chain = _carried_on(p, cuts, float(mid), laid, painted, ppm)
-        if chain is not None:
+        if chain is not None and not _a_ring(chain) and not _of_an_area(chain, dt, ppm):
             out.append(chain)
     return out
 
@@ -4658,7 +4693,6 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         shapes.append({"type": "circle", "cx": x, "cy": y, "r": round(r / ppm, 3), "fill": "flat"})
     shapes += [ring_arc_shape(a, M, ppm) for a in arcs]
     shapes += [dict(ring_arc_shape(a, M, ppm), curve=True) for a in bent]
-    shapes += [dict(ring_arc_shape(a, M, ppm), curve=True) for chain in curved for a in chain]
     for p, q, w in paths:
         shapes.append({"type": "path", "points": [M(p), M(q)], "width": round(w / ppm, 3)})
     for p, q, w in walls:
@@ -4741,6 +4775,8 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             info["curves_not_in_photo"] = len(refused)
     if on_track:                    # a wheel track read as a curve, or a curve mostly hidden by one: left out, and said
         info["curves_on_tracks"] = len(on_track)
+    # drawn after the areas, as the faint ones are: a standing area round such a path would paint it out
+    shapes += [dict(ring_arc_shape(a, M, ppm), curve=True) for chain in curved for a in chain]
     shapes += [dict(curve_shape(a, M, ppm), curve=True) for a in curves]
     info["widths"] = dict(measure_widths(shapes, f, bright, blur, ppm), blur_px=None if blur is None else round(blur, 2))
     for s in shapes:
