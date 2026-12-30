@@ -49,6 +49,7 @@ stays in the private cache.
 | `marks.circles` | points clicked around each circle's edge, in photo pixels |
 | `marks.tramlines` | sets of lines as clicked, each two points, parallel on the ground (rough clicks: they are snapped) |
 | `marks.even` | per tramline set: true if its lines are the field's tramlines, evenly spaced on the ground (a missing one counts as a double gap) |
+| `marks.extent` | optional: an outline drawn round the whole design, in photo pixels, where parts of it lie outside its main ring. It only tells the tracer where to look; the correction does not use it |
 | `result.snapped` | per set, per line: the line snapped to the middle of its wheel-track pair (`line`, across the field), `source` (`marked`, or `found` by searching the field from a marked one), `ok` (false: not snapped, with `why`), and the snap's figures: `moved_px`, `turned_deg`, `half_width_px`, `channel` and `sign` the tracks showed in, `contrast`, `significance` (against the channel's own texture), `support` and `rms_px` per track |
 | `result.tramlines`, `result.tramline_even` | the tramline sets the correction used (photo pixels), after the agreement check, and which are evenly spaced |
 | `result.tramline_check` | `status` (`agree`, `fixed`: lines dropped or even spacing set aside, `partly used`: a set set aside, `disagree`), `steps` taken, the marking noise assumed for circles and per tramline set (px), the tolerances, how far out of round the circles were left against fitted alone, and the lines `used` |
@@ -103,6 +104,10 @@ traced, corrected and traced by main 05eeecd. In CC-2020-GB-0009, CC-2020-GB-002
 CC-2020-GB-0030 and CC-2023-GB-0003 whole parts are missing because the tracer reads
 nothing outside the outermost marked ring. Their corrections were not reviewed by a
 person and are kept in the private cache only (`trial_2026-12-30_ten`).
+
+Those four were traced again the same day with an extent marked round the whole
+design (`docs/notes/outside-ring-2026-12.md`), on the same corrections, and their
+drafts replaced.
 
 ## <formation id>.json
 
