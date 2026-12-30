@@ -92,3 +92,15 @@ Shapes are not touched: five formations traced before and after it are the same.
 Notches where a shade meets a real edge, and truly ragged crop. Not tested together with the false-trails branch
 (`claude/optimistic-archimedes-2vaub1`), which changes the same file: the two merge without conflict, but must be tested before the second is merged.
 Seeds 231-249 are used.
+
+## Tested again with the main of 31 December
+
+Main gained parts outside the ring, missed wheel tracks, sure sizes and curved paths (`4ec7b14`) after the check, so the two were tested together before merging.
+These photos had been seen: a report, not a second check.
+
+- The 12 photos where the rule acted and 16 of the others: the same 36 pieces left out, line on nothing on the rough ones 713 -> 558 m, no shape or edge lost.
+- The 17 formations: as above, the rule acts on the same three.
+- The ten new drafts, never tried before: it acts on four. CC-2020-GB-0009 (2 pieces), CC-2020-GB-0011 (2) and CC-2023-GB-0019 (3) lose false patches in crop the
+  photo shows flattened. CC-2020-GB-0016 loses 2 in its measured layer only; one of them is a corner of a diamond of small standing tufts, which the rest of the
+  drawing already shows as flattened: the tufts are too fine for the tracer, with the rule or without. No width changes.
+- All 996 tests run, none fails, 2 skipped.
