@@ -136,10 +136,6 @@ The 17 formations with accepted traces, with their saved corrections, and the te
 
 Main's change to how far outside the ring the tracer reads was merged in (9c5559d) without conflicts before these were traced; four of them were traced with their saved extents.
 
-## Tests
-
-All 68 test files pass on this code (948 tests, 2 skipped). Ten are new for the curves (`tests/test_curved_paths.py`), and one more in `tests/test_vectorise.py` checks that a curve inside a standing area is not painted out.
-
 ## False curves in the tidied layer
 
 The second check's worst misses were false curves in the tidied layer. They had two causes, and both come to the same: **the tidied layer is drawn from a map averaged over the design's repeats, so that map is the same at
@@ -210,3 +206,26 @@ The measured layer is still not touched.
 ### The second check of the tidied layer
 
 The same 84 runs on seeds nobody has used, 400 to 419, with **the same marks**, committed before any of those photos was made. "Before" now stands for this code without the repeats deciding together. The misses above stand as they are.
+
+### Result of the second check: one mark missed
+
+Run once, on 1b6c3a2: 84 photos, none failed, four rough ones without a tidied layer. Scores: `data/benchmark/keep-curves-tidied-second-2026-12-30.md`. **There is no more false curve than main's tracer draws, on any kind of photo.**
+
+| Tidied layer | Clean | Typical | Hard | Rough |
+|---|---|---|---|---|
+| False curve, m, main and now | 55.8, 55.8 | 33.8, 33.8 | 96.5, 96.5 | 102.3, 102.3 |
+| Curves drawn as one, main and now | 0, 43 of 45 | 0, 27 of 32 | 0, 132 of 154 | 0, 88 of 131 |
+| Overlap, main and now | 0.896, 0.920 | 0.888, 0.916 | 0.867, 0.900 | 0.844, 0.865 |
+
+- **The miss, mark D**: one photo's overlap is down by 0.0057 where 0.005 is allowed (linking_arcs, typical, seed 400). Two of its five true curves are now drawn as curves. The other three are still straight pieces,
+  which fit a little less well than before, and fewer shapes are found on that photo (0.75, before 0.92). Over all the photos of the two designs more are found, 0.66 against 0.59.
+- **The repeats deciding together** acted on one photo of the 84 (bends_5, rough, seed 416). It left out a curve, and the overlap rose from 0.877 to 0.883.
+
+**Still open.** The tidied layer can draw some repeats of a design as curves and others as straight pieces. The false curves main's tracer draws are still there: this work adds none, and takes none away.
+
+**The real formations** were all traced again with this code: all 27 come out the same as in "The real formations" above, in both layers.
+
+## Tests
+
+All 68 test files pass on 1b6c3a2 (953 tests, 2 skipped). New ones are in `tests/test_curved_paths.py` and `tests/test_vectorise.py`: a curve inside a standing area is not painted out, repeats decide together, a tie is not
+straight, and the search for faint curves is given the same with curved paths and without.
