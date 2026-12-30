@@ -76,3 +76,6 @@ On visitors' trampled crop, which the marks do not count, the controls drew 62 m
 So an extent brings in parts that were lost before and costs nothing inside the ring,
 but a person has to look at what it drew in the field, and thin paths on rough photos
 still come out with gaps.
+
+The 17 accepted formations, traced from their saved corrections by main (10bbc09) and
+by this branch, no extent marked: all 17 identical but for the time stamp.
