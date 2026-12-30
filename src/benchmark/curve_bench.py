@@ -233,7 +233,8 @@ def judge(sc, shapes, to_trace):
                              "off": float(np.minimum(e, FAR_M).mean()) if len(e) else None})
     # arcs drawn where no true curve is: on nothing, or on a straight line
     r_ring = [(s["r_in"] + s["r_out"]) / 2 for s in sc["case"]["design"]["shapes"] if s["type"] == "ring"]
-    curves = [t for t, q in zip(true, lines) if q["curved"]]
+    # a design's own thin arcs are true curves too (loose_curves, linking_arcs: up to 0.45 m wide, in no list of lines)
+    curves = [t for t, q in zip(true, lines) if q["curved"]] + [(G, E) for kind, G, E in middles(sc["case"]["design"]["shapes"], lambda x, y: (x, y)) if kind == "arc"]
     straight = [t for t, q in zip(true, lines) if not q["curved"]]
     false = {"nothing": 0.0, "straight": 0.0, "damage": 0.0}
 
@@ -265,14 +266,14 @@ def others_found(sc, shapes, to_trace):
 
 def as_it_was():
     """Patches that draw the trace as it was: no curve is read among the straight pieces."""
-    return {"curved_paths": lambda *a, **k: [], "CURVE_PLACES": 0.0}
+    return {"curved_paths": lambda *a, **k: []}
 
 
 TIDY_WAYS = ("old", "before", "new")
 
 
 def trace_tidied(args):
-    """{"tidied": {way: trace}}: as it was, with curves but each place of a repeated design judged by itself (before), and as it is. A way
+    """{"tidied": {way: trace}}: as it was, as it is but for the repeats deciding together (before), and as it is. A way
     that would do nothing differently is given the other's trace."""
     circles, denied = asked_once(vz.find_circles), []
     real, read, any_curve = vz._denied, vz.curved_paths, []
@@ -286,9 +287,9 @@ def trace_tidied(args):
         any_curve.extend(got)
         return got
     out = {}
-    for way, p in (("new", {"_denied": spy, "curved_paths": seen}), ("before", {"_denied": lambda *a: False, "CURVE_PLACES": 0.0}), ("old", as_it_was())):
+    for way, p in (("new", {"_denied": spy, "curved_paths": seen}), ("before", {"_denied": lambda *a: False}), ("old", as_it_was())):
         first = out.get("new")
-        if way != "new" and not (any(denied) or first["info"].get("curves_not_in_photo") or (way == "old" and any_curve)):
+        if way != "new" and not (any(denied) or (way == "old" and any_curve)):
             out[way] = first
             continue
         with mock.patch.multiple(vz, find_circles=circles, **p):
@@ -542,7 +543,7 @@ def main():
     p = sub.add_parser("keys")
     p.add_argument("--tidied", action="store_true", help="the runs of the tidied layer's own check (tidy_runs)")
     p.add_argument("--seeds", type=run.seeds_arg, help="none: the check's own runs (check_runs)")
-    p.add_argument("--check-from", type=int, default=320, help="the first of the check's twenty seeds")
+    p.add_argument("--check-from", type=int, help="the first of the check's twenty seeds (320, or 380 for the tidied layer's)")
     p = sub.add_parser("marks")
     p.add_argument("dir", type=Path)
     p = sub.add_parser("tidy-marks")
@@ -555,7 +556,7 @@ def main():
         r = run_one(a.case, a.condition, a.seed, a.out, a.keep, a.ways, not a.measured, a.tidied)
         print(a.case, a.condition, a.seed, f"{r['seconds']:.0f}s", "" if r["ok"] else r["error"], flush=True)
     elif a.cmd == "keys":
-        print("\n".join(" ".join(map(str, k)) for k in (tidy_runs() if a.tidied else keys(a.seeds) if a.seeds else check_runs(a.check_from))))
+        print("\n".join(" ".join(map(str, k)) for k in (tidy_runs(a.check_from or 380) if a.tidied else keys(a.seeds) if a.seeds else check_runs(a.check_from or 320))))
     elif a.cmd == "tidy-marks":
         print("\n".join(tidy_marks(a.dir)))
     elif a.cmd == "marks":

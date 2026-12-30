@@ -8,6 +8,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -139,6 +140,21 @@ class CurvedPaths(unittest.TestCase):
             with self.subTest(curves=curves):
                 self.assertEqual(len(vz.curved_paths(*field(lines, ragged=0.03))), curves)            # as measured: each by itself
                 self.assertEqual(len(vz.curved_paths(*field(lines, ragged=0.03), copies)), kept)
+
+    def test_a_repeat_as_good_as_a_tie_does_not_count_as_straight(self):
+        """bends_5, hard, seed 386: two repeats of a true curve came out better straight by 0.4 and 0.8, and it was left out."""
+        at = [np.array([0.0, y]) for y in (-20, 0, 20)]
+        args = field([arc((-8, 0), (8, 0), 0.7) + d for d in at], ragged=0.03)
+        copies = lambda X: [X + (d - e) * PPM for e in at if abs((X[:, 1].mean() - N / 2) / PPM - e[1]) < 5 for d in at if d is not e]  # noqa: E731
+        real = vz._curve_of
+        for worse, kept in ((-0.8, 1), (-5.0, 1), (-20.0, 0)):
+            said = []
+
+            def read(P, s, ppm):
+                said.append(real(P, s, ppm))
+                return said[0] if len(said) == 1 else (worse, None)
+            with self.subTest(worse=worse), mock.patch.object(vz, "_curve_of", read):
+                self.assertEqual(len(vz.curved_paths(*args, copies)), kept)
 
     def test_repeats_that_say_nothing_do_not_count(self):
         X = arc((-8, 0), (8, 0), 0.7) * PPM

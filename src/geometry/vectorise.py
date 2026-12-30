@@ -3110,7 +3110,7 @@ def curved_paths(c, flat, painted, ppm, inside, copies=None):
     better by BEND_BETTER, it bows CURVE_SAG_M at least and strays no more than BEND_STRAY_M from them, and it is neither a whole ring
     (_a_ring) nor the edge of a wide area (_of_an_area); everything else is left as it was, to thin_paths.
     copies(points): where the map repeats them, if it was averaged over a symmetry. There a curve is left out too if more of its
-    repeats are told better by straight pieces than are curves (_denied).
+    repeats are plainly straight than are curves (_denied).
     Nothing about a design's radii, centres or symmetry is assumed. docs/notes/keep-curves-2026-12.md."""
     cand = ((flat == 1) & (painted == 0) & (inside > 0)).astype(np.uint8)
     if cand.sum() == 0:
@@ -3137,7 +3137,8 @@ def curved_paths(c, flat, painted, ppm, inside, copies=None):
         if len(Q) < 12:
             continue
         better, got = _curve_of(Q, s, ppm)
-        if better < 0:
+        # plainly straight: by as much as a curve must be plainly one, or as a whole it bows less than any curve may
+        if better < -BEND_BETTER or np.ptp((Q - Q.mean(0)) @ np.linalg.svd(Q - Q.mean(0), full_matrices=False)[2][1]) < CURVE_SAG_M * ppm:
             straight.append(Q)
         if got is None:
             continue
@@ -3800,7 +3801,6 @@ CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
 CURVE_BETWEEN = (0.2, 0.35, 0.5, 0.65, 0.8)    # turns between a curve's copies (shares of a repeat), for what chance gives
 CURVE_SAME = 0.25        # two curves are taken for one line read twice only if this share of either runs along the other
 CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out this many times more at its places than between
-CURVE_PLACES = 0.5       # ... and be found at more than this share of its places: the averaged map is the same at them all
 CURVE_FAINT_Z = 2.3      # ... and this far above the noise there: false ones on hard photos reached 1.9, true faint ones 2.7
 
 
@@ -3816,8 +3816,7 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused
     between its copies, along CURVE_COPY_UP of its length. A copy the photo does not show is not drawn,
     nor is a curve of which the photo shows no copy at all: a stray, as a patch in one repeat is to the
     averaging (the measured trace keeps it). A curve lying along one already taken is a piece of it. more: the curves found on the averaged
-    map, added where none of these lies, it was found at most of its places (repeated) and the photo shows them (in_photo); the rest
-    are added to refused, if given.
+    map, added where none of these lies and the photo shows them (in_photo); the rest are added to refused, if given.
     sym_at(radius px): the symmetry there.
     Returns (curves, how many are copies)."""
     if not curves and not more:
@@ -3866,13 +3865,6 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused
         half = lambda b: sorted((shown(moved(q, 360 * (j + b) / n))[3] for j in range(n)), reverse=True)[n // 2]  # noqa: E731
         at = half(0.0)
         return at > CURVE_FAINT_Z and at > CURVE_OVER * max(half(b) for b in CURVE_BETWEEN)
-
-    def repeated(q):
-        """Whether a curve found on the averaged map was found at more than CURVE_PLACES of its places round the design. That map is the same
-        at all of them: one found at a single place is what the search's chance made of something else."""
-        mid = 0.5 * (q[3] + q[4])
-        n = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))["order"]
-        return sum(along(moved(q, 360 * j / n), more) for j in range(n)) > CURVE_PLACES * n
 
     def along(q, others, share=0.5):
         """Whether more than `share` of q runs within CURVE_COPY_M of one of others."""
@@ -3940,7 +3932,7 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused
     for q in more:
         if along(q, out, CURVE_SAME):
             continue
-        if repeated(q) and in_photo(q):
+        if in_photo(q):
             out.append(q)
         elif refused is not None:
             refused.append(q)
@@ -4679,6 +4671,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # paths that bend, on the map without either: those often tell half of such a path, up to where another crosses it.
     # And before the search for straight ones, which would cut them into straight pieces
     curved = curved_paths(c, flat, painted, ppm, inside, (lambda X: repeats(X, P, sym, bands_c, syms)) if info["symmetry"]["applied"] else None)
+    unbent = np.maximum(painted, paint_arcs(flat.shape, arcs + bent))        # what is told with no such path read
     if curved and (arcs or bent):
         curved, left = longer_told(curved, arcs + bent, ppm)
         arcs, bent = [a for a in arcs if a in left], [a for a in bent if a in left]
@@ -4711,7 +4704,12 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         if bends:
             info["paths_round"] = bends
     on_paths = np.maximum(paint_paths(np.zeros_like(painted), paths), on_curved)
-    painted = np.maximum(painted, on_paths)
+    told = painted = np.maximum(painted, on_paths)
+    if curved and info["symmetry"]["applied"]:
+        # the search for faint curves tries circles by chance: what is told shifts its luck everywhere, and one false curve found is
+        # copied round the design (loose_curves, hard, seed 398). It is given what it would be with no curved path read
+        plain = round_sided(thin_paths(c, flat, unbent, ppm, inside, alone=True), flat, unused + round_side, ppm)[0]
+        told = np.maximum(np.maximum(unbent, disc_mask), paint_paths(np.zeros_like(painted), plain))
     # standing walls in flattened crop (the dark lines of CC-2022-GB-0012's star): the same search on the
     # map turned over, in standing crop that a circle painted flattened leaves unexplained
     explained_standing = ((on_circles == 0) | (disc_mask > 0) | (on_paths > 0)).astype(np.uint8)
@@ -4723,6 +4721,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             info["walls_round"] = bends
     on_walls = paint_paths(np.zeros_like(painted), walls)
     painted[on_walls > 0] = 0
+    told[on_walls > 0] = 0
     # a large disc is painted like a circle found by the circle search: what its ragged edge leaves round
     # it is too small to keep. Only a small one may be cut out of a larger area (leftover_pieces)
     disc_only = (disc_paint(small) > 0) & (on_circles == 0) & (on_paths == 0)
@@ -4803,17 +4802,17 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     if not info["symmetry"]["applied"]:
         curves = thin_curves(c, flat, painted, ppm, inside, tracks, seed=seed, loose=unsure, dropped=on_track)
     else:
-        curves = thin_curves(c_curves, flat, painted, ppm, inside, [], seed=seed)
+        curves = thin_curves(c_curves, flat, told, ppm, inside, [], seed=seed)
     if info["symmetry"]["applied"]:
         # those the photo shows, thin crop on the map (thin_crop) among them
         bare = flat_seen & (1 - thin_seen)
-        seen = thin_curves(c_seen, bare, painted & (1 - thin_seen), ppm, inside, tracks, seed=seed, loose=unsure,
+        seen = thin_curves(c_seen, bare, told & (1 - thin_seen), ppm, inside, tracks, seed=seed, loose=unsure,
                            dropped=on_track)
 
         def sym_at(r):
             return next((s for (_, hi, _), s in zip(bands_c, syms) if r < hi), syms[-1])
         refused = []
-        curves, copied = curve_copies(seen, curves, c_seen, bare, painted & (1 - thin_seen), ppm, inside, P, sym_at, refused)
+        curves, copied = curve_copies(seen, curves, c_seen, bare, told & (1 - thin_seen), ppm, inside, P, sym_at, refused)
         info["curves_seen"], info["curves_copied"] = len(seen), copied
         if refused:                 # found on the averaged map, but too faint in the photo to be told from chance
             info["curves_not_in_photo"] = len(refused)

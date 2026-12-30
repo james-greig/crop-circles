@@ -178,3 +178,35 @@ This section was committed before any photo of this check was made. Tried on see
 - **F. Overlap**: on each kind no more than 0.0005 below main's or below that before this mend.
 
 A missed mark stays a miss.
+
+### Result of that check: three marks missed
+
+Run once, on 564c463: 84 photos, none failed, one without a tidied layer. Scores: `data/benchmark/keep-curves-tidied-2026-12-30.md`. Marks B, C, E and F are met. **A is missed on clean, typical and hard photos, and D on overlap.**
+
+| False curve, m | Main's tracer | Before the mend | Now |
+|---|---|---|---|
+| Clean | 279.5 | 283.3 | **283.3** |
+| Typical | 274.3 | 290.0 | **290.0** |
+| Hard | 453.0 | 454.8 | **454.8** |
+| Rough | 215.0 | 215.0 | 215.0 |
+
+What was behind it:
+
+- **Most of that is not false.** All of it is on `loose_curves`, whose true faint curves the scorer did not know: they are in the design, but not in its list of lines. Where the figure rose, more of the true curves was drawn,
+  but for a few metres on one typical photo.
+- **One photo was made worse in truth** (loose_curves, hard, seed 398: overlap 0.787 to 0.759). With the scorer put right it goes from no false curve to 46.5 m. A curved path, read at one place, shifted the luck of the
+  search for faint curves. It found a false one, which was then copied round the design.
+- **The mend left out one true curve and nothing else** (bends_5, hard, seed 386). Two of its repeats came out better straight by 0.4 and 0.8, which is a tie, but counted as straight.
+
+### The mend as it now is
+
+1. **The two searches no longer touch each other.** In the tidied layer the search for faint curves is given what it would be if no curved path had been read. This was also the cause of the false curve on bends_5 360. So
+   the rule that a faint curve be found at more than half its places is taken out again: nothing was left for it to do, and main's search stays as it was. The two older tests are as they were.
+2. **A repeat counts as straight only if it is plainly so**: straight pieces tell it better by the same margin (6) that a curve needs, or as a whole it bows less than the 0.3 m any curve must.
+3. The scorer counts a design's own thin arcs as true.
+
+The measured layer is still not touched.
+
+### The second check of the tidied layer
+
+The same 84 runs on seeds nobody has used, 400 to 419, with **the same marks**, committed before any of those photos was made. "Before" now stands for this code without the repeats deciding together. The misses above stand as they are.
