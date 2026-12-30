@@ -2261,8 +2261,10 @@ Reports: `disc-size-base-2026-12-25` (old) and `disc-size-2026-12-25` (new) in
 
 ## The faults of ten real formations (2026-12-30)
 
-`--set trial` (`src/benchmark/trial.py`) has designs with the faults seen when ten new real formations were traced. So far: parts outside the main
-ring, and three controls with nothing there but crop, tramlines, trampled trails or uneven crop. It runs the whole pipeline (stage B), on rough photos
+`--set trial` (`src/benchmark/trial.py`) has designs with the faults seen when ten new real formations were traced. They
+are parts outside the main ring, with three controls that have nothing there but crop, tramlines, trampled trails or uneven crop; a low sun; light or
+changing tractor tracks; thin curved path; and cells filled with small standing tufts (`src/benchmark/light.py` draws these). The designs and main's
+results are in `docs/notes/trial-faults-2026-12.md`. It runs the whole pipeline (stage B), on rough photos
 too, and marks the main ring only.
 
 ```
@@ -2276,7 +2278,7 @@ such an outline: the tightest one without hollows that is 3 m clear of every sha
 it out. Nothing else in the photo or the marks changes. Keep runs with and without it in separate folders: their files have the same names.
 
 The report's first tables give found, missed and false shapes inside and outside the ring, apart (`src/benchmark/outside.py`; columns `in_...` and
-`out_...`). Use these, not `invented_m2` or `stray_m2`, for the bare field: those look no further than 3 m beyond the design. Seeds 340-349 are for work;
+`out_...`), and the tufts apart (`tuft_...`). Use these, not `invented_m2` or `stray_m2`, for the bare field: those look no further than 3 m beyond the design. Seeds 340-349 are for work;
 350-359 are kept unrun for a final check.
 
 ## Rough photos (2026-12-28)

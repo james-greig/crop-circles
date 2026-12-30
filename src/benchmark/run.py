@@ -677,6 +677,7 @@ def main():
     rp.add_argument("--md", help="write the summary tables to this file")
     a = ap.parse_args()
     if a.command == "one":
+        cv2.setNumThreads(1)                             # each run on one core: --jobs says how many are used
         r = run_one(a.case, a.condition, a.stage, a.seed, Path(a.out), not a.measured, a.extent)
         print(json.dumps({k: v for k, v in r.items() if k not in ("traceback",)})[:2000])
     elif a.command == "all":
