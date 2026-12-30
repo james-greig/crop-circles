@@ -109,6 +109,11 @@ Those four were traced again the same day with an extent marked round the whole
 design (`docs/notes/outside-ring-2026-12.md`), on the same corrections, and their
 drafts replaced.
 
+The drafts of CC-2020-GB-0009 and CC-2021-GB-0009 were then corrected and traced again
+with the tractor tracks found by version 2 of the finder
+(`docs/notes/missed-tracks-2026-12.md`): their main rings went from 61.7 to 54.2 m and
+from 70.2 to 64.8 m across.
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true
