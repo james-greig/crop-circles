@@ -137,6 +137,42 @@ class Fit(unittest.TestCase):
         sol["gauges"][0]["gauge_units"] *= 1.38          # as on CC-2020-GB-0005's second photo: 2.62 and 1.90 m
         self.assertIn("gauges disagree", " ".join(camera.doubts(sol)))
 
+    def error(self, tracks):
+        """(size error at the formation %, its stated sd %, the fit), a true ring marked and one tramline or more seen."""
+        ring = ring_through(self.cam)
+        sol = self.solve(tracks, ring, samples=4)
+        pt = np.array(sol["at"])
+        X, Y = render.photo_to_ground(self.cam, pt[0] + np.array([0, 1.0, 0]), pt[1] + np.array([0, 0, 1.0]))
+        true = math.sqrt(abs((X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0])))
+        return 100 * (sol["numbers"]["ring"]["overall"] / true - 1), camera.describe(sol)["ring_assumed"]["scale_sd_pct"], sol
+
+    def test_two_tramlines_say_less_than_three(self):
+        # nothing shows that one of two is measured too wide, so the stated error must allow for it
+        tr = tracks_through(self.cam, [-12, 0, 12])
+        two = [camera._widened(*tr[0], 0.05), tr[2]]
+        err, sd, _ = self.error(two)
+        self.assertGreater(abs(err), 1.5)
+        self.assertLess(abs(err), 2.5 * sd)
+        self.assertLess(self.error(tr)[1], 0.6)
+
+    def test_a_true_camera_is_possible_and_a_false_pair_makes_one_that_is_not(self):
+        tr = tracks_through(self.cam, [-12, 12])
+        err, sd, sol = self.error(tr)
+        self.assertLess(np.hypot(*camera.impossible(sol["ring_assumed"]["p"])), 0.02)
+        self.assertLess(abs(sol["possible_shift_pct"]), 1)
+        self.assertNotIn("no camera", " ".join(sol["notes"]))
+        err, sd, sol = self.error([tr[0], camera._widened(*tr[1], -0.3)])
+        self.assertGreater(abs(err), 8)
+        self.assertLess(abs(err), 3 * sd)
+        self.assertIn("no camera", " ".join(sol["notes"]))
+
+    def test_impossible(self):
+        s = -0.5 * math.log(math.cos(0.5))                # tilted by 0.5 along x
+        self.assertAlmostEqual(np.hypot(*camera.impossible([0, s, 0, 0.5 * math.tan(0.5), 0])), 0, places=9)
+        self.assertAlmostEqual(np.hypot(*camera.impossible([0, s, 0, 0, 0.2])), 0.2, places=9)      # across the tilt
+        self.assertGreater(np.hypot(*camera.impossible([0, s, 0, 2 * math.tan(0.5), 0])), 0.5)      # far too strong
+        self.assertAlmostEqual(np.hypot(*camera.impossible([0, 0, 0, 0.1, 0])), 0.1, places=9)      # and no tilt at all
+
     def test_a_lens_at_its_limit_is_refused(self):
         sol = self.solve(tracks_through(self.cam, [-12, 0, 12]), ring_through(self.cam), samples=2)
         sol["ring_assumed"]["p"][0] = -camera.BOUNDS["k"]

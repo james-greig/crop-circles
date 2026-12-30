@@ -38,7 +38,7 @@ import cv2
 import numpy as np
 from scipy.special import ndtr as _ndtr
 
-VERSION = 2             # raised whenever the same photo could give different tracks (evidence.py keeps it)
+VERSION = 3             # raised whenever the same photo could give different tracks (evidence.py keeps it)
 WORK_PX = 1200          # the photo is read at this size (longer side) where it is not already near it ...
 AS_IS = (1000, 1400)    # ... which is in here: every distance below is in px of the photo as read
 LINE_PX = (3, 5)        # widths of track looked for, px
@@ -66,6 +66,8 @@ PATCHY = 0.8            # ... and seen along less of its line than this is not a
 MIN_SEEN = 0.35         # share of the line along which each track must be seen
 RMS_PX = 0.8            # scatter of a track about its curve at which it counts for half
 ALIKE = 0.6             # with a tramline found through the formation, every pair's tracks must look this alike (_alike)
+UNLIKE = 0.25           # ... and on any photo a pair whose tracks look less alike than this is refused: nearly all true pairs
+                        # score 0.6 or more, a pale track with a dark partner 0.4, most false pairs 0.15 at most (docs/notes/sure-sizes-2026-12.md)
 BESIDE_PX = 10.0        # crop beside a track compared with what lies beside its partner
 EDGE_PX = 6.0           # crop read beyond the two tracks when they are placed
 BY_BRIGHT = 0.5         # where the photo's colour is coarse, tracks are placed by brightness if it shows at least this
@@ -739,7 +741,7 @@ def _find(img, area_circles, marked, seed, coarse=False):
         if min(seen) < MIN_SEEN or both.sum() < 6:
             out["tramlines"].append(dict(e, ok=False, why="the tracks were not seen along enough of the line"))
             continue
-        if crossed and e["alike"] < ALIKE:
+        if e["alike"] < (ALIKE if crossed else UNLIKE):
             out["tramlines"].append(dict(e, ok=False, why="its two tracks do not look alike: not one machine's pair"))
             continue
         gap = np.linalg.norm(tr[0]["xy"][both] - tr[1]["xy"][both], axis=1)

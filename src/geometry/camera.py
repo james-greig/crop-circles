@@ -29,7 +29,10 @@ gauge disagrees with the others (a wrong pair of tracks, say) is reported and le
 without it. Metres = units x GAUGE_M / gauge, the 1.9 m gauge an assumption with its own uncertainty.
 
 Uncertainty: the marks and track points are redrawn within their measured noise and everything refitted
-(SAMPLES times); each derived number gets a spread.
+(SAMPLES times); each derived number gets a spread. That says nothing of tracks that are precisely placed and wrong.
+Three tramlines or more check each other. Two do not: the perspective takes up whatever the two gauges say, so any
+two fit perfectly. Their gauges are therefore each allowed GAUGE_OFF of error. And a squeezed ring and a changing
+scale must come from one tilt: how far the size moves when the camera is held to that (impossible) is counted too.
 
 Needs the tracing environment (numpy, scipy).
 """
@@ -39,7 +42,7 @@ import math
 import numpy as np
 from scipy.optimize import least_squares
 
-VERSION = 1              # raised whenever the same points could give a different camera (evidence.py keeps it)
+VERSION = 2              # raised whenever the same points could give a different camera (evidence.py keeps it)
 GAUGE_M = 1.9            # wheel-track centres, m (assumed)
 GAUGE_SD_M = 0.05        # ... machines 1.8 to 2.0 m
 RING_PX = 1.5            # click error of a ring mark, px (sd per axis)
@@ -49,6 +52,9 @@ PRIOR = {"k": 0.3, "a": 1.0, "b": 1.0, "l1": 1.0, "l2": 1.0}   # wide priors: on
 RING_PULL_RMS = 0.1      # the ring assumption flagged when it worsens the tracks' fit by more than this (noise sd)
 NOT_MEASURED = 0.5       # a number whose fitted sd is above this share of its prior sd is "not measured"
 GAUGE_OUT = 0.05         # a tramline's gauge more than this share from the rest (and 4 se) is left out
+GAUGE_OFF = 0.02         # a tramline's gauge as measured is off by this share (sd): its error on synthetic photos cut close, 0.5
+                         # to 2.6% by the kind of photo and how much of it is seen (docs/notes/sure-sizes-2026-12.md)
+IMPOSSIBLE_PCT = 5.0     # said when holding the camera to a possible one moves the size by more than this
 SAMPLES = 30
 BOUNDS = {"k": 0.5, "a": 1.5, "b": 1.5, "l1": 0.9, "l2": 0.9}  # |l| < 1 keeps the horizon outside the photo
 NAMES = ("k", "a", "b", "l1", "l2")
@@ -60,6 +66,8 @@ LENS_LIMIT = 0.95        # a lens past this share of its bound was stopped by th
 RING_OFF_PX = 4.5        # ring marks this far (rms) off any circle the tracks allow: three times a click's error
 EVEN_OFF = 0.15          # tramlines count as evenly spaced when each gap is within this share of a spacing from a
                          # whole number of spacings (some may be missing between two that were found)
+WIDEST = 0.9             # half the photo's diagonal over the focal length, at most (a 24 mm lens on full frame)
+POSSIBLE_SD = 1e-3       # how closely a fit held to a possible camera is held to it
 HELD_SD = 1e-5           # a lens held at a known value (hold_k): the prior's sd about it
 
 
@@ -101,6 +109,25 @@ def px_per_unit(p, centre, R, pts, h=0.5):
 
 
 # ---------------------------------------------------------------- the fit
+
+def impossible(p):
+    """How far a camera's perspective (l1, l2) is from any that its stretch (a, b) allows: two numbers, 0, 0 if it can be.
+
+    Both come from one tilt. A camera tilted by t sees the ground squeezed to cos t along the tilt, and scale changing
+    across the photo along that same line, by tan t x (half the photo / focal length). A ring squeezed one way and a
+    scale changing another way, or scale changing with no tilt to show for it, is no camera: a line that is not a
+    wheel track was taken for one, or a ring that is not round for a round one. (A photo cut off centre bends this a
+    little.)"""
+    a, b, l1, l2 = p[1:5]
+    s = math.hypot(a, b)
+    if s < 1e-9:
+        return np.array([l1, l2])
+    h = math.atan2(b, a) / 2                                     # the direction the ground is stretched back along
+    u = np.array([math.cos(h), math.sin(h)])
+    most = WIDEST * math.sqrt(math.exp(4 * s) - 1)               # tan t, as cos t = exp(-2 s)
+    q = l1 * u[0] + l2 * u[1]
+    return np.array([l1, l2]) - min(max(q, -most), most) * u
+
 
 def _direction(point_sets):
     """The mean direction (rad, mod pi) of several roughly straight point sets: doubled angles averaged, so
@@ -155,7 +182,7 @@ def _ground_and_grads(p, centre, R, pts, h=1.0):
     return G, (to_ground(p, centre, R, pts + [h, 0]) - G) / h, (to_ground(p, centre, R, pts + [0, h]) - G) / h
 
 
-def _residuals(x, data, even, ring, mult, hold_k=None):
+def _residuals(x, data, even, ring, mult, hold_k=None, possible=False):
     """Every residual in photo px (a ground distance divided by how fast it changes per photo px in its own
     direction, so no stretch of the ground can shrink it), then divided by that point's noise."""
     tracks, ring_pts, centre, R, sd, tw = data
@@ -176,6 +203,8 @@ def _residuals(x, data, even, ring, mult, hold_k=None):
         e = e / rad[:, None]
         grad = np.hypot((Gx * e).sum(1), (Gy * e).sum(1))
         out.append((rad - np.exp(min(rc[2], 50.0))) / grad / RING_PX)
+    if possible:
+        out.append(impossible(p) / POSSIBLE_SD)
     out.append(np.array([(p[0] - hold_k) / HELD_SD if nm == "k" and hold_k is not None else p[i] / PRIOR[nm]
                          for i, nm in enumerate(NAMES)]))
     return np.concatenate(out)
@@ -199,12 +228,13 @@ def spacings(mids):
     return None
 
 
-def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=None, hold_k=None):
+def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=None, hold_k=None, possible=False):
     """One fit. tracks: [(points of track 1, points of track 2)] per tramline, photo px; ring_pts: outer
     ring marks, photo px. sd: per tramline, each track's noise (px). hold_k: the lens held at this value,
     not fitted (points carried in from another photo say nothing about this one's lens: pair.py).
     even: the tramlines evenly spaced, some perhaps missing; which are missing is counted after a first fit
     that does not assume it, and where the gaps do not bear it out it is not used ("even" in the result).
+    possible: held to what a camera can do (impossible), to compare with only.
     Returns a dict (see describe)."""
     centre, R = frame(width, height)
     tracks = [(np.asarray(a, float), np.asarray(b, float)) for a, b in tracks]
@@ -248,11 +278,11 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
     tw = [[np.ones(len(a)), np.ones(len(b))] for a, b in tracks]
     for _ in range(ROUNDS):        # stray track points weighted down (Cauchy), ring marks and priors left as they are
         data = (tracks, ring_pts, centre, R, sd, tw)
-        r = least_squares(_residuals, x0, args=(data, even, ring, mult, hold_k), x_scale="jac", max_nfev=600,
+        r = least_squares(_residuals, x0, args=(data, even, ring, mult, hold_k, possible), x_scale="jac", max_nfev=600,
                           bounds=(lo, hi))
         x0 = r.x
         res = _residuals(r.x, (tracks, ring_pts, centre, R, sd, [[np.ones(len(a)), np.ones(len(b))]
-                                                                   for a, b in tracks]), even, ring, mult, hold_k)
+                                                                   for a, b in tracks]), even, ring, mult, hold_k, possible)
         k = 0
         for j, (a, b) in enumerate(tracks):
             for i, t in enumerate((a, b)):
@@ -260,10 +290,10 @@ def fit(tracks, ring_pts, width, height, even=False, ring=False, sd=None, start=
                 tw[j][i] = 1 / np.sqrt(1 + (z / LOSS) ** 2)
                 k += len(t)
     data = (tracks, ring_pts, centre, R, sd, tw)
-    res = _residuals(r.x, data, even, ring, mult, hold_k)
+    res = _residuals(r.x, data, even, ring, mult, hold_k, possible)
     J = r.jac
     raw = _residuals(r.x, (tracks, ring_pts, centre, R, sd, [[np.ones(len(a)), np.ones(len(b))]
-                                                             for a, b in tracks]), even, ring, mult, hold_k)
+                                                             for a, b in tracks]), even, ring, mult, hold_k, possible)
     down = sum(float((w < 0.5).sum()) for pair in tw for w in pair)
     try:
         cov = np.linalg.inv(J.T @ J)
@@ -437,6 +467,21 @@ def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0, 
                      "not count it")
     pt = np.asarray(ring_pts, float).mean(0) if has_ring else np.array([width / 2, height / 2])
     fits = {"tracks": base, "ring": ringed}
+    unseen = {name: {"k": [], "across": [], "overall": []} for name, f0 in fits.items() if f0}   # errors that no redrawing shows
+    if len(tracks) == 2:
+        for j in (0, 1):
+            wide = [_widened(*t, GAUGE_OFF) if i == j else t for i, t in enumerate(tracks)]
+            for name in unseen:
+                _moved(unseen[name], fits[name], fit(wide, ring_pts, width, height, even=even, ring=name == "ring", sd=sd,
+                                                     start=fits[name], hold_k=hold_k), pt)
+    shift = None
+    if ringed:
+        can = fit(tracks, ring_pts, width, height, even=even, ring=True, sd=sd, start=ringed, hold_k=hold_k, possible=True)
+        _moved(unseen["ring"], ringed, can, pt)
+        shift = 100 * (_numbers(can, pt)["overall"] / _numbers(ringed, pt)["overall"] - 1)
+        if abs(shift) > IMPOSSIBLE_PCT and len(tracks) > 1:
+            notes.append(f"no camera could squeeze the ring and draw the tramlines together as these marks say; one that could "
+                         f"would make the size {shift:+.0f}%: a tramline is probably on the wrong tracks or badly measured")
     rng = np.random.default_rng(seed)
     draws = []
     for _ in range(samples):
@@ -458,19 +503,35 @@ def solve(tracks, ring_pts, width, height, even=False, samples=SAMPLES, seed=0, 
             "at": pt.tolist(), "numbers": {name: _numbers(f0, pt) for name, f0 in fits.items() if f0},
             "linear_sd": {name: linear_sd(f0, pt) for name, f0 in fits.items() if f0},
             "samples": draws, "jackknife": jack, "seed": seed, "noise_px": sd, "even": even,
-            "assumptions": ledger(even, has_ring)}
+            "unseen": unseen, "possible_shift_pct": shift, "assumptions": ledger(even, has_ring)}
+
+
+def _widened(a, b, share):
+    """A tramline's two tracks moved apart in the photo by this share of their distance."""
+    d = np.linalg.svd(np.vstack([a - a.mean(0), b - b.mean(0)]), full_matrices=False)[2][0]
+    n = np.array([-d[1], d[0]])
+    move = share / 2 * (np.median(b @ n) - np.median(a @ n)) * n
+    return a - move, b + move
+
+
+def _moved(into, f, g, pt):
+    """How far each number at pt moves from fit f to fit g, added to the lists in `into`."""
+    was, now = _numbers(f, pt), _numbers(g, pt)
+    for key, v in into.items():
+        v.append(now[key] - was[key])
 
 
 def spread(sol, name, key):
     """sd of one number: the larger of point noise (samples) and the fit's whole covariance carried through
-    (linear_sd, which also counts what only the priors hold), plus tramline disagreement (jackknife)."""
+    (linear_sd, which also counts what only the priors hold), plus tramline disagreement (jackknife), plus what
+    neither can show (unseen: the gauges of only two tramlines, and a camera that cannot be)."""
     s = [d[name][key] for d in sol["samples"] if name in d]
     j = [d[name][key] for d in sol["jackknife"] if name in d]
     v = float(np.var(s)) if len(s) > 1 else 0.0
     v = max(v, sol["linear_sd"][name][key] ** 2)
     if len(j) > 1:
         v += (len(j) - 1) / len(j) * float(np.sum((np.array(j) - np.mean(j)) ** 2))
-    return math.sqrt(v)
+    return math.sqrt(v + sum(u * u for u in sol["unseen"][name][key]))
 
 
 def ledger(even, ring):
@@ -517,6 +578,8 @@ def describe(sol):
             out[name]["scale_sd_pct"] = round(100 * spread(sol, key, "overall") / nb["overall"], 2)
     out["gauges_m"] = [round(g["gauge_units"] * metres_per_unit(sol["tracks_only"]), 3) for g in sol["gauges"]]
     out["notes"] = list(sol["notes"])
+    if sol["possible_shift_pct"] is not None:
+        out["possible_shift_pct"] = round(sol["possible_shift_pct"], 2)
     if "ring_assumed" in out:
         t, r = out["tracks_only"], out["ring_assumed"]
         shift = abs(r["m_per_px_across"] / t["m_per_px_across"] - 1) * 100

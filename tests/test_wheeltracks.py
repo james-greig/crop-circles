@@ -175,6 +175,16 @@ class WholeField(unittest.TestCase):
                 cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_SAMPLING_FACTOR, sampling] if sampling else [])
                 self.assertEqual(wt.coarse_colour(path), coarse, name)
 
+    def test_a_pair_that_looks_nothing_alike_is_refused(self):
+        real = wt._alike
+        far = OFFSETS[-1]
+        def alike(raw, noise, tr):                           # the last tramline's two tracks as unlike as false pairs are
+            return 0.1 if away(tr[0]["xy"][tr[0]["use"]], track(far, self.ANGLE)) < GAUGE else real(raw, noise, tr)
+        with unittest.mock.patch.object(wt, "_alike", alike):
+            got = wt.find(field(self.ANGLE), ring())["tramlines"]
+        self.assertEqual(sum(e["ok"] for e in got), len(OFFSETS) - 1)
+        self.assertIn("do not look alike", " ".join(e.get("why", "") for e in got))
+
     def test_the_same_again(self):
         again = wt.find(field(self.ANGLE), ring())
         self.assertEqual(again["tramlines"], self.got["tramlines"])
