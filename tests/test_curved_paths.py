@@ -125,6 +125,48 @@ class CurvedPaths(unittest.TestCase):
             c = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5) * 2 - 1
             self.assertEqual(len(vz.curved_paths(c, m, painted, ppm, inside)), 0 if both else 1)      # an arm out of one area stays a curve
 
+    def test_on_an_averaged_map_the_repeats_decide_together(self):
+        """One place of a tidied design came out as a curve where its repeats were plainly straight (cornered_arms, rough, seed 361)."""
+        at = [np.array([0.0, y]) for y in (-24, -12, 0, 12, 24)]
+
+        def copies(X):
+            """X moved to every other line's place."""
+            here = min(at, key=lambda d: abs((X[:, 1].mean() - N / 2) / PPM - d[1]))
+            return [X + (d - here) * PPM for d in at if d is not here]
+        bent, line = arc((-8, 0), (8, 0), 0.7), arc((-8, 0.35), (8, 0.35), 0)
+        for curves, kept in ((1, 0), (2, 0), (3, 3), (5, 5)):
+            lines = [(bent if k < curves else line) + d for k, d in enumerate(at)]
+            with self.subTest(curves=curves):
+                self.assertEqual(len(vz.curved_paths(*field(lines, ragged=0.03))), curves)            # as measured: each by itself
+                self.assertEqual(len(vz.curved_paths(*field(lines, ragged=0.03), copies)), kept)
+
+    def test_repeats_that_say_nothing_do_not_count(self):
+        X = arc((-8, 0), (8, 0), 0.7) * PPM
+        up = lambda k: X + np.array([0, 100.0 * k])  # noqa: E731
+        copies = lambda P: [up(k) for k in (1, 2, 3, 4)]  # noqa: E731
+        self.assertFalse(vz._denied(X, [], [X], copies, PPM))                               # none was read
+        self.assertFalse(vz._denied(X, [up(1)], [X], copies, PPM))                          # one against one
+        self.assertTrue(vz._denied(X, [up(1), up(2)], [X], copies, PPM))
+        self.assertFalse(vz._denied(X, [up(1), up(2)], [X, up(3)], copies, PPM))
+        self.assertFalse(vz._denied(X, [up(1)[:60], up(2)[:60], up(3)[60:]], [X], copies, PPM))       # half of each only
+
+    def test_repeats_are_where_the_averaged_map_has_them(self):
+        """The points' copies lie on the same crop: a map averaged as the tidied layer's is, every ring about its own centre."""
+        P, away = (380.0, 380.0), (386.0, 377.0)
+        sym = {"order": 5, "mirror": 20.0}
+        bands, syms = [(0.0, 150.0, P), (150.0, 760.0, away)], [sym, dict(sym, order=3)]
+        rng = np.random.default_rng(1)
+        m = cv2.GaussianBlur(rng.normal(0, 1, (N, N)).astype(np.float32), (0, 0), 6)
+        av = vz.symmetrise_bands(m, P, sym, bands, PPM, syms)
+        read = lambda X: cv2.remap(av, *(X[:, None, k].astype(np.float32) for k in (0, 1)), cv2.INTER_LINEAR)[:, 0]  # noqa: E731
+        for r, n in ((90, 5), (250, 3)):
+            t = np.linspace(0.3, 0.9, 50)
+            X = np.stack([P[0] + r * np.cos(t), P[1] + r * np.sin(t)], 1)
+            got = vz.repeats(X, P, sym, bands, syms)
+            self.assertEqual(len(got), 2 * n - 1)
+            for Y in got:
+                self.assertLess(np.abs(read(Y) - read(X)).max(), 0.1 * av.std())
+
     def test_a_path_is_told_once(self):
         chain = [(400.0, 400.0, 195.0, 205.0, 0.0, 1.2), (400.0, 400.0, 195.0, 205.0, 1.2, 2.0)]
         half, elsewhere = (400.0, 400.0, 195.0, 206.0, 0.05, 0.9), (400.0, 400.0, 100.0, 110.0, 0.0, 2.0)

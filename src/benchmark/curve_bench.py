@@ -6,6 +6,9 @@ pieces (vectorise.curved_paths), on the same corrected photos.
     python src/benchmark/curve_bench.py keys                          the check's runs, seeds 320-339
     python src/benchmark/curve_bench.py marks DIR
     python src/benchmark/curve_bench.py report DIR [--csv FILE]
+    python src/benchmark/curve_bench.py keys --tidied                 the tidied layer's own check, seeds 380-399
+    python src/benchmark/curve_bench.py one CASE CONDITION SEED --tidied --out DIR
+    python src/benchmark/curve_bench.py tidy-marks DIR
 
 Designs like the two real ones that went wrong (CC-2020-GB-0030: petals of two arcs crossing between two rings; CC-2021-GB-0009:
 spiral arms), and others like them but straight, which must stay so. One run photographs a design, corrects and traces it as a real
@@ -147,6 +150,18 @@ def check_runs(first=320):
             + [(n, CONDITIONS[i % 4], first + i % 20) for i, n in enumerate(old)])
 
 
+FAINT = ("loose_curves", "linking_arcs")    # designs with thin faint curves, which only thin_curves finds
+
+
+def tidy_runs(first=380):
+    """The runs of the tidied layer's check, twenty seeds from first: the twelve designs twice on hard and on rough photos, where false
+    curves came, and once on a clean or typical one; the designs with faint curves three times on each kind."""
+    new = CURVED + STRAIGHT
+    return ([(n, c, first + (i + 7 * j + 3 * k) % 20) for k in range(2) for j, c in enumerate(("hard", "rough")) for i, n in enumerate(new)]
+            + [(n, CONDITIONS[i % 2], first + (i + 5) % 20) for i, n in enumerate(new)]
+            + [(n, c, first + (5 * i + 3 * j + 6 * k) % 20) for k in range(3) for i, n in enumerate(FAINT) for j, c in enumerate(CONDITIONS)])
+
+
 # ---------------------------------------------------------------- scoring
 
 def _walk(P, step=STEP_M):
@@ -250,7 +265,38 @@ def others_found(sc, shapes, to_trace):
 
 def as_it_was():
     """Patches that draw the trace as it was: no curve is read among the straight pieces."""
-    return {"curved_paths": lambda *a, **k: []}
+    return {"curved_paths": lambda *a, **k: [], "CURVE_PLACES": 0.0}
+
+
+TIDY_WAYS = ("old", "before", "new")
+
+
+def trace_tidied(args):
+    """{"tidied": {way: trace}}: as it was, with curves but each place of a repeated design judged by itself (before), and as it is. A way
+    that would do nothing differently is given the other's trace."""
+    circles, denied = asked_once(vz.find_circles), []
+    real, read, any_curve = vz._denied, vz.curved_paths, []
+
+    def spy(*a):
+        denied.append(real(*a))
+        return denied[-1]
+
+    def seen(*a):
+        got = read(*a)
+        any_curve.extend(got)
+        return got
+    out = {}
+    for way, p in (("new", {"_denied": spy, "curved_paths": seen}), ("before", {"_denied": lambda *a: False, "CURVE_PLACES": 0.0}), ("old", as_it_was())):
+        first = out.get("new")
+        if way != "new" and not (any(denied) or first["info"].get("curves_not_in_photo") or (way == "old" and any_curve)):
+            out[way] = first
+            continue
+        with mock.patch.multiple(vz, find_circles=circles, **p):
+            r = vz.vectorise(*args, idealise=True)
+        if not r["info"]["symmetry"]["applied"]:
+            return {}
+        out[way] = r
+    return {"tidied": out}
 
 
 def trace_ways(args, ways=WAYS, tidied=True):
@@ -317,13 +363,13 @@ def prepare(name, cond, seed, keep=None):
     return sc, got["args"], chain
 
 
-def run_one(name, cond, seed, out_dir, keep=None, ways=WAYS, tidied=True):
+def run_one(name, cond, seed, out_dir, keep=None, ways=WAYS, tidied=True, only_tidied=False):
     cv2.setNumThreads(1)
     t0, out = time.time(), {"case": name, "condition": cond, "seed": seed}
     try:
         sc, args, chain = prepare(name, cond, seed, keep)
         corrected = run._corrected(chain["camera"], chain["H"], chain["lens"])
-        for layer, by in trace_ways(args, ways, tidied).items():
+        for layer, by in (trace_tidied(args) if only_tidied else trace_ways(args, ways, tidied)).items():
             out[layer] = {}
             for way, r in by.items():
                 to = run._to_trace(corrected, args[1], r["round_affine"])
@@ -428,6 +474,45 @@ def marks(folder):
     return out + [f"FAILED {r['case']} {r['condition']} {r['seed']}: {r['error']}" for r in bad]
 
 
+def tidy_marks(folder):
+    """The marks of the tidied layer's check ("False curves in the tidied layer", docs/notes/keep-curves-2026-12.md)."""
+    rs, bad = load(folder)
+    none = [r for r in rs if not r.get("tidied")]
+    rs = [r for r in rs if r.get("tidied")]
+    out = [f"{len(rs)} photos with a tidied layer, {len(none)} without; {len(bad)} failed", "", "| Mark | Kept? | Main's tracer | Before | Now |", "|---|---|---|---|---|"]
+    at = lambda q, f: [f([r["tidied"][w] for r in q]) for w in TIDY_WAYS]  # noqa: E731
+    lines = lambda ts, curved: [v for t in ts for v in t["lines"] if v["seen_m"] >= 3.0 and v["curved"] == curved]  # noqa: E731
+
+    def say(mark, ok, v, form="{}"):
+        out.append(f"| {mark} | {'yes' if ok else '**no**'} | " + " | ".join(form.format(x) for x in v) + " |")
+    for cond in CONDITIONS:
+        q = [r for r in rs if r["condition"] == cond]
+        if not q:
+            continue
+        v = at(q, lambda ts: round(sum(sum(t["false_m"].values()) for t in ts), 2))
+        say(f"A false curve, {cond}, m", v[2] <= v[0], v)
+        v = at(q, lambda ts: sum(x["one"] for x in lines(ts, True)))
+        say(f"C curves drawn as one, {cond}, of {len(lines([r['tidied']['new'] for r in q], True))}", v[2] >= 0.98 * v[1], v)
+        v = at(q, lambda ts: float(np.mean([t["iou"] for t in ts])))
+        say(f"F overlap, {cond}", v[2] >= max(v[0], v[1]) - 0.0005, v, "{:.4f}")
+    bent = [sum(b["arc"] >= 0.2 and a["arc"] < 0.2 for r in rs for a, b in zip(r["tidied"]["old"]["lines"], r["tidied"][w]["lines"]) if not a["curved"]) for w in TIDY_WAYS]
+    say("B straight lines newly bent", bent[2] == 0, bent)
+    q = [r for r in rs if r["case"] in FAINT]
+    v = at(q, lambda ts: float(np.mean([t["recall"] for t in ts])))
+    say("D shapes found, designs with faint curves", v[2] >= v[0], v, "{:.4f}")
+    fell = [sum(r["tidied"][w]["iou"] < r["tidied"]["old"]["iou"] - 0.005 for r in q) for w in TIDY_WAYS]
+    say("D their photos whose overlap falls by over 0.005", fell[2] == 0, fell)
+    lost = [sum(ok and not r["tidied"][w]["others"][k] for r in rs for k, ok in r["tidied"]["old"]["others"].items()) for w in TIDY_WAYS]
+    say("E rings and discs lost", lost[2] == 0, lost)
+    out += ["", "Photos the mend changed:", ""]
+    for r in rs:
+        a, b = r["tidied"]["before"], r["tidied"]["new"]
+        if a["shapes"] != b["shapes"]:
+            out.append(f"- {r['case']} {r['condition']} {r['seed']}: false curve {sum(a['false_m'].values()):.2f} to {sum(b['false_m'].values()):.2f} m "
+                       f"(main {sum(r['tidied']['old']['false_m'].values()):.2f}), overlap {a['iou']:.4f} to {b['iou']:.4f}, shapes found {a['recall']:.3f} to {b['recall']:.3f}")
+    return out + [f"FAILED {r['case']} {r['condition']} {r['seed']}: {r['error']}" for r in bad]
+
+
 def write_csv(folder, to):
     rs, bad = load(folder)
     rows = []
@@ -453,20 +538,26 @@ def main():
     p.add_argument("--keep", type=Path, help="keep the corrected photo here, and use it if it is there")
     p.add_argument("--ways", type=lambda t: tuple(t.split(",")), default=WAYS)
     p.add_argument("--measured", action="store_true", help="the measured layer only")
+    p.add_argument("--tidied", action="store_true", help="the tidied layer only, also as it was before the repeats decided together")
     p = sub.add_parser("keys")
+    p.add_argument("--tidied", action="store_true", help="the runs of the tidied layer's own check (tidy_runs)")
     p.add_argument("--seeds", type=run.seeds_arg, help="none: the check's own runs (check_runs)")
     p.add_argument("--check-from", type=int, default=320, help="the first of the check's twenty seeds")
     p = sub.add_parser("marks")
+    p.add_argument("dir", type=Path)
+    p = sub.add_parser("tidy-marks")
     p.add_argument("dir", type=Path)
     p = sub.add_parser("report")
     p.add_argument("dir", type=Path)
     p.add_argument("--csv")
     a = ap.parse_args()
     if a.cmd == "one":
-        r = run_one(a.case, a.condition, a.seed, a.out, a.keep, a.ways, not a.measured)
+        r = run_one(a.case, a.condition, a.seed, a.out, a.keep, a.ways, not a.measured, a.tidied)
         print(a.case, a.condition, a.seed, f"{r['seconds']:.0f}s", "" if r["ok"] else r["error"], flush=True)
     elif a.cmd == "keys":
-        print("\n".join(" ".join(map(str, k)) for k in (keys(a.seeds) if a.seeds else check_runs(a.check_from))))
+        print("\n".join(" ".join(map(str, k)) for k in (tidy_runs() if a.tidied else keys(a.seeds) if a.seeds else check_runs(a.check_from))))
+    elif a.cmd == "tidy-marks":
+        print("\n".join(tidy_marks(a.dir)))
     elif a.cmd == "marks":
         print("\n".join(marks(a.dir)))
     else:

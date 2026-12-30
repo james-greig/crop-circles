@@ -139,3 +139,42 @@ Main's change to how far outside the ring the tracer reads was merged in (9c5559
 ## Tests
 
 All 68 test files pass on this code (948 tests, 2 skipped). Ten are new for the curves (`tests/test_curved_paths.py`), and one more in `tests/test_vectorise.py` checks that a curve inside a standing area is not painted out.
+
+## False curves in the tidied layer
+
+The second check's worst misses were false curves in the tidied layer. They had two causes, and both come to the same: **the tidied layer is drawn from a map averaged over the design's repeats, so that map is the same at
+every repeat, yet each place was judged by itself.**
+
+- **A rounded arm** (cornered_arms, rough, seed 361, 9.5 m). `curved_paths` read four of the five arms whole, and straight pieces told them far better (by 22 to 28, as chi squared). The fifth was broken by a gap. Its
+  short part, one corner long, passed as a curve.
+- **A curve on nothing** (bends_5, hard, seed 360, 11 m). `curved_paths` did not draw it. The older search for faint curves, `thin_curves`, did. It tries circles at random, and what it is given had
+  changed a little. It found the curve at one of its five places, though the averaged map is the same at all five.
+
+**The mend.** Both steps now ask the repeats:
+
+- `curved_paths` leaves a curve out if more of its repeats are told better by straight pieces than are curves (`_denied`). A repeat that was not read, or that neither tells better, does not count. On true curves (bends_5, the hardest of
+  them) the repeats came out from 0.2 to 6.6 in favour of the curve, never against.
+- A faint curve found only on the averaged map is drawn only if it was found at more than half its places (`CURVE_PLACES`).
+
+The measured layer is not touched: nothing is averaged there, and each place stands for itself. No curve is ever added by this.
+
+**What it changes in main's tracer.** The second rule also acts where `curved_paths` draws nothing. Two older tests held that a faint curve found at two of its six places is kept. They now ask for four. On the eleven
+build photos of designs with true faint curves nothing changed: where such a curve came from the averaged map, it was found at every one of its places.
+
+**Not mended.** The 23 m line across an empty middle in the first check (petals_6, hard, seed 338) stays: it goes through the middle and does repeat. Main draws 16 m of it.
+
+### The marks, fixed before its check
+
+This section was committed before any photo of this check was made. Tried on seeds 312 to 319 and on the three photos above.
+
+84 photos, the tidied layer only, once, seeds 380 to 399 (`curve_bench.py keys --tidied`): the twelve new designs twice on hard and on rough photos and once on a clean or typical one, and the two designs with faint curves
+(`loose_curves`, `linking_arcs`) three times on each kind. Each is drawn three ways: by main's tracer, before this mend, and now.
+
+- **A. False curves**: no more metres than main's tracer, on each kind of photo.
+- **B. Straight lines newly bent**, against main: none.
+- **C. Curves drawn as one curve**: at least 98% of those before this mend, on each kind.
+- **D. Designs with faint curves**: no fewer shapes found than by main, and no photo's overlap down by over 0.005.
+- **E. Rings and discs lost**, against main: none.
+- **F. Overlap**: on each kind no more than 0.0005 below main's or below that before this mend.
+
+A missed mark stays a miss.

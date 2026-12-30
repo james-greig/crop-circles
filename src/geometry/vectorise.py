@@ -1121,6 +1121,22 @@ def symmetrise(img, C, sym):
     return acc / k
 
 
+def repeats(X, P, sym, bands, syms):
+    """Where a map averaged over the symmetry (symmetrise_bands) repeats the points X (px, n x 2): one array for each turn, and
+    each mirror image, but the points themselves. They go by the ring that the middle one of them lies in."""
+    d = float(np.median(np.hypot(*(X - np.asarray(P)).T)))
+    Q, sym = next(((q, s) for (_, hi, q), s in zip(bands, syms) if d < hi), (P, sym))
+    n, out = sym["order"], []
+    for i in range(n):
+        for mir in ((None,) if sym["mirror"] is None else (None, sym["mirror"])):
+            if i or mir is not None:
+                a = 2 * math.pi * i / n if mir is None else 2 * math.radians(mir + 180 * i / n)
+                k = 1 if mir is None else -1
+                T = np.array([[math.cos(a), -k * math.sin(a)], [math.sin(a), k * math.cos(a)]])
+                out.append((X - np.asarray(Q)) @ T.T + np.asarray(Q))
+    return out
+
+
 SYM_BANDS = 3           # the disc is split into this many rings, each allowed its own centre: the inner part
                         # of a design can turn about a point some tenths of a metre from the outer part's
                         # (the makers' centre moved, or the ground is not quite one plane)
@@ -3004,8 +3020,8 @@ def _fit_corners(P, s, cuts):
 
 
 def _curve_of(P, s, ppm):
-    """(p, cuts, s) of the smooth chain of arcs along the points P (_fit_arcs) if it tells what they do better than straight pieces
-    that meet at corners, by BEND_BETTER, and they keep within BEND_STRAY_M of it; else None.
+    """(by how much a smooth chain of arcs along the points P tells what they do better than straight pieces that meet at corners,
+    (p, cuts, s) of it (_fit_arcs) if that is BEND_BETTER at least and they keep within BEND_STRAY_M of it, else None).
 
     Both are one unbroken line, with the same freedom: m straight pieces take 2 m numbers, m arcs running smoothly on 2 m + 1. Each
     number costs BEND_PRICE, and how far the points lie off counts by its square, in units of what a centre line strays by itself."""
@@ -3025,19 +3041,20 @@ def _curve_of(P, s, ppm):
     best, last = None, None
     for m in range(1, max(1, int(L / (BEND_PIECE_M * ppm))) + 1):
         price = (2 * m + 1) * BEND_PRICE
-        if price >= (lines - BEND_BETTER if best is None else best[0]):
+        if price >= (lines if best is None else best[0]):
             break
         p, cuts, along, off = _fit_arcs(P, s, m, last)
         last = p, cuts
         v = float((off ** 2).sum()) * each + price
         if best is None or v < best[0]:
             best = v, p, cuts, along, off
-    if best is None or lines - best[0] < BEND_BETTER:
-        return None
+    better = lines - best[0] if best else lines - 3 * BEND_PRICE        # no arc at all costs less than the straight pieces do
+    if better < BEND_BETTER:
+        return better, None
     _, p, cuts, along, off = best
     if math.sqrt(float((off ** 2).mean())) > BEND_STRAY_M * ppm or np.abs(p[3:]).max() * BEND_R_M * ppm > 1:
-        return None
-    return p, cuts, along
+        return better, None
+    return better, (p, cuts, along)
 
 
 def _along(chain, n=60):
@@ -3071,7 +3088,18 @@ def _a_ring(chain):
     return bool(np.abs(np.hypot(X[:, 0] - cx, X[:, 1] - cy) - r).max() < chain[0][3] - chain[0][2])
 
 
-def curved_paths(c, flat, painted, ppm, inside):
+def _denied(P, straight, curves, copies, ppm):
+    """Whether the repeats of a curve along the points P say it is straight: on a map averaged over the symmetry they are the same
+    crop read again, so what one of them seems to be by a gap or a crossing the others put right. Each place it is repeated at
+    (copies(P)) counts for what one line there, along BEND_TOLD of it, was read as: straight, or curves. Read as neither, or not
+    at all, it says nothing."""
+    from scipy.spatial import cKDTree
+    on = lambda X, lines: any((cKDTree(Q).query(X)[0] < BEND_TOLD_M * ppm).mean() >= BEND_TOLD for Q in lines)  # noqa: E731
+    said = [(on(X, straight), on(X, curves)) for X in copies(P)]
+    return sum(a and not b for a, b in said) > 1 + sum(b for _, b in said)
+
+
+def curved_paths(c, flat, painted, ppm, inside, copies=None):
     """Curved paths in what the circles leave unexplained, each a smooth chain of arcs: [[(cx, cy, r_in, r_out, t0, t1)]] (px, as
     ring_arcs gives them).
 
@@ -3081,6 +3109,8 @@ def curved_paths(c, flat, painted, ppm, inside):
     twice: as a smooth chain of arcs, and as straight pieces that meet at corners (_curve_of). It is a curve only if the arcs tell it
     better by BEND_BETTER, it bows CURVE_SAG_M at least and strays no more than BEND_STRAY_M from them, and it is neither a whole ring
     (_a_ring) nor the edge of a wide area (_of_an_area); everything else is left as it was, to thin_paths.
+    copies(points): where the map repeats them, if it was averaged over a symmetry. There a curve is left out too if more of its
+    repeats are told better by straight pieces than are curves (_denied).
     Nothing about a design's radii, centres or symmetry is assumed. docs/notes/keep-curves-2026-12.md."""
     cand = ((flat == 1) & (painted == 0) & (inside > 0)).astype(np.uint8)
     if cand.sum() == 0:
@@ -3092,7 +3122,7 @@ def curved_paths(c, flat, painted, ppm, inside):
     cut = int(BEND_CUT_M * ppm)
     parts = [q[cut:-cut] for whole in _chains(sk) for q in _cut_corners(whole, ppm) if len(q) >= max(BEND_PART_M * ppm, 2 * cut + 4)]
     widths = [float(np.median(2 * dt[q[:, 1].astype(int), q[:, 0].astype(int)])) + 1 for q in parts]
-    out = []
+    out, straight = [], []
     for P in _followed(parts, widths, c, laid, ppm):
         if np.hypot(*np.diff(P, axis=0).T).sum() < BEND_MIN_M * ppm:
             continue
@@ -3106,7 +3136,9 @@ def curved_paths(c, flat, painted, ppm, inside):
         s = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
         if len(Q) < 12:
             continue
-        got = _curve_of(Q, s, ppm)
+        better, got = _curve_of(Q, s, ppm)
+        if better < 0:
+            straight.append(Q)
         if got is None:
             continue
         p, cuts, along = got
@@ -3117,6 +3149,9 @@ def curved_paths(c, flat, painted, ppm, inside):
         chain = _carried_on(p, cuts, float(mid), laid, painted, ppm)
         if chain is not None and not _a_ring(chain) and not _of_an_area(chain, dt, ppm):
             out.append(chain)
+    if copies is not None and straight:
+        lines = [_along(chain) for chain in out]
+        out = [chain for chain, P in zip(out, lines) if not _denied(P, straight, lines, copies, ppm)]
     return out
 
 
@@ -3765,6 +3800,7 @@ CURVE_COPY_UP = 0.8     # ... and must stand out along this share of its length
 CURVE_BETWEEN = (0.2, 0.35, 0.5, 0.65, 0.8)    # turns between a curve's copies (shares of a repeat), for what chance gives
 CURVE_SAME = 0.25        # two curves are taken for one line read twice only if this share of either runs along the other
 CURVE_OVER = 2.0         # a curve only the averaged map shows must stand out this many times more at its places than between
+CURVE_PLACES = 0.5       # ... and be found at more than this share of its places: the averaged map is the same at them all
 CURVE_FAINT_Z = 2.3      # ... and this far above the noise there: false ones on hard photos reached 1.9, true faint ones 2.7
 
 
@@ -3780,7 +3816,8 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused
     between its copies, along CURVE_COPY_UP of its length. A copy the photo does not show is not drawn,
     nor is a curve of which the photo shows no copy at all: a stray, as a patch in one repeat is to the
     averaging (the measured trace keeps it). A curve lying along one already taken is a piece of it. more: the curves found on the averaged
-    map, added where none of these lies and the photo shows them (in_photo); the rest are added to refused, if given.
+    map, added where none of these lies, it was found at most of its places (repeated) and the photo shows them (in_photo); the rest
+    are added to refused, if given.
     sym_at(radius px): the symmetry there.
     Returns (curves, how many are copies)."""
     if not curves and not more:
@@ -3829,6 +3866,13 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused
         half = lambda b: sorted((shown(moved(q, 360 * (j + b) / n))[3] for j in range(n)), reverse=True)[n // 2]  # noqa: E731
         at = half(0.0)
         return at > CURVE_FAINT_Z and at > CURVE_OVER * max(half(b) for b in CURVE_BETWEEN)
+
+    def repeated(q):
+        """Whether a curve found on the averaged map was found at more than CURVE_PLACES of its places round the design. That map is the same
+        at all of them: one found at a single place is what the search's chance made of something else."""
+        mid = 0.5 * (q[3] + q[4])
+        n = sym_at(math.hypot(q[0] + q[2] * math.cos(mid) - P[0], q[1] + q[2] * math.sin(mid) - P[1]))["order"]
+        return sum(along(moved(q, 360 * j / n), more) for j in range(n)) > CURVE_PLACES * n
 
     def along(q, others, share=0.5):
         """Whether more than `share` of q runs within CURVE_COPY_M of one of others."""
@@ -3896,7 +3940,7 @@ def curve_copies(curves, more, c, flat, painted, ppm, inside, P, sym_at, refused
     for q in more:
         if along(q, out, CURVE_SAME):
             continue
-        if in_photo(q):
+        if repeated(q) and in_photo(q):
             out.append(q)
         elif refused is not None:
             refused.append(q)
@@ -4634,7 +4678,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     bent = thin_arcs(lines, rel, flat, with_arcs, ppm) if not info["symmetry"]["applied"] else []
     # paths that bend, on the map without either: those often tell half of such a path, up to where another crosses it.
     # And before the search for straight ones, which would cut them into straight pieces
-    curved = curved_paths(c, flat, painted, ppm, inside)
+    curved = curved_paths(c, flat, painted, ppm, inside, (lambda X: repeats(X, P, sym, bands_c, syms)) if info["symmetry"]["applied"] else None)
     if curved and (arcs or bent):
         curved, left = longer_told(curved, arcs + bent, ppm)
         arcs, bent = [a for a in arcs if a in left], [a for a in bent if a in left]
