@@ -112,6 +112,11 @@ class Marks(unittest.TestCase):
         self.assertEqual(m, {"circles": [[[10.0, 20.1]]], "tramlines": [[[[1.0, 2.0], [3.0, 4.0]]]], "even": [False]})
         with self.assertRaises(ValueError):
             rf.clean_marks({"circles": [[[500, 5]]]}, 100, 100)
+        self.assertNotIn("extent", m)
+        m = rf.clean_marks({"circles": [], "extent": [[1.04, 2], [50, 2], [50, 60]]}, 100, 100)
+        self.assertEqual(m["extent"], [[1.0, 2.0], [50.0, 2.0], [50.0, 60.0]])
+        with self.assertRaises(ValueError):
+            rf.clean_marks({"extent": [[1, 2], [50, 2]]}, 100, 100)
         with self.assertRaises(ValueError):
             rf.clean_marks({"circles": [[[float("nan"), 5]]]}, 100, 100)
 

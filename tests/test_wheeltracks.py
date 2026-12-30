@@ -175,6 +175,16 @@ class WholeField(unittest.TestCase):
                 cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_SAMPLING_FACTOR, sampling] if sampling else [])
                 self.assertEqual(wt.coarse_colour(path), coarse, name)
 
+    def test_a_pair_that_looks_nothing_alike_is_refused(self):
+        real = wt._alike
+        far = OFFSETS[-1]
+        def alike(raw, noise, tr):                           # the last tramline's two tracks as unlike as false pairs are
+            return 0.1 if away(tr[0]["xy"][tr[0]["use"]], track(far, self.ANGLE)) < GAUGE else real(raw, noise, tr)
+        with unittest.mock.patch.object(wt, "_alike", alike):
+            got = wt.find(field(self.ANGLE), ring())["tramlines"]
+        self.assertEqual(sum(e["ok"] for e in got), len(OFFSETS) - 1)
+        self.assertIn("do not look alike", " ".join(e.get("why", "") for e in got))
+
     def test_the_same_again(self):
         again = wt.find(field(self.ANGLE), ring())
         self.assertEqual(again["tramlines"], self.got["tramlines"])
@@ -255,6 +265,88 @@ class Marks(unittest.TestCase):
                 (x1, y1), (x2, y2) = e["line"]
                 self.assertLess(abs(math.degrees(math.atan2(y2 - y1, x2 - x1)) - 28), 12)
         self.assertTrue(a[0]["ok"])
+
+
+@unittest.skipIf(np is None, "needs numpy, OpenCV and SciPy (the tracing environment)")
+class RingFillsThePhoto(unittest.TestCase):
+    """A formation nearly as large as its photo: a tramline through it is two stubs outside, too short to be scored."""
+    S, R = 1200, 480.0
+
+    @classmethod
+    def photo(cls, offsets, outside=True, design=(), seed=3):
+        """Tracks at the offsets, seen in standing crop (outside=False: those only inside the ring), under a ring 40 px
+        wide of pale flattened crop, and the design's own straight paths [(offset, half width)], which end at the ring."""
+        img = np.random.default_rng(seed).normal(0, 9, (cls.S, cls.S, 3)).astype(np.float32)
+        img = cv2.GaussianBlur(img, (0, 0), 0.7) + np.array([60, 125, 105], np.float32)
+        Y, X = np.mgrid[0:cls.S, 0:cls.S].astype(np.float32)
+        x, r = Y - cls.S / 2, np.hypot(X - cls.S / 2, Y - cls.S / 2)
+        m = np.zeros((cls.S, cls.S), np.float32)
+        for o in offsets:
+            for s in (-GAUGE / 2, GAUGE / 2):
+                m = np.maximum(m, np.exp(-((x - o - s) / 2.0) ** 2))
+        img -= 45 * (m if outside else m * (r < cls.R))[..., None]
+        for o in design:
+            for s in (-GAUGE / 2, GAUGE / 2):
+                img -= 45 * (np.exp(-((x - o - s) / 2.0) ** 2) * (r < cls.R))[..., None]
+        img[(r < cls.R) & (r > cls.R - 40)] = np.array([115, 195, 205], np.float32)
+        return np.clip(img, 0, 255).astype(np.uint8)
+
+    @classmethod
+    def ring(cls):
+        a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+        return [[(cls.S / 2 + cls.R * math.cos(t), cls.S / 2 + cls.R * math.sin(t)) for t in a]]
+
+    def find(self, img, marked=None):
+        # the direction is not what is tested here, and its search is slow
+        with unittest.mock.patch.object(wt, "_direction", lambda im, area, seed=0, hint=None: [wt.Pencil(im.shape, 0.0, 0.0)]):
+            return [e for e in wt.find(img, self.ring(), marked)["tramlines"] if e["ok"]]
+
+    def at(self, got, offsets):
+        """The tramlines found are those at the offsets, and no other."""
+        self.assertEqual(len(got), len(offsets))
+        for y, o in zip(sorted(np.mean([np.mean([p[1] for p in t]) for t in e["tracks_px"]]) for e in got), offsets):
+            self.assertAlmostEqual(y - self.S / 2, o, delta=0.3)
+
+    def test_a_tramline_through_it_is_found_from_its_stubs(self):
+        with unittest.mock.patch.object(wt, "OPEN_ALONG", 9.0):          # as it was: only what is outside is read
+            self.assertEqual(self.find(self.photo((0.0,))), [])
+        got = self.find(self.photo((0.0,)))
+        self.at(got, [0.0])
+        self.assertAlmostEqual(2 * got[0]["half_width_px"], GAUGE, delta=0.3)
+
+    def test_it_is_measured_outside_only(self):
+        for e in self.find(self.photo((0.0,))):
+            self.assertEqual(e["crossing"], "measured outside")
+            for x, y in e["tracks_px"][0] + e["tracks_px"][1]:
+                self.assertGreater(math.hypot(x - self.S / 2, y - self.S / 2), self.R)
+
+    def test_two_paths_of_the_design_are_not_a_tramline(self):
+        got = self.find(self.photo((0.0,), design=(150.0, -170.0)))
+        self.at(got, [0.0])
+
+    def test_a_mark_vouches_for_one_seen_only_inside(self):
+        img = self.photo((0.0,), outside=False)
+        self.assertEqual(self.find(img), [])
+        mark = [[(0.0, self.S / 2 + 6), (self.S - 1.0, self.S / 2 + 6)]]
+        got = self.find(img, mark)
+        self.at(got, [0.0])                          # where the photo has it, not the mark
+        self.assertIn("mark", got[0]["crossing"])
+        self.assertEqual(self.find(img, [[(0.0, self.S / 2 + 200), (self.S - 1.0, self.S / 2 + 200)]]), [])
+
+    def test_a_dark_strip_and_the_shadow_beside_a_pale_track_are_not_a_pair(self):
+        # both are dark lines, but the distance between them is not the gauge
+        n = 200
+        xy = [np.column_stack([np.linspace(100, 1100, n), np.full(n, y)]) for y in (200.0, 230.0)]
+        tr = [{"xy": q, "use": np.ones(n, bool)} for q in xy]
+        Y = np.mgrid[0:400, 0:W][0].astype(np.float32)
+        def line(y, by, wide=2.0):
+            return by * np.exp(-((Y - y) / wide) ** 2)
+        def alike(img):
+            return wt._alike(np.dstack([img] * 3), np.ones(3), tr)
+        dark = line(200, -30) + line(230, -30)
+        self.assertGreater(alike(dark), 0.95)
+        self.assertGreater(alike(dark + line(194, 40) + line(224, 40)), 0.95)     # both pale, both with the shadow
+        self.assertLess(alike(line(200, -25, 4) + line(230, -20) + line(224, 40)), wt.ALIKE)
 
 
 if __name__ == "__main__":

@@ -605,7 +605,8 @@ Two kinds of vectors, for two jobs.
      used for this, and drawn in the tramlines layer as "predicted from
      spacing", but a path along one is not taken for a wheel track unless
      the tramline was marked.
-   Paths outside the outermost ring are not traced yet.
+   Paths outside the outermost ring are not traced by this step; the vectoriser reads there
+   within a marked extent (docs/notes/outside-ring-2026-12.md).
 
    Flattened and standing crop are told apart on two images, both learnt
    from the photo itself. Areas are traced on a colour map: the mix of red,

@@ -1,0 +1,463 @@
+case,condition,seed,layer,way,photos,curves drawn as one curve,curves' length on arcs,curves' length on straight paths,"drawn from true edge, curves, m","drawn from true edge, straight lines, m",straight lines' length on arcs,straight lines' length on straight paths,"false curve on nothing, m","false curve on straight lines, m","false curve on damage, m",rings and discs found,overlap,"invented, m2"
+bends_5,clean,366,measured,new,1,4 of 5,0.8,0.1868,0.0208,,,,0.0,0.0,0.0,2 of 2,0.9703,0.0
+bends_5,clean,366,measured,old,1,0 of 5,0.0,0.9157,0.0755,,,,0.0,0.0,0.0,2 of 2,0.938,0.0
+bends_5,clean,366,tidied,new,1,4 of 5,0.8,0.1867,0.0195,,,,0.0,0.0,0.0,2 of 2,0.9722,0.0
+bends_5,clean,366,tidied,old,1,0 of 5,0.0,0.9224,0.0639,,,,0.0,0.0,0.0,2 of 2,0.9444,0.0
+bends_5,clean,377,measured,new,1,2 of 5,0.4,0.5511,0.0481,,,,0.0,0.0,0.0,2 of 2,0.9543,0.0
+bends_5,clean,377,measured,old,1,0 of 5,0.0,0.9202,0.071,,,,0.0,0.0,0.0,2 of 2,0.9415,0.0
+bends_5,clean,377,tidied,new,1,3 of 5,0.6,0.3689,0.033,,,,0.2,0.0,0.0,2 of 2,0.9621,0.0
+bends_5,clean,377,tidied,old,1,0 of 5,0.0,0.9224,0.0614,,,,0.0,0.0,0.0,2 of 2,0.9448,0.0
+bends_5,hard,360,measured,new,1,1 of 5,0.2879,0.637,0.0495,,,,0.0,0.0,0.0,2 of 2,0.8605,0.0
+bends_5,hard,360,measured,old,1,0 of 5,0.0,0.8963,0.0765,,,,0.0,0.0,0.0,2 of 2,0.8489,0.0
+bends_5,hard,360,tidied,new,1,1 of 5,0.2,0.7339,0.0514,,,,8.0,0.0,3.0,2 of 2,0.8872,0.0
+bends_5,hard,360,tidied,old,1,0 of 5,0.0,0.9249,0.0685,,,,0.0,0.0,0.0,2 of 2,0.8922,0.0
+bends_5,rough,369,measured,new,1,0 of 5,0.1044,0.559,0.1862,,,,1.2,0.0,0.0,2 of 2,0.8429,0.0
+bends_5,rough,369,measured,old,1,0 of 5,0.0,0.519,0.192,,,,0.0,0.0,0.0,2 of 2,0.841,0.0
+bends_5,rough,369,tidied,new,1,0 of 5,0.0,0.8269,0.089,,,,0.0,0.0,0.0,2 of 2,0.8971,0.0
+bends_5,rough,369,tidied,old,1,0 of 5,0.0,0.8269,0.089,,,,0.0,0.0,0.0,2 of 2,0.8971,0.0
+bends_5,typical,363,measured,new,1,2 of 5,0.4,0.5513,0.0459,,,,0.0,0.0,0.0,2 of 2,0.941,0.0
+bends_5,typical,363,measured,old,1,0 of 5,0.0,0.9025,0.0771,,,,0.0,0.0,0.0,2 of 2,0.9223,0.0
+bends_5,typical,363,tidied,new,1,3 of 5,0.6,0.3622,0.0369,,,,0.0,0.0,0.0,2 of 2,0.9488,0.0
+bends_5,typical,363,tidied,old,1,0 of 5,0.0,0.9224,0.0625,,,,0.0,0.0,0.0,2 of 2,0.9328,0.0
+bends_5,typical,374,measured,new,1,3 of 5,0.6,0.3644,0.0371,,,,0.0,0.0,0.0,2 of 2,0.9582,0.0
+bends_5,typical,374,measured,old,1,0 of 5,0.0,0.9202,0.0697,,,,0.0,0.0,0.0,2 of 2,0.9382,0.0
+bends_5,typical,374,tidied,new,1,2 of 5,0.4,0.54,0.0419,,,,0.0,0.0,0.0,2 of 2,0.9578,0.0
+bends_5,typical,374,tidied,old,1,0 of 5,0.0,0.8891,0.0586,,,,0.0,0.0,0.0,2 of 2,0.9476,0.0
+bit_ring,rough,367,measured,new,1,–,,,,,,,0.0,0.0,0.0,13 of 13,0.7923,0.0
+bit_ring,rough,367,measured,old,1,–,,,,,,,0.0,0.0,0.0,13 of 13,0.7923,0.0
+bit_ring,rough,367,tidied,new,1,–,,,,,,,0.0,0.0,0.0,13 of 13,0.898,5.1
+bit_ring,rough,367,tidied,old,1,–,,,,,,,0.0,0.0,0.0,13 of 13,0.898,5.1
+close_rings,rough,371,measured,new,1,–,,,,,,,0.0,0.0,0.0,3 of 3,0.966,0.0
+close_rings,rough,371,measured,old,1,–,,,,,,,0.0,0.0,0.0,3 of 3,0.966,0.0
+concentric_rings,hard,370,measured,new,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.8943,0.0
+concentric_rings,hard,370,measured,old,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.8943,0.0
+cornered_arms,clean,370,measured,new,1,–,,,,0.0678,0.0,0.9804,0.0,0.0,0.0,2 of 2,0.9276,0.0
+cornered_arms,clean,370,measured,old,1,–,,,,0.0678,0.0,0.9804,0.0,0.0,0.0,2 of 2,0.9276,0.0
+cornered_arms,clean,370,tidied,new,1,–,,,,0.0738,0.0,0.9875,0.0,0.0,0.0,2 of 2,0.9343,0.0
+cornered_arms,clean,370,tidied,old,1,–,,,,0.0738,0.0,0.9875,0.0,0.0,0.0,2 of 2,0.9343,0.0
+cornered_arms,hard,364,measured,new,1,–,,,,0.068,0.1752,0.7723,0.2,23.2,7.0,2 of 2,0.8732,0.0
+cornered_arms,hard,364,measured,old,1,–,,,,0.068,0.1752,0.7723,0.2,23.2,7.0,2 of 2,0.8732,0.0
+cornered_arms,hard,364,tidied,new,1,–,,,,0.0571,0.0,0.9945,0.0,0.0,0.0,2 of 2,0.9203,0.0
+cornered_arms,hard,364,tidied,old,1,–,,,,0.0571,0.0,0.9945,0.0,0.0,0.0,2 of 2,0.9203,0.0
+cornered_arms,hard,375,measured,new,1,–,,,,0.1026,0.1057,0.8108,0.0,14.5,0.0,2 of 2,0.851,0.0
+cornered_arms,hard,375,measured,old,1,–,,,,0.1026,0.1057,0.8108,0.0,14.5,0.0,2 of 2,0.851,0.0
+cornered_arms,hard,375,tidied,new,1,–,,,,0.0706,0.0,0.9489,0.0,0.0,0.0,2 of 2,0.8947,0.0
+cornered_arms,hard,375,tidied,old,1,–,,,,0.0706,0.0,0.9489,0.0,0.0,0.0,2 of 2,0.8947,0.0
+cornered_arms,rough,361,measured,new,1,–,,,,0.1539,0.0,0.6643,1.5,1.0,0.0,2 of 2,0.8234,0.0
+cornered_arms,rough,361,measured,old,1,–,,,,0.1539,0.0,0.6643,1.5,1.0,0.0,2 of 2,0.8234,0.0
+cornered_arms,rough,361,tidied,new,1,–,,,,0.0744,0.0696,0.9143,0.0,9.5,0.0,2 of 2,0.8768,0.0
+cornered_arms,rough,361,tidied,old,1,–,,,,0.0706,0.0,0.9911,0.0,0.0,0.0,2 of 2,0.8806,0.0
+cornered_arms,rough,372,measured,new,1,–,,,,0.09,0.0,0.9232,0.0,0.0,0.0,2 of 2,0.88,0.0
+cornered_arms,rough,372,measured,old,1,–,,,,0.09,0.0,0.9232,0.0,0.0,0.0,2 of 2,0.88,0.0
+cornered_arms,rough,372,tidied,new,1,–,,,,0.0778,0.0,0.9625,0.0,0.0,0.0,2 of 2,0.8995,0.0
+cornered_arms,rough,372,tidied,old,1,–,,,,0.0778,0.0,0.9625,0.0,0.0,0.0,2 of 2,0.8995,0.0
+cornered_arms,typical,367,measured,new,1,–,,,,0.0681,0.0,0.9518,0.0,0.0,0.0,2 of 2,0.9247,0.0
+cornered_arms,typical,367,measured,old,1,–,,,,0.0681,0.0,0.9518,0.0,0.0,0.0,2 of 2,0.9247,0.0
+cornered_arms,typical,367,tidied,new,1,–,,,,0.0656,0.0,0.9625,0.0,0.0,0.0,2 of 2,0.9261,0.0
+cornered_arms,typical,367,tidied,old,1,–,,,,0.0656,0.0,0.9625,0.0,0.0,0.0,2 of 2,0.9261,0.0
+cornered_arms,typical,378,measured,new,1,–,,,,0.0619,0.0,0.9893,0.0,0.0,0.0,2 of 2,0.925,0.0
+cornered_arms,typical,378,measured,old,1,–,,,,0.0619,0.0,0.9893,0.0,0.0,0.0,2 of 2,0.925,0.0
+cornered_arms,typical,378,tidied,new,1,–,,,,0.0693,0.0,0.9857,0.0,0.0,0.0,2 of 2,0.9223,0.0
+cornered_arms,typical,378,tidied,old,1,–,,,,0.0693,0.0,0.9857,0.0,0.0,0.0,2 of 2,0.9223,0.0
+covered_disc,clean,360,measured,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9896,0.0
+covered_disc,clean,360,measured,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9896,0.0
+covered_disc,clean,360,tidied,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9881,0.0
+covered_disc,clean,360,tidied,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9881,0.0
+extra_disc,rough,363,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9227,0.0
+extra_disc,rough,363,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9227,0.0
+extra_disc,rough,363,tidied,new,1,–,,,,,,,0.0,0.0,0.0,6 of 7,0.9298,0.0
+extra_disc,rough,363,tidied,old,1,–,,,,,,,0.0,0.0,0.0,6 of 7,0.9298,0.0
+flower,hard,378,measured,new,1,–,,,,,,,0.2,0.0,14.0,8 of 8,0.9328,0.0
+flower,hard,378,measured,old,1,–,,,,,,,0.2,0.0,14.0,8 of 8,0.9328,0.0
+flower,hard,378,tidied,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9475,0.0
+flower,hard,378,tidied,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9475,0.0
+gapped_rings,typical,361,measured,new,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.9827,0.0
+gapped_rings,typical,361,measured,old,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.9827,0.0
+gapped_rings,typical,361,tidied,new,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.9831,0.0
+gapped_rings,typical,361,tidied,old,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.9831,0.0
+hand_built_discs,clean,368,measured,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9965,0.0
+hand_built_discs,clean,368,measured,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9965,0.0
+hand_built_discs,clean,368,tidied,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9311,0.0
+hand_built_discs,clean,368,tidied,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9311,0.0
+linking_arcs,clean,372,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9952,0.0
+linking_arcs,clean,372,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9952,0.0
+linking_arcs,clean,372,tidied,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.953,0.0
+linking_arcs,clean,372,tidied,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9372,0.0
+loose_curves,typical,365,measured,new,1,–,,,,,,,15.2,0.0,0.0,8 of 8,0.9542,0.0
+loose_curves,typical,365,measured,old,1,–,,,,,,,15.2,0.0,0.0,8 of 8,0.9542,0.0
+loose_curves,typical,365,tidied,new,1,–,,,,,,,28.2,0.0,0.0,8 of 8,0.8216,0.0
+loose_curves,typical,365,tidied,old,1,–,,,,,,,28.5,0.0,0.0,8 of 8,0.8215,0.0
+meeting_bend_1,rough,375,measured,new,1,–,,,,,,,0.0,0.0,0.0,3 of 4,0.8432,0.0
+meeting_bend_1,rough,375,measured,old,1,–,,,,,,,0.0,0.0,0.0,3 of 4,0.8432,0.0
+meeting_bend_1,rough,375,tidied,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.8036,8.8
+meeting_bend_1,rough,375,tidied,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.8036,8.8
+meeting_bend_3,clean,376,measured,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9444,0.0
+meeting_bend_3,clean,376,measured,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9444,0.0
+meeting_bend_3,clean,376,tidied,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.7898,11.7
+meeting_bend_3,clean,376,tidied,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.7898,11.7
+meeting_neat,hard,374,measured,new,1,–,,,,,,,14.0,0.0,6.2,4 of 4,0.7501,4.2
+meeting_neat,hard,374,measured,old,1,–,,,,,,,14.0,0.0,6.2,4 of 4,0.7501,4.2
+meeting_neat,hard,374,tidied,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.7474,13.1
+meeting_neat,hard,374,tidied,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.7474,13.1
+meeting_step_10cm,typical,377,measured,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9403,0.0
+meeting_step_10cm,typical,377,measured,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9403,0.0
+meeting_step_10cm,typical,377,tidied,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.8551,9.5
+meeting_step_10cm,typical,377,tidied,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.8551,9.5
+meeting_step_20cm,hard,378,measured,new,1,–,,,,,,,0.0,0.0,5.8,4 of 4,0.8527,0.0
+meeting_step_20cm,hard,378,measured,old,1,–,,,,,,,0.0,0.0,5.8,4 of 4,0.8527,0.0
+meeting_step_20cm,hard,378,tidied,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.7729,14.4
+meeting_step_20cm,hard,378,tidied,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.7729,14.4
+missing_disc,clean,364,measured,new,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.9967,0.0
+missing_disc,clean,364,measured,old,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.9967,0.0
+missing_disc,clean,364,tidied,new,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.8831,42.5
+missing_disc,clean,364,tidied,old,1,–,,,,,,,0.0,0.0,0.0,6 of 6,0.8831,42.5
+moved_disc,hard,366,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.8461,0.0
+moved_disc,hard,366,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.8461,0.0
+moved_disc,hard,366,tidied,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.8268,2.1
+moved_disc,hard,366,tidied,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.8268,2.1
+no_linking_arcs,typical,373,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9781,0.0
+no_linking_arcs,typical,373,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9781,0.0
+no_linking_arcs,typical,373,tidied,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9703,0.0
+no_linking_arcs,typical,373,tidied,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9703,0.0
+out_of_round,typical,369,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9943,0.0
+out_of_round,typical,369,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9943,0.0
+out_of_round,typical,369,tidied,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9921,0.0
+out_of_round,typical,369,tidied,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9921,0.0
+petals_10,clean,362,measured,new,1,19 of 20,0.9917,0.0,0.0013,,,,0.0,0.0,0.0,3 of 3,0.9808,0.0
+petals_10,clean,362,measured,old,1,0 of 20,0.0,0.9863,0.0726,,,,0.0,0.0,0.0,3 of 3,0.9034,0.0
+petals_10,clean,362,tidied,new,1,20 of 20,1.0,0.0,0.0018,,,,0.0,0.0,0.0,3 of 3,0.9731,0.0
+petals_10,clean,362,tidied,old,1,0 of 20,0.0,0.976,0.0821,,,,0.0,0.0,0.0,3 of 3,0.8976,0.0
+petals_10,clean,373,measured,new,1,20 of 20,1.0,0.0,0.0007,,,,0.0,0.0,0.0,3 of 3,0.9771,0.0
+petals_10,clean,373,measured,old,1,0 of 20,0.0,0.9769,0.0719,,,,0.0,0.0,0.0,3 of 3,0.8992,0.0
+petals_10,clean,373,tidied,new,1,20 of 20,1.0,0.0,0.0367,,,,0.0,0.0,0.0,3 of 3,0.9404,0.0
+petals_10,clean,373,tidied,old,1,0 of 20,0.0,0.9708,0.0911,,,,0.0,0.0,0.0,3 of 3,0.8908,0.0
+petals_10,hard,368,measured,new,1,13 of 20,0.8553,0.0488,0.0691,,,,0.0,0.0,3.8,3 of 3,0.8693,0.0
+petals_10,hard,368,measured,old,1,9 of 20,0.6979,0.1907,0.0802,,,,0.0,0.0,3.8,3 of 3,0.8531,0.0
+petals_10,hard,368,tidied,new,1,20 of 20,1.0,0.0,0.0259,,,,0.0,0.0,0.0,3 of 3,0.9175,0.0
+petals_10,hard,368,tidied,old,1,0 of 20,0.0,0.9497,0.1065,,,,0.0,0.0,0.0,3 of 3,0.844,0.0
+petals_10,hard,379,measured,new,1,11 of 20,0.8405,0.1056,0.0324,,,,0.0,0.0,5.2,3 of 3,0.8415,0.0
+petals_10,hard,379,measured,old,1,6 of 20,0.7589,0.1676,0.0454,,,,0.0,0.0,5.2,3 of 3,0.8322,0.0
+petals_10,hard,379,tidied,new,1,18 of 20,0.9,0.0875,0.0615,,,,0.0,0.0,0.0,3 of 3,0.8375,0.0
+petals_10,hard,379,tidied,old,1,0 of 20,0.0,0.9162,0.0977,,,,0.0,0.0,0.0,3 of 3,0.8076,0.0
+petals_10,rough,365,measured,new,1,0 of 20,0.0,0.7449,0.1593,,,,0.0,0.0,0.0,3 of 3,0.7559,0.0
+petals_10,rough,365,measured,old,1,0 of 20,0.0,0.7449,0.1593,,,,0.0,0.0,0.0,3 of 3,0.7559,0.0
+petals_10,rough,365,tidied,new,1,15 of 20,0.75,0.2219,0.0753,,,,0.0,0.0,0.0,3 of 3,0.8454,0.0
+petals_10,rough,365,tidied,old,1,0 of 20,0.0,0.9793,0.0981,,,,0.0,0.0,0.0,3 of 3,0.8242,0.0
+petals_10,rough,376,measured,new,1,0 of 20,0.0106,0.7687,0.1401,,,,0.2,0.0,0.0,3 of 3,0.8243,0.0
+petals_10,rough,376,measured,old,1,0 of 20,0.0106,0.7687,0.1401,,,,0.2,0.0,0.0,3 of 3,0.8243,0.0
+petals_10,rough,376,tidied,new,1,11 of 20,0.55,0.4364,0.0566,,,,0.0,0.0,0.0,3 of 3,0.8896,0.0
+petals_10,rough,376,tidied,old,1,0 of 20,0.0,0.9473,0.0867,,,,0.0,0.0,0.0,3 of 3,0.8656,0.0
+petals_10,typical,371,measured,new,1,19 of 20,0.9894,0.0138,0.0024,,,,0.0,0.0,0.0,3 of 3,0.9683,0.0
+petals_10,typical,371,measured,old,1,0 of 20,0.2518,0.7399,0.0525,,,,0.0,0.0,0.0,3 of 3,0.9066,0.0
+petals_10,typical,371,tidied,new,1,20 of 20,1.0,0.0,0.037,,,,0.0,0.0,0.0,3 of 3,0.9279,0.0
+petals_10,typical,371,tidied,old,1,0 of 20,0.0,0.9528,0.0987,,,,0.0,0.0,0.0,3 of 3,0.8766,0.0
+petals_6,clean,361,measured,new,1,10 of 12,0.9504,0.0248,0.0317,,,,0.0,0.0,0.0,2 of 2,0.9571,0.0
+petals_6,clean,361,measured,old,1,0 of 12,0.7083,0.2609,0.0552,,,,0.0,0.0,0.0,2 of 2,0.9223,0.0
+petals_6,clean,361,tidied,new,1,12 of 12,1.0,0.0,0.0001,,,,0.0,0.0,0.0,2 of 2,0.978,0.0
+petals_6,clean,361,tidied,old,1,0 of 12,0.0,0.9515,0.0958,,,,0.0,0.0,0.0,2 of 2,0.8539,0.0
+petals_6,clean,372,measured,new,1,10 of 12,0.9521,0.0,0.0423,,,,0.0,0.0,0.0,2 of 2,0.96,0.0
+petals_6,clean,372,measured,old,1,0 of 12,0.7083,0.2438,0.0649,,,,0.0,0.0,0.0,2 of 2,0.9198,0.0
+petals_6,clean,372,tidied,new,1,12 of 12,1.0,0.0,0.001,,,,0.0,0.0,0.0,2 of 2,0.9703,0.0
+petals_6,clean,372,tidied,old,1,0 of 12,0.0,0.9423,0.0774,,,,0.0,0.0,0.0,2 of 2,0.8727,0.0
+petals_6,hard,367,measured,new,1,10 of 12,0.9627,0.0304,0.0096,,,,3.8,0.0,7.0,2 of 2,0.889,0.0
+petals_6,hard,367,measured,old,1,7 of 12,0.8779,0.1208,0.0092,,,,3.8,0.0,7.0,2 of 2,0.8863,0.0
+petals_6,hard,367,tidied,new,1,12 of 12,1.0,0.0,0.0117,,,,0.0,0.0,0.0,2 of 2,0.9249,0.0
+petals_6,hard,367,tidied,old,1,0 of 12,0.0,0.9408,0.0918,,,,0.0,0.0,0.0,2 of 2,0.8267,0.0
+petals_6,hard,378,measured,new,1,11 of 12,0.9156,0.0749,0.0099,,,,0.5,0.0,12.8,2 of 2,0.8795,0.0
+petals_6,hard,378,measured,old,1,7 of 12,0.748,0.2235,0.0228,,,,0.5,0.0,12.8,2 of 2,0.8627,0.0
+petals_6,hard,378,tidied,new,1,12 of 12,1.0,0.0,0.0206,,,,0.0,0.0,0.0,2 of 2,0.9037,0.0
+petals_6,hard,378,tidied,old,1,0 of 12,0.0,0.9184,0.087,,,,0.0,0.0,0.0,2 of 2,0.828,0.0
+petals_6,rough,364,measured,new,1,0 of 12,0.0,0.7602,0.2152,,,,0.0,0.0,0.0,2 of 2,0.7546,0.0
+petals_6,rough,364,measured,old,1,0 of 12,0.0,0.7602,0.2152,,,,0.0,0.0,0.0,2 of 2,0.7546,0.0
+petals_6,rough,364,tidied,new,1,7 of 12,0.5833,0.3718,0.0415,,,,3.0,0.0,0.0,2 of 2,0.8913,0.0
+petals_6,rough,364,tidied,old,1,2 of 12,0.1667,0.7225,0.0886,,,,3.0,0.0,0.0,2 of 2,0.8271,0.0
+petals_6,rough,375,measured,new,1,4 of 12,0.3293,0.2766,0.2806,,,,5.5,0.0,0.0,2 of 2,0.5952,0.0
+petals_6,rough,375,measured,old,1,4 of 12,0.3293,0.2766,0.2806,,,,5.5,0.0,0.0,2 of 2,0.5952,0.0
+petals_6,typical,370,measured,new,1,12 of 12,1.0,0.0,0.0003,,,,0.0,0.0,0.0,2 of 2,0.9736,0.0
+petals_6,typical,370,measured,old,1,1 of 12,0.5559,0.4172,0.0422,,,,0.0,0.0,0.0,2 of 2,0.9099,0.0
+petals_6,typical,370,tidied,new,1,12 of 12,1.0,0.0,0.0084,,,,0.0,0.0,0.0,2 of 2,0.9524,0.0
+petals_6,typical,370,tidied,old,1,0 of 12,0.0,0.9297,0.1031,,,,0.0,0.0,0.0,2 of 2,0.8519,0.0
+petals_8,clean,360,measured,new,1,16 of 16,1.0,0.0,0.0009,,,,0.0,0.0,0.0,3 of 3,0.9808,0.0
+petals_8,clean,360,measured,old,1,0 of 16,0.0,0.9283,0.0917,,,,0.0,0.0,0.0,3 of 3,0.9029,0.0
+petals_8,clean,360,tidied,new,1,16 of 16,1.0,0.0,0.0,,,,0.0,0.0,0.0,3 of 3,0.9872,0.0
+petals_8,clean,360,tidied,old,1,0 of 16,0.0,0.8989,0.1141,,,,0.0,0.0,0.0,3 of 3,0.9033,0.0
+petals_8,hard,366,measured,new,1,16 of 16,0.9991,0.0,0.0019,,,,0.0,0.0,0.0,3 of 3,0.917,0.0
+petals_8,hard,366,measured,old,1,4 of 16,0.6171,0.3656,0.026,,,,0.0,0.0,0.0,3 of 3,0.8892,0.0
+petals_8,hard,366,tidied,new,1,16 of 16,1.0,0.0,0.0376,,,,0.0,0.0,0.0,3 of 3,0.9154,0.0
+petals_8,hard,366,tidied,old,1,0 of 16,0.0,0.9045,0.1094,,,,0.0,0.0,0.0,3 of 3,0.8581,0.0
+petals_8,hard,377,measured,new,1,11 of 16,0.8593,0.1122,0.021,,,,0.0,0.0,0.0,3 of 3,0.9107,0.0
+petals_8,hard,377,measured,old,1,4 of 16,0.6285,0.3343,0.0395,,,,0.0,0.0,0.0,3 of 3,0.8907,0.0
+petals_8,hard,377,tidied,new,1,16 of 16,1.0,0.0,0.029,,,,0.0,0.0,0.0,3 of 3,0.9276,0.0
+petals_8,hard,377,tidied,old,1,0 of 16,0.0,0.907,0.0971,,,,0.0,0.0,0.0,3 of 3,0.871,0.0
+petals_8,rough,363,measured,new,1,0 of 16,0.0,0.8174,0.1425,,,,0.0,0.0,0.0,3 of 3,0.8129,0.0
+petals_8,rough,363,measured,old,1,0 of 16,0.0,0.8174,0.1425,,,,0.0,0.0,0.0,3 of 3,0.8129,0.0
+petals_8,rough,363,tidied,new,1,12 of 16,0.75,0.2426,0.0397,,,,0.0,0.0,0.0,3 of 3,0.9148,0.0
+petals_8,rough,363,tidied,old,1,0 of 16,0.0,0.9449,0.0927,,,,0.0,0.0,0.0,3 of 3,0.8759,0.0
+petals_8,rough,374,measured,new,1,0 of 16,0.0,0.8458,0.1334,,,,0.0,0.0,0.0,3 of 3,0.8147,0.0
+petals_8,rough,374,measured,old,1,0 of 16,0.0,0.8458,0.1334,,,,0.0,0.0,0.0,3 of 3,0.8147,0.0
+petals_8,rough,374,tidied,new,1,16 of 16,1.0,0.0,0.0612,,,,0.0,0.0,0.0,3 of 3,0.8752,0.0
+petals_8,rough,374,tidied,old,1,0 of 16,0.0,0.8943,0.1339,,,,0.0,0.0,0.0,3 of 3,0.8226,0.0
+petals_8,typical,369,measured,new,1,16 of 16,1.0,0.0,0.0009,,,,0.0,0.0,0.0,3 of 3,0.9805,0.0
+petals_8,typical,369,measured,old,1,0 of 16,0.0,0.9154,0.0956,,,,0.0,0.0,0.0,3 of 3,0.8973,0.0
+petals_8,typical,369,tidied,new,1,16 of 16,1.0,0.0,0.0042,,,,0.0,0.0,0.0,3 of 3,0.9746,0.0
+petals_8,typical,369,tidied,old,1,0 of 16,0.0,0.9062,0.1092,,,,0.0,0.0,0.0,3 of 3,0.8988,0.0
+pictogram,rough,379,measured,new,1,–,,,,,,,0.0,0.0,0.0,1 of 3,0.3088,0.0
+pictogram,rough,379,measured,old,1,–,,,,,,,0.0,0.0,0.0,1 of 3,0.3088,0.0
+pictogram,rough,379,tidied,new,1,–,,,,,,,0.0,0.0,0.0,1 of 3,0.3251,0.0
+pictogram,rough,379,tidied,old,1,–,,,,,,,0.0,0.0,0.0,1 of 3,0.3251,0.0
+pinwheel,rough,375,measured,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.8373,0.0
+pinwheel,rough,375,measured,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.8373,0.0
+pinwheel,rough,375,tidied,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9297,0.0
+pinwheel,rough,375,tidied,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9297,0.0
+ragged_and_12_sides,typical,369,measured,new,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.9845,0.0
+ragged_and_12_sides,typical,369,measured,old,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.9845,0.0
+ragged_and_16_sides,hard,370,measured,new,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.9504,0.0
+ragged_and_16_sides,hard,370,measured,old,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.9504,0.0
+ragged_and_9_sides,clean,368,measured,new,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.9923,0.0
+ragged_and_9_sides,clean,368,measured,old,1,–,,,,,,,0.0,0.0,0.0,5 of 5,0.9923,0.0
+ragged_gap,rough,371,measured,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9461,0.0
+ragged_gap,rough,371,measured,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9461,0.0
+ragged_gap,rough,371,tidied,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9603,0.0
+ragged_gap,rough,371,tidied,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.9603,0.0
+ring_5_discs,clean,360,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9972,0.0
+ring_5_discs,clean,360,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9972,0.0
+ring_5_discs,clean,360,tidied,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9944,0.0
+ring_5_discs,clean,360,tidied,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9944,0.0
+ring_6_discs,typical,361,measured,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9825,0.0
+ring_6_discs,typical,361,measured,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9825,0.0
+ring_6_discs,typical,361,tidied,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9784,0.0
+ring_6_discs,typical,361,tidied,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9784,0.0
+ring_8_discs,hard,362,measured,new,1,–,,,,,,,0.0,0.0,5.0,10 of 10,0.8899,0.0
+ring_8_discs,hard,362,measured,old,1,–,,,,,,,0.0,0.0,5.0,10 of 10,0.8899,0.0
+ring_8_discs,hard,362,tidied,new,1,–,,,,,,,0.0,0.0,0.0,10 of 10,0.8809,0.0
+ring_8_discs,hard,362,tidied,old,1,–,,,,,,,0.0,0.0,0.0,10 of 10,0.8809,0.0
+ring_aside,hard,366,measured,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.8419,0.0
+ring_aside,hard,366,measured,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.8419,0.0
+ring_aside,hard,366,tidied,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.8608,0.0
+ring_aside,hard,366,tidied,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.8608,0.0
+small_disc,typical,365,measured,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.994,0.0
+small_disc,typical,365,measured,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.994,0.0
+small_disc,typical,365,tidied,new,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9466,3.9
+small_disc,typical,365,tidied,old,1,–,,,,,,,0.0,0.0,0.0,7 of 7,0.9466,3.9
+spiral_4,clean,364,measured,new,1,4 of 4,0.9957,0.0,0.0028,,,,0.0,0.0,0.0,2 of 2,0.9748,0.0
+spiral_4,clean,364,measured,old,1,0 of 4,0.0,0.9145,0.1027,,,,0.0,0.0,0.0,2 of 2,0.8717,0.0
+spiral_4,clean,364,tidied,new,1,4 of 4,0.9957,0.0,0.0015,,,,0.0,0.0,0.0,2 of 2,0.98,0.0
+spiral_4,clean,364,tidied,old,1,0 of 4,0.0,0.9199,0.119,,,,0.0,0.0,0.0,2 of 2,0.8614,0.0
+spiral_4,clean,375,measured,new,1,4 of 4,0.9957,0.0,0.0047,,,,0.0,0.0,0.0,2 of 2,0.9663,0.0
+spiral_4,clean,375,measured,old,1,0 of 4,0.0,0.8825,0.1059,,,,0.0,0.0,0.0,2 of 2,0.8619,0.0
+spiral_4,clean,375,tidied,new,1,4 of 4,0.9957,0.0,0.0035,,,,0.0,0.0,0.0,2 of 2,0.9685,0.0
+spiral_4,clean,375,tidied,old,1,0 of 4,0.0,0.8483,0.1085,,,,0.0,0.0,0.0,2 of 2,0.8628,0.0
+spiral_4,hard,370,measured,new,1,0 of 4,0.3964,0.0535,0.0388,,,,0.0,0.0,0.0,2 of 2,0.8841,0.0
+spiral_4,hard,370,measured,old,1,0 of 4,0.2926,0.1756,0.0596,,,,0.0,0.0,0.0,2 of 2,0.8636,0.0
+spiral_4,hard,370,tidied,new,1,0 of 4,0.0,0.0558,0.0573,,,,0.0,0.0,0.0,2 of 2,0.8957,0.0
+spiral_4,hard,370,tidied,old,1,0 of 4,0.0,0.0558,0.0573,,,,0.0,0.0,0.0,2 of 2,0.8957,0.0
+spiral_4,rough,367,measured,new,1,0 of 4,0.0528,0.6174,0.1501,,,,0.0,0.0,0.0,2 of 2,0.7107,0.0
+spiral_4,rough,367,measured,old,1,0 of 4,0.0,0.6207,0.1453,,,,0.0,0.0,0.0,2 of 2,0.7177,0.0
+spiral_4,rough,367,tidied,new,1,0 of 4,0.2638,0.5843,0.1004,,,,0.0,0.0,0.0,2 of 2,0.8505,0.0
+spiral_4,rough,367,tidied,old,1,0 of 4,0.0,0.786,0.1123,,,,0.0,0.0,0.0,2 of 2,0.8431,0.0
+spiral_4,rough,378,measured,new,1,0 of 4,0.1058,0.6878,0.1368,,,,0.0,0.0,0.0,2 of 2,0.7962,0.0
+spiral_4,rough,378,measured,old,1,0 of 4,0.0,0.8049,0.1292,,,,0.0,0.0,0.0,2 of 2,0.807,0.0
+spiral_4,rough,378,tidied,new,1,3 of 4,0.9113,0.0705,0.0359,,,,0.0,0.0,0.0,2 of 2,0.9111,0.0
+spiral_4,rough,378,tidied,old,1,0 of 4,0.0,0.9172,0.1161,,,,0.0,0.0,0.0,2 of 2,0.8285,0.0
+spiral_4,typical,361,measured,new,1,3 of 4,0.9722,0.0224,0.0063,,,,0.0,0.0,0.0,2 of 2,0.9571,0.0
+spiral_4,typical,361,measured,old,1,0 of 4,0.0,0.8365,0.1023,,,,0.0,0.0,0.0,2 of 2,0.8603,0.0
+spiral_4,typical,361,tidied,new,1,4 of 4,0.9957,0.0,0.0029,,,,0.0,0.0,0.0,2 of 2,0.9567,0.0
+spiral_4,typical,361,tidied,old,1,0 of 4,0.0,0.8932,0.1058,,,,0.0,0.0,0.0,2 of 2,0.864,0.0
+spiral_4,typical,372,measured,new,1,4 of 4,0.9957,0.0,0.0034,,,,0.0,0.0,0.0,2 of 2,0.9598,0.0
+spiral_4,typical,372,measured,old,1,0 of 4,0.0,0.8483,0.1047,,,,0.0,0.0,0.0,2 of 2,0.865,0.0
+spiral_4,typical,372,tidied,new,1,4 of 4,0.9957,0.0,0.0051,,,,0.0,0.0,0.0,2 of 2,0.956,0.0
+spiral_4,typical,372,tidied,old,1,0 of 4,0.0,0.8216,0.1183,,,,0.0,0.0,0.0,2 of 2,0.8513,0.0
+spiral_6,clean,363,measured,new,1,6 of 6,1.0,0.0,0.0021,,,,0.0,0.0,0.0,2 of 2,0.9704,0.0
+spiral_6,clean,363,measured,old,1,0 of 6,0.0,0.9628,0.0892,,,,0.0,0.0,0.0,2 of 2,0.8663,0.0
+spiral_6,clean,363,tidied,new,1,6 of 6,1.0,0.0,0.0005,,,,0.0,0.0,0.0,2 of 2,0.9755,0.0
+spiral_6,clean,363,tidied,old,1,0 of 6,0.0,0.8782,0.0998,,,,0.0,0.0,0.0,2 of 2,0.8584,0.0
+spiral_6,clean,374,measured,new,1,5 of 6,0.9833,0.0,0.017,,,,0.0,0.0,0.0,2 of 2,0.9647,0.0
+spiral_6,clean,374,measured,old,1,0 of 6,0.0,0.9415,0.0986,,,,0.0,0.0,0.0,2 of 2,0.861,0.0
+spiral_6,clean,374,tidied,new,1,6 of 6,1.0,0.0,0.0007,,,,0.0,0.0,0.0,2 of 2,0.9789,0.0
+spiral_6,clean,374,tidied,old,1,0 of 6,0.0,0.9153,0.084,,,,0.0,0.0,0.0,2 of 2,0.8776,0.0
+spiral_6,hard,369,measured,new,1,5 of 6,0.973,0.0251,0.0094,,,,0.0,0.0,0.0,2 of 2,0.864,1.3
+spiral_6,hard,369,measured,old,1,0 of 6,0.1406,0.8047,0.084,,,,0.0,0.0,0.0,2 of 2,0.7798,1.2
+spiral_6,hard,369,tidied,new,1,6 of 6,1.0,0.0,0.0119,,,,0.0,0.0,0.0,2 of 2,0.9122,0.0
+spiral_6,hard,369,tidied,old,1,0 of 6,0.0,0.8963,0.0991,,,,0.0,0.0,0.0,2 of 2,0.8173,0.0
+spiral_6,rough,366,measured,new,1,0 of 6,0.0,0.6956,0.16,,,,0.0,0.0,0.0,2 of 2,0.7365,0.0
+spiral_6,rough,366,measured,old,1,0 of 6,0.0,0.6956,0.16,,,,0.0,0.0,0.0,2 of 2,0.7365,0.0
+spiral_6,rough,366,tidied,new,1,5 of 6,0.8333,0.1571,0.0747,,,,0.0,0.0,0.0,2 of 2,0.8339,0.0
+spiral_6,rough,366,tidied,old,1,0 of 6,0.0,0.9172,0.1238,,,,0.0,0.0,0.0,2 of 2,0.7847,0.0
+spiral_6,rough,377,measured,new,1,0 of 6,0.2276,0.5617,0.1494,,,,7.2,0.0,0.5,2 of 2,0.7043,0.0
+spiral_6,rough,377,measured,old,1,0 of 6,0.1833,0.5372,0.1806,,,,7.2,0.0,0.5,2 of 2,0.6948,0.0
+spiral_6,rough,377,tidied,new,1,5 of 6,0.8333,0.1415,0.062,,,,0.0,0.0,0.0,2 of 2,0.8198,0.0
+spiral_6,rough,377,tidied,old,1,0 of 6,0.0,0.9125,0.1181,,,,0.0,0.0,0.0,2 of 2,0.7623,0.0
+spiral_6,typical,360,measured,new,1,6 of 6,1.0,0.0,0.0018,,,,0.0,0.0,0.0,2 of 2,0.9649,0.0
+spiral_6,typical,360,measured,old,1,0 of 6,0.0,0.9388,0.0827,,,,0.0,0.0,0.0,2 of 2,0.8595,0.0
+spiral_6,typical,360,tidied,new,1,6 of 6,1.0,0.0,0.0022,,,,0.0,0.0,0.0,2 of 2,0.9623,0.0
+spiral_6,typical,360,tidied,old,1,0 of 6,0.0,0.9145,0.0913,,,,0.0,0.0,0.0,2 of 2,0.8555,0.0
+spiral_9,clean,365,measured,new,1,7 of 9,0.9705,0.0202,0.0217,,,,0.0,0.0,0.0,2 of 2,0.9614,0.0
+spiral_9,clean,365,measured,old,1,0 of 9,0.1928,0.7382,0.085,,,,0.0,0.0,0.0,2 of 2,0.8937,0.0
+spiral_9,clean,365,tidied,new,1,9 of 9,1.0,0.0,0.0015,,,,0.0,0.0,0.0,2 of 2,0.9761,0.0
+spiral_9,clean,365,tidied,old,1,0 of 9,0.0,0.9562,0.0848,,,,0.0,0.0,0.0,2 of 2,0.8847,0.0
+spiral_9,clean,376,measured,new,1,7 of 9,0.9739,0.0,0.0256,,,,0.0,0.0,0.0,2 of 2,0.9612,0.0
+spiral_9,clean,376,measured,old,1,0 of 9,0.0926,0.8485,0.0977,,,,0.0,0.0,0.0,2 of 2,0.8841,0.0
+spiral_9,clean,376,tidied,new,1,9 of 9,1.0,0.0,0.0033,,,,0.0,0.0,0.0,2 of 2,0.9746,0.0
+spiral_9,clean,376,tidied,old,1,0 of 9,0.0,0.9478,0.0896,,,,0.0,0.0,0.0,2 of 2,0.8846,0.0
+spiral_9,hard,371,measured,new,1,8 of 9,0.9876,0.0116,0.0081,,,,0.0,0.0,0.0,2 of 2,0.9154,0.0
+spiral_9,hard,371,measured,old,1,0 of 9,0.0879,0.8338,0.1007,,,,0.0,0.0,0.0,2 of 2,0.8416,0.0
+spiral_9,hard,371,tidied,new,1,9 of 9,1.0,0.0,0.0063,,,,0.0,0.0,0.0,2 of 2,0.943,0.0
+spiral_9,hard,371,tidied,old,1,0 of 9,0.0,0.8443,0.1008,,,,0.0,0.0,0.0,2 of 2,0.8492,0.0
+spiral_9,rough,368,measured,new,1,0 of 9,0.1052,0.5592,0.2618,,,,0.0,0.0,0.0,2 of 2,0.8265,0.0
+spiral_9,rough,368,measured,old,1,0 of 9,0.0673,0.499,0.3058,,,,0.0,0.0,0.0,2 of 2,0.8133,0.0
+spiral_9,rough,368,tidied,new,1,9 of 9,1.0,0.0,0.0126,,,,0.0,0.0,0.0,2 of 2,0.9498,0.0
+spiral_9,rough,368,tidied,old,1,0 of 9,0.0,0.8359,0.1485,,,,0.0,0.0,0.0,2 of 2,0.8614,0.0
+spiral_9,rough,379,measured,new,1,0 of 9,0.2045,0.5481,0.2357,,,,3.5,0.0,0.0,2 of 2,0.8055,0.0
+spiral_9,rough,379,measured,old,1,0 of 9,0.1582,0.4626,0.3155,,,,3.5,0.0,0.0,2 of 2,0.7854,0.0
+spiral_9,rough,379,tidied,new,1,1 of 9,0.8787,0.0,0.1401,,,,0.0,0.0,0.0,2 of 2,0.8613,0.0
+spiral_9,rough,379,tidied,old,1,0 of 9,0.0,0.7419,0.241,,,,0.0,0.0,0.0,2 of 2,0.8014,0.0
+spiral_9,typical,362,measured,new,1,9 of 9,1.0,0.0,0.0033,,,,0.0,0.0,0.0,2 of 2,0.9649,0.0
+spiral_9,typical,362,measured,old,1,0 of 9,0.0,0.9251,0.0919,,,,0.0,0.0,0.0,2 of 2,0.8751,0.0
+spiral_9,typical,362,tidied,new,1,9 of 9,1.0,0.0,0.005,,,,0.0,0.0,0.0,2 of 2,0.9613,0.0
+spiral_9,typical,362,tidied,old,1,0 of 9,0.0,0.9158,0.0942,,,,0.0,0.0,0.0,2 of 2,0.8726,0.0
+spiral_9,typical,373,measured,new,1,8 of 9,0.9865,0.0,0.0168,,,,0.0,0.0,0.0,2 of 2,0.9599,0.0
+spiral_9,typical,373,measured,old,1,0 of 9,0.0985,0.7736,0.0846,,,,0.0,0.0,0.0,2 of 2,0.8878,0.0
+spiral_9,typical,373,tidied,new,1,9 of 9,1.0,0.0,0.0024,,,,0.0,0.0,0.0,2 of 2,0.965,0.0
+spiral_9,typical,373,tidied,old,1,0 of 9,0.0,0.9082,0.1094,,,,0.0,0.0,0.0,2 of 2,0.8648,0.0
+spokes,typical,373,measured,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9564,0.0
+spokes,typical,373,measured,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9564,0.0
+spokes,typical,373,tidied,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9156,0.0
+spokes,typical,373,tidied,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9156,0.0
+spokes_and_web,clean,371,measured,new,1,–,,,,0.0064,0.0,0.4943,0.0,0.0,0.0,2 of 2,0.9772,0.0
+spokes_and_web,clean,371,measured,old,1,–,,,,0.0064,0.0,0.4943,0.0,0.0,0.0,2 of 2,0.9772,0.0
+spokes_and_web,clean,371,tidied,new,1,–,,,,0.0018,0.0,1.0,0.0,0.0,0.0,2 of 2,0.9818,0.0
+spokes_and_web,clean,371,tidied,old,1,–,,,,0.0018,0.0,1.0,0.0,0.0,0.0,2 of 2,0.9818,0.0
+spokes_and_web,hard,365,measured,new,1,–,,,,0.0093,0.0757,0.5,0.0,17.8,0.0,2 of 2,0.9151,0.0
+spokes_and_web,hard,365,measured,old,1,–,,,,0.0093,0.0757,0.5,0.0,17.8,0.0,2 of 2,0.9151,0.0
+spokes_and_web,hard,365,tidied,new,1,–,,,,0.0156,0.0,1.0,0.0,0.0,0.0,2 of 2,0.93,0.0
+spokes_and_web,hard,365,tidied,old,1,–,,,,0.0156,0.0,1.0,0.0,0.0,0.0,2 of 2,0.93,0.0
+spokes_and_web,hard,376,measured,new,1,–,,,,0.0115,0.083,0.917,0.0,23.0,5.0,2 of 2,0.9129,0.0
+spokes_and_web,hard,376,measured,old,1,–,,,,0.0115,0.083,0.917,0.0,23.0,5.0,2 of 2,0.9129,0.0
+spokes_and_web,hard,376,tidied,new,1,–,,,,0.0846,0.3894,0.5177,3.0,88.2,0.0,2 of 2,0.8718,0.0
+spokes_and_web,hard,376,tidied,old,1,–,,,,0.0846,0.3894,0.5177,3.0,88.2,0.0,2 of 2,0.8718,0.0
+spokes_and_web,rough,362,measured,new,1,–,,,,0.1946,0.0,0.3333,0.0,0.0,0.0,2 of 2,0.7823,0.0
+spokes_and_web,rough,362,measured,old,1,–,,,,0.1946,0.0,0.3333,0.0,0.0,0.0,2 of 2,0.7823,0.0
+spokes_and_web,rough,362,tidied,new,1,–,,,,0.1104,0.0,0.4986,0.0,0.0,0.0,2 of 2,0.8594,0.0
+spokes_and_web,rough,362,tidied,old,1,–,,,,0.1104,0.0,0.4986,0.0,0.0,0.0,2 of 2,0.8594,0.0
+spokes_and_web,rough,373,measured,new,1,–,,,,0.1448,0.0216,0.4408,0.0,7.5,0.0,2 of 2,0.8251,0.0
+spokes_and_web,rough,373,measured,old,1,–,,,,0.1448,0.0216,0.4408,0.0,7.5,0.0,2 of 2,0.8251,0.0
+spokes_and_web,rough,373,tidied,new,1,–,,,,0.0359,0.0,1.0,0.0,0.0,0.0,2 of 2,0.8875,0.0
+spokes_and_web,rough,373,tidied,old,1,–,,,,0.0359,0.0,1.0,0.0,0.0,0.0,2 of 2,0.8875,0.0
+spokes_and_web,typical,368,measured,new,1,–,,,,0.0023,0.0,1.0,0.0,0.0,0.0,2 of 2,0.9829,0.0
+spokes_and_web,typical,368,measured,old,1,–,,,,0.0023,0.0,1.0,0.0,0.0,0.0,2 of 2,0.9829,0.0
+spokes_and_web,typical,368,tidied,new,1,–,,,,0.0162,0.0,1.0,0.0,0.0,0.0,2 of 2,0.9587,0.0
+spokes_and_web,typical,368,tidied,old,1,–,,,,0.0162,0.0,1.0,0.0,0.0,0.0,2 of 2,0.9587,0.0
+spokes_and_web,typical,379,measured,new,1,–,,,,0.0052,0.0107,1.0,0.0,3.8,0.0,2 of 2,0.9686,0.0
+spokes_and_web,typical,379,measured,old,1,–,,,,0.0052,0.0107,1.0,0.0,3.8,0.0,2 of 2,0.9686,0.0
+spokes_and_web,typical,379,tidied,new,1,–,,,,0.0045,0.0,0.5,0.0,0.0,0.0,2 of 2,0.9621,0.0
+spokes_and_web,typical,379,tidied,old,1,–,,,,0.0045,0.0,0.5,0.0,0.0,0.0,2 of 2,0.9621,0.0
+spokes_one_missing,hard,374,measured,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.863,0.0
+spokes_one_missing,hard,374,measured,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.863,0.0
+spokes_one_missing,hard,374,tidied,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.8627,0.0
+spokes_one_missing,hard,374,tidied,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.8627,0.0
+standing_islands,typical,377,measured,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9982,0.0
+standing_islands,typical,377,measured,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9982,0.0
+standing_islands,typical,377,tidied,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9976,0.0
+standing_islands,typical,377,tidied,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9976,0.0
+star,clean,376,measured,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9787,0.0
+star,clean,376,measured,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9787,0.0
+star,clean,376,tidied,new,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9788,0.0
+star,clean,376,tidied,old,1,–,,,,,,,0.0,0.0,0.0,2 of 2,0.9788,0.0
+straight_petals,clean,368,measured,new,1,–,,,,0.0091,0.0,0.9828,0.0,0.0,0.0,3 of 3,0.9758,0.0
+straight_petals,clean,368,measured,old,1,–,,,,0.0091,0.0,0.9828,0.0,0.0,0.0,3 of 3,0.9758,0.0
+straight_petals,clean,368,tidied,new,1,–,,,,0.0343,0.0,0.9914,0.0,0.0,0.0,3 of 3,0.9592,0.0
+straight_petals,clean,368,tidied,old,1,–,,,,0.0343,0.0,0.9914,0.0,0.0,0.0,3 of 3,0.9592,0.0
+straight_petals,clean,379,measured,new,1,–,,,,0.013,0.0,0.9677,0.0,0.0,0.0,3 of 3,0.9717,0.0
+straight_petals,clean,379,measured,old,1,–,,,,0.013,0.0,0.9677,0.0,0.0,0.0,3 of 3,0.9717,0.0
+straight_petals,clean,379,tidied,new,1,–,,,,0.0287,0.0,0.9914,0.0,0.0,0.0,3 of 3,0.9607,0.0
+straight_petals,clean,379,tidied,old,1,–,,,,0.0287,0.0,0.9914,0.0,0.0,0.0,3 of 3,0.9607,0.0
+straight_petals,hard,362,measured,new,1,–,,,,0.0223,0.0,0.9717,0.0,0.0,0.0,3 of 3,0.9136,0.0
+straight_petals,hard,362,measured,old,1,–,,,,0.0223,0.0,0.9717,0.0,0.0,0.0,3 of 3,0.9136,0.0
+straight_petals,hard,362,tidied,new,1,–,,,,0.0276,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9271,0.0
+straight_petals,hard,362,tidied,old,1,–,,,,0.0276,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9271,0.0
+straight_petals,hard,373,measured,new,1,–,,,,0.0286,0.0,0.9772,0.0,0.0,7.5,3 of 3,0.9166,0.0
+straight_petals,hard,373,measured,old,1,–,,,,0.0286,0.0,0.9772,0.0,0.0,7.5,3 of 3,0.9166,0.0
+straight_petals,hard,373,tidied,new,1,–,,,,0.0272,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9278,0.0
+straight_petals,hard,373,tidied,old,1,–,,,,0.0272,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9278,0.0
+straight_petals,rough,371,measured,new,1,–,,,,0.0599,0.0,0.9644,0.0,0.0,0.0,3 of 3,0.8927,0.0
+straight_petals,rough,371,measured,old,1,–,,,,0.0599,0.0,0.9644,0.0,0.0,0.0,3 of 3,0.8927,0.0
+straight_petals,rough,371,tidied,new,1,–,,,,0.0448,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9142,0.0
+straight_petals,rough,371,tidied,old,1,–,,,,0.0448,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9142,0.0
+straight_petals,typical,365,measured,new,1,–,,,,0.0035,0.0,1.0,0.0,0.0,0.0,3 of 3,0.981,0.0
+straight_petals,typical,365,measured,old,1,–,,,,0.0035,0.0,1.0,0.0,0.0,0.0,3 of 3,0.981,0.0
+straight_petals,typical,365,tidied,new,1,–,,,,0.0362,0.0,0.9741,0.0,0.0,0.0,3 of 3,0.9557,0.0
+straight_petals,typical,365,tidied,old,1,–,,,,0.0362,0.0,0.9741,0.0,0.0,0.0,3 of 3,0.9557,0.0
+straight_petals,typical,376,measured,new,1,–,,,,0.0114,0.0,0.9655,0.0,0.0,0.0,3 of 3,0.9661,0.0
+straight_petals,typical,376,measured,old,1,–,,,,0.0114,0.0,0.9655,0.0,0.0,0.0,3 of 3,0.9661,0.0
+straight_petals,typical,376,tidied,new,1,–,,,,0.0443,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9432,0.0
+straight_petals,typical,376,tidied,old,1,–,,,,0.0443,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9432,0.0
+straight_petals_thin,clean,369,measured,new,1,–,,,,0.0255,0.0469,0.9099,0.0,11.0,0.0,3 of 3,0.9547,0.0
+straight_petals_thin,clean,369,measured,old,1,–,,,,0.0255,0.0469,0.9099,0.0,11.0,0.0,3 of 3,0.9547,0.0
+straight_petals_thin,clean,369,tidied,new,1,–,,,,0.001,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9808,0.0
+straight_petals_thin,clean,369,tidied,old,1,–,,,,0.001,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9808,0.0
+straight_petals_thin,hard,363,measured,new,1,–,,,,0.0184,0.0,0.9898,0.0,0.0,6.8,3 of 3,0.8951,0.0
+straight_petals_thin,hard,363,measured,old,1,–,,,,0.0184,0.0,0.9898,0.0,0.0,6.8,3 of 3,0.8951,0.0
+straight_petals_thin,hard,363,tidied,new,1,–,,,,0.0271,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9109,0.0
+straight_petals_thin,hard,363,tidied,old,1,–,,,,0.0271,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9109,0.0
+straight_petals_thin,hard,374,measured,new,1,–,,,,0.0168,0.0,0.9853,0.2,0.0,6.0,3 of 3,0.864,0.0
+straight_petals_thin,hard,374,measured,old,1,–,,,,0.0168,0.0,0.9853,0.2,0.0,6.0,3 of 3,0.864,0.0
+straight_petals_thin,hard,374,tidied,new,1,–,,,,0.0343,0.0,1.0,0.0,0.0,0.0,3 of 3,0.8763,0.0
+straight_petals_thin,hard,374,tidied,old,1,–,,,,0.0343,0.0,1.0,0.0,0.0,0.0,3 of 3,0.8763,0.0
+straight_petals_thin,rough,360,measured,new,1,–,,,,0.1097,0.0,0.9014,0.0,0.0,0.0,3 of 3,0.7984,0.0
+straight_petals_thin,rough,360,measured,old,1,–,,,,0.1097,0.0,0.9014,0.0,0.0,0.0,3 of 3,0.7984,0.0
+straight_petals_thin,rough,360,tidied,new,1,–,,,,0.0193,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9155,0.0
+straight_petals_thin,rough,360,tidied,old,1,–,,,,0.0193,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9155,0.0
+straight_petals_thin,typical,366,measured,new,1,–,,,,0.0101,0.0,0.9795,0.0,0.0,0.0,3 of 3,0.9541,0.0
+straight_petals_thin,typical,366,measured,old,1,–,,,,0.0101,0.0,0.9795,0.0,0.0,0.0,3 of 3,0.9541,0.0
+straight_petals_thin,typical,366,tidied,new,1,–,,,,0.0312,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9352,0.0
+straight_petals_thin,typical,366,tidied,old,1,–,,,,0.0312,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9352,0.0
+straight_petals_thin,typical,377,measured,new,1,–,,,,0.0212,0.0,0.9653,0.0,0.0,0.0,3 of 3,0.9468,0.0
+straight_petals_thin,typical,377,measured,old,1,–,,,,0.0212,0.0,0.9653,0.0,0.0,0.0,3 of 3,0.9468,0.0
+straight_petals_thin,typical,377,tidied,new,1,–,,,,0.0071,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9605,0.0
+straight_petals_thin,typical,377,tidied,old,1,–,,,,0.0071,0.0,1.0,0.0,0.0,0.0,3 of 3,0.9605,0.0
+strip_ring,rough,367,measured,new,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.8757,0.0
+strip_ring,rough,367,measured,old,1,–,,,,,,,0.0,0.0,0.0,4 of 4,0.8757,0.0
+thin_outer_ring,clean,372,measured,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9946,0.0
+thin_outer_ring,clean,372,measured,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9946,0.0
+thin_outer_ring,clean,372,tidied,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9958,0.0
+thin_outer_ring,clean,372,tidied,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9958,0.0
+three_in_six,rough,363,measured,new,1,–,,,,,,,0.2,0.0,3.2,8 of 8,0.901,0.0
+three_in_six,rough,363,measured,old,1,–,,,,,,,0.2,0.0,3.2,8 of 8,0.901,0.0
+three_in_six,rough,363,tidied,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9371,0.0
+three_in_six,rough,363,tidied,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9371,0.0
+two_in_eight,clean,364,measured,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9966,0.0
+two_in_eight,clean,364,measured,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9966,0.0
+two_in_eight,clean,364,tidied,new,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9799,0.0
+two_in_eight,clean,364,tidied,old,1,–,,,,,,,0.0,0.0,0.0,9 of 9,0.9799,0.0
+two_in_six,hard,362,measured,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.8984,0.0
+two_in_six,hard,362,measured,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.8984,0.0
+two_in_six,hard,362,tidied,new,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9047,0.0
+two_in_six,hard,362,tidied,old,1,–,,,,,,,0.0,0.0,0.0,8 of 8,0.9047,0.0
+wide_curves,clean,367,measured,new,1,0 of 5,0.0,0.0,0.0284,,,,0.0,0.0,0.0,2 of 2,0.9725,0.0
+wide_curves,clean,367,measured,old,1,0 of 5,0.0,0.0,0.0284,,,,0.0,0.0,0.0,2 of 2,0.9725,0.0
+wide_curves,clean,367,tidied,new,1,0 of 5,0.0,0.0,0.0329,,,,0.0,0.0,0.0,2 of 2,0.9705,0.0
+wide_curves,clean,367,tidied,old,1,0 of 5,0.0,0.0,0.0329,,,,0.0,0.0,0.0,2 of 2,0.9705,0.0
+wide_curves,clean,378,measured,new,1,0 of 5,0.0,0.0,0.0239,,,,0.0,0.0,0.0,2 of 2,0.9779,0.0
+wide_curves,clean,378,measured,old,1,0 of 5,0.0,0.0,0.0239,,,,0.0,0.0,0.0,2 of 2,0.9779,0.0
+wide_curves,clean,378,tidied,new,1,0 of 5,0.0,0.0,0.025,,,,0.0,0.0,0.0,2 of 2,0.9753,0.0
+wide_curves,clean,378,tidied,old,1,0 of 5,0.0,0.0,0.025,,,,0.0,0.0,0.0,2 of 2,0.9753,0.0
+wide_curves,hard,361,measured,new,1,0 of 5,0.0,0.0,0.027,,,,0.0,0.0,0.0,2 of 2,0.8942,0.0
+wide_curves,hard,361,measured,old,1,0 of 5,0.0,0.0,0.027,,,,0.0,0.0,0.0,2 of 2,0.8942,0.0
+wide_curves,hard,361,tidied,new,1,0 of 5,0.0,0.0,0.033,,,,0.0,0.0,0.0,2 of 2,0.9265,0.0
+wide_curves,hard,361,tidied,old,1,0 of 5,0.0,0.0,0.033,,,,0.0,0.0,0.0,2 of 2,0.9265,0.0
+wide_curves,hard,372,measured,new,1,0 of 5,0.0,0.1153,0.0361,,,,0.0,0.0,8.8,2 of 2,0.8842,0.0
+wide_curves,hard,372,measured,old,1,0 of 5,0.0,0.1153,0.0361,,,,0.0,0.0,8.8,2 of 2,0.8842,0.0
+wide_curves,hard,372,tidied,new,1,0 of 5,0.0,0.0,0.0484,,,,0.0,0.0,0.0,2 of 2,0.9019,0.0
+wide_curves,hard,372,tidied,old,1,0 of 5,0.0,0.0,0.0484,,,,0.0,0.0,0.0,2 of 2,0.9019,0.0
+wide_curves,rough,370,measured,new,1,0 of 5,0.0,0.1761,0.0921,,,,0.0,0.0,0.0,2 of 2,0.9088,0.0
+wide_curves,rough,370,measured,old,1,0 of 5,0.0,0.1761,0.0921,,,,0.0,0.0,0.0,2 of 2,0.9088,0.0
+wide_curves,rough,370,tidied,new,1,0 of 5,0.0,0.0,0.0084,,,,0.0,0.0,0.0,2 of 2,0.9676,0.0
+wide_curves,rough,370,tidied,old,1,0 of 5,0.0,0.0,0.0084,,,,0.0,0.0,0.0,2 of 2,0.9676,0.0
+wide_curves,typical,364,measured,new,1,0 of 5,0.0,0.0,0.0292,,,,0.0,0.0,0.0,2 of 2,0.9569,0.0
+wide_curves,typical,364,measured,old,1,0 of 5,0.0,0.0,0.0292,,,,0.0,0.0,0.0,2 of 2,0.9569,0.0
+wide_curves,typical,364,tidied,new,1,0 of 5,0.0,0.0,0.0176,,,,0.0,0.0,0.0,2 of 2,0.9612,0.0
+wide_curves,typical,364,tidied,old,1,0 of 5,0.0,0.0,0.0176,,,,0.0,0.0,0.0,2 of 2,0.9612,0.0
+wide_curves,typical,375,measured,new,1,0 of 5,0.0,0.0,0.0238,,,,0.0,0.0,0.0,2 of 2,0.9623,0.0
+wide_curves,typical,375,measured,old,1,0 of 5,0.0,0.0,0.0238,,,,0.0,0.0,0.0,2 of 2,0.9623,0.0
+wide_curves,typical,375,tidied,new,1,0 of 5,0.0,0.0,0.0276,,,,0.0,0.0,0.0,2 of 2,0.9616,0.0
+wide_curves,typical,375,tidied,old,1,0 of 5,0.0,0.0,0.0276,,,,0.0,0.0,0.0,2 of 2,0.9616,0.0

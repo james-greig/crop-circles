@@ -19,6 +19,8 @@ a gauge off them at the other. Here the whole field is read together, using only
 4. FOLLOW: each pair is then followed through the photo as one, along a gentle curve (a lens bows straight
    tracks). The tracks followed sharpen 2, and 3 and 4 are done again. A pair not seen along enough of its line
    is refused, and says so.
+   Where the formation fills the photo, a tramline through it has only two stubs outside. It is then recognised
+   along its whole length, must show in the stubs too, and is measured in them (_crossing).
 5. MEASURE: the pair's two tracks are placed by fitting both to the photo at once, so that neither pushes the
    other outwards where they are close together (_measure): the gauge is the ruler for everything after. They
    are placed by brightness alone in a photo whose file keeps colour at half the detail (_place).
@@ -36,7 +38,7 @@ import cv2
 import numpy as np
 from scipy.special import ndtr as _ndtr
 
-VERSION = 1             # raised whenever the same photo could give different tracks (evidence.py keeps it)
+VERSION = 3             # raised whenever the same photo could give different tracks (evidence.py keeps it)
 WORK_PX = 1200          # the photo is read at this size (longer side) where it is not already near it ...
 AS_IS = (1000, 1400)    # ... which is in here: every distance below is in px of the photo as read
 LINE_PX = (3, 5)        # widths of track looked for, px
@@ -50,6 +52,10 @@ CLIP_TRACK = 12.0       # ... and in placing a track, where the shape of its str
 GAUGE_PX = (10, 46)     # distances between a tramline's two tracks tried, px
 MIN_ALONG = 0.14        # a line is scored where at least this share of the photo's longer side is read
 STAND = 5.0             # a track stands out when its line's mean is this many times its random spread
+OPEN_ALONG = 0.04       # a line too short to be scored outside the formation is still looked at there from this share ...
+OPEN_STAND = 3.0        # ... and must stand out this much there by itself: less than STAND, as where to look is known
+ONE_GAUGE = 0.25        # a tramline found that way is as wide as the others, within this share
+MARK_OFF = 0.025        # a marked tramline is looked for within this share of the photo's longer side of its mark
 FOLLOW_PX = 4.0         # a pair is followed this far off the pencil's line at the middle, twice this at the ends
 NEAR_PX = 2.0           # ... and each of its tracks measured this near the pair's curve
 BLOCK = 6               # its place is measured once every this many px along
@@ -59,6 +65,10 @@ FAINT = 0.4             # a pair fainter than this share of the field's middling
 PATCHY = 0.8            # ... and seen along less of its line than this is not a tramline of it
 MIN_SEEN = 0.35         # share of the line along which each track must be seen
 RMS_PX = 0.8            # scatter of a track about its curve at which it counts for half
+ALIKE = 0.6             # with a tramline found through the formation, every pair's tracks must look this alike (_alike)
+UNLIKE = 0.25           # ... and on any photo a pair whose tracks look less alike than this is refused: nearly all true pairs
+                        # score 0.6 or more, a pale track with a dark partner 0.4, most false pairs 0.15 at most (docs/notes/sure-sizes-2026-12.md)
+BESIDE_PX = 10.0        # crop beside a track compared with what lies beside its partner
 EDGE_PX = 6.0           # crop read beyond the two tracks when they are placed
 BY_BRIGHT = 0.5         # where the photo's colour is coarse, tracks are placed by brightness if it shows at least this
                         # share of what all the channels show
@@ -487,6 +497,31 @@ def _place(raw, luma, mask, pair, look, coarse):
     return every, "colour"
 
 
+def _alike(raw, noise, tr):
+    """How alike a pair's two tracks look, with the crop close beside them: the correlation of their mean profiles
+    across, read the same way. One machine pressed both under one sun, so a pale line with a shadow along one side
+    has a partner with the same shadow on the same side. A dark strip and the shadow beside a pale track are both
+    dark lines, but not a pair, and the distance between them is not the gauge."""
+    both = tr[0]["use"] & tr[1]["use"]
+    if both.sum() < 6:
+        return 0.0
+    n = tr[1]["xy"][both] - tr[0]["xy"][both]
+    g = float(np.median(np.linalg.norm(n, axis=1)))
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    u = np.stack([n[:, 1], -n[:, 0]], 1)
+    w = min(BESIDE_PX, g / 2)
+    x, fine = np.linspace(-w, w, 2 * int(math.ceil(w)) + 1), np.arange(BLOCK) - (BLOCK - 1) / 2
+    prof = []
+    for q in tr:
+        Q = q["xy"][both][:, None, None] + x[None, :, None, None] * n[:, None, None] + fine[None, None, :, None] * u[:, None, None]
+        mx, my = (Q[..., k].astype(np.float32).reshape(len(n), -1) for k in (0, 1))
+        v = cv2.remap(raw, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).reshape(*Q.shape[:3], -1)
+        v = v.mean((0, 2)) / noise
+        prof.append((v - v.mean(0)).ravel())
+    a, b = prof
+    return float(a @ b / max(np.linalg.norm(a) * np.linalg.norm(b), 1e-9))
+
+
 def _settle(pencil, tracks):
     """The pencil refitted to tracks already followed: each should keep one offset all along."""
     from scipy.optimize import least_squares
@@ -518,16 +553,69 @@ def _seen(tracks):
     return float(sum(q["use"].sum() / (1 + (q["rms"] / RMS_PX) ** 2) for q in _good(tracks)))
 
 
-def _read(lines, mask, pencil, L):
-    """One look at the whole field: (peaks, pairs, both tracks of each pair)."""
+def _offset(pencil, line):
+    """Which of the pencil's lines runs through the middle of a marked one (photo px)."""
+    d = (np.asarray(line[0], float) + line[1]) / 2 - pencil.c
+    return float(d @ pencil.n) / (1 + pencil.turn * float(d @ pencil.u))
+
+
+def _crossing(lines, mask, whole, pencil, L, peaks, got, marked=()):
+    """Tramlines that cross the formation with too little of them outside it to be found there: (peaks, pairs) with
+    these added, and which are the added ones: {pair: whether it is to be read inside the formation}.
+
+    Where the formation fills the photo, a line through it is only two short stubs outside. The whole line, the
+    formation read too (whole: _lines without the formation left out), then says where a track may run. That alone
+    proves nothing, as the design has straight lines of its own: both tracks must also stand out in the crop outside,
+    where there is no design, a gauge apart. Only where to look comes from inside; the tracks are followed and
+    measured outside like any others.
+
+    Where a person marked a tramline and next to nothing of it lies outside, the mark is the word that it is one, not
+    a piece of the design: only then are its tracks followed and measured inside too. Where they lie is the photo's."""
+    if whole is None:
+        return peaks, got, {}
+    o, _, v, m = _profile(np.clip(whole[0], -CLIP, CLIP), whole[1], pencil, 0.5, 2.0)
+    long = _peaks(_stand(v, m, MIN_ALONG * L / 2.0, 0.5), o)
+    o, _, v, m = _profile(np.clip(lines, -CLIP, CLIP), mask, pencil, 0.5, 2.0)
+    out = np.nan_to_num(_stand(v, m, OPEN_ALONG * L / 2.0, 0.5), nan=0.0)
+    shown = {k[0] for k in long if (out[np.abs(o - k[0]) <= NEAR_PX] @ k[2]).max() >= OPEN_STAND}
+    marks = [_offset(pencil, ln) for ln in marked or ()]
+    long = [k for k in long if k[0] in shown or any(abs(k[0] - c) <= MARK_OFF * L + GAUGE_PX[1] / 2 for c in marks)]
+    more = _pairs(long, pencil.reach) if len(long) >= 2 else None
+    if more is None:
+        return peaks, got, {}
+    old = [(peaks[i][0], peaks[j][0]) for i, j in got[3]] if got else []
+    new = []
+    for i, j in more[3]:
+        a, b = long[i][0], long[j][0]
+        if any(abs((a + b) - (c + d)) / 2 < 0.8 * ((b - a) + (d - c)) for c, d in old):
+            continue                                             # already found outside
+        if old and abs((b - a) / np.median([d - c for c, d in old]) - 1) > ONE_GAUGE:
+            continue
+        if not {a, b} <= shown and not any(abs((a + b) / 2 - c) <= MARK_OFF * L for c in marks):
+            continue
+        new.append((i, j))
+    if not new:
+        return peaks, got, {}
+    n = len(peaks)
+    pairs = (list(got[3]) if got else []) + [(n + i, n + j) for i, j in new]
+    added = {(n + i, n + j): not {long[i][0], long[j][0]} <= shown for i, j in new}
+    return peaks + long, (*(got or more)[:3], pairs), added
+
+
+def _read(lines, mask, pencil, L, whole=None, marked=()):
+    """One look at the whole field: (peaks, pairs, both tracks of each pair). whole and marked: _crossing. A track
+    says whether it was found through the formation (crossing) and followed inside it too (inside)."""
     o, t, v, m = _profile(np.clip(lines, -CLIP, CLIP), mask, pencil, 0.5, 2.0)
     peaks = _peaks(_stand(v, m, MIN_ALONG * L / 2.0, 0.5), o)
     got = _pairs(peaks, pencil.reach) if len(peaks) >= 2 else None
+    peaks, got, added = _crossing(lines, mask, whole, pencil, L, peaks, got, marked)
     tracks = []
     for i, j in got[3] if got else []:
         look = peaks[i][2] + peaks[j][2]
         look /= np.linalg.norm(look)
-        tracks.append(_pair_tracks(lines, mask, pencil, (peaks[i][0], peaks[j][0]), look))
+        how = {"crossing": (i, j) in added, "inside": added.get((i, j), False)}
+        tr = _pair_tracks(*(whole if how["inside"] else (lines, mask)), pencil, (peaks[i][0], peaks[j][0]), look)
+        tracks.append(tr and [dict(q, **how) for q in tr])
     return peaks, got, tracks
 
 
@@ -601,13 +689,14 @@ def _find(img, area_circles, marked, seed, coarse=False):
         pencils = meant
     for pencil in pencils:
         lines, mask = _lines(img, area, pencil.angle, clip=CLIP_TRACK)
-        peaks, got, tracks = _read(lines, mask, pencil, L)
+        whole = _lines(img, None, pencil.angle, clip=CLIP_TRACK) if area is not None else None
+        peaks, got, tracks = _read(lines, mask, pencil, L, whole, marked)
         for _ in range(SETTLE):                                  # the tracks found sharpen the directions for the rest
             good = _good(tracks)
             if len(good) < 2:
                 break
             p2 = _settle(pencil, good)
-            r2 = _read(lines, mask, p2, L)
+            r2 = _read(lines, mask, p2, L, whole, marked)
             if _seen(r2[2]) < _seen(tracks):
                 break
             pencil, (peaks, got, tracks) = p2, r2
@@ -615,7 +704,7 @@ def _find(img, area_circles, marked, seed, coarse=False):
             best = _seen(tracks), pencil, peaks, got, tracks
     _, pencil, peaks, got, tracks = best
     raw = _channels(img)
-    mask = _lines(img, area, pencil.angle)[1]
+    mask, every = _lines(img, area, pencil.angle)[1], _lines(img, None, pencil.angle)[1]
     luma = _brightness(img)
     t = np.arange(-pencil.reach, pencil.reach + 1, 2.0)
     out = {"tramlines": [], "why": None, "angle_deg": math.degrees(pencil.angle) % 180, "gauge_px": None,
@@ -623,6 +712,7 @@ def _find(img, area_circles, marked, seed, coarse=False):
     if got is None:
         return dict(out, why="no two lines alike a wheel gauge apart")
     _, g0, ch, pairs = got
+    crossed = any(tr and tr[0]["crossing"] for tr in tracks)     # else everything is as the crop outside alone gives it
     out["gauge_px"] = float(g0)
     for (i, j), tr in list(zip(pairs, tracks))[:MAX_TRAMS]:
         e = {"significance": round(float(min(peaks[i][1], peaks[j][1])), 2)}
@@ -636,16 +726,23 @@ def _find(img, area_circles, marked, seed, coarse=False):
             out["tramlines"].append(dict(e, ok=False, why="a wheel track could not be followed"))
             continue
         look = peaks[i][2] + peaks[j][2]
-        followed, (tr, by) = tr, _place(raw, luma, mask, tr, look / np.linalg.norm(look), coarse)
+        followed, (tr, by) = tr, _place(raw, luma, every if tr[0]["inside"] else mask, tr,
+                                         look / np.linalg.norm(look), coarse)
         if tr is None:
             out["tramlines"].append(dict(e, ok=False, why="its two tracks could not be told apart"))
             continue
+        e["alike"] = round(_alike(raw, _noise(raw, mask), tr), 2)
         seen = [float(q["use"].sum() / max(q["read"].sum(), 1)) for q in followed]
         both = tr[0]["use"] & tr[1]["use"]
+        if followed[0]["crossing"]:
+            e["crossing"] = "read inside too, on a person's mark" if followed[0]["inside"] else "measured outside"
         e.update(placed_by=by, support=[round(q, 2) for q in seen], rms_px=[round(q["rms"], 3) for q in tr],
                  contrast=round(float(np.median([np.median(q["strength"][q["use"]]) for q in tr])), 2))
         if min(seen) < MIN_SEEN or both.sum() < 6:
             out["tramlines"].append(dict(e, ok=False, why="the tracks were not seen along enough of the line"))
+            continue
+        if e["alike"] < (ALIKE if crossed else UNLIKE):
+            out["tramlines"].append(dict(e, ok=False, why="its two tracks do not look alike: not one machine's pair"))
             continue
         gap = np.linalg.norm(tr[0]["xy"][both] - tr[1]["xy"][both], axis=1)
         M = (tr[0]["xy"][both] + tr[1]["xy"][both]) / 2

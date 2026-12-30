@@ -354,8 +354,8 @@ function init(data) {
   $("from").max = $("to").max = DATA.maxYear;
 
   const built = new Date(data.built_at);
-  const traced = ALL.filter((f) => f.trace).length;
-  $("built").textContent = `${fmt.format(ALL.length)} formations, ${fmt.format(traced)} traced · built ${built.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}${data.commit ? " from " + data.commit : ""}`;
+  const traced = ALL.filter((f) => f.trace && !f.trace.draft).length, drafts = ALL.filter((f) => f.trace?.draft).length;
+  $("built").textContent = `${fmt.format(ALL.length)} formations, ${fmt.format(traced)} traced${drafts ? `, ${fmt.format(drafts)} in draft` : ""} · built ${built.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}${data.commit ? " from " + data.commit : ""}`;
 
   readURL();
   bind();
@@ -520,7 +520,7 @@ function renderMore() {
   for (const f of current.slice(shown, shown + PAGE)) {
     const li = document.createElement("li");
     const tags = [];
-    if (f.trace) tags.push(`<span class="tag trace">traced</span>`);
+    if (f.trace) tags.push(`<span class="tag trace">${f.trace.draft ? "draft trace" : "traced"}</span>`);
     if (f.claims) tags.push(`<span class="tag claim">${f.claims.length} claim${f.claims.length > 1 ? "s" : ""}</span>`);
     if (f.observations) tags.push(`<span class="tag">${f.observations.length} observation${f.observations.length > 1 ? "s" : ""}</span>`);
     tags.push(`<span class="tag">${(f.sources || []).length} archive${(f.sources || []).length === 1 ? "" : "s"}</span>`);
@@ -636,8 +636,8 @@ function detailParts(f) {
   const svgUrl = `/geometry/${encodeURIComponent(f.id)}.svg`;
   const drawing = f.trace
     ? `<div class="drawing"><img src="${svgUrl}" alt="${f.trace.drawing === "intended" ? "Intended design" : "Traced geometry"} of ${esc(f.name || f.id)}: flattened crop in dark blue, standing crop pale"></div>
-       <div class="drawing-meta"><span>${f.trace.drawing === "intended" ? "Intended design: symmetry and exact shapes inferred from the photo" : "As traced from the photo"}</span><span>${fmt.format(f.trace.shapes)} shapes · ${metres(f.trace.across_m)} across</span><span>${f.trace.reviewed ? "reviewed trace" : "trace not yet reviewed"}</span>
-       <a href="${svgUrl}" download>SVG</a><a href="/geometry/${encodeURIComponent(f.id)}.json" download>Geometry JSON</a></div>`
+       <div class="drawing-meta"><span>${f.trace.drawing === "intended" ? "Intended design: symmetry and exact shapes inferred from the photo" : "As traced from the photo"}</span>${f.trace.draft ? "<span><b>New draft</b></span>" : ""}<span>${fmt.format(f.trace.shapes)} shapes · ${metres(f.trace.across_m)} across</span><span>${f.trace.reviewed ? "reviewed trace" : "trace not yet reviewed"}</span>
+       <a href="${svgUrl}" download>SVG</a><a href="/geometry/${encodeURIComponent(f.id)}.json" download>Geometry JSON</a></div>${f.trace.draft && f.trace.faults ? `<div class="drawing-meta"><span><b>Known faults:</b> ${esc(f.trace.faults)}</span></div>` : ""}`
     : `<div class="drawing">${PLACEHOLDER.replace('class="thumb none"', 'width="45%" height="45%"')}<div class="note">Not traced yet. Geometry is added here once a trace from an overhead photo has been checked.</div></div>`;
 
   const sources = (f.sources || []).map((s) => `<li>${link(s[2], SOURCES[s[0]] || s[0])} <span class="src-ref">${esc(s[1])}</span></li>`).join("");

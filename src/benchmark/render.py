@@ -143,8 +143,8 @@ def paint_design(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
     return m
 
 
-def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
-    """The share of each ground pixel that is flattened, 0 to 1, by SUB x SUB samples."""
+def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None, holes=False):
+    """The share of each ground pixel that is flattened, 0 to 1, by SUB x SUB samples. holes: the share covered by any shape, standing ones too."""
     _, n = ground_frame(ppm, half)
     out = np.zeros((n, n), np.float32)
     todo = _paint_px(shapes, ppm, half, build)
@@ -157,7 +157,7 @@ def cover(shapes, ppm=GROUND_PPM, half=HALF_M, build=None):
         return out
     m = np.zeros(((i1 - i0) * SUB, (j1 - j0) * SUB), np.uint8)
     for P, v in todo:
-        fill(m, (P - [j0, i0]) * SUB, v)
+        fill(m, (P - [j0, i0]) * SUB, 1 if holes else v)
     rows = m.reshape(i1 - i0, SUB, -1).sum(1, dtype=np.uint8)
     out[i0:i1, j0:j1] = rows.reshape(i1 - i0, j1 - j0, SUB).sum(2, dtype=np.uint16) / np.float32(SUB * SUB)
     return out
@@ -243,8 +243,9 @@ def settings(name, seed=0):
     return dict(ROUGH, crop=rough.crop(seed))
 
 
-def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
-    """BGR float image of the field. flat: the share of each pixel that is flattened (cover)."""
+def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM, tint=None):
+    """BGR float image of the field. flat: the share of each pixel that is flattened (cover). tint: uneven standing crop, how far each pixel
+    goes towards flattened crop's colour (trial.field)."""
     n = flat.shape[0]
     standing, laid_flat, soil = STANDING_BGR, FLAT_BGR, SOIL_BGR
     if cond.get("crop"):                                # the texture is added in the photo (rough.add)
@@ -256,6 +257,8 @@ def ground_image(flat, lay, tracks, cond, rng, ppm=GROUND_PPM):
         tex = np.zeros_like(tex)
     sheen = np.where(np.isnan(lay), 0.0, np.cos(2 * (np.nan_to_num(lay) - 0.6))) * cond["sheen"]
     img = standing.astype(np.float32) * (1 + tex)[..., None]
+    if tint is not None:
+        img += tint[..., None] * (laid_flat - standing).astype(np.float32)
     img[tracks] = soil * (1 + tex[tracks, None])
     f = flat > 0
     laid = laid_flat.astype(np.float32) * (1 + tex + sheen.astype(np.float32))[f][:, None]
@@ -362,13 +365,34 @@ def scene(case, cond_name, seed=0):
     lay = lay_angle(shapes, gppm, half, build=case["build"])
     lines = tramlines(rng, half)
     dmg = damage_mask(rng, design, cond["damage"], gppm, half) if cond["damage"] else np.zeros_like(design)
+    tint = None
+    if case.get("field"):
+        from benchmark import trial
+        trod, tint = trial.field(case, lines, seed, gppm, half)
+        dmg = dmg | trod
     dmg = dmg & (1 - design)
+    tufts = None
+    if case.get("tufts"):                               # left standing: in the true design's map, though no shapes of it (light.py)
+        from benchmark import light
+        tufts = cover(light.tuft_shapes(case), gppm, half, case["build"], holes=True)
+        design = np.where(paint_design([dict(s, fill="flat") for s in light.tuft_shapes(case)], gppm, half, case["build"]) > 0, 0, design).astype(np.uint8)
+        dmg = np.where(tufts > 0, 0, dmg).astype(np.uint8)
     observed = design | dmg
     lay = np.where(dmg.astype(bool), 0.3, lay)
     flat = np.maximum(cover(shapes, gppm, half, build=case["build"]), dmg)
-    img = ground_image(flat, lay, track_mask(lines, gppm, half), cond, rng, gppm)
+    if tufts is not None:
+        flat = flat * (1 - tufts)
+    wheels = track_mask(lines, gppm, half)
+    img = ground_image(flat, lay, np.zeros_like(wheels) if case.get("tracks") else wheels, cond, rng, gppm, **({} if tint is None else {"tint": tint}))
+    if case.get("tracks") or case.get("shadow"):
+        from benchmark import light
+        colours = [np.array(cond["crop"][k]["bgr"]) for k in ("stand", "flat")] if cond.get("crop") else [STANDING_BGR, FLAT_BGR]
+        if case.get("tracks"):
+            light.tracks(img, flat, lines, case["tracks"], colours, seed, gppm, half)
+        if case.get("shadow"):
+            light.shade(img, flat, colours[0], seed, gppm, half)
     return {"case": case, "cond": cond_name, "seed": seed, "design_mask": design, "observed_mask": observed,
-            "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "rng": rng, "gppm": gppm, "half": half}
+            "damage_mask": dmg, "tramlines": lines, "ground": img, "flat": flat if cond.get("crop") else None, "tufts": tufts, "rng": rng, "gppm": gppm, "half": half}
 
 
 def outer_edge(case):
@@ -388,8 +412,29 @@ def _built(case, x, y):
     return B[0, 0] * x + B[0, 1] * y, B[1, 0] * x + B[1, 1] * y
 
 
+EXTENT_CLEAR_M, EXTENT_BARE = 3.0, 1.4      # an extent runs this far outside the design; on a bare control, at this many times the ring's radius
+
+
+def extent(case):
+    """The outline (n, 2), in ground metres, a person might put round the whole design: the tightest one without hollows that lies EXTENT_CLEAR_M clear
+    of every flattened shape. On a control with nothing outside the ring, a circle at EXTENT_BARE times its radius."""
+    x, y, r = outer_edge(case)
+    if "control" in case["tags"]:
+        P = _round(x, y, EXTENT_BARE * r)
+    else:
+        P = np.concatenate([P for P, v in outlines(case["design"]["shapes"]) if v] or [_round(x, y, r)])
+        P = (P[:, None] + _round(0, 0, EXTENT_CLEAR_M)[None]).reshape(-1, 2)
+    if case["build"] is not None:
+        P = P @ np.array(case["build"], float).T
+    P = cv2.convexHull(P.astype(np.float32))[:, 0].astype(float)
+    R = np.vstack([P, P[:1]])                                            # a point a metre along it, so that it stays true through a lens
+    far = np.r_[0, np.cumsum(np.hypot(*np.diff(R, axis=0).T))]
+    return np.stack([np.interp(np.arange(0, far[-1], 1.0), far, R[:, k]) for k in (0, 1)], 1)
+
+
 def photo(sc, size=PHOTO_SIZE):
-    """A camera photo of the scene, the camera, and the marks a person would click on it."""
+    """A camera photo of the scene, the camera, and the marks a person would click on it. With sc["extent"] True the marks also hold an "extent", the
+    outline extent() in photo px, held to the photo's edge: nothing else in the photo or the marks changes by it."""
     cond = settings(sc["cond"], sc["seed"])
     rng = sc["rng"]
     cam = camera(cond, rng, size)
@@ -415,6 +460,9 @@ def photo(sc, size=PHOTO_SIZE):
                       [float(b[0] + rng.normal(0, 3)), float(b[1] + rng.normal(0, 3))]])
     lines = sorted(lines, key=lambda ln: -math.dist(*ln))[:3]
     marks = {"circles": [pts], "tramlines": [lines] if lines else [], "even": [bool(lines)]}
+    if sc.get("extent"):
+        u, v = ground_to_photo(cam, *extent(sc["case"]).T)
+        marks["extent"] = np.stack([np.clip(u, 0, size[0] - 1), np.clip(v, 0, size[1] - 1)], 1).tolist()
     return {"image": img, "camera": cam, "marks": marks, "size": size}
 
 

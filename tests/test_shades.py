@@ -78,7 +78,7 @@ class Shades(unittest.TestCase):
         ring = {"type": "circle", "x": 0.0, "y": 0.0, "r": 10.0, "fill": "flat"}
         gone = [{"at": [1.0, 2.0], "m2": 3.0}]
 
-        def traced(*a, idealise=False):
+        def traced(*a, idealise=False, **k):
             info = {"symmetry": {"order": 6, "mirror": None, "centre": [0, 0], "score": 1, "mirror_score": 0, "applied": idealise}}
             if not idealise:
                 info["shades_dropped"] = gone

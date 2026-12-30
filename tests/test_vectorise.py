@@ -14,6 +14,7 @@ Needs numpy and OpenCV (the tracing environment, README.md); skipped otherwise:
 import math
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -155,6 +156,47 @@ class Vectorise(unittest.TestCase):
         self.assertLess(wrong, 0.03)
 
 
+@unittest.skipIf(vz is None, "needs numpy and OpenCV")
+class Extent(unittest.TestCase):
+    """Parts outside the main ring: read only within an outline marked round the whole design."""
+    OUT = [(-31.0, 8.0, 3.0), (31.0, 8.0, 2.5)]              # two discs clear of the ring (x, y, r)
+
+    @classmethod
+    def setUpClass(cls):
+        m = truth_mask()
+        for x, y, r in cls.OUT:
+            c = tuple(int(round(v * 16)) for v in trace.to_px(F, (x, y)))
+            cv2.circle(m, c, int(round(r * K * 16)), 1, -1, cv2.LINE_8, 4)
+        box = [trace.to_px(F, q) for q in ((-36, 20), (0, 28), (36, 20), (36, -20), (0, -28), (-36, -20))]
+        img = photo(m)
+        cls.without = vz.vectorise(img, F, None, RING, TRAM)
+        cls.within = vz.vectorise(img, F, None, RING, TRAM, extent=box)
+        cls.bare = vz.vectorise(photo(truth_mask()), F, None, RING, TRAM, extent=box)
+
+    def discs(self, res):
+        return [s for s in res["shapes"] if s["type"] == "circle" and math.hypot(s["cx"], s["cy"]) > 26]
+
+    def test_discs_outside_found_in_the_extent(self):
+        got = self.discs(self.within)
+        self.assertEqual(len(got), 2)
+        for x, y, r in self.OUT:
+            near = min(got, key=lambda s: math.dist((s["cx"], s["cy"]), (x, y)))
+            self.assertLess(math.dist((near["cx"], near["cy"]), (x, y)), 0.15)
+            self.assertAlmostEqual(near["r"], r, delta=0.15)
+        self.assertAlmostEqual(self.within["info"]["beyond_ring"]["reach_m"], 35, delta=0.5)
+
+    def test_nothing_read_outside_without_one(self):
+        self.assertEqual(self.discs(self.without), [])
+        self.assertNotIn("beyond_ring", self.without["info"])
+
+    def test_bare_field_stays_bare(self):
+        """Nothing outside the ring, a wheel track and uneven light there: nothing is drawn there."""
+        drawn = vz.paint(self.bare["shapes"], F, (N, N)).astype(bool)
+        yy, xx = np.mgrid[:N, :N]
+        cx, cy = trace.to_px(F, (0, 0))
+        self.assertEqual(int((drawn & (np.hypot(xx - cx, yy - cy) > 26.5 * K)).sum()), 0)
+
+
 class Frame(unittest.TestCase):
     def test_round_trip_with_rounding(self):
         A = [[1.01, 0.002, -3.0], [0.002, 0.99, 2.5]]
@@ -189,6 +231,55 @@ class Order(unittest.TestCase):
         truth = vz.paint([outer, disc], f, (N, N))
         shapes, moved = vz.repaint_covered([outer, disc], f, truth, trace.to_px(f, (0, 0)), 21 * trace.px_per_m(f))
         self.assertEqual(moved, 0)
+
+
+@unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
+class CurveInAnArea(unittest.TestCase):
+    """A thin curved path in the standing middle of a wide flattened area that no circle tells: drawn over that middle, not painted out
+    by it (an arm of CC-2021-GB-0009 was)."""
+
+    def test_curve_is_seen(self):
+        m = np.zeros((N, N), np.uint8)
+        P = lambda p: tuple(int(round(v * 16)) for v in trace.to_px(F, p))  # noqa: E731
+        for r, v in ((RING[1], 1), (RING[0], 0)):
+            cv2.circle(m, P((0, 0)), int(r * K * 16), v, -1, cv2.LINE_8, 4)
+        for q, v in (([(-18, -13), (16, -15), (19, 9), (-3, 20), (-20, 8)], 1), ([(-14, -9), (12, -11), (14.5, 7), (-3, 15.5), (-16, 6)], 0)):
+            cv2.fillPoly(m, [np.array([P(p) for p in q])], v, cv2.LINE_8, 4)
+        a = np.radians(np.linspace(25, 155, 100))
+        line = np.stack([8 * np.cos(a), 8 * np.sin(a) - 2], 1)
+        cv2.polylines(m, [np.array([P(p) for p in line])], False, 1, int(0.9 * K), cv2.LINE_8, 4)
+        res = vz.vectorise(photo(m), F, None, RING, TRAM)
+        self.assertEqual(res["info"].get("curved_paths"), 1)
+        drawn = vz.paint(res["shapes"], F, (N, N))
+        at = np.array([trace.to_px(F, p) for p in line[5:-5]]).round().astype(int)
+        self.assertGreater(drawn[at[:, 1], at[:, 0]].mean(), 0.95)
+
+    def test_the_search_for_faint_curves_is_not_disturbed(self):
+        """Tidied layer: that search goes by chance, so it must be given the same whether curved paths are read or not (loose_curves,
+        hard, seed 398: a false curve found by the shifted luck was copied round the design)."""
+        m = np.zeros((N, N), np.uint8)
+        P = lambda p: tuple(int(round(v * 16)) for v in trace.to_px(F, p))  # noqa: E731
+        for r, v in ((RING[1], 1), (RING[0], 0), (4, 1)):
+            cv2.circle(m, P((0, 0)), int(r * K * 16), v, -1, cv2.LINE_8, 4)
+        for k in range(5):                              # arms that bend, from the disc to the ring
+            r = np.linspace(4, RING[0], 80)
+            a = 2 * math.pi * k / 5 + (r - 4) * 0.05
+            line = np.stack([r * np.cos(a), r * np.sin(a)], 1)
+            cv2.polylines(m, [np.array([P(p) for p in line])], False, 1, int(0.9 * K), cv2.LINE_8, 4)
+        given, real, read = {}, vz.thin_curves, vz.curved_paths
+        for way in ("read", "not read"):
+            got = given[way] = []
+
+            def spy(c, flat, painted, *rest, **k):
+                got.append((flat.copy(), painted.copy()))
+                return real(c, flat, painted, *rest, **k)
+            with mock.patch.multiple(vz, thin_curves=spy, curved_paths=read if way == "read" else lambda *a, **k: []):
+                res = vz.vectorise(photo(m), F, None, RING, TRAM, idealise=True)
+            self.assertTrue(res["info"]["symmetry"]["applied"])
+            self.assertEqual(res["info"].get("curved_paths", 0) > 0, way == "read")
+        self.assertEqual(len(given["read"]), 2)
+        for one, two in zip(given["read"], given["not read"]):
+            self.assertTrue((one[0] == two[0]).all() and (one[1] == two[1]).all())
 
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")

@@ -49,6 +49,7 @@ stays in the private cache.
 | `marks.circles` | points clicked around each circle's edge, in photo pixels |
 | `marks.tramlines` | sets of lines as clicked, each two points, parallel on the ground (rough clicks: they are snapped) |
 | `marks.even` | per tramline set: true if its lines are the field's tramlines, evenly spaced on the ground (a missing one counts as a double gap) |
+| `marks.extent` | optional: an outline drawn round the whole design, in photo pixels, where parts of it lie outside its main ring. It only tells the tracer where to look; the correction does not use it |
 | `result.snapped` | per set, per line: the line snapped to the middle of its wheel-track pair (`line`, across the field), `source` (`marked`, or `found` by searching the field from a marked one), `ok` (false: not snapped, with `why`), and the snap's figures: `moved_px`, `turned_deg`, `half_width_px`, `channel` and `sign` the tracks showed in, `contrast`, `significance` (against the channel's own texture), `support` and `rms_px` per track |
 | `result.tramlines`, `result.tramline_even` | the tramline sets the correction used (photo pixels), after the agreement check, and which are evenly spaced |
 | `result.tramline_check` | `status` (`agree`, `fixed`: lines dropped or even spacing set aside, `partly used`: a set set aside, `disagree`), `steps` taken, the marking noise assumed for circles and per tramline set (px), the tolerances, how far out of round the circles were left against fitted alone, and the lines `used` |
@@ -91,6 +92,34 @@ perspective correction, before a person has checked it.
 | `review` | from the review editor: `seconds` of active review in all, `sessions` (saves), `edits` counted by kind (`added`, `deleted`, `moved`, `changed`, `snapped`, `segmented`), `saved_at` |
 | `work` | how to map the design back onto the corrected image: `px_per_m` (8), `scale_from_corrected`, `centre_px` (the outermost ring's centre), `round_affine` (when the vectoriser made the outer ring round: corrected px to rounded px, undone last; metres are in the rounded frame), `h_out` (photo to corrected image) and the image's place in the private cache; also `method` (`mask` or `lines`), and from the vectoriser `vectorise` (how far out of round, tramlines whose tracks were not found, circles kept, construction lines and circles found, shared lines and arcs, median edge rms, `disagree_pct`: how much of the disc the shapes and the flattened-crop map disagree on), `construction` (the construction lines, each by the stretch its edges cover, and circles, in metres, with `used_m` and `rms_m`) and `lines_tracer_shapes` |
 | `design` | the vector, in the format in docs/analysis.md, with the tramlines in their own layer |
+
+The website shows each trace with status `draft` whose formation has no accepted
+trace, marked as a new draft with its `note` as its known faults
+(`src/publish/build.py`; at James's word of 2026-12-30, so that he can look at new
+drawings there). A draft never enters the index, its counts or any test. To take one
+off the site, set its status to `rejected`.
+
+The first ten came from a trial on 2026-12-30: photos chosen by eye before any was
+traced, corrected and traced by main 05eeecd. In CC-2020-GB-0009, CC-2020-GB-0020,
+CC-2020-GB-0030 and CC-2023-GB-0003 whole parts are missing because the tracer reads
+nothing outside the outermost marked ring. Their corrections were not reviewed by a
+person and are kept in the private cache only (`trial_2026-12-30_ten`).
+
+Those four were traced again the same day with an extent marked round the whole
+design (`docs/notes/outside-ring-2026-12.md`), on the same corrections, and their
+drafts replaced.
+
+The drafts of CC-2020-GB-0009 and CC-2021-GB-0009 were then corrected and traced again
+with the tractor tracks found by version 2 of the finder
+(`docs/notes/missed-tracks-2026-12.md`): their main rings went from 61.7 to 54.2 m and
+from 70.2 to 64.8 m across.
+
+The drafts of CC-2020-GB-0009, CC-2020-GB-0030, CC-2021-GB-0009 and CC-2023-GB-0003 were
+corrected and traced again on 2026-12-31 by main 631baed, which draws bending paths as curves
+(`docs/notes/keep-curves-2026-12.md`) and states wider size errors
+(`docs/notes/sure-sizes-2026-12.md`). The petals of CC-2020-GB-0030 are now curves; the tidied
+drawings of the two numbered 0009 look the same, and CC-2023-GB-0003 is no better overall.
+No main ring changed by more than 0.1%.
 
 ## <formation id>.json
 
