@@ -1272,6 +1272,9 @@ at once:
 - `result.tramline_finder` says which finder was used. The old one still runs
   where numpy is missing, and replays older records.
 
+(Since 30 December 2026 `track_bench.py` also cuts each photo close round the ring, as many real ones are:
+`docs/notes/missed-tracks-2026-12.md`.)
+
 **Synthetic photos** (`src/benchmark/track_bench.py`,
 `data/benchmark/tracks-2026-12-23.{csv,md}`). No tramline marked, the true ring
 given. The finder's settings were chosen on seeds 1–12. Two designs share each

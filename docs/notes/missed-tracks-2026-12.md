@@ -48,3 +48,57 @@ Old finder and new on the very same photos, seeds 290-309.
 4. Close photos: the size error no worse than before, in the middle and at worst (0.1 percentage points allowed).
 5. `camera_bench.py` (three designs, three conditions): the size error no worse in the middle in any condition (0.05 points allowed).
 6. The 17 formations with accepted traces and the other seven of the ten: no tramline found now is lost.
+
+## Result of the check (30 December 2026, run once)
+
+| Photos (40 each) | Tramlines right, before → now | On a true one | Stray | Size error, middle | Worst |
+|---|---|---|---|---|---|
+| Typical, whole | 190 → 190 | 190 → 190 | 0 → 0 | 0.05% → 0.05% | 0.15% → 0.15% |
+| Hard, whole | 326 → 326 | 326 → 326 | 0 → 0 | 0.07% → 0.07% | 0.33% → 0.33% |
+| Typical, cut close | 92 → 108 | 94 → 110 | 10 → 6 | 0.29% → 0.22% | 11.8% → **26.1%** |
+| Hard, cut close | 102 → 116 | 110 → 129 | 6 → 6 | 0.69% → 0.64% | 11.2% → 8.9% |
+
+"On a true one" also counts those with some stretch over 1.5 px off; on hard close photos there are more of these than before
+(8 → 13). The two designs share their tramlines, so the photos are 20 independent ones of each kind rather than 40.
+
+Marks 1, 2, 3, 5 and 6 are met. **Mark 4 is missed**, on typical close photos, and stays a miss: the worst size error went from 11.8% to
+26.1% (seed 290, both designs). There the old finder had kept a false tramline, a whole gauge off, and came out 2.2% wrong by
+luck, with a stated error of 1.2%. The new one refuses it, has one tramline left and says 160%. The middle and the worst on hard
+photos are better.
+
+`camera_bench.py`, 180 photos: the same number of tramlines on every photo; the size error changed on 13, by at most 0.02 points.
+
+Real photos: all 124 tramlines found before (over 27 formations, with and without marks) are still found. Tramlines were added on eight formations; by eye every
+one lies on tracks that can be seen. Nothing in `data/geometry` was changed. Corrections made again now would give these sizes across the marked ring:
+
+| Formation | Tramlines | Size, m | Stated error |
+|---|---|---|---|
+| CC-2020-GB-0009 | 1 → 2 | 61.7 → 54.2 | 109% → 0.4% |
+| CC-2020-GB-0016, with its hand marks | 0 → 1 | none → 66.0 | none → 23% |
+| CC-2021-GB-0009 | 1 → 3 | 70.2 → 64.8 | 98% → 0.2% |
+| CC-2020-GB-0005 (accepted) | 2 → 3 | 64.6 → 63.4 | 0.2% → 1.5% |
+| CC-2020-GB-0024 (accepted) | 4 → 5 | 73.7 → 74.4 | 1.1% → 1.6% |
+| CC-2021-GB-0002 | 4 → 6 | 79.6 → 79.8 | 0.9% → 0.8% |
+| CC-2021-GB-0004 (accepted) | 3 → 4 | 65.4 → 64.0 | 2.3% → 0.7% |
+| CC-2021-GB-0014 (accepted), without its marks | 3 → 3 | 60.6 → 61.0 | 1.1% → 1.2% |
+| CC-2021-GB-0017 (accepted) | 3 → 4 | 81.2 → 81.3 | 1.3% → 2.2% |
+| CC-2022-GB-0012 (accepted) | 3 → 3 | 69.8 → 69.6 | 1.9% → 1.6% |
+
+Both columns are this code's, before and after; saved corrections are older and can differ. The stated errors leave out the
+wheel gauge itself (1.9 m assumed), which adds a few per cent to any size. With only two tramlines the stated error is known to be too small: CC-2020-GB-0005
+moved by 1.9% when its third was found.
+
+All 941 tests were run: none fails, 2 are skipped.
+
+## Still missed
+
+- CC-2020-GB-0016: without hand marks nothing is found. With them, one of two, so its size is rough. Its upper tramline cannot
+  be measured this way, as its two tracks look different.
+- Tramlines that only cross a corner of the photo, as on CC-2021-GB-0009, are still too short to be scored.
+- On photos cut close a true tramline can still be missed, or lie up to a few px off at one end.
+
+## Not certain
+
+- `ALIKE = 0.6` was set after seeing the 27 real photos and seeds 280-289. The added pairs score 0.63 or more; the false one on
+  CC-2020-GB-0016 scores 0.53. CC-2020-GB-0009's second tramline, at 0.63, is close to the limit.
+- That a mark lets the finder read inside the ring is seen to work on one real photo and one drawn test only.
