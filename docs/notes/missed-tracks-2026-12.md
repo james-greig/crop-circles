@@ -102,3 +102,24 @@ All 941 tests were run: none fails, 2 are skipped.
 - `ALIKE = 0.6` was set after seeing the 27 real photos and seeds 280-289. The added pairs score 0.63 or more; the false one on
   CC-2020-GB-0016 scores 0.53. CC-2020-GB-0009's second tramline, at 0.63, is close to the limit.
 - That a mark lets the finder read inside the ring is seen to work on one real photo and one drawn test only.
+
+## Designs with parts outside the ring (checked after the merge, 30 December 2026)
+
+The finder takes the crop outside the main ring to be bare. The `trial` set's six designs with parts out there, and its two
+with light or changing tracks, seeds 260-262, typical and hard, each photo cut close round the ring (9% of its width left)
+and looser (35%): 96 photos, version 1 (main at `061bfcd`) against version 2. No marks were set beforehand.
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Tramlines right | 147 | 150 |
+| Stray | 20 | 18 |
+| No size | 7 | 8 |
+| Size over 3% wrong | 32 | 29 |
+| ... with a stated error under 3% | 6 | 5 |
+
+So version 2 is no worse there; the two differ on 11 of the 96 photos. One new fault: `changing_tracks`, hard, seed 262, looser cut, went from 1.3% wrong with a stated error of 148% to 54% wrong
+with a stated error of 1.3%.
+
+**Both versions can be badly wrong and say they are sure** (5 of 96 photos here: 4.6, 5.1, 25, 39 and 54% wrong, stated
+0.5-1.3%). In each a pair of lines that is not one tramline's two tracks was taken for one, or a track was followed off its
+line. The stated error does not know of that. This is not mended.
