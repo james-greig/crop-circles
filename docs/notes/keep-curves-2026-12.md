@@ -135,3 +135,7 @@ The 17 formations with accepted traces, with their saved corrections, and the te
 - **CC-2021-GB-0009**: one stretch of an arm is a curve in the measured layer. Its other pieces shift a little, and one faint line at the right no longer shows, a small loss. The tidied layer is the same.
 
 Main's change to how far outside the ring the tracer reads was merged in (9c5559d) without conflicts before these were traced; four of them were traced with their saved extents.
+
+## Tests
+
+All 68 test files pass on this code (948 tests, 2 skipped). Ten are new for the curves (`tests/test_curved_paths.py`), and one more in `tests/test_vectorise.py` checks that a curve inside a standing area is not painted out.
