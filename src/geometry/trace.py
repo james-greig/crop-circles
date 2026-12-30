@@ -55,8 +55,9 @@ area search, below. Steps:
 Output: a draft in data/geometry/drafts/<id>.json, the vector (docs/analysis.md
 format, tramlines in their own layer) plus how it was traced. A person
 checks the overlay and accepts it; only then is it written to
-data/geometry/<id>.json, which the exploration analyses read. Paths outside
-the outermost ring, arcs and polygons are not traced yet.
+data/geometry/<id>.json, which the exploration analyses read. Nothing outside
+the outermost ring is traced unless the marks hold an extent, an outline round
+the whole design (vectorise.py).
 
 Exploration formations only unless --holdout is given (docs/analysis.md).
 Standard library only.
@@ -2224,6 +2225,8 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
     fits = [hg.fit_circle(cc) for cc in circles_w if len(cc) >= hg.MIN_POINTS]
     if fits:
         cx, cy, r = max(fits, key=lambda f: f[2])
+        if marks.get("extent"):
+            r = max([r] + [math.dist(to_w(_tc(rec, h_out, p)), (cx, cy)) for p in marks["extent"]])
         for g, ev in zip(sets, even):
             if ev:
                 predicted += fill_tramline_set([(to_w(_tc(rec, h_out, a)), to_w(_tc(rec, h_out, b))) for a, b in g],
@@ -2251,6 +2254,8 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
              "design": design}
     if method is None:
         method = "mask" if vectoriser_available() else "lines"
+    if marks.get("extent"):         # px of the corrected image, as vectorise reads it
+        draft["work"]["extent"] = [[round(v, 1) for v in _tc(rec, h_out, p)] for p in marks["extent"]]
     if method == "mask":
         # the shapes come from the vectoriser (vectorise.py); this tracer's setup (scale, centre, colour
         # map, tramlines) stays, and its own shapes are kept only as a count, for comparison

@@ -441,6 +441,12 @@ def clean_marks(marks, width, height):
     out = {"circles": circles, "tramlines": tramlines, "even": [e for _, e in kept]}
     if marks.get("made"):
         out["made"] = clean_made(marks["made"], marks.get("circles", []), sets)
+    if marks.get("extent"):
+        # an outline round the whole design where parts of it lie outside its ring: where the tracer looks
+        # (vectorise.vectorise). The correction does not use it
+        out["extent"] = [pt(p) for p in marks["extent"]]
+        if len(out["extent"]) < 3:
+            raise ValueError("an extent needs three points or more")
     return out
 
 

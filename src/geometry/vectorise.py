@@ -68,12 +68,13 @@ def colour_image(bgr, weights_rgb):
     return cv2.GaussianBlur(c, (0, 0), 1.0)
 
 
-def threshold(c, inside):
+def threshold(c, inside, where=None):
+    """The map: 1 where c reads as flattened crop. The level is learnt in inside; read in where, by default there."""
     v = c[inside]
     lo, hi = np.percentile(v, 1), np.percentile(v, 99)
     u8 = np.clip((c - lo) / max(hi - lo, 1e-6) * 255, 0, 255).astype(np.uint8)
     t, _ = cv2.threshold(u8[inside], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    return ((u8 > t) & inside).astype(np.uint8)
+    return ((u8 > t) & (inside if where is None else where)).astype(np.uint8)
 
 
 EDGE_BAND_PX = 2      # pixels this close to the colour map's edges are placed by brightness (JPEG's colour is
@@ -4104,7 +4105,7 @@ def _rms(edges, sups):
 
 # ---------------------------------------------------------------- the whole
 
-def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise=False):
+def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise=False, extent=None):
     """Vectorise a corrected photo.
 
     f: the draft's frame (trace.frame) before any rounding; ring_m: the outermost ring as (r_in, r_out) in
@@ -4112,6 +4113,10 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     idealise: when the map matches itself turned (and mirrored) about the design's centre well enough
     (choose_symmetry), the map is averaged over those turns before any shape is fitted, so a break or
     a stray patch in one copy is outvoted by the others; info["symmetry"] says what was found either way.
+    extent: an outline (px) a person drawing the marks put round the whole design, where parts of it lie outside the
+    ring: the crop is read everywhere within it too. It only says where to look. The crops' levels, the rounding and
+    the wheel tracks are still read from the ring; the symmetry is asked of the whole design. Without it nothing
+    beyond the ring is read.
     Returns {"shapes", "tramlines", "round_affine" (or None), "info"} with metres in the rounded frame."""
     f = dict(f, A=None, Ainv=None)
     ppm = trace.px_per_m(f)
@@ -4120,9 +4125,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     h, w = bgr.shape[:2]
     yy, xx = np.mgrid[:h, :w]
     d0 = np.hypot(xx - C[0], yy - C[1])
-    inside = d0 < R * 1.04
+    ring_disc = inside = d0 < R * 1.04
+    if extent is not None:
+        inside = inside | extent_mask(extent, (h, w))
     c = colour_image(bgr, weights_rgb)
-    flat = threshold(c, inside)
+    flat = threshold(c, ring_disc)
     band = (d0 > r_in) & (d0 < R)
     field = (d0 > R * 1.06) & (d0 < R * 1.2)
     info = {}
@@ -4131,7 +4138,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     # little out of round (the band then lying half on the field) can't flip it.
     if band.any() and field.any() and c[band].mean() < c[field].mean():
         c = -c
-        flat = threshold(c, inside)
+        flat = threshold(c, ring_disc)
         info["map"] = "flattened crop darker"
     A, k = round_up(flat, C, R)
     info["out_of_round_pct"] = round(100 * (k - 1), 2)
@@ -4143,7 +4150,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     to_round = (lambda q: q) if A is None else (lambda q: tuple(A @ np.array([q[0], q[1], 1.0])))
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        flat = threshold(c, inside)
+    flat = threshold(c, ring_disc, inside)
     bright = bgr.astype(np.float32).mean(axis=2)
     if A is not None:
         bright = cv2.warpAffine(bright, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -4169,6 +4176,11 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     flat, thin, lines, rel, info_thin = thin_crop(raw, flat, bright, inside, tracks, loose, ppm)
     info.update(info_thin)
     blur = photo_blur(flat, bright, ppm)
+    if extent is not None:          # from here on the design is all there is within the outline, not the ring alone
+        far = d0[flat > 0]
+        ring_R, R = R, max(R, float(far.max()) if len(far) else R)
+        info["beyond_ring"] = {"reach_m": round(R / ppm, 1), "ring_m": round(ring_R / ppm, 1),
+                               "flattened_m2": round(float((flat.astype(bool) & ~ring_disc).sum()) / ppm ** 2, 1)}
     P = symmetry_centre(flat, C, R, ppm)
     sym = choose_symmetry(symmetry_scores(flat, P, R, ppm))
     P = finer_centre(flat, P, R, ppm, sym["order"])
@@ -4580,6 +4592,12 @@ def _rings(shapes, clear=None):
     return out
 
 
+def extent_mask(extent, shape):
+    m = np.zeros(shape, np.uint8)
+    cv2.fillPoly(m, [np.round(np.asarray(extent, float)).astype(np.int32)], 1)
+    return m > 0
+
+
 def outer_ring(design):
     """(r_in, r_out) in metres of the outermost ring or disc."""
     best = max((s for s in design["shapes"] if s["type"] in ("ring", "circle")),
@@ -4603,11 +4621,12 @@ def revectorise(draft, image_path, idealise=True):
         raise ValueError(f"cannot read {image_path}")
     f = trace.frame(dict(draft, work=dict(draft["work"], round_affine=None)))
     args = (bgr, f, (draft["work"].get("colour_map") or {}).get("weights_rgb"), ring, draft["design"].get("tramlines", []))
-    res = vectorise(*args)
+    extent = draft["work"].get("extent")
+    res = vectorise(*args, extent=extent)
     measured = None
     if idealise and res["info"]["symmetry"]["order"] > 1:
         measured = res["shapes"]
-        res = vectorise(*args, idealise=True)
+        res = vectorise(*args, idealise=True, extent=extent)
         if not res["info"]["symmetry"]["applied"]:          # averaging would lose too much: one layer, as measured
             measured = None
     design = dict(draft["design"], shapes=res["shapes"], tramlines=res["tramlines"])
