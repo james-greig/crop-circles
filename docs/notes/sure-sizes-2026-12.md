@@ -33,3 +33,32 @@ and hard, 9%): 116 photos. The finder and the camera of main (`1b3d344`) against
 4. Of the pairs that lie on a true tramline's tracks with the gauge within 3%, at most 1 in 100 refused.
 5. Where no pair is refused the size is the same as before, to 0.01%.
 6. The 27 real photos: no tramline refused that lies on tracks that can be seen.
+
+## Result of the check (30 December 2026, run once, on `574d013`)
+
+116 photos, none failed. **Mark 1 is missed: 2 photos are still wrong and sure, and 1 was allowed. The other five are met.**
+
+| | Before | Now |
+|---|---|---|
+| Wrong and sure (over 3% wrong and by more than three stated errors) | 16 | **2** |
+| Two tramlines: within twice the stated error | 17 of 36 (47%) | 28 of 32 (88%) |
+| ... stated error in the middle | 0.5% | 2.0% |
+| Three or more: within twice the stated error | 47 of 50 (94%) | 46 of 47 (98%) |
+| ... stated error in the middle | 0.45% | 0.45% |
+| ... worst size error | 49% | 3.3% |
+| Good pairs (gauge within 3%) | 205 | 205 |
+| Pairs off the tracks and over 3% out in gauge | 19 | 8 |
+| No size at all | 8 | 9 |
+
+- Where no pair was refused the size is exactly the same.
+- On the 27 real photos no tramline is refused, so no size changes. The stated error goes from 0.4-0.8% to about 2% on the three with two tramlines (CC-2020-GB-0009, 0022, 0023), and
+  from 1.3% to 26% on CC-2023-GB-0019: there three tramlines were found, one was left out as odd, and the two left make a camera that cannot be. Each two of the three give 64 to 67 m across the ring, so its size is
+  probably not far wrong; the stated error is too wide rather than too small. With three or more tramlines it rises by at most 0.3 points.
+
+**The two that remain**: `changing_tracks` typical 380 (18% wrong, 1.9% stated) and `outer_discs` hard 380 (16%, 4.8%). In both one of two tramlines is out by 10 to 24% in gauge, its tracks look half alike (0.40 and 0.55),
+and the camera it makes happens to be a possible one. A stricter likeness would catch both, but also refuse the real tramline on CC-2020-GB-0022 (0.38). Nothing was changed after the check.
+
+**This makes the stated error honest, not the size better.** 33 of the 116 sizes are still over 3% wrong (34 before); nearly all now say so. With a single tramline the stated error (about 100%) is far
+wider than the real one (8% in the middle, 26% at worst). On the used photos a fit held to a possible camera came closer in most of those cases; that is not built.
+
+All 974 tests were run on the checked code: none fails, 2 are skipped.

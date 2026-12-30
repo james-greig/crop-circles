@@ -122,4 +122,4 @@ with a stated error of 1.3%.
 
 **Both versions can be badly wrong and say they are sure** (5 of 96 photos here: 4.6, 5.1, 25, 39 and 54% wrong, stated
 0.5-1.3%). In each a pair of lines that is not one tramline's two tracks was taken for one, or a track was followed off its
-line. The stated error does not know of that. This is not mended.
+line. The stated error does not know of that. Mostly mended since: `sure-sizes-2026-12.md`.
