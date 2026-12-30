@@ -4095,8 +4095,63 @@ def _midway(colour, flat, piece, x, y, ppm):
     return (float(C[m > 0].mean()) - cs) / (cf - cs)
 
 
+SHADE_STEP = 0.5      # standing crop shows a step at its edge. A standing piece, of any size, is flattened crop of
+SHADE_MID = (0.25, 0.75)   # another shade if the step across its edge is under this share of the photo's own step
+                      # between the two crops and its colour lies between theirs (as SPECK_MID, but against the whole
+                      # photo: round a broad shade the crop nearby is shaded too, and _midway is misled). On rough
+                      # synthetic photos the false ones read a step of 0.3-0.5, standing crop 0.65-1.1
+                      # (docs/notes/wobbly-outlines-2026-12.md)
+SHADE_NEAR_M = (0.1, 0.6)  # ... the step read between these distances either side of the edge
+SHADE_EVEN = 1.25     # ... and it is no more uneven inside than this many times the flattened crop round it. Rows of
+SHADE_ROUND_M = 3.0   # standing crop left between flattened ones read as a shade on average: CC-2021-GB-0017's striped
+                      # cells, 1.5-2 times as uneven as the crop within this far of them. Shades: 0.2-0.9
+
+
+def crop_colours(colour, flat, inside, ppm):
+    """The colour map's middle value well inside the standing and the flattened crop, or None if there is too little of either."""
+    ker = np.ones((3, 3), np.uint8)
+    n = max(1, int(round(0.5 * ppm)))
+    out = []
+    for v in (0, 1):
+        m = cv2.erode(((flat == v) & (inside > 0)).astype(np.uint8), ker, iterations=n) > 0
+        if m.sum() < 50:
+            return None
+        out.append(float(np.median(colour[m])))
+    return tuple(out) if abs(out[1] - out[0]) > 1e-9 else None
+
+
+def only_shade(colour, flat, c, colours, ppm):
+    """Whether a standing piece (its outline c, px) is only a shade in flattened crop: no step at its edge, and a colour between the two crops',
+    evenly."""
+    k = int(round(SHADE_ROUND_M * ppm))
+    pad = k + 2
+    x, y, bw, bh = cv2.boundingRect(c)
+    x0, y0 = max(0, x - pad), max(0, y - pad)
+    x1, y1 = min(flat.shape[1], x + bw + pad), min(flat.shape[0], y + bh + pad)
+    m = np.zeros((y1 - y0, x1 - x0), np.uint8)
+    cv2.drawContours(m, [c], -1, 1, -1, offset=(-x0, -y0))
+    C, F = colour[y0:y1, x0:x1], flat[y0:y1, x0:x1]
+    lo, hi = (v * ppm for v in SHADE_NEAR_M)
+
+    def ring(mask):
+        d = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
+        return (d > lo) & (d <= hi)
+    within, beyond, body = ring(m) & (F == 0), ring(1 - m) & (F == 1), (m > 0) & (F == 0)
+    if not (within.any() and beyond.any()):
+        return False
+    gap = colours[1] - colours[0]
+    step = float(C[beyond].mean() - C[within].mean()) / gap
+    level = float(C[body].mean() - colours[0]) / gap
+    if step >= SHADE_STEP or not SHADE_MID[0] < level < SHADE_MID[1]:
+        return False
+    # the crop round it, clear of the map's edges
+    clear = cv2.erode(F.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=2) > 0
+    about = clear & (m == 0) & (cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1))) > 0)
+    return bool(about.sum() > 20 and C[body].std() <= SHADE_EVEN * C[about].std())
+
+
 def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, discs=None, rims=None, filled=None,
-                    keep_standing=None, colour=None, dropped=None, wall_sides=None):
+                    keep_standing=None, colour=None, dropped=None, wall_sides=None, colours=None):
     """[(edges, fill 1/0, area px, [holes' edges])] for what the circles and paths do not explain.
 
     keep: pixels left as painted (the paths, joined across the map's breaks on purpose), so no
@@ -4112,7 +4167,16 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
     colour map the flattened crop's map was thresholded from; a piece under SPECK_M2 whose colour reads
     mid-way (SPECK_MID) is the threshold's speckle, dropped (counted in dropped["specks"]). wall_sides:
     within WALL_SIDE_M of a standing wall's edge; a standing piece under WALL_SPECK_M2 mostly in it
-    (WALL_SIDE) is the wall's ragged edge, dropped."""
+    (WALL_SIDE) is the wall's ragged edge, dropped. colours: the photo's two crops in the colour map (crop_colours);
+    a standing piece, or a standing hole in a flattened one, that is only a shade (only_shade) is dropped, and its middle
+    (px) and area (m2) kept in dropped["shades"]."""
+    def shade(c):
+        if colours is None or colour is None or not only_shade(colour, flat, c, colours, ppm):
+            return False
+        if dropped is not None:
+            x, y = c[:, 0, :].mean(0)
+            dropped.setdefault("shades", []).append((float(x), float(y), cv2.contourArea(c) / ppm ** 2))
+        return True
     out = []
     k = max(3, int(round(0.35 * ppm)) | 1)
     for val in (1, 0):
@@ -4157,6 +4221,8 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
                     if dropped is not None:
                         dropped["specks"] = dropped.get("specks", 0) + 1
                     continue
+            if val == 0 and shade(c):
+                continue
             if discs is not None and val == 1:
                 piece = np.zeros_like(diff)
                 cv2.drawContours(piece, [c], -1, 1, -1)
@@ -4165,7 +4231,8 @@ def leftover_pieces(flat, painted, ppm, circles, min_m2=MIN_AREA_M2, keep=None, 
                     continue
             holes, j = [], hier[0][i][2]
             while j != -1:
-                if cv2.contourArea(cs[j]) >= min_m2 * ppm * ppm and not _filled(cs[j], filled):
+                if cv2.contourArea(cs[j]) >= min_m2 * ppm * ppm and not _filled(cs[j], filled) \
+                        and not (val == 1 and shade(cs[j])):
                     holes.append(outline_edges(out_of(cs[j][:, 0, :]), ppm, circles))
                 j = hier[0][j][0]
             out.append((outline_edges(out_of(c[:, 0, :]), ppm, circles), val, area, holes))
@@ -4763,9 +4830,13 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
             rims[1][y1:y2, x1:x2] |= dd < LARGE_RIM_M * ppm
     pieces = leftover_pieces(flat, painted, ppm, circles, keep=on_paths, keep_standing=on_walls, discs=disc_only if small else None, rims=rims,
                              filled=disc_mask if discs else None, colour=c, dropped=dropped,
-                             wall_sides=wall_sides)
-    if dropped:
+                             wall_sides=wall_sides,
+                             # on a map averaged over the symmetry every step is blurred: not judged there
+                             colours=None if info["symmetry"]["applied"] else crop_colours(c, flat, inside, ppm))
+    if "specks" in dropped:
         info["specks_dropped"] = dropped["specks"]
+    if "shades" in dropped:             # said, not silent: where each was, in metres, and its size
+        info["shades_dropped"] = [{"at": [round(v, 2) for v in M((x, y))], "m2": round(a, 1)} for x, y, a in dropped["shades"]]
     loops, fills = [], []
     for edges, val, _, holes in pieces:
         loops.append(edges)
@@ -5071,10 +5142,12 @@ def revectorise(draft, image_path, idealise=True):
     res = vectorise(*args, extent=extent)
     measured = None
     if idealise and res["info"]["symmetry"]["order"] > 1:
-        measured = res["shapes"]
+        measured, shades = res["shapes"], res["info"].get("shades_dropped")
         res = vectorise(*args, idealise=True, extent=extent)
         if not res["info"]["symmetry"]["applied"]:          # averaging would lose too much: one layer, as measured
             measured = None
+        elif shades:          # left out of the measured layer (the tidied one is not judged): the record kept is the tidied one's
+            res["info"]["shades_dropped"] = shades
     design = dict(draft["design"], shapes=res["shapes"], tramlines=res["tramlines"])
     design.pop("measured", None)
     design.pop("idealised", None)
