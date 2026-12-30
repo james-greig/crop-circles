@@ -50,3 +50,32 @@ The first run was therefore harsher than the real photos are, and its controls a
 ## Second run: at the photos' own quality
 
 Decided after seeing the first, for that reason; the same marks. Shrunk to 750, 650 and 550 px and saved at quality 99 with full colour. The control is the original file.
+
+All 27 controls work.
+
+| Shorter side | Overlap lost, middle | Lose over 0.10 | A size comes out | Size off, middle | Size within 5% |
+|---|---|---|---|---|---|
+| 750 | 0.06 | 8 of 27 | 27 of 27 | 0.3% | 26 of 27 |
+| 650 | 0.05 | 8 of 27 | 26 of 27 | 0.3% | 25 of 26 |
+| 550 | 0.06 | 8 of 27 | 27 of 27 | 0.6% | 24 of 27 |
+
+**Marks 1 and 2 are missed at every size; 3 and 4 are met at every size.**
+
+**Marks 1 and 2 were badly set.** The saved drawing is what the tracer makes of the very file the control reads, its mistakes included, so the control overlaps it by 1.00
+in the middle and any other version of the photo loses. That the loss is the same at 750 px as at 550 says that it is not size that costs it. (This was read from the
+result, after the run; it does not turn a miss into a pass.)
+
+Fourteen formations, most of the largest losses among them, were laid beside their photos, eight at 650 px and eight at 550 (two at both):
+
+- **better than the saved drawing from the smaller photo**: CC-2020-GB-0009 (ring, discs and circle whole), CC-2023-GB-0003 (petals curved, at 650), CC-2020-GB-0021 (all thin
+  arcs found, at 550), CC-2021-GB-0017 (right-hand disc whole, at 550);
+- **worse**: CC-2020-GB-0030 (petals broken at 650; at 550 standing and flattened crop are taken for each other), CC-2021-GB-0009 (spiral arms half lost at 650), CC-2020-GB-0020
+  at 550 (a few false lines), CC-2022-GB-0012 at 550 (ragged edge), CC-2020-GB-0011 at 650 (a false curve);
+- the others about the same.
+
+## What follows
+
+- Real photos of 600 to 799 px are worth a trial. Sizes hold; bold shapes hold; designs of thin lines may break.
+- Fine crop texture at full size seems to do harm that shrinking takes away. Tracing from a somewhat smaller copy may better some full-size drawings. Not tested as such.
+- Ordinary JPEG compression (quality 85) can wreck a trace. It matters for sources that compress.
+- At 550 px one formation in 27 came out inside out. Nothing in the record warned of it.
