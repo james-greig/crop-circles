@@ -27,6 +27,8 @@ wrong there is that the pieces are too long, leave gaps and miss the corners. Th
 4. Steps before it (`ring_arcs`, `thin_arcs`) often draw half of such a path as an arc, up to where another path crosses it. A longer curve takes the place of those pieces. Where they
    already tell 80% of it, they stay and the curve is left out: a broken ring is still drawn as before.
 
+5. Two kinds of line are left to the steps that already draw them: a rim that runs into wide crop at both ends, and a whole ring (see the two faults below).
+
 Apart from that smallest radius nothing about a design's radii, centres or symmetry is assumed. A curve whose bend changes comes out as several arcs that share their ends and their direction.
 
 **The margin.** 32 synthetic photos (seeds 310 and 311) were used to set it. On clean, typical and hard photos 104 of 108 true curves passed. None of 84 straight lines did: the nearest reached 1.4, and
@@ -82,8 +84,8 @@ Run once, on 435574b: 119 photos, none failed. All scores: `data/benchmark/keep-
 - **Nothing lost**: no ring or disc on any photo. No photo's overlap fell by more than 0.005 (the largest fall is 0.003).
 - **The older sets** (39 photos): overlap, shapes found and invented crop unchanged in the measured layer. A curve was drawn on one of them.
 
-**Still not mended.** On rough photos curves stay straight pieces (2 of 139). Of the lines that bend both ways (bends_5) 13 of 30 are drawn as one curve: three or four straight pieces tell many of them about as well, and the margin
-then leaves them straight. Curves 1.5 m wide are drawn as outlines, as before.
+**Still not mended.** On rough photos curves stay straight pieces (2 of 139). Of the lines that bend both ways (bends_5) 13 of 30 are drawn as one curve: why the rest stay straight was not looked into
+(perhaps three or four straight pieces tell them about as well). Curves 1.5 m wide are drawn as outlines, as before.
 
 ## Two faults the real formations showed, and a second check
 
@@ -96,3 +98,40 @@ The check above has no wheels and no large standing areas inside an outline, so 
 
 The marks were met or missed by code that has since changed. So the same 119 runs are made once more on seeds nobody has used, 360 to 379, with **the same marks**. This section was committed before any of
 those photos was made. The first check's misses stand as they are.
+
+## Results of the second check
+
+Run once, on 255472a: 119 photos, none failed. All scores: `data/benchmark/keep-curves-second-2026-12-30.md` and `.csv`. **Six marks are missed: marks 1, 3 and 4.**
+
+| Measured layer | Clean | Typical | Hard | Rough |
+|---|---|---|---|---|
+| Curves drawn as one curve, before | 0 of 128 | 1 of 90 | 37 of 120 | 4 of 139 |
+| Curves drawn as one curve, now | 114 | 82 | 86 | **4** |
+| Asked | 80%: 89% | 80%: 91% | 60%: 72% | more than before |
+| Drawn line from the true edge, m, before and now | 0.079, 0.015 | 0.075, 0.008 | 0.050, 0.026 | 0.187, 0.178 |
+| False curve, m, before and now | 11.0, 11.0 | 3.8, 3.8 | 153.0, 153.0 | 27.0, **28.2** |
+
+The misses:
+
+- **Mark 1, rough, measured**: no more curves drawn as one than before, 4 and 4. The mend does next to nothing on rough photos in this layer.
+- **Mark 3, rough, measured**: 1.25 m more false curve, at the end of one true curve (bends_5 369).
+- **Mark 3, hard, tidied**: 91.2 to 102.2 m. All 11 m are one curve that is not part of the design (bends_5 360), on standing crop and damage. Before, the tidied layer had nothing there. The measured layer
+  draws something there both ways, now as straight pieces. This is the most serious miss: a shape added to the tidied layer.
+- **Marks 3 and 4, rough, tidied**: 3.0 to 12.5 m, and one of 393 straight lines newly bent. Both are one arm of cornered_arms 361, whose inner corners are drawn as one curve over 35% of its length.
+- **Mark 3, clean, tidied**: 0.25 m, at one curve's end (bends_5 377).
+
+Every other mark is met. No ring or disc was lost. In the measured layer no straight line was bent, and overlap fell by more than 0.005 on 2 of 119 photos, both spiral_4 on rough photos (0.007 and 0.011), which
+the mark allows. The older sets are unchanged in the measured layer.
+
+No code was changed after this check.
+
+## The real formations
+
+The 17 formations with accepted traces, with their saved corrections, and the ten drafts were traced privately with the old code and the new. No saved trace or draft was changed. 23 of the 27 come out the same. Four change:
+
+- **CC-2020-GB-0030**: 14 of 16 petal sides are curves in the measured layer and all 16 in the tidied one.
+- **CC-2020-GB-0009**: the upper half of the small ring is one curve, and a false line is gone. The lower half is still straight pieces.
+- **CC-2023-GB-0003**: six petal sides and a stretch of the ring are curves in the measured layer, three petal sides in the tidied one. Most petals stay straight; most are under 8 m long.
+- **CC-2021-GB-0009**: one stretch of an arm is a curve in the measured layer. Its other pieces shift a little, and one faint line at the right no longer shows, a small loss. The tidied layer is the same.
+
+Main's change to how far outside the ring the tracer reads was merged in (9c5559d) without conflicts before these were traced; four of them were traced with their saved extents.
