@@ -132,10 +132,6 @@ class VigayParse(unittest.TestCase):
         self.assertEqual((r["place"], r["crop"], r["os_grid_ref"]), ("Alton Barnes", "Wheat", "SU 116627"))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class IccraTest(unittest.TestCase):
     def test_report_title(self):
         import iccra_parse as ip
@@ -150,3 +146,7 @@ class IccraTest(unittest.TestCase):
         own = "https://iccra.org/bystate/Oregon/ICCRA - OR - Hubbard, Marion County (May 18, 1964).htm"
         self.assertEqual(ip.pick_report([stray, own], "1964"), own)
         self.assertEqual(ip.pick_report([stray], "1964"), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

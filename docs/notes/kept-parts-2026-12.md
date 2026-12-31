@@ -41,3 +41,33 @@ on clean, typical, hard and rough photos, three seeds; and the 59 designs of the
 4. **False edges** (per cent of drawn edges over 0.3 m from any true one, and the reverse) no higher on average, and at most 2% of runs clearly worse (over 1 point).
 
 A missed mark stays a miss.
+
+## Results
+
+The check was run once, with the tracer as committed with the marks (`2931873`). All 131 photos gave a trace and 126 have a tidied layer. Every mark is kept.
+Figures by run: `data/benchmark/kept-parts-check-2026-12-31.csv`.
+
+| Mark | Kept? | Result |
+|---|---|---|
+| 1. Parts are kept | Yes | True shapes lost on the new designs 47 to 9 (72 runs) |
+| 2. The new designs are drawn better | Yes | Overlap 0.937 to 0.953, none clearly worse |
+| 3. The older designs come to no harm | Yes | 54 runs, none clearly worse, no order or mirror line changed |
+| 4. False edges | Yes | 1.74% to 0.90%, none clearly worse |
+
+- **The nine still lost** are on three rough photos, and both ways lose them. On the two looked at (eight of the nine) the cause is another: a thin path comes out of rough crop faint and broken, and the search for paths takes
+  only part of it or none.
+- **On 23 of the 54 older runs** 109 radii in all move by 1.6 cm at most (7 by over 1 cm), and nothing else changes: circles that lie one inside the other used to be given one radius.
+- **What this does not show.** The new designs were made to have the two faults, so the size of the gain says nothing about how often real drawings have them. For that, see the real formations.
+
+## The real formations
+
+Every saved formation with a correction, old way and new from the same input: 26 have a tidied drawing.
+
+- CC-2023-GB-0023: the ring is back. Overlap with the photo's crop map 0.654 to 0.735.
+- CC-2024-GB-0007: the six paths are back. 0.827 to 0.857.
+- CC-2021-GB-0009: one spiral arm reaches its outer end again. 0.845 to 0.847.
+- CC-2021-GB-0002, CC-2021-GB-0017 and CC-2026-GB-0009 change by 0.4 m² or less, and the other 20 not at all.
+
+The first three are drafts and were traced again. No accepted trace was replaced.
+
+**Tests.** `test_core.py` and `test_vectorise.py` had their `unittest.main()` in the middle, so run as files they left out the 36 tests after it. It now stands at the end of both.

@@ -1,8 +1,8 @@
 {
  "formation_id": "CC-2023-GB-0023",
  "status": "draft",
- "note": "The top one of the three small rings is missing from the tidied drawing, though the measured layer has it. One of the short links has a false branch in the measured layer.",
- "traced_at": "2026-12-30T22:31:01+00:00",
+ "note": "Two of the three small rings have a small false gap. One of the short links has a false branch in the measured layer.",
+ "traced_at": "2026-12-31T03:10:10+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.6793666221814344,
@@ -19,7 +19,7 @@
    [-0.01049945789, 1.032607141, 18.31269415],
    [-7.166156474e-06, 3.508229688e-05, 1.0]
   ],
-  "image": "trial_2026-12-31_small/images/CC-2023-GB-0023.jpg",
+  "image": "tidy_keeps_2026-12-31/redraw/images/CC-2023-GB-0023.jpg",
   "lines_tracer_shapes": 11,
   "round_affine": [
    [0.9931905797078061, 0.0019202820506478066, 2.6940387320249783],
@@ -73,7 +73,7 @@
     "arcs_made_exact": 48,
     "disagree_pct_before": 6.63
    },
-   "disagree_pct": 8.03,
+   "disagree_pct": 6.7,
    "construction_found": {
     "lines": 5,
     "circles": 10
@@ -122,7 +122,7 @@
     "type": "circle",
     "cx": 0.199,
     "cy": 15.848,
-    "r": 9.556,
+    "r": 9.919,
     "fill": "flat",
     "id": "circle01"
    },
@@ -130,7 +130,7 @@
     "type": "circle",
     "cx": 0.199,
     "cy": 15.848,
-    "r": 9.556,
+    "r": 9.194,
     "fill": "standing",
     "id": "circle02"
    },
