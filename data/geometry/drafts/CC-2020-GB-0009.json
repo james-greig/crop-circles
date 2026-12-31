@@ -1,8 +1,8 @@
 {
  "formation_id": "CC-2020-GB-0009",
  "status": "draft",
- "note": "The upper ring has a gap at its upper left, and the disc in it is broken up. The small discs on the left are ragged, and the left side of the main ring is drawn too thin.",
- "traced_at": "2026-12-30T20:28:21+00:00",
+ "note": "The upper ring has a gap at its upper left, and the disc in it has a ragged edge. The small discs on the left are ragged, and the left side of the main ring is drawn too thin.",
+ "traced_at": "2026-12-31T00:57:31+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.48468698353032286,
@@ -105,20 +105,30 @@
    "small_discs": 1,
    "paths": 3,
    "specks_dropped": 1,
+   "shades_dropped": [
+    {
+     "at": [0.94, 23.15],
+     "m2": 7.8
+    },
+    {
+     "at": [-1.66, 29.09],
+     "m2": 4.6
+    }
+   ],
    "widths": {
     "measured": 1,
     "uncertain": 6,
     "blur_px": 2.34
    },
    "curves": 0,
-   "disagree_pct": 2.99,
+   "disagree_pct": 3.12,
    "construction_found": {
     "lines": 23,
     "circles": 8
    },
-   "shared_lines": 17,
+   "shared_lines": 14,
    "shared_arcs": 8,
-   "edge_rms_m": 0.136,
+   "edge_rms_m": 0.128,
    "circles": [25.7, 26.84],
    "left_to_polygons": 0.0766
   },
@@ -198,7 +208,7 @@
     "cx": 1.457,
     "cy": 26.29,
     "r": 5.345,
-    "used_m": 10.4,
+    "used_m": 9.1,
     "rms_m": 0.118
    },
    {
@@ -231,7 +241,7 @@
     "cx": 7.975,
     "cy": 11.223,
     "r": 13.459,
-    "used_m": 2.2,
+    "used_m": 1.7,
     "rms_m": 0.103
    },
    {
@@ -250,15 +260,6 @@
     "r": 7.737,
     "used_m": 7.0,
     "rms_m": 0.096
-   },
-   {
-    "type": "line",
-    "points": [
-     [-2.681, 27.738],
-     [-1.087, 27.752]
-    ],
-    "used_m": 1.9,
-    "rms_m": 0.023
    }
   ],
   "method": "mask"
@@ -678,8 +679,8 @@
      [0.694, 20.235],
      [1.603, 20.946],
      [2.754, 21.104],
-     [2.597, 20.891],
-     [2.669, 19.003],
+     [2.647, 20.959],
+     [2.657, 18.997],
      [4.919, 20.073],
      [4.829, 20.053],
      [6.319, 22.083],
@@ -708,21 +709,6 @@
     ],
     "err": 0.241,
     "id": "area02"
-   },
-   {
-    "type": "polygon",
-    "points": [
-     [2.975, 24.425],
-     [3.978, 24.074],
-     [3.142, 23.783],
-     [2.361, 22.263],
-     [0.13, 21.457],
-     [-0.455, 23.747],
-     [-0.356, 23.873]
-    ],
-    "fill": "standing",
-    "err": 0.241,
-    "id": "area03"
    },
    {
     "type": "polygon",
@@ -756,27 +742,7 @@
      null
     ],
     "err": 0.105,
-    "id": "area04"
-   },
-   {
-    "type": "polygon",
-    "points": [
-     [-0.919, 30.537],
-     [-0.506, 29.887],
-     [-1.082, 27.752],
-     [-3.691, 27.729],
-     [-1.724, 30.586]
-    ],
-    "fill": "standing",
-    "mids": [
-     null,
-     null,
-     null,
-     [-2.945, 29.321],
-     null
-    ],
-    "err": 0.683,
-    "id": "area05"
+    "id": "area03"
    },
    {
     "type": "polygon",
@@ -800,7 +766,7 @@
      null
     ],
     "err": 0.133,
-    "id": "area06"
+    "id": "area04"
    },
    {
     "type": "polygon",
@@ -820,7 +786,7 @@
      [19.747, 16.436]
     ],
     "err": 0.084,
-    "id": "area07"
+    "id": "area05"
    },
    {
     "type": "polygon",
@@ -836,7 +802,7 @@
      [-16.652, 19.704]
     ],
     "err": 0.088,
-    "id": "area08"
+    "id": "area06"
    },
    {
     "type": "polygon",
@@ -852,7 +818,7 @@
      [-16.39, -16.424]
     ],
     "err": 0.123,
-    "id": "area09"
+    "id": "area07"
    },
    {
     "type": "polygon",
@@ -876,7 +842,7 @@
      null
     ],
     "err": 0.162,
-    "id": "area10"
+    "id": "area08"
    },
    {
     "type": "polygon",
@@ -898,7 +864,7 @@
      null
     ],
     "err": 0.097,
-    "id": "area11"
+    "id": "area09"
    },
    {
     "type": "polygon",
@@ -916,7 +882,7 @@
      [-24.602, 10.728]
     ],
     "err": 0.039,
-    "id": "area12"
+    "id": "area10"
    },
    {
     "type": "polygon",
@@ -928,7 +894,7 @@
     ],
     "fill": "standing",
     "err": 0.273,
-    "id": "area13"
+    "id": "area11"
    },
    {
     "type": "polygon",
@@ -940,7 +906,7 @@
     ],
     "fill": "flat",
     "err": 0.028,
-    "id": "area14"
+    "id": "area12"
    },
    {
     "type": "polygon",
@@ -952,7 +918,7 @@
     ],
     "fill": "flat",
     "err": 0.146,
-    "id": "area15"
+    "id": "area13"
    },
    {
     "type": "polygon",
@@ -963,7 +929,7 @@
     ],
     "fill": "flat",
     "err": 0.138,
-    "id": "area16"
+    "id": "area14"
    }
   ],
   "tramlines": [
