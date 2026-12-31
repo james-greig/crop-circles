@@ -2,7 +2,7 @@
  "formation_id": "CC-2020-GB-0011",
  "status": "draft",
  "note": "The thin inner curve is missing. The crescent has a ragged edge and false holes, and the outer ring has two false gaps.",
- "traced_at": "2026-12-29T21:33:35+00:00",
+ "traced_at": "2026-12-31T00:59:46+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.7202775940465163,
@@ -19,7 +19,7 @@
    [0.0114587555, 1.015294851, -5.803943251],
    [2.636716263e-05, -8.419207516e-06, 1.0]
   ],
-  "image": "trial_2026-12-30_ten/images/CC-2020-GB-0011.jpg",
+  "image": "outside_ring_2026-12-30/images/CC-2020-GB-0011.jpg",
   "lines_tracer_shapes": 23,
   "round_affine": [
    [1.0004288706525222, 0.0020492635758222453, -1.134975243918575],
@@ -48,6 +48,16 @@
    "large_discs": 3,
    "paths": 2,
    "specks_dropped": 1,
+   "shades_dropped": [
+    {
+     "at": [23.0, -1.11],
+     "m2": 2.0
+    },
+    {
+     "at": [20.53, 20.77],
+     "m2": 1.7
+    }
+   ],
    "curves_on_tracks": 1,
    "widths": {
     "measured": 0,
@@ -55,14 +65,14 @@
     "blur_px": 1.6
    },
    "curves": 0,
-   "disagree_pct": 2.78,
+   "disagree_pct": 2.82,
    "construction_found": {
     "lines": 22,
     "circles": 8
    },
-   "shared_lines": 19,
+   "shared_lines": 18,
    "shared_arcs": 5,
-   "edge_rms_m": 0.107,
+   "edge_rms_m": 0.129,
    "circles": [35.38, 36.68, 9.57, 6.14],
    "left_to_polygons": 0.0559
   },
@@ -170,15 +180,6 @@
      [18.744, -6.156]
     ],
     "used_m": 5.3,
-    "rms_m": 0.094
-   },
-   {
-    "type": "line",
-    "points": [
-     [19.754, 21.259],
-     [20.642, 19.454]
-    ],
-    "used_m": 2.3,
     "rms_m": 0.094
    },
    {
@@ -405,28 +406,6 @@
    {
     "type": "polygon",
     "points": [
-     [22.794, 0.633],
-     [23.597, -1.061],
-     [22.971, -2.779],
-     [22.716, -2.263],
-     [23.226, -0.818],
-     [22.362, -0.605]
-    ],
-    "fill": "standing",
-    "mids": [
-     null,
-     null,
-     [22.61, -2.636],
-     null,
-     null,
-     null
-    ],
-    "err": 0.062,
-    "id": "area02"
-   },
-   {
-    "type": "polygon",
-    "points": [
      [24.26, 2.905],
      [24.211, 1.376],
      [23.642, 0.014],
@@ -434,19 +413,7 @@
     ],
     "fill": "standing",
     "err": 0.047,
-    "id": "area03"
-   },
-   {
-    "type": "polygon",
-    "points": [
-     [21.243, 21.967],
-     [20.586, 20.809],
-     [20.977, 19.696],
-     [19.777, 21.212]
-    ],
-    "fill": "standing",
-    "err": 0.085,
-    "id": "area04"
+    "id": "area02"
    },
    {
     "type": "polygon",
@@ -508,7 +475,7 @@
      null
     ],
     "err": 0.15,
-    "id": "area05"
+    "id": "area03"
    },
    {
     "type": "polygon",
@@ -530,7 +497,7 @@
      [-0.267, 36.86]
     ],
     "err": 0.107,
-    "id": "area06"
+    "id": "area04"
    },
    {
     "type": "polygon",
@@ -552,7 +519,7 @@
      [4.677, -34.839]
     ],
     "err": 0.055,
-    "id": "area07"
+    "id": "area05"
    },
    {
     "type": "polygon",
@@ -576,7 +543,7 @@
      null
     ],
     "err": 0.262,
-    "id": "area08"
+    "id": "area06"
    },
    {
     "type": "polygon",
@@ -588,7 +555,7 @@
     ],
     "fill": "flat",
     "err": 0.129,
-    "id": "area09"
+    "id": "area07"
    },
    {
     "type": "polygon",
@@ -604,7 +571,7 @@
      null
     ],
     "err": 0.225,
-    "id": "area10"
+    "id": "area08"
    },
    {
     "type": "polygon",
@@ -616,7 +583,7 @@
     ],
     "fill": "flat",
     "err": 0.046,
-    "id": "area11"
+    "id": "area09"
    }
   ],
   "tramlines": [

@@ -126,6 +126,10 @@ traced (`docs/notes/small-photos-2026-12.md`), and traced by main 4ec7b14: CC-20
 CC-2023-GB-0013, CC-2023-GB-0023, CC-2024-GB-0006, CC-2024-GB-0007, CC-2026-GB-0009 (with an extent marked) and CC-2026-GB-0013.
 Their corrections were not reviewed by a person and are kept in the private cache only (`trial_2026-12-31_small`).
 
+The drafts of CC-2020-GB-0009, CC-2020-GB-0011 and CC-2023-GB-0019 were traced again on 2026-12-31 by main
+207b067, on the same corrections. It leaves out standing pieces that are only a shade in flattened crop
+(`docs/notes/wobbly-outlines-2026-12.md`): two, two and three false patches went and nothing else changed.
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true
@@ -317,6 +321,15 @@ and no index width moves by more than 0.07 m.
 Three were held back: CC-2020-GB-0005 (a gap at one corner of each long cell), CC-2021-GB-0015 (a false
 strip at the left) and CC-2021-GB-0017 (eight of the sixteen cells get one round end where the photo is
 square). The other six showed no real change and were left.
+
+## Re-trace of 2026-12-31
+
+CC-2020-GB-0023 was traced again on the same correction with main 207b067, which leaves out standing pieces that
+are only a shade in flattened crop (docs/notes/wobbly-outlines-2026-12.md), and replaced at James's word. Three
+false bites out of the outer ring are gone (about 24 m2). The saved trace had been made in the cloud by an older
+tracer and this one was made on the Mac, so small things differ besides: one thin path at the lower left, about
+4 m2 and probably real, is no longer drawn, and a few thin paths moved a little. The index's width goes from
+65.73 m to 65.82 m. Its other known faults (broken thin paths) are unchanged.
 
 ## The index and the site
 
