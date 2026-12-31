@@ -121,6 +121,11 @@ corrected and traced again on 2026-12-31 by main 631baed, which draws bending pa
 drawings of the two numbered 0009 look the same, and CC-2023-GB-0003 is no better overall.
 No main ring changed by more than 0.1%.
 
+Nine more were added on 2026-12-31, from overhead photos of 600 to 799 px on the shorter side, chosen by eye before any was
+traced (`docs/notes/small-photos-2026-12.md`), and traced by main 4ec7b14: CC-2013-GB-0029, CC-2015-GB-0008, CC-2017-GB-0006,
+CC-2023-GB-0013, CC-2023-GB-0023, CC-2024-GB-0006, CC-2024-GB-0007, CC-2026-GB-0009 (with an extent marked) and CC-2026-GB-0013.
+Their corrections were not reviewed by a person and are kept in the private cache only (`trial_2026-12-31_small`).
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true
