@@ -81,9 +81,9 @@ FIELD_M = (1.08, 1.35)     # the crop between these many ring radii out is the f
 FIELD_ROUND = 2 / 3        # ... used only if the photo shows it along this share of the way round
 FIELD_OVER = 0.2           # the map is wrong if it calls this share of the field flattened (light changing across the field) ...
 FIELD_LEFT = 1 / 3         # ... and the field's own level leaves no more than this much of that (pale tractor tracks are left)
-FIELD_HIGH = 0.7           # ... or if its level is this far or more from the field's crop to the flattened crop (it then
+FIELD_HIGH = 0.84          # ... or if its level is this far or more from the field's crop to the flattened crop (it then
                            # parts light flattened crop from dark, not flattened from standing) ...
-FIELD_MOST = 0.1           # ... and the field's own level calls no more than this share of the field flattened, or twice what the map did
+FIELD_MOST = 0.06          # ... and the field's own level calls no more than this share of the field flattened (more: tracks or shadows spoil it)
 FIELD_TRACK_M = 1.7        # crop this near the middle of a marked tramline is left out of all this: its wheel tracks may be as pale as flattened crop
 FIELD_SD = 2.0             # the field's level is at least this many of the field's own spreads above its middle
 
@@ -129,7 +129,7 @@ def field_level(c, flat, ring_disc, field, C, R):
     over, left = float(flat[field].mean()), float((even[field] > level).mean())
     high = (was - stand) / (laid - stand)
     why = ("light changes across the field" if over > FIELD_OVER and left <= FIELD_LEFT * over else
-           "level too near flattened crop" if high > FIELD_HIGH and left <= max(FIELD_MOST, 2 * over) else None)
+           "level too near flattened crop" if high > FIELD_HIGH and left <= FIELD_MOST else None)
     if why is None:
         return None
     return even, level, {"why": why, "field_flattened": [round(over, 3), round(left, 3)], "was": round(high, 2),

@@ -75,3 +75,32 @@ Seeds 443-445, never used, once: `light_bench.py keys --lit 443-445 --rough 443-
 
 Marks 1, 3, 4 and 5 as in the first check. **Mark 2 is looser than before, because of the weakness above, which was known when it was set:** where the rule is
 used on glare and slant, overlap is better by over 0.01 on at least 80% of photos, worse by over 0.05 on at most 10%, and worse by over 0.1 on none.
+
+## The second check failed
+
+Run once, on the code of `8b0c25a`: 126 photos, none failed to run. Per photo: `data/benchmark/light-check-2-2026-12-31.csv`. Marks 1 to 4 are met; **mark 5 is missed on hard and rough photos.**
+
+| | glare (24) | slant (24) | rough (18) | hard (20) | typical (40) |
+|---|---|---|---|---|---|
+| Rule used on | 15 | 7 | 4 | 4 | 2 |
+| 1, 5. Mean overlap | 0.793 -> 0.931 | 0.811 -> 0.880 | **0.811 -> 0.802** | **0.850 -> 0.833** | 0.949 -> 0.953 |
+| 3, 5. Shapes found | 88 -> 109 | 102 -> 112 | 87 -> 89 | **124 -> 118** | 281 -> 281 |
+| 3, 5. Edges found | 211 -> 256 | 252 -> 264 | 170 -> 171 | **200 -> 189** | 437 -> 437 |
+| Line on nothing, m | 1,245 -> 187 | 1,908 -> 1,189 | **572 -> 794** | **156 -> 387** | 31 -> 7 |
+
+Mark 2: better on all 22 where used, worse on none. Mark 4: -56%.
+
+## The third version
+
+All 14 uses because the light changes did good, on this check's photos and the first's. The harm on hard and rough photos is all in uses because the level is too near flattened
+crop, at 0.72 to 0.82 of the way; on three of the photos a tenth of the field was still called flattened afterwards. So that reason now needs 0.84 (was 0.7), and at most 6% of the field left
+(was 10%, or twice what the map had). On all these photos, worked out from the saved results: rough and hard are no longer made worse, and glare still goes from 0.735 to about 0.85.
+On real photos it is used on 7 of the 49 (CC-2015-GB-0025 is no longer one), none of them accepted.
+
+**The limits are fitted to the photos of two failed checks**, and CC-2020-GB-0037 and CC-1995-GB-0017 lie only just past the new one (0.85). `light_bench.py` can say how often it helps
+on photos like these, not that 0.84 is the right place on real ones.
+
+## The third check: marks set before it is run
+
+Seeds 446-451, never used, once: `light_bench.py keys --lit 446-448 --rough 446-451 --hard 446-447 --typical 446` (twice as many rough and hard photos).
+Marks as in the second check. **It is the last: if it is missed, the rule is not put in.**
