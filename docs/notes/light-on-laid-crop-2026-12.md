@@ -1,5 +1,7 @@
 # Light on flattened crop (31 December 2026)
 
+**Outcome: the cause is confirmed for most of the failures; the mend failed its three checks, the last by one photo, and is not in main's tracer.**
+
 The second batch of new drawings (`second-batch-2026-12.md`) left eight traces too poor to show. By eye the cause was light: flattened crop read as
 standing, or standing as flattened. This tests that, and mends part of it.
 
@@ -104,3 +106,44 @@ on photos like these, not that 0.84 is the right place on real ones.
 
 Seeds 446-451, never used, once: `light_bench.py keys --lit 446-448 --rough 446-451 --hard 446-447 --typical 446` (twice as many rough and hard photos).
 Marks as in the second check. **It is the last: if it is missed, the rule is not put in.**
+
+## The third check failed, narrowly: the rule is not put in
+
+Run once, on the code of `44e06d5`: 144 photos, none failed to run. Per photo: `data/benchmark/light-check-3-2026-12-31.csv`. **Mark 2 is missed by one photo**; the others are met.
+
+| | glare (24) | slant (24) | rough (36) | hard (40) | typical (20) |
+|---|---|---|---|---|---|
+| Rule used on | 10 | 15 | 0 | 1 | 0 |
+| 1, 5. Mean overlap | 0.709 -> 0.780 | 0.673 -> 0.886 | 0.830 -> 0.830 | 0.878 -> 0.882 | 0.954 -> 0.954 |
+| 3, 5. Shapes found | 56 -> 73 | 83 -> 108 | 228 -> 228 | 266 -> 267 | 141 -> 141 |
+| 3, 5. Edges found | 158 -> 188 | 211 -> 258 | 406 -> 406 | 416 -> 417 | 219 -> 219 |
+
+Mark 2: better on 23 of the 25 where used (92%), worse by over 0.05 on one (4%), but that one, `concentric_rings.glare.448`, by **0.119** (0.712 -> 0.593; no more than 0.1 was allowed).
+It is the known weakness: thin rings under glare drawn too wide. Mark 4: -64%.
+
+The rule stays on the branch `geometry/lay-light`. Main's tracer, the saved traces and the site are as they were.
+
+## The two reasons apart
+
+Worked out after the checks, so chosen by looking at them; not a check of its own:
+
+| Uses, all photos | Light changes across the field | Level too near flattened crop |
+|---|---|---|
+| First check | 11 better, 0 worse | 19 better, 7 worse |
+| Second | 2 better, 0 worse | 23 better, 6 worse |
+| Third | 12 better, 0 worse | 12 better, 2 worse |
+
+The first reason, with the limits it had in the second and third checks, never did harm on their fresh photos (14 uses). All the harm is the second's.
+
+## The real formations, by eye, with the rule
+
+| | |
+|---|---|
+| Too poor before, usable with it | CC-2026-GB-0012 (light changes); CC-1996-GB-0001 and CC-2020-GB-0037 (level too near flattened crop) |
+| Drafts shown now, better with it | CC-2023-GB-0008, slightly CC-2012-GB-0039 (level) |
+| Still too poor | CC-1995-GB-0017 (level), CC-2026-GB-0020 (light) |
+| Not helped, or not used | CC-1996-GB-0003, CC-2015-GB-0032, CC-2019-GB-0020 |
+
+These were drawn with the second version, which treats them all the same way as the third: they differ only in when the rule is used. None is saved in the repository or shown.
+
+Seeds 440-451 are used.
