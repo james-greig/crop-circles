@@ -1,0 +1,371 @@
+{
+ "formation_id": "CC-2022-GB-0014",
+ "status": "draft",
+ "note": "Shown as measured, without evening out: one of the five arms stands out of line in the photo, and evening out moved it. A tractor track at the right is drawn as a thin path. The second disc of the upper left arm has a small false bulge.",
+ "traced_at": "2026-12-31T09:04:20+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.5227701096172367,
+  "centre_px": [318.2875196212608, 254.98748420402262],
+  "colour_map": {
+   "used": "brightness",
+   "why": "no band stands out (0.99 sd)"
+  },
+  "h_out": [
+   [0.8673951493, -0.002174794551, 20.58126269],
+   [-0.03329189476, 0.9234859388, 55.58021265],
+   [-0.0001045342358, -3.467799826e-05, 1.0]
+  ],
+  "image": "trial_2026-12-31_sixteen/images/CC-2022-GB-0014.jpg",
+  "extent": [
+   [343.7, 110.2],
+   [835.0, 98.2],
+   [1072.5, 619.2],
+   [909.3, 743.0],
+   [657.7, 962.7],
+   [553.5, 946.4],
+   [177.9, 630.2],
+   [178.0, 530.9]
+  ],
+  "lines_tracer_shapes": 3,
+  "round_affine": [
+   [1.0017351417816431, -0.03754573497356868, 17.248962469485946],
+   [-0.03754573497356869, 0.9996751041733857, 23.038924995801892]
+  ],
+  "vectorise": {
+   "out_of_round_pct": 7.8,
+   "tracks_not_found": [],
+   "thin_crop": "not looked for: brightness does not tell the crops apart",
+   "beyond_ring": {
+    "reach_m": 28.3,
+    "ring_m": 8.1,
+    "flattened_m2": 520.1
+   },
+   "symmetry": {
+    "order": 5,
+    "mirror": 55.0,
+    "score": 0.634,
+    "mirror_score": 0.682,
+    "centre": [0.06, 0.23],
+    "applied": false
+   },
+   "small_discs": 9,
+   "large_discs": 4,
+   "paths": 1,
+   "widths": {
+    "measured": 1,
+    "uncertain": 0,
+    "blur_px": 2.45
+   },
+   "curves": 0,
+   "disagree_pct": 1.58,
+   "construction_found": {
+    "lines": 7,
+    "circles": 15
+   },
+   "shared_lines": 1,
+   "shared_arcs": 5,
+   "edge_rms_m": 0.185,
+   "circles": [7.97, 4.66, 4.69],
+   "left_to_polygons": 0.0081
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": 13.222,
+    "cy": -4.31,
+    "r": 4.715,
+    "used_m": 1.8,
+    "rms_m": 0.094
+   },
+   {
+    "type": "circle",
+    "cx": -7.708,
+    "cy": 11.51,
+    "r": 4.752,
+    "used_m": 0.7,
+    "rms_m": 0.101
+   },
+   {
+    "type": "circle",
+    "cx": 20.963,
+    "cy": -7.397,
+    "r": 2.998,
+    "used_m": 13.9,
+    "rms_m": 0.091
+   },
+   {
+    "type": "circle",
+    "cx": 25.263,
+    "cy": -8.899,
+    "r": 1.479,
+    "used_m": 7.9,
+    "rms_m": 0.075
+   },
+   {
+    "type": "circle",
+    "cx": -14.124,
+    "cy": 22.126,
+    "r": 1.22,
+    "used_m": 6.6,
+    "rms_m": 0.05
+   },
+   {
+    "type": "line",
+    "points": [
+     [-9.321, 17.447],
+     [-9.358, 19.306]
+    ],
+    "used_m": 1.9,
+    "rms_m": 0.109
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2022-GB-0014",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.2,
+  "scale_rel_err": 0.10332473082471592,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2022/08/77.-Alton-Priors-Wilts-03-08-22-OH2.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (7.8% out); camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k -0.0345, scale sd 1.3%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 10% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 1.3
+  },
+  "shapes": [
+   {
+    "type": "circle",
+    "cx": 0.008,
+    "cy": 0.063,
+    "r": 7.969,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "circle",
+    "cx": -0.101,
+    "cy": -13.717,
+    "r": 4.694,
+    "fill": "standing",
+    "id": "circle02"
+   },
+   {
+    "type": "circle",
+    "cx": 7.224,
+    "cy": 11.987,
+    "r": 4.661,
+    "fill": "flat",
+    "id": "circle03"
+   },
+   {
+    "type": "circle",
+    "cx": 13.294,
+    "cy": -4.314,
+    "r": 4.709,
+    "fill": "flat",
+    "id": "circle04"
+   },
+   {
+    "type": "circle",
+    "cx": -7.711,
+    "cy": 11.547,
+    "r": 4.732,
+    "fill": "flat",
+    "id": "circle05"
+   },
+   {
+    "type": "circle",
+    "cx": -0.069,
+    "cy": -13.724,
+    "r": 4.652,
+    "fill": "flat",
+    "id": "circle06"
+   },
+   {
+    "type": "circle",
+    "cx": -13.323,
+    "cy": -3.63,
+    "r": 4.744,
+    "fill": "flat",
+    "id": "circle07"
+   },
+   {
+    "type": "circle",
+    "cx": 20.931,
+    "cy": -7.374,
+    "r": 3.03,
+    "fill": "flat",
+    "id": "circle08"
+   },
+   {
+    "type": "circle",
+    "cx": -21.14,
+    "cy": -5.908,
+    "r": 2.966,
+    "fill": "flat",
+    "id": "circle09"
+   },
+   {
+    "type": "circle",
+    "cx": -0.118,
+    "cy": -21.86,
+    "r": 3.012,
+    "fill": "flat",
+    "id": "circle10"
+   },
+   {
+    "type": "circle",
+    "cx": 11.519,
+    "cy": 19.11,
+    "r": 2.903,
+    "fill": "flat",
+    "id": "circle11"
+   },
+   {
+    "type": "circle",
+    "cx": -12.141,
+    "cy": 18.37,
+    "r": 2.87,
+    "fill": "flat",
+    "id": "circle12"
+   },
+   {
+    "type": "circle",
+    "cx": -0.146,
+    "cy": -26.453,
+    "r": 1.563,
+    "fill": "flat",
+    "id": "circle13"
+   },
+   {
+    "type": "circle",
+    "cx": -25.463,
+    "cy": -7.284,
+    "r": 1.53,
+    "fill": "flat",
+    "id": "circle14"
+   },
+   {
+    "type": "circle",
+    "cx": 25.251,
+    "cy": -8.89,
+    "r": 1.483,
+    "fill": "flat",
+    "id": "circle15"
+   },
+   {
+    "type": "circle",
+    "cx": 13.409,
+    "cy": 22.851,
+    "r": 1.095,
+    "fill": "flat",
+    "id": "circle16"
+   },
+   {
+    "type": "path",
+    "points": [
+     [17.542, -8.364],
+     [15.822, -19.725]
+    ],
+    "width": 0.379,
+    "id": "path01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [19.16, -5.002],
+     [17.899, -4.911],
+     [17.339, -6.608],
+     [17.819, -8.902],
+     [18.372, -8.906],
+     [23.72, -8.574],
+     [23.819, -8.577],
+     [23.977, -7.798]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     [17.7, -5.786],
+     null,
+     null,
+     [21.149, -10.389],
+     null,
+     [26.586, -9.561],
+     [22.476, -4.809]
+    ],
+    "err": 0.13,
+    "id": "area01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [-14.109, 20.906],
+     [-15.05, 19.314],
+     [-15.048, 17.599],
+     [-14.36, 16.368],
+     [-13.157, 15.799],
+     [-10.562, 15.31],
+     [-9.292, 15.99],
+     [-9.355, 19.161],
+     [-10.322, 20.713],
+     [-11.169, 20.536],
+     [-11.467, 21.207],
+     [-13.166, 21.37]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     [-9.953, 15.698],
+     null,
+     null,
+     null,
+     null,
+     null,
+     [-14.662, 23.221]
+    ],
+    "err": 0.241,
+    "id": "area02"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [-19.777, 103.945],
+     [-51.705, -97.963]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [8.234, 107.546],
+     [-23.832, -106.372]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [36.025, 103.768],
+     [4.281, -106.84]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}
