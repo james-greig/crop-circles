@@ -2050,7 +2050,7 @@ def to_design(res, fid, source, err_m, scale_rel_err, px_per_m=WORK):
         p["points"][1][1] - p["points"][0][1], p["points"][1][0] - p["points"][0][0])) % 180))
     for k, p in enumerate(paths, 1):
         shapes.append({"id": f"path{k:02d}", "type": "path", "points": [m(q) for q in p["points"]],
-                       "width": round(max(p["width_px"], 0.5) / px_per_m, 2), "seen": p["seen"],
+                       "width": round(max(p["width_px"] or 0, 0.5) / px_per_m, 2), "seen": p["seen"],
                        "ends_on": p["ends_on"], **({"piece": True} if p["pieces_in_line"] > 1 else {})})
     for k, cv in enumerate(res.get("curves") or [], 1):
         cx_, cy_, r = cv["circle"]

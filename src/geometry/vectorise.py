@@ -84,6 +84,7 @@ FIELD_LEFT = 1 / 3         # ... and the field's own level leaves no more than t
 FIELD_HIGH = 0.7           # ... or if its level is this far or more from the field's crop to the flattened crop (it then
                            # parts light flattened crop from dark, not flattened from standing) ...
 FIELD_MOST = 0.1           # ... and the field's own level calls no more than this share of the field flattened, or twice what the map did
+FIELD_TRACK_M = 1.7        # crop this near the middle of a marked tramline is left out of all this: its wheel tracks may be as pale as flattened crop
 FIELD_SD = 2.0             # the field's level is at least this many of the field's own spreads above its middle
 
 
@@ -94,7 +95,7 @@ def field_level(c, flat, ring_disc, field, C, R):
     all is flattened, or the flattened crop's brightness varies more than the crops differ, and where the light changes across
     the field. The field round the ring is standing crop: its middle and spread, and a plane of light over it, are fitted
     (straying pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread, are equally likely.
-    c: the colour mix, flattened crop higher; field: the pixels of the field the photo shows. Returns (c with the light evened out,
+    c: the colour mix, flattened crop higher; ring_disc, field: the pixels inside the ring, and of the field the photo shows, clear of wheel tracks. Returns (c with the light evened out,
     level, info), or None where the map stands."""
     y, x = np.nonzero(field)
     round_ = len(np.unique((np.degrees(np.arctan2(y - C[1], x - C[0])) // 10).astype(int))) / 36 if len(x) else 0.0
@@ -4724,12 +4725,17 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         c = -c
         flat = threshold(c, ring_disc)
         info["map"] = "flattened crop darker"
-    # the field: known standing crop, which tells a wrong level (field_level). Nothing of the design outlined beyond the ring
+    # the field: known standing crop, which tells a wrong level (field_level). Nothing of the design outlined beyond the ring, and no wheel tracks
     shown = cv2.erode((bgr.max(axis=2) > 8).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
     around = (d0 > R * FIELD_M[0]) & (d0 < R * FIELD_M[1]) & shown
     if extent is not None:
         around &= ~extent_mask(extent, (h, w))
-    level, by_field = None, field_level(c, threshold(c, ring_disc, ring_disc | around), ring_disc, around, C, R)
+    wheels = np.zeros((h, w), np.uint8)
+    for t in tramlines:
+        ends = [tuple(int(round(v)) for v in trace.to_px(f, t["points"][k])) for k in (0, -1)]
+        cv2.line(wheels, *ends, 1, max(1, int(round(2 * FIELD_TRACK_M * ppm))))
+    clear = wheels == 0
+    level, by_field = None, field_level(c, threshold(c, ring_disc, ring_disc | around), ring_disc & clear, around & clear, C, R)
     if by_field is not None:
         c, level, info["level_from_field"] = by_field
         flat = ((c > level) & ring_disc).astype(np.uint8)

@@ -53,6 +53,14 @@ class FieldLevel(unittest.TestCase):
         _, got = self.ask(60 + self.grain + laid * np.where(self.x < 200, 90, 140), self.field & (self.x < 200))
         self.assertIsNone(got)
 
+    def test_pale_tracks_must_be_left_out_by_the_caller(self):
+        """Why vectorise() gives the ring and field clear of wheel tracks: paler tracks, counted as flattened crop, pull the level down on a sound map."""
+        tracks = np.abs((self.x % 60) - 30) < 5
+        c = (60 + 3 * self.grain + np.where(tracks, 40, 0) + (np.abs(self.d - 90) < 5) * 80).astype(np.float32)
+        flat = vz.threshold(c, self.ring, self.ring | self.field)
+        got = vz.field_level(c, flat, self.ring & ~tracks, self.field & ~tracks, self.C, self.R)
+        self.assertIsNone(got)
+
 
 if __name__ == "__main__":
     unittest.main()
