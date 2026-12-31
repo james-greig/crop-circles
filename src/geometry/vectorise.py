@@ -77,6 +77,65 @@ def threshold(c, inside, where=None):
     return ((u8 > t) & (inside if where is None else where)).astype(np.uint8)
 
 
+FIELD_M = (1.08, 1.35)     # the crop between these many ring radii out is the field: standing crop, whatever the design does
+FIELD_ROUND = 2 / 3        # ... used only if the photo shows it along this share of the way round
+FIELD_OVER = 0.2           # the map is wrong if it calls this share of the field flattened (light changing across the field) ...
+FIELD_LEFT = 1 / 3         # ... and the field's own level leaves no more than this much of that (pale tractor tracks are left)
+FIELD_HIGH = 0.7           # ... or if its level is this far or more from the field's crop to the flattened crop (it then
+                           # parts light flattened crop from dark, not flattened from standing) ...
+FIELD_MOST = 0.1           # ... and the field's own level calls no more than this share of the field flattened, or twice what the map did
+FIELD_SD = 2.0             # the field's level is at least this many of the field's own spreads above its middle
+
+
+def field_level(c, flat, ring_disc, field, C, R):
+    """The level between the crops, read with the field's help where the field shows the map (flat) to be wrong.
+
+    threshold() parts the pixels inside the ring in two, and takes the lower part for standing crop. It is wrong where nearly
+    all is flattened, or the flattened crop's brightness varies more than the crops differ, and where the light changes across
+    the field. The field round the ring is standing crop: its middle and spread, and a plane of light over it, are fitted
+    (straying pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread, are equally likely.
+    c: the colour mix, flattened crop higher; field: the pixels of the field the photo shows. Returns (c with the light evened out,
+    level, info), or None where the map stands."""
+    y, x = np.nonzero(field)
+    round_ = len(np.unique((np.degrees(np.arctan2(y - C[1], x - C[0])) // 10).astype(int))) / 36 if len(x) else 0.0
+    if len(x) < 500 or round_ < FIELD_ROUND or not flat[ring_disc].any():
+        return None
+    pick = np.random.default_rng(0).permutation(len(x))[:60000]
+    x, y = x[pick], y[pick]
+    v, X = c[y, x].astype(float), np.c_[np.ones(len(x)), (x - C[0]) / R, (y - C[1]) / R]
+    w = np.ones(len(v))
+    for _ in range(20):
+        b = np.linalg.lstsq(X * w[:, None], v * w, rcond=None)[0]
+        e = v - X @ b
+        sd = max(1e-6, 1.4826 * float(np.median(np.abs(e - np.median(e)))))
+        w = np.sqrt(np.clip(1 - (e / (3 * sd)) ** 2, 0, None))
+    h, wide = c.shape
+    even = (c - (b[1] * (np.arange(wide)[None] - C[0]) + b[2] * (np.arange(h)[:, None] - C[1])) / R).astype(np.float32)
+    stand, inside = float(b[0]), even[ring_disc]
+    was = level = float(inside[threshold(even, ring_disc)[ring_disc] > 0].min())
+    for _ in range(50):
+        above = inside[inside > level]
+        if not len(above):
+            return None
+        laid = float(np.median(above))
+        spread = max(sd, 1.4826 * float(np.median(np.abs(above - laid))))
+        nxt = max(stand + (laid - stand) * sd / (sd + spread), stand + FIELD_SD * sd)
+        done, level = abs(nxt - level) < 1e-3 * abs(laid - stand), nxt
+        if done:
+            break
+    if laid <= stand:
+        return None
+    over, left = float(flat[field].mean()), float((even[field] > level).mean())
+    high = (was - stand) / (laid - stand)
+    why = ("light changes across the field" if over > FIELD_OVER and left <= FIELD_LEFT * over else
+           "level too near flattened crop" if high > FIELD_HIGH and left <= max(FIELD_MOST, 2 * over) else None)
+    if why is None:
+        return None
+    return even, level, {"why": why, "field_flattened": [round(over, 3), round(left, 3)], "was": round(high, 2),
+                         "now": round((level - stand) / (laid - stand), 2),
+                         "light_across": round(2 * math.hypot(b[1], b[2]) / (laid - stand), 2)}
+
+
 EDGE_BAND_PX = 2      # pixels this close to the colour map's edges are placed by brightness (JPEG's colour is
                       # half resolution and the map is blurred 1 px: the colour edge's reach either side)
 EDGE_LOCAL_M = 3.0    # each crop's brightness is taken from its own pixels within about this far (Gaussian)
@@ -4665,6 +4724,15 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         c = -c
         flat = threshold(c, ring_disc)
         info["map"] = "flattened crop darker"
+    # the field: known standing crop, which tells a wrong level (field_level). Nothing of the design outlined beyond the ring
+    shown = cv2.erode((bgr.max(axis=2) > 8).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    around = (d0 > R * FIELD_M[0]) & (d0 < R * FIELD_M[1]) & shown
+    if extent is not None:
+        around &= ~extent_mask(extent, (h, w))
+    level, by_field = None, field_level(c, threshold(c, ring_disc, ring_disc | around), ring_disc, around, C, R)
+    if by_field is not None:
+        c, level, info["level_from_field"] = by_field
+        flat = ((c > level) & ring_disc).astype(np.uint8)
     A, k = round_up(flat, C, R)
     info["out_of_round_pct"] = round(100 * (k - 1), 2)
     if A is not None:
@@ -4675,7 +4743,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     to_round = (lambda q: q) if A is None else (lambda q: tuple(A @ np.array([q[0], q[1], 1.0])))
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    flat = threshold(c, ring_disc, inside)
+    flat = threshold(c, ring_disc, inside) if level is None else ((c > level) & inside).astype(np.uint8)
     bright = bgr.astype(np.float32).mean(axis=2)
     if A is not None:
         bright = cv2.warpAffine(bright, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
