@@ -144,6 +144,9 @@ Four more were added that day, corrected from a circle inside the design with an
 2af5f10: CC-2020-GB-0035, CC-2022-GB-0013, CC-2022-GB-0014 (measured layer only) and CC-2025-XX-0001. Their corrections are kept in the private cache only
 (`trial_2026-12-31_sixteen`).
 
+CC-2026-GB-0012, not usable in the second batch, was added on 2027-01-01 from the same correction, by a tracer that evens out light changing across the
+field (`docs/notes/light-on-laid-crop-2026-12.md`).
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true
