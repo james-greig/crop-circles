@@ -1,0 +1,1406 @@
+{
+ "formation_id": "CC-2015-GB-0013",
+ "status": "draft",
+ "note": "Some of the rings are drawn with straight sides, and the paths near the centre and at the entrance are only roughly right.",
+ "traced_at": "2026-12-31T08:20:04+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.6525282947462331,
+  "centre_px": [
+   286.23149705482194,
+   247.865514977884
+  ],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 2.15,
+   "brightness_separation_sd": 1.67,
+   "weights_rgb": [
+    0.493,
+    -0.761,
+    0.421
+   ],
+   "band_px": [
+    247.5,
+    266.8
+   ]
+  },
+  "h_out": [
+   [
+    1.101654969,
+    0.1427588752,
+    4.983613465
+   ],
+   [
+    -0.01383504613,
+    1.372279799,
+    15.47130693
+   ],
+   [
+    -5.852178294e-06,
+    0.0003482128128,
+    1.0
+   ]
+  ],
+  "image": "trial_2026-12-31_batch2/images/CC-2015-GB-0013.jpg",
+  "lines_tracer_shapes": 6,
+  "round_affine": [
+   [
+    0.9987373221701841,
+    0.0003736688976178585,
+    0.4121855123295859
+   ],
+   [
+    0.0003736688976178317,
+    1.0012644140057938,
+    -0.6458689090076746
+   ]
+  ],
+  "vectorise": {
+   "out_of_round_pct": 0.26,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 70351,
+    "placed_px": 65977,
+    "moved_px": 14653,
+    "net_px": 8397
+   },
+   "tracks_not_found": [],
+   "thin_crop": {
+    "length_m": 0.0,
+    "added_px": 0,
+    "lines_m": 27.8,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 3.2,
+    "wandering_m": 18.6
+   },
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.292,
+    "centre": [
+     0.1,
+     -0.1
+    ],
+    "applied": false
+   },
+   "ring_arcs": 24,
+   "thin_arcs": 1,
+   "small_discs": 0,
+   "paths": 25,
+   "widths": {
+    "measured": 22,
+    "uncertain": 10,
+    "blur_px": 2.67
+   },
+   "curves": 0,
+   "disagree_pct": 12.54,
+   "construction_found": {
+    "lines": 41,
+    "circles": 14
+   },
+   "shared_lines": 8,
+   "shared_arcs": 8,
+   "edge_rms_m": 0.102,
+   "circles": [
+    21.85,
+    18.2,
+    20.37,
+    17.25,
+    13.52,
+    12.64,
+    8.51,
+    7.76
+   ],
+   "left_to_polygons": 0.054
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": 0.109,
+    "cy": 0.071,
+    "r": 18.21,
+    "used_m": 1.2,
+    "rms_m": 0.115
+   },
+   {
+    "type": "circle",
+    "cx": 0.23,
+    "cy": -0.401,
+    "r": 17.21,
+    "used_m": 21.7,
+    "rms_m": 0.106
+   },
+   {
+    "type": "circle",
+    "cx": 0.073,
+    "cy": -0.269,
+    "r": 12.647,
+    "used_m": 3.4,
+    "rms_m": 0.106
+   },
+   {
+    "type": "circle",
+    "cx": -0.492,
+    "cy": -0.205,
+    "r": 20.375,
+    "used_m": 41.8,
+    "rms_m": 0.116
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -19.456,
+      -3.878
+     ],
+     [
+      -17.763,
+      -8.297
+     ]
+    ],
+    "used_m": 4.8,
+    "rms_m": 0.122
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -18.47,
+      6.555
+     ],
+     [
+      -19.689,
+      1.977
+     ]
+    ],
+    "used_m": 4.7,
+    "rms_m": 0.083
+   },
+   {
+    "type": "circle",
+    "cx": 1.028,
+    "cy": -0.141,
+    "r": 5.21,
+    "used_m": 7.1,
+    "rms_m": 0.106
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -15.722,
+      -12.31
+     ],
+     [
+      -11.472,
+      -16.508
+     ]
+    ],
+    "used_m": 6.0,
+    "rms_m": 0.08
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -10.945,
+      14.613
+     ],
+     [
+      -9.956,
+      14.617
+     ]
+    ],
+    "used_m": 1.0,
+    "rms_m": 0.129
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -19.592,
+      1.957
+     ],
+     [
+      -19.425,
+      -3.817
+     ]
+    ],
+    "used_m": 5.8,
+    "rms_m": 0.116
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -13.26,
+      15.581
+     ],
+     [
+      -13.377,
+      15.148
+     ]
+    ],
+    "used_m": 0.5,
+    "rms_m": 0.137
+   },
+   {
+    "type": "circle",
+    "cx": 0.089,
+    "cy": 1.142,
+    "r": 2.038,
+    "used_m": 8.2,
+    "rms_m": 0.083
+   },
+   {
+    "type": "circle",
+    "cx": 0.892,
+    "cy": 0.129,
+    "r": 2.919,
+    "used_m": 4.8,
+    "rms_m": 0.109
+   },
+   {
+    "type": "circle",
+    "cx": -2.314,
+    "cy": -1.511,
+    "r": 7.387,
+    "used_m": 1.9,
+    "rms_m": 0.138
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2015-GB-0013",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.57,
+  "scale_rel_err": 0.1124364709513777,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2015/06/DSC3218-Sunnyside-Nr-Redlynch-Somerset-22-06-15-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (0.26% out); camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k -0.0102, scale sd 2.6%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 2.57
+  },
+  "shapes": [
+   {
+    "type": "circle",
+    "cx": 0.022,
+    "cy": -0.086,
+    "r": 21.846,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "circle",
+    "cx": -0.513,
+    "cy": -0.205,
+    "r": 20.367,
+    "fill": "standing",
+    "id": "circle02"
+   },
+   {
+    "type": "circle",
+    "cx": 0.117,
+    "cy": 0.059,
+    "r": 18.201,
+    "fill": "flat",
+    "id": "circle03"
+   },
+   {
+    "type": "circle",
+    "cx": 0.209,
+    "cy": -0.324,
+    "r": 17.246,
+    "fill": "standing",
+    "id": "circle04"
+   },
+   {
+    "type": "ring",
+    "cx": 0.09,
+    "cy": -0.133,
+    "r_in": 12.644,
+    "r_out": 13.518,
+    "width_uncertain": true,
+    "id": "ring01"
+   },
+   {
+    "type": "ring",
+    "cx": 0.057,
+    "cy": -0.043,
+    "r_in": 7.764,
+    "r_out": 8.513,
+    "width_uncertain": true,
+    "id": "ring02"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.627,
+    "r_out": 11.13,
+    "a0": 240.87,
+    "a1": 255.27,
+    "fill": "flat",
+    "id": "arc01"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.446,
+    "r_out": 11.005,
+    "a0": 226.04,
+    "a1": 240.87,
+    "fill": "flat",
+    "id": "arc02"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.455,
+    "r_out": 11.099,
+    "a0": 211.2,
+    "a1": 226.04,
+    "fill": "flat",
+    "id": "arc03"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.38,
+    "r_out": 11.183,
+    "a0": 196.36,
+    "a1": 211.2,
+    "fill": "flat",
+    "id": "arc04"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.333,
+    "r_out": 11.173,
+    "a0": 181.53,
+    "a1": 196.37,
+    "fill": "flat",
+    "id": "arc05"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.321,
+    "r_out": 11.113,
+    "a0": 166.69,
+    "a1": 181.53,
+    "fill": "flat",
+    "id": "arc06"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.282,
+    "r_out": 11.013,
+    "a0": 152.29,
+    "a1": 166.69,
+    "fill": "flat",
+    "id": "arc07"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.417,
+    "r_out": 10.983,
+    "a0": 137.45,
+    "a1": 152.29,
+    "fill": "flat",
+    "id": "arc08"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.417,
+    "r_out": 10.965,
+    "a0": 122.62,
+    "a1": 137.45,
+    "fill": "flat",
+    "id": "arc09"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.418,
+    "r_out": 11.092,
+    "a0": 107.78,
+    "a1": 122.62,
+    "fill": "flat",
+    "id": "arc10"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.382,
+    "r_out": 11.068,
+    "a0": 92.94,
+    "a1": 107.78,
+    "fill": "flat",
+    "id": "arc11"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.312,
+    "r_out": 11.008,
+    "a0": 78.11,
+    "a1": 92.94,
+    "fill": "flat",
+    "id": "arc12"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.279,
+    "r_out": 10.85,
+    "a0": 63.71,
+    "a1": 78.11,
+    "fill": "flat",
+    "id": "arc13"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.125,
+    "r_out": 10.638,
+    "a0": 48.87,
+    "a1": 63.71,
+    "fill": "flat",
+    "id": "arc14"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.043,
+    "r_out": 10.594,
+    "a0": 34.03,
+    "a1": 48.87,
+    "fill": "flat",
+    "id": "arc15"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.043,
+    "r_out": 10.615,
+    "a0": 19.2,
+    "a1": 34.04,
+    "fill": "flat",
+    "id": "arc16"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.043,
+    "r_out": 10.666,
+    "a0": 4.36,
+    "a1": 19.2,
+    "fill": "flat",
+    "id": "arc17"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.043,
+    "r_out": 10.759,
+    "a0": 349.53,
+    "a1": 364.37,
+    "fill": "flat",
+    "id": "arc18"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.043,
+    "r_out": 10.876,
+    "a0": 335.13,
+    "a1": 349.53,
+    "fill": "flat",
+    "id": "arc19"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.127,
+    "r_out": 10.814,
+    "a0": 320.29,
+    "a1": 335.13,
+    "fill": "flat",
+    "id": "arc20"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.251,
+    "r_out": 10.876,
+    "a0": 305.46,
+    "a1": 320.29,
+    "fill": "flat",
+    "id": "arc21"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.382,
+    "r_out": 10.926,
+    "a0": 290.62,
+    "a1": 305.46,
+    "fill": "flat",
+    "id": "arc22"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.47,
+    "r_out": 11.019,
+    "a0": 275.78,
+    "a1": 290.62,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc23"
+   },
+   {
+    "type": "arc",
+    "cx": 0.395,
+    "cy": 0.018,
+    "r_in": 10.417,
+    "r_out": 10.907,
+    "a0": 260.94,
+    "a1": 275.78,
+    "fill": "flat",
+    "id": "arc24"
+   },
+   {
+    "type": "arc",
+    "cx": 0.169,
+    "cy": -0.164,
+    "r_in": 5.193,
+    "r_out": 5.74,
+    "a0": 270.05,
+    "a1": 340.17,
+    "fill": "flat",
+    "id": "arc25"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      6.752,
+      14.536
+     ],
+     [
+      13.694,
+      7.631
+     ]
+    ],
+    "width": 0.766,
+    "width_uncertain": true,
+    "id": "path01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -15.768,
+      -2.447
+     ],
+     [
+      -13.661,
+      7.579
+     ]
+    ],
+    "width": 0.757,
+    "id": "path02"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -14.639,
+      -5.505
+     ],
+     [
+      -10.029,
+      -12.064
+     ]
+    ],
+    "width": 0.686,
+    "id": "path03"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -15.501,
+      -1.66
+     ],
+     [
+      -13.953,
+      -6.077
+     ]
+    ],
+    "width": 0.768,
+    "id": "path04"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -10.351,
+      -11.707
+     ],
+     [
+      -3.826,
+      -15.143
+     ]
+    ],
+    "width": 0.513,
+    "id": "path05"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -1.085,
+      16.1
+     ],
+     [
+      7.31,
+      14.113
+     ]
+    ],
+    "width": 0.766,
+    "width_uncertain": true,
+    "id": "path06"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      15.548,
+      -2.893
+     ],
+     [
+      11.896,
+      -10.898
+     ]
+    ],
+    "width": 0.806,
+    "id": "path07"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      13.13,
+      8.277
+     ],
+     [
+      15.62,
+      1.642
+     ]
+    ],
+    "width": 0.867,
+    "id": "path08"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      12.16,
+      -10.277
+     ],
+     [
+      6.484,
+      -14.526
+     ]
+    ],
+    "width": 0.539,
+    "id": "path09"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -10.607,
+      11.841
+     ],
+     [
+      -13.73,
+      6.588
+     ]
+    ],
+    "width": 0.464,
+    "id": "path10"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      6.669,
+      -14.117
+     ],
+     [
+      1.645,
+      -15.554
+     ]
+    ],
+    "width": 0.454,
+    "id": "path11"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      15.261,
+      2.648
+     ],
+     [
+      15.329,
+      -3.846
+     ]
+    ],
+    "width": 0.94,
+    "id": "path12"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -0.619,
+      16.07
+     ],
+     [
+      -8.634,
+      13.487
+     ]
+    ],
+    "width": 0.766,
+    "width_uncertain": true,
+    "id": "path13"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -7.949,
+      13.583
+     ],
+     [
+      -10.792,
+      11.174
+     ]
+    ],
+    "width": 0.51,
+    "id": "path14"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -0.49,
+      -12.896
+     ],
+     [
+      -0.741,
+      -18.231
+     ]
+    ],
+    "width": 0.947,
+    "id": "path15"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      0.029,
+      6.194
+     ],
+     [
+      -4.303,
+      3.613
+     ]
+    ],
+    "width": 0.603,
+    "width_uncertain": true,
+    "id": "path16"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      3.105,
+      -1.839
+     ],
+     [
+      -0.703,
+      -3.893
+     ]
+    ],
+    "width": 0.592,
+    "id": "path17"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -5.965,
+      0.201
+     ],
+     [
+      -4.568,
+      -3.677
+     ]
+    ],
+    "width": 0.835,
+    "id": "path18"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -2.472,
+      -4.631
+     ],
+     [
+      -3.355,
+      -7.781
+     ]
+    ],
+    "width": 1.06,
+    "width_uncertain": true,
+    "id": "path19"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -0.323,
+      6.123
+     ],
+     [
+      3.971,
+      4.316
+     ]
+    ],
+    "width": 0.669,
+    "id": "path20"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -3.595,
+      -17.101
+     ],
+     [
+      -2.363,
+      -21.14
+     ]
+    ],
+    "width": 1.044,
+    "width_uncertain": true,
+    "id": "path21"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -4.264,
+      3.728
+     ],
+     [
+      -5.741,
+      -0.61
+     ]
+    ],
+    "width": 0.71,
+    "id": "path22"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -2.278,
+      0.65
+     ],
+     [
+      -2.474,
+      -4.337
+     ]
+    ],
+    "width": 0.251,
+    "width_uncertain": true,
+    "id": "path23"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -5.083,
+      -3.485
+     ],
+     [
+      -2.572,
+      -5.391
+     ]
+    ],
+    "width": 0.633,
+    "id": "path24"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -3.525,
+      -10.006
+     ],
+     [
+      -2.581,
+      -12.895
+     ]
+    ],
+    "width": 0.796,
+    "id": "path25"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -8.34,
+      -19.009
+     ],
+     [
+      -8.783,
+      -18.286
+     ],
+     [
+      -12.359,
+      -15.632
+     ],
+     [
+      -15.913,
+      -12.121
+     ],
+     [
+      -17.239,
+      -9.663
+     ],
+     [
+      -19.421,
+      -3.969
+     ],
+     [
+      -19.602,
+      2.303
+     ],
+     [
+      -18.204,
+      7.555
+     ],
+     [
+      -16.66,
+      11.04
+     ],
+     [
+      -11.88,
+      16.69
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -20.768,
+      -2.216
+     ]
+    ],
+    "err": 0.069,
+    "id": "area01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -6.491,
+      16.634
+     ],
+     [
+      -12.072,
+      13.608
+     ],
+     [
+      -11.833,
+      13.819
+     ],
+     [
+      -11.841,
+      12.838
+     ],
+     [
+      -13.282,
+      11.372
+     ],
+     [
+      -13.725,
+      10.34
+     ],
+     [
+      -4.284,
+      16.206
+     ],
+     [
+      -4.276,
+      16.702
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -9.346,
+      13.898
+     ],
+     null,
+     null
+    ],
+    "err": 0.104,
+    "id": "area02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -3.865,
+      17.029
+     ],
+     [
+      -3.865,
+      16.315
+     ],
+     [
+      6.499,
+      15.627
+     ],
+     [
+      6.329,
+      16.534
+     ],
+     [
+      3.084,
+      17.408
+     ],
+     [
+      1.29,
+      17.142
+     ],
+     [
+      -0.716,
+      18.212
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     [
+      1.37,
+      16.771
+     ],
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "err": 0.152,
+    "id": "area03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      3.164,
+      4.611
+     ],
+     [
+      4.841,
+      1.861
+     ],
+     [
+      5.188,
+      -0.001
+     ],
+     [
+      4.698,
+      -3.838
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     null,
+     [
+      5.06,
+      -1.961
+     ],
+     [
+      6.154,
+      0.789
+     ]
+    ],
+    "err": 0.123,
+    "id": "area04"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -1.256,
+      3.313
+     ],
+     [
+      -1.31,
+      2.826
+     ],
+     [
+      2.418,
+      1.704
+     ],
+     [
+      2.888,
+      -0.499
+     ],
+     [
+      2.559,
+      -2.267
+     ],
+     [
+      2.464,
+      2.588
+     ],
+     [
+      0.439,
+      3.693
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     [
+      0.731,
+      3.077
+     ],
+     null,
+     null,
+     [
+      3.81,
+      0.186
+     ],
+     null,
+     null
+    ],
+    "err": 0.102,
+    "id": "area05"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -1.844,
+      0.496
+     ],
+     [
+      1.199,
+      -0.567
+     ],
+     [
+      1.407,
+      0.517
+     ],
+     [
+      -0.435,
+      0.97
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     [
+      -0.583,
+      -0.782
+     ],
+     null,
+     [
+      0.426,
+      0.499
+     ],
+     null
+    ],
+    "err": 0.082,
+    "id": "area06"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -1.912,
+      12.936
+     ],
+     [
+      -1.511,
+      12.279
+     ],
+     [
+      1.916,
+      12.243
+     ],
+     [
+      1.562,
+      12.846
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     [
+      0.204,
+      12.378
+     ],
+     null,
+     null
+    ],
+    "err": 0.058,
+    "id": "area07"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -0.85,
+      -4.592
+     ],
+     [
+      -1.026,
+      -5.867
+     ],
+     [
+      0.033,
+      -5.888
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     null,
+     [
+      0.003,
+      -4.959
+     ]
+    ],
+    "err": 0.233,
+    "id": "area08"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -3.119,
+      1.353
+     ],
+     [
+      -3.833,
+      -0.018
+     ],
+     [
+      -2.912,
+      -0.134
+     ],
+     [
+      -2.196,
+      1.356
+     ]
+    ],
+    "fill": "flat",
+    "err": 0.052,
+    "id": "area09"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [
+      -1.915,
+      93.512
+     ],
+     [
+      -2.97,
+      -93.48
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [
+      -27.065,
+      89.528
+     ],
+     [
+      -28.789,
+      -88.943
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}

@@ -134,6 +134,12 @@ The drafts of CC-2023-GB-0023, CC-2024-GB-0007 and CC-2021-GB-0009 were traced a
 keeps parts it used to drop (`docs/notes/kept-parts-2026-12.md`): a small ring, six thin paths and the end of one spiral arm came back. Their
 measured layers and sizes are the same.
 
+Fourteen more were added on 2026-12-31, traced by main b90a487 from overhead photos of 600 px or more, chosen by eye before any was
+traced (`docs/notes/second-batch-2026-12.md`): CC-1995-GB-0130, CC-2012-GB-0039, CC-2013-GB-0014, CC-2015-GB-0013,
+CC-2015-GB-0021, CC-2015-GB-0025, CC-2016-GB-0038, CC-2018-GB-0007 and CC-2023-GB-0008 (both with an extent marked),
+CC-2019-GB-0005, CC-2019-GB-0009, CC-2019-GB-0018, CC-2020-GB-0003 and CC-2025-GB-0002.
+Their corrections were not reviewed by a person and are kept in the private cache only (`trial_2026-12-31_batch2`).
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true

@@ -1,0 +1,596 @@
+{
+ "formation_id": "CC-2020-GB-0003",
+ "status": "draft",
+ "note": "The curve between the two halves has a false step in the middle, the four small notches on the ring are rough, and there is a false patch outside the ring at the left.",
+ "traced_at": "2026-12-31T08:19:15+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.35679623099116947,
+  "centre_px": [
+   210.16861455241633,
+   164.87057580570018
+  ],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 1.84,
+   "brightness_separation_sd": -0.09,
+   "weights_rgb": [
+    -0.777,
+    0.583,
+    0.239
+   ],
+   "band_px": [
+    335.4,
+    360.8
+   ]
+  },
+  "h_out": [
+   [
+    0.8535933579,
+    -0.04950793732,
+    39.80913203
+   ],
+   [
+    -0.04177383582,
+    0.88276924,
+    47.42409863
+   ],
+   [
+    -9.275303143e-05,
+    -8.469334585e-05,
+    1.0
+   ]
+  ],
+  "image": "trial_2026-12-31_batch2/images/CC-2020-GB-0003.jpg",
+  "lines_tracer_shapes": 9,
+  "round_affine": [
+   [
+    0.9974011599497683,
+    -0.015592708837149622,
+    8.71966720442822
+   ],
+   [
+    -0.015592708837149586,
+    1.0028493776959864,
+    7.848707725602196
+   ]
+  ],
+  "vectorise": {
+   "out_of_round_pct": 3.22,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 97199,
+    "placed_px": 0,
+    "moved_px": 0,
+    "net_px": 0
+   },
+   "tracks_not_found": [],
+   "thin_crop": "not looked for: brightness does not tell the crops apart",
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.109,
+    "centre": [
+     1.5,
+     -1.5
+    ],
+    "applied": false
+   },
+   "small_discs": 0,
+   "paths": 0,
+   "specks_dropped": 2,
+   "widths": {
+    "measured": 0,
+    "uncertain": 1,
+    "blur_px": 2.76
+   },
+   "curves": 0,
+   "disagree_pct": 6.21,
+   "construction_found": {
+    "lines": 8,
+    "circles": 7
+   },
+   "shared_lines": 7,
+   "shared_arcs": 6,
+   "edge_rms_m": 0.154,
+   "circles": [
+    16.08,
+    15.14,
+    12.38
+   ],
+   "left_to_polygons": 0.1053
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": -0.083,
+    "cy": 0.165,
+    "r": 15.145,
+    "used_m": 17.1,
+    "rms_m": 0.087
+   },
+   {
+    "type": "circle",
+    "cx": -0.0,
+    "cy": -0.008,
+    "r": 16.066,
+    "used_m": 2.9,
+    "rms_m": 0.114
+   },
+   {
+    "type": "circle",
+    "cx": 0.868,
+    "cy": 1.951,
+    "r": 13.141,
+    "used_m": 13.2,
+    "rms_m": 0.099
+   },
+   {
+    "type": "circle",
+    "cx": -0.134,
+    "cy": -4.958,
+    "r": 5.621,
+    "used_m": 16.4,
+    "rms_m": 0.113
+   },
+   {
+    "type": "circle",
+    "cx": -0.293,
+    "cy": -4.926,
+    "r": 3.094,
+    "used_m": 18.0,
+    "rms_m": 0.093
+   },
+   {
+    "type": "circle",
+    "cx": -0.24,
+    "cy": 6.196,
+    "r": 2.653,
+    "used_m": 15.5,
+    "rms_m": 0.13
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -5.858,
+      4.961
+     ],
+     [
+      -5.819,
+      3.753
+     ]
+    ],
+    "used_m": 1.2,
+    "rms_m": 0.098
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -0.706,
+      14.162
+     ],
+     [
+      -0.738,
+      -11.077
+     ]
+    ],
+    "used_m": 2.2,
+    "rms_m": 0.174
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      13.773,
+      1.131
+     ],
+     [
+      13.742,
+      -0.061
+     ]
+    ],
+    "used_m": 1.2,
+    "rms_m": 0.12
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      0.805,
+      0.383
+     ],
+     [
+      -2.573,
+      0.478
+     ]
+    ],
+    "used_m": 3.4,
+    "rms_m": 0.122
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2020-GB-0003",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.29,
+  "scale_rel_err": 0.10549388607876763,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2020/06/1.-Cley-Hill-Wilts-30-05-20-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (3.22% out); camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k +0.0066, scale sd 1.7%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 1.68
+  },
+  "shapes": [
+   {
+    "type": "ring",
+    "cx": -0.065,
+    "cy": 0.098,
+    "r_in": 15.142,
+    "r_out": 16.078,
+    "width_uncertain": true,
+    "id": "ring01"
+   },
+   {
+    "type": "circle",
+    "cx": -0.309,
+    "cy": 0.333,
+    "r": 12.382,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -7.236,
+      8.763
+     ],
+     [
+      -9.013,
+      7.034
+     ],
+     [
+      -10.617,
+      4.154
+     ],
+     [
+      -11.466,
+      0.74
+     ],
+     [
+      -11.184,
+      -2.514
+     ],
+     [
+      -10.132,
+      -5.239
+     ],
+     [
+      -0.738,
+      -11.092
+     ],
+     [
+      -0.738,
+      -10.546
+     ],
+     [
+      5.083,
+      -7.047
+     ],
+     [
+      5.68,
+      -7.455
+     ],
+     [
+      5.732,
+      -5.613
+     ],
+     [
+      1.69,
+      0.358
+     ],
+     [
+      -2.699,
+      0.481
+     ],
+     [
+      -2.268,
+      2.163
+     ],
+     [
+      -2.922,
+      2.16
+     ],
+     [
+      -3.252,
+      1.269
+     ],
+     [
+      -4.514,
+      2.035
+     ],
+     [
+      -5.828,
+      4.044
+     ],
+     [
+      -5.878,
+      5.579
+     ],
+     [
+      -6.28,
+      6.03
+     ],
+     [
+      -5.889,
+      8.704
+     ],
+     [
+      -4.476,
+      10.614
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -6.082,
+      -9.203
+     ],
+     null,
+     [
+      2.761,
+      -9.775
+     ],
+     null,
+     null,
+     [
+      4.614,
+      -1.951
+     ],
+     null,
+     null,
+     null,
+     [
+      -2.819,
+      1.616
+     ],
+     null,
+     null,
+     null,
+     [
+      -6.243,
+      5.658
+     ],
+     null,
+     null,
+     null
+    ],
+    "err": 0.117,
+    "id": "area01"
+   },
+   {
+    "type": "circle",
+    "cx": -0.293,
+    "cy": -4.926,
+    "r": 3.094,
+    "fill": "flat",
+    "err": 0.136,
+    "id": "circle02"
+   },
+   {
+    "type": "circle",
+    "cx": -0.24,
+    "cy": 6.196,
+    "r": 2.653,
+    "fill": "standing",
+    "err": 0.16,
+    "id": "circle03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -10.329,
+      11.319
+     ],
+     [
+      -3.421,
+      14.372
+     ],
+     [
+      -0.705,
+      14.997
+     ],
+     [
+      -0.707,
+      13.654
+     ],
+     [
+      0.739,
+      13.883
+     ],
+     [
+      1.049,
+      15.09
+     ],
+     [
+      0.776,
+      15.268
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     [
+      -2.079,
+      14.757
+     ],
+     null,
+     null,
+     null,
+     null,
+     [
+      -5.178,
+      14.428
+     ]
+    ],
+    "err": 0.189,
+    "id": "area02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -1.669,
+      -13.777
+     ],
+     [
+      -1.669,
+      -14.897
+     ],
+     [
+      1.645,
+      -14.881
+     ],
+     [
+      0.281,
+      -13.773
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     [
+      -0.011,
+      -14.98
+     ],
+     null,
+     null
+    ],
+    "err": 0.149,
+    "id": "area03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -15.13,
+      1.892
+     ],
+     [
+      -15.201,
+      -0.743
+     ],
+     [
+      -14.2,
+      -0.562
+     ],
+     [
+      -13.612,
+      1.436
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     [
+      -15.223,
+      0.576
+     ],
+     null,
+     null,
+     null
+    ],
+    "err": 0.194,
+    "id": "area04"
+   },
+   {
+    "type": "circle",
+    "cx": 14.52,
+    "cy": 0.561,
+    "r": 0.846,
+    "fill": "flat",
+    "err": 0.178,
+    "id": "circle04"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -15.238,
+      6.982
+     ],
+     [
+      -16.189,
+      4.438
+     ],
+     [
+      -15.439,
+      4.438
+     ],
+     [
+      -14.151,
+      7.6
+     ]
+    ],
+    "fill": "flat",
+    "mids": [
+     null,
+     null,
+     [
+      -14.88,
+      6.053
+     ],
+     null
+    ],
+    "err": 0.091,
+    "id": "area05"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [
+      -22.111,
+      65.555
+     ],
+     [
+      -17.359,
+      -68.204
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [
+      21.424,
+      67.146
+     ],
+     [
+      26.083,
+      -63.951
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}

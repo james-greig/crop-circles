@@ -1,0 +1,277 @@
+{
+ "formation_id": "CC-2016-GB-0038",
+ "status": "draft",
+ "note": "No fault seen beside the photo.",
+ "traced_at": "2026-12-31T08:18:16+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.8135227361399877,
+  "centre_px": [
+   355.1181453228386,
+   307.0087913492747
+  ],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 1.53,
+   "brightness_separation_sd": 1.37,
+   "weights_rgb": [
+    -0.513,
+    0.83,
+    -0.22
+   ],
+   "band_px": [
+    249.9,
+    259.7
+   ]
+  },
+  "h_out": [
+   [
+    1.070847087,
+    0.1726790619,
+    0.8671266089
+   ],
+   [
+    -0.02880375064,
+    1.354533728,
+    23.81503409
+   ],
+   [
+    -6.332564542e-05,
+    0.0004024925676,
+    1.0
+   ]
+  ],
+  "image": "trial_2026-12-31_batch2/images/CC-2016-GB-0038.jpg",
+  "lines_tracer_shapes": 10,
+  "round_affine": null,
+  "vectorise": {
+   "out_of_round_pct": 0.18,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 45507,
+    "placed_px": 43433,
+    "moved_px": 8775,
+    "net_px": 127
+   },
+   "tracks_not_found": [],
+   "thin_crop": {
+    "length_m": 0.0,
+    "added_px": 0,
+    "lines_m": 0.0,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 34.0,
+    "wandering_m": 41.9
+   },
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.294,
+    "centre": [
+     -0.2,
+     -0.3
+    ],
+    "applied": false
+   },
+   "small_discs": 1,
+   "paths": 0,
+   "specks_dropped": 1,
+   "moved_over_areas": 1,
+   "widths": {
+    "measured": 0,
+    "uncertain": 1,
+    "blur_px": 2.3
+   },
+   "curves": 0,
+   "disagree_pct": 2.38,
+   "construction_found": {
+    "lines": 5,
+    "circles": 7
+   },
+   "shared_lines": 0,
+   "shared_arcs": 2,
+   "edge_rms_m": 0,
+   "circles": [
+    26.37,
+    25.53,
+    12.66
+   ],
+   "left_to_polygons": 0.0109
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": -0.37,
+    "cy": -0.308,
+    "r": 2.025,
+    "used_m": 8.8,
+    "rms_m": 0.105
+   },
+   {
+    "type": "circle",
+    "cx": -0.24,
+    "cy": 0.353,
+    "r": 1.681,
+    "used_m": 4.4,
+    "rms_m": 0.084
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2016-GB-0038",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.49,
+  "scale_rel_err": 0.10641879533240357,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2016/08/DSC4925-Etchilhampton-Hill-08-08-2016-OH4.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; camera fitted to the wheel tracks of 4 tramlines (src/geometry/camera.py; lens k -0.0018, scale sd 1.8%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 1.82
+  },
+  "shapes": [
+   {
+    "type": "ring",
+    "cx": -0.103,
+    "cy": -0.244,
+    "r_in": 25.525,
+    "r_out": 26.367,
+    "width_uncertain": true,
+    "id": "ring01"
+   },
+   {
+    "type": "ring",
+    "cx": -0.27,
+    "cy": -0.329,
+    "r_in": 2.025,
+    "r_out": 12.665,
+    "id": "ring02"
+   },
+   {
+    "type": "circle",
+    "cx": -0.217,
+    "cy": -0.297,
+    "r": 1.337,
+    "fill": "flat",
+    "id": "circle01"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [
+      115.986,
+      5.412
+     ],
+     [
+      -114.011,
+      21.989
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [
+      115.881,
+      7.329
+     ],
+     [
+      -113.641,
+      23.828
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [
+      112.455,
+      -28.91
+     ],
+     [
+      -115.195,
+      -14.562
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline4",
+    "type": "path",
+    "points": [
+     [
+      112.011,
+      -30.587
+     ],
+     [
+      -114.919,
+      -16.601
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline5",
+    "type": "path",
+    "points": [
+     [
+      115.303,
+      -13.685
+     ],
+     [
+      -116.068,
+      3.181
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline6",
+    "type": "path",
+    "points": [
+     [
+      115.685,
+      9.952
+     ],
+     [
+      -113.595,
+      24.046
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline7",
+    "type": "path",
+    "points": [
+     [
+      -108.413,
+      41.576
+     ],
+     [
+      113.14,
+      26.103
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}
