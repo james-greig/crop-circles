@@ -81,20 +81,18 @@ FIELD_M = (1.08, 1.35)     # the crop between these many ring radii out is the f
 FIELD_ROUND = 2 / 3        # ... used only if the photo shows it along this share of the way round
 FIELD_OVER = 0.2           # the map is wrong if it calls this share of the field flattened (light changing across the field) ...
 FIELD_LEFT = 1 / 3         # ... and the field's own level leaves no more than this much of that (pale tractor tracks are left)
-FIELD_HIGH = 0.84          # ... or if its level is this far or more from the field's crop to the flattened crop (it then
-                           # parts light flattened crop from dark, not flattened from standing) ...
-FIELD_MOST = 0.06          # ... and the field's own level calls no more than this share of the field flattened (more: tracks or shadows spoil it)
 FIELD_TRACK_M = 1.7        # crop this near the middle of a marked tramline is left out of all this: its wheel tracks may be as pale as flattened crop
 FIELD_SD = 2.0             # the field's level is at least this many of the field's own spreads above its middle
 
 
 def field_level(c, flat, ring_disc, field, C, R):
-    """The level between the crops, read with the field's help where the field shows the map (flat) to be wrong.
+    """The level between the crops, read with the field's help where the light changes across the field.
 
-    threshold() parts the pixels inside the ring in two, and takes the lower part for standing crop. It is wrong where nearly
-    all is flattened, or the flattened crop's brightness varies more than the crops differ, and where the light changes across
-    the field. The field round the ring is standing crop: its middle and spread, and a plane of light over it, are fitted
-    (straying pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread, are equally likely.
+    threshold() parts the pixels inside the ring in two, and takes the lower part for standing crop. Where the light changes
+    across the field, much of the field round the ring then reads as flattened in the map (flat), though it is standing crop: only
+    there is anything changed. (A level wrong for another reason was mended too at first, and that did harm:
+    docs/notes/light-on-laid-crop-2026-12.md.) The field's middle and spread, and a plane of light over it, are fitted (straying
+    pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread, are equally likely.
     c: the colour mix, flattened crop higher; ring_disc, field: the pixels inside the ring, and of the field the photo shows, clear of wheel tracks. Returns (c with the light evened out,
     level, info), or None where the map stands."""
     y, x = np.nonzero(field)
@@ -127,13 +125,10 @@ def field_level(c, flat, ring_disc, field, C, R):
     if laid <= stand:
         return None
     over, left = float(flat[field].mean()), float((even[field] > level).mean())
-    high = (was - stand) / (laid - stand)
-    why = ("light changes across the field" if over > FIELD_OVER and left <= FIELD_LEFT * over else
-           "level too near flattened crop" if high > FIELD_HIGH and left <= FIELD_MOST else None)
-    if why is None:
+    if over <= FIELD_OVER or left > FIELD_LEFT * over:
         return None
-    return even, level, {"why": why, "field_flattened": [round(over, 3), round(left, 3)], "was": round(high, 2),
-                         "now": round((level - stand) / (laid - stand), 2),
+    return even, level, {"why": "light changes across the field", "field_flattened": [round(over, 3), round(left, 3)],
+                         "was": round((was - stand) / (laid - stand), 2), "now": round((level - stand) / (laid - stand), 2),
                          "light_across": round(2 * math.hypot(b[1], b[2]) / (laid - stand), 2)}
 
 

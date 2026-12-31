@@ -27,14 +27,13 @@ class FieldLevel(unittest.TestCase):
         flat = vz.threshold(c, self.ring, self.ring | self.field)
         return flat, vz.field_level(c, flat, self.ring, self.field if field is None else field, self.C, self.R)
 
-    def test_all_flattened_in_two_shades(self):
+    def test_all_flattened_in_two_shades_is_left_alone(self):
+        """The level parts light flattened crop from dark, and the field could tell; mending that did harm on other photos, so it is not done."""
         laid = self.d < self.R
         flat, got = self.ask(60 + self.grain + laid * np.where(self.x < 200, 90, 140))
-        self.assertLess(flat[laid].mean(), 0.6)             # half the disc is called standing without the field
-        even, level, info = got
-        self.assertGreater((even[laid] > level).mean(), 0.99)
-        self.assertLess((even[self.field] > level).mean(), 0.05)
-        self.assertEqual(info["why"], "level too near flattened crop")
+        self.assertLess(flat[laid].mean(), 0.6)
+        self.assertLess(flat[self.field].mean(), 0.05)
+        self.assertIsNone(got)
 
     def test_light_across_the_field(self):
         laid = self.d < self.R * 0.4
@@ -43,14 +42,17 @@ class FieldLevel(unittest.TestCase):
         even, level, info = got
         self.assertLess((even[self.field] > level).mean(), 0.05)
         self.assertGreater((even[laid] > level).mean(), 0.99)
+        self.assertEqual(info["why"], "light changes across the field")
 
     def test_a_sound_map_is_left_alone(self):
         flat, got = self.ask(60 + 3 * self.grain + (np.abs(self.d - 90) < 15) * 60)
         self.assertIsNone(got)
 
     def test_too_little_field_in_the_photo(self):
-        laid = self.d < self.R
-        _, got = self.ask(60 + self.grain + laid * np.where(self.x < 200, 90, 140), self.field & (self.x < 200))
+        c = 100 + self.grain + (self.x - 200) * 0.25 + (self.d < self.R * 0.4) * 50
+        half = self.field & (self.x > 200)                  # the light half: called flattened, but too little of the field to go by
+        flat, got = self.ask(c, half)
+        self.assertGreater(flat[half].mean(), vz.FIELD_OVER)
         self.assertIsNone(got)
 
     def test_pale_tracks_must_be_left_out_by_the_caller(self):

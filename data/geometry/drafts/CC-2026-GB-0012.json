@@ -1,0 +1,344 @@
+{
+ "formation_id": "CC-2026-GB-0012",
+ "status": "draft",
+ "note": "The three thin outer rings are only partly drawn. The curved tractor tracks at the bottom are drawn as if they were part of the design, and there are two small false marks under the thick ring. The size is uncertain by about 11%.",
+ "traced_at": "2026-12-31T22:25:42+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.5992645529523085,
+  "centre_px": [
+   489.46372078002105,
+   417.69853732108754
+  ],
+  "colour_map": {
+   "used": "brightness",
+   "why": "no band stands out (0.95 sd)"
+  },
+  "h_out": [
+   [
+    1.616804938,
+    1.147297348,
+    49.01665614
+   ],
+   [
+    0.06865169954,
+    3.002045864,
+    47.03683516
+   ],
+   [
+    8.823922262e-05,
+    0.001398704071,
+    1.0
+   ]
+  ],
+  "image": "lay_light_2026-12-31/light_half/images/CC-2026-GB-0012.jpg",
+  "lines_tracer_shapes": 10,
+  "round_affine": [
+   [
+    0.9979801160326981,
+    -0.0071010037135419155,
+    6.600191733380711
+   ],
+   [
+    -0.007101003713541881,
+    1.0020744984672358,
+    4.349987114226565
+   ]
+  ],
+  "vectorise": {
+   "level_from_field": {
+    "why": "light changes across the field",
+    "field_flattened": [
+     0.397,
+     0.023
+    ],
+    "was": 0.64,
+    "now": 0.48,
+    "light_across": 0.58
+   },
+   "out_of_round_pct": 1.49,
+   "tracks_not_found": [],
+   "thin_crop": {
+    "length_m": 5.8,
+    "added_px": 337,
+    "lines_m": 5.8,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 137.6,
+    "wandering_m": 52.7
+   },
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.614,
+    "centre": [
+     -0.9,
+     1.3
+    ],
+    "applied": false
+   },
+   "curved_paths": 2,
+   "small_discs": 0,
+   "paths": 2,
+   "widths": {
+    "measured": 2,
+    "uncertain": 10,
+    "blur_px": 2.79
+   },
+   "curves": 8,
+   "disagree_pct": 1.56,
+   "construction_found": {
+    "lines": 7,
+    "circles": 5
+   },
+   "shared_lines": 1,
+   "shared_arcs": 0,
+   "edge_rms_m": 0.095,
+   "circles": [
+    8.93,
+    7.85,
+    5.78
+   ],
+   "left_to_polygons": 0.0037
+  },
+  "construction": [],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2026-GB-0012",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.62,
+  "scale_rel_err": 0.1083846852650318,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2026/07/13.-Bishopstone-Oxon-2-03-07-26-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.49% out); camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k -0.0376, scale sd 2.1%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain; tramline(s) 2 left out: gauge 1.053 of the others'; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 2.09
+  },
+  "shapes": [
+   {
+    "type": "ring",
+    "cx": 0.425,
+    "cy": 0.165,
+    "r_in": 7.852,
+    "r_out": 8.933,
+    "id": "ring01"
+   },
+   {
+    "type": "circle",
+    "cx": 0.44,
+    "cy": 0.146,
+    "r": 5.778,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      14.14,
+      -4.963
+     ],
+     [
+      14.793,
+      -1.765
+     ]
+    ],
+    "width": 0.216,
+    "width_uncertain": true,
+    "id": "path01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      1.343,
+      -9.212
+     ],
+     [
+      -0.86,
+      -10.191
+     ]
+    ],
+    "width": 0.216,
+    "id": "path02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -7.363,
+      -8.574
+     ],
+     [
+      -5.298,
+      -10.623
+     ],
+     [
+      -3.811,
+      -10.563
+     ]
+    ],
+    "fill": "flat",
+    "err": 0.095,
+    "id": "area01"
+   },
+   {
+    "type": "arc",
+    "cx": 0.69,
+    "cy": 0.078,
+    "r_in": 11.329,
+    "r_out": 11.525,
+    "a0": 297.16,
+    "a1": 357.85,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc01"
+   },
+   {
+    "type": "arc",
+    "cx": 0.119,
+    "cy": -0.279,
+    "r_in": 28.464,
+    "r_out": 28.672,
+    "a0": 309.87,
+    "a1": 355.19,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc02"
+   },
+   {
+    "type": "arc",
+    "cx": 0.044,
+    "cy": 0.398,
+    "r_in": 28.94,
+    "r_out": 29.264,
+    "a0": 234.69,
+    "a1": 309.15,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc03"
+   },
+   {
+    "type": "arc",
+    "cx": 12.824,
+    "cy": -68.118,
+    "r_in": 50.742,
+    "r_out": 51.498,
+    "a0": 79.19,
+    "a1": 120.71,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc04"
+   },
+   {
+    "type": "arc",
+    "cx": 0.439,
+    "cy": 0.3,
+    "r_in": 14.432,
+    "r_out": 14.666,
+    "a0": 203.29,
+    "a1": 313.85,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc05"
+   },
+   {
+    "type": "arc",
+    "cx": 14.394,
+    "cy": -77.06,
+    "r_in": 58.084,
+    "r_out": 58.436,
+    "a0": 92.03,
+    "a1": 115.31,
+    "fill": "flat",
+    "id": "arc06"
+   },
+   {
+    "type": "arc",
+    "cx": 2.878,
+    "cy": 0.579,
+    "r_in": 25.652,
+    "r_out": 25.905,
+    "a0": 352.69,
+    "a1": 389.98,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc07"
+   },
+   {
+    "type": "arc",
+    "cx": 0.204,
+    "cy": 0.443,
+    "r_in": 11.575,
+    "r_out": 11.861,
+    "a0": 356.16,
+    "a1": 437.32,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc08"
+   },
+   {
+    "type": "arc",
+    "cx": -17.731,
+    "cy": 33.395,
+    "r_in": 53.569,
+    "r_out": 53.862,
+    "a0": 274.78,
+    "a1": 291.26,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc09"
+   },
+   {
+    "type": "arc",
+    "cx": -0.717,
+    "cy": 0.061,
+    "r_in": 15.347,
+    "r_out": 15.689,
+    "a0": 353.91,
+    "a1": 397.85,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc10"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [
+      145.407,
+      -7.842
+     ],
+     [
+      -142.435,
+      28.964
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [
+      -145.706,
+      -5.35
+     ],
+     [
+      139.259,
+      -41.171
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}

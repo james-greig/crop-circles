@@ -1,6 +1,7 @@
-# Light on flattened crop (31 December 2026)
+# Light on flattened crop (31 December 2026, 1 January 2027)
 
-**Outcome: the cause is confirmed for most of the failures; the mend failed its three checks, the last by one photo, and is not in main's tracer.**
+**Outcome: the cause is confirmed for most of the failures. The whole mend failed its three checks, the last by one photo. Its half for light that changes across
+the field never did harm in them, and that half alone was put in the tracer at James's word (last section). It has not passed a check of its own.**
 
 The second batch of new drawings (`second-batch-2026-12.md`) left eight traces too poor to show. By eye the cause was light: flattened crop read as
 standing, or standing as flattened. This tests that, and mends part of it.
@@ -121,7 +122,7 @@ Run once, on the code of `44e06d5`: 144 photos, none failed to run. Per photo: `
 Mark 2: better on 23 of the 25 where used (92%), worse by over 0.05 on one (4%), but that one, `concentric_rings.glare.448`, by **0.119** (0.712 -> 0.593; no more than 0.1 was allowed).
 It is the known weakness: thin rings under glare drawn too wide. Mark 4: -64%.
 
-The rule stays on the branch `geometry/lay-light`. Main's tracer, the saved traces and the site are as they were.
+The whole rule was not put in; commit `44e06d5` holds it.
 
 ## The two reasons apart
 
@@ -144,6 +145,27 @@ The first reason, with the limits it had in the second and third checks, never d
 | Still too poor | CC-1995-GB-0017 (level), CC-2026-GB-0020 (light) |
 | Not helped, or not used | CC-1996-GB-0003, CC-2015-GB-0032, CC-2019-GB-0020 |
 
-These were drawn with the second version, which treats them all the same way as the third: they differ only in when the rule is used. None is saved in the repository or shown.
+These were drawn with the second version, which treats them all the same way as the third: they differ only in when the rule is used. None was saved in the repository or shown then.
 
 Seeds 440-451 are used.
+
+## What was put in: the half for light that changes across the field
+
+On 1 January 2027 James, shown the two reasons apart, said "Put that half in". `field_level` now does something only where over 20% of the field is called flattened and its own level
+leaves at most a third of that. Everything about the level being too near flattened crop is out, with its limits 0.84 and 6%.
+
+**This half was chosen after seeing all three checks, so the figures below describe it; they do not prove it.** Worked out from the saved results of the three checks, counting only its uses (in
+the first check they were made by the first version, before wheel tracks were left out):
+
+| Slant photos | First check (23) | Second (24) | Third (24) |
+|---|---|---|---|
+| Used on | 11 | 2 | 12 |
+| Mean overlap | 0.727 -> 0.859 | 0.811 -> 0.825 | 0.673 -> 0.822 |
+| Shapes found | 86 -> 96 | 102 -> 105 | 83 -> 105 |
+| Line on nothing, m | 3,011 -> 1,285 | 1,908 -> 1,767 | 4,048 -> 1,739 |
+
+Better on all 25, by 0.05 to 0.60 of overlap. It is used on none of the 72 glare photos and none of the 232 rough, hard and typical ones: those are as before, so **light that shines unevenly on
+flattened crop is still not mended**, and slanting light is mended less often than by the whole rule (0.822, not 0.886, in the third check).
+
+Of the 49 real photos it is used on two, CC-2026-GB-0012 and CC-2026-GB-0020, and on none of the 17 accepted. CC-2026-GB-0012 is now a draft, with its thin rings partly drawn
+and curved tractor tracks drawn as design; CC-2026-GB-0020 is still too poor. CC-1996-GB-0001 and CC-2020-GB-0037 needed the other half and stay out.
