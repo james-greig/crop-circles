@@ -140,6 +140,10 @@ CC-2015-GB-0021, CC-2015-GB-0025, CC-2016-GB-0038, CC-2018-GB-0007 and CC-2023-G
 CC-2019-GB-0005, CC-2019-GB-0009, CC-2019-GB-0018, CC-2020-GB-0003 and CC-2025-GB-0002.
 Their corrections were not reviewed by a person and are kept in the private cache only (`trial_2026-12-31_batch2`).
 
+Four more were added that day, corrected from a circle inside the design with an extent marked round the whole (same note, last section), and traced by main
+2af5f10: CC-2020-GB-0035, CC-2022-GB-0013, CC-2022-GB-0014 (measured layer only) and CC-2025-XX-0001. Their corrections are kept in the private cache only
+(`trial_2026-12-31_sixteen`).
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true

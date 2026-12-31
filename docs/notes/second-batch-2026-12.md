@@ -35,3 +35,27 @@ marked by hand. CC-2020-GB-0037 did the same until its tracks were marked. Not m
 
 - The largest single cause of loss is the light: the tracer needs to tell the direction of the lay from standing crop.
 - Next to it, tractor tracks that are pale, or run through laid crop, are not found even where they are marked.
+
+## Four more, from a circle inside the design
+
+The same day the 15 undrawn formations with photos of 800 px or more were looked at again. The correction needs a whole circle, not an outer one: any clear
+round part will do, with an extent marked round the rest (`outside-ring-2026-12.md`). Five had one, chosen before any was corrected. Tracer and corrections: main 2af5f10.
+
+| Formation | Corrected from | Outcome |
+|---|---|---|
+| CC-2022-GB-0013 | the larger ringed circle | draft, close to its photo |
+| CC-2022-GB-0014 | the middle disc | draft, as measured only |
+| CC-2020-GB-0035 | one of the four large rings, partly hidden | draft |
+| CC-2025-XX-0001 | the middle disc | draft, with serious faults |
+| CC-2021-GB-0003 | the upper ring | not usable: laid and standing crop are nearly one green |
+
+- **The frame.** The corrected image is cut 0.75 of the marked circle's size beyond it, which cuts off a design much larger than its circle. `rectify.MARGIN` was set
+  to 8 for three of them, in the script only. The frame should follow the extent; not built.
+- **CC-2022-GB-0014** has one arm out of line. Evening out over five turns moved that arm by about a third of its disc, so the draft was made
+  without it, traced from the start. (`vectorise.py --measured` on the finished draft gave a worse drawing: it starts from that draft's ring, not the first trace's.) The
+  tracer did not notice by itself.
+- **CC-2020-GB-0035** was traced twice: its first outline took in crop laid by the wind.
+- How far a small circle's correction holds at the far ends of a design has not been measured.
+
+Of the other ten, CC-2020-GB-0033 and CC-2020-GB-0037 were tried above. CC-2023-GB-0011, CC-2023-XX-0001 have no whole circle; CC-2020-GB-0002 and CC-2022-GB-0003
+only very small ones; CC-2013-GB-0033 and CC-2013-GB-0035 are cut off; CC-2020-GB-0034 is a laid patch and CC-2025-GB-0006 a chalk figure.
