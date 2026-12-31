@@ -1650,12 +1650,42 @@ def _stays_apart(i, ci, j, own, member, P, G, mean):
                for o in own if member[o] is not None and member[o][0] == ci)
 
 
+def _one_radius(shapes, sis, tol=EXACT_TOL_M):
+    """The circles, rings and arcs numbered sis, whose centres are copies of one point, in groups that are copies of one
+    another. Two about one place (within tol) are not: they are the edges of one ring or lie one inside the other. Given one
+    radius, the flattened disc and the standing one on it that draw a thin ring drew nothing (CC-2023-GB-0023). So where a
+    centre has several, each goes with those of its kind elsewhere nearest it in size."""
+    size = lambda i: shapes[i].get("r", shapes[i].get("r_out"))  # noqa: E731
+    at = []
+    for i in sis:
+        here = next((own for own in at if math.dist(*((shapes[k]["cx"], shapes[k]["cy"]) for k in (i, own[0]))) < tol), None)
+        if here is None:
+            at.append([i])
+        else:
+            here.append(i)
+    if len(at) == len(sis):
+        return [sis]
+    groups = []
+    for own in sorted(at, key=len, reverse=True):      # the fullest centre says what there is
+        free = list(groups)
+        pairs = sorted((abs(size(i) - size(g[0])), i, k) for i in own for k, g in enumerate(free)
+                       if (shapes[i]["type"], shapes[i].get("fill", "flat")) == (shapes[g[0]]["type"], shapes[g[0]].get("fill", "flat")))
+        put, taken = set(), set()
+        for _, i, k in pairs:
+            if i not in put and k not in taken:
+                free[k].append(i)
+                put.add(i)
+                taken.add(k)
+        groups += [[i] for i in own if i not in put]
+    return groups
+
+
 def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=None):
     """Put every corner, curved edge's middle, path end and off-centre circle centre at its exact place
     under the symmetry: each point's copies under the group's maps are gathered with those of points
     within tol, their mean taken in one repeat, and copied back round. Circles and rings about the
     centre (within tol) get it exactly; circles whose centres are one corner's copies share the mean
-    radius. Two points of one shape are never put in one place, however near (_stays_apart): a bar narrower
+    radius, except those that lie one inside the other (_one_radius). Two points of one shape are never put in one place, however near (_stays_apart): a bar narrower
     than tol would lose its ends, and so its area. Shapes are changed in place. Returns {"points", "distinct"}: how many points the design has,
     and how many it takes to draw them all (the rest are copies)."""
     O = np.asarray(centre, float)
@@ -1725,11 +1755,11 @@ def exact_symmetry(shapes, centre, n, mirror_dir=None, tol=EXACT_TOL_M, only=Non
         else:
             sh[key][k] = q
     for ci, sis in radii.items():
-        if len(sis) > 1:
+        for own in _one_radius(shapes, sis, tol):
             for key in ("r", "r_in", "r_out"):
-                vals = [shapes[i][key] for i in sis if key in shapes[i]]
-                if len(vals) == len(sis):
-                    for i in sis:
+                vals = [shapes[i][key] for i in own if key in shapes[i]]
+                if len(own) > 1 and len(vals) == len(own):
+                    for i in own:
                         shapes[i][key] = round(float(np.mean(vals)), 3)
     return {"points": len(pts), "distinct": len(clusters) + any(c is None for c, _ in member)}
 
@@ -4862,7 +4892,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
                 s["mids"] = [M(m) if m is not None else None for m in mids]
         s["err"] = round(rms / ppm, 3)
         shapes.append(s)
-    shapes, moved = repaint_covered(shapes, f, flat, C, R)
+    shapes, moved = repaint_covered(shapes, f, flat, C, R, each=info["symmetry"]["applied"])
     # a ring is drawn with an open hole: two circles are one only where the hole lies on standing crop
     shapes = _rings(shapes, lambda before, hole: not (paint(before, f, flat.shape)
                                                         & paint([dict(hole, fill="flat")], f, flat.shape)).any())
@@ -5041,7 +5071,7 @@ COVER_SLACK_M = 0.25    # an area covers a circle if the circle, drawn this much
                         # traced round a circle's edge cuts a corner here and there
 
 
-def repaint_covered(shapes, f, flat, C, R):
+def repaint_covered(shapes, f, flat, C, R, each=False):
     """Move circles, rings and paths that a later area covers whole to just after it.
 
     Areas are traced from what the circles leave unexplained; an area with a hole is drawn, and its hole
@@ -5052,6 +5082,9 @@ def repaint_covered(shapes, f, flat, C, R):
     Tried with and without the paths, with the covering exact and with COVER_SLACK_M of give; the drawing that matches the flattened map
     best is kept, and only if it matches better than the shapes as they came. To be done before two circles
     are made one ring (_rings): the standing one, the ring's hole, may be all that is covered.
+    each: then every path that a later area still lies over, in whole or in part, is asked about on its own, and moved to
+    just after the last such area if the drawing then matches the map better. Paths run on into what they meet, so
+    one can stick out of the area that hides nearly all of it (six of the nine on CC-2024-GB-0007).
     Returns (shapes, number moved)."""
     areas = {j: None if a["type"] == "circle" else (shp.outline(a, 0.1) if a.get("mids") else a["points"])
              for j, a in enumerate(shapes) if a["type"] in ("polygon", "circle")}
@@ -5086,7 +5119,26 @@ def repaint_covered(shapes, f, flat, C, R):
         z = disagreement(moved, f, flat, C, R)
         if z < best:
             best, kept = z, (moved, sum(a != i for i, a in enumerate(anchor)))
-    return kept
+    return _uncover(*kept, f, flat, C, R) if each else kept
+
+
+def _uncover(shapes, n, f, flat, C, R):
+    """repaint_covered's last step: each path that a later area lies over, put after it if that matches the map better."""
+    shapes, best = list(shapes), None
+    for s in [s for s in shapes if s["type"] == "path"]:
+        i = next(k for k, q in enumerate(shapes) if q is s)
+        own = paint([dict(s, fill="flat")], f, flat.shape) > 0
+        over = [j for j in range(i + 1, len(shapes)) if shapes[j]["type"] in ("polygon", "circle")
+                and shapes[j].get("fill", "flat") != s.get("fill", "flat")
+                and (paint([dict(shapes[j], fill="flat")], f, flat.shape)[own] > 0).any()]
+        if not over:
+            continue
+        best = disagreement(shapes, f, flat, C, R) if best is None else best
+        moved = shapes[:i] + shapes[i + 1:over[-1] + 1] + [s] + shapes[over[-1] + 1:]
+        z = disagreement(moved, f, flat, C, R)
+        if z < best:
+            shapes, best, n = moved, z, n + 1
+    return shapes, n
 
 
 def _rings(shapes, clear=None):
