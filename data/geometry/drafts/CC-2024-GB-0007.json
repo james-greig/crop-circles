@@ -1,8 +1,8 @@
 {
  "formation_id": "CC-2024-GB-0007",
  "status": "draft",
- "note": "Most of the thin paths between the standing blocks are missing from the tidied drawing, though the measured layer has them, with some tractor tracks. The size is uncertain by about 10%.",
- "traced_at": "2026-12-30T22:31:36+00:00",
+ "note": "Some of the thin paths run on a little past the path they meet. The measured layer has some tractor tracks drawn as design. The size is uncertain by about 10%.",
+ "traced_at": "2026-12-31T03:10:37+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.8583760734180083,
@@ -19,7 +19,7 @@
    [-0.01177831575, 1.092756526, 28.23360947],
    [-1.184170865e-05, 6.509616768e-05, 1.0]
   ],
-  "image": "trial_2026-12-31_small/images/CC-2024-GB-0007.jpg",
+  "image": "tidy_keeps_2026-12-31/redraw/images/CC-2024-GB-0007.jpg",
   "lines_tracer_shapes": 33,
   "round_affine": null,
   "vectorise": {
@@ -49,7 +49,7 @@
    "small_discs": 0,
    "paths": 9,
    "outlines_round": 1,
-   "moved_over_areas": 9,
+   "moved_over_areas": 15,
    "curves_seen": 0,
    "curves_copied": 0,
    "widths": {
@@ -60,11 +60,11 @@
    "curves": 0,
    "exact": {
     "points": 47,
-    "distinct": 16,
-    "sets_made_exact": 3,
-    "disagree_pct_before": 6.09
+    "distinct": 15,
+    "sets_made_exact": 4,
+    "disagree_pct_before": 5.11
    },
-   "disagree_pct": 6.15,
+   "disagree_pct": 5.12,
    "construction_found": {
     "lines": 32,
     "circles": 5
@@ -256,60 +256,6 @@
     "id": "circle01"
    },
    {
-    "type": "path",
-    "points": [
-     [10.596, -17.047],
-     [-10.971, -17.394]
-    ],
-    "width": 0.569,
-    "id": "path01"
-   },
-   {
-    "type": "path",
-    "points": [
-     [9.463, 17.661],
-     [20.547, -0.843]
-    ],
-    "width": 0.569,
-    "id": "path02"
-   },
-   {
-    "type": "path",
-    "points": [
-     [5.394, -8.376],
-     [-15.476, -8.511]
-    ],
-    "width": 0.534,
-    "id": "path03"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-9.919, -0.505],
-     [0.4, 17.637]
-    ],
-    "width": 0.534,
-    "id": "path04"
-   },
-   {
-    "type": "path",
-    "points": [
-     [-20.029, -0.674],
-     [-9.546, 18.177]
-    ],
-    "width": 0.569,
-    "id": "path05"
-   },
-   {
-    "type": "path",
-    "points": [
-     [0.01, -0.02],
-     [-19.61, -0.051]
-    ],
-    "width": 0.561,
-    "id": "path06"
-   },
-   {
     "type": "polygon",
     "points": [
      [19.471, 0.205],
@@ -344,6 +290,60 @@
    {
     "type": "path",
     "points": [
+     [0.01, -0.02],
+     [-19.574, -0.065]
+    ],
+    "width": 0.561,
+    "id": "path01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-20.029, -0.674],
+     [-9.546, 18.177]
+    ],
+    "width": 0.569,
+    "id": "path02"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-9.919, -0.505],
+     [0.4, 17.637]
+    ],
+    "width": 0.534,
+    "id": "path03"
+   },
+   {
+    "type": "path",
+    "points": [
+     [5.394, -8.376],
+     [-15.476, -8.511]
+    ],
+    "width": 0.534,
+    "id": "path04"
+   },
+   {
+    "type": "path",
+    "points": [
+     [9.463, 17.661],
+     [20.547, -0.843]
+    ],
+    "width": 0.569,
+    "id": "path05"
+   },
+   {
+    "type": "path",
+    "points": [
+     [10.596, -17.047],
+     [-10.971, -17.394]
+    ],
+    "width": 0.569,
+    "id": "path06"
+   },
+   {
+    "type": "path",
+    "points": [
      [4.555, 8.821],
      [15.106, -9.186]
     ],
@@ -353,8 +353,8 @@
    {
     "type": "path",
     "points": [
-     [9.793, 16.987],
-     [-0.277, -0.71]
+     [0.01, -0.02],
+     [9.763, 16.963]
     ],
     "width": 0.561,
     "id": "path08"
@@ -363,7 +363,7 @@
     "type": "path",
     "points": [
      [0.01, -0.02],
-     [9.847, -16.996]
+     [9.841, -16.958]
     ],
     "width": 0.561,
     "id": "path09"

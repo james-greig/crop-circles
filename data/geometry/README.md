@@ -130,6 +130,10 @@ The drafts of CC-2020-GB-0009, CC-2020-GB-0011 and CC-2023-GB-0019 were traced a
 207b067, on the same corrections. It leaves out standing pieces that are only a shade in flattened crop
 (`docs/notes/wobbly-outlines-2026-12.md`): two, two and three false patches went and nothing else changed.
 
+The drafts of CC-2023-GB-0023, CC-2024-GB-0007 and CC-2021-GB-0009 were traced again the same day on the same corrections, with a tidying that
+keeps parts it used to drop (`docs/notes/kept-parts-2026-12.md`): a small ring, six thin paths and the end of one spiral arm came back. Their
+measured layers and sizes are the same.
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true

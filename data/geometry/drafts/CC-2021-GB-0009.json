@@ -2,7 +2,7 @@
  "formation_id": "CC-2021-GB-0009",
  "status": "draft",
  "note": "The spiral arms are broken into short straight pieces with gaps, and most of the thin lines are missing.",
- "traced_at": "2026-12-30T20:28:58+00:00",
+ "traced_at": "2026-12-31T03:10:28+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.6760592894308823,
@@ -19,7 +19,7 @@
    [-0.03658964376, 1.067850936, 44.16233548],
    [-3.053439561e-05, 2.664434918e-05, 1.0]
   ],
-  "image": "curve_drafts_2026-12-31/images/CC-2021-GB-0009.jpg",
+  "image": "tidy_keeps_2026-12-31/redraw/images/CC-2021-GB-0009.jpg",
   "lines_tracer_shapes": 52,
   "round_affine": [
    [0.9974631849077937, -0.0011342676833164735, 2.1073235363691083],
@@ -54,7 +54,7 @@
    },
    "small_discs": 0,
    "paths": 46,
-   "moved_over_areas": 46,
+   "moved_over_areas": 47,
    "curves_seen": 0,
    "curves_copied": 0,
    "curves_not_in_photo": 3,
@@ -68,9 +68,9 @@
     "points": 147,
     "distinct": 44,
     "sets_made_exact": 11,
-    "disagree_pct_before": 6.42
+    "disagree_pct_before": 6.38
    },
-   "disagree_pct": 6.54,
+   "disagree_pct": 6.49,
    "construction_found": {
     "lines": 56,
     "circles": 18
@@ -318,27 +318,19 @@
     "id": "circle01"
    },
    {
-    "type": "path",
-    "points": [
-     [-7.447, -25.732],
-     [-10.301, -23.076]
-    ],
-    "width": 0.49,
-    "id": "path01"
-   },
-   {
     "type": "polygon",
     "points": [
      [1.109, 28.965],
      [6.247, 25.998],
-     [7.304, 24.792],
+     [7.271, 24.885],
      [7.835, 25.196],
      [9.628, 24.576],
      [25.776, 14.055],
-     [25.722, 6.302],
+     [25.705, 7.424],
+     [25.253, 5.98],
      [26.164, 3.784],
      [25.127, -15.461],
-     [18.385, -19.29],
+     [18.464, -19.342],
      [18.664, -19.751],
      [9.666, -24.212],
      [7.854, -25.468],
@@ -351,7 +343,7 @@
      [-9.848, -24.856],
      [-25.996, -14.335],
      [-25.925, -7.704],
-     [-25.409, -6.185],
+     [-25.473, -6.26],
      [-26.423, -4.74],
      [-25.347, 15.181],
      [-17.511, 19.292],
@@ -360,6 +352,7 @@
     ],
     "fill": "standing",
     "mids": [
+     null,
      null,
      null,
      null,
@@ -391,6 +384,15 @@
     ],
     "err": 0.129,
     "id": "area01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-7.453, -25.827],
+     [-10.301, -23.076]
+    ],
+    "width": 0.49,
+    "id": "path01"
    },
    {
     "type": "path",
@@ -773,7 +775,7 @@
    {
     "type": "path",
     "points": [
-     [18.385, -19.29],
+     [18.464, -19.342],
      [14.657, -20.434]
     ],
     "width": 0.49,
@@ -782,7 +784,7 @@
    {
     "type": "path",
     "points": [
-     [7.227, 25.452],
+     [7.233, 25.547],
      [10.081, 22.796]
     ],
     "width": 0.49,

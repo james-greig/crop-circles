@@ -823,9 +823,6 @@ class ExactShapes(unittest.TestCase):
         self.assertEqual(vz.replicate(sh, (0.0, 0.0), 2, score=score), 0)
         self.assertEqual([t["points"] for t in sh], keep)
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 @unittest.skipIf(vz is None, "needs numpy and OpenCV (the tracing environment)")
 class ThinCurves(unittest.TestCase):
@@ -1435,3 +1432,7 @@ class NoNameTwice(unittest.TestCase):
             elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
                 names[node.name] += 1
         self.assertEqual([n for n, k in names.items() if k > 1], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
