@@ -1,0 +1,1190 @@
+{
+ "formation_id": "CC-1995-GB-0130",
+ "status": "draft",
+ "note": "The curved arms have small false corners along their edges, and some of their tips are blunted.",
+ "traced_at": "2026-12-31T08:17:39+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.8449998543282136,
+  "centre_px": [
+   358.33402583887414,
+   357.8534943071095
+  ],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 4.18,
+   "brightness_separation_sd": 4.07,
+   "weights_rgb": [
+    -0.205,
+    0.813,
+    0.545
+   ],
+   "band_px": [
+    232.0,
+    290.0
+   ]
+  },
+  "h_out": [
+   [
+    1.060649244,
+    0.1009134374,
+    -10.08902735
+   ],
+   [
+    0.04077261359,
+    1.339975479,
+    -9.298644433
+   ],
+   [
+    6.98263764e-06,
+    0.0001481379343,
+    1.0
+   ]
+  ],
+  "image": "trial_2026-12-31_batch2/images/CC-1995-GB-0130.jpg",
+  "lines_tracer_shapes": 18,
+  "round_affine": null,
+  "vectorise": {
+   "out_of_round_pct": 0.12,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 24596,
+    "placed_px": 24596,
+    "moved_px": 3192,
+    "net_px": 1490
+   },
+   "tracks_not_found": [],
+   "thin_crop": {
+    "length_m": 0.0,
+    "added_px": 0,
+    "lines_m": 0.0,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 0.0,
+    "wandering_m": 0.0
+   },
+   "symmetry": {
+    "order": 5,
+    "mirror": null,
+    "score": 0.767,
+    "mirror_score": 0.177,
+    "centre": [
+     0.06,
+     -0.28
+    ],
+    "applied": true,
+    "ring_centres": [
+     [
+      0.0,
+      10.2,
+      [
+       -0.04,
+       0.12
+      ]
+     ],
+     [
+      10.2,
+      20.4,
+      [
+       0.06,
+       -0.28
+      ]
+     ],
+     [
+      20.4,
+      30.7,
+      [
+       0.06,
+       -0.28
+      ]
+     ]
+    ],
+    "rings_as_seen": 0
+   },
+   "small_discs": 0,
+   "paths": 0,
+   "curves_seen": 0,
+   "curves_copied": 0,
+   "widths": {
+    "measured": 0,
+    "uncertain": 0,
+    "blur_px": 2.69
+   },
+   "curves": 0,
+   "exact": {
+    "points": 55,
+    "distinct": 29,
+    "sets_made_exact": 0,
+    "disagree_pct_before": 3.3
+   },
+   "disagree_pct": 3.5,
+   "construction_found": {
+    "lines": 20,
+    "circles": 6
+   },
+   "shared_lines": 15,
+   "shared_arcs": 3,
+   "edge_rms_m": 0.086,
+   "circles": [
+    30.62,
+    9.16,
+    3.0
+   ],
+   "left_to_polygons": 0.0723
+  },
+  "construction": [
+   {
+    "type": "circle",
+    "cx": -0.012,
+    "cy": 0.015,
+    "r": 10.182,
+    "used_m": 50.4,
+    "rms_m": 0.062
+   },
+   {
+    "type": "circle",
+    "cx": 25.884,
+    "cy": 11.492,
+    "r": 37.687,
+    "used_m": 26.8,
+    "rms_m": 0.094
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -12.813,
+      -1.346
+     ],
+     [
+      -16.098,
+      -7.849
+     ]
+    ],
+    "used_m": 7.3,
+    "rms_m": 0.103
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      18.198,
+      -3.268
+     ],
+     [
+      9.078,
+      -7.97
+     ]
+    ],
+    "used_m": 10.3,
+    "rms_m": 0.112
+   },
+   {
+    "type": "circle",
+    "cx": -13.964,
+    "cy": -24.278,
+    "r": 36.995,
+    "used_m": 25.8,
+    "rms_m": 0.106
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      3.298,
+      19.409
+     ],
+     [
+      3.185,
+      15.601
+     ]
+    ],
+    "used_m": 3.8,
+    "rms_m": 0.117
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -10.755,
+      -10.672
+     ],
+     [
+      -14.387,
+      -14.277
+     ]
+    ],
+    "used_m": 5.1,
+    "rms_m": 0.125
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      6.674,
+      -13.967
+     ],
+     [
+      9.271,
+      -19.006
+     ]
+    ],
+    "used_m": 5.7,
+    "rms_m": 0.127
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      20.427,
+      2.878
+     ],
+     [
+      17.253,
+      2.041
+     ]
+    ],
+    "used_m": 3.3,
+    "rms_m": 0.113
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -16.122,
+      -7.837
+     ],
+     [
+      -18.3,
+      -16.171
+     ]
+    ],
+    "used_m": 8.6,
+    "rms_m": 0.097
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -16.018,
+      -17.842
+     ],
+     [
+      -17.503,
+      -21.987
+     ]
+    ],
+    "used_m": 4.5,
+    "rms_m": 0.121
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      9.347,
+      -19.027
+     ],
+     [
+      15.174,
+      -23.722
+     ]
+    ],
+    "used_m": 7.5,
+    "rms_m": 0.103
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -26.042,
+      9.66
+     ],
+     [
+      -20.207,
+      9.547
+     ]
+    ],
+    "used_m": 6.0,
+    "rms_m": 0.114
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -18.424,
+      -16.189
+     ],
+     [
+      -18.395,
+      -22.056
+     ]
+    ],
+    "used_m": 5.9,
+    "rms_m": 0.084
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      26.046,
+      6.208
+     ],
+     [
+      22.178,
+      3.71
+     ]
+    ],
+    "used_m": 4.0,
+    "rms_m": 0.098
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      2.106,
+      25.626
+     ],
+     [
+      2.754,
+      23.333
+     ]
+    ],
+    "used_m": 2.4,
+    "rms_m": 0.112
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      3.073,
+      15.61
+     ],
+     [
+      2.071,
+      11.349
+     ]
+    ],
+    "used_m": 4.4,
+    "rms_m": 0.068
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      5.352,
+      23.352
+     ],
+     [
+      8.539,
+      16.058
+     ]
+    ],
+    "used_m": 8.0,
+    "rms_m": 0.124
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-1995-GB-0130",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.23,
+  "scale_rel_err": 0.10089380555812136,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2014/07/1995_07_15_kingsclere-hampshire-wheat-oh-35mm-neg-sca.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; idealised: map averaged over 5-fold turns; camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k +0.0227, scale sd 0.7%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 10% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 0.67
+  },
+  "shapes": [
+   {
+    "type": "circle",
+    "cx": 0.06,
+    "cy": -0.28,
+    "r": 30.622,
+    "fill": "flat",
+    "id": "circle01"
+   },
+   {
+    "type": "circle",
+    "cx": -0.04,
+    "cy": 0.12,
+    "r": 9.163,
+    "fill": "standing",
+    "id": "circle02"
+   },
+   {
+    "type": "circle",
+    "cx": -0.04,
+    "cy": 0.12,
+    "r": 3.002,
+    "fill": "flat",
+    "id": "circle03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -6.589,
+      -7.771
+     ],
+     [
+      15.205,
+      -24.625
+     ],
+     [
+      15.162,
+      -23.616
+     ],
+     [
+      9.317,
+      -18.896
+     ],
+     [
+      6.005,
+      -12.667
+     ],
+     [
+      4.973,
+      -10.112
+     ],
+     [
+      3.871,
+      -9.485
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     [
+      2.678,
+      -18.306
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -1.259,
+      -10.297
+     ]
+    ],
+    "err": 0.086,
+    "id": "area01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      26.219,
+      6.32
+     ],
+     [
+      21.123,
+      3.087
+     ],
+     [
+      16.585,
+      1.828
+     ],
+     [
+      10.273,
+      1.267
+     ],
+     [
+      5.13,
+      -8.919
+     ],
+     [
+      9.08,
+      -7.969
+     ],
+     [
+      18.013,
+      -3.361
+     ],
+     [
+      24.704,
+      2.2
+     ],
+     [
+      27.893,
+      6.601
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     null,
+     null,
+     [
+      9.179,
+      -4.63
+     ],
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "err": 0.094,
+    "id": "area02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -11.167,
+      1.387
+     ],
+     [
+      -12.908,
+      -1.269
+     ],
+     [
+      -16.275,
+      -8.34
+     ],
+     [
+      -18.419,
+      -16.772
+     ],
+     [
+      -18.413,
+      -22.207
+     ],
+     [
+      -17.467,
+      -21.854
+     ],
+     [
+      -15.655,
+      -16.595
+     ],
+     [
+      -14.172,
+      -14.064
+     ],
+     [
+      -10.876,
+      -10.55
+     ],
+     [
+      -7.773,
+      -7.991
+     ],
+     [
+      -7.517,
+      -6.749
+     ],
+     [
+      -9.973,
+      2.473
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -9.874,
+      -2.121
+     ],
+     null
+    ],
+    "err": 0.08,
+    "id": "area03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      1.594,
+      29.214
+     ],
+     [
+      2.2,
+      25.296
+     ],
+     [
+      3.184,
+      22.156
+     ],
+     [
+      3.367,
+      20.793
+     ],
+     [
+      3.162,
+      16.088
+     ],
+     [
+      1.745,
+      9.911
+     ],
+     [
+      9.843,
+      1.872
+     ],
+     [
+      9.97,
+      8.143
+     ],
+     [
+      8.538,
+      15.842
+     ],
+     [
+      4.925,
+      24.329
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      7.015,
+      7.049
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "err": 0.085,
+    "id": "area04"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [
+      -26.502,
+      10.513
+     ],
+     [
+      -25.875,
+      9.723
+     ],
+     [
+      -20.312,
+      9.624
+     ],
+     [
+      -18.371,
+      9.339
+     ],
+     [
+      -13.902,
+      7.375
+     ],
+     [
+      -9.112,
+      4.472
+     ],
+     [
+      -0.422,
+      10.113
+     ]
+    ],
+    "fill": "standing",
+    "mids": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -5.617,
+      8.516
+     ],
+     [
+      -13.405,
+      12.713
+     ]
+    ],
+    "err": 0.088,
+    "id": "area05"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [
+      -49.247,
+      106.792
+     ],
+     [
+      57.212,
+      -102.745
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [
+      -70.542,
+      94.093
+     ],
+     [
+      35.358,
+      -112.159
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [
+      -25.714,
+      114.754
+     ],
+     [
+      77.382,
+      -88.554
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ],
+  "idealised": {
+   "rotation": 5,
+   "mirror_deg": null,
+   "centre": [
+    0.06,
+    -0.28
+   ],
+   "score": 0.767,
+   "mirror_score": 0.177
+  },
+  "measured": {
+   "shapes": [
+    {
+     "type": "ring",
+     "cx": -0.011,
+     "cy": 0.059,
+     "r_in": 9.177,
+     "r_out": 30.635,
+     "id": "ring01"
+    },
+    {
+     "type": "circle",
+     "cx": -0.141,
+     "cy": 0.019,
+     "r": 3.019,
+     "fill": "flat",
+     "id": "circle01"
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [
+       2.019,
+       28.702
+      ],
+      [
+       1.497,
+       27.495
+      ],
+      [
+       2.192,
+       25.082
+      ],
+      [
+       2.223,
+       24.432
+      ],
+      [
+       2.891,
+       22.859
+      ],
+      [
+       3.119,
+       21.859
+      ],
+      [
+       2.996,
+       15.469
+      ],
+      [
+       1.97,
+       12.52
+      ],
+      [
+       1.939,
+       12.475
+      ],
+      [
+       1.899,
+       10.106
+      ],
+      [
+       9.724,
+       2.966
+      ],
+      [
+       10.216,
+       4.099
+      ],
+      [
+       10.249,
+       9.085
+      ],
+      [
+       8.238,
+       17.652
+      ],
+      [
+       5.202,
+       24.175
+      ],
+      [
+       3.397,
+       27.082
+      ]
+     ],
+     "fill": "standing",
+     "mids": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      [
+       6.807,
+       7.627
+      ],
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "err": 0.119,
+     "id": "area01"
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [
+       -7.58,
+       -6.908
+      ],
+      [
+       -3.212,
+       -12.816
+      ],
+      [
+       1.918,
+       -17.929
+      ],
+      [
+       9.508,
+       -22.611
+      ],
+      [
+       10.787,
+       -23.243
+      ],
+      [
+       15.867,
+       -24.779
+      ],
+      [
+       4.359,
+       -9.148
+      ]
+     ],
+     "fill": "standing",
+     "mids": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      [
+       8.824,
+       -17.913
+      ],
+      [
+       -1.979,
+       -9.991
+      ]
+     ],
+     "err": 0.122,
+     "id": "area02"
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [
+       27.736,
+       6.66
+      ],
+      [
+       23.421,
+       3.581
+      ],
+      [
+       21.241,
+       2.97
+      ],
+      [
+       19.721,
+       2.356
+      ],
+      [
+       15.437,
+       1.578
+      ],
+      [
+       10.047,
+       1.463
+      ],
+      [
+       5.605,
+       -8.435
+      ],
+      [
+       6.953,
+       -8.441
+      ],
+      [
+       8.132,
+       -7.951
+      ],
+      [
+       10.796,
+       -7.188
+      ],
+      [
+       18.111,
+       -3.381
+      ],
+      [
+       20.174,
+       -1.582
+      ],
+      [
+       20.174,
+       -1.582
+      ],
+      [
+       27.259,
+       4.594
+      ],
+      [
+       28.415,
+       5.417
+      ],
+      [
+       28.009,
+       6.661
+      ]
+     ],
+     "fill": "standing",
+     "mids": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      [
+       9.246,
+       -4.123
+      ],
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "err": 0.119,
+     "id": "area03"
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [
+       -13.994,
+       12.411
+      ],
+      [
+       -19.784,
+       11.731
+      ],
+      [
+       -26.169,
+       9.996
+      ],
+      [
+       -28.604,
+       8.791
+      ],
+      [
+       -23.309,
+       9.424
+      ],
+      [
+       -20.633,
+       9.182
+      ],
+      [
+       -14.574,
+       7.31
+      ],
+      [
+       -9.348,
+       4.432
+      ],
+      [
+       -2.099,
+       10.103
+      ],
+      [
+       -1.454,
+       10.896
+      ],
+      [
+       -7.348,
+       11.903
+      ]
+     ],
+     "fill": "standing",
+     "mids": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      [
+       -6.397,
+       8.128
+      ],
+      null,
+      null,
+      null
+     ],
+     "err": 0.086,
+     "id": "area04"
+    },
+    {
+     "type": "polygon",
+     "points": [
+      [
+       -11.209,
+       0.793
+      ],
+      [
+       -14.066,
+       -4.058
+      ],
+      [
+       -16.393,
+       -10.522
+      ],
+      [
+       -16.393,
+       -10.522
+      ],
+      [
+       -17.554,
+       -13.747
+      ],
+      [
+       -17.92,
+       -20.008
+      ],
+      [
+       -17.777,
+       -22.233
+      ],
+      [
+       -17.234,
+       -23.534
+      ],
+      [
+       -16.948,
+       -21.629
+      ],
+      [
+       -16.654,
+       -19.599
+      ],
+      [
+       -15.528,
+       -15.272
+      ],
+      [
+       -7.534,
+       -6.957
+      ],
+      [
+       -10.25,
+       1.308
+      ]
+     ],
+     "fill": "standing",
+     "mids": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      [
+       -15.815,
+       -17.512
+      ],
+      null,
+      [
+       -9.814,
+       -3.128
+      ],
+      null
+     ],
+     "err": 0.227,
+     "id": "area05"
+    }
+   ]
+  }
+ }
+}
