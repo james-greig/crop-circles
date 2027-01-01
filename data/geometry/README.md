@@ -151,6 +151,9 @@ Five more were added on 2027-01-01, corrected from a circle inside the design (`
 CC-2018-GB-0030, CC-2023-GB-0017, CC-2024-GB-0004, CC-2024-GB-0008 (measured layer only) and CC-2026-GB-0008. Their corrections are kept in the private cache only
 (`trial_2027-01-01_inner`).
 
+CC-2016-GB-0009 (measured layer only) was added on 2027-01-02, once the finder could use the tractor tracks marked on it (`docs/notes/refused-tracks-2027-01.md`), traced by main
+6e21f2d. Its correction is kept in the private cache only (`trial_2027-01-02_two`).
+
 ## <formation id>.json
 
 An accepted trace: the `design` of its draft, with `source.reviewed` true

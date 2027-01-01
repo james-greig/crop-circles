@@ -70,3 +70,12 @@ CC-1998-GB-0051 gains nothing: its other pairs are too faint, and letting them i
 Also tried: leaving out the whole outlined design rather than the marked circle. It brought no true tramline and one false one, so it is not in.
 
 All 1,015 tests were run on the final code: none fails, 2 are skipped. No saved correction, trace or drawing was changed.
+
+## The two traced (2 January 2027)
+
+The two that gained a usable size were traced by main 6e21f2d on the same marks; both sizes came out as in the table above.
+
+- **CC-2016-GB-0009: a draft, with faults, shown as measured.** Evening out took the six-fold design for two-fold (score 0.48) and made the middle disc oval; the marked ring is round to 0.3% after the
+  correction, so the correction is not the cause. Most of the thin outer ring and three of the six thin outer arcs are missing, so the width of the drawing (45.9 m) is less than the ring's 52.2 m.
+- **CC-2017-GB-0033: not usable, not saved.** Nine scraps are drawn, mostly shadow along the edges of the laid crop; the floor itself, nearly the colour of the standing crop, is missed.
+  The causes are read by eye, not tested. Its path also runs off the top of the photo.
