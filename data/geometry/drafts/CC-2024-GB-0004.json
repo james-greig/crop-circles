@@ -1,0 +1,784 @@
+{
+ "formation_id": "CC-2024-GB-0004",
+ "status": "draft",
+ "note": "The four small rings are broken and partly drawn as straight pieces, and the corners of the double outline are open. A few short pieces are tractor track.",
+ "traced_at": "2027-01-01T01:28:20+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.5721828326246695,
+  "centre_px": [170.69867856007022, 214.41200362742165],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 1.93,
+   "brightness_separation_sd": 1.91,
+   "weights_rgb": [0.671, -0.622, 0.404],
+   "band_px": [48.2, 55.2]
+  },
+  "h_out": [
+   [1.01631812, 0.03083680711, 9.176189533],
+   [0.02329447409, 1.051880738, 6.679375017],
+   [-2.016383742e-06, 1.286473597e-05, 1.0]
+  ],
+  "image": "trial_2027-01-01_inner/images/CC-2024-GB-0004.jpg",
+  "extent": [
+   [255.6, 101.7],
+   [426.3, 106.4],
+   [468.0, 71.9],
+   [544.7, 73.7],
+   [588.0, 110.1],
+   [762.3, 120.5],
+   [782.3, 303.9],
+   [817.3, 339.6],
+   [819.1, 435.7],
+   [782.3, 473.1],
+   [786.1, 635.3],
+   [600.1, 654.6],
+   [558.7, 691.9],
+   [482.6, 690.0],
+   [439.4, 647.2],
+   [274.9, 640.5],
+   [257.2, 460.6],
+   [215.2, 416.2],
+   [212.7, 325.4],
+   [256.1, 288.0]
+  ],
+  "lines_tracer_shapes": 1,
+  "round_affine": null,
+  "vectorise": {
+   "out_of_round_pct": 0.0,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 43405,
+    "placed_px": 43400,
+    "moved_px": 4599,
+    "net_px": 799
+   },
+   "tracks_looked_for_again": 1,
+   "tracks_not_found": [
+    "tramline4"
+   ],
+   "thin_crop": {
+    "length_m": 4.3,
+    "added_px": 371,
+    "lines_m": 43.0,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 33.5,
+    "wandering_m": 15.4
+   },
+   "beyond_ring": {
+    "reach_m": 37.2,
+    "ring_m": 4.3,
+    "flattened_m2": 197.6
+   },
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.395,
+    "centre": [-0.8, 0.3],
+    "applied": false
+   },
+   "curved_paths": 3,
+   "ring_arcs": 5,
+   "thin_arcs": 2,
+   "small_discs": 0,
+   "paths": 39,
+   "widths": {
+    "measured": 44,
+    "uncertain": 5,
+    "blur_px": 2.52
+   },
+   "curves": 0,
+   "disagree_pct": 3.59,
+   "construction_found": {
+    "lines": 25,
+    "circles": 14
+   },
+   "shared_lines": 2,
+   "shared_arcs": 8,
+   "edge_rms_m": 0.111,
+   "circles": [],
+   "left_to_polygons": 0.0258
+  },
+  "construction": [
+   {
+    "type": "line",
+    "points": [
+     [11.561, 15.415],
+     [10.867, 15.41]
+    ],
+    "used_m": 0.7,
+    "rms_m": 0.108
+   },
+   {
+    "type": "line",
+    "points": [
+     [18.878, -15.872],
+     [19.716, -15.887]
+    ],
+    "used_m": 0.8,
+    "rms_m": 0.056
+   },
+   {
+    "type": "circle",
+    "cx": 14.885,
+    "cy": 15.159,
+    "r": 4.0,
+    "used_m": 7.2,
+    "rms_m": 0.075
+   },
+   {
+    "type": "circle",
+    "cx": 0.259,
+    "cy": -0.069,
+    "r": 3.997,
+    "used_m": 5.1,
+    "rms_m": 0.055
+   },
+   {
+    "type": "circle",
+    "cx": 15.738,
+    "cy": -15.914,
+    "r": 4.056,
+    "used_m": 5.6,
+    "rms_m": 0.108
+   },
+   {
+    "type": "circle",
+    "cx": 14.882,
+    "cy": 15.1,
+    "r": 3.386,
+    "used_m": 7.8,
+    "rms_m": 0.121
+   },
+   {
+    "type": "circle",
+    "cx": 0.403,
+    "cy": 0.026,
+    "r": 3.492,
+    "used_m": 3.0,
+    "rms_m": 0.093
+   },
+   {
+    "type": "circle",
+    "cx": 15.57,
+    "cy": -15.855,
+    "r": 3.343,
+    "used_m": 5.6,
+    "rms_m": 0.124
+   },
+   {
+    "type": "circle",
+    "cx": 14.682,
+    "cy": 16.077,
+    "r": 4.74,
+    "used_m": 0.8,
+    "rms_m": 0.13
+   },
+   {
+    "type": "circle",
+    "cx": -0.827,
+    "cy": -0.744,
+    "r": 4.423,
+    "used_m": 2.3,
+    "rms_m": 0.096
+   }
+  ],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2024-GB-0004",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.21,
+  "scale_rel_err": 0.1325481044753187,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2024/07/1.-Normanton-Down-14-07-24-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k -0.0174, scale sd 4.3%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 13% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 4.35
+  },
+  "shapes": [
+   {
+    "type": "arc",
+    "cx": 16.029,
+    "cy": 0.065,
+    "r_in": 20.251,
+    "r_out": 20.375,
+    "a0": 323.3,
+    "a1": 329.95,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc01"
+   },
+   {
+    "type": "arc",
+    "cx": 16.029,
+    "cy": 0.065,
+    "r_in": 19.84,
+    "r_out": 19.947,
+    "a0": 271.87,
+    "a1": 272.88,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc02"
+   },
+   {
+    "type": "arc",
+    "cx": 16.029,
+    "cy": 0.065,
+    "r_in": 20.061,
+    "r_out": 20.521,
+    "a0": 149.44,
+    "a1": 157.71,
+    "fill": "flat",
+    "id": "arc03"
+   },
+   {
+    "type": "arc",
+    "cx": 16.029,
+    "cy": 0.065,
+    "r_in": 20.073,
+    "r_out": 20.591,
+    "a0": 84.71,
+    "a1": 94.59,
+    "fill": "flat",
+    "id": "arc04"
+   },
+   {
+    "type": "arc",
+    "cx": 16.029,
+    "cy": 0.065,
+    "r_in": 20.006,
+    "r_out": 20.456,
+    "a0": 33.08,
+    "a1": 37.51,
+    "fill": "flat",
+    "id": "arc05"
+   },
+   {
+    "type": "arc",
+    "cx": 23.957,
+    "cy": -19.017,
+    "r_in": 35.811,
+    "r_out": 36.348,
+    "a0": 78.37,
+    "a1": 96.32,
+    "fill": "flat",
+    "id": "arc06"
+   },
+   {
+    "type": "arc",
+    "cx": 0.115,
+    "cy": 0.091,
+    "r_in": 3.281,
+    "r_out": 3.81,
+    "a0": 87.72,
+    "a1": 163.24,
+    "fill": "flat",
+    "id": "arc07"
+   },
+   {
+    "type": "path",
+    "points": [
+     [4.82, -16.235],
+     [12.46, -16.257]
+    ],
+    "width": 0.634,
+    "id": "path01"
+   },
+   {
+    "type": "path",
+    "points": [
+     [19.189, -16.277],
+     [31.706, -16.312]
+    ],
+    "width": 0.645,
+    "id": "path02"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-0.509, 15.661],
+     [-0.127, 3.454]
+    ],
+    "width": 0.662,
+    "id": "path03"
+   },
+   {
+    "type": "path",
+    "points": [
+     [0.098, -3.736],
+     [0.472, -15.667]
+    ],
+    "width": 0.725,
+    "id": "path04"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-0.634, 16.009],
+     [11.319, 15.647]
+    ],
+    "width": 0.555,
+    "id": "path05"
+   },
+   {
+    "type": "path",
+    "points": [
+     [18.043, 15.444],
+     [30.5, 15.067]
+    ],
+    "width": 0.58,
+    "id": "path06"
+   },
+   {
+    "type": "path",
+    "points": [
+     [0.43, -15.846],
+     [5.621, -15.843]
+    ],
+    "width": 0.601,
+    "id": "path07"
+   },
+   {
+    "type": "path",
+    "points": [
+     [0.519, -17.755],
+     [11.032, -17.857]
+    ],
+    "width": 0.731,
+    "id": "path08"
+   },
+   {
+    "type": "path",
+    "points": [
+     [20.55, -17.949],
+     [32.204, -18.062]
+    ],
+    "width": 0.645,
+    "id": "path09"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-0.902, 17.405],
+     [9.747, 17.164]
+    ],
+    "width": 0.559,
+    "id": "path10"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-1.88, 16.524],
+     [-1.641, 4.994]
+    ],
+    "width": 0.669,
+    "id": "path11"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-1.438, -4.767],
+     [-1.194, -16.521]
+    ],
+    "width": 0.65,
+    "id": "path12"
+   },
+   {
+    "type": "path",
+    "points": [
+     [32.221, 15.107],
+     [32.53, 4.094]
+    ],
+    "width": 0.675,
+    "id": "path13"
+   },
+   {
+    "type": "path",
+    "points": [
+     [32.806, -5.772],
+     [33.115, -16.791]
+    ],
+    "width": 0.648,
+    "id": "path14"
+   },
+   {
+    "type": "path",
+    "points": [
+     [31.439, -16.387],
+     [31.039, -4.713]
+    ],
+    "width": 0.641,
+    "id": "path15"
+   },
+   {
+    "type": "path",
+    "points": [
+     [30.768, 3.205],
+     [30.359, 15.16]
+    ],
+    "width": 0.651,
+    "id": "path16"
+   },
+   {
+    "type": "path",
+    "points": [
+     [29.676, 12.028],
+     [27.229, 7.797]
+    ],
+    "width": 0.472,
+    "width_uncertain": true,
+    "id": "path17"
+   },
+   {
+    "type": "path",
+    "points": [
+     [19.941, -20.396],
+     [14.596, -21.594]
+    ],
+    "width": 0.688,
+    "id": "path18"
+   },
+   {
+    "type": "path",
+    "points": [
+     [10.662, -18.633],
+     [15.365, -21.516]
+    ],
+    "width": 0.677,
+    "id": "path19"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-0.112, 4.234],
+     [3.544, 1.986]
+    ],
+    "width": 0.717,
+    "id": "path20"
+   },
+   {
+    "type": "path",
+    "points": [
+     [26.48, -0.755],
+     [29.075, -4.134]
+    ],
+    "width": 0.67,
+    "id": "path21"
+   },
+   {
+    "type": "path",
+    "points": [
+     [26.667, -1.195],
+     [28.208, 2.875]
+    ],
+    "width": 0.557,
+    "id": "path22"
+   },
+   {
+    "type": "path",
+    "points": [
+     [11.764, -16.163],
+     [13.529, -19.056]
+    ],
+    "width": 0.722,
+    "id": "path23"
+   },
+   {
+    "type": "path",
+    "points": [
+     [13.378, 19.18],
+     [10.82, 15.79]
+    ],
+    "width": 0.586,
+    "id": "path24"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-3.607, 1.818],
+     [-2.955, -2.745]
+    ],
+    "width": 0.677,
+    "id": "path25"
+   },
+   {
+    "type": "path",
+    "points": [
+     [18.371, -19.237],
+     [13.398, -19.548]
+    ],
+    "width": 0.7,
+    "id": "path26"
+   },
+   {
+    "type": "path",
+    "points": [
+     [21.042, -18.006],
+     [19.075, -20.569]
+    ],
+    "width": 0.695,
+    "id": "path27"
+   },
+   {
+    "type": "path",
+    "points": [
+     [13.045, 18.775],
+     [16.469, 18.8]
+    ],
+    "width": 0.576,
+    "id": "path28"
+   },
+   {
+    "type": "path",
+    "points": [
+     [30.847, 3.536],
+     [34.439, 1.063]
+    ],
+    "width": 0.733,
+    "id": "path29"
+   },
+   {
+    "type": "path",
+    "points": [
+     [18.294, 17.044],
+     [18.497, 12.587]
+    ],
+    "width": 0.748,
+    "id": "path30"
+   },
+   {
+    "type": "path",
+    "points": [
+     [33.341, -3.641],
+     [31.171, -4.652]
+    ],
+    "width": 0.544,
+    "id": "path31"
+   },
+   {
+    "type": "path",
+    "points": [
+     [15.576, -11.917],
+     [11.888, -13.636]
+    ],
+    "width": 0.6,
+    "id": "path32"
+   },
+   {
+    "type": "path",
+    "points": [
+     [3.413, -3.114],
+     [0.079, -3.739]
+    ],
+    "width": 0.533,
+    "id": "path33"
+   },
+   {
+    "type": "path",
+    "points": [
+     [-3.077, -2.066],
+     [0.008, -4.252]
+    ],
+    "width": 0.703,
+    "id": "path34"
+   },
+   {
+    "type": "path",
+    "points": [
+     [18.563, 12.992],
+     [14.629, 10.98]
+    ],
+    "width": 0.508,
+    "id": "path35"
+   },
+   {
+    "type": "path",
+    "points": [
+     [34.044, 1.464],
+     [34.357, -1.897]
+    ],
+    "width": 0.675,
+    "id": "path36"
+   },
+   {
+    "type": "path",
+    "points": [
+     [12.501, -13.388],
+     [11.625, -16.274]
+    ],
+    "width": 0.644,
+    "width_uncertain": true,
+    "id": "path37"
+   },
+   {
+    "type": "path",
+    "points": [
+     [30.75, 3.2],
+     [28.018, 2.516]
+    ],
+    "width": 0.604,
+    "id": "path38"
+   },
+   {
+    "type": "path",
+    "points": [
+     [20.072, -16.386],
+     [17.677, -19.27]
+    ],
+    "width": 0.822,
+    "id": "path39"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [15.23, -12.529],
+     [18.913, -15.872],
+     [19.794, -15.888],
+     [16.355, -11.906]
+    ],
+    "fill": "flat",
+    "mids": [
+     [17.817, -13.38],
+     null,
+     [18.808, -13.263],
+     null
+    ],
+    "err": 0.11,
+    "id": "area01"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [10.893, 15.411],
+     [12.909, 11.681],
+     [14.632, 11.35],
+     [11.511, 15.414]
+    ],
+    "fill": "flat",
+    "mids": [
+     [11.366, 13.257],
+     [13.754, 11.428],
+     [12.305, 12.904],
+     null
+    ],
+    "err": 0.111,
+    "id": "area02"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [3.143, 1.606],
+     [3.523, -1.542],
+     [2.857, -2.808],
+     [3.824, 1.614]
+    ],
+    "fill": "flat",
+    "mids": [
+     [3.527, 0.032],
+     [3.158, -2.119],
+     [4.188, -0.805],
+     null
+    ],
+    "err": 0.096,
+    "id": "area03"
+   },
+   {
+    "type": "polygon",
+    "points": [
+     [16.526, 18.492],
+     [17.834, 16.76],
+     [18.039, 17.619]
+    ],
+    "fill": "flat",
+    "mids": [
+     [17.203, 17.567],
+     null,
+     [17.409, 18.262]
+    ],
+    "err": 0.126,
+    "id": "area04"
+   },
+   {
+    "type": "arc",
+    "cx": 0.278,
+    "cy": 0.057,
+    "r_in": 4.998,
+    "r_out": 5.674,
+    "a0": 109.2,
+    "a1": 253.16,
+    "fill": "flat",
+    "width_uncertain": true,
+    "id": "arc08"
+   },
+   {
+    "type": "arc",
+    "cx": 14.688,
+    "cy": 15.113,
+    "r_in": 5.136,
+    "r_out": 5.687,
+    "a0": 18.04,
+    "a1": 161.34,
+    "fill": "flat",
+    "id": "arc09"
+   },
+   {
+    "type": "arc",
+    "cx": 30.294,
+    "cy": -0.764,
+    "r_in": 5.347,
+    "r_out": 5.974,
+    "a0": 293.32,
+    "a1": 428.0,
+    "fill": "flat",
+    "id": "arc10"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [37.008, 85.084],
+     [-53.387, -75.886]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [62.206, 68.843],
+     [-26.321, -88.972]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [82.047, 43.327],
+     [5.947, -92.593]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline4",
+    "type": "path",
+    "points": [
+     [6.837, 92.532],
+     [-75.388, -54.088]
+    ],
+    "width": 0.25,
+    "found": "predicted from spacing"
+   }
+  ]
+ }
+}

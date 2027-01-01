@@ -140,12 +140,16 @@ CC-2015-GB-0021, CC-2015-GB-0025, CC-2016-GB-0038, CC-2018-GB-0007 and CC-2023-G
 CC-2019-GB-0005, CC-2019-GB-0009, CC-2019-GB-0018, CC-2020-GB-0003 and CC-2025-GB-0002.
 Their corrections were not reviewed by a person and are kept in the private cache only (`trial_2026-12-31_batch2`).
 
-Four more were added that day, corrected from a circle inside the design with an extent marked round the whole (same note, last section), and traced by main
+Four more were added that day, corrected from a circle inside the design with an extent marked round the whole (same note, "Four more"), and traced by main
 2af5f10: CC-2020-GB-0035, CC-2022-GB-0013, CC-2022-GB-0014 (measured layer only) and CC-2025-XX-0001. Their corrections are kept in the private cache only
 (`trial_2026-12-31_sixteen`).
 
 CC-2026-GB-0012, not usable in the second batch, was added on 2027-01-01 from the same correction, by a tracer that evens out light changing across the
 field (`docs/notes/light-on-laid-crop-2026-12.md`).
+
+Five more were added on 2027-01-01, corrected from a circle inside the design (`docs/notes/second-batch-2026-12.md`, "Five more") and traced by main 828187c:
+CC-2018-GB-0030, CC-2023-GB-0017, CC-2024-GB-0004, CC-2024-GB-0008 (measured layer only) and CC-2026-GB-0008. Their corrections are kept in the private cache only
+(`trial_2027-01-01_inner`).
 
 ## <formation id>.json
 
