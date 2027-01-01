@@ -291,6 +291,30 @@ class Wired(unittest.TestCase):
         self.assertIsNone(rec["result"]["lens"])
         self.assertEqual(len(self.rectify.camera_tracks(rec, self.path)), len(cam["kept"]))
 
+    def test_where_the_gauges_disagree_the_marked_tramlines_are_used(self):
+        good = tracks_through(self.cam, (-16.0, 14.0, 24.0))
+        bad = tracks_through(self.cam, (-28.0,), gauge=2.9) + tracks_through(self.cam, (3.0,), gauge=1.2)
+        w, h = self.size
+
+        def entries(source):
+            return [{"ok": True, "source": "found", "tracks_px": t} for t in bad] + \
+                [{"ok": True, "source": source, "tracks_px": t} for t in good]
+        cam, why = self.rectify.camera_correction([ring_through(self.cam)], [entries("marked")], [False], w, h, draws=2)
+        self.assertIsNone(why)
+        self.assertEqual(cam["record"]["kept"], [3, 4, 5])           # numbered among all that were found
+        self.assertIn("only the tramlines a person marked", " ".join(cam["record"]["notes"]))
+        cam, why = self.rectify.camera_correction([ring_through(self.cam)], [entries("found")], [False], w, h, draws=2)
+        self.assertIn("gauges disagree", why)
+
+    def test_a_fit_with_no_size_is_refused_not_a_crash(self):
+        w, h = self.size
+        snapped = [[{"ok": True, "source": "found", "tracks_px": t} for t in tracks_through(self.cam, (-16.0, 14.0))]]
+        was = camera.fit
+        with unittest.mock.patch.object(camera, "fit", lambda *a, **k: dict(was(*a, **k), gauge_units=0.0)):
+            cam, why = self.rectify.camera_correction([ring_through(self.cam)], snapped, [False], w, h, draws=2)
+        self.assertIsNone(cam)
+        self.assertIn("fit no camera", why)
+
     def test_the_wheel_tracks_are_found_again_from_the_record(self):
         # the record keeps no points; the same photo and marks must give the camera's own tracks back
         tracks = self.rectify.camera_tracks(self.rec, self.path)

@@ -744,19 +744,36 @@ def camera_correction(circles, snapped, even, width, height, details=None, draws
     if not circles:
         return None, "no circle marked"
     i = max(range(len(ok)), key=lambda j: len(ok[j]))
-    tracks = [e["tracks_px"] for e in ok[i]]
-    ev = bool(even[i]) and len(tracks) >= 3 if i < len(even) else False
-    sol = camera.solve(tracks, outermost(circles), width, height, even=ev, samples=draws or camera.SAMPLES)
+
+    def solve(which):
+        ev = bool(even[i]) and len(which) >= 3 if i < len(even) else False
+        try:
+            sol = camera.solve([ok[i][k]["tracks_px"] for k in which], outermost(circles), width, height, even=ev,
+                               samples=draws or camera.SAMPLES)
+        except camera.NoCamera as e:
+            return ev, None, {}, [str(e)]
+        sol["kept"] = [which[k] for k in sol["kept"]]
+        return ev, sol, {"set": i + 1, "kept": [k + 1 for k in sol["kept"]]}, camera.doubts(sol)
+    which = list(range(len(ok[i])))
+    ev, sol, kept, why = solve(which)
+    vouched = [k for k in which if ok[i][k].get("source") == "marked"]
+    only_marked = None
+    if why and 2 <= len(vouched) < len(which):                   # a person's word settles which are tramlines, not where they lie
+        again = solve(vouched)
+        if not again[3]:
+            only_marked, which, (ev, sol, kept, why) = "; ".join(why), vouched, again
+    if sol is None:
+        return None, "refused: " + "; ".join(why)
     if details is not None:
         details.update(solution=sol, set=i + 1, even_asked=ev)
-    kept = {"set": i + 1, "kept": [k + 1 for k in sol["kept"]]}
-    why = camera.doubts(sol)
     if why:
         return {"refused": kept}, "refused: " + "; ".join(why)
     f = sol["ring_assumed"]
     d = camera.describe(sol)
     lens, Hm = camera.lens_and_homography(f)
     notes = list(d["notes"])
+    if only_marked:
+        notes.append(f"only the tramlines a person marked are used, as with the others found: {only_marked}")
     if len([g for g in ok if g]) > 1:
         notes.append(f"tramline set {i + 1} used; the camera takes one direction of tracks, so the other "
                      f"set(s) checked the homography solve only")
