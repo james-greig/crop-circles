@@ -27,7 +27,8 @@ a gauge off them at the other. Here the whole field is read together, using only
 
 The strongest lines are not always tramlines (a headland, a road), so other directions are followed too, and the
 one with the most track to show for it is taken; or, where tramlines were marked by hand, the one they run in.
-Marks say no more than that: where the tracks lie comes from the photo alone.
+A mark with no tramline found at it is then looked along by itself (_at_mark). Marks say no more than where to look:
+where the tracks lie comes from the photo alone.
 src/benchmark/track_bench.py scores all this against known tracks (docs/benchmark.md).
 
 Needs the tracing environment (numpy, OpenCV, SciPy).
@@ -399,8 +400,8 @@ def _measure(raw, noise, mask, pair, look):
     g = np.linalg.norm(d, axis=1)
     n = d / g[:, None]
     u = np.stack([n[:, 1], -n[:, 0]], 1)
-    wide = min(g.max(), GAUGE_PX[1] * WILD_GAUGE)                  # the curves can run wild where neither track was seen
-    x = np.arange(-wide / 2 - EDGE_PX, wide / 2 + EDGE_PX + 0.01, 0.5)
+    skip = max(0, math.ceil(g.max() - GAUGE_PX[1] * WILD_GAUGE))   # the curves can run wild where neither track was seen
+    x = -g.max() / 2 - EDGE_PX + 0.5 * np.arange(skip, int(math.ceil(2 * (g.max() + 2 * EDGE_PX + 0.01))) - skip)
     fine = np.arange(BLOCK) - (BLOCK - 1) / 2
     Q = ((c1 + c2) / 2)[:, None, None] + x[None, :, None, None] * n[:, None, None] + fine[None, None, :, None] * u[:, None, None]
     mx, my = (Q[..., k].astype(np.float32).reshape(len(g), -1) for k in (0, 1))
@@ -701,6 +702,20 @@ def _clear_of(e, other):
     return bool(d[0] * d[1] > 0 and np.abs(d).min() > e["half_width_px"] + other["half_width_px"])
 
 
+def _between(e, others):
+    """Whether a tramline is as wide as those found at marks on each side of it allow (one found without a mark may be no
+    tramline): across a photo the gauge only grows or only shrinks, so between two tramlines it lies between theirs
+    (within ONE_GAUGE, as each is measured where it is seen)."""
+    (a, b) = np.asarray(e["line"], float)
+    n = np.array([b[1] - a[1], a[0] - b[0]]) / max(float(np.hypot(*(b - a))), 1e-9)
+    at = sorted((float((np.mean(q["line"], axis=0) - a) @ n), q["half_width_px"]) for q in others)
+    lo, hi = [q for q in at if q[0] < 0][-1:], [q for q in at if q[0] >= 0][:1]
+    if not lo or not hi:
+        return True
+    g = sorted((lo[0][1], hi[0][1]))
+    return g[0] / (1 + ONE_GAUGE) <= e["half_width_px"] <= g[1] * (1 + ONE_GAUGE)
+
+
 def _entry(img, raw, luma, mask, field, pencil, mid, tr, look, strength, coarse, alike):
     """A followed pair measured and checked, as find() gives it; None if its line is not in the photo."""
     from geometry import tramlines as tl
@@ -743,7 +758,8 @@ def find(img, area_circles=None, marked=None, seed=0, coarse=False):
 
     img: the photo (BGR). area_circles: closed outlines of the formation, photo px. marked: tramlines marked by
     hand, [(p, q)], if there are: they say which of the field's directions is meant (a headland or a road may
-    show more strongly), and nothing else, so moving a mark a little moves nothing. coarse: the photo's
+    show more strongly), and where to look again, along the mark itself, for one not found (looked_for in its entry).
+    Where its tracks lie is still the photo's word. coarse: the photo's
     file keeps colour at half the detail (coarse_colour). Each tramline is as
     tramlines.snap gives it, in photo px: ok, line (its middle, across the photo), half_width_px, tracks_px (the
     points where each track was seen), support, rms_px, contrast, significance; ok is False, with why, for a pair
@@ -835,7 +851,9 @@ def _find(img, area_circles, marked, seed, coarse=False):
             tr = _pair_tracks(ln, mk, pen, offs, look)
             e = _entry(img, raw, luma, mk, mk, pen, sum(offs) / 2, tr and [dict(q, crossing=False, inside=False) for q in tr],
                        look, strength, coarse, ALIKE)
-            if e and e["ok"] and all(_clear_of(e, q) for q in out["tramlines"] if q["ok"]):
+            others = [q for q in out["tramlines"] if q["ok"]]
+            vouched = [q for q in others if any(_off_mark(q["line"], m) <= MARK_OFF * L for m in marked)]
+            if e and e["ok"] and all(_clear_of(e, q) for q in others) and _between(e, vouched):
                 good.append(dict(e, looked_for="at a person's mark"))
         if not good:
             continue

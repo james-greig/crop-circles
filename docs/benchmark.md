@@ -1267,7 +1267,8 @@ at once:
   same. Nothing is taken from the design, and not the spacing.
 - Marks say only which of the field's directions is meant. Where the tracks
   lie comes from the photo. A mark on no found tramline is reported and not
-  used.
+  used. (Since 1 January 2027 the finder first looks along such a mark by itself:
+  `docs/notes/refused-tracks-2027-01.md`.)
 - Each pair is followed as one, so a track cannot leave its partner.
 - `result.tramline_finder` says which finder was used. The old one still runs
   where numpy is missing, and replays older records.

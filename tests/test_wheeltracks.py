@@ -349,5 +349,66 @@ class RingFillsThePhoto(unittest.TestCase):
         self.assertLess(alike(line(200, -25, 4) + line(230, -20) + line(224, 40)), wt.ALIKE)
 
 
+@unittest.skipIf(np is None, "needs numpy, OpenCV and SciPy (the tracing environment)")
+class LookedForAtAMark(unittest.TestCase):
+    """A tramline the look at the whole field cannot see: it runs far from the others' direction, as in a photo taken low."""
+    TURNED = math.radians(25.0)
+
+    @classmethod
+    def photo(cls, turned=True, rows=False):
+        img = np.random.default_rng(4).normal(0, 9, (H, W, 3)).astype(np.float32)
+        img = cv2.GaussianBlur(img, (0, 0), 0.7) + np.array([60, 125, 105], np.float32)
+        Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+        across = (Y - 620) * math.cos(cls.TURNED) - (X - W / 2) * math.sin(cls.TURNED)
+        m = np.zeros((H, W), np.float32)
+        for x in [Y - 120 - s for s in (-GAUGE / 2, GAUGE / 2)] + ([across - s for s in (-GAUGE / 2, GAUGE / 2)] if turned else []):
+            m = np.maximum(m, np.exp(-(x / 2.0) ** 2))
+        if rows:
+            m = np.maximum(m, 0.5 * (np.cos(2 * np.pi * across / GAUGE) > 0.7))
+        return np.clip(img - 45 * m[..., None], 0, 255).astype(np.uint8)
+
+    @classmethod
+    def mark(cls, off=0.0):
+        d = np.array([math.cos(cls.TURNED), math.sin(cls.TURNED)])
+        c = np.array([W / 2, 620.0]) + off * np.array([-d[1], d[0]])
+        return [tuple(c - 500 * d), tuple(c + 500 * d)]
+
+    def find(self, img, *marks):
+        with unittest.mock.patch.object(wt, "_direction", lambda im, area, seed=0, hint=None: [wt.Pencil(im.shape, 0.0, 0.0)]), \
+                unittest.mock.patch.object(wt, "_agrees", lambda pencil, lines: True):
+            return [e for e in wt.find(img, None, list(marks))["tramlines"] if e["ok"]]
+
+    def test_it_is_found_at_its_mark_and_measured_from_the_photo(self):
+        img = self.photo()
+        self.assertEqual(len(self.find(img)), 1)
+        for off in (0.0, 9.0):                           # where the mark lies does not say where the tracks lie
+            got = [e for e in self.find(img, self.mark(off)) if e.get("looked_for")]
+            self.assertEqual(len(got), 1)
+            self.assertAlmostEqual(2 * got[0]["half_width_px"], GAUGE, delta=0.3)
+            line = [np.array(p) for p in self.mark()]
+            for tr, s in zip(got[0]["tracks_px"], (-1, 1)):
+                d = (line[1] - line[0]) / np.linalg.norm(line[1] - line[0])
+                o = (np.array(tr) - line[0]) @ np.array([-d[1], d[0]])
+                self.assertAlmostEqual(abs(float(np.median(o))), GAUGE / 2, delta=0.4)
+
+    def test_a_mark_on_bare_crop_or_on_drilled_rows_finds_nothing(self):
+        for rows in (False, True):
+            got = self.find(self.photo(turned=False, rows=rows), self.mark())
+            self.assertEqual([e for e in got if e.get("looked_for")], [])
+
+    def test_the_gauge_changes_steadily_across_the_photo(self):
+        def at(y, half):
+            return {"line": [[0, y], [1000, y + 20]], "half_width_px": half}
+        self.assertTrue(wt._between(at(300, 9), [at(100, 8), at(500, 10)]))
+        self.assertFalse(wt._between(at(300, 6), [at(100, 9), at(500, 9)]))      # two lines, but not a tramline's
+        self.assertTrue(wt._between(at(300, 6), [at(500, 9), at(700, 12)]))      # beyond the others nothing says
+
+    def test_tramlines_neither_cross_nor_overlap(self):
+        a = {"line": [[0, 100], [1000, 120]], "half_width_px": 10}
+        self.assertTrue(wt._clear_of({"line": [[0, 200], [1000, 260]], "half_width_px": 10}, a))
+        self.assertFalse(wt._clear_of({"line": [[0, 200], [1000, 20]], "half_width_px": 10}, a))
+        self.assertFalse(wt._clear_of({"line": [[0, 112], [1000, 132]], "half_width_px": 10}, a))
+
+
 if __name__ == "__main__":
     unittest.main()
