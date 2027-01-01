@@ -55,6 +55,7 @@ GAUGE_OUT = 0.05         # a tramline's gauge more than this share from the rest
 GAUGE_OFF = 0.02         # a tramline's gauge as measured is off by this share (sd): its error on synthetic photos cut close, 0.5
                          # to 2.6% by the kind of photo and how much of it is seen (docs/notes/sure-sizes-2026-12.md)
 IMPOSSIBLE_PCT = 5.0     # said when holding the camera to a possible one moves the size by more than this
+NO_GAUGE = 1e-6          # a gauge this small, half the photo's diagonal being 1, is none
 SAMPLES = 30
 BOUNDS = {"k": 0.5, "a": 1.5, "b": 1.5, "l1": 0.9, "l2": 0.9}  # |l| < 1 keeps the horizon outside the photo
 NAMES = ("k", "a", "b", "l1", "l2")
@@ -550,7 +551,13 @@ def ledger(even, ring):
     return out
 
 
+class NoCamera(ValueError):
+    """The points fit no camera: the two tracks of a tramline fell together in the fit, so it has no size."""
+
+
 def metres_per_unit(f):
+    if not f["gauge_units"] > NO_GAUGE:
+        raise NoCamera("the tracks fit no camera: with one of the tramlines changed or left out, the fit has no size")
     return GAUGE_M / f["gauge_units"]
 
 
