@@ -156,6 +156,7 @@ CC-2016-GB-0009 (measured layer only) was added on 2027-01-02, once the finder c
 
 CC-1996-GB-0001 and CC-2020-GB-0037, not usable in the second batch, were added the same day from the same corrections, by a tracer that tells dull flattened crop from standing
 where flattened crop shines unevenly (`docs/notes/uneven-shine-2027-01.md`).
+The drafts of CC-2012-GB-0039, CC-2015-GB-0025 and CC-2023-GB-0008 were traced again by it, on the same corrections, and replaced at James's word.
 
 ## <formation id>.json
 

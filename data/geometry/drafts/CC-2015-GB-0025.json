@@ -1,8 +1,8 @@
 {
  "formation_id": "CC-2015-GB-0025",
  "status": "draft",
- "note": "Many of the thin lines are missing: those lying in shadow were not seen. The two long lines that meet in the middle stop short and bend slightly.",
- "traced_at": "2026-12-31T08:18:26+00:00",
+ "note": "Several thin lines are still missing or cut short: those lying in shadow were not seen. Of the three long lines that meet in the middle, the right-hand one stops far too short.",
+ "traced_at": "2027-01-02T07:55:34+00:00",
  "work": {
   "px_per_m": 8.0,
   "scale_from_corrected": 0.5555097161737241,
@@ -41,28 +41,31 @@
     1.0
    ]
   ],
-  "image": "trial_2026-12-31_batch2/images/CC-2015-GB-0025.jpg",
+  "image": "uneven_shine_2027-01-02/images/CC-2015-GB-0025.jpg",
   "lines_tracer_shapes": 21,
-  "round_affine": [
-   [
-    0.9929841511225788,
-    0.00027936124394909595,
-    2.874865448956939
-   ],
-   [
-    0.00027936124394909475,
-    1.007065497382002,
-    -2.628212552786863
-   ]
-  ],
+  "round_affine": null,
   "vectorise": {
-   "out_of_round_pct": 1.42,
+   "level_from_shine": {
+    "why": "flattened crop shines unevenly",
+    "field_flattened": [
+     0.005,
+     0.034
+    ],
+    "was": 0.76,
+    "now": 0.33,
+    "light_across": 0.25
+   },
+   "out_of_round_pct": 2.98,
+   "rounding_undone": {
+    "on_a_circle": 0.92,
+    "after": 0.71
+   },
    "edges": {
     "edges": "placed by brightness within 2 px of the colour map's edges",
-    "edge_px": 42966,
-    "placed_px": 41888,
-    "moved_px": 12312,
-    "net_px": -1842
+    "edge_px": 67534,
+    "placed_px": 30055,
+    "moved_px": 8224,
+    "net_px": -1164
    },
    "tracks_not_found": [],
    "thin_crop": {
@@ -70,288 +73,251 @@
     "added_px": 0,
     "lines_m": 0.0,
     "dark_lines_m": 0.0,
-    "as_weak_as_grain_m": 48.1,
-    "wandering_m": 28.7
+    "as_weak_as_grain_m": 55.7,
+    "wandering_m": 26.2
    },
    "symmetry": {
     "order": 1,
     "mirror": null,
     "score": null,
-    "mirror_score": 0.449,
+    "mirror_score": 0.4,
     "centre": [
      0.2,
-     0.2
+     0.3
     ],
     "applied": false
    },
    "circles_sided": [
     {
-     "seen": 0.72,
-     "sides": 9,
-     "better": 59.5,
+     "seen": 0.81,
+     "sides": 7,
+     "better": 153.9,
      "rms_m": [
-      0.491,
-      0.131
+      0.52,
+      0.069
      ],
-     "r": 19.3
+     "r": 19.15
     }
    ],
+   "curved_paths": 2,
    "small_discs": 0,
-   "paths": 4,
+   "paths": 11,
    "widths": {
-    "measured": 4,
-    "uncertain": 2,
-    "blur_px": 2.53
+    "measured": 8,
+    "uncertain": 5,
+    "blur_px": 2.32
    },
-   "curves": 2,
-   "disagree_pct": 2.42,
+   "curves": 0,
+   "disagree_pct": 4.27,
    "construction_found": {
-    "lines": 19,
-    "circles": 5
+    "lines": 20,
+    "circles": 9
    },
-   "shared_lines": 16,
-   "shared_arcs": 5,
-   "edge_rms_m": 0.109,
+   "shared_lines": 11,
+   "shared_arcs": 4,
+   "edge_rms_m": 0.119,
    "circles": [
-    21.02
+    21.12
    ],
-   "left_to_polygons": 0.08
+   "left_to_polygons": 0.0932
   },
   "construction": [
    {
     "type": "circle",
-    "cx": -0.032,
-    "cy": 0.065,
-    "r": 21.04,
-    "used_m": 108.2,
-    "rms_m": 0.096
+    "cx": -0.135,
+    "cy": 0.208,
+    "r": 21.076,
+    "used_m": 95.0,
+    "rms_m": 0.127
    },
    {
     "type": "line",
     "points": [
      [
-      0.773,
-      -9.832
+      0.782,
+      -9.555
      ],
      [
-      0.814,
-      -15.563
+      0.83,
+      -15.862
      ]
     ],
-    "used_m": 5.7,
+    "used_m": 6.3,
+    "rms_m": 0.073
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -18.314,
+      9.9
+     ],
+     [
+      -17.999,
+      -8.327
+     ]
+    ],
+    "used_m": 18.2,
+    "rms_m": 0.047
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      18.838,
+      -8.147
+     ],
+     [
+      18.195,
+      10.451
+     ]
+    ],
+    "used_m": 18.6,
+    "rms_m": 0.042
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      -17.876,
+      -11.271
+     ],
+     [
+      -0.747,
+      -20.302
+     ]
+    ],
+    "used_m": 4.6,
+    "rms_m": 0.098
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      15.324,
+      -11.66
+     ],
+     [
+      5.055,
+      -18.58
+     ]
+    ],
+    "used_m": 11.2,
+    "rms_m": 0.098
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      2.611,
+      20.371
+     ],
+     [
+      14.581,
+      13.171
+     ]
+    ],
+    "used_m": 10.9,
     "rms_m": 0.068
    },
    {
     "type": "line",
     "points": [
      [
-      -18.194,
-      9.969
+      5.337,
+      -19.594
      ],
      [
-      -17.875,
-      -8.396
+      5.35,
+      -20.02
      ]
     ],
-    "used_m": 18.4,
-    "rms_m": 0.04
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      18.697,
-      -8.217
-     ],
-     [
-      18.072,
-      10.518
-     ]
-    ],
-    "used_m": 18.2,
-    "rms_m": 0.039
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      5.212,
-      18.908
-     ],
-     [
-      15.722,
-      12.481
-     ]
-    ],
-    "used_m": 12.3,
-    "rms_m": 0.07
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      14.172,
-      -12.512
-     ],
-     [
-      5.418,
-      -18.673
-     ]
-    ],
-    "used_m": 8.8,
-    "rms_m": 0.067
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      4.064,
-      20.714
-     ],
-     [
-      4.085,
-      20.094
-     ]
-    ],
-    "used_m": 0.6,
-    "rms_m": 0.071
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      -13.887,
-      14.41
-     ],
-     [
-      -13.881,
-      13.862
-     ]
-    ],
-    "used_m": 0.6,
-    "rms_m": 0.048
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      -3.776,
-      13.706
-     ],
-     [
-      -4.03,
-      -20.784
-     ]
-    ],
-    "used_m": 9.4,
-    "rms_m": 0.078
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      14.394,
-      8.36
-     ],
-     [
-      14.482,
-      -1.48
-     ]
-    ],
-    "used_m": 9.8,
-    "rms_m": 0.04
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      13.74,
-      -1.48
-     ],
-     [
-      13.592,
-      7.284
-     ]
-    ],
-    "used_m": 8.8,
-    "rms_m": 0.037
-   },
-   {
-    "type": "line",
-    "points": [
-     [
-      -4.62,
-      12.383
-     ],
-     [
-      -4.611,
-      4.783
-     ]
-    ],
-    "used_m": 6.4,
+    "used_m": 0.4,
     "rms_m": 0.063
    },
    {
     "type": "line",
     "points": [
      [
-      1.518,
-      -10.562
+      -4.947,
+      -12.255
      ],
      [
-      1.707,
-      -15.852
+      -4.953,
+      -12.664
      ]
     ],
-    "used_m": 5.5,
-    "rms_m": 0.117
-   },
-   {
-    "type": "circle",
-    "cx": -2.207,
-    "cy": 4.585,
-    "r": 21.585,
-    "used_m": 12.7,
-    "rms_m": 0.099
-   },
-   {
-    "type": "circle",
-    "cx": 5.888,
-    "cy": 2.125,
-    "r": 5.2,
-    "used_m": 6.6,
-    "rms_m": 0.086
+    "used_m": 0.4,
+    "rms_m": 0.083
    },
    {
     "type": "line",
     "points": [
      [
-      -1.688,
-      20.515
+      13.678,
+      7.908
      ],
      [
-      -1.678,
-      20.515
+      13.822,
+      -1.257
      ]
     ],
-    "used_m": 0.3,
-    "rms_m": 0.114
+    "used_m": 9.2,
+    "rms_m": 0.028
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      14.537,
+      8.137
+     ],
+     [
+      14.539,
+      -1.411
+     ]
+    ],
+    "used_m": 9.5,
+    "rms_m": 0.061
+   },
+   {
+    "type": "line",
+    "points": [
+     [
+      1.674,
+      -10.753
+     ],
+     [
+      1.635,
+      -15.574
+     ]
+    ],
+    "used_m": 4.8,
+    "rms_m": 0.094
    },
    {
     "type": "circle",
-    "cx": 5.055,
-    "cy": 2.23,
-    "r": 5.258,
-    "used_m": 5.8,
-    "rms_m": 0.085
+    "cx": 1.69,
+    "cy": 0.311,
+    "r": 19.549,
+    "used_m": 32.6,
+    "rms_m": 0.118
    },
    {
     "type": "circle",
-    "cx": -7.583,
-    "cy": -25.495,
-    "r": 7.699,
-    "used_m": 3.6,
-    "rms_m": 0.089
+    "cx": 1.921,
+    "cy": -15.13,
+    "r": 10.015,
+    "used_m": 0.5,
+    "rms_m": 0.121
+   },
+   {
+    "type": "circle",
+    "cx": 6.019,
+    "cy": -9.894,
+    "r": 2.583,
+    "used_m": 3.2,
+    "rms_m": 0.102
    }
   ],
   "method": "mask"
@@ -364,7 +330,7 @@
   "scale_rel_err": 0.13034170476098583,
   "source": {
    "photo": "https://temporarytemples.co.uk/wp-content/uploads/2015/07/DSC3646-Ockley-Hill-Merstham-19-07-15-OH4.jpg",
-   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.42% out); camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k +0.0698, scale sd 4.2%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 13% uncertain; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; camera fitted to the wheel tracks of 2 tramlines (src/geometry/camera.py; lens k +0.0698, scale sd 4.2%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 13% uncertain; fewer than three tramlines: disagreement between tramlines cannot be counted in the uncertainty",
    "by": "trace.py (automatic draft)",
    "reviewed": false,
    "evidence": "legacy: no evidence record",
@@ -375,302 +341,353 @@
     "type": "path",
     "points": [
      [
-      0.049,
-      20.97
+      0.332,
+      0.989
      ],
      [
-      0.347,
-      0.486
+      0.047,
+      21.182
      ]
     ],
-    "width": 0.821,
+    "width": 0.82,
     "id": "path01"
    },
    {
     "type": "path",
     "points": [
      [
-      -13.35,
-      7.987
+      0.306,
+      0.972
      ],
      [
-      -13.318,
-      -2.427
+      -18.024,
+      -10.696
      ]
     ],
-    "width": 0.807,
+    "width": 0.742,
     "id": "path02"
    },
    {
     "type": "path",
     "points": [
      [
-      4.621,
+      -4.222,
       13.543
      ],
      [
-      5.063,
-      3.687
+      -4.3,
+      3.652
      ]
     ],
-    "width": 0.79,
+    "width": 0.777,
     "id": "path03"
    },
    {
     "type": "path",
     "points": [
      [
-      -9.316,
-      5.869
+      -13.457,
+      8.608
      ],
      [
-      -10.555,
-      -0.201
+      -13.438,
+      -2.358
      ]
     ],
-    "width": 0.689,
+    "width": 0.808,
     "id": "path04"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      0.965,
+      -4.524
+     ],
+     [
+      -7.03,
+      -9.657
+     ]
+    ],
+    "width": 0.652,
+    "width_uncertain": true,
+    "id": "path05"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      4.666,
+      13.397
+     ],
+     [
+      5.106,
+      3.825
+     ]
+    ],
+    "width": 0.798,
+    "id": "path06"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      0.484,
+      -4.759
+     ],
+     [
+      10.132,
+      -9.57
+     ]
+    ],
+    "width": 0.418,
+    "id": "path07"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -4.336,
+      3.629
+     ],
+     [
+      -9.111,
+      0.547
+     ]
+    ],
+    "width": 0.652,
+    "width_uncertain": true,
+    "id": "path08"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -7.714,
+      11.918
+     ],
+     [
+      -13.656,
+      8.026
+     ]
+    ],
+    "width": 0.763,
+    "width_uncertain": true,
+    "id": "path09"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      -13.116,
+      8.304
+     ],
+     [
+      -9.208,
+      5.899
+     ]
+    ],
+    "width": 0.34,
+    "id": "path10"
+   },
+   {
+    "type": "path",
+    "points": [
+     [
+      0.55,
+      0.462
+     ],
+     [
+      3.756,
+      -0.958
+     ]
+    ],
+    "width": 0.624,
+    "id": "path11"
    },
    {
     "type": "polygon",
     "points": [
      [
-      -19.072,
-      -8.887
+      -18.09,
+      -10.829
      ],
      [
-      -19.072,
-      -8.887
+      -17.98,
+      -9.391
      ],
      [
-      -17.827,
-      -11.161
-     ],
-     [
-      -18.207,
-      10.664
+      -18.331,
+      10.843
      ]
     ],
     "fill": "flat",
     "mids": [
      null,
-     [
-      -18.485,
-      -10.043
-     ],
      null,
      [
-      -21.051,
-      0.995
+      -21.21,
+      -0.026
      ]
     ],
-    "err": 0.212,
+    "err": 0.076,
     "id": "area01"
    },
    {
     "type": "polygon",
     "points": [
      [
-      18.063,
-      10.799
+      -18.632,
+      -9.894
      ],
      [
-      18.297,
-      3.777
+      -6.977,
+      -19.726
      ],
      [
-      19.367,
-      3.903
+      -6.977,
+      -19.726
      ],
      [
-      18.801,
-      -0.37
+      0.617,
+      -20.854
      ],
      [
-      18.727,
-      3.36
+      -2.881,
+      -19.326
      ],
      [
-      18.476,
-      -1.589
+      -3.832,
+      -18.442
      ],
      [
-      19.134,
-      1.35
+      -5.008,
+      -18.055
      ],
      [
-      19.513,
-      0.285
+      -9.679,
+      -15.592
      ],
      [
-      19.358,
-      -1.938
+      -10.368,
+      -15.077
      ],
      [
-      18.369,
-      -1.938
+      -11.776,
+      -14.487
      ],
      [
-      18.476,
-      -1.589
+      -14.665,
+      -12.964
      ],
      [
-      18.738,
-      -9.441
+      -15.09,
+      -12.44
+     ],
+     [
+      -16.399,
+      -12.224
      ]
     ],
     "fill": "flat",
     "mids": [
-     null,
+     [
+      -13.725,
+      -15.901
+     ],
      null,
      [
-      19.191,
-      1.753
+      -3.232,
+      -20.639
      ],
      null,
      null,
-     [
-      18.856,
-      -0.131
-     ],
      null,
      null,
      null,
      null,
      null,
-     [
-      20.996,
-      0.766
-     ]
+     null,
+     null,
+     null
     ],
-    "err": 0.109,
+    "err": 0.134,
     "id": "area02"
    },
    {
     "type": "polygon",
     "points": [
      [
-      -16.945,
-      -12.45
+      18.864,
+      -8.914
      ],
      [
-      -4.028,
-      -20.592
+      18.34,
+      -9.935
      ],
      [
-      -4.028,
-      -20.592
-     ],
-     [
-      -1.381,
-      -20.932
-     ],
-     [
-      -6.023,
-      -17.955
-     ],
-     [
-      -6.856,
-      -17.262
-     ],
-     [
-      -7.339,
-      -17.563
-     ],
-     [
-      -9.224,
-      -15.828
-     ],
-     [
-      -15.146,
-      -12.693
+      18.183,
+      10.806
      ]
     ],
     "fill": "flat",
     "mids": [
-     [
-      -11.251,
-      -17.734
-     ],
      null,
      [
-      -2.71,
-      -20.804
-     ],
-     [
-      -3.426,
-      -19.013
-     ],
-     null,
-     null,
-     null,
-     [
-      -12.307,
-      -14.492
+      21.239,
+      0.458
      ],
      null
     ],
-    "err": 0.273,
+    "err": 0.065,
     "id": "area03"
    },
    {
     "type": "polygon",
     "points": [
      [
-      17.866,
-      -10.137
+      18.47,
+      -8.841
      ],
      [
-      15.659,
-      -11.388
+      18.37,
+      -9.028
      ],
      [
-      15.598,
-      -11.786
+      15.545,
+      -11.511
      ],
      [
-      14.648,
-      -12.177
+      7.739,
+      -16.771
      ],
      [
-      7.028,
-      -17.54
+      7.739,
+      -16.771
      ],
      [
-      5.449,
-      -19.092
+      4.346,
+      -19.057
      ],
      [
-      5.514,
-      -19.681
+      3.314,
+      -19.171
      ],
      [
-      4.747,
-      -20.425
+      2.921,
+      -20.178
      ],
      [
-      6.945,
-      -19.785
+      5.831,
+      -20.006
      ],
      [
-      7.152,
-      -19.038
+      18.34,
+      -9.935
      ],
      [
-      7.79,
-      -19.467
-     ],
-     [
-      11.555,
-      -17.497
-     ],
-     [
-      11.555,
-      -17.497
-     ],
-     [
-      18.386,
-      -10.106
+      19.138,
+      -8.507
      ]
     ],
     "fill": "flat",
@@ -682,124 +699,87 @@
      null,
      null,
      null,
-     [
-      5.855,
-      -20.135
-     ],
-     null,
      null,
      [
-      9.722,
-      -18.577
+      13.082,
+      -16.208
      ],
      null,
-     [
-      15.419,
-      -14.216
-     ],
      null
     ],
-    "err": 0.17,
+    "err": 0.173,
     "id": "area04"
    },
    {
     "type": "polygon",
     "points": [
      [
-      -15.364,
-      14.473
+      -17.223,
+      12.544
      ],
      [
-      -15.352,
-      12.864
+      -15.922,
+      12.511
      ],
      [
-      -12.777,
-      14.413
+      -9.525,
+      16.323
      ],
      [
-      -12.347,
-      14.455
+      -6.32,
+      18.143
      ],
      [
-      -11.322,
-      15.494
-     ],
-     [
-      -9.002,
-      16.527
-     ],
-     [
-      -8.328,
-      17.499
-     ],
-     [
-      -7.509,
-      17.324
-     ],
-     [
-      -5.093,
-      19.214
-     ],
-     [
-      -4.046,
-      19.542
-     ],
-     [
-      -0.745,
-      21.092
+      -0.314,
+      21.283
      ]
     ],
     "fill": "flat",
     "mids": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
+     [
+      -16.586,
+      12.02
+     ],
      null,
      [
-      -8.71,
-      19.231
+      -7.965,
+      17.309
+     ],
+     null,
+     [
+      -9.812,
+      18.931
      ]
     ],
-    "err": 0.142,
+    "err": 0.105,
     "id": "area05"
    },
    {
     "type": "polygon",
     "points": [
      [
-      3.594,
-      20.789
+      1.16,
+      21.244
      ],
      [
-      3.839,
-      19.664
+      9.507,
+      16.223
      ],
      [
-      4.003,
-      19.647
+      9.507,
+      16.223
      ],
      [
-      16.234,
-      12.167
+      15.149,
+      12.829
      ],
      [
-      16.238,
-      13.404
+      16.776,
+      11.506
      ],
      [
-      4.8,
-      20.542
-     ],
-     [
-      4.248,
-      20.664
+      16.008,
+      13.758
      ]
     ],
     "fill": "flat",
@@ -808,225 +788,162 @@
      null,
      null,
      null,
+     null,
      [
-      11.106,
-      17.914
-     ],
-     [
-      4.409,
-      20.085
-     ],
-     null
+      9.354,
+      19.027
+     ]
     ],
-    "err": 0.106,
+    "err": 0.139,
     "id": "area06"
    },
    {
     "type": "polygon",
     "points": [
      [
-      12.847,
-      9.019
+      12.945,
+      9.22
      ],
      [
-      13.587,
-      7.591
+      13.046,
+      8.282
      ],
      [
-      13.74,
-      -1.489
+      13.67,
+      7.908
      ],
      [
-      14.482,
-      -1.489
+      13.825,
+      -1.411
      ],
      [
-      14.394,
-      8.37
+      14.539,
+      -1.446
      ],
      [
-      13.746,
-      8.936
+      14.537,
+      8.673
      ]
     ],
     "fill": "flat",
     "mids": [
      null,
-     null,
-     null,
-     null,
      [
-      13.931,
-      8.493
+      13.441,
+      8.254
      ],
+     null,
+     null,
+     null,
      null
     ],
-    "err": 0.047,
+    "err": 0.086,
     "id": "area07"
    },
    {
     "type": "polygon",
     "points": [
      [
-      -4.618,
-      10.972
+      0.782,
+      -9.561
      ],
      [
-      -4.61,
-      4.09
+      0.831,
+      -16.026
      ],
      [
-      -3.847,
-      4.06
+      1.634,
+      -15.665
      ],
      [
-      -3.798,
-      10.748
+      1.679,
+      -10.16
+     ],
+     [
+      1.979,
+      -9.456
      ]
     ],
     "fill": "flat",
-    "err": 0.177,
+    "err": 0.092,
     "id": "area08"
    },
    {
     "type": "polygon",
     "points": [
      [
-      0.773,
-      -9.803
+      8.816,
+      -10.973
      ],
      [
-      0.893,
-      -15.563
+      5.244,
+      -12.358
      ],
      [
-      1.424,
-      -15.863
-     ],
-     [
-      1.493,
-      -9.872
+      8.357,
+      -10.992
      ]
     ],
     "fill": "flat",
     "mids": [
      null,
      [
-      1.067,
-      -15.867
+      7.057,
+      -12.259
      ],
-     null,
      null
     ],
-    "err": 0.104,
+    "err": 0.332,
     "id": "area09"
    },
    {
     "type": "polygon",
     "points": [
      [
-      9.304,
-      5.79
+      -5.978,
+      -11.821
      ],
      [
-      9.512,
-      4.908
+      -5.978,
+      -12.324
      ],
      [
-      9.853,
-      4.847
+      -3.513,
+      -13.106
      ],
      [
-      10.484,
-      0.394
+      -3.679,
+      -12.48
      ],
      [
-      10.88,
-      0.394
-     ],
-     [
-      11.168,
-      2.091
-     ],
-     [
-      10.815,
-      3.772
-     ],
-     [
-      9.983,
-      5.645
+      -5.106,
+      -11.72
      ]
     ],
     "fill": "flat",
-    "err": 0.054,
+    "err": 0.248,
     "id": "area10"
    },
    {
-    "type": "polygon",
-    "points": [
-     [
-      -4.588,
-      13.493
-     ],
-     [
-      -4.263,
-      12.855
-     ],
-     [
-      -4.62,
-      12.405
-     ],
-     [
-      -4.619,
-      11.05
-     ],
-     [
-      -3.794,
-      11.321
-     ],
-     [
-      -3.776,
-      13.764
-     ]
-    ],
-    "fill": "flat",
-    "mids": [
-     [
-      -4.603,
-      13.062
-     ],
-     [
-      -4.311,
-      12.526
-     ],
-     null,
-     null,
-     null,
-     null
-    ],
-    "err": 0.038,
-    "id": "area11"
-   },
-   {
     "type": "arc",
-    "cx": -51.118,
-    "cy": 61.768,
-    "r_in": 78.813,
-    "r_out": 79.481,
-    "a0": 297.78,
-    "a1": 310.04,
+    "cx": 0.33,
+    "cy": 0.863,
+    "r_in": 10.28,
+    "r_out": 11.062,
+    "a0": 123.28,
+    "a1": 187.02,
     "fill": "flat",
     "width_uncertain": true,
     "id": "arc01"
    },
    {
     "type": "arc",
-    "cx": 33.372,
-    "cy": 46.929,
-    "r_in": 56.238,
-    "r_out": 56.925,
-    "a0": 234.91,
-    "a1": 247.76,
+    "cx": 0.843,
+    "cy": 0.966,
+    "r_in": 9.588,
+    "r_out": 10.324,
+    "a0": 356.85,
+    "a1": 410.4,
     "fill": "flat",
     "width_uncertain": true,
     "id": "arc02"
@@ -1038,12 +955,12 @@
     "type": "path",
     "points": [
      [
-      74.509,
-      15.133
+      75.04,
+      15.05
      ],
      [
-      -75.022,
-      12.356
+      -75.548,
+      12.25
      ]
     ],
     "width": 0.25,
@@ -1054,12 +971,12 @@
     "type": "path",
     "points": [
      [
-      -74.891,
-      -13.071
+      -75.423,
+      -12.998
      ],
      [
-      75.65,
-      -7.4
+      76.183,
+      -7.325
      ]
     ],
     "width": 0.25,

@@ -73,7 +73,7 @@ the photos used to build the rule, and no fresh photo of thin lines without shin
 | | |
 |---|---|
 | Not usable before, now drafts | CC-1996-GB-0001 (with false bars near the middle), CC-2020-GB-0037 (a plain disc) |
-| Drafts shown, better with it | CC-2012-GB-0039, CC-2015-GB-0025, CC-2023-GB-0008: redrawn but not replaced, for James to decide |
+| Drafts shown, better with it | CC-2012-GB-0039, CC-2015-GB-0025, CC-2023-GB-0008: replaced at James's word on 2 January |
 | Not used | the 17 accepted traces, and every other draft asked |
 
 Judged by eye beside the photos. Flattened crop that looks exactly like standing crop where it is dullest cannot be told by any level: that part stays missing. Nor does this touch crops of one
