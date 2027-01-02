@@ -349,7 +349,14 @@ def _shoot(ground, to_ground, size, ppm_out, cond, rng, gppm, half, flat=None):
     out = cv2.remap(blurred, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
                     borderValue=tuple(float(v) for v in STANDING_BGR))
     out = out + rng.normal(0, cond["noise"], out.shape).astype(np.float32)
-    ok, buf = cv2.imencode(".jpg", np.clip(out, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, cond["jpeg"]])
+    return as_saved(np.clip(out, 0, 255).astype(np.uint8), cond["jpeg"])
+
+
+def as_saved(img, quality):
+    """The picture as a JPEG of this quality, its colour kept at half the detail of its brightness, gives it back. quality None: as it was."""
+    if quality is None:
+        return img
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])
     return cv2.imdecode(buf, cv2.IMREAD_COLOR)
 
 

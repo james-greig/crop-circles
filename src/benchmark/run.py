@@ -148,7 +148,10 @@ def stage_b(sc, work, fid, idealise=True):
     trace.DRAFTS, trace.FINAL = work / "drafts", work / "final"
     trace.check_side = lambda *a, **k: None            # synthetic: not in the split
     path = work / "photos" / f"{fid}.jpg"
-    cv2.imwrite(str(path), ph["image"], [cv2.IMWRITE_JPEG_QUALITY, 100])
+    if ph.get("file"):                                 # the photo's file as it is to be read (jpeg_bench.py)
+        path.write_bytes(ph["file"])
+    else:
+        cv2.imwrite(str(path), ph["image"], [cv2.IMWRITE_JPEG_QUALITY, 100])
     w, h = ph["size"]
     rec = rectify.solve_photo(fid, f"synthetic:{sc['case']['name']}/{sc['cond']}/{sc['seed']}", "", path, w, h,
                               ph["marks"])

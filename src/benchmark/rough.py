@@ -138,5 +138,5 @@ def shoot(ground, flat, to_ground, size, ppm_out, cond, rng, gppm, half):
     img, share = _blur(look(ground, tuple(row["stand"]["bgr"])), more), _blur(look(flat, 0.0), more)[..., None]
     img = img + _blur(lit, 0.5)[..., None]
     img = img + (texture(rng, u.shape, row["stand"]["bands"]) * (1 - share) + texture(rng, u.shape, row["flat"]["bands"]) * share) * untidy(lying)[..., None]
-    ok, buf = cv2.imencode(".jpg", np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, cond["jpeg"]])
-    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    from benchmark import render
+    return render.as_saved(np.clip(img, 0, 255).astype(np.uint8), cond["jpeg"])
