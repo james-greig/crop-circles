@@ -2342,6 +2342,12 @@ each kind, field light, means (`data/benchmark/map-v5-v7-main-2026-12-29.csv`; t
   0.77% (local) of version 5's flattened crop, against a limit of 1%, so no photo is affected. Version 6, run as a control, adds up to 6.65% and 6.95%.
   No truth is known there. [Table and limits](notes/map-grain-2026-12.md#the-20-real-photos-again-with-the-code-on-main).
 
+## Photos saved again as JPEG (2027-01-02)
+
+`src/benchmark/jpeg_bench.py` traces the same made-up photo saved in several ways. Halved colour upsets the choice of colour mix, but placing edges by brightness makes that good: over 75
+rough photos, quality 85 with halved colour costs the drawing nothing on average (+0.001, give or take 0.006). A mend of the mix missed three of its eight marks and is not in the tracer.
+Single drawings swing by up to 0.19 either way, because thin parts are kept or dropped on very small differences. See `docs/notes/jpeg-compression-2027-01.md`.
+
 ## History
 
 - The benchmark's own first run had one error. In the concentric-rings
