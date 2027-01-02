@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The tracer with and without the field's help in telling flattened crop from standing (vectorise.field_level), on the same photo
-(docs/notes/light-on-laid-crop-2026-12.md).
+"""The tracer with and without the field's help in telling flattened crop from standing, on the same photo: where flattened crop shines unevenly
+(vectorise.shine_level, docs/notes/uneven-shine-2027-01.md), or where light changes across the field (field_level, docs/notes/light-on-laid-crop-2026-12.md).
 
     light_bench.py keys [--lit 440-444] [--rough 440-444] [--hard 440] [--typical 440]
-    light_bench.py one KEY --out DIR          make the photo, trace it both ways, score both: DIR/KEY.json
+    light_bench.py one KEY --out DIR [--without field_level]    make the photo, trace it both ways, score both: DIR/KEY.json
     light_bench.py report DIR [--csv FILE]
 
 KEY is NAME.CONDITION.SEED. Two conditions of its own, the typical photo with a fault seen on real ones, its strength drawn for each seed:
@@ -64,6 +64,7 @@ def scene(name, cond, seed):
         lay = render.lay_angle(shapes, g, half, build=case["build"])
         sun = rng.uniform(0, np.pi)
         light = np.where(np.isnan(lay), 0, rng.uniform(*GLARE) * np.cos(2 * (np.nan_to_num(lay) - sun)))
+        light = light * render.cover(shapes, g, half, build=case["build"])      # lay_angle speaks for standing shapes too; only flattened crop shines
     else:
         r = max(s.get("r_out", s.get("r", 0)) for s in shapes)
         (X, Y), a = render.ground_xy(g, half), rng.uniform(0, 2 * np.pi)
@@ -71,7 +72,10 @@ def scene(name, cond, seed):
     return dict(sc, ground=sc["ground"] + light.astype(np.float32)[..., None] * towards)
 
 
-def one(key, folder):
+TOLD = {"shine_level": "level_from_shine", "field_level": "level_from_field"}         # the step left out of the "old" trace, and what it writes in info
+
+
+def one(key, folder, without="shine_level"):
     name, cond, seed = key.rsplit(".", 2)
     rb.open_seed(int(seed))
     cv2.setNumThreads(1)
@@ -85,8 +89,8 @@ def one(key, folder):
     def both(bgr, f, *a, **k):
         given.update(f=dict(f, A=None, Ainv=None))
         traced["new"] = whole(bgr, f, *a, **k)
-        if "level_from_field" in traced["new"]["info"]:
-            with mock.patch.object(vz, "field_level", lambda *a: None):
+        if TOLD[without] in traced["new"]["info"]:
+            with mock.patch.object(vz, without, lambda *a: None):
                 traced["old"] = whole(bgr, f, *a, **k)
         else:
             traced["old"] = traced["new"]
@@ -103,7 +107,7 @@ def one(key, folder):
                  "camera": {"H": np.asarray(cam["H"]).tolist(), "k": float(cam["k"]), "centre": np.asarray(cam["centre"]).tolist(),
                             "diag": float(cam["diag"]), "size": [int(v) for v in cam["size"]]},
                  "tramlines": [[p.tolist(), u.tolist()] for p, u in sc["tramlines"]]}
-        row["used"] = traced["new"]["info"].get("level_from_field")
+        row["used"] = traced["new"]["info"].get(TOLD[without])
         with mock.patch.object(bench, "case_named", case_named):
             for v, res in traced.items():
                 tr = rb.Truth(dict(about, today={"shapes": res["shapes"], "A": res["round_affine"], "frame": f}), sc["damage_mask"].astype(bool), key)
@@ -162,6 +166,7 @@ def main():
     p = sub.add_parser("one")
     p.add_argument("key")
     p.add_argument("--out", required=True)
+    p.add_argument("--without", choices=sorted(TOLD), default="shine_level")
     p = sub.add_parser("report")
     p.add_argument("dir")
     p.add_argument("--csv")
@@ -172,7 +177,7 @@ def main():
         print("\n".join([f"{n}.{c}.{s}" for s in a.lit for c in LIT for n in some] + rb.keys(a.rough)
                         + [f"{n}.{c}.{s}" for c, ss in (("hard", a.hard), ("typical", a.typical)) for s in ss for n in suite]))
     elif a.cmd == "one":
-        r = one(a.key, a.out)
+        r = one(a.key, a.out, a.without)
         if "error" in r:
             raise SystemExit(f"{a.key}: {r['error']}")
     else:
