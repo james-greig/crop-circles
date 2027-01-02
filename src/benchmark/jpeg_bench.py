@@ -46,6 +46,7 @@ from benchmark import run as bench  # noqa: E402
 from geometry import rectify  # noqa: E402
 from geometry import trace  # noqa: E402
 from geometry import vectorise as vz  # noqa: E402
+from geometry import wheeltracks  # noqa: E402
 
 SAVE = re.compile(r"^q(\d{1,3})-(420|444)$")
 STEPS = ("colour mix", "edges placed", "tracks removed", "cleaned")        # the map after each: how well it overlaps what was flattened
@@ -198,14 +199,50 @@ def real_photo(fid, records=repeat.RECORDS):
     return rec, repeat.photo_fetch.DIR / m["path"]
 
 
+LUMA_TABLE_SUM = 3688   # of the JPEG standard's own table of steps for brightness (quality 50)
+
+
+def jpeg_quality(path):
+    """About what quality (1-100) a JPEG was saved at, from the steps its brightness is rounded to, by the scale most software uses; None if
+    the file is no JPEG. Only its last save can be told."""
+    with open(path, "rb") as f:
+        if f.read(2) != b"\xff\xd8":
+            return None
+        while True:
+            b = f.read(1)
+            while b and b != b"\xff":
+                b = f.read(1)
+            while b == b"\xff":
+                b = f.read(1)
+            if not b or b in (b"\xd9", b"\xda"):
+                return None
+            if b[0] == 1 or 0xD0 <= b[0] <= 0xD8:
+                continue
+            body = f.read(int.from_bytes(f.read(2), "big") - 2)
+            while b[0] == 0xDB and body:
+                wide, which = body[0] >> 4, body[0] & 15
+                n = 128 if wide else 64
+                if which == 0:
+                    table = body[1:1 + n]
+                    total = sum(table) if not wide else sum(int.from_bytes(table[i:i + 2], "big") for i in range(0, n, 2))
+                    k = 100 * total / LUMA_TABLE_SUM
+                    return max(1, min(100, round((200 - k) / 2 if k <= 100 else 5000 / k)))
+                body = body[1 + n:]
+
+
+def photo_saved(path):
+    """("half" where the file keeps colour at less detail than brightness, else "full"; about what quality it was last saved at)."""
+    return "half" if wheeltracks.coarse_colour(path) else "full", jpeg_quality(path)
+
+
 def detail():
     """{formation: how its photo was saved, or why it cannot be asked}"""
     out = {}
     for fid in repeat.formations():
         try:
-            rec, path = real_photo(fid)
-            q = rectify.photo_saved(path, *rec["photo_size"])
-            out[fid] = f"colour {q['colour']}, quality {q['jpeg_quality']}"
+            _, path = real_photo(fid)
+            colour, quality = photo_saved(path)
+            out[fid] = f"colour {colour}, quality {quality}"
         except (Exception, SystemExit) as e:
             out[fid] = f"{type(e).__name__}: {e}"[:200]
     return out

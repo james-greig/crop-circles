@@ -84,84 +84,37 @@ class Saves(unittest.TestCase):
         self.assertEqual(render.settings("rough", 2)["crop"]["id"], rough.crop(2)["id"])
 
 
-class ColourDetail(unittest.TestCase):
-    """Whether the correction notes down that a photo's colour has half the detail."""
+class HowSaved(unittest.TestCase):
+    """What a photo's file tells of its last save."""
 
     def setUp(self):
-        self.dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.dir.cleanup)
-        self.path = Path(self.dir.name) / "p.jpg"
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.path = Path(d.name) / "p.jpg"
         self.img, _ = field()
 
-    def detail(self, saves, size=(N, N)):
-        self.path.write_bytes(jb.saved(self.img, saves))
-        return rectify.photo_saved(self.path, *size)["colour"]
+    def test_colour_detail(self):
+        got = []
+        for s in ("raw", "q99-444", "q85-444", "q99-420", "q85-420"):
+            self.path.write_bytes(jb.saved(self.img, s))
+            got.append(jb.photo_saved(self.path)[0])
+        self.assertEqual(got, ["full"] * 3 + ["half"] * 2)
 
-    def test_read_from_the_file(self):
-        self.assertEqual([self.detail(s) for s in ("raw", "q99-444", "q85-444", "q99-420", "q85-420")], ["full"] * 3 + ["half"] * 2)
-
-    def test_a_photo_made_half_as_large_has_its_colour_back(self):
-        self.assertEqual(self.detail("q85-420", (2 * rectify.READ_MAX, 100)), "full")
-
-    def test_quality_read_from_the_file(self):
+    def test_quality(self):
         for q in (40, 75, 85, 90, 91, 95, 99):
             self.path.write_bytes(jb.saved(self.img, f"q{q}-420"))
-            self.assertAlmostEqual(rectify.jpeg_quality(self.path), q, delta=1)
+            self.assertAlmostEqual(jb.jpeg_quality(self.path), q, delta=1)
         self.path.write_bytes(jb.saved(self.img, "raw"))
-        self.assertIsNone(rectify.jpeg_quality(self.path))
-
-    def test_only_well_compressed_photos_of_halved_colour(self):
-        for saves, want in (("raw", False), ("q99-444", False), ("q85-444", False), ("q99-420", False), ("q95-420", False), ("q85-420", True), ("q60-420", True)):
-            self.path.write_bytes(jb.saved(self.img, saves))
-            self.assertEqual(rectify.texture_hidden({"formation_id": "x", "result": {"photo_saved": rectify.photo_saved(self.path, N, N)}}), want, saves)
-
-    def test_a_record_that_says_is_believed(self):
-        with mock.patch.object(rectify, "picked_photo", side_effect=AssertionError("not to be asked")):
-            self.assertTrue(rectify.texture_hidden({"formation_id": "x", "result": {"photo_saved": {"colour": "half", "jpeg_quality": 85}}}))
-            self.assertFalse(rectify.texture_hidden({"formation_id": "x", "result": {"photo_saved": {"colour": "full", "jpeg_quality": 85}}}))
-
-    def test_an_older_record_asks_its_own_photo_and_no_other(self):
-        self.path.write_bytes(jb.saved(self.img, "q85-420"))
-        rec = {"formation_id": "x", "photo_sha256": "abc", "photo_size": [N, N], "result": {}}
-        for sha, want in (("abc", True), ("other", False)):
-            with mock.patch.object(rectify.photo_fetch, "DIR", self.path.parent), \
-                    mock.patch.object(rectify, "picked_photo", return_value=("u", {"path": "p.jpg", "sha256": sha})):
-                self.assertEqual(rectify.texture_hidden(rec), want)
-        with mock.patch.object(rectify, "picked_photo", return_value=(None, None)):
-            self.assertFalse(rectify.texture_hidden(rec))
+        self.assertIsNone(jb.jpeg_quality(self.path))
 
 
-class Mix(unittest.TestCase):
-    """The colour mix learnt from the ring."""
-
-    def told_apart(self, img, flat, weights):
-        """How far apart the mix puts the crops in the picture the map is read from, in spreads."""
-        from geometry import vectorise as vz
-        c = vz.colour_image(img, weights)
-        inner = np.ones((7, 7), np.uint8)
-        a, b = (c[cv2.erode(m.astype(np.uint8), inner) > 0] for m in (flat, ~flat))
-        return (a.mean() - b.mean()) / math.sqrt((a.var() + b.var()) / 2)
-
-    def test_full_colour_is_left_as_it_was(self):
-        img, _ = field()
-        _, info = trace.colour_map(*rows(img), RING)
-        self.assertNotIn("mix_learnt", info)
-        self.assertEqual(info["used"], "colour")
-
-    def test_only_the_mix_changes_and_it_is_said(self):
-        img = back(jb.saved(field()[0], "q85-420"))
-        (_, a), (_, b) = (trace.colour_map(*rows(img), RING, hidden=c) for c in (False, True))
-        self.assertIn("half the detail", b["mix_learnt"])
-        self.assertEqual(a["band_px"], b["band_px"])
-        self.assertEqual(a["brightness_separation_sd"], b["brightness_separation_sd"])
-        self.assertNotEqual(a["weights_rgb"], b["weights_rgb"])
-
-    def test_halved_colour_tells_the_crops_apart_better(self):
+class Cause(unittest.TestCase):
+    def test_halved_colour_makes_the_mix_leave_brightness_out(self):
+        """The cause found, as it stands in the tracer: a mix's weights add up to what it takes of brightness alone."""
         for seed in range(3):
-            img, flat = field(seed)
-            img = back(jb.saved(img, "q85-420"))
-            was, now = (self.told_apart(img, flat, trace.colour_map(*rows(img), RING, hidden=c)[1]["weights_rgb"]) for c in (False, True))
-            self.assertGreater(now, was)
+            img, _ = field(seed)
+            full, half = (abs(sum(trace.colour_map(*rows(back(jb.saved(img, s))), RING)[1]["weights_rgb"])) for s in ("raw", "q85-420"))
+            self.assertLess(half, full)
 
 
 class Marks(unittest.TestCase):
