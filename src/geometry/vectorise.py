@@ -85,16 +85,19 @@ FIELD_TRACK_M = 1.7        # crop this near the middle of a marked tramline is l
 FIELD_SD = 2.0             # the field's level is at least this many of the field's own spreads above its middle
 
 
-def field_level(c, flat, ring_disc, field, C, R):
-    """The level between the crops, read with the field's help where the light changes across the field.
+SHINE_HIGH = 0.70          # the map's level is wrong if it lies this share of the way or more from the field's crop to the middle of the flattened crop ...
+SHINE_LEFT = 0.06          # ... and the field's own level calls no more than this share of the field flattened
+SHINE_LOW = 0.4            # ... and is itself no more than this share of the way: in a field of coarser grain there is little to gain
+SHINE_DULL = 0.02          # ... and of the crop it calls flattened, clear of the edges, the map calls this share or more standing: no shine, no mend
+SHINE_EDGE_PX = 3          # with that lower level, crop this near an edge is flattened only ...
+SHINE_HALF = 0.5           # ... where it is this share of the way or more to the flattened crop beside it, ...
+SHINE_LOCAL_M = 1.0        # ... as it is within about this far (Gaussian)
 
-    threshold() parts the pixels inside the ring in two, and takes the lower part for standing crop. Where the light changes
-    across the field, much of the field round the ring then reads as flattened in the map (flat), though it is standing crop: only
-    there is anything changed. (A level wrong for another reason was mended too at first, and that did harm:
-    docs/notes/light-on-laid-crop-2026-12.md.) The field's middle and spread, and a plane of light over it, are fitted (straying
-    pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread, are equally likely.
-    c: the colour mix, flattened crop higher; ring_disc, field: the pixels inside the ring, and of the field the photo shows, clear of wheel tracks. Returns (c with the light evened out,
-    level, info), or None where the map stands."""
+
+def _field_read(c, flat, ring_disc, field, C, R):
+    """What the field round the ring says of the level between the crops, for field_level and shine_level: the field's middle and spread, and a
+    plane of light over it, are fitted (straying pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread,
+    are equally likely. None where the field or either crop can't be read."""
     y, x = np.nonzero(field)
     round_ = len(np.unique((np.degrees(np.arctan2(y - C[1], x - C[0])) // 10).astype(int))) / 36 if len(x) else 0.0
     if len(x) < 500 or round_ < FIELD_ROUND or not flat[ring_disc].any():
@@ -124,12 +127,62 @@ def field_level(c, flat, ring_disc, field, C, R):
             break
     if laid <= stand:
         return None
-    over, left = float(flat[field].mean()), float((even[field] > level).mean())
-    if over <= FIELD_OVER or left > FIELD_LEFT * over:
+    return {"even": even, "level": level, "stand": stand, "over": float(flat[field].mean()), "left": float((even[field] > level).mean()),
+            "was": (was - stand) / (laid - stand), "now": (level - stand) / (laid - stand), "across": 2 * math.hypot(b[1], b[2]) / (laid - stand)}
+
+
+def _field_said(q, why):
+    return {"why": why, "field_flattened": [round(q["over"], 3), round(q["left"], 3)], "was": round(q["was"], 2), "now": round(q["now"], 2),
+            "light_across": round(q["across"], 2)}
+
+
+def field_level(c, flat, ring_disc, field, C, R):
+    """The level between the crops, read with the field's help where the light changes across the field.
+
+    threshold() parts the pixels inside the ring in two, and takes the lower part for standing crop. Where the light changes
+    across the field, much of the field round the ring then reads as flattened in the map (flat), though it is standing crop: only
+    there is anything changed. (A level wrong for another reason was mended too at first, and that did harm:
+    docs/notes/light-on-laid-crop-2026-12.md.) The field's middle and spread, and a plane of light over it, are fitted (straying
+    pixels, as tramlines, left out), and the level is put where the two crops, each with its own spread, are equally likely.
+    c: the colour mix, flattened crop higher; ring_disc, field: the pixels inside the ring, and of the field the photo shows, clear of wheel tracks. Returns (c with the light evened out,
+    level, info), or None where the map stands."""
+    q = _field_read(c, flat, ring_disc, field, C, R)
+    if q is None or q["over"] <= FIELD_OVER or q["left"] > FIELD_LEFT * q["over"]:
         return None
-    return even, level, {"why": "light changes across the field", "field_flattened": [round(over, 3), round(left, 3)],
-                         "was": round((was - stand) / (laid - stand), 2), "now": round((level - stand) / (laid - stand), 2),
-                         "light_across": round(2 * math.hypot(b[1], b[2]) / (laid - stand), 2)}
+    return q["even"], q["level"], _field_said(q, "light changes across the field")
+
+
+def _clear_of_edges(m):
+    return cv2.erode(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SHINE_EDGE_PX + 1,) * 2))
+
+
+def shine_level(c, flat, ring_disc, field, C, R):
+    """The level between the crops where flattened crop shines unevenly, by the way it was laid (docs/notes/uneven-shine-2027-01.md).
+
+    threshold() then parts the bright flattened crop from the dull, and calls the dull standing. The field round the ring says what standing crop
+    looks like: where the map's level lies too near the flattened crop, the field's own is used, far enough over the field's crop to leave the field
+    alone. That one is low, and the blurred edges of bright crop lie over it: shine_map() places them. Takes what field_level does. Returns (c with
+    the light evened out, (level, the standing crop's middle), info), or None where the map stands."""
+    q = _field_read(c, flat, ring_disc, field, C, R)
+    if q is None or q["was"] < SHINE_HIGH or q["left"] > SHINE_LEFT or q["now"] > SHINE_LOW:
+        return None
+    # dull flattened crop must be seen well inside an area: the blurred edges of thin lines lie under the map's level too, with nothing wrong
+    core = (_clear_of_edges((q["even"] > q["level"]) & ring_disc) > 0) & ring_disc
+    if not core.any() or float((flat[core] == 0).mean()) < SHINE_DULL:
+        return None
+    return q["even"], (q["level"], q["stand"]), _field_said(q, "flattened crop shines unevenly")
+
+
+def shine_map(c, level, stand, where, ppm):
+    """The map for shine_level: 1 where c is over level, but within SHINE_EDGE_PX of the edge of that only where it is also SHINE_HALF of the way
+    from the standing crop (stand) to the flattened crop beside it, whether bright or dull."""
+    over = ((c > level) & where).astype(np.uint8)
+    core = _clear_of_edges(over)
+    up = np.where(over > 0, c - stand, 0).astype(np.float32)
+    # the flattened crop's own brightness: the mean of what is over the level, each pixel weighing as much as it is over the standing crop
+    g = lambda a: cv2.GaussianBlur(a, (0, 0), SHINE_LOCAL_M * ppm)  # noqa: E731
+    beside = g(up * up) / np.maximum(g(up), 1e-6)
+    return ((core > 0) | ((over > 0) & (up > SHINE_HALF * beside))).astype(np.uint8)
 
 
 EDGE_BAND_PX = 2      # pixels this close to the colour map's edges are placed by brightness (JPEG's colour is
@@ -4730,10 +4783,18 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
         ends = [tuple(int(round(v)) for v in trace.to_px(f, t["points"][k])) for k in (0, -1)]
         cv2.line(wheels, *ends, 1, max(1, int(round(2 * FIELD_TRACK_M * ppm))))
     clear = wheels == 0
-    level, by_field = None, field_level(c, threshold(c, ring_disc, ring_disc | around), ring_disc & clear, around & clear, C, R)
+    parted = lambda c, where: threshold(c, ring_disc, where)  # noqa: E731
+    asked = (c, threshold(c, ring_disc, ring_disc | around), ring_disc & clear, around & clear, C, R)
+    by_field = field_level(*asked)
+    by_shine = shine_level(*asked) if by_field is None else None
     if by_field is not None:
         c, level, info["level_from_field"] = by_field
-        flat = ((c > level) & ring_disc).astype(np.uint8)
+        parted = lambda c, where: ((c > level) & where).astype(np.uint8)  # noqa: E731
+        flat = parted(c, ring_disc)
+    elif by_shine is not None:
+        c, (level, stand), info["level_from_shine"] = by_shine
+        parted = lambda c, where: shine_map(c, level, stand, where, ppm)  # noqa: E731
+        flat = parted(c, ring_disc)
     A, k = round_up(flat, C, R)
     info["out_of_round_pct"] = round(100 * (k - 1), 2)
     if A is not None:
@@ -4744,7 +4805,7 @@ def vectorise(bgr, f, weights_rgb, ring_m, tramlines, seed=0, fit=True, idealise
     to_round = (lambda q: q) if A is None else (lambda q: tuple(A @ np.array([q[0], q[1], 1.0])))
     if A is not None:
         c = cv2.warpAffine(c, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    flat = threshold(c, ring_disc, inside) if level is None else ((c > level) & inside).astype(np.uint8)
+    flat = parted(c, inside)
     bright = bgr.astype(np.float32).mean(axis=2)
     if A is not None:
         bright = cv2.warpAffine(bright, A, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
