@@ -364,6 +364,28 @@ def picked_photo(fid):
     return p["photo_url"], photo_fetch.read_manifest().get(p["photo_url"])
 
 
+def colour_detail(path, width, height):
+    """"half" where the photo's file keeps colour at less detail than brightness (wheeltracks.coarse_colour), as the corrected
+    image is drawn from it, else "full". A photo read made half as large or less (READ_MAX) has all of colour's detail left.
+    None where it cannot be told here."""
+    try:
+        from geometry import wheeltracks
+    except ImportError:                 # needs the tracing environment
+        return None
+    return "half" if max(width, height) < 2 * READ_MAX and wheeltracks.coarse_colour(path) else "full"
+
+
+def coarse_colour(rec):
+    """Whether the photo a record was made from keeps colour at half the detail. A record made before this was noted down is asked
+    of its photo, where the very file is in the cache; where it is not, no."""
+    said = (rec.get("result") or {}).get("colour_detail")
+    if said is None:
+        _, m = picked_photo(rec["formation_id"])
+        path = photo_fetch.DIR / m["path"] if m and m.get("path") and m.get("sha256") == rec.get("photo_sha256") else None
+        said = colour_detail(path, *rec["photo_size"]) if path and path.exists() else "full"
+    return said == "half"
+
+
 UNKNOWN_MAKER = "unknown"
 
 
@@ -1032,6 +1054,7 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None, details=None,
         "marks": marks,
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],
+            "colour_detail": colour_detail(path, width, height),
             "ring": ring, "circles": [[list(p) for p in c] for c in circles] if ring["found"] else None,
             "lens": lens, "camera": camera_rec, "lens_free_solve": lens_free, "auto_tramlines": auto,
             "tramline_finder": FIELD_NAME if field else "one at a time" if snap else None,

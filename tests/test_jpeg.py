@@ -1,0 +1,155 @@
+"""Photos saved as ordinary JPEGs, whose colour has half the detail of their brightness (docs/notes/jpeg-compression-2027-01.md)."""
+
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(SRC))
+sys.path.insert(0, str(SRC / "ingest"))
+
+try:
+    import cv2
+    import numpy as np
+    from benchmark import jpeg_bench as jb
+    from benchmark import render, rough
+    from geometry import rectify
+    from geometry import trace
+except ImportError:
+    raise unittest.SkipTest("needs the tracing environment (numpy, OpenCV, SciPy)")
+
+N, C, R_IN, R_OUT = 420, (210.0, 205.0), 110.0, 130.0
+
+
+def field(seed=0):
+    """A flattened ring with a flattened disc in it, on crop whose brightness is as restless from pixel to pixel as its colour."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[:N, :N]
+    d = np.hypot(x - C[0], y - C[1])
+    flat = ((d < R_OUT) & (d > R_IN)) | (d < 40)
+    img = np.where(flat[..., None], (144.0, 178.0, 196.0), (88.0, 120.0, 128.0))
+    img += rng.normal(0, 24, (N, N, 1)) + rng.normal(0, 14, (N, N, 3))
+    img += cv2.GaussianBlur(rng.normal(0, 1, (N, N, 3)), (0, 0), 2.5) * 45      # colour that no halving of its detail takes away
+    return np.clip(img, 0, 255).astype(np.uint8), flat
+
+
+def rows(img):
+    return N, N, 3, [r.tobytes() for r in img]
+
+
+RING = [[(C[0] + R_OUT * math.cos(a), C[1] + R_OUT * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)]]
+
+
+def back(data):
+    return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+
+
+class Saves(unittest.TestCase):
+    def setUp(self):
+        self.img, _ = field()
+
+    def test_without_loss_is_without_loss(self):
+        self.assertTrue((back(jb.saved(self.img, "raw")) == self.img).all())
+
+    def test_saves_follow_one_another(self):
+        first = back(jb.saved(self.img, "q99-444"))
+        self.assertEqual(jb.saved(self.img, "q99-444+q85-420"), jb.saved(first, "q85-420"))
+
+    def test_an_unknown_save_is_refused(self):
+        for s in ("q85", "q0-420", "q101-444", "png"):
+            with self.assertRaises(SystemExit):
+                jb.saved(self.img, s)
+
+    def test_the_photo_is_the_same_before_it_is_saved(self):
+        case, got = jb.bench.case_named("star"), []
+        for saves in ("raw", "raw", "q85-420"):
+            with jb.photo_as(saves):
+                got.append(render.photo(render.scene(case, "clean", 3)))
+        self.assertTrue((got[0]["image"] == got[1]["image"]).all())
+        self.assertEqual(got[2]["file"], jb.saved(got[0]["image"], "q85-420"))
+        self.assertEqual(got[0]["marks"], got[2]["marks"])
+
+    def test_other_benchmarks_photos_are_as_before(self):
+        ok, buf = cv2.imencode(".jpg", self.img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        self.assertTrue((render.as_saved(self.img, 85) == back(buf)).all())
+        self.assertIs(render.as_saved(self.img, None), self.img)
+
+    def test_crop_of_one_photo_for_any_seed(self):
+        with jb.photo_as("raw", crop="CC-2021-GB-0017"):
+            self.assertEqual(render.settings("rough", 2)["crop"]["id"], "CC-2021-GB-0017")
+        self.assertEqual(render.settings("rough", 2)["crop"]["id"], rough.crop(2)["id"])
+
+
+class ColourDetail(unittest.TestCase):
+    """Whether the correction notes down that a photo's colour has half the detail."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.path = Path(self.dir.name) / "p.jpg"
+        self.img, _ = field()
+
+    def detail(self, saves, size=(N, N)):
+        self.path.write_bytes(jb.saved(self.img, saves))
+        return rectify.colour_detail(self.path, *size)
+
+    def test_read_from_the_file(self):
+        self.assertEqual([self.detail(s) for s in ("raw", "q99-444", "q85-444", "q99-420", "q85-420")], ["full"] * 3 + ["half"] * 2)
+
+    def test_a_photo_made_half_as_large_has_its_colour_back(self):
+        self.assertEqual(self.detail("q85-420", (2 * rectify.READ_MAX, 100)), "full")
+
+    def test_a_record_that_says_is_believed(self):
+        with mock.patch.object(rectify, "picked_photo", side_effect=AssertionError("not to be asked")):
+            self.assertTrue(rectify.coarse_colour({"formation_id": "x", "result": {"colour_detail": "half"}}))
+            self.assertFalse(rectify.coarse_colour({"formation_id": "x", "result": {"colour_detail": "full"}}))
+
+    def test_an_older_record_asks_its_own_photo_and_no_other(self):
+        self.path.write_bytes(jb.saved(self.img, "q85-420"))
+        rec = {"formation_id": "x", "photo_sha256": "abc", "photo_size": [N, N], "result": {}}
+        for sha, want in (("abc", True), ("other", False)):
+            with mock.patch.object(rectify.photo_fetch, "DIR", self.path.parent), \
+                    mock.patch.object(rectify, "picked_photo", return_value=("u", {"path": "p.jpg", "sha256": sha})):
+                self.assertEqual(rectify.coarse_colour(rec), want)
+        with mock.patch.object(rectify, "picked_photo", return_value=(None, None)):
+            self.assertFalse(rectify.coarse_colour(rec))
+
+
+class Mix(unittest.TestCase):
+    """The colour mix learnt from the ring."""
+
+    def told_apart(self, img, flat, weights):
+        """How far apart the mix puts the crops in the picture the map is read from, in spreads."""
+        from geometry import vectorise as vz
+        c = vz.colour_image(img, weights)
+        inner = np.ones((7, 7), np.uint8)
+        a, b = (c[cv2.erode(m.astype(np.uint8), inner) > 0] for m in (flat, ~flat))
+        return (a.mean() - b.mean()) / math.sqrt((a.var() + b.var()) / 2)
+
+    def test_full_colour_is_left_as_it_was(self):
+        img, _ = field()
+        _, info = trace.colour_map(*rows(img), RING)
+        self.assertNotIn("mix_learnt", info)
+        self.assertEqual(info["used"], "colour")
+
+    def test_only_the_mix_changes_and_it_is_said(self):
+        img = back(jb.saved(field()[0], "q85-420"))
+        (_, a), (_, b) = (trace.colour_map(*rows(img), RING, coarse=c) for c in (False, True))
+        self.assertIn("half the detail", b["mix_learnt"])
+        self.assertEqual(a["band_px"], b["band_px"])
+        self.assertEqual(a["brightness_separation_sd"], b["brightness_separation_sd"])
+        self.assertNotEqual(a["weights_rgb"], b["weights_rgb"])
+
+    def test_halved_colour_tells_the_crops_apart_better(self):
+        for seed in range(3):
+            img, flat = field(seed)
+            img = back(jb.saved(img, "q85-420"))
+            was, now = (self.told_apart(img, flat, trace.colour_map(*rows(img), RING, coarse=c)[1]["weights_rgb"]) for c in (False, True))
+            self.assertGreater(now, was)
+
+
+if __name__ == "__main__":
+    unittest.main()

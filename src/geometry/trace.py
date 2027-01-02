@@ -758,7 +758,11 @@ def _mv(a, v):
     return [sum(a[i][j] * v[j] for j in range(3)) for i in range(3)]
 
 
-def colour_map(w, h, bpp, rows, circles):
+MIX_SMOOTH_PX = 1.0       # where the photo's colour is coarse the mix is learnt from the crop smoothed as vectorise.colour_image smooths it
+                          # before reading it (Gaussian sd)
+
+
+def colour_map(w, h, bpp, rows, circles, coarse=False):
     """A map of flattened crop from the photo's colours, flattened bright (200) and standing dark (80).
 
     The colour mix used is learnt from the photo itself: Fisher's discriminant in RGB between the band
@@ -766,6 +770,13 @@ def colour_map(w, h, bpp, rows, circles):
     15-30% outside it) and that surrounding crop. It works whether flattened crop is brighter (wheat in
     sun) or darker (oilseed rape), and where the two differ in colour more than in brightness.
     Returns (Image, info); falls back to brightness when no band stands out.
+
+    coarse: the photo's file keeps colour at half the detail of brightness, as ordinary JPEGs do (rectify's coarse_colour).
+    Each colour value is then an average over four pixels, the crop's texture gone from it, while brightness still has all
+    of it. Judged pixel by pixel, colour looks far surer than it is, and the mix all but leaves brightness out. The map is
+    read from a smoothed picture, in which brightness has lost most of that texture too, so there the mix is learnt from
+    the crop smoothed alike (docs/notes/jpeg-compression-2027-01.md). Everything else, the band found included, is as for
+    any photo.
     """
     gray = lambda: Image.from_rows(w, h, bpp, rows)  # noqa: E731
     fits = [hg.fit_circle(c) for c in circles if len(c) >= hg.MIN_POINTS]
@@ -811,8 +822,33 @@ def colour_map(w, h, bpp, rows, circles):
         hi += 1
     flat = [q for b in bins[lo:hi + 1] for q in b]
     m_f, c_f = _mean_cov(flat)
-    sw = _inv3([[c_f[i][j] + c_o[i][j] + (1.0 if i == j else 0.0) for j in range(3)] for i in range(3)])
-    v = _mv(sw, [m_f[i] - m_o[i] for i in range(3)])
+    (mix_f, spread_f), (mix_o, spread_o) = (m_f, c_f), (m_o, c_o)
+    if coarse:
+        reach = int(3 * MIX_SMOOTH_PX)
+        part = [math.exp(-(d / MIX_SMOOTH_PX) ** 2 / 2) for d in range(-reach, reach + 1)]
+
+        def smoothed(x, y):
+            xi, yi = int(x), int(y)
+            if not (0 <= xi < w and 0 <= yi < h):
+                return None
+            total, got = [0.0, 0.0, 0.0], 0.0
+            for dy, a in zip(range(-reach, reach + 1), part):
+                if not 0 <= yi + dy < h:
+                    continue
+                r = rows[yi + dy]
+                for dx, b in zip(range(-reach, reach + 1), part):
+                    if 0 <= xi + dx < w:
+                        i = (xi + dx) * bpp
+                        total[0] += a * b * r[i + 2]
+                        total[1] += a * b * r[i + 1]
+                        total[2] += a * b * r[i]
+                        got += a * b
+            return tuple(t / got for t in total)
+        mix_f, spread_f = _mean_cov([q for rr in radii[lo:hi + 1] for ca, sa in angles for q in [smoothed(cx + rr * ca, cy + rr * sa)] if q])
+        mix_o, spread_o = _mean_cov([q for f in (1.15, 1.2, 1.25, 1.3) for ca, sa in angles
+                                     for q in [smoothed(cx + f * R * ca, cy + f * R * sa)] if q])
+    sw = _inv3([[spread_f[i][j] + spread_o[i][j] + (1.0 if i == j else 0.0) for j in range(3)] for i in range(3)])
+    v = _mv(sw, [mix_f[i] - mix_o[i] for i in range(3)])
     p_f, p_o = sum(v[i] * m_f[i] for i in range(3)), sum(v[i] * m_o[i] for i in range(3))
     var = lambda c: sum(v[i] * c[i][j] * v[j] for i in range(3) for j in range(3))  # noqa: E731
     sep = (p_f - p_o) / math.sqrt(max(1e-9, (var(c_f) + var(c_o)) / 2))
@@ -835,7 +871,9 @@ def colour_map(w, h, bpp, rows, circles):
         gsep = (statistics.mean(gf) - statistics.mean(go)) / math.sqrt((sf * sf + so * so) / 2)
     return Image(out), {"used": "colour", "separation_sd": round(sep, 2),
                         "brightness_separation_sd": None if gsep is None else round(gsep, 2),
-                        "weights_rgb": [round(x / nv, 3) for x in v], "band_px": [round(radii[lo], 1), round(radii[hi], 1)]}
+                        "weights_rgb": [round(x / nv, 3) for x in v], "band_px": [round(radii[lo], 1), round(radii[hi], 1)],
+                        **({"mix_learnt": f"from the crop smoothed by {MIX_SMOOTH_PX:g} px: the photo's file keeps colour at half the detail"}
+                           if coarse else {})}
 
 
 PATH_BRIGHTNESS_MIN_SD = 0.25   # below this, brightness cannot tell flattened from standing: paths on the map
@@ -2177,7 +2215,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
     marks = rec["marks"]
     circles = [[_tc(rec, h_out, p) for p in c] for c in rectify.formation_circles(rec)]
     rows = rectify.read_image(image)
-    cmap_img, cmap = colour_map(*rows, circles)
+    cmap_img, cmap = colour_map(*rows, circles, coarse=rectify.coarse_colour(rec))
     img, area_img, on = path_image(rows, cmap_img, cmap)
     if diameter_m:
         rings = find_rings(img, circles)
