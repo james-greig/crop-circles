@@ -120,6 +120,11 @@ step did not tip so easily would help every rough photo, compressed or not. That
 - Other qualities than 85 in the check, and photos made smaller before they are saved.
 - Together with the uneven-shine rule (merged to `main` as f4d96b4 while this ran). The tracer is unchanged here, so nothing of it is touched, but the figures above are of the tracer before that rule.
 
+## Tests
+
+All 1,029 tests were run on the final code, 14 of them new (`tests/test_jpeg.py`): none fails, none is skipped. Nothing in `src/geometry` or `data/geometry` differs from `main` 1c9e8c1.
+The branch also merges cleanly with `main` f4d96b4 (a trial, not pushed); there only `test_jpeg.py` and `test_shine_level.py` were run, and both pass.
+
 ## Seeds
 
 Explored: 1-3 and 41-43, with each seed's own crop, and seeds 1-3 also with the crop of CC-2021-GB-0017. Checked: 500-514, once; the same photos traced without loss afterwards. Unused:
