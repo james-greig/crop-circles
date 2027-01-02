@@ -364,26 +364,59 @@ def picked_photo(fid):
     return p["photo_url"], photo_fetch.read_manifest().get(p["photo_url"])
 
 
-def colour_detail(path, width, height):
-    """"half" where the photo's file keeps colour at less detail than brightness (wheeltracks.coarse_colour), as the corrected
-    image is drawn from it, else "full". A photo read made half as large or less (READ_MAX) has all of colour's detail left.
-    None where it cannot be told here."""
+LUMA_TABLE_SUM = 3688   # of the JPEG standard's own table of steps for brightness (quality 50)
+HIDDEN_QUALITY = 90     # at this JPEG quality or under, and colour kept at half detail, the colour mix is learnt another way (trace.colour_map)
+
+
+def jpeg_quality(path):
+    """About what quality (1-100) a JPEG was saved at, from the steps its brightness is rounded to, by the scale most software uses; None if
+    the file is no JPEG. Only its last save can be told."""
+    with open(path, "rb") as f:
+        if f.read(2) != b"\xff\xd8":
+            return None
+        while True:
+            b = f.read(1)
+            while b and b != b"\xff":
+                b = f.read(1)
+            while b == b"\xff":
+                b = f.read(1)
+            if not b or b in (b"\xd9", b"\xda"):
+                return None
+            if b[0] == 1 or 0xD0 <= b[0] <= 0xD8:
+                continue
+            body = f.read(int.from_bytes(f.read(2), "big") - 2)
+            while b[0] == 0xDB and body:
+                wide, which = body[0] >> 4, body[0] & 15
+                n = 128 if wide else 64
+                if which == 0:
+                    table = body[1:1 + n]
+                    total = sum(table) if not wide else sum(int.from_bytes(table[i:i + 2], "big") for i in range(0, n, 2))
+                    k = 100 * total / LUMA_TABLE_SUM
+                    return max(1, min(100, round((200 - k) / 2 if k <= 100 else 5000 / k)))
+                body = body[1 + n:]
+
+
+def photo_saved(path, width, height):
+    """How the photo's file keeps it: {"colour": "half" where colour has less detail than brightness (wheeltracks.coarse_colour) as the
+    corrected image is drawn from it, else "full"; "jpeg_quality"}. A photo read made half as large or less (READ_MAX) has all of colour's
+    detail left. None where it cannot be told here."""
     try:
         from geometry import wheeltracks
     except ImportError:                 # needs the tracing environment
         return None
-    return "half" if max(width, height) < 2 * READ_MAX and wheeltracks.coarse_colour(path) else "full"
+    half = max(width, height) < 2 * READ_MAX and wheeltracks.coarse_colour(path)
+    return {"colour": "half" if half else "full", "jpeg_quality": jpeg_quality(path)}
 
 
-def coarse_colour(rec):
-    """Whether the photo a record was made from keeps colour at half the detail. A record made before this was noted down is asked
-    of its photo, where the very file is in the cache; where it is not, no."""
-    said = (rec.get("result") or {}).get("colour_detail")
+def texture_hidden(rec):
+    """Whether the photo a record was made from was saved so that colour looks surer than it is: at half detail, and at HIDDEN_QUALITY or
+    under. A record made before this was noted down is asked of its photo, where the very file is in the cache; where it is not, no."""
+    said = (rec.get("result") or {}).get("photo_saved")
     if said is None:
         _, m = picked_photo(rec["formation_id"])
         path = photo_fetch.DIR / m["path"] if m and m.get("path") and m.get("sha256") == rec.get("photo_sha256") else None
-        said = colour_detail(path, *rec["photo_size"]) if path and path.exists() else "full"
-    return said == "half"
+        said = photo_saved(path, *rec["photo_size"]) if path and path.exists() else None
+    return bool(said) and said["colour"] == "half" and (said["jpeg_quality"] or 100) <= HIDDEN_QUALITY
 
 
 UNKNOWN_MAKER = "unknown"
@@ -1054,7 +1087,7 @@ def solve_photo(fid, url, sha256, path, width, height, marks=None, details=None,
         "marks": marks,
         "result": {
             "H": [[float(f"{v:.10g}") for v in row] for row in h_out], "out_size": [out_w, out_h],
-            "colour_detail": colour_detail(path, width, height),
+            "photo_saved": photo_saved(path, width, height),
             "ring": ring, "circles": [[list(p) for p in c] for c in circles] if ring["found"] else None,
             "lens": lens, "camera": camera_rec, "lens_free_solve": lens_free, "auto_tramlines": auto,
             "tramline_finder": FIELD_NAME if field else "one at a time" if snap else None,

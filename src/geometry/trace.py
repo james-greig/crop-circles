@@ -758,11 +758,11 @@ def _mv(a, v):
     return [sum(a[i][j] * v[j] for j in range(3)) for i in range(3)]
 
 
-MIX_SMOOTH_PX = 1.0       # where the photo's colour is coarse the mix is learnt from the crop smoothed as vectorise.colour_image smooths it
+MIX_SMOOTH_PX = 1.0       # where saving has hidden colour's texture the mix is learnt from the crop smoothed as vectorise.colour_image smooths it
                           # before reading it (Gaussian sd)
 
 
-def colour_map(w, h, bpp, rows, circles, coarse=False):
+def colour_map(w, h, bpp, rows, circles, hidden=False):
     """A map of flattened crop from the photo's colours, flattened bright (200) and standing dark (80).
 
     The colour mix used is learnt from the photo itself: Fisher's discriminant in RGB between the band
@@ -771,7 +771,7 @@ def colour_map(w, h, bpp, rows, circles, coarse=False):
     sun) or darker (oilseed rape), and where the two differ in colour more than in brightness.
     Returns (Image, info); falls back to brightness when no band stands out.
 
-    coarse: the photo's file keeps colour at half the detail of brightness, as ordinary JPEGs do (rectify's coarse_colour).
+    hidden: the photo's file keeps colour at half the detail of brightness and is well compressed, as ordinary JPEGs are (rectify.texture_hidden).
     Each colour value is then an average over four pixels, the crop's texture gone from it, while brightness still has all
     of it. Judged pixel by pixel, colour looks far surer than it is, and the mix all but leaves brightness out. The map is
     read from a smoothed picture, in which brightness has lost most of that texture too, so there the mix is learnt from
@@ -823,7 +823,7 @@ def colour_map(w, h, bpp, rows, circles, coarse=False):
     flat = [q for b in bins[lo:hi + 1] for q in b]
     m_f, c_f = _mean_cov(flat)
     (mix_f, spread_f), (mix_o, spread_o) = (m_f, c_f), (m_o, c_o)
-    if coarse:
+    if hidden:
         reach = int(3 * MIX_SMOOTH_PX)
         part = [math.exp(-(d / MIX_SMOOTH_PX) ** 2 / 2) for d in range(-reach, reach + 1)]
 
@@ -872,8 +872,8 @@ def colour_map(w, h, bpp, rows, circles, coarse=False):
     return Image(out), {"used": "colour", "separation_sd": round(sep, 2),
                         "brightness_separation_sd": None if gsep is None else round(gsep, 2),
                         "weights_rgb": [round(x / nv, 3) for x in v], "band_px": [round(radii[lo], 1), round(radii[hi], 1)],
-                        **({"mix_learnt": f"from the crop smoothed by {MIX_SMOOTH_PX:g} px: the photo's file keeps colour at half the detail"}
-                           if coarse else {})}
+                        **({"mix_learnt": f"from the crop smoothed by {MIX_SMOOTH_PX:g} px: the photo's file keeps colour at half the detail, well compressed"}
+                           if hidden else {})}
 
 
 PATH_BRIGHTNESS_MIN_SD = 0.25   # below this, brightness cannot tell flattened from standing: paths on the map
@@ -2215,7 +2215,7 @@ def trace_formation(fid, spacing_m=None, diameter_m=None, include_holdout=False,
     marks = rec["marks"]
     circles = [[_tc(rec, h_out, p) for p in c] for c in rectify.formation_circles(rec)]
     rows = rectify.read_image(image)
-    cmap_img, cmap = colour_map(*rows, circles, coarse=rectify.coarse_colour(rec))
+    cmap_img, cmap = colour_map(*rows, circles, hidden=rectify.texture_hidden(rec))
     img, area_img, on = path_image(rows, cmap_img, cmap)
     if diameter_m:
         rings = find_rings(img, circles)

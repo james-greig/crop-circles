@@ -5,7 +5,9 @@
     jpeg_bench.py run KEY... --saves SAVES,SAVES --out DIR [--jobs 4] [--crop ID]
     jpeg_bench.py report DIR [--against SAVES]                  every way of saving beside one of them, photo by photo
     jpeg_bench.py compare OLD NEW                               two folders, the same photos and saves traced by two versions of the tracer
-    jpeg_bench.py detail                                        which real photos keep colour at half detail (needs the private photo cache)
+    jpeg_bench.py check --seeds 500-514 --out DIR [--jobs 4]    the photos of the one check, traced by this checkout (groups())
+    jpeg_bench.py marks OLD NEW --seeds 500-514                 the check's marks, from two such folders
+    jpeg_bench.py detail                                        how the real photos were saved (needs the private photo cache)
     jpeg_bench.py real FID... --saves SAVES,SAVES --out DIR [--records DIR]
                                                                 real photos saved again, each trace laid over the original file's (the same)
 
@@ -22,11 +24,13 @@ the seed.
 
 import argparse
 import contextlib
+import hashlib
 import json
 import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -145,6 +149,7 @@ def one(key, saves, folder, corrected="jpg", crop=None):
         with photo_as(saves, corrected, crop), watched() as got:
             tr = rough_bench.load(rough_bench.prepare_one(key, folder / "photos"))
         r = dict(rough_bench.score_trace(tr), **about, **overlaps(tr, got))
+        r["drawing"] = hashlib.sha256(json.dumps(tr.about["today"], sort_keys=True).encode()).hexdigest()
         r["work"] = {"weights_rgb": got.get("weights"), "symmetry": got["info"]["symmetry"]["order"],
                      **{k: got["info"].get(k) for k in ("edges", "level_from_field", "out_of_round_pct", "blur_px", "disagree_pct")}}
     except (Exception, SystemExit) as e:
@@ -194,12 +199,13 @@ def real_photo(fid, records=repeat.RECORDS):
 
 
 def detail():
-    """{formation: "half", "full", or why its photo cannot be asked}"""
+    """{formation: how its photo was saved, or why it cannot be asked}"""
     out = {}
     for fid in repeat.formations():
         try:
             rec, path = real_photo(fid)
-            out[fid] = rectify.colour_detail(path, *rec["photo_size"])
+            q = rectify.photo_saved(path, *rec["photo_size"])
+            out[fid] = f"colour {q['colour']}, quality {q['jpeg_quality']}"
         except (Exception, SystemExit) as e:
             out[fid] = f"{type(e).__name__}: {e}"[:200]
     return out
@@ -306,6 +312,54 @@ def compare(old, new):
     return out + [""] * bool(bad) + [f"**Failed:** {x}" for x in bad]
 
 
+# ---------------------------------------------------------------- the one check
+
+def groups(seeds):
+    """{group: [(photo, way of saving)]}. compressed: rough crop, each seed's photos of rough_bench.keys but the neat one, as ordinary JPEGs.
+    ordinary: the older benchmark's typical and hard photos saved so, one of each a seed. light: photos saved without loss, or nearly, one a seed."""
+    out = {"compressed": [(k, "q85-420") for k in rough_bench.keys(seeds) if "neat" not in k], "ordinary": [], "light": []}
+    for i, s in enumerate(seeds):
+        names = [rough_bench.PLAIN[(i + j) % len(rough_bench.PLAIN)] for j in (0, 3, 5)]
+        out["ordinary"] += [(f"{names[0]}.typical.{s}", "q85-420"), (f"{names[1]}.hard.{s}", "q85-420")]
+        out["light"].append((f"{names[2]}.rough.{s}", ("raw", "q99-444", "q99-420")[i % 3]))
+    return out
+
+
+def check(seeds, folder, jobs):
+    todo = [(k, w) for g in groups(seeds).values() for k, w in g]
+    with ThreadPoolExecutor(jobs) as pool:
+        for k, w in todo:
+            if not (Path(folder) / w / f"{k}.json").exists():
+                pool.submit(subprocess.run, [sys.executable, __file__, "one", k, w, "--out", str(folder)], capture_output=True)
+
+
+def marks(old, new, seeds):
+    """[(mark, kept, what was measured)] as set in docs/notes/jpeg-compression-2027-01.md before the check."""
+    a, b = results(old), results(new)
+    got = {}
+    for g, photos in groups(seeds).items():
+        pairs = [(a[w][k], b[w][k]) for k, w in photos]
+        if any(p["photo_sha256"] != q["photo_sha256"] for p, q in pairs if "error" not in p and "error" not in q):
+            raise SystemExit("not the same photos in both folders")
+        got[g] = ([p for p, q in pairs if "error" not in p and "error" not in q], [q for p, q in pairs if "error" not in p and "error" not in q],
+                  sum("error" in q and "error" not in p for p, q in pairs))
+    (A, B, lost), (P, Q, lost2), (U, V, lost3) = (got[g] for g in ("compressed", "ordinary", "light"))
+    t, u, p, q = tally(A), tally(B), tally(P), tally(Q)
+    worse = sum(y["overlap"] - x["overlap"] < -0.05 for x, y in zip(A, B))
+    both = lambda k, x=t, y=u: f"{x[k]:.4g} to {y[k]:.4g}"  # noqa: E731
+    return [("1. compressed: mean overlap better by 0.005 or more", u["overlap, mean"] - t["overlap, mean"] >= 0.005, both("overlap, mean")),
+            ("2. compressed: more shapes found", u["shapes found"] > t["shapes found"], f"{both('shapes found')} of {t['of shapes']}"),
+            ("3. compressed: more edges found", u["edges found"] > t["edges found"], f"{both('edges found')} of {t['of edges']}"),
+            ("4. compressed: less line on nothing", u["line on nothing, m"] < t["line on nothing, m"], both("line on nothing, m")),
+            ("5. compressed: at most 1 photo in 20 loses over 0.05 of overlap", 20 * worse <= len(A), f"{worse} of {len(A)}"),
+            ("6. ordinary: mean overlap no more than 0.002 down, shapes found no more than 1% fewer",
+             q["overlap, mean"] - p["overlap, mean"] >= -0.002 and q["shapes found"] >= 0.99 * p["shapes found"],
+             f"{both('overlap, mean', p, q)}; {both('shapes found', p, q)} of {p['of shapes']}"),
+            ("7. light: every drawing the same to the last digit", all(x["drawing"] == y["drawing"] for x, y in zip(U, V)),
+             f"{sum(x['drawing'] == y['drawing'] for x, y in zip(U, V))} of {len(U)}"),
+            ("8. no photo fails that did not before", lost + lost2 + lost3 == 0, str(lost + lost2 + lost3))]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -326,6 +380,14 @@ def main():
     p = sub.add_parser("compare")
     p.add_argument("old")
     p.add_argument("new")
+    p = sub.add_parser("check")
+    p.add_argument("--seeds", type=bench.seeds_arg, required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--jobs", type=int, default=4)
+    p = sub.add_parser("marks")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.add_argument("--seeds", type=bench.seeds_arg, required=True)
     sub.add_parser("detail")
     p = sub.add_parser("real")
     p.add_argument("formations", nargs="+")
@@ -333,7 +395,12 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--records", default=repeat.RECORDS, help="the folder of the formations' corrections (a draft's is in the private cache)")
     a = ap.parse_args()
-    if a.cmd == "detail":
+    if a.cmd == "check":
+        check(a.seeds, a.out, a.jobs)
+    elif a.cmd == "marks":
+        for name, kept, what in marks(a.old, a.new, a.seeds):
+            print("met   " if kept else "MISSED", name, "-", what)
+    elif a.cmd == "detail":
         for fid, d in detail().items():
             print(fid, d)
     elif a.cmd == "real":
