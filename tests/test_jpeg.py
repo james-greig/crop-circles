@@ -1,5 +1,6 @@
 """Photos saved as ordinary JPEGs, whose colour has half the detail of their brightness (docs/notes/jpeg-compression-2027-01.md)."""
 
+import json
 import math
 import sys
 import tempfile
@@ -149,6 +150,40 @@ class Mix(unittest.TestCase):
             img = back(jb.saved(img, "q85-420"))
             was, now = (self.told_apart(img, flat, trace.colour_map(*rows(img), RING, coarse=c)[1]["weights_rgb"]) for c in (False, True))
             self.assertGreater(now, was)
+
+
+class RealPhotos(unittest.TestCase):
+    """The command for the Mac, on a made-up cache."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = Path(d.name)
+        (self.dir / "p.png").write_bytes(jb.saved(field()[0], "raw"))
+        rec = {"photo_url": "u", "photo_sha256": "abc", "photo_size": [N, N], "marks": {"circles": RING}}
+        (self.dir / "CC-2021-GB-0017.json").write_text(json.dumps(rec))
+        self.sha, self.traced = "abc", []
+
+        def traced(fid, url, sha, path, w, h, marks):
+            self.traced.append((Path(path).read_bytes(), marks))
+            return {"n": len(self.traced)}
+        for q in (mock.patch.object(jb.repeat.photo_fetch, "DIR", self.dir), mock.patch.object(jb.repeat, "_trace", traced),
+                  mock.patch.object(jb.repeat, "compare", lambda a, b: {"iou": a["n"] / b["n"]}),
+                  mock.patch.object(rectify, "picked_photo", lambda fid: ("u", {"path": "p.png", "sha256": self.sha, "outcome": "ok"}))):
+            q.start()
+            self.addCleanup(q.stop)
+
+    def test_each_copy_is_laid_over_the_originals_trace(self):
+        out = jb.real("CC-2021-GB-0017", ["q85-420", "q85-444"], self.dir / "out", self.dir)
+        img = field()[0]
+        self.assertEqual([t[0] for t in self.traced], [jb.saved(img, s) for s in ("raw", "q85-420", "q85-444")])
+        self.assertEqual({s: c["iou"] for s, c in out["against_original"].items()}, {"q85-420": 1 / 2, "q85-444": 1 / 3})
+        self.assertTrue((self.dir / "out" / "CC-2021-GB-0017.json").exists())
+
+    def test_another_photo_than_the_corrections_is_refused(self):
+        self.sha = "other"
+        with self.assertRaises(ValueError):
+            jb.real("CC-2021-GB-0017", ["q85-420"], self.dir / "out", self.dir)
 
 
 if __name__ == "__main__":

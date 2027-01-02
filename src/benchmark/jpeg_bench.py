@@ -5,6 +5,9 @@
     jpeg_bench.py run KEY... --saves SAVES,SAVES --out DIR [--jobs 4] [--crop ID]
     jpeg_bench.py report DIR [--against SAVES]                  every way of saving beside one of them, photo by photo
     jpeg_bench.py compare OLD NEW                               two folders, the same photos and saves traced by two versions of the tracer
+    jpeg_bench.py detail                                        which real photos keep colour at half detail (needs the private photo cache)
+    jpeg_bench.py real FID... --saves SAVES,SAVES --out DIR [--records DIR]
+                                                                real photos saved again, each trace laid over the original file's (the same)
 
 KEY is NAME.CONDITION.SEED, as in run.py and rough_bench.py. SAVES says how the photo was saved, one save after another, joined by "+":
   raw                     without loss
@@ -34,7 +37,7 @@ sys.path.insert(0, str(SRC / "ingest"))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from benchmark import render, rough, rough_bench, score  # noqa: E402
+from benchmark import render, repeat, rough, rough_bench, score  # noqa: E402
 from benchmark import run as bench  # noqa: E402
 from geometry import rectify  # noqa: E402
 from geometry import trace  # noqa: E402
@@ -176,6 +179,52 @@ def overlaps(tr, got):
     return {"overlap": _overlap(drawn, design), "steps": steps}
 
 
+# ---------------------------------------------------------------- real photos, on the Mac
+
+def real_photo(fid, records=repeat.RECORDS):
+    """(its saved correction, from the folder records, and its photo's path). Exploration formations only."""
+    trace.check_side(fid, False)
+    rec = json.loads((Path(records) / f"{fid}.json").read_text())
+    url, m = rectify.picked_photo(fid)
+    if not m or m.get("outcome") != "ok":
+        raise ValueError(f"{fid}: no picked photo in the cache")
+    if m["sha256"] != rec["photo_sha256"]:
+        raise ValueError(f"{fid}: the photo picked is not the one its correction was made from")
+    return rec, repeat.photo_fetch.DIR / m["path"]
+
+
+def detail():
+    """{formation: "half", "full", or why its photo cannot be asked}"""
+    out = {}
+    for fid in repeat.formations():
+        try:
+            rec, path = real_photo(fid)
+            out[fid] = rectify.colour_detail(path, *rec["photo_size"])
+        except (Exception, SystemExit) as e:
+            out[fid] = f"{type(e).__name__}: {e}"[:200]
+    return out
+
+
+def real(fid, saves, folder, records=repeat.RECORDS):
+    """A real photo corrected from its saved marks and traced, as it is and saved again in each way: {saves: how far its trace overlaps the
+    original file's (repeat.compare)}. Nothing in data/ is written. There is no truth here: it says what saving changes, not which is right."""
+    rec, path = real_photo(fid, records)
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    got = {}
+    for s in ["as it is", *saves]:
+        file = path
+        if s != "as it is":
+            file = folder.resolve() / f"{fid}.{s}.jpg"
+            file.write_bytes(saved(img, s))
+        got[s] = repeat._trace(fid, rec["photo_url"], rec["photo_sha256"], file, *rec["photo_size"], rec["marks"])
+    out = {"formation": fid, "tracer_sha256": rough_bench.tracer_sha256(), "traces": got,
+           "against_original": {s: repeat.compare(got["as it is"], got[s]) for s in saves}}
+    (folder / f"{fid}.json").write_text(json.dumps(score.plain(out)) + "\n")
+    return out
+
+
 # ---------------------------------------------------------------- over many photos
 
 def run(keys, saves, folder, jobs=4, corrected="jpg", crop=None):
@@ -277,8 +326,21 @@ def main():
     p = sub.add_parser("compare")
     p.add_argument("old")
     p.add_argument("new")
+    sub.add_parser("detail")
+    p = sub.add_parser("real")
+    p.add_argument("formations", nargs="+")
+    p.add_argument("--saves", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--records", default=repeat.RECORDS, help="the folder of the formations' corrections (a draft's is in the private cache)")
     a = ap.parse_args()
-    if a.cmd == "one":
+    if a.cmd == "detail":
+        for fid, d in detail().items():
+            print(fid, d)
+    elif a.cmd == "real":
+        for fid in a.formations:
+            for s, c in real(fid, a.saves.split(","), a.out, a.records)["against_original"].items():
+                print(f"{fid}  {s}: overlap with the original file's trace {c['iou'] if c else None}", flush=True)
+    elif a.cmd == "one":
         r = one(a.key, a.saves, a.out, a.corrected, a.crop)
         if "error" in r:
             raise SystemExit(f"{a.key}: {r['error']}")
