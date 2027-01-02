@@ -88,6 +88,7 @@ FIELD_SD = 2.0             # the field's level is at least this many of the fiel
 SHINE_HIGH = 0.70          # the map's level is wrong if it lies this share of the way or more from the field's crop to the middle of the flattened crop ...
 SHINE_LEFT = 0.06          # ... and the field's own level calls no more than this share of the field flattened
 SHINE_LOW = 0.4            # ... and is itself no more than this share of the way: in a field of coarser grain there is little to gain
+SHINE_DULL = 0.02          # ... and of the crop it calls flattened, clear of the edges, the map calls this share or more standing: no shine, no mend
 SHINE_EDGE_PX = 3          # with that lower level, crop this near an edge is flattened only ...
 SHINE_HALF = 0.5           # ... where it is this share of the way or more to the flattened crop beside it, ...
 SHINE_LOCAL_M = 1.0        # ... as it is within about this far (Gaussian)
@@ -151,6 +152,10 @@ def field_level(c, flat, ring_disc, field, C, R):
     return q["even"], q["level"], _field_said(q, "light changes across the field")
 
 
+def _clear_of_edges(m):
+    return cv2.erode(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SHINE_EDGE_PX + 1,) * 2))
+
+
 def shine_level(c, flat, ring_disc, field, C, R):
     """The level between the crops where flattened crop shines unevenly, by the way it was laid (docs/notes/uneven-shine-2027-01.md).
 
@@ -161,6 +166,10 @@ def shine_level(c, flat, ring_disc, field, C, R):
     q = _field_read(c, flat, ring_disc, field, C, R)
     if q is None or q["was"] < SHINE_HIGH or q["left"] > SHINE_LEFT or q["now"] > SHINE_LOW:
         return None
+    # dull flattened crop must be seen well inside an area: the blurred edges of thin lines lie under the map's level too, with nothing wrong
+    core = (_clear_of_edges((q["even"] > q["level"]) & ring_disc) > 0) & ring_disc
+    if not core.any() or float((flat[core] == 0).mean()) < SHINE_DULL:
+        return None
     return q["even"], (q["level"], q["stand"]), _field_said(q, "flattened crop shines unevenly")
 
 
@@ -168,7 +177,7 @@ def shine_map(c, level, stand, where, ppm):
     """The map for shine_level: 1 where c is over level, but within SHINE_EDGE_PX of the edge of that only where it is also SHINE_HALF of the way
     from the standing crop (stand) to the flattened crop beside it, whether bright or dull."""
     over = ((c > level) & where).astype(np.uint8)
-    core = cv2.erode(over, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SHINE_EDGE_PX + 1,) * 2))
+    core = _clear_of_edges(over)
     up = np.where(over > 0, c - stand, 0).astype(np.float32)
     # the flattened crop's own brightness: the mean of what is over the level, each pixel weighing as much as it is over the standing crop
     g = lambda a: cv2.GaussianBlur(a, (0, 0), SHINE_LOCAL_M * ppm)  # noqa: E731

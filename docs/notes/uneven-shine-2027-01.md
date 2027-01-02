@@ -12,7 +12,8 @@ level it used, the blurred edges of bright crop were drawn too wide, thin rings 
 - **Where the edge lies** is asked of the crop beside it: within 3 px of an edge, crop is flattened only where it is half way or more from the standing crop to the flattened crop
   within about 1 m, bright or dull. Further in nothing is dropped, so bright strands do not cut up the duller crop between them.
 
-It is used only where the map's own level lies 0.70 or more of the way from the field's crop to the middle of the flattened crop, the low level calls at most 6% of the field flattened, and the low level is itself at most 0.4 of the way.
+It is used only where the map's own level lies 0.70 or more of the way from the field's crop to the middle of the flattened crop, the low level calls at most 6% of the field flattened, the low level is itself at most 0.4 of the way, and at least 2% of the
+flattened crop 3 px or more from any edge is called standing by the map (added after the check, below).
 Otherwise nothing changes. Where it was used is kept in the trace's `info["level_from_shine"]`. It never looks at the design.
 
 ## A fault in the test photos
@@ -40,3 +41,42 @@ Seeds 462-465, never used, once: `light_bench.py keys --lit 462-464 --rough 462-
 5. On the rough, hard and typical photos: mean overlap falls by no more than 0.001, and shapes and edges found are no fewer, on each of the three.
 
 **If it is missed, the rule is not put in without James's word.**
+
+## The check passed
+
+Run once, on the code of `d313213`: 132 photos, none failed to run. Per photo: `data/benchmark/shine-check-2027-01-02.csv`. All five marks are met.
+
+| | glare (24) | slant (24) | rough (24) | hard (40) | typical (20) |
+|---|---|---|---|---|---|
+| Rule used on | 14 | 10 | 1 | 1 | 0 |
+| 1, 5. Mean overlap | 0.787 -> 0.937 | 0.802 -> 0.900 | 0.838 -> 0.837 | 0.862 -> 0.867 | 0.938 -> 0.938 |
+| 3, 5. Shapes found | 87 -> 113 | 90 -> 110 | 130 -> 131 | 256 -> 256 | 141 -> 141 |
+| 3, 5. Edges found | 216 -> 261 | 220 -> 253 | 249 -> 251 | 406 -> 406 | 219 -> 219 |
+| Line on nothing, m | 1,108 -> 787 | 1,408 -> 620 | 420 -> 432 | 359 -> 336 | 20 -> 20 |
+
+Mark 2: better on all 24 where used, by 0.08 or more. Mark 4: -29%. The one rough photo it was used on lost 0.017 (`departing_edges.rough.462`), 0.0007 on the mean of the 24.
+Line along wheel tracks rose on the glare photos, 79 -> 118 m. Seeds 462-465 are used.
+
+The glare is made by one formula, its strength measured on real photos that failed. So the check says the rule mends shine of that kind, not how often real photos have it.
+
+## One condition added after the check
+
+The full tests then showed a fault the check had not. In `test_thin_crop.py`, a very clean photo of thin lines with no shine at all, the rule was used (0.73 of the way, a low level at 0.04) and **closed a real gap
+in a thin ring**: blurred edges of thin lines had passed for dull flattened crop. So dull crop must now be seen well inside a flattened area, where blur does not reach. On that photo 0.5% of it is dull; on every photo
+the rule helped, 3.9% or more (38 synthetic ones and 5 real).
+
+The condition can only stop the rule being used. All 26 uses in the check still pass it (least 4.5%, the rough photo; otherwise 10% or more), so the figures above are also those of the final code. The limit was chosen knowing
+the photos used to build the rule, and no fresh photo of thin lines without shine has tested it beyond those of the check.
+
+## The real formations
+
+| | |
+|---|---|
+| Not usable before, now drafts | CC-1996-GB-0001 (with false bars near the middle), CC-2020-GB-0037 (a plain disc) |
+| Drafts shown, better with it | CC-2012-GB-0039, CC-2015-GB-0025, CC-2023-GB-0008: redrawn but not replaced, for James to decide |
+| Not used | the 17 accepted traces, and every other draft asked |
+
+Judged by eye beside the photos. Flattened crop that looks exactly like standing crop where it is dullest cannot be told by any level: that part stays missing. Nor does this touch crops of one
+colour throughout, as CC-2017-GB-0033.
+
+All 1,021 tests were run on the final code: none fails, 2 are skipped.

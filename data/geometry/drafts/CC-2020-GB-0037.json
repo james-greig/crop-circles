@@ -1,0 +1,198 @@
+{
+ "formation_id": "CC-2020-GB-0037",
+ "status": "draft",
+ "note": "No fault seen beside the photo.",
+ "traced_at": "2027-01-02T00:28:59+00:00",
+ "work": {
+  "px_per_m": 8.0,
+  "scale_from_corrected": 0.5428473401022866,
+  "centre_px": [
+   340.87255354923445,
+   312.8955768504791
+  ],
+  "colour_map": {
+   "used": "colour",
+   "separation_sd": 2.92,
+   "brightness_separation_sd": 2.21,
+   "weights_rgb": [
+    -0.713,
+    0.663,
+    0.23
+   ],
+   "band_px": [
+    375.3,
+    469.1
+   ]
+  },
+  "h_out": [
+   [
+    1.031421753,
+    0.09004164053,
+    13.15906526
+   ],
+   [
+    -0.04730000354,
+    1.263232009,
+    69.07100795
+   ],
+   [
+    -4.341205041e-05,
+    0.0001744281645,
+    1.0
+   ]
+  ],
+  "image": "uneven_shine_2027-01-02/images/CC-2020-GB-0037.jpg",
+  "lines_tracer_shapes": 21,
+  "round_affine": [
+   [
+    1.0044152401359945,
+    0.0032281849331877058,
+    -4.6238635418066
+   ],
+   [
+    0.0032281849331877144,
+    0.9956145438838273,
+    0.4778971906557672
+   ]
+  ],
+  "vectorise": {
+   "level_from_shine": {
+    "why": "flattened crop shines unevenly",
+    "field_flattened": [
+     0.0,
+     0.004
+    ],
+    "was": 0.85,
+    "now": 0.36,
+    "light_across": 0.22
+   },
+   "out_of_round_pct": 1.1,
+   "edges": {
+    "edges": "placed by brightness within 2 px of the colour map's edges",
+    "edge_px": 54151,
+    "placed_px": 37863,
+    "moved_px": 9104,
+    "net_px": -6178
+   },
+   "tracks_not_found": [
+    "tramline3"
+   ],
+   "thin_crop": {
+    "length_m": 0.0,
+    "added_px": 0,
+    "lines_m": 0.0,
+    "dark_lines_m": 0.0,
+    "as_weak_as_grain_m": 0.0,
+    "wandering_m": 0.0
+   },
+   "symmetry": {
+    "order": 1,
+    "mirror": null,
+    "score": null,
+    "mirror_score": 0.219,
+    "centre": [
+     0.0,
+     0.1
+    ],
+    "applied": false
+   },
+   "small_discs": 0,
+   "paths": 0,
+   "widths": {
+    "measured": 0,
+    "uncertain": 0,
+    "blur_px": 2.48
+   },
+   "curves": 0,
+   "disagree_pct": 0.23,
+   "construction_found": {
+    "lines": 2,
+    "circles": 1
+   },
+   "shared_lines": 0,
+   "shared_arcs": 0,
+   "edge_rms_m": 0,
+   "circles": [
+    31.92
+   ],
+   "left_to_polygons": 0.0034
+  },
+  "construction": [],
+  "method": "mask"
+ },
+ "design": {
+  "formation_id": "CC-2020-GB-0037",
+  "units": "m",
+  "north_deg": null,
+  "err_m": 0.62,
+  "scale_rel_err": 0.10726341407954532,
+  "source": {
+   "photo": "https://temporarytemples.co.uk/wp-content/uploads/2020/07/1.-Danebury-Hillfort-Hants-21-07-20-OH.jpg",
+   "method": "src/geometry/vectorise.py: flattened-crop map, wheel tracks removed, fewest circles, polygons for the rest; outer ring made round (1.1% out); camera fitted to the wheel tracks of 3 tramlines (src/geometry/camera.py; lens k -0.0195, scale sd 1.9%), wheel gauge assumed 1.9 m; outer ring assumed round for the image; about 11% uncertain",
+   "by": "trace.py (automatic draft)",
+   "reviewed": false,
+   "evidence": "legacy: no evidence record",
+   "correction_distance_error_pct": 1.94
+  },
+  "shapes": [
+   {
+    "type": "circle",
+    "cx": 0.01,
+    "cy": 0.184,
+    "r": 31.925,
+    "fill": "flat",
+    "id": "circle01"
+   }
+  ],
+  "tramlines": [
+   {
+    "id": "tramline1",
+    "type": "path",
+    "points": [
+     [
+      -7.271,
+      -115.898
+     ],
+     [
+      -38.549,
+      109.955
+     ]
+    ],
+    "width": 0.25,
+    "found": "traced"
+   },
+   {
+    "id": "tramline2",
+    "type": "path",
+    "points": [
+     [
+      -8.569,
+      115.915
+     ],
+     [
+      19.543,
+      -114.667
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   },
+   {
+    "id": "tramline3",
+    "type": "path",
+    "points": [
+     [
+      21.657,
+      114.033
+     ],
+     [
+      47.863,
+      -106.346
+     ]
+    ],
+    "width": 0.25,
+    "found": "marked midline"
+   }
+  ]
+ }
+}

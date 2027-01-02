@@ -40,6 +40,14 @@ class ShineLevel(unittest.TestCase):
     def test_a_sound_map_is_left_alone(self):
         self.assertIsNone(self.ask(60 + 3 * self.grain + (np.abs(self.d - 90) < 15) * 60)[1])
 
+    def test_blurred_thin_lines_are_no_shine(self):
+        """Nothing dull but the blurred edges: the low level would close gaps in them, and add what is not there."""
+        laid = (self.d < 20) | (np.abs(self.d - 117) < 3) | (np.abs(self.d - 90) < 1.2) | ((np.abs(self.x - 200) < 1.5) & (self.d < 117))
+        c = cv2.GaussianBlur((60 + laid * 65.0).astype(np.float32), (0, 0), 1.3) + self.grain / 6
+        q = vz._field_read(c.astype(np.float32), vz.threshold(c, self.ring, self.ring | self.field), self.ring, self.field, self.C, self.R)
+        self.assertGreater(q["was"], vz.SHINE_HIGH)              # it looks wrong by the level alone
+        self.assertIsNone(self.ask(c)[1])
+
     def test_light_across_the_field_is_not_its_business(self):
         c = (100 + self.grain + (self.x - 200) * 0.25 + (self.d < self.R * 0.4) * 50).astype(np.float32)
         flat = vz.threshold(c, self.ring, self.ring | self.field)
